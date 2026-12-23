@@ -72,8 +72,9 @@ private lemma wide_window_power_lower_bound {b : ℝ} (hb : 1 < b)
   exact hwindow.trans hmass
 
 /-- The prime-only negative mass has a uniform logarithmic lower bound on wide
-real intervals. Failure of RH forces the excess above that logarithm to diverge
-uniformly with the right endpoint. -/
+real intervals. The frozen theorem `riemannHypothesis` supplies the input to
+`prime_tail_logarithmic_mass_of_rh` for the actual zeta function. The first
+clause gives the uniform divergence implication via a right-half-strip zero. -/
 theorem prime_tail_wide_window_mass (b : ℝ) (hb : 1 < b) :
     let tail := primeTail
     ((¬ RiemannHypothesis) → ∀ K : ℝ, ∃ S : ℝ,

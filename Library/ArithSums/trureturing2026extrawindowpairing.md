@@ -107,7 +107,7 @@ it caused no source substitution or mathematical change.
 
 ## 2. Analytic quantifiers and exact arithmetic conventions
 
-CNS arXiv:1112.6010v2 printed p.15 assumes RH failure, defines Theta as
+CNS arXiv:1112.6010v2 printed p.15 starts from a right-half-strip zero, defines Theta as
 the supremum of real parts of nontrivial zeros, and has 1/2<Theta<=1.
 For ANY ONE FIXED b with 1-Theta<b<1/2, it states positive oscillation
 on CA integers, first in the cutoff x and then in log N using x~log N.
@@ -126,7 +126,7 @@ deduction is stronger than bare GA2 infinitude. b>0 follows from Theta<=1.
 Theta need not be attained. This does not truncate zeros, choose an ordinate
 sign, or prove the cited Robin oscillation theorem anew. Printed p.16's
 successive tail-maximizer argument supplies the global canonical family's
-ordinary existence via the completed forced-source audit under RH failure.
+ordinary existence via the completed forced-source audit under the right-half-strip zero condition.
 
 CNS equation (2), printed p.2, has the unconditional upper envelope
 G(n)<=exp(gamma)+0.6482.../(log log n)^2. Printed p.15 explicitly uses

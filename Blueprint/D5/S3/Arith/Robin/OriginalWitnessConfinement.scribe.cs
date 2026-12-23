@@ -68,7 +68,7 @@ internal sealed class OriginalWitnessConfinementDocument : IScribeDocumentDefini
                         + "are unchanged.")),
                     Paragraph(Text(
                         "This conditional construction neither supplies the "
-                        + "positive integer witness from RH failure nor proves "
+                        + "positive integer witness required by the right-half-strip reduction nor proves "
                         + "cofinality, good-edge existence, positive selected mass, "
                         + "signed endpoint or late-row estimates, normalizer "
                         + "transfer, a favorable signed prime moment, or RH."))),

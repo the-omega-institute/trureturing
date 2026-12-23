@@ -115,3 +115,56 @@ record embedding carries the coherent copy into SBR and gives
 I(S:BR) = 2H(a) − S(ρ). These identifications use the actual partial
 traces of the Gibbs model.
 [Quantifying Coherence, p. 3, Eq. (8)](https://arxiv.org/pdf/1311.0275v3#page=3)
+
+## Determining a channel entropy gain from exact linear records
+
+For a finite unital completely positive map preserving the chosen
+faithful traces, the entropy gain is constant on every fibre of a
+linear record exactly when the hidden traceless Hermitian directions
+lie in the largest input ideal contained in the multiplicative domain.
+The quadratic coefficient at the tracial identity detects directions
+outside the multiplicative domain. For a direction H within that
+domain, the mixed quartic coefficient on the state plane with
+background X is at least one sixth of the Hilbert–Schmidt defect of
+HX. Testing all backgrounds forces the central summands supporting H
+to lie entirely in the multiplicative domain.
+
+In a full matrix algebra with a nonhomomorphic channel this requires
+informational completeness. For local postprocessing on a Choi
+operator, the same obstruction holds within either the trace-preserving
+slice or the slice with both marginals fixed. The worst separation
+orders for the entropy gain at the tracial centre are four for the
+trace-preserving slice and three with both marginals fixed. Both
+orders are attained by qubit dephasing. On restricted state planes
+the first activation order can be arbitrarily high. If k is the first
+power for which HX^k leaves the multiplicative domain and k is at least
+two, the leading quadratic-in-H coefficient is the defect of HX^k
+divided by 2k+1, at background degree 2k.
+[Proof, exact matrix checks and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1775)
+
+The measurement-fibre geometry uses the operator-system annihilator.
+Coherence validation measures the off-diagonal part and determines
+coherence measures that depend on it alone. Equation (8) defines an
+entropy gain that can also vary with the populations. In incomplete
+tomography, the Tikhonov objective selects the state closest to a
+chosen prior among likelihood maximizers in the vanishing-regularization
+limit. Exact determination of entropy gain on a fibre asks whether all
+compatible states have the same value before any such selection.
+[Annihilator criterion](https://arxiv.org/abs/1109.5478)
+[Coherence validation](https://arxiv.org/html/1708.05597)
+[Regularized tomography](https://arxiv.org/abs/2612.06411)
+
+For a unital qubit channel with Bloch matrix A, two copies
+suffice to measure the input and output squared Bloch radii
+through a three-outcome POVM. This alphabet is exact when
+AᵀA is nonscalar. A binary statistic on any fixed finite
+number of copies has polynomial probability. Along a generic
+Bloch ray the ratio of the two entropy derivatives diverges
+logarithmically at the pure-state endpoint. A polynomial
+binary statistic that determined the gain would instead
+force this ratio to be rational. For scalar AᵀA the exact
+minimum is two outcomes for a strict contraction and one
+for an isometry. A single copy requires four outcomes for
+every nonzero gain.
+[Proof and POVM construction](https://github.com/the-omega-institute/trureturing-requests/issues/1775#issuecomment-7488524130)
+[Collective measurement of state polynomials](https://arxiv.org/abs/quant-ph/0401067)

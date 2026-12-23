@@ -1920,7 +1920,7 @@ $1/2$ does not supply that bound.
 
 Keep H1's one fixed exponent $\eta$, its $d>0$, every original full
 window, every maximizing tie, the positive weights $\delta_i$, and the
-actual core clocks $B_i$. Assume RH failure and put
+actual core clocks $B_i$. Assume a nontrivial zeta zero lies in the right half-strip and put
 
 $$
 \Theta=\sup_{\gamma>0}\operatorname{Re}\rho\in(1/2,1],\qquad

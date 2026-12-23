@@ -1,0 +1,71 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.MatchedInvolution;
+
+internal sealed class WeightedCatalogueDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.";
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/andresrezan2026strictlymatched");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The usable connected types give a finite weighted catalogue and a coefficient and cumulative count of ordinary classes.",
+        H("Weighted catalogue"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-copystep-pos"),
+                DeclarationHandle.Create(Prefix + "copyStep_pos"),
+                H("Copy step pos"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The permitted positive multiplicity step of any connected type is positive."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-allowed-iff-copystep-dvd"),
+                DeclarationHandle.Create(Prefix + "allowed_iff_copyStep_dvd"),
+                H("Allowed iff copy step dvd"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The parity condition is equivalent to divisibility of each multiplicity by its permitted step, one for a locally witnessed type and two otherwise."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-positive"),
+                DeclarationHandle.Create(Prefix + "positive"),
+                H("Positive"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("A weighted catalogue has positive edge weights."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-zero-of-not-usable"),
+                DeclarationHandle.Create(Prefix + "zero_of_not_usable"),
+                H("Zero of not usable"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Types whose smallest positive edge contribution exceeds the deficit have multiplicity zero in any allowed configuration."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-fromcoordinates-allowed"),
+                DeclarationHandle.Create(Prefix + "fromCoordinates_allowed"),
+                H("From coordinates allowed"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The multiplicities obtained by multiplying coordinates by their permitted steps satisfy the parity condition."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-from-tocoordinates"),
+                DeclarationHandle.Create(Prefix + "from_toCoordinates"),
+                H("From to coordinates"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Converting allowed multiplicities to catalogue coordinates and back recovers them."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-fromcoordinates-weight"),
+                DeclarationHandle.Create(Prefix + "fromCoordinates_weight"),
+                H("From coordinates weight"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For any natural-valued size function on connected types, the size-weighted sum after expanding the catalogue coordinates equals the sum of the coordinates times their permitted steps and type sizes."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-fromcoordinates-edges"),
+                DeclarationHandle.Create(Prefix + "fromCoordinates_edges"),
+                H("From coordinates edges"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Catalogue edge weights agree with the expanded component edge count."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-fromcoordinates-vertices"),
+                DeclarationHandle.Create(Prefix + "fromCoordinates_vertices"),
+                H("From coordinates vertices"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Catalogue vertex weights agree with the expanded component vertex count."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-originalcount-eq-cumulative"),
+                DeclarationHandle.Create(Prefix + "originalCount_eq_cumulative"),
+                H("Original count eq cumulative"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For an admissible deficit and a weighted catalogue of the usable types, the original class count is the cumulative coefficient through min(n, 2d)."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-copystep"),
+                DeclarationHandle.Create(Prefix + "copyStep"),
+                H("Copy step"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The least permitted positive multiplicity, one for a locally witnessed type and two otherwise."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-usabletypes"),
+                DeclarationHandle.Create(Prefix + "UsableTypes"),
+                H("Usable types"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The connected types whose least permitted positive edge contribution fits the deficit."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-weightedcatalogue"),
+                DeclarationHandle.Create(Prefix + "WeightedCatalogue"),
+                H("Weighted catalogue"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("An equivalence between list indices and usable types whose indexed weights agree with their permitted edge and vertex contributions."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("matched-involution-weightedcatalogue-catalogueequiv"),
+                DeclarationHandle.Create(Prefix + "catalogueEquiv"),
+                H("Catalogue equiv"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("An equivalence between allowed multiplicity functions and catalogue coordinates with the same edge and vertex constraints."))), DescribeRole.Definition)),
+        []));
+}

@@ -36,7 +36,8 @@ namespace PetzFilledPencilTail
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-private theorem mul_kernelProjection_eq_zero {X M : Matrix n n ℂ}
+/-- A matrix annihilating the kernel of a Hermitian matrix annihilates its kernel projection. -/
+theorem mul_kernelProjection_eq_zero {X M : Matrix n n ℂ}
     (hX : X.IsHermitian) (hker : ∀ z : n → ℂ, X *ᵥ z = 0 → M *ᵥ z = 0) :
     M * kernelProjection hX = 0 := by
   apply Matrix.ext_iff_mulVec.mpr

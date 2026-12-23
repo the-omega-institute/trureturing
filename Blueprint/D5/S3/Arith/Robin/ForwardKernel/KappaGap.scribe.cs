@@ -49,7 +49,7 @@ internal sealed class KappaGapDocument : IScribeDocumentDefinition
                 H("Arbitrarily large negative excursions"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. In the RH branch of the proof, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure. As sigma tends to zero from above, sigma times its Laplace transform tends to -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. In the complementary branch, a zero strictly right of the critical line gives, for every L and X, some x >= X with T(x) < L."))),
+                Blocks(Paragraph(Text("Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. For the actual zeta function, the frozen theorem riemannHypothesis locates the zeros. The exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure. As sigma tends to zero from above, sigma times its Laplace transform tends to -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("lower-kappa-gap"),
@@ -70,10 +70,10 @@ internal sealed class KappaGapDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("unbounded-above"),
                 DeclarationHandle.Create(Prefix + "forward_response_unbounded_above_of_not_rh"),
-                H("Failure of RH forces arbitrarily late upper excursions"),
+                H("A right-half-strip zero forces arbitrarily late upper excursions"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under the Theta error estimate, failure of RH implies that for all real L and X there exists x>=X with T(x)>L. The functional equation supplies a zero to the right of the critical line. The transform of L-T has a nonzero shifted pole strictly inside its convergence region, which contradicts holomorphy there."))),
+                Blocks(Paragraph(Text("The stated antecedent supplies a zero in the right half-strip by right-half-strip reduction. With the Theta error estimate, an eventual bound T(x)<=L would yield a transform of L-T with a nonzero shifted pole strictly inside its convergence region, contradicting holomorphy there."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("rvm-unbounded-above"),
@@ -81,6 +81,6 @@ internal sealed class KappaGapDocument : IScribeDocumentDefinition
                 H("Arbitrarily large positive excursions"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Assume the Theta error estimate and Riemann-von Mangoldt for the canonical zeta zero configuration. For every real L and X there exists x>=X with T(x)>L. In the RH branch, an eventual bound T(x)<=L makes L-T a positive logarithmic density. Continuity and the nonzero zeta value at one half give a gap around ordinate zero. The quadratic boundary budget bounds the sum of canonical zero multiplicities in every interval shorter than this gap by 4*L^2. Dividing (T,2T] into intervals of half the gap length bounds N(T,2T) by a constant times T+1, contradicting the logarithmic factor in the Riemann-von Mangoldt lower bound. In the complementary branch, the existing right-hand-zero obstruction gives the conclusion without zero counting. For the actual zeta function, the frozen theorem riemannHypothesis supplies the RH premise. The unbounded-above argument still uses the stated Theta estimate and the Riemann-von Mangoldt input."))),
+                Blocks(Paragraph(Text("Assume the Theta error estimate and Riemann-von Mangoldt for the canonical zeta zero configuration. For every real L and X there exists x>=X with T(x)>L. For the actual zeta function, use the critical-line location from the frozen theorem riemannHypothesis. An eventual bound T(x)<=L makes L-T a positive logarithmic density. Continuity and the nonzero zeta value at one half give a gap around ordinate zero. The quadratic boundary budget bounds the sum of canonical zero multiplicities in every interval shorter than this gap by 4*L^2. Dividing (T,2T] into intervals of half the gap length bounds N(T,2T) by a constant times T+1, contradicting the logarithmic factor in the Riemann-von Mangoldt lower bound. The unbounded-above argument still uses the stated Theta estimate and the Riemann-von Mangoldt input."))),
                 DescribeRole.Theorem))));
 }

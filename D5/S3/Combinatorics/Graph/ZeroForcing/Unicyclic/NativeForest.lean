@@ -26,9 +26,9 @@ def UniqueCycle (c : G.Walk a a) : Prop :=
   c.IsCycle ∧ ∀ (v : V) (q : G.Walk v v), q.IsCycle → q.edgeSet = c.edgeSet
 
 /-- The graph after deleting precisely the edges traversed by the cycle. -/
-private def residual (c : G.Walk a a) : SimpleGraph V := G.deleteEdges c.edgeSet
+def residual (c : G.Walk a a) : SimpleGraph V := G.deleteEdges c.edgeSet
 
-private theorem residual_acyclic {c : G.Walk a a} (hc : UniqueCycle c) :
+theorem residual_acyclic {c : G.Walk a a} (hc : UniqueCycle c) :
     (residual c).IsAcyclic := by
   intro v p hp
   let hle : residual c ≤ G := G.deleteEdges_le _
@@ -42,7 +42,7 @@ private theorem residual_acyclic {c : G.Walk a a} (hc : UniqueCycle c) :
     have hn := (deleteEdges_adj.mp hadj).2
     exact hn (he ▸ hm)
 
-private theorem residual_adj_or_cycle_edge {c : G.Walk a a} {v w : V} :
+theorem residual_adj_or_cycle_edge {c : G.Walk a a} {v w : V} :
     G.Adj v w ↔ (residual c).Adj v w ∨ s(v, w) ∈ c.edgeSet := by
   classical
   rw [residual, deleteEdges_adj]
@@ -92,7 +92,7 @@ private theorem bridge_mem_of_trail {v w x y : V} (p : G.Walk v w)
       simp [Walk.edges_cons, Sym2.eq_swap (a := u) (b := v), hn] at h
       exact h
 
-private theorem off_cycle_isBridge {c : G.Walk a a} (hc : UniqueCycle c)
+theorem off_cycle_isBridge {c : G.Walk a a} (hc : UniqueCycle c)
     {v w : V} (h : (residual c).Adj v w) : G.IsBridge s(v, w) := by
   obtain ⟨hadj, he⟩ := deleteEdges_adj.mp h
   apply (isBridge_iff_forall_cycle_notMem (G.mem_edgeSet.mpr hadj)).mpr
@@ -119,7 +119,7 @@ private theorem path_between_roots_edges {c : G.Walk a a} (hc : UniqueCycle c)
   have hb := off_cycle_isBridge hc (deleteEdges_adj.mpr ⟨p.adj_of_mem_edges he, hn⟩)
   exact hn (hq (bridge_mem_of_trail p hp.isTrail he hb q))
 
-private theorem residual_roots_eq {c : G.Walk a a} (hc : UniqueCycle c)
+theorem residual_roots_eq {c : G.Walk a a} (hc : UniqueCycle c)
     {v w : V} (hv : v ∈ c.support) (hw : w ∈ c.support)
     (hr : (residual c).Reachable v w) : v = w := by
   obtain ⟨p, hp⟩ := hr.exists_isPath
@@ -143,9 +143,9 @@ open D5.S3.Combinatorics.Graph.ZeroForcing.CycleConnectedForcing
 variable {V : Type*} {G : SimpleGraph V} {a : V} {c : G.Walk a a} {m : ℕ}
 
 /-- The indicated cyclic ordering is read directly from the native cycle walk. -/
-private def cycleVertex (c : G.Walk a a) (i : Fin (m + 3)) : V := c.getVert i.val
+def cycleVertex (c : G.Walk a a) (i : Fin (m + 3)) : V := c.getVert i.val
 
-private theorem cycleVertex_injective (hc : c.IsCycle) (hlen : c.length = m + 3) :
+theorem cycleVertex_injective (hc : c.IsCycle) (hlen : c.length = m + 3) :
     Function.Injective (cycleVertex (m := m) c) := by
   intro i j hij
   apply Fin.ext
@@ -158,7 +158,7 @@ private theorem cycleVertex_injective (hc : c.IsCycle) (hlen : c.length = m + 3)
   exact congrArg (fun k : Fin c.support.dropLast.length => k.val) ((List.nodup_iff_injective_getElem.mp hc.nodup_dropLast_support)
     (a₁ := ⟨i.val, hi⟩) (a₂ := ⟨j.val, hj⟩) hval)
 
-private theorem mem_cycleSupport_iff (hlen : c.length = m + 3) (x : V) :
+theorem mem_cycleSupport_iff (hlen : c.length = m + 3) (x : V) :
     x ∈ c.support ↔ ∃ i : Fin (m + 3), cycleVertex c i = x := by
   constructor
   · intro hx
@@ -179,7 +179,7 @@ private theorem cycleVertex_succ (hlen : c.length = m + 3) (i : Fin (m + 3)) :
   · have he : i.val + 1 = m + 3 := by omega
     rw [he, Nat.mod_self, Walk.getVert_zero, ← hlen, Walk.getVert_length]
 
-private theorem cycleEdge_iff (hc : c.IsCycle) (hlen : c.length = m + 3) (i j : Fin (m + 3)) :
+theorem cycleEdge_iff (hc : c.IsCycle) (hlen : c.length = m + 3) (i j : Fin (m + 3)) :
     s(cycleVertex c i, cycleVertex c j) ∈ c.edgeSet ↔ (cycleGraph (m + 3)).Adj i j := by
   have hinj := cycleVertex_injective hc hlen
   change s(cycleVertex c i, cycleVertex c j) ∈ c.edges ↔ _
@@ -196,7 +196,7 @@ private theorem cycleEdge_iff (hc : c.IsCycle) (hlen : c.length = m + 3) (i j : 
     · exact ⟨j.val, hlen.symm ▸ j.isLt, by rw [← cycleVertex_succ hlen j, Sym2.eq_swap]; rfl⟩
     · exact ⟨i.val, hlen.symm ▸ i.isLt, by rw [← cycleVertex_succ hlen i]; rfl⟩
 
-private theorem cycleVertex_adj_iff (hc : UniqueCycle c) (hlen : c.length = m + 3)
+theorem cycleVertex_adj_iff (hc : UniqueCycle c) (hlen : c.length = m + 3)
     (i j : Fin (m + 3)) :
     G.Adj (cycleVertex c i) (cycleVertex c j) ↔ (cycleGraph (m + 3)).Adj i j := by
   rw [← cycleEdge_iff hc.1 hlen]
@@ -209,21 +209,21 @@ private theorem cycleVertex_adj_iff (hc : UniqueCycle c) (hlen : c.length = m + 
   · exact c.adj_of_mem_edges
 
 /-- The native root of a vertex, found in the actual edge-deleted graph. -/
-private noncomputable def root (c : G.Walk a a) (hG : G.Connected) (v : V) : V :=
+noncomputable def root (c : G.Walk a a) (hG : G.Connected) (v : V) : V :=
   (residual_reaches_root (c := c) hG v).choose
 
-private theorem root_mem_support (hG : G.Connected) (v : V) : root c hG v ∈ c.support :=
+theorem root_mem_support (hG : G.Connected) (v : V) : root c hG v ∈ c.support :=
   (residual_reaches_root (c := c) hG v).choose_spec.1
 
-private theorem reachable_root (hG : G.Connected) (v : V) : (residual c).Reachable v (root c hG v) :=
+theorem reachable_root (hG : G.Connected) (v : V) : (residual c).Reachable v (root c hG v) :=
   (residual_reaches_root (c := c) hG v).choose_spec.2
 
-private theorem root_eq_of_reachable (hc : UniqueCycle c) (hG : G.Connected) {v w : V}
+theorem root_eq_of_reachable (hc : UniqueCycle c) (hG : G.Connected) {v w : V}
     (h : (residual c).Reachable v w) : root c hG v = root c hG w :=
   residual_roots_eq hc (root_mem_support hG v) (root_mem_support hG w)
     ((reachable_root hG v).symm.trans (h.trans (reachable_root hG w)))
 
-private theorem root_eq_self (hc : UniqueCycle c) (hG : G.Connected) {v : V} (hv : v ∈ c.support) :
+theorem root_eq_self (hc : UniqueCycle c) (hG : G.Connected) {v : V} (hv : v ∈ c.support) :
     root c hG v = v :=
   residual_roots_eq hc (root_mem_support hG v) hv (reachable_root hG v).symm
 
@@ -473,22 +473,22 @@ variable {V : Type*} {G : SimpleGraph V} {a : V} {c : G.Walk a a}
 variable {hG : G.Connected}
 
 /-- A vertex's distance from its own native residual root. -/
-private noncomputable def depth (c : G.Walk a a) (hG : G.Connected) (v : V) : ℕ :=
+noncomputable def depth (c : G.Walk a a) (hG : G.Connected) (v : V) : ℕ :=
   (residual c).dist (root c hG v) v
 
 /-- Point each residual edge away from the root of its component. -/
-private def Child (c : G.Walk a a) (hG : G.Connected) (u v : V) : Prop :=
+def Child (c : G.Walk a a) (hG : G.Connected) (u v : V) : Prop :=
   (residual c).Adj u v ∧ depth c hG v = depth c hG u + 1
 
-private def Descendant (c : G.Walk a a) (hG : G.Connected) : V → V → Prop :=
+def Descendant (c : G.Walk a a) (hG : G.Connected) : V → V → Prop :=
   ReflTransGen (Child c hG)
 
-private theorem depth_eq_zero_iff (hc : UniqueCycle c) (v : V) :
+theorem depth_eq_zero_iff (hc : UniqueCycle c) (v : V) :
     depth c hG v = 0 ↔ v ∈ c.support := by
   rw [depth, (reachable_root hG v).symm.dist_eq_zero_iff]
   exact ⟨fun e => e ▸ root_mem_support hG v, fun hv => root_eq_self hc hG hv⟩
 
-private theorem residual_adj_iff_child (hc : UniqueCycle c) {u v : V} :
+theorem residual_adj_iff_child (hc : UniqueCycle c) {u v : V} :
     (residual c).Adj u v ↔ Child c hG u v ∨ Child c hG v u := by
   constructor
   · intro huv
@@ -529,12 +529,12 @@ private theorem eq_penultimate_of_child (hc : UniqueCycle c) {u v : V}
     omega
   exact (residual_acyclic hc).eq_penultimate_of_adj_end hp h.1.symm hu
 
-private theorem child_parent_unique (hc : UniqueCycle c) {u v w : V}
+theorem child_parent_unique (hc : UniqueCycle c) {u v w : V}
     (hu : Child c hG u w) (hv : Child c hG v w) : u = v := by
   obtain ⟨p, hp⟩ := (reachable_root hG w).symm.exists_isPath
   exact (eq_penultimate_of_child hc hu hp).trans (eq_penultimate_of_child hc hv hp).symm
 
-private theorem child_has_parent (hc : UniqueCycle c) {v : V} (hv : v ∉ c.support) :
+theorem child_has_parent (hc : UniqueCycle c) {v : V} (hv : v ∉ c.support) :
     ∃! u, Child c hG u v := by
   obtain ⟨p, hp⟩ := (reachable_root hG v).symm.exists_isPath
   have hne : root c hG v ≠ v := fun e => hv (e ▸ root_mem_support hG v)
@@ -548,13 +548,13 @@ private theorem child_has_parent (hc : UniqueCycle c) {v : V} (hv : v ∉ c.supp
   simp only [depth, hroot]
   omega
 
-private theorem descendant_root (hc : UniqueCycle c) {u v : V} (h : Descendant c hG u v) :
+theorem descendant_root (hc : UniqueCycle c) {u v : V} (h : Descendant c hG u v) :
     root c hG u = root c hG v := by
   induction h with
   | refl => rfl
   | tail _ hab ih => exact ih.trans (root_eq_of_reachable hc hG hab.1.reachable)
 
-private theorem descendant_depth_le {u v : V} (h : Descendant c hG u v) :
+theorem descendant_depth_le {u v : V} (h : Descendant c hG u v) :
     depth c hG u ≤ depth c hG v := by
   induction h with
   | refl => rfl
@@ -587,7 +587,7 @@ private theorem child_subtree_boundary (hc : UniqueCycle c) {p w v u : V} (hpw :
   · exact (hvc (c.snd_mem_support_of_mem_edges he)).elim
 
 /-- Each vertex belongs to the descendant set of its actual cycle root. -/
-private theorem descendant_of_root (hc : UniqueCycle c) (v : V) :
+theorem descendant_of_root (hc : UniqueCycle c) (v : V) :
     Descendant c hG (root c hG v) v := by
   generalize he : depth c hG v = n
   induction n using Nat.strong_induction_on generalizing v with
@@ -603,7 +603,7 @@ private theorem descendant_of_root (hc : UniqueCycle c) (v : V) :
       exact hpv.tail hp
 
 /-- Distinct children of one vertex have disjoint descendant sets. -/
-private theorem siblings_descendants_disjoint (hc : UniqueCycle c) {p x y v : V}
+theorem siblings_descendants_disjoint (hc : UniqueCycle c) {p x y v : V}
     (hx : Child c hG p x) (hy : Child c hG p y) (hne : x ≠ y)
     (hX : Descendant c hG x v) (hY : Descendant c hG y v) : False := by
   have he : depth c hG x = depth c hG y := hx.2.trans hy.2.symm
@@ -622,7 +622,7 @@ private theorem siblings_descendants_disjoint (hc : UniqueCycle c) {p x y v : V}
       exact ih hz
 
 /-- The neighbors in the original graph consist of the parent, the children, and cycle neighbors at roots. -/
-private theorem native_adj_iff_child_or_cycle (hc : UniqueCycle c) {m : ℕ}
+theorem native_adj_iff_child_or_cycle (hc : UniqueCycle c) {m : ℕ}
     (hlen : c.length = m + 3) (u v : V) :
     G.Adj u v ↔ Child c hG u v ∨ Child c hG v u ∨
       ∃ i j : Fin (m + 3), cycleVertex c i = u ∧ cycleVertex c j = v ∧

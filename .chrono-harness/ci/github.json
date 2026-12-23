@@ -1,0 +1,94 @@
+{
+  "schema": "chrono-github-units/v2",
+  "standalone_profile": ".chrono-harness/ci/check.json",
+  "collection": {
+    "schema": "chrono-github-ci/v4",
+    "workflow_path": ".github/workflows/harness-check.yml",
+    "name": "Chrono Harness",
+    "runs_on": "ubuntu-24.04",
+    "push_branches": [
+      "dev",
+      "main",
+      "integration-ci-harness-tests"
+    ],
+    "pull_request_branches": [
+      "dev",
+      "main",
+      "integration-ci-harness-tests"
+    ],
+    "branch_creation_base_ref": "refs/heads/dev",
+    "timeout_minutes": 45,
+    "bootstrap": [
+      "sh",
+      ".chrono-harness/ci/bootstrap.sh"
+    ],
+    "runner": ".chrono-harness/bin/chrono-harness",
+    "generator": ".chrono-harness/bin/chrono-ci",
+    "check_config": ".chrono-harness/config.json",
+    "context_path": ".chrono-harness/state/collection/event.json",
+    "artifact_directory": ".chrono-harness/state/collection/",
+    "facts_config": ".chrono-harness/config.json",
+    "checkout_action": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "upload_artifact_action": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "include_hidden_files": true
+  },
+  "units": {
+    "setup": {
+      "name": "Host installation",
+      "runs_on": "ubuntu-24.04",
+      "timeout_minutes": 45,
+      "bootstrap": [
+        "sh",
+        ".chrono-harness/ci/bootstrap.sh"
+      ],
+      "context_path": ".chrono-harness/state/setup/event.json",
+      "artifact_directory": ".chrono-harness/state/setup/"
+    }
+  },
+  "gather": {
+    "program": "gh",
+    "inherit_environment": [
+      "PATH",
+      "HOME",
+      "GH_TOKEN"
+    ],
+    "credential_environment": [
+      "GH_TOKEN"
+    ],
+    "environment": {},
+    "timeout_seconds": 60,
+    "output_limit_bytes": 8388608,
+    "manifest_path": ".chrono-harness/state/collection/manifest.json",
+    "download_directory": ".chrono-harness/state/collection/downloads/",
+    "report_path": ".chrono-harness/state/collection/gather.json"
+  },
+  "job_gating": {
+    "schema": "chrono-job-gating/v1",
+    "detector": {
+      "runs_on": "ubuntu-24.04",
+      "timeout_minutes": 45,
+      "bootstrap": [
+        "sh",
+        ".chrono-harness/ci/bootstrap.sh"
+      ],
+      "sparse_checkout": [
+        ".chrono-harness/",
+        ".github/workflows/harness-check.yml",
+        ".config/mise/conf.d/"
+      ],
+      "evidence_directory": ".chrono-harness/state/detection/"
+    },
+    "evidence_retention_days": 1
+  },
+  "full_contexts": {
+    "collection": ".chrono-harness/state/collection/full-context.json",
+    "units": {
+      "setup": ".chrono-harness/state/setup/full-context.json"
+    },
+    "worktree_origin": {
+      "retained_inputs": ".chrono-harness/state/inputs/retained.json",
+      "source": "github-branch-publication"
+    }
+  },
+  "requirements_program": ".chrono-harness/bin/chrono-judge-ci"
+}

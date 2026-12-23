@@ -1,0 +1,16 @@
+# Source 4ef84dcccb11fef5677f4785499ccd56b2f26287
+[tools."http:trureturing-reg-workspace"]
+version = "0.1.0-alpha.3.pr.241"
+bin = "trureturing-reg-workspace"
+
+[tools."http:trureturing-reg-workspace".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/reg-workspace-v0.1.0-alpha.3.pr.241/trureturing-reg-workspace-linux-aarch64"
+checksum = "sha256:b48c4590fd8215ce589024be7670ddbbe52b11ef2ff921333a89b703942633cd"
+
+[tools."http:trureturing-reg-workspace".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/reg-workspace-v0.1.0-alpha.3.pr.241/trureturing-reg-workspace-linux-x86_64"
+checksum = "sha256:2547cb52f9afda2bcf4b3e9cfe114460f9d1310b168ba385d579837fbaa2810d"
+
+[tools."http:trureturing-reg-workspace".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/reg-workspace-v0.1.0-alpha.3.pr.241/trureturing-reg-workspace-macos-aarch64"
+checksum = "sha256:2452dee64ea46fe9d29d493c5b3cba63813a0c5267c2237b5703af9cfe65dfab"

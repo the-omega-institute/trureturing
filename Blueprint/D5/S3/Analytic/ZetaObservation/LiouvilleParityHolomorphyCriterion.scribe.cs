@@ -27,7 +27,7 @@ internal sealed class LiouvilleParityHolomorphyCriterionDocument
                         + "punctured neighborhood with a local analytic germ, so the value "
                         + "assigned at an apparent singularity cannot hide a pole.")),
                 Paragraph(Text(
-                    "The Riemann hypothesis removes denominator zeros from the open "
+                    "The frozen theorem riemannHypothesis rules out denominator zeros in the open "
                         + "half-plane, while the zeta residue factorization supplies an "
                         + "analytic germ at one. Conversely, an off-line zero contributes "
                         + "positive denominator multiplicity while the doubled numerator "

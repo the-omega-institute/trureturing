@@ -468,7 +468,8 @@ private theorem super_not_extreme {Γ : SCPTP 2 2 →ₗ[ℂ] SCPTP 2 2}
   have h₂ := h.2 hminus hplus (by rwa [openSegment_symm])
   exact super_distinct (h₁.trans h₂.symm)
 
-private theorem tp_iff_choi {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+/-- Trace preservation is the identity marginal condition in the input-first Choi convention. -/
+theorem tp_iff_choi {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (φ : MatrixMap A B ℂ) :
     (∀ X, (φ X).trace = X.trace) ↔
       ∀ i j, ∑ b, inputFirstChoi φ (i,b) (j,b) = (1 : Matrix A A ℂ) i j := by

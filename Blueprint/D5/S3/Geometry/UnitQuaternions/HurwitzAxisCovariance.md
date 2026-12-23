@@ -64,7 +64,31 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.transfer`
 
 For a diagonal input vector w the i-th output is half the sum of the other two entries.
 
-**Theorem 1.6 (The first two coordinate moments).**
+**Theorem 1.6 (A constant native observation).**
+
+$$\operatorname{avgConst}\left(r\right) = r$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.avg_const` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every real r the mean of the constant address observation r equals r. Here avgConst(r) is the average of the eight identical entries.
+
+**Theorem 1.7 (Scaling an address observation).**
+
+$$\operatorname{scaledMean}\left(r, f\right) = r \cdot \operatorname{avg}\left(f\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.avg_scale` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any real r and address function f, scaledMean(r,f) averages the pointwise products r times f(a). Distributivity over the eight terms gives r times the average of f.
+
+**Theorem 1.8 (The first two coordinate moments).**
 
 $$\forall v \in \mathit{Axis},\; \forall i \in I,\; \forall j \in I,\; \operatorname{C}\left(1, v, i, j\right) = \operatorname{delta}\left(i, j\right) \cdot \frac{\operatorname{S}\left(v\right) - \operatorname{coordinateSquare}\left(v, i\right)}{2} \land \operatorname{C}\left(2, v, i, j\right) = \operatorname{delta}\left(i, j\right) \cdot \operatorname{W}\left(v, i\right)$$
 
@@ -78,7 +102,7 @@ In the formula coordinateSquare(v,i) is vᵢ², delta is the Kronecker delta, an
 
 Expanding the eight quaternion conjugations gives the first identity. Applying the complement average again gives the second. For a coordinate axis, the one-step diagonal vanishes in its original direction, while after two steps every entry is at least one quarter of its squared length.
 
-**Definition 1.7 (Two-step diagonal weight).**
+**Definition 1.9 (Two-step diagonal weight).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.weight`
 
@@ -90,7 +114,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.weight`
 
 W(v,i) denotes one quarter of the total squared length plus the i-th coordinate square, with both terms inside the numerator.
 
-**Definition 1.8 (Bilinear matrix reading).**
+**Definition 1.10 (Bilinear matrix reading).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.reading`
 
@@ -102,7 +126,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.reading`
 
 For a real three-by-three matrix D, the scalar reading on axes x and y is the sum over i and j of xᵢ Dᵢⱼ yⱼ.
 
-**Definition 1.9 (Mean squared reading with retained addresses).**
+**Definition 1.11 (Mean squared reading with retained addresses).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.observed`
 
@@ -114,7 +138,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.observed`
 
 Draw two independent trigrams on each side and square the scalar reading before averaging. Pairing left and right addresses gives a 64-letter bilateral alphabet at each of the two steps, with 4096 equally likely address histories.
 
-**Theorem 1.10 (The sharp squared-readout inequality).**
+**Theorem 1.12 (The sharp squared-readout inequality).**
 
 $$\forall D \in \mathit{Matrices},\; \forall v \in \mathit{Axis},\; \forall w \in \mathit{Axis},\; \operatorname{observed}\left(D, v, w\right) = \operatorname{weightedSquares}\left(D, v, w\right) \land \left(\frac{\operatorname{S}\left(v\right) \cdot \operatorname{S}\left(w\right) \cdot \operatorname{N}\left(D\right)}{16} \le \operatorname{observed}\left(D, v, w\right) \land \left(\exists B \in \mathit{Matrices},\; \exists x \in \mathit{Axis},\; \exists y \in \mathit{Axis},\; \operatorname{S}\left(x\right) = 1 \land \left(\operatorname{S}\left(y\right) = 1 \land \left(\operatorname{N}\left(B\right) = 1 \land \operatorname{observed}\left(B, x, y\right) = \frac{1}{16}\right)\right)\right)\right)$$
 
@@ -132,6 +156,8 @@ Independence allows the two covariance identities to be applied in sequence. Eac
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.Axis`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.avg`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.avg_const`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.avg_scale`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.coordinate_moments`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.iterate`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance.observed`

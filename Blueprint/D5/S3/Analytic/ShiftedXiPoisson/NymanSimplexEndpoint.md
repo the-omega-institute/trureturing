@@ -1,0 +1,34 @@
+# The simplex endpoint coefficient
+
+## Abstract
+
+The tetrahedral exponential average has a triangular endpoint coefficient.
+
+**Theorem 1.1 (The fourth exponent tends to negative infinity).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexEndpoint.tetrahedronAverage_endpoint_limit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexEndpoint.tetrahedronAverage_endpoint_limit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Carl de Boor (2005). *Divided Differences*. URL: <https://arxiv.org/abs/math/0502036>.
+
+*Commentary.*
+
+Fix any real α, β and γ. Let A(α, β, γ, δ) be the uniform probability average of exp(αx₁ + βx₂ + γx₃ + δx₄) over nonnegative x₁, x₂, x₃, x₄ with sum one. Let T(η) be the uniform probability average of exp(αx₁ + βx₂ + ηx₃) over nonnegative x₁, x₂, x₃ with sum one. In the coordinates used by Lean these averages are six times the tetrahedral integral and twice the triangular integral, respectively. As real λ tends to positive infinity, λ A(α, β, γ, −λ)/3 tends to T(γ).
+
+The coordinate identity gives (γ − δ) A(α, β, γ, δ)/3 = T(γ) − T(δ) for every real α, β, γ and δ, including γ = δ. At fixed x₁ and x₂ in the triangle, put R = 1 − x₁ − x₂ and integrate over 0 ≤ x₃ ≤ R with x₄ = R − x₃. The derivative of the exponential in x₃ is γ − δ times that exponential. Evaluating the exponential at the upper endpoint gives γ on R, and the lower endpoint gives δ on R. The coordinate split preserves Lebesgue volume, so the two slice endpoints integrate to the stated difference of face averages.
+
+For δ = −λ and λ + γ ≠ 0 the identity reduces the scaled average to λ/(λ + γ) · (T(γ) − T(−λ)). The ratio tends to one. The term T(−λ) tends to zero by dominated convergence because R is positive off a null edge and the integrand is bounded by exp(|α| + |β|) for λ ≥ 0.
+
+The coordinate identity is the exponential case of the divided-difference recursion with the simplex integral in de Boor, Divided Differences, equation (52). Watson’s lemma gives an alternative endpoint method. https://dlmf.nist.gov/2.3.ii
+
+In the finite-scale Nyman grid theorem, a fourth rate rₖ in [0, 1] with k(1 − rₖ) tending to a fixed λ ≥ 0 yields the factor A(α, β, γ, −λ)/3 multiplying the prefactor in the grid limit. With the other grid hypotheses in force, applying the endpoint coefficient to that factor gives a successive limit in which the cutoff tends to infinity first.
+
+## References
+
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexEndpoint.tetrahedronAverage_endpoint_limit`
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteScaleTail](NymanFiniteScaleTail.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanThreeGapSplitting](NymanThreeGapSplitting.md)
+- Dependency: [D5/S3/Quantum/Measurement/ConditionalSubentropyGuessingBound](../../Quantum/Measurement/ConditionalSubentropyGuessingBound.md)

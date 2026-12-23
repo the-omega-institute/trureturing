@@ -1,0 +1,17 @@
+# Scribe fork audit source 0e2343de15c8841cf219453b0a34500183acc75d
+[tools."http:trureturing-scribe-fork-audit"]
+version = "0.1.0-alpha.2.pr.91"
+strip_components = 1
+bin_path = "bin"
+
+[tools."http:trureturing-scribe-fork-audit".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fork-audit-v0.1.0-alpha.2.pr.91/trureturing-scribe-fork-audit-linux-x86_64.tar.gz"
+checksum = "sha256:ae2206a53c1b4e9be1a54ea3a6f10976d52f6975b8859af867bf7ac606dd3006"
+
+[tools."http:trureturing-scribe-fork-audit".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fork-audit-v0.1.0-alpha.2.pr.91/trureturing-scribe-fork-audit-linux-aarch64.tar.gz"
+checksum = "sha256:006cad1c10328a1e322ab68d60998b424e1b7bd17031c18ebbaffd0ba241583d"
+
+[tools."http:trureturing-scribe-fork-audit".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fork-audit-v0.1.0-alpha.2.pr.91/trureturing-scribe-fork-audit-macos-aarch64.tar.gz"
+checksum = "sha256:1b048edced21751ae3706a7bb48735fba401bfe729f72d78964d205040294eb2"

@@ -33,23 +33,29 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       has_work: ${{ steps.plan.outputs.has_work }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/check-staged-compiler.py
+            /.github/actions/lean-cache-shards/
+            /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
+            /Meta/compiler-release-catalog/mise.toml
+            /Meta/module-plan/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
           persist-credentials: false
       - id: plan
         uses: ./release-workflow/.github/actions/lean-publication-plan
@@ -74,7 +80,7 @@ jobs:
 
   stage:
     outputs:
-      report_sha256: ${{ steps.report_index.outputs.sha256 }}
+      report_sha256: ${{ steps.stage_index.outputs.report_sha256 }}
     needs: [plan, compile]
     if: >-
       !cancelled() &&
@@ -86,52 +92,47 @@ jobs:
       actions: read
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github
-            Meta
-            tools
+            /lake-manifest.json
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
+            /Meta/module-stage/mise.toml
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/Meta/module-stage
+          install_args: http:trureturing-compiler-cache
+          env: false
+          cache: false
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Stage and read back the immutable module index
+        id: stage_index
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
-        uses: ./.github/actions/lean-cache-shards
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        uses: ./release-workflow/.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
           operation: module-stage
-      - name: Record the staged report index digest
-        if: inputs.kind == 'report'
-        id: report_index
-        env:
-          PYTHONPATH: tools/scripts/worktree
-        run: |
-          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
-          import json
-          import sys
-          from lean_generation_plan import digest
-
-          with open(sys.argv[1]) as index:
-              print("sha256=" + digest(json.load(index)))
-          PYTHON
 
   verify:
     needs: stage
@@ -162,32 +163,38 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
-          sparse-checkout: |
-            .github
-            Meta
-            tools
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /lake-manifest.json
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
+            /Meta/module-promotion/mise.toml
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/Meta/module-promotion
+          install_args: http:trureturing-compiler-cache
+          env: false
+          cache: false
       - name: Publish the verified index
         env:
           LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
           LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
-        uses: ./.github/actions/lean-cache-shards
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        uses: ./release-workflow/.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
           operation: module-promote

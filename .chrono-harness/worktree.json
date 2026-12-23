@@ -1,7 +1,10 @@
 {
   "schema": "chrono-worktree-config/v3",
   "host_config": ".chrono-harness/config.json",
+  "diagnostics_program": "chrono-diagnostics",
+  "registration_program": "chrono-judge-registration",
   "remote": "origin",
+  "automatic_cleanup": ".chrono-harness/cleanup.json",
   "git": {
     "program": "git"
   },
@@ -32,8 +35,18 @@
     }
   },
   "timeout_seconds": 300,
-  "output_limit_bytes": 1048576,
+  "output_limit_bytes": 33554432,
   "report_directory": ".chrono-harness/state/worktrees/",
+  "check_inputs": {
+    "inputs_program": "chrono-inputs",
+    "origin_path": ".chrono-harness/state/origins/current.json",
+    "context_path": ".chrono-harness/state/local/context.json",
+    "collection_manifest": ".chrono-harness/state/collection/manifest.json",
+    "roles": {
+      "feature": "delivery",
+      "integration": "integration"
+    }
+  },
   "allocation": {
     "namespace": "lane",
     "kinds": [
@@ -51,38 +64,12 @@
     "minimum_available_percent": 5,
     "maintenance_lock": "worktree-maintenance/lock",
     "initialization_locks": "worktree-initialization",
-    "preparation": [
-      {
-        "program": "python3",
-        "args": [
-          "-I",
-          "-B",
-          ".github/scripts/install-tools.py",
-          "--cache-from",
-          "{source}"
-        ],
-        "timeout_seconds": 300,
-        "on_resume": true,
-        "when_file": "Meta/tools-release.json"
-      },
-      {
-        "program": "dotnet",
-        "args": [
-          "restore",
-          "tools/StrataLint.sln",
-          "--locked-mode"
-        ],
-        "timeout_seconds": 1800
-      }
-    ],
+    "preparation": [],
     "notification": {
-      "program": "python3",
+      "program": "make",
       "args": [
-        "-B",
-        "tools/scripts/worktree/worktree_maintenance.py",
-        "--source",
-        "{source}",
-        "notify"
+        "--no-print-directory",
+        "worktree-maintenance-notify"
       ],
       "timeout_seconds": 10
     },

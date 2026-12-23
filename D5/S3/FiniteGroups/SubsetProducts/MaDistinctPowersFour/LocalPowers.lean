@@ -8,6 +8,9 @@
 
 /- Escape audit unfinished for 4 supporting theorems. See https://github.com/the-omega-institute/trureturing/issues/32494. -/
 
+/- The §3.9 escape audit for the three exported helpers is unfinished.
+   See https://github.com/the-omega-institute/trureturing/issues/41053. -/
+
 import D5.S3.FiniteGroups.SubsetProducts.MaDistinctPowersFour.SourceClaim
 import D5.S3.FiniteGroups.SubsetProducts.MaDistinctPowersFour.OrderThree
 import D5.S3.FiniteGroups.SubsetProducts.MaDistinctPowersFour.ModularBlock
@@ -29,7 +32,7 @@ private theorem prime_gt {n p : ℕ} (h : noSmallOrders n G)
   exact h (x ^ (orderOf x / p)) p hp.two_le hle
     (orderOf_pow_orderOf_div (orderOf_pos x).ne' hd)
 
-private theorem coprime_of_bound {n k : ℕ} (h : noSmallOrders n G)
+theorem coprime_of_bound {n k : ℕ} (h : noSmallOrders n G)
     (x : G) (hk : 0 < k) (hle : k ≤ n + 1) : k.Coprime (orderOf x) := by
   by_contra hh
   obtain ⟨p, hp, hpk, hpx⟩ := Nat.Prime.not_coprime_iff_dvd.mp hh
@@ -45,7 +48,7 @@ theorem zpowers_pow_of_bound {n k : ℕ} (h : noSmallOrders n G)
 
 /-- Any generator of the trivial subgroup is the identity, so a class with
 two distinct generators has order greater than one. -/
-private theorem order_gt_one_of_distinct_generators {x y : G}
+theorem order_gt_one_of_distinct_generators {x y : G}
     (hne : x ≠ y) (h : Subgroup.zpowers x = Subgroup.zpowers y) : 1 < orderOf x := by
   have hpos := orderOf_pos x
   by_contra! hle
@@ -91,7 +94,7 @@ private theorem exists_coprime_pow {x g : G}
   exact Subgroup.mem_zpowers g
 
 /-- Coordinates of distinct generators in the full cyclic group of order `orderOf g`. -/
-private theorem cyclic_coordinates {ι : Type*} (g : G) (x : ι → G)
+theorem cyclic_coordinates {ι : Type*} (g : G) (x : ι → G)
     (hinj : Function.Injective x)
     (hz : ∀ i, Subgroup.zpowers (x i) = Subgroup.zpowers g) :
     ∃ u : ι → (ZMod (orderOf g))ˣ, Function.Injective u ∧

@@ -1,0 +1,1 @@
+{"statement_id":"sha256:969cfe19fd0c5d5c2a6983e34e1bb1bbe9c5b85c77b9385d1521ab03aa404869","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),9:Nijenhuis),11:CofinalTail),25:witnessed_tail_of_cofinal)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

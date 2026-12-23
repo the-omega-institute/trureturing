@@ -1,0 +1,1 @@
+{"statement_id":"sha256:d942c4cdc89aacf12ac2c519dd38fdbbe597e791035743c0c71cb650b65b8e37","declarations":[{"declaration_name_key":"ns(ns(n0,16:CFMPBoxExistence),16:strict_face_zero)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

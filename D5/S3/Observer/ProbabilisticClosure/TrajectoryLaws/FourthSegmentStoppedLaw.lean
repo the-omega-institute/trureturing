@@ -344,11 +344,11 @@ theorem bernoulli_alpha (r : unitInterval) :
     (bernoulliMeasure (0 : Letter) 1 r) {0} = alphaMass r := by
   simp [bernoulliMeasure, alphaMass]
 
-private theorem word_mass_append (r : unitInterval) (v w : List Letter) :
+theorem word_mass_append (r : unitInterval) (v w : List Letter) :
     wordMass r (v ++ w) = wordMass r v * wordMass r w := by
   simp [wordMass]
 
-private theorem loop_mass (r : unitInterval) (j : ℕ) :
+theorem loop_mass (r : unitInterval) (j : ℕ) :
     wordMass r (loopWord j) = (alphaMass r * betaMass r) ^ j := by
   simp [wordMass, loopWord, List.map_flatten, List.prod_flatten,
     bernoulli_alpha, alphaMass, betaMass, mul_comm]

@@ -38,7 +38,24 @@ internal sealed class AlsingBirrittellaLogNegativitySandwichDocument : IScribeDo
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("result", "The full sandwich holds", Disp(ClaimBody()),
                 "Let F be the swap and Q = Σ_i p_i (C_i tensor C_i). The partial transpose of the ensemble is QF; Q is positive semidefinite and commutes with F, and F is a self-adjoint involution. Consequently its trace norm is trace Q = Σ_i p_i (Re trace C_i)². Nonnegative principal two-by-two minors give 1 + 2 N_a(C_i) = (Re trace C_i)². Concavity of the base-two logarithm gives the lower bound. For the upper bound, the real part of each mixed entry difference dominates the weighted nonnegative principal minors, and the complex norm dominates its real part. For transpose-symmetric amplitudes, these comparisons become equalities. No commutativity between different C_i is assumed.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)))));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
+            Paragraph(
+                Text("Total-charge spectra and complete one-party marginals can coincide for a separable state "
+                    + "and a state with a negative partial transpose. In the binary-charge example, the partial "
+                    + "transpose moves the hidden coherence to the zero-imbalance block. When one edge sector is "
+                    + "absent, the coherent witness attains the sharp maximum of that block's negativity over "
+                    + "the observation fiber. The exact threshold for any zero-imbalance negative eigenvalue "
+                    + "with two populated edge sectors follows from the Frobenius bound and the flavor swap. "
+                    + "Di Giulio, Kögel and Meyer state the charged PSSY question in Section 6 of arXiv:2612.04483.")),
+            Paragraph(
+                Text("The weighted Gaussian reduction also gives an exact threshold for an interior imbalance with unequal shell weights. "
+                    + "The asymptotic negative mass vanishes when the bottom of the two-label spectrum reaches zero. "
+                    + "A variational formula for that edge gives a unique optimizing pair of probabilities when the cross covariance is positive. "
+                    + "The mass vanishes with exponent 5/2 at the threshold. "
+                    + "A missing diagonal gives a residual contribution of order the inverse bath ratio. "
+                    + "When both diagonals are missing, the contribution has order the inverse square root of that ratio.")),
+            Paragraph(
+                Text("At a charge-shell opening the weighted Gaussian model has two scales for the negative mass. The opening blocks have a free convolution of a semicircle and a reflected square Marchenko-Pastur law, while the endpoint singletons have a shifted semicircle. In the critical window the opening contribution has the same order as the exterior cutoff tail. The fraction of negative eigenvalues and their negative trace have exponents 3/2 and 5/2, respectively.")))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(

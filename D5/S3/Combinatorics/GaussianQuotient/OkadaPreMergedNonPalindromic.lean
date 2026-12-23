@@ -21,7 +21,7 @@ open Polynomial
 open scoped BigOperators
 open D5.S3.Combinatorics.CylindricPartition.LiUncuDefs (gauss)
 
-private noncomputable def qFactorial (n : ℕ) : ℤ[X] :=
+noncomputable def qFactorial (n : ℕ) : ℤ[X] :=
   ∏ h ∈ Finset.range n, (1 - X ^ (h + 1))
 
 private theorem qFactorial_succ (n : ℕ) :
@@ -86,7 +86,7 @@ def claim : Prop :=
     3 ≤ μ → StrictMono a → StrictMono b → (∀ i j, a i ≤ b j) →
       ¬ IsAlmostPalindromic (preMerged a b)
 
-private theorem factorial_identity
+theorem factorial_identity
     (n k : ℕ) (hkn : k ≤ n) :
     gauss n k * qFactorial k * qFactorial (n - k) = qFactorial n := by
   induction n generalizing k with

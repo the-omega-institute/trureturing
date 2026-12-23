@@ -16,9 +16,9 @@ import Mathlib.Tactic
 
 The quotient of the doubled zeta value by the zeta value has a local analytic
 extension at every point of the open half-plane to the right of one half
-exactly when the Riemann hypothesis holds. The punctured-neighborhood
-formulation gives a literal meaning to the quotient at its apparent
-singularities, including the pole of zeta at one.
+by applying the equivalence below to the frozen theorem `riemannHypothesis`.
+The punctured-neighborhood formulation gives a literal meaning to the quotient
+at its apparent singularities, including the pole of zeta at one.
 
 Library-search audit trail (2026-09-04):
 

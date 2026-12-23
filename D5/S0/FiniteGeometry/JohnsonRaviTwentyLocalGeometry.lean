@@ -34,7 +34,8 @@ private theorem fiber_mem (B : Finset (P × W)) (w : W) (x : P) :
   mem_productFiber (AddEquiv.refl (P × W)) B w x
 
 omit [Fintype W] in
-private theorem across_le_loss (B : Finset (P × W)) (d : P × W) (w : W) :
+/-- The drop in occupancy between a fiber and its shifted fiber is bounded by directional loss. -/
+theorem across_le_loss (B : Finset (P × W)) (d : P × W) (w : W) :
     (fiber B w).card - (fiber B (d.2 + w)).card ≤ B.card - shiftCount B d := by
   classical
   let hits := (fiber B w).filter fun x => d.1 + x ∈ fiber B (d.2 + w)
@@ -113,14 +114,14 @@ theorem loss_compl_general {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq
   unfold shiftCount
   omega
 
-private def translate (u : Cube) (X : Finset Cube) : Finset Cube :=
+def translate (u : Cube) (X : Finset Cube) : Finset Cube :=
   X.map (Equiv.addLeft u).toEmbedding
 
-@[simp] private theorem mem_translate (u x : Cube) (X : Finset Cube) :
+@[simp] theorem mem_translate (u x : Cube) (X : Finset Cube) :
     x ∈ translate u X ↔ x - u ∈ X := by
   simp [translate, mem_map_equiv, sub_eq_add_neg, add_comm]
 
-private theorem translate_add (u v : Cube) (X : Finset Cube) :
+theorem translate_add (u v : Cube) (X : Finset Cube) :
     translate (u + v) X = translate u (translate v X) := by
   ext x
   simp only [mem_translate]
@@ -191,17 +192,17 @@ private theorem translation_count_dvd (X Y : Finset Cube) (hX : X.Nonempty) :
     rw [← heq, mem_translate]
     simpa using hx
 
-private noncomputable def cross (C : Finset (Cube × F)) (u : Cube) (z : F) : ℕ :=
+noncomputable def cross (C : Finset (Cube × F)) (u : Cube) (z : F) : ℕ :=
   ((slice C z).filter fun x => u + x ∈ slice C (1 + z)).card
 
-private theorem cross_le (C : Finset (Cube × F)) (u : Cube) (z : F) :
+theorem cross_le (C : Finset (Cube × F)) (u : Cube) (z : F) :
     cross C u z ≤ min (slice C z).card (slice C (1 + z)).card := by
   classical
   apply le_min (card_filter_le _ _)
   exact card_le_card_of_injOn (fun x => u + x) (fun _ hx => (mem_filter.mp hx).2)
     (fun _ _ _ _ h => add_left_cancel h)
 
-private theorem cross_eq_sum (C : Finset (Cube × F)) (u : Cube) :
+theorem cross_eq_sum (C : Finset (Cube × F)) (u : Cube) :
     shiftCount C (u, 1) = ∑ z : F, cross C u z := by
   classical
   unfold shiftCount
@@ -215,7 +216,7 @@ private theorem cross_eq_sum (C : Finset (Cube × F)) (u : Cube) :
 
 /-- If one slice pair must attain its full matching count, its source slice
 translates onto its target whenever their occupancies agree. -/
-private theorem full_cross_forces_translation (C : Finset (Cube × F)) (u : Cube) (z : F)
+theorem full_cross_forces_translation (C : Finset (Cube × F)) (u : Cube) (z : F)
     (heq : (slice C z).card = (slice C (1 + z)).card)
     (hfull : (∑ w : F, min (slice C w).card (slice C (1 + w)).card) ≤ shiftCount C (u, 1)) :
     translate u (slice C z) = slice C (1 + z) := by
@@ -243,7 +244,7 @@ private theorem full_cross_forces_translation (C : Finset (Cube × F)) (u : Cube
 /-- At maximal overlap, a fixed orientation has at most one transverse shift
 for a matched singleton or two-point slice, and at most three for a matched
 six-point slice. Returns the more general divisibility bound. -/
-private theorem saturated_transverse_count (C : Finset (Cube × F)) (z : F)
+theorem saturated_transverse_count (C : Finset (Cube × F)) (z : F)
     (hne : (slice C z).Nonempty)
     (heq : (slice C z).card = (slice C (1 + z)).card) :
     let D := univ.filter fun u : Cube =>
@@ -312,7 +313,7 @@ private theorem sign_count {C : Finset (Cube × F)} (k : ℕ) :
 
 /-- Bounds the number of nonzero shifts attaining a given overlap by the horizontal
 pair mass and the number of saturated transverse shifts. -/
-private theorem count_high_overlap (C : Finset (Cube × F)) (k h t : ℕ)
+theorem count_high_overlap (C : Finset (Cube × F)) (k h t : ℕ)
     (hh : (slice C 0).card ^ 2 + (slice C 1).card ^ 2 + (slice C 2).card ^ 2 - C.card <
       k * (h + 1))
     (ht : (univ.filter fun u : Cube => k ≤ shiftCount C (u, 1)).card ≤ t) :
@@ -348,7 +349,7 @@ private theorem count_high_overlap (C : Finset (Cube × F)) (k h t : ℕ)
     rw [card_map, sign_count]
     omega))
 
-private theorem score_bound_at_threshold (C : Finset (Cube × F)) (R : Finset (Cube × F))
+theorem score_bound_at_threshold (C : Finset (Cube × F)) (R : Finset (Cube × F))
     (k : ℕ) (hk : 0 < k) (hR : ∀ d ∈ R, shiftCount C d ≤ k) :
     (∑ d ∈ R, shiftCount C d) ≤ (k - 1) * R.card +
       (R.filter fun d => k ≤ shiftCount C d).card := by
@@ -395,7 +396,7 @@ private theorem twelve_local_loss (A C : Finset (Cube × F))
 
 /-- Once a horizontal prefix has spent all but `m` of the horizontal score
 mass, count the remaining horizontal score and the saturated transverse shifts. -/
-private theorem tail_score_le (S A C : Finset (Cube × F)) (k m t : ℕ)
+theorem tail_score_le (S A C : Finset (Cube × F)) (k m t : ℕ)
     (hk : 0 < k) (hSA : S ⊆ A)
     (hS : ∀ d ∈ S, d.2 = 0)
     (hmass : (slice C 0).card ^ 2 + (slice C 1).card ^ 2 + (slice C 2).card ^ 2 ≤
@@ -453,7 +454,7 @@ private theorem tail_score_le (S A C : Finset (Cube × F)) (k m t : ℕ)
   have hmul := Nat.mul_le_mul_left (k - 1) hRcard
   omega
 
-private theorem shape_geometry (C : Finset (Cube × F)) (m : ℕ) (hm : C.card = m)
+theorem shape_geometry (C : Finset (Cube × F)) (m : ℕ) (hm : C.card = m)
     (hpat : PartialPattern m (slice C 0).card (slice C 1).card (slice C 2).card)
     (hm5 : m ≠ 5) (hm8 : m ≠ 8) :
     ∃ z : F,
@@ -505,7 +506,7 @@ private theorem shape_geometry (C : Finset (Cube × F)) (m : ℕ) (hm : C.card =
     · refine ⟨2, ?_, ?_, ?_⟩ <;> simp only [show (1+0:F)=1 by decide, show (1+1:F)=2 by decide, show (1+2:F)=0 by decide, ternary_sum, ha, hb, hc] <;> decide
     · refine ⟨1, ?_, ?_, ?_⟩ <;> simp only [show (1+0:F)=1 by decide, show (1+1:F)=2 by decide, show (1+2:F)=0 by decide, ternary_sum, ha, hb, hc] <;> decide
 
-private theorem horizontal_score_le (S C : Finset (Cube × F))
+theorem horizontal_score_le (S C : Finset (Cube × F))
     (hhor : ∀ d ∈ S, d.2 = 0) :
     shiftTripleCount S C ≤ (slice C 0).card ^ 2 + (slice C 1).card ^ 2 + (slice C 2).card ^ 2 := by
   classical
@@ -518,7 +519,7 @@ private theorem horizontal_score_le (S C : Finset (Cube × F))
   rw [← Finset.sum_map]
   exact sum_le_sum_of_subset hsub
 
-private theorem saturated_prefix (S C : Finset (Cube × F)) (q : ℕ)
+theorem saturated_prefix (S C : Finset (Cube × F)) (q : ℕ)
     (h0 : 0 ∈ S) (hcap : ∀ d ∈ S, C.card - shiftCount C d ≤ q)
     (hbudget : (S.card - 1) * q ≤ S.card * C.card - shiftTripleCount S C) :
     ∀ d ∈ S, d ≠ 0 → q ≤ C.card - shiftCount C d := by

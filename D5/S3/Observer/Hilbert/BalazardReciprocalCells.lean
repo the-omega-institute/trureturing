@@ -9,6 +9,7 @@
 
 import D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 import D5.S3.Observer.Hilbert.BalazardFiniteGram
+import D5.S3.Observer.Hilbert.BalazardFilteredGram
 import D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective
 import D5.S3.Observer.Hilbert.NymanHalflineMellinKernel
 
@@ -25,6 +26,7 @@ open Set MeasureTheory Finset
 open scoped BigOperators InnerProductSpace
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 open D5.S3.Observer.Hilbert.BalazardFiniteGram
+open D5.S3.Observer.Hilbert.BalazardFilteredGram
 
 abbrev Carrier := Lp ℂ 2 positiveMeasure
 
@@ -234,19 +236,20 @@ private theorem dualSynthesis_norm_sq (M : ℕ) (z : ℕ → ℂ) :
   rw [ht]
 
 /-- Every actual reciprocal-cell dual packet with zero terminal coefficient
-satisfies the constant-five Gram bound; its unused zeroth coefficient is unrestricted. -/
-private theorem dualSynthesis_norm_sq_le_five (M : ℕ) (z : ℕ → ℂ)
+satisfies the constant-64/15 Gram bound; its unused zeroth coefficient is unrestricted. -/
+private theorem dualSynthesis_norm_sq_le_sixtyfour_fifteenths (M : ℕ) (z : ℕ → ℂ)
     (hend : z (M + 1) = 0) :
-    ‖dualSynthesis M z‖ ^ 2 ≤ 5 * ∑ j ∈ range M, ‖z (j + 1)‖ ^ 2 := by
+    ‖dualSynthesis M z‖ ^ 2 ≤ (64 / 15 : ℝ) * ∑ j ∈ range M, ‖z (j + 1)‖ ^ 2 := by
   rw [dualSynthesis_norm_sq, hend, norm_zero, zero_pow (by norm_num), zero_div, sub_zero]
   let w : ℕ → ℂ := fun j => if j = 0 then 0 else z j
   have hw0 : w 0 = 0 := by simp [w]
   have hwend : w (M + 1) = 0 := by simp [w, hend]
-  have hg := balazard_gram_le_five M w hw0 hwend
+  have hg := balazard_gram_le_sixtyfour_fifteenths M w hw0 hwend
   simpa [w, sum_range_succ', Nat.add_assoc] using hg
 
 /-- The `(j+1)`st actual Balazard dual vector. Its initial positive-cell
-coefficient is zero when `j = 0`, giving the boundary vector `-2 1_(1/2,1]`. -/
+coefficient is zero when `j = 0`, giving the boundary vector
+`-2 1_(1/2,1] + (2 log 2) commonTail`. -/
 def dualVector (j : ℕ) : Carrier :=
   (j : ℂ) • reciprocalCell (j - 1) -
     (((j : ℝ) + 2 : ℝ) : ℂ) • reciprocalCell j +
@@ -287,9 +290,9 @@ private theorem dualVector_sum (M : ℕ) (z : ℕ → ℂ)
     ring
 
 /-- The actual finite Balazard dual readouts obey Bessel's inequality with
-constant five in the positive-half-line Hilbert carrier. -/
+constant 64/15 in the positive-half-line Hilbert carrier. -/
 private theorem dualVector_bessel (M : ℕ) (f : Carrier) :
-    (∑ j ∈ range M, ‖inner ℂ (dualVector j) f‖ ^ 2) ≤ 5 * ‖f‖ ^ 2 := by
+    (∑ j ∈ range M, ‖inner ℂ (dualVector j) f‖ ^ 2) ≤ (64 / 15 : ℝ) * ‖f‖ ^ 2 := by
   let b : ℕ → ℂ := fun j => inner ℂ (dualVector j) f
   let S : ℝ := ∑ j ∈ range M, ‖b j‖ ^ 2
   let W : Carrier := ∑ j ∈ range M, b j • dualVector j
@@ -304,14 +307,14 @@ private theorem dualVector_bessel (M : ℕ) (f : Carrier) :
     apply sum_congr rfl
     intro j hj
     rw [hz j hj]
-  have hWnorm : ‖W‖ ^ 2 ≤ 5 * S := by
+  have hWnorm : ‖W‖ ^ 2 ≤ (64 / 15 : ℝ) * S := by
     rw [hW]
     have he : (∑ j ∈ range M, ‖z (j + 1)‖ ^ 2) = S := by
       dsimp [S]
       apply sum_congr rfl
       intro j hj
       rw [hz j hj]
-    exact (dualSynthesis_norm_sq_le_five M z hzend).trans_eq (congrArg (5 * ·) he)
+    exact (dualSynthesis_norm_sq_le_sixtyfour_fifteenths M z hzend).trans_eq (congrArg ((64 / 15 : ℝ) * ·) he)
   have hInner : (inner ℂ W f).re = S := by
     dsimp [W, S]
     rw [sum_inner, Complex.re_sum]
@@ -329,7 +332,7 @@ private theorem dualVector_bessel (M : ℕ) (f : Carrier) :
     have hh := (sq_le_sq₀ hS0 (mul_nonneg (norm_nonneg W) (norm_nonneg f))).2 hcs
     simpa only [mul_pow] using hh
   have hprod := mul_le_mul_of_nonneg_right hWnorm (sq_nonneg ‖f‖)
-  change S ≤ 5 * ‖f‖ ^ 2
+  change S ≤ (64 / 15 : ℝ) * ‖f‖ ^ 2
   by_cases hS : S = 0
   · rw [hS]
     positivity
@@ -532,18 +535,27 @@ theorem dualVector_synthesis_inner (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
   split_ifs <;> simp [div_eq_mul_inv]
 
 /-- The complete normalized divisor-jump series converges and is bounded by
-five times the squared norm of the literal positive-half-line synthesis. -/
-theorem synthesis_jump_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
+sixty-four fifteenths times the squared norm of the literal positive-half-line synthesis. -/
+theorem synthesis_jump_energy_sixtyfour_fifteenths (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
     Summable (fun j : ℕ => ‖jumpReadout N c (j + 1)‖ ^ 2) ∧
       (∑' j : ℕ, ‖jumpReadout N c (j + 1)‖ ^ 2) ≤
-        5 * ‖D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c‖ ^ 2 := by
+        (64 / 15 : ℝ) * ‖D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c‖ ^ 2 := by
   have hfinite (M : ℕ) : (∑ j ∈ range M, ‖jumpReadout N c (j + 1)‖ ^ 2) ≤
-      5 * ‖D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c‖ ^ 2 := by
+      (64 / 15 : ℝ) * ‖D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c‖ ^ 2 := by
     simpa only [dualVector_synthesis_inner] using
       dualVector_bessel M
         (D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c)
   have hnonneg (j : ℕ) : 0 ≤ ‖jumpReadout N c (j + 1)‖ ^ 2 := sq_nonneg _
   exact ⟨summable_of_sum_range_le hnonneg hfinite,
     Real.tsum_le_of_sum_range_le hnonneg hfinite⟩
+
+/-- The complete normalized divisor-jump energy also obeys the constant-five bound. -/
+theorem synthesis_jump_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
+    Summable (fun j : ℕ => ‖jumpReadout N c (j + 1)‖ ^ 2) ∧
+      (∑' j : ℕ, ‖jumpReadout N c (j + 1)‖ ^ 2) ≤
+        5 * ‖D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c‖ ^ 2 := by
+  obtain ⟨hs, hb⟩ := synthesis_jump_energy_sixtyfour_fifteenths N c
+  refine ⟨hs, hb.trans ?_⟩
+  exact mul_le_mul_of_nonneg_right (by norm_num : (64 / 15 : ℝ) ≤ 5) (sq_nonneg _)
 
 end D5.S3.Observer.Hilbert.BalazardReciprocalCells

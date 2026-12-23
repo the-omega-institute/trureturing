@@ -41,7 +41,7 @@ jobs:
       skipped_unpinned: ${{ steps.pin.outputs.skipped_unpinned }}
       superseded: ${{ steps.pin.outputs.superseded }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
@@ -62,13 +62,13 @@ jobs:
         if: steps.pin.outputs.skipped_unpinned == 'true'
         run: echo 'Protected dev advanced before this publication chose a source.'
       - if: steps.pin.outputs.upload == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/pin/source
       - name: Start the release deployment
         if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
         with:
@@ -87,23 +87,29 @@ jobs:
     outputs:
       source: ${{ needs.pin.outputs.source }}
       has_work: ${{ steps.plan.outputs.has_work }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.pin.outputs.source }}
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/check-staged-compiler.py
+            /.github/actions/lean-cache-shards/
+            /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
+            /Meta/compiler-release-catalog/mise.toml
+            /Meta/module-plan/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
           persist-credentials: false
       - id: plan
         uses: ./release-workflow/.github/actions/lean-publication-plan
@@ -125,8 +131,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       STRATALINT_CACHE_WRITES: 'true'
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.source }}
           sparse-checkout: |
@@ -134,22 +141,29 @@ jobs:
             Meta
             tools
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
+            /.config/mise/conf.d/reg-workspace.toml
+            /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/check-staged-compiler.py
+            /Meta/module-plan/mise.toml
           persist-credentials: false
-      - name: Install release tools and the protected compiler coordinator
-        run: |
-          bash release-workflow/.github/scripts/install-release-tools.sh
-          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-reg-workspace
+          env: false
+          cache: false
+      - name: Select the protected compiler coordinator
+        run: cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ github.run_id }}
@@ -160,14 +174,14 @@ jobs:
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/compiler-resume/module-plan.json
             ${{ runner.temp }}/compiler-resume/compiler-producer/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: compiler-pending-${{ github.run_attempt }}
           path: ${{ runner.temp }}/compiler-resume/pending.json
@@ -187,8 +201,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       STRATALINT_CACHE_WRITES: 'true'
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.source }}
           sparse-checkout: |
@@ -196,22 +211,33 @@ jobs:
             Meta
             tools
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
+            /.config/mise/conf.d/reg-workspace.toml
+            /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/check-staged-compiler.py
+            /Meta/module-plan/mise.toml
+            /Meta/compiler-matrix-publisher/mise.toml
+            /Meta/compiler-ready/mise.toml
+            /Meta/publisher-dispatch/mise.toml
+            /Meta/staged-compiler-check/mise.toml
           persist-credentials: false
-      - name: Install release tools and the protected compiler coordinator
-        run: |
-          bash release-workflow/.github/scripts/install-release-tools.sh
-          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-reg-workspace
+          env: false
+          cache: false
+      - name: Select the protected compiler coordinator
+        run: cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
         if: github.run_attempt == 1
         with:
@@ -234,14 +260,24 @@ jobs:
       - name: Recheck the assembled compiler release on retry
         if: github.run_attempt > 1
         id: staged
-        run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/release-workflow/Meta/staged-compiler-check/mise.toml
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          mise -C release-workflow/Meta/staged-compiler-check install http:trureturing-compiler-cache
+          mise -C release-workflow/Meta/staged-compiler-check exec http:trureturing-compiler-cache -- \
+            trureturing-compiler-publication check-staged-compiler \
+              --repository "$GITHUB_WORKSPACE" --plan "$RUNNER_TEMP/module-plan.json"
       - name: Refresh unfinished compiler work on retry
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}

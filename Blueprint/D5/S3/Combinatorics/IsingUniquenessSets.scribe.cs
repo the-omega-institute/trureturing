@@ -8,7 +8,7 @@ internal sealed class IsingUniquenessSetsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/IsingUniquenessSets.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/skalski2025level");
+        LibraryNoteRef.Create("D5/L/SpinModels/skalski2025level");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "On the cube of sign vectors, the Walsh functions of degree at most two span the Ising space. A set of points is a set of uniqueness for the nonnegative cone of this space when the only nonnegative function of the space vanishing there is zero; the smallest such set has k + 1 points for every k at least three.",

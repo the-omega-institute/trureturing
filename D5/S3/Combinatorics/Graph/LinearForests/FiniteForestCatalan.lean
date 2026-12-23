@@ -153,7 +153,7 @@ private lemma forest_path_order {α : Type u} [Fintype α] [DecidableEq α]
       · left; omega
       · right; omega
 
-private lemma partition_congr {α R : Type*} [DecidableEq α] [CommRing R]
+lemma partition_congr {α R : Type*} [DecidableEq α] [CommRing R]
     (G H : SimpleGraph α) [DecidableRel G.Adj] [DecidableRel H.Adj]
     (V : Finset α) (h : ∀ x ∈ V, ∀ y ∈ V, G.Adj x y ↔ H.Adj x y) (w : α → R) :
     partition G V w = partition H V w := by
@@ -177,7 +177,7 @@ private lemma partition_edge_absent {α R : Type*} [DecidableEq α] [CommRing R]
   have hyu : y ≠ u := fun he => hu (he ▸ hy)
   simp [sup_adj, edge_adj, hxu, hyu]
 
-private lemma partition_add_edge {α R : Type*} [DecidableEq α] [CommRing R]
+lemma partition_add_edge {α R : Type*} [DecidableEq α] [CommRing R]
     (G : SimpleGraph α) [DecidableRel G.Adj] (V : Finset α) (u v : α)
     (hu : u ∈ V) (hv : v ∈ V) (hne : u ≠ v) (hn : ¬G.Adj u v) (w : α → R) :
     partition G V w = partition (G ⊔ edge u v) V w + w u * w v *

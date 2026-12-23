@@ -1,5 +1,13 @@
 {
   "schema": "ci-check-input-registration-v2",
+  "published_materials": {
+    "tools/StrataLint.Cli/packages.lock.json": "2c80a7932d0c8d02637f0208cf390d8161037521cef39e57bc43de13125ca640",
+    "tools/StrataLint.Engine/packages.lock.json": "ef6f02bff6f0e3504bd7f64b60b3a4027b121231a8ce264bb8adea22b7d10da1",
+    "tools/StrataLint.Lean/packages.lock.json": "60433f5d73844d74e014ce0871742ea5735b18b50d3170469f8a811b1c2a6470",
+    "tools/StrataLint.Scribe/packages.lock.json": "c9554a0f0325a8ca72b00849b0a9244317d0844b2ac9891434af710634653a04",
+    "tools/Trureturing.Truth/packages.lock.json": "88a924ca40b4b0444dc1da500f960c91733807b1f6111067c21db5944cf83170",
+    "tools/TOWER.yaml": "f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d"
+  },
   "checks": [
     {
       "id": "SL-003",
@@ -44,6 +52,8 @@
         "tools/StrataLint.Scribe/packages.lock.json",
         "tools/Trureturing.Truth/packages.lock.json",
         "*.json",
+        ".config/mise/conf.d/reg-interface.toml",
+        ".config/mise/conf.d/reg-workspace.toml",
         "Reg/lakefile.toml",
         "Reg/lake-manifest.json",
         "Meta/**/*.json",

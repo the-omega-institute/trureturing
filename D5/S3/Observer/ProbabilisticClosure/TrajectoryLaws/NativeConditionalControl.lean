@@ -153,6 +153,13 @@ def posterior (μ : PMF Depth) (h : List Operation) (c : AcquiredNativeState)
     (ne_of_gt (normalizer_bounds μ h c hc).1)
     (ne_top_of_le_ne_top ENNReal.one_ne_top (normalizer_bounds μ h c hc).2)
 
+/-- The posterior mass at a depth is the normalized prior-likelihood product.
+This equation is available without unfolding the posterior implementation. -/
+theorem posterior_apply (μ : PMF Depth) (h : List Operation) (c : AcquiredNativeState)
+    (hc : run h = some c) (k : Depth) :
+    posterior μ h c hc k = μ k * likelihood h k * (normalizer μ h)⁻¹ := by
+  simp only [posterior, PMF.normalize_apply, normalizer]
+
 set_option maxHeartbeats 2000000 in
 private theorem raw_product (r : unitInterval) :
     rawReadLaw r = Measure.infinitePi (fun _ : ℕ => bernoulliMeasure (0 : Letter) 1 r) := by

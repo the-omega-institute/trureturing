@@ -16,15 +16,8 @@ import Batteries.Tactic.OpenPrivate
 
 namespace D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic
 
-open private residual_adj_or_cycle_edge cycleVertex cycleVertex_injective mem_cycleSupport_iff
-    cycleVertex_adj_iff root root_mem_support root_eq_of_reachable root_eq_self selectedIndices
-    mem_selectedIndices isFort_of_second_neighbor two_selected_cycle_vertices
-    selectedIndices_full_or_arc Child Descendant depth_eq_zero_iff descendant_root
-    child_subtree_boundary descendant_of_root native_adj_iff_child_or_cycle ParentClosed
-    AtMostOneWhiteChild parentClosed_of_connected ParentClosed.ancestor_mem ParentClosed.root_mem
-    connected_of_parentClosed_and_cycle atMostOneWhiteChild_of_forces force_after_cycle
-    chronological_force_after_cycle
-  from D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.NativeForest
+open D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic (residual_adj_or_cycle_edge cycleVertex cycleVertex_injective mem_cycleSupport_iff cycleVertex_adj_iff root root_mem_support root_eq_of_reachable root_eq_self Child Descendant depth_eq_zero_iff descendant_root descendant_of_root native_adj_iff_child_or_cycle)
+open private selectedIndices mem_selectedIndices isFort_of_second_neighbor two_selected_cycle_vertices selectedIndices_full_or_arc child_subtree_boundary ParentClosed AtMostOneWhiteChild parentClosed_of_connected ParentClosed.ancestor_mem ParentClosed.root_mem connected_of_parentClosed_and_cycle atMostOneWhiteChild_of_forces force_after_cycle chronological_force_after_cycle from D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.NativeForest
 
 open private enumerator enumerator_coeff restrict mem_restrict packedFamily mem_packedFamily_iff_restrict
     enumerator_packedFamily UnaryBelow RootedValid validFamily rootStateFamily mem_rootStateFamily

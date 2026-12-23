@@ -26,7 +26,7 @@ The finite set consists of all integers in the closed interval from 1 through fl
 
 Applying the all-tie bounds to the least canonical sources proves literal OriginalBounds. Strict label separation gives both endpoint inequalities 2*R<p,r on every original good edge without any source-order hypothesis. Empty windows and empty good-edge sets remain valid. The definitions of the objective, full maximality, original label interval and selectedDomain are unchanged.
 
-This conditional construction neither supplies the positive integer witness from RH failure nor proves cofinality, good-edge existence, positive selected mass, signed endpoint or late-row estimates, normalizer transfer, a favorable signed prime moment, or RH.
+This conditional construction neither supplies the positive integer witness required by the right-half-strip reduction nor proves cofinality, good-edge existence, positive selected mass, signed endpoint or late-row estimates, normalizer transfer, a favorable signed prime moment, or RH.
 
 ## References
 

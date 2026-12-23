@@ -157,7 +157,9 @@ theorem rh_canonical_li_disk_summable (hRH : RiemannHypothesis)
     NNReal.abs_eq] using hs
 
 /-- An actual canonical equivalence, with no external Li criterion and no
-coefficient-sign premise. The original arithmetic condition remains unproved. -/
+coefficient-sign premise. Applying `rh_canonical_li_disk_summable` to the frozen
+theorem `riemannHypothesis` in `D5.S3.Zeros.GRH` gives absolute summability at
+every nonnegative radius below one. -/
 theorem rh_iff_canonical_li_disk_summable :
     RiemannHypothesis ↔ ∀ r : ℝ≥0, r < 1 →
       Summable (fun n : ℕ => |canonicalLiCoefficient (n + 1)| * (r : ℝ) ^ n) :=

@@ -12,8 +12,7 @@ from unittest.mock import patch
 
 workers = importlib.import_module("omega-ci-workers")
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
-from ci_contract import load, selection
+from omega_test_selection import selected_hits
 
 
 def key(index):
@@ -222,9 +221,9 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(seconds, 1)
 
     def test_product_and_checkpoint_changes_select_the_required_unit(self):
-        contract, _ = load(ROOT)
         paths = {
-            ".github/scripts/omega-current-products.py": True,
+            "Meta/compiler-ready/mise.toml": True,
+            "Meta/omega-product-restore/mise.toml": True,
             ".github/actions/lean-compile-checkpoint/action.yml": True,
             ".github/actions/lean-compile-checkpoint/run.mjs": True,
             ".github/scripts/test-omega-current-products.py": False,
@@ -232,7 +231,7 @@ class WorkerTests(unittest.TestCase):
         for purpose in ("pull-request", "push"):
             for path, expected in paths.items():
                 with self.subTest(path=path, purpose=purpose):
-                    self.assertEqual(selection(contract, [path], purpose)["hits"]["omega-consumer"], expected)
+                    self.assertEqual(selected_hits(ROOT, [path], purpose)["omega-consumer"], expected)
 
     def test_small_plan_uses_one_runner(self):
         units = [unit(1, []), unit(2, [1])]
@@ -309,6 +308,16 @@ class WorkerTests(unittest.TestCase):
             result = workers.layout(self.plan)
         self.assertEqual(result["0-0"]["exports"], [key(0), key(1)])
         self.assertEqual(result["1-0"]["exports"], [key(2)])
+
+    def test_sealed_result_still_requires_a_valid_compiler_receipt(self):
+        layout = self.write_plan([unit(0, [])])
+        first = self.parts / "0-0"
+        first.mkdir()
+        rows = {key(0): dict(self.units[key(0)], bytes=1 << 64, sha256="7"*64, version="1")}
+        workers.dump(first / "result.json", rows)
+        workers.seal(self.plan, "0-0", first / "result.json")
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            workers.complete(self.plan, layout, self.parts, ["0-0"])
 
     def test_assignment_only_receives_verified_ancestors_and_seals_exact_results(self):
         self.write_plan([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2])])

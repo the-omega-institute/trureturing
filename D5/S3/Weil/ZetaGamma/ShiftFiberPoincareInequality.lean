@@ -28,7 +28,8 @@ def shiftFiberCount (L a : ℝ) : ℕ :=
 def shiftFiberGap (L a : ℝ) : ℝ :=
   4 * Real.sin (Real.pi / (2 * (shiftFiberCount L a + 1 : ℝ))) ^ 2
 
-private theorem finite_complex_path_gap (N : ℕ) (hN : 1 ≤ N) (c : Fin N → ℂ) :
+/-- The zero-boundary first-difference energy controls the mass of a complex path. -/
+theorem finite_complex_path_gap (N : ℕ) (hN : 1 ≤ N) (c : Fin N → ℂ) :
     4 * Real.sin (Real.pi / (2 * (N + 1 : ℝ))) ^ 2 *
         (∑ i : Fin N, Complex.normSq (c i)) ≤
       ∑ j : Fin (N + 1), Complex.normSq

@@ -4,15 +4,23 @@ on:
     paths:
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
-      - 'Meta/tools-release.json'
+      - '.github/scripts/read-module-reports.py'
+      - '.github/scripts/test-read-module-reports.py'
+      - '.github/scripts/truth-mirror.py'
+      - '.github/scripts/test-truth-mirror.py'
   push:
     branches: [dev, 'integration-**']
     paths:
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
-      - 'Meta/tools-release.json'
+      - '.github/scripts/read-module-reports.py'
+      - '.github/scripts/test-read-module-reports.py'
+      - '.github/scripts/truth-mirror.py'
+      - '.github/scripts/test-truth-mirror.py'
 permissions:
   contents: read
+  packages: read
+  attestations: read
 jobs:
   verify:
     runs-on: ubuntu-24.04-arm
@@ -20,24 +28,34 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      - name: Exercise public mirror verification and Latest recovery
+        run: |
+          python3 -B .github/scripts/test-read-module-reports.py
+          python3 -B .github/scripts/test-truth-mirror.py
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
-      - name: Download the published archive and external record
-        run: |
-          set -euo pipefail
-          digest=c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
-          tag="truth-release-$digest"
-          base="https://github.com/the-omega-institute/trureturing/releases/download/$tag"
-          mkdir "$RUNNER_TEMP/truth-assets"
-          cd "$RUNNER_TEMP/truth-assets"
-          curl -fsSL "$base/$tag.tar.gz" -o "$tag.tar.gz"
-          curl -fsSL "$base/truth-release-publication.v1.json" -o truth-release-publication.v1.json
-          echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $tag.tar.gz" | sha256sum -c -
-      - id: verify
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
         with:
-          assets: ${{ runner.temp }}/truth-assets
+          version: 1.3.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Read back the three public assets and verify the historical OCI attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIRROR_TAG: truth-release-c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
+          PINNED_SOURCE: 5ad2c386f72d1b7f2996b499ab79ac4d1c9d97ea
+        run: |
+          python3 -I .github/scripts/truth-mirror.py verify
+          cd "$RUNNER_TEMP/truth-public-mirror"
+          echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $MIRROR_TAG.tar.gz" | sha256sum -c -
+      - id: verify
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
+        with:
+          assets: ${{ runner.temp }}/truth-public-mirror
           digest: sha256:c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
       - name: Check the hash returned from the archived publication
         env:
@@ -53,7 +71,7 @@ jobs:
       - name: Replay the protected publisher and rejected inputs using the historical record
         run: |
           rustup run 1.95.0 rustc --edition=2021 truth-publication-producer/verification/publication.rs -o "$RUNNER_TEMP/truth-admit"
-          python3 truth-publication-producer/tests/truth_publication.py "$RUNNER_TEMP/truth-admit" "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json"
+          python3 truth-publication-producer/tests/truth_publication.py "$RUNNER_TEMP/truth-admit" "$RUNNER_TEMP/truth-public-mirror/truth-release-publication.v1.json"
       - name: Check out the immutable source used to issue the historical release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -62,7 +80,7 @@ jobs:
           sparse-checkout: Golden/Frozen/state
           persist-credentials: false
       - id: exporter
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@391b9093ccac687d0f720619e55a4fb026e0c6db
       - name: Compare the regenerated export with the published bytes
         env:
           EXPORTER: ${{ steps.exporter.outputs.executable }}
@@ -70,40 +88,89 @@ jobs:
           set -euo pipefail
           bundle="$RUNNER_TEMP/historical-export"
           mkdir "$bundle"
-          tar -xzf "$RUNNER_TEMP"/truth-assets/truth-release-*.tar.gz -C "$bundle" \
+          tar -xzf "$RUNNER_TEMP"/truth-public-mirror/truth-release-*.tar.gz -C "$bundle" \
             ./truth-graph.v1.json ./raw-lean-report.json ./truth-export.v1.json
           "$EXPORTER" historical-source/Golden/Frozen/state "$bundle/truth-graph.v1.json" \
             "$bundle/raw-lean-report.json" "$(git -C historical-source rev-parse HEAD)" \
             "$(git -C historical-source rev-parse 'HEAD^{tree}')" "$bundle/regenerated.json"
           cmp "$bundle/regenerated.json" "$bundle/truth-export.v1.json"
-      - name: Resolve the assembler selected by the workflow tools pin
-        id: assembler
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          commit=$(python3 -I .github/scripts/install-tools.py --print-source)
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-      - name: Check out the release assembler
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-tools
-          ref: ${{ steps.assembler.outputs.commit }}
-          path: assembler
-          persist-credentials: false
       - name: Check out the assembler's pinned test fixture
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 25e45b4d5ff0ef4e26d1d29839131c5ad6411ccd
           path: issuer-fixture
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /D5/S3/Midline/GoldenSpectralMarker.lean
+            /Blueprint/D5/S3/Midline/GoldenSpectralMarker.scribe.cs
+            /Blueprint/D5/S3/Midline/GoldenSpectralMarker.md
+            /Golden/Projection/statement-projection-pilot-v1.json
+            /Golden/Projection/statement-projection-expansion-v1.json
           persist-credentials: false
       - name: Compare every issued artifact and DAG with the managed assembler
+        uses: the-omega-institute/trureturing-harness-scribe/actions/compare-truth-assembly@e817fbf805fc65e0e19671fab90d7a5fce1148e3
+        with:
+          fixture: issuer-fixture
+          exporter: ${{ steps.exporter.outputs.executable }}
+      - name: Check out the pinned Truth publisher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-truth
+          ref: 506315c72041d5da62edc00c5498ca9313ac9689
+          path: truth-tools
+          persist-credentials: false
+      - name: Check out the Scribe projects used by the Truth publisher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: 391b9093ccac687d0f720619e55a4fb026e0c6db
+          path: truth-tools/scribe
+          persist-credentials: false
+      - name: Install the pinned Lean closure checker
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        with:
+          version: 2026.11.12
+          working_directory: Meta/truth-lean-closure
+          install_args: http:trureturing-lean-deposit
+          cache: false
+      - name: Compare the selected publication programs with the managed predecessor
+        working-directory: truth-tools
         env:
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_BUNDLER: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_SNAPSHOT: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_REUSE: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_GRAPH: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_TOPOLOGY: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_DOCUMENTS: ${{ steps.exporter.outputs.executable }}
         run: |
           set -euo pipefail
-          test -x "$TRUTH_RELEASE_NATIVE_EXPORTER"
-          python3 assembler/.github/scripts/install-fixture.py issuer-fixture
-          cd issuer-fixture
+          cp -R ../issuer-fixture/{Blueprint,D5,Golden} .
+          checker=$(mise -q -C ../Meta/truth-lean-closure which trureturing-lean-deposit --tool http:trureturing-lean-deposit)
+          test -x "$checker"
+          export TRUTH_RELEASE_NATIVE_CLOSURE="$checker"
           project=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
           dotnet restore --locked-mode "$project"
-          dotnet test --no-restore -c Release "$project" --filter 'FullyQualifiedName~NativeExporterMatchesManagedBundleAndDag'
+          results=$(mktemp -d "$RUNNER_TEMP/truth-tests.XXXXXXXX")
+          dotnet test --no-restore -c Release "$project" \
+            --logger "trx;LogFileName=truth.trx" --results-directory "$results" \
+            --filter 'FullyQualifiedName~AllNativeTruthPrograms|FullyQualifiedName~NativeDocumentsKeepResolvedEdgesAndUnresolvedCount|FullyQualifiedName~PublicationProjectsPackWithAnExternalLiteratureReference' \
+            -- RunConfiguration.TreatNoTestsAsError=true xUnit.FailSkips=true
+          python3 -I - "$results/truth.trx" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          prefix = "StrataLint.Tests.TruthReleaseCommandTests."
+          matrix = "AllNativeTruthProgramsMatchTheManagedPredecessorAndRequireEachSelection"
+          expected = [
+              f"{matrix}(documents: False)",
+              f"{matrix}(documents: True)",
+              "NativeDocumentsKeepResolvedEdgesAndUnresolvedCount",
+              "PublicationProjectsPackWithAnExternalLiteratureReference",
+          ]
+          results = ET.parse(sys.argv[1]).findall("./{*}Results/{*}UnitTestResult")
+          actual = sorted((r.attrib["testName"], r.attrib["outcome"]) for r in results)
+          if actual != sorted((prefix + name, "Passed") for name in expected):
+              sys.exit(f"Unexpected Truth comparison results: {actual}")
+          print("Verified all four Truth publication comparisons")
+          PY

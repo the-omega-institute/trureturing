@@ -1,11 +1,13 @@
 """Select published report rows and fetch replacement ZIPs from the published report shards."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -17,6 +19,8 @@ from urllib.parse import quote
 REPORT_TAG = re.compile(r"lean-modules-([0-9a-f]{40})-report")
 REPORT_ASSET_TAG = re.compile(REPORT_TAG.pattern + r"(?:-part-([2-9]|[1-9][0-9]+))?")
 PUBLICATION = "truth-release-publication.v1.json"
+TRUTH_TAG = r"truth-release-([0-9a-f]{64})"
+OID = r"[0-9a-f]{40}"
 BUNDLE_FILES = {
     PUBLICATION, "release-manifest.v1.json", "source-snapshot.v1.json", "truth-graph.v1.json",
     "raw-lean-report.json", "truth-export.v1.json", "blueprint-index.v1.json", "SHA256SUMS",
@@ -55,36 +59,111 @@ def copy_reports(shard, members, destination):
         raise ValueError(f"report shard is missing {min(missing)}")
 
 
-def select_release(repository, source, *, retry=False):
+def gh_read(*args):
+    pin = Path(__file__).resolve().parents[1] / "actions/lean-cache-shards/pin-source.py"
+    return runpy.run_path(str(pin))["gh_read"](*args)[0]
+
+
+def history_query(repository, query, **variables):
     owner, name = repository.split("/")
+    args = ["api", "graphql", "--include", "-f", "query=" + query, "-f", "owner=" + owner, "-f", "name=" + name]
+    for key, value in variables.items():
+        if value is not None:
+            args.extend(["-f", f"{key}={value}"])
+    response = json.loads(gh_read(*args))
+    if response.get("errors"):
+        raise ValueError(f"GitHub release history query failed: {response['errors']}")
+    return response["data"]["repository"]
+
+
+def published_truth_releases(repository):
     query = """
       query($owner: String!, $name: String!, $endCursor: String) {
         repository(owner: $owner, name: $name) {
           releases(first: 100, after: $endCursor) {
-            nodes { tagName tagCommit { oid } publishedAt isPrerelease isDraft }
+            nodes {
+              tagName publishedAt isPrerelease isDraft
+              releaseAssets(first: 4) { nodes { name size digest } }
+            }
             pageInfo { hasNextPage endCursor }
           }
         }
       }"""
-    raw = subprocess.check_output([
-        "gh", "api", "graphql", "--paginate", "--slurp", "-f", "query=" + query,
-        "-f", "owner=" + owner, "-f", "name=" + name,
-    ])
-    releases = sorted((r for page in json.loads(raw) for r in page["data"]["repository"]["releases"]["nodes"]
-                       if not r["isDraft"] and not r["isPrerelease"]
-                       and re.fullmatch(r"truth-release-[0-9a-f]{64}", r["tagName"])),
-                      key=lambda r: r["publishedAt"], reverse=True)
-    for release in releases:
-        if release["tagCommit"]["oid"] == source:
+    releases = []
+    cursor = None
+    while True:
+        page = history_query(repository, query, endCursor=cursor)["releases"]
+        releases.extend(r for r in page["nodes"] if not r["isDraft"] and not r["isPrerelease"]
+                        and re.fullmatch(TRUTH_TAG, r["tagName"]))
+        if not page["pageInfo"]["hasNextPage"]:
+            return sorted(releases, key=lambda r: r["publishedAt"], reverse=True)
+        next_cursor = page["pageInfo"]["endCursor"]
+        if not next_cursor or next_cursor == cursor:
+            raise ValueError("invalid public Truth release cursor")
+        cursor = next_cursor
+
+
+def release_digest(tag):
+    match = re.fullmatch(TRUTH_TAG, tag)
+    if not match:
+        raise ValueError(f"invalid Truth release tag: {tag!r}")
+    return "sha256:" + match[1]
+
+
+def publication_source(tag, record):
+    if (record["schema"] != "truth-release-publication.v1" or record["release_digest"] != release_digest(tag)
+            or not re.fullmatch(OID, record["source_commit"])):
+        raise ValueError(f"publication record disagrees with the release tag: {tag}")
+    return record["source_commit"]
+
+
+def checked_asset(path, release):
+    asset, = [row for row in release["releaseAssets"]["nodes"] if row["name"] == path.name]
+    with path.open("rb") as stream:
+        digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != asset["digest"] or path.stat().st_size != asset["size"]:
+        raise ValueError(f"asset differs from published digest or size: {path.name}")
+
+
+def release_source(repository, release):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / PUBLICATION
+        tag = release["tagName"]
+        download(f"https://github.com/{repository}/releases/download", tag, PUBLICATION, path)
+        checked_asset(path, release)
+        return publication_source(tag, json.loads(path.read_bytes()))
+
+
+def source_history(repository):
+    # Preserve publication order while fetching only small records in bounded batches.
+    releases = published_truth_releases(repository)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for start in range(0, len(releases), 12):
+            batch = releases[start:start + 12]
+            sources = pool.map(lambda row: release_source(repository, row), batch)
+            for release, source in zip(batch, sources):
+                yield dict(release, source_commit=source)
+
+
+def compare_sources(repository, base, head):
+    if base == head:
+        return "identical"
+    body = gh_read("api", "--include", f"repos/{repository}/compare/{base}...{head}?per_page=1")
+    return json.loads(body)["status"]
+
+
+def select_release(repository, source, *, retry=False):
+    if not re.fullmatch(OID, source):
+        raise ValueError("invalid pinned Truth source")
+    releases = []
+    for release in source_history(repository):
+        if release["source_commit"] == source:
             return None, release
+        releases.append(release)
     predecessor = None
     for release in releases:
-        previous = release["tagCommit"]["oid"]
-        status = subprocess.check_output([
-            "gh", "api", f"repos/{repository}/compare/{previous}...{source}?per_page=1",
-            "--jq", ".status",
-        ], text=True).strip()
-        if status == "behind":
+        status = compare_sources(repository, release["source_commit"], source)
+        if status in ("identical", "behind"):
             return None, release
         if status == "ahead" and predecessor is None:
             predecessor = release
@@ -138,7 +217,7 @@ def copy_base_bundle(archive, destination):
 
 def compatible_report(path):
     # Use the exact envelope produced by the source checkout's Inspector.
-    sys.path.insert(0, str(Path.cwd() / "tools/lean-inspector"))
+    sys.path.insert(0, os.environ.get("TRUTH_RELEASE_INSPECTOR") or str(Path.cwd() / "tools/lean-inspector"))
     import materials
 
     empty = materials.canonical_json({"modules": [], "schema": materials.REPORT_SCHEMA})
@@ -153,11 +232,12 @@ def compatible_report(path):
 
 def prepare_base(base, index, release, stage, destination):
     tag = release["tagName"]
-    source = release["tagCommit"]["oid"]
-    asset = stage / "previous"
+    asset = stage / PUBLICATION
     download(base, tag, PUBLICATION, asset)
+    checked_asset(asset, release)
     coordinate = json.loads(asset.read_bytes())
-    if coordinate["source_commit"] != source or coordinate["release_digest"] != "sha256:" + tag.removeprefix("truth-release-"):
+    source = publication_source(tag, coordinate)
+    if source != release["source_commit"]:
         raise ValueError(f"published coordinate differs from its release: {tag}")
 
     previous_version = "lean-modules-" + source + "-report"
@@ -170,7 +250,9 @@ def prepare_base(base, index, release, stage, destination):
     reusable = {name for name, row in index["targets"].items()
                 if name in old and row["key"] == old[name]["key"]}
 
-    download(base, tag, tag + ".tar.gz", asset)
+    asset = stage / (tag + ".tar.gz")
+    download(base, tag, asset.name, asset)
+    checked_asset(asset, release)
     bundle = stage / "bundle"
     bundle.mkdir()
     if not copy_base_bundle(asset, bundle):
@@ -190,7 +272,7 @@ def read_reports(base, version, destination, *, base_directory=None, previous=No
     if not tag:
         raise ValueError(f"invalid report release: {version}")
     source = tag[1]
-    if previous and previous["tagCommit"]["oid"] == source:
+    if previous and previous["source_commit"] == source:
         print(f"Source {source} is published as {previous['tagName']}", flush=True)
         return previous["tagName"]
 
@@ -227,7 +309,7 @@ if __name__ == "__main__" and sys.argv[1:2] == ["select"]:
     if args.selection:
         args.selection.write_text(json.dumps(previous))
     if covered:
-        print(f"Source {args.source} is covered by {covered['tagName']} at {covered['tagCommit']['oid']}", flush=True)
+        print(f"Source {args.source} is covered by {covered['tagName']} at {covered['source_commit']}", flush=True)
         with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
             print("existing=" + covered["tagName"], file=output)
 elif __name__ == "__main__":

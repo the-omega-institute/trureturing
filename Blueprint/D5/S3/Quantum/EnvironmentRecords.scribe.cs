@@ -73,6 +73,107 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "A three-state environment selects identity, phase flip or the pure "
                 + "replacement channel. The Kaur et al. Library entry gives the "
                 + "arbitrary-dimensional bound for latent mixtures of product channels.")),
+            Paragraph(Text(
+                "For a faithful qubit reset with eigenvalues p>q and r=q/p, stationarity "
+                + "forces the two population transition probabilities to be rt and t. "
+                + "The normalized Choi input marginal bounds the top eigenvalue by "
+                + "one minus half the output bias. Diagonal pinching and the resulting "
+                + "branch entropy bound give the sharp rate max_t [log 2 + (h(rt)+h(t))/2 "
+                + "− t h((1−r)/2)] in nats, with h the binary entropy and t in [0,1]. "
+                + "The unique maximizing t is interior. Identity, phase flip and two "
+                + "opposite-phase channels at t=1 attain the rate.")),
+            Paragraph(Text(
+                "Every attaining ensemble requires at least four positive labels. "
+                + "Equality forces endpoint transition probabilities and cancellation "
+                + "of unit phases separately at each endpoint. The smallest Shannon "
+                + "entropy of the label is log 2 plus h at the maximizing t. When the "
+                + "branch choices are explicitly stored and erasure uses only the "
+                + "accessible outcomes, independent resampling adds n−1 copies of "
+                + "that label entropy relative to a persistent choice. Request #1174 "
+                + "gives the finite-horizon Choi spectrum and the erasure assumptions.")),
+            Paragraph(Text(
+                "For the chiral Dirac vacuum and a positive integer charge q primary on a half-circle, the relative entropy from the vacuum to a mixture of primary weight t is of order t² times the logarithm of 1/t to the power 2q²−1. A finite projective measurement reads many coherent modular-energy shells simultaneously. A quadratic relative-entropy estimate in the vacuum occupation basis controls the off-diagonal terms by decay in modular-energy differences. The cutoff-uniform proof and the choice of observable algebra are given in the Lashkari et al. Library entry. A uniform two-sided sum also describes the crossover when the interval fraction and primary weight vary together.")),
+            Paragraph(Text(
+                "In the half-circle logarithmic window, the exact loss coefficient is "
+                + "the integral of u^(2d−2) exp(2θu) over [0,2], divided by "
+                + "2 π^(2d−2) Γ(d)^2. Here d=q² for a single species of integer charge q "
+                + "and d=m for a product of m independent unit-charge species. "
+                + "The upper estimate keeps the dominant weighted exterior measure while "
+                + "the lower estimate retains coherence in a finite fixed-particle block. "
+                + "For charge one the exact resolvent integral gives the next term.")),
+            Paragraph(Text(
+                "For an interval approaching the full circle, let a be the limit of the "
+                + "missing fraction times the logarithm of the inverse primary weight t. "
+                + "For positive integer charge q, the reverse relative entropy divided by t "
+                + "tends to the unit-rate Gamma tail of shape q² at a. The squared Vandermonde "
+                + "in the added fermion wedge determines the shape. A finite binary test of "
+                + "total occupied modular energy attains the limit. The same law governs the "
+                + "optimized testing divergence, and finite charge mixtures average these "
+                + "tails. The proof extends to the even and gauge-invariant interval algebras.")),
+            Paragraph(Text(
+                "The Ising vacuum and spin-primary mixture divergences agree after "
+                + "exchanging the source and alternative at the same source weight on "
+                + "every proper connected interval. Spin-flip averaging preserves both "
+                + "states and reduces the experiment to the neutral Majorana algebra. "
+                + "Folding the two chiral fields gives number covariances related by a "
+                + "half-unit Fourier shift. Composing the shift with particle–hole "
+                + "conjugation exchanges the covariances and preserves the even algebra. "
+                + "The same transformation exchanges the local testing problems.")),
+            Paragraph(Text(
+                "The near-full interval Gamma law extends to every nonzero real charge "
+                + "b of the level-one current. If the missing fraction times log(1/t) "
+                + "tends to a, the reverse mixture entropy divided by t and the optimal "
+                + "testing divergence at a threshold proportional to 1/t converge to "
+                + "the unit-rate Gamma tail of shape b² at a. The charge displacement "
+                + "gives a thermal-current modular spectrum, and tests on either side "
+                + "of the rescaled spectral threshold give matching limits. A single "
+                + "binary measurement attains the entropy limit. In the Ising vacuum and "
+                + "spin experiment the folded half-unit shift gives shape 1/4.")),
+            Paragraph(Text(
+                "At squared charge b² = 1/2, the chiral level-one current has reverse "
+                + "mixture entropy asymptotic to (t²/2) log log(1/t), uniformly when the "
+                + "interval fraction is 1/2 + θ/log(1/t) for bounded θ. The cutoff "
+                + "Bogoliubov–Kubo–Mori form grows as log M. A moving sandwiched Rényi "
+                + "order controls the integrated testing tail and gives the matching "
+                + "nonlinear lower bound. The full-field vertex application requires "
+                + "a normal current-subnet expectation that preserves both states. "
+                + "At fixed interval fraction x above one half, a single occupation "
+                + "test and vacuum-preserving attenuation give the power 1/x for every "
+                + "nonzero real charge. The sharp logarithmic factor for general "
+                + "noninteger charge remains open. The Lashkari et al. Library entry "
+                + "links the analytic proofs and Lean targets.")),
+            Paragraph(Text(
+                "For a conformal primary of total dimension Δ in the common vacuum "
+                + "Hilbert space, the near-full testing limit has Gamma shape 2Δ under "
+                + "geometric vacuum modular flow and scalar intersection of the shrinking "
+                + "complementary algebras. The relative modular comparison is controlled "
+                + "by the predual distance of the complement restrictions. The vacuum "
+                + "modular group then rescales to a parabolic subgroup. For hyperfinite "
+                + "interval algebras a binary test attains the leading mixture entropy. "
+                + "Möbius descendants have the parabolic spectral density given by a "
+                + "squared Laguerre polynomial times a Gamma weight.")),
+            Paragraph(Text(
+                "A coherent unitary-tomography batch can retain a quantum register through "
+                + "several prescribed forward-query words. If a subset of words uses q "
+                + "forward queries in total, its contribution to the reference readout "
+                + "bound is at most the logarithm of the number of degree-q monomials in "
+                + "the d² matrix entries. The same polynomial carrier applies to all "
+                + "control descriptions in that subset. The remaining words need a "
+                + "relative-character mixing bound, and their moment error is weighted "
+                + "by the polynomial carrier's overlap. A separate estimate for each "
+                + "subset uses only the register dimensions in that subset. Two slots "
+                + "that reuse the same random control word can each mix and still retain "
+                + "a nonvanishing joint moment error. Joint design twirls at selected "
+                + "control positions can bound this error even when complete words "
+                + "share a continuous random prefix. When a whole word is reused, one Haar "
+                + "unitary per group preserves sharing in the reference experiment. The "
+                + "Schur–Weyl covariance then controls its finite-record information. "
+                + "Different representations of one word also admit a common reference. "
+                + "Its covariance is flat on the distinct matrix coefficient spaces. "
+                + "The unitary-tomography Library "
+                + "entry gives the bounds and links the paper proof and formalization "
+                + "request. The resource estimate uses query counts and accessible "
+                + "records. An erasure-work estimate requires a specified physical model.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
@@ -190,7 +291,25 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " nondegenerate initial density this one covariance recovers D. For known pure loss the first"
                     + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
                     + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
-                    + " charge-violating noise remains open.")))),
+                    + " charge-violating noise motivate separate models.")),
+                Paragraph(Text(
+                    "On a known n-site path with positive edge-specific exchange and site-specific refresh to "
+                    + "the same stationary Bernoulli density, a single boundary readout determines all "
+                    + "rates from 2n−1 distinct positive lag covariances. The boundary vector is cyclic for "
+                    + "the weighted Laplacian with the diagonal refresh term. Exponential interpolation "
+                    + "recovers its scalar measure, and monic Jacobi polynomials recover the rates. With "
+                    + "bounded rates and every edge at least η, the inverse Lipschitz constant has sharp order "
+                    + "η^(−2(n−1)). Independent stationary binary pairs need order "
+                    + "η^(−4(n−1))ε^(−2) samples for accuracy ε and fixed confidence. "
+                    + "Request #2006 gives the proof and sampling protocol.")),
+                Paragraph(Text(
+                    "With all refresh rates bounded away from zero, a single stationary boundary trajectory "
+                    + "has the same sharp order η^(−4(n−1))ε^(−2) in observation time. "
+                    + "The lower bound uses the full flip record. The adaptive sample count has the same "
+                    + "order even when each gap is chosen from the prior samples with no bounds on gap lengths. "
+                    + "A regular clock attains both rates. The conditional hidden moments and their sensitivity "
+                    + "to the far refresh rate account for the information lost across the weak exchange edges. "
+                    + "Every model in this family has the same stationary one-time law.")))),
             new DocumentBlock.Section(H("Size-independent margin for coherent records"), Blocks(
                 Paragraph(Text(
                     "Liang asks whether more general record-preserving circuits have a positive size-independent"
@@ -1649,6 +1768,32 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "prescribed location for the central node. In particular this gives rules on both "
                     + "signs of the transverse covariance, and choices with no conjugation-fixed node. "
                     + "The existence question for every positive planar covariance remains open.")))),
+            new DocumentBlock.Section(H("Seven optimal paths near the rank-one direction (1,2,−3)"), Blocks(
+                Paragraph(Text(
+                    "Take the rank-one covariance s vvᵀ for v=(1,2,−3) and s>0. "
+                    + "The seven feature frequencies restrict along the Gaussian line to "
+                    + "the consecutive integers −3 through 3. Put u=cos Y for Y of variance s. "
+                    + "The four-node left Gauss–Radau rule at −1 integrates through degree six "
+                    + "for the law of u. Lift −1 to the fixed phase (π,0,−π) and the "
+                    + "three interior nodes to conjugate pairs. The resulting positive "
+                    + "seven-path rule matches the nineteen scheduled moments.")),
+                Paragraph(Text(
+                    "For the interior Radau roots u₁,u₂,u₃, let a=exp(−s/2). Their sum is "
+                    + "(a²−a+1)(a²+a+1)(a⁷−a²+a+1)/2, which is strictly positive at every "
+                    + "positive scale. The exact coefficient follows from orthogonality for "
+                    + "the law of u weighted by 1+u.")),
+                Paragraph(Text(
+                    "An annihilator of the ten even derivative rows would restrict along "
+                    + "the line to a degree-six polynomial with a simple zero at −1 and "
+                    + "three double zeros at the interior nodes. Its restriction therefore "
+                    + "vanishes. The three remaining transverse derivative equations have "
+                    + "determinant proportional to the Vandermonde product times "
+                    + "u₁+u₂+u₃. The determinant is nonzero, so the analytic inverse "
+                    + "function theorem yields positive seven-path rules for every "
+                    + "sufficiently nearby positive planar covariance. Compact positive "
+                    + "scale intervals have a uniform neighborhood width, and coordinate "
+                    + "permutations preserve the conclusion. Rank seven gives optimality. "
+                    + "The exact certificate is in request #1205.")))),
             new DocumentBlock.Section(H("One-bit min-entropy limit for zero-sum phase records"), Blocks(
                 Paragraph(Text(
                     "Fix a rank-two zero-sum Gaussian shape ℓ on standard "
@@ -1741,6 +1886,467 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "bath temperature T, Landauer accounting yields "
                     + "a limiting work lower bound of k_B T log 2 per "
                     + "exactly simulated block.")))),
+            new DocumentBlock.Section(H("Spectral limit of the prescribed non-Markovian SYK ladder"), Blocks(
+                Paragraph(Text(
+                    "Zheng, Liu and García-García use a damped sech envelope with rapid cosine "
+                    + "oscillation in the Lorentz-bath strong-coupling calculation. Substitute the "
+                    + "prescribed two-point functions in their Eq. (17). Two frequency windows "
+                    + "around the opposite resonances retain an even and an odd block. The causal "
+                    + "Fourier transform decays inversely in frequency, and the transform of the "
+                    + "squared sech envelope has exponentially small tails. These estimates give "
+                    + "operator-norm convergence of the two-window representation.")),
+                Paragraph(Text(
+                    "For a=√(3/2)πJ/16 and ℓ=λ/a, the limiting top eigenvalue is the norm of the "
+                    + "kernel (24/π²)A_ℓ(t−s) on the measure sech²(t)dt. Here A_ℓ is the "
+                    + "autocorrelation of the causal function exp(−ℓt/2)sech(t). The factor "
+                    + "24/π² comes from the larger eigenvalue 3/4 of the two-window coupling "
+                    + "matrix with diagonal entries 1/2 and off-diagonal entries 1/4. "
+                    + "Pointwise strict decrease of the autocorrelation implies strict decrease "
+                    + "of the top eigenvalue by its positive Rayleigh maximizer.")),
+                Paragraph(Text(
+                    "The verified crossing lies in 1.45<ℓ<1.465, giving "
+                    + "0.34869<λ/J<0.35231. Expand the autocorrelation integral after the "
+                    + "substitution y=exp(−2u), using two positive geometric series in 1−y "
+                    + "with explicit tails. Monotonicity in |t−s| sandwiches the kernel by "
+                    + "step kernels on intervals of length 1/640 in [−10,10]. A Rayleigh "
+                    + "bound gives the lower endpoint and the symmetric Schur test plus a "
+                    + "Hilbert–Schmidt tail bound gives the upper endpoint. The verified "
+                    + "interval lies below the peak-matched value near 0.3565J.")),
+                Paragraph(Text(
+                    "At finite carrier ratio B=b/a, the two window multipliers have opposite "
+                    + "first-order corrections. The leading correction to the rail vector is odd, "
+                    + "so its mixed term with the even limiting top eigenfunction vanishes. "
+                    + "The squared norm of the limiting eigenfunction outside the windows "
+                    + "is of order B⁻², so the window cutoff contributes at that order. A uniform spectral gap "
+                    + "then bounds the effect of the order B⁻¹ operator perturbation on the top "
+                    + "eigenvalue by order B⁻² after the cancellation, uniformly on compact "
+                    + "intervals of nonnegative ℓ. Derivative convergence gives strict decrease "
+                    + "near the limiting crossing. A uniform large-ℓ bound and compact convergence "
+                    + "exclude other crossings. Thus the prescribed ladder has a unique nonnegative "
+                    + "crossing for sufficiently large B, within order B⁻² of the limiting one.")),
+                Paragraph(Text(
+                    "An exact even eigenfunction with envelope sech^p would force its causal "
+                    + "autocorrelation to be a single exponential by the gamma recurrence. "
+                    + "Its exponential decay rate at infinity and right derivative at zero "
+                    + "are incompatible with that identity. The spectral proofs and executable "
+                    + "crossing certificate for the prescribed functions are in request #1312.")))),
+            new DocumentBlock.Section(H("The self-consistent Lorentz-bath SYK crossing"), Blocks(
+                Paragraph(Text(
+                    "At infinite temperature, fix J, Λ>0 and set b²=μΛ/π. The normalized retarded "
+                    + "amplitude f_b obeys the causal Dyson equation f_b′=−(b²d+J²f_b³/4)∗f_b, "
+                    + "where d(t)=1/(1+Λ²t²). Each linear resolvent in the nonlinear iteration is "
+                    + "a compression of a selfadjoint dilation. This preserves a normalized "
+                    + "nonnegative spectral measure. A Volterra estimate makes the iteration "
+                    + "converge uniformly on finite intervals to the unique physical solution.")),
+                Paragraph(Text(
+                    "On each fixed finite time interval, f_b(t)=q(t)cos(bt)+O(b⁻¹). "
+                    + "Averaging the causal convolution retains the common carrier frequency "
+                    + "in all three factors and gives the coefficient 3/16. The slow amplitude "
+                    + "satisfies q′=−(3J²/64)(q³∗q) and q(0)=1, the isolated infinite-temperature "
+                    + "equation at coupling √3J/4. Its second and fourth initial derivatives "
+                    + "exclude a single sech envelope at every scale.")),
+                Paragraph(Text(
+                    "Modulated test vectors give a lower limit for the physical ladder norm "
+                    + "by the corresponding isolated ladder. Writing c=3J²/64 and η=λ/2, "
+                    + "the isolated Dyson equation gives the Rayleigh lower bound "
+                    + "3cI/(η+cI), where I is the integral of e^(−2ηt)q(t)⁴ over nonnegative t. "
+                    + "This is strictly above one at λ=5√3J/32. At each finite bath coupling "
+                    + "the bath spectral density implies absolute continuity of the physical "
+                    + "spectral measure, so the damped ladder has a compact Gram representative.")),
+                Paragraph(Text(
+                    "Increasing the growth rate averages the previous damped causal operator "
+                    + "over Cauchy-distributed frequency shifts. Compactness makes the norm "
+                    + "decrease strictly. Thus the principal physical eigenvalue crosses one "
+                    + "exactly once at a positive growth rate for sufficiently large b, with "
+                    + "λ>5√3J/32.")),
+                Paragraph(Text(
+                    "For an upper spectral bound, take absolute values of the frequency tests "
+                    + "because the squared record amplitude has a nonnegative spectral measure. "
+                    + "A local root-mean-square average increases their translation correlations "
+                    + "by Cauchy–Schwarz. The damped rail multipliers vary uniformly little on "
+                    + "short frequency intervals, and the averaged tests give uniformly "
+                    + "equicontinuous correlation functions on each bounded window. Vague "
+                    + "convergence of the shifted rung measures then gives the upper bound "
+                    + "matching the isolated-ladder lower bound. The three-lines theorem "
+                    + "gives strict decrease of the isolated spectral norm with damping. "
+                    + "Consequently λ/J tends to √3/4 times the isolated quartic crossing "
+                    + "at unit coupling. The proofs are in request #1334.")))),
+            new DocumentBlock.Section(H("Hidden phases in pure unitary Choi states"), Blocks(
+                Paragraph(Text(
+                    "On at least three paired sites of local dimensions d_i≥2, let D=∏ᵢd_i. "
+                    + "Start with the product of cyclic basis shifts and transpose the all-zero output "
+                    + "with its image under those shifts. The resulting permutation unitary fixes the "
+                    + "all-zero input. Form the second unitary by reversing the phase of that input. "
+                    + "Every other input-output word is orthogonal to the zero branch on each paired "
+                    + "site. Tracing out any paired site removes the cross terms. An equal superposition "
+                    + "of the zero word and another word gives orthogonal outputs, attaining diamond "
+                    + "distance two.")),
+                Paragraph(Text(
+                    "Each normalized Choi vector differs from the product shift vector by four "
+                    + "computational product terms. Every regional marginal has rank at most five "
+                    + "and an eigenvalue at least (1−2/D)². Its entropy is at most 4(1+log D)/D, "
+                    + "which bounds the Choi conditional mutual information by 8(1+log D)/D. "
+                    + "This implies uniform exponential decay in the buffer length and still forces "
+                    + "worst-case diamond error at least one from the exact proper paired data.")),
+                Paragraph(Text(
+                    "Conversely, two pure Choi states with the same proper marginals can differ by "
+                    + "phases on branches that are orthogonal at each paired site, by the generalized "
+                    + "Schmidt decomposition of Feng, Duan and Ying. On any full nonempty tripartition "
+                    + "the conditional mutual information is at least the Shannon entropy of the "
+                    + "branch masses. For unitary channels at diamond distance Δ, the numerical range "
+                    + "bounds the largest branch mass by 1−(1−√(1−Δ²/4))/D. Thus the conditional "
+                    + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
+                    + "in nats. At maximal distance this makes the order (log D)/D necessary. "
+                    + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Fixed-order realizability of finite spacetime records"), Blocks(
+                Paragraph(Text(
+                    "The complex correlators of a trace-one event tensor admit a specified order "
+                    + "exactly when the ordered shared-ancilla amplification is contractive. A finite "
+                    + "test size follows by compressing the shorter coefficient span at each cut. "
+                    + "An equivalent history Gram test constructs compatible channels and hidden memory.")),
+                Paragraph(Text(
+                    "A three-event example passes all scalar interferometric tests and has maximally "
+                    + "mixed product pair marginals. A shared qubit detects incompatibility even with "
+                    + "mixtures of definite orders. The criterion uses the event order and finite "
+                    + "correlators. A calibrated clock or energy model enters through additional "
+                    + "physical assumptions. Request #2025 gives the proof and Lean targets.")))),
+            new DocumentBlock.Section(H("Input memory witnessed by two-event records"), Blocks(
+                Paragraph(Text(
+                    "With input memory dimension r and event dimension d, the largest singlet score is "
+                    + "the maximum of [x/r+(r−1/r)sqrt(x)+sqrt(r(d−r)(1−x))]/d over 0≤x≤1. "
+                    + "Allowing an extra free classical label yields the exact isotropic threshold. "
+                    + "For a specified record the minimum total input dimension is an exact "
+                    + "rank minimization over compatible extended combs.")),
+                Paragraph(Text(
+                    "A protected copy of the input reduces the memory of a diagonal auxiliary record "
+                    + "to the complex positive semidefinite rank of its probability matrix. The trine "
+                    + "record requires a qubit or three orthogonal classical labels. This measures "
+                    + "hidden state dimension. A physical reset requires a specified register and "
+                    + "side information. Request #2027 gives the proofs and Lean targets.")))),
+            new DocumentBlock.Section(H("Completeness bounds for a two-qubit spacetime family"), Blocks(
+                Paragraph(Text(
+                    "For Lie's one-coherence family a rational trace sum of squares certifies completeness "
+                    + "through 0.9026213794. A witness with fourteen local ancillary levels gives the strict "
+                    + "upper bound 0.902622827954. With only two distinct Schmidt values, the least threshold "
+                    + "is 0.9026796533.")),
+                Paragraph(Text(
+                    "The unrestricted test reduces exactly to bipartite contractions with one isometric block. "
+                    + "The comparison preserves the input contraction defect and uses twice the local ancillary "
+                    + "dimension. Request #2026 gives the proof, certificates and Lean targets.")))),
+            new DocumentBlock.Section(H("Hidden process differences under two local observations"), Blocks(
+                Paragraph(Text(
+                    "A channel family with common output dimension d can hide at most d²−d independent Hermitian "
+                    + "output differences under a bipartite isometric encoding. The differences are evaluated at the "
+                    + "same input and spanned over all input operators. A maximal matrix-rank code vector gives "
+                    + "an injective map into the joint range of the two local observations.")),
+                Paragraph(Text(
+                    "At equality the code admits an orthonormal basis with pairwise orthogonal supports on each "
+                    + "share. The channel family can attain this capacity exactly when its output populations "
+                    + "agree in some common orthonormal basis. The criterion applies to families of nonunital "
+                    + "channels. A qutrit example at the dimension bound fails the criterion even though it "
+                    + "contains no fully hidden logical qubit.")),
+                Paragraph(Text(
+                    "For qutrit outputs encoded into two qubits, the two local observations can hide the channel "
+                    + "family exactly when the whole difference space is real symmetric in one orthonormal qutrit "
+                    + "basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every "
+                    + "other excluded line gives a two-dimensional hidden space. Request #1975 records the "
+                    + "proofs for these two encoding regimes.")),
+                Paragraph(Text(
+                    "For a five-dimensional hidden space with qutrit output, an arbitrary "
+                    + "finite bipartite encoding exists exactly in three cases. The visible "
+                    + "orthogonal complement can contain a full diagonal algebra or be "
+                    + "spanned by a rank-one POVM of four effects. The third case is the "
+                    + "traceless real symmetric hidden space in an orthonormal basis. "
+                    + "The minimum required dimension on each share is two for the real "
+                    + "symmetric case, three for the diagonal algebra, and four for the "
+                    + "remaining rank-one POVM case.")),
+                Paragraph(Text(
+                    "Maximal-rank cross terms produce two simultaneously diagonal code "
+                    + "matrices. Their diagonal ratios either force a diagonal encoding, "
+                    + "or split the supports into two sectors. In the latter case the "
+                    + "third matrix is diagonal by blocks or swaps them. The swap gives "
+                    + "the two-qubit symmetric subspace with a fixed spectator state. "
+                    + "A five-dimensional family with prescribed coherence phases is "
+                    + "maskable only at two cycle phases. Its rational counterexample "
+                    + "passes the embedded-qubit obstruction. Request #1975 and the "
+                    + "Mondal et al. Library entry give the classification and certificates.")))),
+            new DocumentBlock.Section(H("Limits of three-party purity tests for four-party records"), Blocks(
+                Paragraph(Text(
+                    "Two-copy swap measurements give marginal purities. After including a purifier, the "
+                    + "four-party purity hull is strictly contained in the polytope given by every three-party "
+                    + "coarsening and the full five-party shadow inequalities. An explicit rational point "
+                    + "passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality "
+                    + "excludes a neighborhood of the point, and fifteen active constraints give a linear "
+                    + "inequality with a certified gap of at least 1/25.")),
+                Paragraph(Text(
+                    "For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ τ_AB. "
+                    + "The coefficient 1 is optimal. For finite states the optimal coefficient at fixed ranks "
+                    + "b of the B marginal and r of the global state is 1−1/(br). "
+                    + "The proof bounds overlaps between pairs of pure states using partial traces and exterior squares. "
+                    + "A rational point passes the grouped and shadow tests with τ_AB=0 and a left-hand side of 2/5.")),
+                Paragraph(Text(
+                    "For five pure parties with all one-party purities tending to zero, the possible "
+                    + "limits of the ten pair purities p_ij satisfy exactly Σ_{i<j} √p_ij ≤ 1. "
+                    + "Spectral projections of different pair marginals become orthogonal on the state. "
+                    + "Locally labelled superpositions of GHZ partition states realize every allowed limit. "
+                    + "The corresponding face of the closed convex hull is the simplex Σ_{i<j} p_ij ≤ 1.")),
+                Paragraph(Text(
+                    "The five-party partition polytope has 52 vertices and 1,463 facets in 43 permutation orbits. "
+                    + "Two independent exact enumerations agree on the facet rows. The symmetric facet "
+                    + "Σ_i p_i − Σ_{i<j} p_ij ≤ 1 holds in every finite dimension by measuring local eigenbases "
+                    + "and bounding the single and double collision probabilities.")),
+                Paragraph(Text(
+                    "For every five-party pure state in finite local dimensions, Σ_i p_i plus the sum of off-cycle "
+                    + "pair purities minus three times the sum of on-cycle pair purities is at most three. "
+                    + "Refining each local two-copy swap by equality in its marginal eigenbasis gives three outcomes. "
+                    + "Squared matrix entries and an integer inequality on the 122 even outcomes give the proof. "
+                    + "The symmetric and cycle inequalities define 13 facets of the closed quantum purity hull.")),
+                Paragraph(Text(
+                    "Seven further permutation orbits, comprising 310 facets, follow from conditioning local "
+                    + "swaps. A symmetric swap outcome lifts a four-party pure-state inequality by replacing "
+                    + "each purity p_S with p_S+p_{SB}, where B is the measured site. Separable two-copy effects "
+                    + "also transfer polarized three-party inequalities. Exact certificates give the supporting "
+                    + "hyperplanes and the ranks of their tight partition signatures.")),
+                Paragraph(Text(
+                    "The distinguished-party inequality Σ_{i<j} p_ij ≤ 1 + Σ_i p_i + 4p_D holds when the "
+                    + "reduction obtained by tracing out D is a convex mixture of states separable across "
+                    + "any two-against-two cut and states with positive partial transpose across at least "
+                    + "two distinct bipartitions. In the polarized two-copy expression, separate partial "
+                    + "transposes of the two inputs give nonnegative terms for pairs supported on different "
+                    + "cuts. Request #1977 gives the exact identities and the proof for pairs on a common "
+                    + "separable cut.")),
+                Paragraph(Text(
+                    "Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis "
+                    + "have purity vectors in the partition polytope. For six parties a four-amplitude state "
+                    + "violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes "
+                    + "and exact certificates.")),
+                Paragraph(Text(
+                    "On a face where one cut has purity one, the hull is the convex hull of products of "
+                    + "the smaller purity vectors on its two blocks. A purity defect at most δ implies "
+                    + "distance at most 2√δ in the supremum norm to that face. The binary purity vectors "
+                    + "in every party count are exactly the partition signatures obtained by products of "
+                    + "generalized GHZ states in the large local dimension limit. Request #1977 gives "
+                    + "the proofs and the exact arithmetic certificate.")))),
+            new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
+                Paragraph(Text(
+                    "For arbitrary channels of input dimension D sharing the normalized paired Choi "
+                    + "marginals AB and BC, the maximum of the two conditional mutual informations "
+                    + "is at least (log 2 − h(1/2 + Δ/4))/D. Here h is binary entropy in nats and Δ "
+                    + "is the unhalved diamond distance. The CMI of the mean Choi state and the Holevo "
+                    + "information of the channel label sum to the average conditional mutual information. "
+                    + "A filter on the Choi input reference runs the optimal channel test with probability "
+                    + "1/D under either hypothesis.")),
+                Paragraph(Text(
+                    "A marked input with opposite parity biases attains the bound at every distance "
+                    + "and preserves all proper paired marginals. On a chain of local input dimension d "
+                    + "with CMI bounded by a fixed multiple of exp(−κ|B|), the largest diamond separation "
+                    + "hidden from all exact proper paired marginals decays at rate (κ−log d)/2 for κ>log d. "
+                    + "At κ=log d the separation stays constant in the chain length. For κ<log d the "
+                    + "maximal distance two is attained on sufficiently long chains. "
+                    + "Request #1932 gives the proof, the correction for unequal marginals and the Lean targets.")))),
+            new DocumentBlock.Section(H("Global channel ambiguity from short Choi windows"), Blocks(
+                Paragraph(Text(
+                    "Suppose only the exact contiguous paired Choi windows of length k on n sites "
+                    + "are observed. For a pair sharing these windows, the label information in "
+                    + "the full Choi state is at most the sum of n−k conditional mutual informations "
+                    + "across buffers of length k−1. Strong subadditivity bounds each increase "
+                    + "of the prefix Holevo information. Filtering the Choi input reference converts "
+                    + "the bound to one on the hidden diamond distance.")),
+                Paragraph(Text(
+                    "A matching exponential obstruction uses a prefix flag recording whether "
+                    + "all preceding input marks matched. A fully marked input activates the "
+                    + "parity bias of the final k+1 outputs. Every observed window omits a parity "
+                    + "bit. A recorded prefix flag in the buffer screens its two sides, and a "
+                    + "buffer wholly in the suffix has conditional mutual information bounded "
+                    + "by the divergence from the unbiased channel. If k/n tends to α, the exact "
+                    + "exponential rate above the threshold is (κα−log d)/2 for CMI decay "
+                    + "exponent κ and local input dimension d. Below threshold a fixed positive "
+                    + "distance persists. Request #1933 records the proof, the empty-buffer "
+                    + "case and the logarithmic gap for binary outputs.")),
+                Paragraph(Text(
+                    "With local output dimension at least four the sharp order is "
+                    + "min{1, sqrt((n−k)dⁿ exp(−κk))}. The two input flags at each site "
+                    + "record a match from the left and a match from the right. On the "
+                    + "active branch the remaining output bit participates in a matching "
+                    + "of distance-k pairs. A buffer of size |B| can have at most "
+                    + "max(k−|B|,0) pairs connecting its two sides. The marked input "
+                    + "reveals order n−k independent parity samples. The logarithmic "
+                    + "transition in window length is centered at (n log d+log n)/κ "
+                    + "when (log d)/κ is strictly between zero and one. A rare-bit encoding "
+                    + "uses four output symbols, and a code based on the order of the flags "
+                    + "uses three when κ < 3 log d. Request #1934 gives the proof and the "
+                    + "output-dimension boundary.")))),
+            new DocumentBlock.Section(H("Trace-distance errors in local Choi windows"), Blocks(
+                Paragraph(Text(
+                    "Local trace-distance error enters the Holevo chain through the label "
+                    + "information of each window. The telescopic relative-entropy bound "
+                    + "keeps that term linear in the measured error, and the Choi filter "
+                    + "keeps the input dimension inside the square root in the resulting "
+                    + "quantum diamond estimate.")),
+                Paragraph(Text(
+                    "For classical channels with exact Markov Choi laws, the largest diamond "
+                    + "distance hidden by half trace error ε on k-site windows has order "
+                    + "min{1, dⁿ(n/k)ε} with five output symbols. Conditional stitching gives "
+                    + "the upper bound. The recorded prefix and suffix flags allow independent "
+                    + "rare output bits to distinguish the channels on the marked input. "
+                    + "Positive CMI adds a separate Hellinger term to the classical estimate.")),
+                Paragraph(Text(
+                    "For quantum outputs, two weak entangled links and a controlled phase "
+                    + "on the middle site give a three-site exact Markov pair. The two-site "
+                    + "windows differ at order t³ and the replacer channels at order t². "
+                    + "The exact noise exponent for arbitrary mixed pairs remains open. "
+                    + "Request #1936 gives the proofs and Lean targets.")),
+                Paragraph(Text(
+                    "For pure exact Markov states with maximum marginal error ε in half trace "
+                    + "distance, the global half trace distance is at most 9ε^(2/3) in all "
+                    + "dimensions. The weak-link pair attains the exponent. The local errors "
+                    + "control the marginal root fidelities of the component discarded by both "
+                    + "link projections. Product domination and the relative entropy chain rule "
+                    + "bound its amplitude. The result includes different reduced supports. "
+                    + "Request #1937 records the proof.")),
+                Paragraph(Text(
+                    "Exact Markov states with the same B marginal have the sharp two-thirds inverse exponent. "
+                    + "For fixed endpoint dimensions at least two, the constant is uniform in the middle dimension "
+                    + "and shared spectrum. The two conditional links commute across modular frequencies inside "
+                    + "each state's own decomposition. A cutoff on the total frequency bounds the global tail, "
+                    + "and choosing the multiplication order in each band controls the retained difference. "
+                    + "Local dephasing of the weak-link pair gives a mixed witness. "
+                    + "Request #1939 records the proof.")),
+                Paragraph(Text(
+                    "When the middle marginal varies, let δ be its half trace distance and let h be the "
+                    + "Hilbert–Schmidt distance between the square roots of the two middle marginals. "
+                    + "With fixed endpoint dimensions, the global half trace distance has upper bounds of order "
+                    + "ε^(2/3) + √δ and ε^(2/3) + h√(1+log₊(1/h)), uniformly in the middle dimension. "
+                    + "The trace-distance bound compares reciprocal spectral products by a commutator on a direct sum. "
+                    + "The root term is zero at h = 0. The bounds include singular and noncommuting "
+                    + "middle marginals with different supports. For the root-distance bound, "
+                    + "consecutive bands are grouped before comparing the two spectral bases. "
+                    + "A Hilbert–Schmidt square estimate controls the sum of spectral switches. "
+                    + "Grouping frequency triangles before taking the trace norm gives another root term "
+                    + "h(1+log(2+log₊(1/h)))² in the upper bound. A nine-dimensional middle system shows "
+                    + "that a term of smaller order than h cannot suffice alongside ε^(2/3). For rank-one "
+                    + "middle reflections of a product sector, including independent direct sums, a term "
+                    + "of order h suffices. A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
+                    + "even with different middle weights and tensor layouts. Request #1942 records the proofs.")),
+                Paragraph(Text(
+                    "If every Markov sector of both states has a one-dimensional tensor factor, "
+                    + "the global half trace distance is at most 3 dim(B) times the maximum "
+                    + "observed error. The sector decompositions and their left or right "
+                    + "orientations may differ. This gives linear stability for all exact "
+                    + "Markov states when dim(B) is at most three. With both endpoints "
+                    + "nontrivial the mixed weak-link example rules out a linear bound "
+                    + "starting at dim(B) equal to four. Request #1945 records the proof.")),
+                Paragraph(Text(
+                    "For dim(B) equal to four the sharp inverse exponent is two thirds "
+                    + "for arbitrary exact Markov pairs with nontrivial endpoints. "
+                    + "A lower bound on the second middle eigenvalue gives linear stability. "
+                    + "Near rank one the centered link observations fix two directions, "
+                    + "and either marginal can bound the remaining product-frame phase. "
+                    + "The mixed weak-link pair attains the rate. "
+                    + "Request #1946 records the proof.")),
+                Paragraph(Text(
+                    "At arbitrary middle dimension the inverse is linear if each positive-weight "
+                    + "Markov sector of each state has a link that commutes with its own factor "
+                    + "marginal. Both factors may be nontrivial. The two middle marginals may "
+                    + "be singular or noncommuting, and the sectors and commuting sides may differ. "
+                    + "The constant depends only on the middle dimension. "
+                    + "Request #1948 records the proof.")),
+                Paragraph(Text(
+                    "At fixed middle dimension d, put n equal to the integer part of √d. "
+                    + "The sharp inverse exponent for exact Markov pairs with endpoint "
+                    + "dimensions at least two is n/(2n−1). The estimate allows unrelated "
+                    + "tensor layouts and differing singular or noncommuting middle marginals. "
+                    + "Two filtered ordered products recover the rate, and a reflection "
+                    + "across two adjacent anti-diagonals makes it sharp. In particular "
+                    + "two thirds holds from dimension four through eight and fails at nine. "
+                    + "Request #1951 records the proof.")),
+                Paragraph(Text(
+                    "Fix both endpoint dimensions at two or larger and start with one Markov product sector on AL and RC. "
+                    + "Conjugate the middle by a reflection in any unit vector. Over this class, the sharp "
+                    + "dimension-uniform inverse modulus has order √ε/log(1/ε)^(3/2). The upper bound "
+                    + "allows arbitrary quantum link states, singular middle marginals and reflected vectors. "
+                    + "A logarithmic spectral cutoff uses the small column mass near the cutoff and controls "
+                    + "both observable links. The geometric two-antidiagonal example attains the order "
+                    + "with binary endpoints. The general dimension-uniform modulus remains open. "
+                    + "Request #1951 records the analytic proof and Lean targets.")))),
+            new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
+                Paragraph(Text(
+                    "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "
+                    + "and Bell postselection. Let n be the natural dimension, δ the diamond "
+                    + "distance of the perturbed channel, and pMax the larger acceptance "
+                    + "probability. Mirror noise changes the conditional fidelity at most by "
+                    + "(1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed "
+                    + "admits the bound δ/(2 pMax).")),
+                Paragraph(Text(
+                    "A single unitary-jump Lindblad layer after the ideal unitary witnesses "
+                    + "the sharp dimension factor in the mirror bound and the sharp inverse "
+                    + "acceptance power in the natural-channel bound. When the environment "
+                    + "counter misses one jump with probability η, conditioning on no click "
+                    + "gives limiting fidelity 2/(2 + η) in both examples. The accepted error "
+                    + "depends on the recorded false accepted weight. Request #1940 gives "
+                    + "the analytic proofs and Lean targets.")))),
+            new DocumentBlock.Section(H("Qubit bare heat from jump records and elapsed time"), Blocks(
+                Paragraph(Text(
+                    "A qubit with bare energy gap ω has two jump-mode vectors for emission and "
+                    + "absorption. Let A and B be their squared norms and c their normalized overlap. "
+                    + "All-state unbiased heat scoring fixes the two conditional means when no "
+                    + "click has score zero. The detector effect moments reduce optimization "
+                    + "over POVMs to optimization over Hermitian score operators on the two-mode span. "
+                    + "A projective readout attains the exact minimax infinitesimal variance.")),
+                Paragraph(Text(
+                    "An available deterministic increment per unit time replaces the two score "
+                    + "constraints by their difference. A Sylvester equation for a least favourable "
+                    + "mixture of the two jump-mode states gives an attaining score. For a squeezed "
+                    + "thermal qubit with fixed positive squeezing, the variance grows as inverse "
+                    + "bath occupation with a zero no-click score and has a finite vacuum limit "
+                    + "with time compensation. A bound on the allowed increment gives an explicit "
+                    + "threshold between these regimes. The inference uses the specified jump "
+                    + "generator, bare Hamiltonian and elapsed time. Request #1957 gives the "
+                    + "proof, sources and Lean targets.")))),
+            new DocumentBlock.Section(H("Timestamped qubit jumps and the retained energy record"), Blocks(
+                Paragraph(Text(
+                    "Prepare an undriven qubit in an energy eigenstate with equal prior probabilities. "
+                    + "An unresolved jump flips the level, with positive known rates A and B. "
+                    + "For the net bare-energy change at a known duration, every odd total count "
+                    + "gives the same initial-level odds A/B. The optimum squared error based on "
+                    + "the count tends to 2ω²AB/(A+B)².")),
+                Paragraph(Text(
+                    "Complete time stamps determine end parity and the difference between the dwell "
+                    + "times in the two parity states. These two statistics determine the posterior "
+                    + "net energy. When A differs from B, the optimum squared error decays as "
+                    + "t^(−1/2) times an exponential with rate (A+B)/2−√(AB). "
+                    + "The elapsed time and the jump rates enter this observation model.")),
+                Paragraph(Text(
+                    "An encoder that can process the time stamps needs at least three final symbols "
+                    + "for vanishing squared error. Three suffice by reporting the nearest of −ω, 0 "
+                    + "and +ω to the posterior mean. The optimal three-symbol risk has asymptotic "
+                    + "ratio 2√3/π to the full-record risk. The bound counts the final retained "
+                    + "symbols and allows working storage during encoding. Request #1959 gives "
+                    + "the analytic proofs and Lean targets.")),
+                Paragraph(Text(
+                    "For every fixed alphabet size k at least three, let f(j)=j tan(π/(2j)). "
+                    + "The optimal risk divided by full-record risk tends to 2f(k)/π for odd "
+                    + "k and to (f(k−1)+f(k+1))/π for even k. The posterior mean has compulsory "
+                    + "limiting decoder levels −ω, 0 and ω. In arcsine coordinates each nonzero "
+                    + "quantization cell has a cost determined by its angular width. Convexity "
+                    + "gives equal full cell widths on each side and balances the two level "
+                    + "counts. The excess ratio is π²/(12k²) to leading order as k grows.")),
+                Paragraph(Text(
+                    "When clicks are delivered only through time t−d, a known target "
+                    + "time t still leaves transition uncertainty in the blind suffix. "
+                    + "With shrinking d the optimal k-symbol risk is the ideal k-symbol "
+                    + "leading term plus 2ω²ABd/(A+B). At fixed positive finite lag, "
+                    + "four symbols attain the limiting transition-noise floor. Three "
+                    + "symbols have a positive excess from quantizing four posterior "
+                    + "mean atoms.")),
+                Paragraph(Text(
+                    "With immediate clicks, an exact external window schedule gives "
+                    + "a five-state streaming processor with vanishing error. A fixed "
+                    + "autonomous finite-state continuous-time processor with common "
+                    + "positive transition support has a positive error floor when an "
+                    + "odd state is accessible recurrently. The calibrated schedule "
+                    + "and the data states are separate resources. Request #1959 "
+                    + "gives the observation contracts and proofs.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
@@ -1763,6 +2369,29 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "entropy is H(s). The full work interval is [0,M], where M is the compact "
                     + "maximum over the sorted block arrays of B(H(z))−B(H(s)). Interpolating "
                     + "a maximizing lift with its pinched state attains every value.")),
+                Paragraph(Text(
+                    "For a finite-dimensional trace-preserving conditional expectation E onto a unital *-subalgebra, write "
+                    + "the Wedderburn form H=⊕_j(A_j⊗B_j), A=⊕_j(I_(A_j)⊗End(B_j)), with a_j=dim A_j. Using ordinary matrix "
+                    + "trace, the observed density state is σ=⊕_j(I_(A_j)/a_j)⊗σ_j with Σ_j Tr σ_j=1. Sort each subnormalized "
+                    + "block spectrum λ_i^(j) in descending order and pad with zeros. Group the eigenvalues by multiplicity "
+                    + "to obtain g_k=Σ_j Σ_((k−1)a_j<i≤ka_j) λ_i^(j). Every compatible state satisfies λ(ρ)≺g, and one "
+                    + "compatible lift attains g. Hence min_(ρ:E(ρ)=σ) S(ρ)=H(g) and max_(ρ:E(ρ)=σ) Tr(ρ²)=Σ_k g_k². The case "
+                    + "a_j=1 recovers the fixed-output pinching comparison above.")),
+                Paragraph(Text(
+                    "Over all density-state estimates t, the exact minimax Hilbert–Schmidt radius is inf_t sup_(ρ:E(ρ)=σ) "
+                    + "||ρ−t||_HS=√(Σ_k g_k²−Tr(σ²)), where Tr(σ²)=Σ_j Tr(σ_j²)/a_j. The exact forward relative-entropy loss "
+                    + "is inf_t sup_(ρ:E(ρ)=σ) D(ρ||t)=S(σ)−H(g), with D(ρ||t)=Tr ρ(log ρ−log t) on compatible supports and "
+                    + "+∞ otherwise. Both have the unique center t=σ. Every compatible ρ satisfies supp ρ⊆supp σ, including "
+                    + "singular observed blocks. Use one common log base for S, H and D. A thermodynamic work interpretation "
+                    + "requires a specified protocol and side-information model.")),
+                Paragraph(Text(
+                    "The proof uses Rastegin's partial-trace Ky Fan inequality, an aligned purification attaining g, and "
+                    + "the commutant twirl with mean σ for both minimax lower bounds. Massey's conditional-expectation "
+                    + "Schur–Horn results give related spectral constraints. Section VII.2 of the recent tomography preprint "
+                    + "studies the unobserved degrees of freedom using a two-copy purity relaxation. Publication priority for "
+                    + "the combined formulas is unestablished. [Proof and Lean "
+                    + "targets](https://github.com/the-omega-institute/trureturing-requests/issues/1790) · [Tomography "
+                    + "preprint](https://arxiv.org/abs/2612.06411) · [Schur–Horn background](https://arxiv.org/abs/0712.2246)")),
                 Paragraph(Text(
                     "B is constant at the ground energy up to log g, for ground multiplicity g. "
                     + "On the positive-temperature branch its derivative is the temperature and is "
@@ -2055,6 +2684,364 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "physical record and its Shannon weights. Here the "
                     + "optimization ranges over exact deterministic simulators "
                     + "of the fixed process.")))),
+            new DocumentBlock.Section(H("Capacity for deferred relational queries"), Blocks(
+                Paragraph(Text(
+                    "For 256 uniform independent binary labels and an independent uniform nonzero XOR mask, "
+                    + "a decoder names a pair with that XOR and reports its parity after reading the stored record. "
+                    + "Every eight-bit classical record has mean success strictly below 0.750551. "
+                    + "The entropy argument also gives the bound if the record retains at most eight bits "
+                    + "of mutual information with the labels.")),
+                Paragraph(Text(
+                    "At exp(λ)=53/50 the largest normalized ferromagnetic Ising partition function with "
+                    + "255 edges is attained by a 23-clique and one vertex joined to two clique vertices. "
+                    + "Kelmans compression gives nested clique neighborhoods. Convexity in their "
+                    + "multiplicities bounds the partition function by short finite sums. "
+                    + "Wang et al., arXiv:2612.16703v1, Section III leaves this finite case conditional. "
+                    + "An XOR-realizable decoder cannot contain a 23-clique. The first compression that "
+                    + "creates one gives a strict gap in the partition function. "
+                    + "Request #1973 records the proofs and exact arithmetic certificate.")),
+                Paragraph(Text(
+                    "For observed success p, the same information inequality requires at least "
+                    + "255λ(2p−1)−log Z in nats of mutual information between the classical record and the labels, "
+                    + "using the partition-function upper bound Z. For isothermal reset of a degenerate memory "
+                    + "without retained side information, the record entropy gives a work lower bound of "
+                    + "k_B T times the positive part of this expression. The success bound concerns the "
+                    + "specified delayed-query protocol, and the work bound uses the additional reset assumptions.")))),
+            new DocumentBlock.Section(H("Exact restoration record rates for additive noise and erasure"), Blocks(
+                Paragraph(Text("Let a finite group have order ℓ ≥ 2. The channel measures the logical input in its group basis, erases with"
+                    + " probability q, and outputs xg with probability w_g, where q+Σ_g w_g=1. Allow finite collective measurements of"
+                    + " a pure Stinespring environment and outcome-dependent CPTP recovery giving the identity on the entire"
+                    + " ℓ^n-dimensional input. Measure record entropy in bits on the maximally mixed input. Write H_n for its infimum"
+                    + " with one Kraus operator per reported outcome and G_n for the infimum allowing grouped Kraus branches. A"
+                    + " correctable grouped outcome decomposes into scaled isometries with orthogonal output ranges.")),
+                Paragraph(Text("For 0<q<1/ℓ, put H₀=H(q,(w_g)_g) and ν_g=w_g/(1−q). The exact rates are lim H_n/n=log₂ ℓ+H₀ and lim"
+                    + " G_n/n=(1+q)log₂ ℓ+(1−q)H(ν). The resolved total excess H_n−n(log₂ ℓ+H₀) tends to zero. The grouped upper"
+                    + " overhead is at most log₂(n+1)+o(1). Type-graph edge coloring, Fourier phases and an injection residual give"
+                    + " exact correction at every block length. Choi entropy and the orthogonal-range identity S(Y_k)=n log₂ ℓ+S(J_k)"
+                    + " give the converses.")),
+                Paragraph(Text(
+                    "At q=1/ℓ, with the finite collective environment measurements and conditional recovery on the retained "
+                    + "quantum system described above, every correcting isometry contains the all-erasure vector in its "
+                    + "range, since the averaged projection entry there is (ℓq)^n=1. Orthogonal-range grouping is impossible "
+                    + "and G_n=H_n for every n. The full shared rate is lim H_n/n=lim G_n/n=log₂ ℓ+H₀ for every "
+                    + "retained-noise law. For H₀<log₂ ℓ, coherent isometries on disjoint subcubes cover sparse columns, "
+                    + "local list edge-coloring fills the other inputs, and residual injections give exact finite-block "
+                    + "correction. The construction achieves entropy n(log₂ ℓ+H₀)+O(log n) in this regime. Keeping "
+                    + "ν_g=w_g/(1−q) fixed, the grouped rate jumps upward by −(1−1/ℓ)log₂(1−1/ℓ) at q=1/ℓ relative to its "
+                    + "limit from below. For binary noise with retained-law entropy h, the critical rate is 2+h/2 and the "
+                    + "limit from below is 3/2+h/2, a half-bit jump. For q>1/ℓ the projection bound excludes exact "
+                    + "restoration. [Full critical-rate "
+                    + "proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7508745346)")),
+                Paragraph(Text("At the five-dimensional orbit maximizer, discard the output multiplicity before specifying the dilation. The"
+                    + " effective channel M_2 → M_3 has transition rows (a,b,q) and (b,a,q), with a+b+q=1. Quantum recovery requires"
+                    + " the qutrit before irreversible classical readout, allowing coherent conditional outputs. The resolved rate is"
+                    + " 1+H(a,b,q)≈2.451143571959 bits and the grouped rate is 1+q+(1−q)h₂(b/(1−q))≈1.949028664432 bits. The"
+                    + " independently audited binary and critical proofs are paper results with Lean targets for correction, coloring"
+                    + " and entropy bounds.")),
+                Paragraph(Text("For the uncorrected reference–output side system A, normalized Choi state J and conditional Choi states J_k,"
+                    + " H(K|A)=H(K)+Σ_k p_k S(J_k)−nS(J). Resolved branches have S(J_k)=0. In the strict region the constructed"
+                    + " resolved and grouped records have H(K|A)→0. With only the perfectly corrected reference–logical pair as side"
+                    + " information, H(K|side)=H(K). Separately, an isothermal average-work reset of degenerate memory, preserving the"
+                    + " side marginal and Hamiltonian with vanishing endpoint interactions, gives W_reset≥k_B T ln(2)H(K|side). A heat"
+                    + " interpretation additionally needs an energy balance with zero memory-energy change. [Proofs and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7507889517)")))),
+            new DocumentBlock.Section(H("Three-use optimum for conjugate dephasing channels"), Blocks(
+                Paragraph(Text(
+                    "Take three independent queries to a qubit dephasing channel. The two equal-prior "
+                    + "hypotheses multiply the upper coherence by z or its conjugate, with |z|≤1. "
+                    + "In the causal path Gram, conjugation and simultaneous bit complement preserve "
+                    + "the strategy constraints and the contrast objective. After averaging, the two "
+                    + "potential off-diagonal entries in the two-query prefix Gram are equal and sum "
+                    + "to zero. The prefix is therefore diagonal. A pure two-qubit input realizes "
+                    + "its weights in parallel, and a common square-root isometry realizes the "
+                    + "final query Gram using four-dimensional memory.")),
+                Paragraph(Text(
+                    "For z=3/4+5i/16, the swap of the two prefix bits reduces the contrast to a "
+                    + "scalar block and a three-dimensional block. The scalar term is 435b/2048, "
+                    + "where b is the common diagonal weight in the middle two prefix coordinates. "
+                    + "The singular values of the other block determine a quartic equation for their "
+                    + "sum. Existence of an interior stationary point follows by an exact rational "
+                    + "contraction on a box of radius 10⁻¹⁷. Concavity makes this point a global "
+                    + "maximum over the causal strategy class. The optimal trace distance lies "
+                    + "between 0.540346671662962641 and 0.540346671662962661. The polynomial "
+                    + "system, rational certificate and formalization target are in request #1342.")))),
+            new DocumentBlock.Section(H("Optimal bin placement for relaxing-qubit readout"), Blocks(
+                Paragraph(Text(
+                    "In Bugu's continuous measurement model, a qubit changes its measured drift "
+                    + "at an independent exponentially distributed relaxation time. A finite partition "
+                    + "reports only measurement increments. Conditional on those increments, the "
+                    + "discarded paths in the bins are independent Brownian bridges. When relaxation "
+                    + "can go unobserved, the conditional likelihood crosses every positive threshold "
+                    + "above its fixed survival contribution. This makes the optimal Bayes error "
+                    + "strictly larger for every finite partition at a positive horizon.")),
+                Paragraph(Text(
+                    "Condition on the bridge from the initial time to the final measurement, "
+                    + "leaving the terminal Gaussian increment random. The full and binned likelihoods "
+                    + "are strictly increasing functions of that increment. The risk difference is "
+                    + "an integral between their decision thresholds. Changing variables by the full "
+                    + "likelihood makes its leading term a weighted conditional variance. The covariance "
+                    + "integrated over one discarded bridge is h³/12 for bin width h, and the "
+                    + "conditional fourth moment controls the remainder uniformly as the mesh vanishes.")),
+                Paragraph(Text(
+                    "The leading error has the form K Σⱼ hⱼ³g(aⱼ), with g a positive continuous "
+                    + "profile of the likelihood at the full decision threshold and aⱼ the bin's left "
+                    + "endpoint. Equal widths give loss of order n⁻². With n bins, placing the cuts at "
+                    + "equal masses of the cube root of g minimizes the leading error. In a separate "
+                    + "observation model with perfect independent emission flags, the terminal "
+                    + "increment and the flag preserve the full Bayes error exactly. The coefficient "
+                    + "and proofs are in request #1353.")))),
+            new DocumentBlock.Section(H("Branch ranks in qubit teleportation"), Blocks(
+                Paragraph(Text(
+                    "In Sanders's four-message tetrahedral test, write p for the subnormalized Choi "
+                    + "trace of a corrected branch, f for its overlap with the Bell projector, "
+                    + "and s for its smallest linear singular value on the matrix space. For f≥p/2, "
+                    + "a Pauli expansion of the Kraus operators gives s≥(√f−√(p−f))². "
+                    + "The inequality applies to the subnormalized completely positive branches.")),
+                Paragraph(Text(
+                    "If all four branches satisfy s≤ηp, the largest deterministic score is "
+                    + "(2+√(η(2−η)))/3. A partially entangled resource and four corrected Bell "
+                    + "outcomes attain it. At η=0, allowing at most k invertible corrected "
+                    + "branches gives the sharp score 2/3+k/12. Invertibility of a corrected "
+                    + "map certifies full linear rank of both agents' maps on that same outcome.")),
+                Paragraph(Text(
+                    "Put c=√(η(2−η)). For 0<η<1 and at most k branches with s>ηp, the score "
+                    + "is at most (2+c)/3+k(1−c)/12. When k≥1, equality requires an orthonormal "
+                    + "two-qubit Choi basis with k maximally entangled vectors and concurrence c "
+                    + "on every other vector. The bound is attained for k=2. For k=1 it is attained "
+                    + "exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector "
+                    + "completing three maximally entangled vectors is itself maximally entangled. "
+                    + "The exact score in the strict regimes remains open. The proof is in request #1354.")))),
+            new DocumentBlock.Section(H("Finite calibration by maximally imaginary probes"), Blocks(
+                Paragraph(Text(
+                    "Tong, Zheng, Wu and Wu study freezing of unified conjugate divergence "
+                    + "under real channels. At its maximum the output support is orthogonal "
+                    + "to its complex conjugate. Preserving this property for every pure "
+                    + "maximizer is equivalent to scalar symmetric Kraus cross-products. "
+                    + "Diagonalizing their Kraus Gram matrix identifies the preserving "
+                    + "channels with real orthogonal multiplications.")),
+                Paragraph(Text(
+                    "Two explicit pure probes certify this property for square qutrit "
+                    + "channels and force an orthogonal conjugation. The probes leave a "
+                    + "single traceless direction in the symmetric Kraus products. The "
+                    + "determinant-square identity and trace preservation exclude that "
+                    + "direction. Pinching onto one probe's real plane gives the one-probe "
+                    + "counterexample.")),
+                Paragraph(Text(
+                    "For input dimension d and output dimension at least 2d−2, the "
+                    + "sharp count is the ceiling of half the dimension of the traceless "
+                    + "real symmetric d-by-d matrices. Pairs of test directions span that "
+                    + "space, and a channel with two orthogonal output flags defeats any "
+                    + "smaller test family. The Tong et al. Library entry gives both proofs "
+                    + "and the classical Hurwitz–Radon attribution for Kraus rank. "
+                    + "Request #1986 records the formalization target.")),
+                Paragraph(Text(
+                    "For the source's block-pure X-state tests, block pinching refutes "
+                    + "the full-channel unitarity conclusion in dimensions with more "
+                    + "than one block. The exact replacement is an orthogonal block "
+                    + "permutation composed with multiplication of each off-block "
+                    + "matrix entry by a real Gram correlation. The source tests "
+                    + "determine the within-block action and leave these correlations "
+                    + "undetermined.")))),
+            new DocumentBlock.Section(H("Global optimality of recursive geometric erasure in nonrotating BTZ"), Blocks(
+                Paragraph(Text(
+                    "Chakraborty, Kibe, Mukhopadhyay and Pinochet conjectured that the "
+                    + "recursive retained-length infimum gives the unrestricted geometric "
+                    + "erasure supremum. At leading order in nonrotating continuum BTZ, "
+                    + "the supremum with at most m gaps is C−Pₘ(C−L₁) for every positive "
+                    + "circumference and temperature and every integer m at least one. "
+                    + "Here L₁ is the one-gap threshold and Pₘ is the disk-rule infimum "
+                    + "for m final intervals.")),
+                Paragraph(Text(
+                    "The compression theorem reduces the upper bound to a fully connected "
+                    + "recovery wedge. Comparing its entropy to an enclosing arc for each "
+                    + "consecutive block and individual geodesics for that block's internal "
+                    + "gaps gives a comparison for each partition. Moving length from a "
+                    + "smaller gap to a larger one preserves the comparison cutting all "
+                    + "gaps by concavity. At the first tight intermediate partition its "
+                    + "coarsenings give a smaller outer problem and its refinements give "
+                    + "disk problems within individual blocks. A vanishing gap merges "
+                    + "two retained intervals. A gap reaching L₁ reduces the circle to "
+                    + "a disk. The induction preserves the relocated retained lengths, "
+                    + "and uniform shrinking permits starting at L₁ without increasing "
+                    + "the total retained length.")),
+                Paragraph(Text(
+                    "The Chakraborty et al. Library entry gives the proof of Conjecture "
+                    + "4.8 and the analytic assumptions for the interval entropy. "
+                    + "The optimal retained length at fixed geometry has order m^(1−1/d), "
+                    + "where d=log(2)/log(1+√2). The small-length disk rule gives an additive "
+                    + "lower bound on the sum of the d-th powers of the leaf lengths, and "
+                    + "the symmetric construction attains the resulting exponent. "
+                    + "Request #1984 records the formalization target.")))),
+            new DocumentBlock.Section(H("Free-field limits of Cantor recovery"), Blocks(
+                Paragraph(Text(
+                    "For the time-zero massive scalar field on a line, a compact null set retains only "
+                    + "field smearings in H^(−1/2). The Weyl algebra of these smearings is abelian, "
+                    + "and positive Hausdorff dimension gives a nonconstant field observable. "
+                    + "The vacuum chiral U(1) current on a circle has scalar outer algebra on a compact null set. "
+                    + "At positive Hausdorff dimension its open-complement commutant contains a "
+                    + "noncommuting pair of Weyl operators.")),
+                Paragraph(Text(
+                    "For a fixed normal encoding of a d-dimensional logical shell, the limiting "
+                    + "optimal entanglement fidelity is at most 1/d for the massive scalar "
+                    + "and equals 1/d² for the current. The limits use decreasing intersections "
+                    + "of vacuum retained algebras. Request #2007 gives the free-field proofs "
+                    + "and the formalization target.")))),
+            new DocumentBlock.Section(H("Sharp coherent energy at a Cantor cutoff"), Blocks(
+                Paragraph(Text(
+                    "In the vacuum chiral current, fix the angular rotation generator and a Weyl "
+                    + "commutator of principal phase θ. The infimum of the two coherent excitation "
+                    + "energies is 2π|θ|/s when the smearing derivatives are supported in an open "
+                    + "set of angular length s. Periodic Fourier analysis on the compressed circle "
+                    + "gives the bound, and smooth circular paths approach it at the same phase. "
+                    + "For ordinary smearing support in separated intervals, use the length of "
+                    + "the longest interval. This increases the cost by 2ⁿ at binary Cantor stage n.")),
+                Paragraph(Text(
+                    "For prescribed limiting smearings, bounded energy times the stage length "
+                    + "is possible exactly when both limiting derivatives have square-integrable "
+                    + "densities against the equal-weight Cantor measure. The optimal normalized "
+                    + "cost is proportional to the sum of the squared density norms. "
+                    + "Request #2008 gives both optimizations and the formalization targets.")))),
+            new DocumentBlock.Section(H("Sharp local entropy order for products of free fermion primaries"), Blocks(
+                Paragraph(Text(
+                    "Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy "
+                    + "law for a vacuum and a primary on an interval of fraction x>1/2. For a "
+                    + "tensor product of m independent single-fermion primaries, restrict each "
+                    + "species to normalized bands of its added mode at modular frequencies "
+                    + "in [j,j+1). At large j, the vacuum occupation is comparable to e^(−2πj) "
+                    + "and the added mode weight is comparable to e^(−2π(1−x)j).")),
+                Paragraph(Text(
+                    "In each species, project to the sector with one particle "
+                    + "in the selected bands. The rank-one covariance update gives a positive "
+                    + "rank-one contribution to that sector's unnormalized density. On the tensor "
+                    + "product sector, project onto its coherent component with total band index M. "
+                    + "The vacuum probability is comparable to e^(−2πM). The primary probability "
+                    + "is at least a constant times M^(m−1)e^(−2π(1−x)M), from the number of tuples "
+                    + "with that total index. The projection is a bounded even observable in the "
+                    + "same interval.")),
+                Paragraph(Text(
+                    "For mixture weight t, choose M so that t M^(m−1)e^(2πxM) has constant "
+                    + "order. Binary measurement data processing then bounds the relative "
+                    + "entropy below by a positive constant times "
+                    + "t^(1/x)[log(1/t)]^((m−1)/x).")),
+                Paragraph(Text(
+                    "For the upper bound, exhaust the interval by finite CAR subalgebras "
+                    + "compatible with the modular frequency bands. On each restriction the full "
+                    + "primary Fock density is (1−ξ)R+ARA*, where R is the vacuum density, "
+                    + "A is a creation operator and 0≤ξ≤1. For a product term with k creation "
+                    + "insertions, split its vacuum-conjugated operator by total band index N, "
+                    + "using bands of unit width for the modular energy 2πω. The output of one shell "
+                    + "has trace at most a constant times (N+1)^(k−1)e^(−(1−x)N). Wick's "
+                    + "four-point rule bounds its sandwiched Hilbert–Schmidt norm by a "
+                    + "constant times (N+1)^(k−1)e^((x−1/2)N).")),
+                Paragraph(Text(
+                    "Weighted Cauchy–Schwarz controls cross terms among the low shells. "
+                    + "Hilbert–Schmidt orthogonality gives the trace of the high shells. "
+                    + "For finite primary density σ and tensor vacuum density ρ, balancing the two "
+                    + "estimates bounds Tr(σ−λρ)₊ by order "
+                    + "λ^(1−1/x)(1+log λ)^((m−1)/x) on every finite restriction. The "
+                    + "hockey-stick integral gives the entropy upper bound, and Hiai's "
+                    + "martingale convergence theorem passes it to the same interval. The "
+                    + "bounds match for m independent single-fermion primaries at fixed "
+                    + "1/2<x<1. The paper gives the m=1 exponent. Equation (148) for "
+                    + "general primaries remains open. Both proofs are in request #1359.")),
+                Paragraph(Text(
+                    "For q≥1 added consecutive modes in one chiral Dirac species, the primary "
+                    + "has integer charge q and dimension q²/2. In the interval modular "
+                    + "representation its added vectors share the single-mode envelope. The "
+                    + "remaining factors are polynomials of degrees 0 through q−1, by a beta "
+                    + "integral for the Fourier transform of each circle mode.")),
+                Paragraph(Text(
+                    "The finite rank-q density expansion gives one positive term for each "
+                    + "subset of added columns. A k-fold exterior coefficient uses distinct "
+                    + "polynomial degrees. Its squared norm on a shell of total band index N "
+                    + "is at most a constant times (N+1)^(k(2q−k)−1)e^(xN). The Wick expansion "
+                    + "for antisymmetric coefficients bounds the fourth moment using the same "
+                    + "weighted and unweighted coefficient norms as in the independent-species "
+                    + "argument. The resulting upper bound has logarithmic power (q²−1)/x.")),
+                Paragraph(Text(
+                    "For the lower bound, project onto the coherent part of the full insertion "
+                    + "with q occupied bands of total index M. In separated ordered bands, the "
+                    + "wedge coefficients contain a Vandermonde determinant of degree q(q−1)/2. "
+                    + "Its squared norm gains M^(q(q−1)), and there are order M^(q−1) eligible "
+                    + "tuples. This gives the matching order t^(1/x)[log(1/t)]^((q²−1)/x) "
+                    + "on the interval CAR algebra and its even observables. The proof is in "
+                    + "request #1370.")))),
+            new DocumentBlock.Section(H("Deterministic binary quantum incompressibility"), Blocks(
+                Paragraph(Text(
+                    "Song and Zong ask for explicit unitary generators with a uniform gap in "
+                    + "their binary compression construction. In odd dimension n use U=ZF*, "
+                    + "where Z is the unit boost and F the discrete Fourier transform. Use V "
+                    + "with diagonal phases ω^(k²/2), with the half exponent computed modulo n. "
+                    + "Their phase-space actions are a quarter turn followed by unit translation "
+                    + "and a unit shear.")),
+                Paragraph(Text(
+                    "The commutator of the squared turn and the shear gives a unit translation. "
+                    + "Conjugation gives the orthogonal translation, and removing the shift from "
+                    + "the turn gives pure rotation. Consequently the four forward Margulis steps "
+                    + "are even words of lengths at most 2, 8, 16 and 24. Telescoping the words "
+                    + "compares the two signed Hilbert–Schmidt defects with the published Margulis "
+                    + "gap, including the lower end of the spectrum.")),
+                Paragraph(Text(
+                    "In even dimension start with the pair in dimension n−1. Extend the turn "
+                    + "by a phase separated from the fourth roots of unity, and couple the extra "
+                    + "level to one basis vector after the shear. The separated phase controls "
+                    + "off-diagonal blocks. The shear's principal block is DV with D positive "
+                    + "and bounded below by one half. Comparing the defects of DV and its adjoint "
+                    + "controls the commutator with D², then with D, and recovers the odd-dimensional "
+                    + "shear bound. The coupling controls the extra diagonal entry.")),
+                Paragraph(Text(
+                    "The resulting pair can be inserted into the original four-block signals "
+                    + "for every n≥3. The block commutator gap meets the weighted recovery "
+                    + "criterion. If the encoding channel retains total memory dimension D≤4n, "
+                    + "the direct dimension bound below applies. The Bourgain–Gamburd "
+                    + "spectral-gap theorem on SU(2) also gives a qualitative construction "
+                    + "in every n through irreducible representations.")),
+                Paragraph(Text(
+                    "Write d=4n. The optimal loss of Holevo information for these "
+                    + "signals lies between c(1−D/d) and C(1−D/d) bits, with positive "
+                    + "constants uniform in d and D. This fixes the order of the "
+                    + "reduction-ratio dependence asked for in Section VI. The encoder "
+                    + "receives only the quantum system and D counts all retained "
+                    + "registers. The estimate uses the states and the channel alone.")),
+                Paragraph(Text(
+                    "Along the segment joining the two signal states, the entropy "
+                    + "Hessian integrates left-right resolvents. The difference before "
+                    + "and after encoding is a weighted sum of rectangular Kraus "
+                    + "intertwiner defects. A self-adjoint dilation bounds each Kraus "
+                    + "absolute-value commutator by that defect. The input resolvent "
+                    + "inherits the four-block commutator gap on a fixed rectangle of "
+                    + "segment and resolvent parameters.")),
+                Paragraph(Text(
+                    "A rank-D positive matrix has squared Hilbert–Schmidt distance "
+                    + "from scalar matrices at least 1−D/d times its squared norm. "
+                    + "The Kraus norms sum to d by trace preservation, giving the "
+                    + "linear lower bound after integration. Keeping a subspace and "
+                    + "erasing its complement to a single flag gives the upper bound "
+                    + "by pinching and the binary chain rule.")),
+                Paragraph(Text(
+                    "For the recovery relaxation, average rank-D projections over unitary "
+                    + "conjugation to get a depolarizing channel. Mixing with a replacement "
+                    + "channel gives a map preserving the signal average σ with rank-D Kraus "
+                    + "operators and quadratic fidelity error in the discarded fraction. "
+                    + "The resulting linear map on matrices is invertible. An encoder followed "
+                    + "by recovery through dimension D has linear rank at most D². Thus the "
+                    + "quadratic order is sharp for fidelity in the rank-only recovery "
+                    + "relaxation. The linear Holevo bound also applies to channels with "
+                    + "rank-D Kraus operators and unrestricted output dimension. "
+                    + "The proofs are in request #1371.")))),
+            new DocumentBlock.Section(H("Collective fluctuation bound for repeated tetrahedral records"), Blocks(
+                Paragraph(Text("A four-level system writes the same label into n pure-qubit tetrahedral records. The environment measurement has separable effects and the final system correction may depend on its outcome. Let F_sep(n) be the optimal corrected entanglement fidelity at maximally mixed system input, and put κ=(16/27)^(1/4). The upper limit of 4(F_sep(n)−3/4)/κ^n is at most (1+2c/3)^(−3/2), where c=3(log 3)^2/[8(2−log 3)^2]. The bound is approximately 0.622685.")),
+                Paragraph(Text("Near-maximal product effects have nearly equal terminal likelihoods. The local tetrahedral expansion bounds their gain by a Gaussian function of the sum of their Bloch vectors. A positive square of an average of collective Pauli unitaries tests that penalty against the complete POVM identity. The product-state covariance is 2I/3 in the limit and the normalized-trace covariance is I. The sharp rate below determines the exponential base. The bound concerns static records and their recovery channel.")))),
+            new DocumentBlock.Section(H("Sharp recovery rate for repeated tetrahedral records"), Blocks(
+                Paragraph(Text("Let F_sep(n) be the optimum for the repeated-label experiment with separable measurements on the environment. The nth root of F_sep(n)−3/4 converges to κ=(16/27)^(1/4). For all sufficiently large n the excess is at least a positive constant times κ^n/n^(3/2). The upper and lower bounds apply to the same recorded-label preparation and allow conditional system correction.")),
+                Paragraph(Text("Two positive polynomial identities assemble a complete separable measurement with a finite classical record. They reduce the boundary term to uniform triples and a dark remainder. Balanced falling factorials bound the coefficients of that remainder after a fixed eight-copy padding. A conditional readout on at most three remaining qubits covers every residue class of the length. Grouping the uniform-triple effects by excluded label and phase gives at most twelve outcomes. A tilted conditional readout gives at most sixteen more outcomes on the perfect branch. One dark outcome completes the measurement. Thus at most five classical bits store the reported outcome while attaining the same sharp exponent. The bound concerns the final record. Implementation memory and heat depend on the physical realization.")),
+                Paragraph(Text("In the projector cone with uniform triples, dark products and one balanced perfect branch, the eight-copy optimum is 1747/2268. The exact primal identity and dual coefficient functional use all 48 degree-eight generators. The project proof also bounds the perfect coefficient at length 4m by the central binomial coefficient choose(4m,2m).")))),
+            new DocumentBlock.Section(H("Sharp erasure comparison for symmetric pure records"), Blocks(
+                Paragraph(Text("Let q ≥ 2 and suppose the q possible pure records at A have real distinct-label overlap z in [−1/(q−1),1]. An arbitrary prior selects the label X and a conditional joint state on B and D. The infimum of I(A:B|D)/I(X:B|D) over positive denominators is 1−η, where η=(q−1)z²/[1+(q−2)z]. This is the greatest full-label reveal probability of an erasure channel that is dominated by A in conditional mutual information for every such preparation.")),
+                Paragraph(Text("A cyclic phase conjugation turns loss of conditional information into contraction by the q-symbol symmetric channel. Its transition weights are z times the identity plus (1−z) times the uniform kernel. The quadratic perspective decomposes into residuals summing to zero. Pinching bounds the block operator H by I−K/q, where K projects onto the kernel of the row coisometry. Resolvent order applies to both signs of z. A rare label compared with the span of the other q−1 records gives the matching entropy asymptotic.")),
+                Paragraph(Text("Eriksson proves the complete symmetric-channel coefficient η. Gu and Polyanskiy give the unassisted classical coefficient qz²/[2+(q−2)z], which is strictly smaller for q ≥ 3 and z distinct from 0 and 1. The existing phase transfer in request #1444 identifies the conditional coefficient and the sharp erasure comparison. These bounds use finite preparations, observations and conditional density matrices.")),
+                Paragraph(Text("For ordinary four-party Zhang–Yeung, suppose C is prepared by postprocessing the full-label erasure comparison. Then I(C:B|D) ≤ I(A:B|D), and the chain-rule expression for the gap is nonnegative by strong subadditivity. At q=3 and z=1/2 the sharp reveal rate is 2/3. Every tensor binary comparator with independent erasure at the universal coordinate rates has uniform unambiguous success at most 5/8. A noncommuting C record with unambiguous success 13/20 separates these two sufficient criteria. The unrestricted four-party question remains open. The proof and formalization target are recorded in request #1172.")),
+                Paragraph(Text("For additive noise ν on a finite group of q symbols, the exact conditional and complete Umegaki coefficient is 1−q²/Σ_g ν(g)⁻¹. The coefficient is one if any noise probability vanishes. The proof evaluates the block perspective by a Schur complement and attains the bound using simplex effects. On a finite abelian group, the sharp pure-record erasure reveal rate is therefore the harmonic mean of the Gram eigenvalues qν(g). For ν=(1/2,1/3,1/6) the contraction coefficient is 2/11 and the reveal rate is 9/11. The proof is in request #1444.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "
@@ -2164,7 +3151,14 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "degenerate-memory and side-information assumptions "
                     + "stated for exact records. The simulation proof "
                     + "uses deterministic phase labels and supplies "
-                    + "no assertion about unobserved heat dynamics.")))))));
+                    + "no assertion about unobserved heat dynamics.")))),
+            new DocumentBlock.Section(H("Collective phase records for graph Schur channels"), Blocks(
+                Paragraph(Text("A real frame with a coordinate row for each vertex and a normalized sum row for each edge defines a Schur channel. The channel is mixed-unitary exactly when the connected graph is bipartite. Edge rows restrict phase steps to plus or minus i. Rows that use two edges force the product of the four signs on each two-coordinate square to be one. Consequently every admissible tensor-power phase factors across blocks, even for collective environment measurements. The law of the resulting sign tuples is constrained by a tensor identity moment.")),
+                Paragraph(Text("For a path on three vertices, the five-level channel has Choi rank 3^N and exact mixed-unitary rank 4^N on N copies. The merged law is uniquely uniform. Any perfectly correcting conditional instrument with only a classical environment outcome induces a scaled unitary branch, so this is also the exact record alphabet for full environment-assisted correction. With the uncorrected Choi output and its reference as side information, the minimum conditional entropy per copy is log 4 minus the entropy of (1/2, 3/10, 1/5). The isothermal reset interpretation uses a degenerate record memory and the prescribed preservation and endpoint conditions. The Library gives the general Hadamard bounds and proof.")),
+                Paragraph(Text("For a connected bipartite graph on five vertices, the one-block record minimum is eight outcomes. The exact three-block alphabet is 256. Two pair characters in each block give 64 equally probable classes, and the atom bound forces four or more records in each class. A cyclic law constructed from two independent even-parity sign vectors attains the alphabet with eight bits of Shannon entropy. This is one bit below the entropy of independent optimal one-block records, with the same saving for conditional entropy given the uncorrected Choi output.")),
+                Paragraph(Text("Every three-block correcting law with exactly 256 merged records is uniform and has eight bits of Shannon entropy. Every choice of triangle statistic in each block gives 64 equal-mass classes with exactly four support points each at this minimum. The uniform law on the same support therefore satisfies every measured moment, since the triangle characters cover them all. Two distinct feasible weightings on a minimum support would extend along their affine line until an atom vanished, contradicting minimality.")),
+                Paragraph(Text("The exact two-block record alphabet lies between 49 and 64. A hypothetical 48-point support is uniform by the same equality argument, allowing integer-valued projections onto first-block words within each second-block triangle class. The moment and atom bounds force the projected counts to be 2 once, 1 ten times and 0 five times. Ten triangles with four classes give exactly 40 triangle coincidences. Yet 48 points in 16 first-block rows give at least 48 within-row pairs, each counted at least once. Independent optimal one-block records give the upper bound 64. The uniformity and alphabet proof is at https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7493746495 .")),
+                Paragraph(Text("For two distinct records on N blocks that differ in k blocks, with 1≤k≤N and Hamming distance four in every differing block, the sharp combined probability is 6^(-(N-k)) times 2/(6^k+2^k). A sum of two products of nonnegative measured functions gives the upper bound. A polynomial identity gives a nonnegative law on the block sign counts and attains it. For three blocks with all blocks differing, the bound is 1/112 and both records have probability 1/224 in an attaining law. A single differing block at distance two also gives combined probability 6^(-(N-1))/4. With at least two differing blocks and at least one of distance two, both records can attain their atom cap 6^(-N) simultaneously. Two exact two-block laws supply the base cases, and conditioning the next block on the prefix preserves all measured moments. The pair bounds and a nonnegative Fourier coefficient certificate limit the number of atoms of mass above 1/224 to 176. Majorization within each of the 64 uniform classes then gives H3 > 7.91530895262757 bits, while the construction gives H3 ≤ 8 bits. Any entropy below eight bits requires more than 256 merged labels. The unrestricted exact H3 and regularized Shannon entropy remain open. The full proof and exact verifier are at https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7493860663 . The reset-model assumptions stated above still govern any work interpretation.")))))));
 
     private static Formula Parenthesized(Formula formula) => Seq(Open, formula, Close);
 

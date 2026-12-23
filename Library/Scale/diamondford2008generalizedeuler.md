@@ -65,7 +65,7 @@ increases and infinitely many decreases. Convergence and prefix
 minimization therefore supply no monotone-descent argument.
 
 Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to Theorem 3 gives $\gamma_r>e^{-\gamma}$ for every $r\ge0$.
-Theorem 4 proves infinitely many $\gamma_r<e^{-\gamma}$ if RH fails.
+Theorem 4 gives the reverse direction of Corollary 1 by showing that a right-half-strip zero would force infinitely many $\gamma_r<e^{-\gamma}$.
 Corollary 1 explicitly states
 
 $$

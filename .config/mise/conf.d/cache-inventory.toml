@@ -1,0 +1,16 @@
+# Source e3bb68a505ea9b3aa030489fc881930c9494a990
+[tools."http:trureturing-cache-inventory"]
+version = "0.1.0-alpha.1"
+bin = "trureturing-cache-inventory"
+
+[tools."http:trureturing-cache-inventory".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/cache-inventory-v0.1.0-alpha.1/trureturing-cache-inventory-linux-aarch64.tar.gz"
+checksum = "sha256:cba75b4477dbf53bd67f8e9975d86d341ecc5d20f4dfb1ab0c1bfa6acc2bbf5f"
+
+[tools."http:trureturing-cache-inventory".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/cache-inventory-v0.1.0-alpha.1/trureturing-cache-inventory-linux-x86_64.tar.gz"
+checksum = "sha256:7881993cd00cf01682d9032a570cd715522d0eb100c50e1b2c9a5f53bc6e8a9b"
+
+[tools."http:trureturing-cache-inventory".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/cache-inventory-v0.1.0-alpha.1/trureturing-cache-inventory-macos-aarch64.tar.gz"
+checksum = "sha256:9a43b3f2da33ee064798761b4dbb5e36175cf8e8d328daaeb68742b897b4ab2e"

@@ -22,9 +22,9 @@ internal sealed class ParityPolarizationPoleOrdersDocument
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "The normalized parity polarization is holomorphic throughout the "
-                        + "open observation half-plane exactly when the Riemann hypothesis "
-                        + "holds.")),
+                    "Apply the forward implication to the frozen theorem riemannHypothesis. "
+                        + "The normalized parity polarization is therefore holomorphic "
+                        + "throughout the open observation half-plane.")),
                 Paragraph(Text(
                     "At a zeta zero in that half-plane, doubling moves the numerator into "
                         + "the zero-free half-plane. Meromorphic-order subtraction then gives "

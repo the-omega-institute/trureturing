@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2605.26425v3
 claim: "Problem 12 asks whether negative elements force ell_h(A) <= n-flat_h(k), or even the strict inequality ell_h(A) < n-flat_h(k). Problem 15 asks which prescribed intervals can occur in an iterated sumset, and how many generators suffice."
 strata_touched:
   - D5/S3/Arith/NathansonAdditiveHBasisRefutation
+  - D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation
   - D5/S3/Arith/Additive/NathansonProblem15
 license: citation-only
 triage: anchor
@@ -25,8 +26,8 @@ For positive `h` and `k`, the paper defines `n-flat_h(k)` as the largest
 covered endpoint among all `k`-element sets of nonnegative integers. Problem
 12 asks, for `h >= 2`, `k >= 2`, and a `k`-element integer set with negative
 minimum, whether `ell_h(A) <= n-flat_h(k)` and whether the strict inequality
-`ell_h(A) < n-flat_h(k)` holds. Only the strict statement is addressed by the
-associated result.
+`ell_h(A) < n-flat_h(k)` holds. The original three-element equality example addresses the strict statement.
+The later four-generator certificate addresses the weak statement.
 
 The reflection example on printed page 7 gives `B={-1,1,2}` and
 `2B={-2,0,1,2,3,4}`. The source uses this set to illustrate reflection of
@@ -38,6 +39,14 @@ pairs all lie within one of those prescribed intervals. The starts are ordered
 with consecutive differences at least `N_q ≥ n+2`, where `h,q ≥ 2` and `n ≥ 1`.
 It also asks for the size of the witnessing set. The bound `2q(n+1)` is the
 formal result's estimate. Theorem 7 concerns one prescribed interval for `h=2`.
+
+Alter and Barnett, *A Postage Stamp Problem* (1980), p. 209, report
+Henrici's eleven-element signed example with pair-sum endpoint 48. Their
+Table 1 gives 46 for ten positive denominations and at most two stamps.
+Padding with 0 gives eleven nonnegative generators and exactly two summands.
+The same table gives 89 for three positive denominations and at most eight
+stamps. Challis, Table 700, lists 1, 9 and 14 for that entry.
+[Alter and Barnett](https://notatt.com/postage-stamps.pdf#page=4) · [Challis](https://arxiv.org/pdf/1311.1024#page=189)
 
 ## Verified locator
 

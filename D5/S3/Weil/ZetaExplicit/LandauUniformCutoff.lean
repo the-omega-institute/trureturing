@@ -7,6 +7,7 @@
    digest: The actual inclusive positive zeta zero cutoff has a uniform Landau bound using classical RH. -/
 
 import D5.S3.Weil.ZetaExplicit.GoodHeights
+import D5.S3.Weil.ZetaExplicit.LandauFixed.HeightTransfer
 import D5.S3.Weil.Mertens.Cryptids.HorizontalBounds.Integral
 import D5.S3.Weil.ZetaExplicit.LandauLeftVertical
 import D5.S3.Weil.ZetaExplicit.LandauRightVertical
@@ -50,7 +51,7 @@ private theorem no_zeros_height_one (rh : RiemannHypothesis) {s : ℂ}
   norm_num [him] at h
 
 /-- At a zero-free height the contour uses the same inclusive cutoff as the harmonic score. -/
-private theorem landau_rectangle_eq_actual_cutoff (rh : RiemannHypothesis) {x c V : ℝ}
+theorem landau_rectangle_eq_actual_cutoff (rh : RiemannHypothesis) {x c V : ℝ}
     (hx : 1 < x) (hc : 1 < c) (hV : 1 ≤ V)
     (htop : ∀ σ ∈ Set.Icc (-1 / 4 : ℝ) c, riemannZeta ((σ : ℂ) + V * I) ≠ 0) :
     RectangleIntegral' (fun s => (x : ℂ) ^ s * logDeriv riemannZeta s)
@@ -275,7 +276,7 @@ private theorem landau_good_heights (hRH : RiemannHypothesis) :
     (by linarith)
   nlinarith
 
-private theorem norm_horizontal_integral_at_good_height (hRH : RiemannHypothesis) :
+theorem norm_horizontal_integral_at_good_height (hRH : RiemannHypothesis) :
     ∃ C : ℝ, 0 < C ∧ ∀ j : ℕ, 7 ≤ j →
       ∃ V : ℝ, (j : ℝ) ≤ V ∧ V ≤ (j : ℝ) + 1 ∧
         (∀ σ ∈ Set.Icc (-1 / 4 : ℝ) 2, riemannZeta ((σ : ℂ) + V * I) ≠ 0) ∧
@@ -303,48 +304,16 @@ private theorem norm_horizontal_integral_at_good_height (hRH : RiemannHypothesis
   convert hi using 1
   ring
 private noncomputable def cutoffScore (rh : RiemannHypothesis) (V t : ℝ) : ℂ :=
-  ∑ j ∈ positiveCutoff rh V, (zeroMult j.val : ℂ) * phase (ordinate j) t
+  LandauFixed.HeightTransfer.cutoffScore rh V t
 
 private theorem cutoffScore_transfer (rh : RiemannHypothesis) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V U t : ℝ}, 1 ≤ V → V ≤ U → U ≤ V + 2 →
       ‖cutoffScore rh V t‖ ≤ ‖cutoffScore rh U t‖ + C * Real.log (V + 9) := by
-  classical
-  obtain ⟨A, hA, hlocal⟩ := Zeta23.RvM.zetaZeroConfig_local_count
-  have hLC := Zeta23.Tail.LocalCount.ofWindowCount zetaZeroConfig hA hlocal
-  refine ⟨6 * A, by linarith, fun {V U t} hV hVU hUV => ?_⟩
-  let a : ℤ := ⌊V⌋
-  let E : PositiveZetaZero ↪ zetaZeroConfig.carrier :=
-    ⟨fun j => ⟨j.val, j.property.1⟩, fun p q h => Subtype.ext (congrArg (fun z : zetaZeroConfig.carrier => (z : ℂ)) h)⟩
-  let band := positiveCutoff rh U \ positiveCutoff rh V
-  let F := band.map E
-  have hlo : (a : ℝ) ≤ V := Int.floor_le _
-  have hhi : V < (a : ℝ) + 1 := Int.lt_floor_add_one _
-  have ha : 0 ≤ (a : ℝ) := by linarith
-  have hwindow (z : zetaZeroConfig.carrier) (hz : z ∈ F) :
-      (a : ℝ) < (z : ℂ).im ∧ (z : ℂ).im ≤ (a : ℝ) + 6 := by
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hz
-    have hm := Finset.mem_sdiff.mp hj
-    have h₁ := (RHHarmonicPairMoment.cutoff_mem rh U j).mp hm.1
-    have h₂ := mt (RHHarmonicPairMoment.cutoff_mem rh V j).mpr hm.2
-    change (a : ℝ) < ordinate j ∧ ordinate j ≤ (a : ℝ) + 6
-    exact ⟨hlo.trans_lt (lt_of_not_ge h₂), by linarith⟩
-  have hmass : (∑ j ∈ band, (zeroMult j.val : ℝ)) ≤ 6 * A * Real.log (V + 9) := by
-    have h := Zeta23.WeilEF.sum_mult_six_windows hLC F hwindow
-    dsimp only [F] at h
-    rw [Finset.sum_map, abs_of_nonneg ha] at h
-    change (∑ j ∈ band, (zeroMult j.val : ℝ)) ≤ _ at h
-    refine h.trans ?_
-    rw [← mul_assoc]
-    exact mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) (by linarith)) (by positivity)
-  let g (j : PositiveZetaZero) : ℂ := (zeroMult j.val : ℂ) * phase (ordinate j) t
-  have hsplit : ∑ j ∈ band, g j = cutoffScore rh U t - cutoffScore rh V t :=
-    eq_sub_of_add_eq (Finset.sum_sdiff (RHHarmonicPairMoment.cutoff_mono rh hVU))
-  have hband : ‖∑ j ∈ band, g j‖ ≤ 6 * A * Real.log (V + 9) := by
-    refine (norm_sum_le _ _).trans ?_
-    simpa [g, norm_mul, norm_phase, Complex.norm_natCast] using hmass
-  have he : cutoffScore rh V t = cutoffScore rh U t - ∑ j ∈ band, g j := by rw [hsplit]; abel
-  rw [he]
-  exact (norm_sub_le _ _).trans (add_le_add_right hband _)
+  obtain ⟨C, hC, h⟩ := LandauFixed.HeightTransfer.cutoffScore_sub_bound rh
+  refine ⟨C, hC, fun {V U t} hV hVU hUV => ?_⟩
+  rw [show cutoffScore rh V t =
+    cutoffScore rh U t - (cutoffScore rh U t - cutoffScore rh V t) by abel]
+  exact (norm_sub_le _ _).trans (add_le_add_right (h hV hVU hUV) _)
 
 private theorem norm_cutoffScore_neg (rh : RiemannHypothesis) (V t : ℝ) :
     ‖cutoffScore rh V (-t)‖ = ‖cutoffScore rh V t‖ := by
@@ -355,14 +324,14 @@ private theorem norm_cutoffScore_neg (rh : RiemannHypothesis) (V t : ℝ) :
     simp only [map_mul, conj_ofReal, conj_I, ofReal_neg]
     ring
   have h : cutoffScore rh V (-t) = (starRingEnd ℂ) (cutoffScore rh V t) := by
-    unfold cutoffScore
+    unfold cutoffScore LandauFixed.HeightTransfer.cutoffScore
     rw [map_sum]
     apply Finset.sum_congr rfl
     intro j _
     rw [map_mul, Complex.conj_natCast, hp]
   rw [h, Complex.norm_conj]
 
-private theorem zeta_cutoff_power_eq (rh : RiemannHypothesis) {x V : ℝ} (hx : 0 < x) :
+theorem zeta_cutoff_power_eq (rh : RiemannHypothesis) {x V : ℝ} (hx : 0 < x) :
     ∑ j ∈ positiveCutoff rh V, (zeroMult j.val : ℂ) * (x : ℂ) ^ j.val =
       (Real.sqrt x : ℂ) * cutoffScore rh V (Real.log x) := by
   have hid (j : PositiveZetaZero) : (x : ℂ) ^ j.val =
@@ -376,7 +345,7 @@ private theorem zeta_cutoff_power_eq (rh : RiemannHypothesis) {x V : ℝ} (hx : 
       push_cast
       ring
     rw [he, exp_add, ← ofReal_exp, ← Real.rpow_def_of_pos hx, ← Real.sqrt_eq_rpow, phase]
-  simp only [cutoffScore, Finset.mul_sum]
+  simp only [cutoffScore, LandauFixed.HeightTransfer.cutoffScore, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   rw [hid]
@@ -440,7 +409,7 @@ private theorem landau_positive_frequency (rh : RiemannHypothesis) :
   by_cases hsmall : V ≤ 6
   · have hempty : positiveCutoff rh V = ∅ := by
       exact cutoff_empty_of_le_six rh hsmall
-    simp only [cutoffScore, hempty, Finset.sum_empty, norm_zero]
+    simp only [cutoffScore, LandauFixed.HeightTransfer.cutoffScore, hempty, Finset.sum_empty, norm_zero]
     positivity
   let j : ℕ := ⌈V⌉₊
   have hjlo : V ≤ (j : ℝ) := Nat.le_ceil _

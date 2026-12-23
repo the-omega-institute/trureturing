@@ -64,6 +64,33 @@ internal sealed class BalazardReciprocalCellsDocument : IScribeDocumentDefinitio
                         + "partial sum of |inner(q_m,V_N c)|^2 by 5*norm(V_N c)^2. "
                         + "Nonnegativity then gives convergence and the complete sum estimate."))),
                 DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("nyman-complete-jump-energy-sixtyfour-fifteenths"),
+                DeclarationHandle.Create(Prefix + "synthesis_jump_energy_sixtyfour_fifteenths"),
+                H("The constant sixty-four fifteenths"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, N, InMacro, Sp, Mathbb, Grp(F.Id("N")), Comma, Sp,
+                    Forall, Sp, C, InMacro, Sp, Mathbb, Grp(F.Id("C")), Caret, Grp(N), Comma, Sp,
+                    Operatorname, Grp(F.Id("Summable")), Open,
+                    M, Mapsto, NormSq(App(Sub(J, Seq(M, Plus, D(1))), C)), Close, Land, Sp,
+                    Sum, Underscore, Grp(M, Eq, D(1)), Caret, Grp(Infty), Sp,
+                    NormSq(Jump), Le, Sp, Seq(Frac, Grp(D(6, 4)), Grp(D(1, 5))), NormSq(Synthesis)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The literal finite logarithmic Gram estimate with constant 64/15 "
+                        + "bounds the same reciprocal-cell dual packets. For the finite "
+                        + "readouts b_m=inner(q_m,f), set W=sum b_m*q_m. Conjugate-linearity "
+                        + "in the first inner-product variable gives inner(W,f)=sum |b_m|^2. "
+                        + "Cauchy-Schwarz and the packet norm bound yield every partial-sum "
+                        + "estimate with constant 64/15. Nonnegative partial sums then give "
+                        + "summability and the full series bound for the actual synthesis. "
+                        + "The first vector, both zero endpoints and N=0 are retained.")),
+                    Paragraph(Text(
+                        "The constant-five inequality follows by numerical weakening. "
+                        + "The estimate controls the actual positive-half-line jump energy; "
+                        + "it makes no claim of density, an optimal constant or target approximation."))),
+                DescribeRole.Theorem),
             Paragraph(Text(
                 "The jump-functional dual system is due to Michel Balazard, "
                 + "An arithmetical function related to Baez-Duarte's criterion for the "

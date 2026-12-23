@@ -17,7 +17,7 @@ open scoped Real
 open ConjectureMachines.Semantics.Riemann.DigammaBinet
 
 /-- Integration by parts keeps the logarithmic growth in the endpoint and derivative terms. -/
-private theorem norm_integral_log_mul_exp_le {g V : ℝ} (hg : 0 < g) (hV : 1 ≤ V) :
+theorem norm_integral_log_mul_exp_le {g V : ℝ} (hg : 0 < g) (hV : 1 ≤ V) :
     ‖∫ t in 1..V, Complex.log ((3 / 4 : ℂ) + t * I) *
       Complex.exp (((g : ℂ) * I) * t)‖ ≤ 20 * (1 + Real.log V) / g := by
   let z (t : ℝ) := (3 / 4 : ℂ) + t * I

@@ -44,7 +44,7 @@ private theorem gram_posSemidef (C : TernaryComparison M) {n : ℕ} (x : Fin n �
 
 /-- The reading is at most one: the Gram form of the pair `x, y` with coefficients `1, -1`
 equals `2 - 2 * kappa x y`. -/
-private theorem kappa_le_one (C : TernaryComparison M) (x y : M) : C.kappa x y ≤ 1 := by
+theorem kappa_le_one (C : TernaryComparison M) (x y : M) : C.kappa x y ≤ 1 := by
   have h := C.kappa_gram_nonneg 2 ![x, y] ![1, -1]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
   rw [C.kappa_self, C.kappa_self, C.kappa_symm y x] at h

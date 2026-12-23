@@ -1,0 +1,8 @@
+# Scribe source bc5eacc57719d0c6b15d4364bbcb685c9eb1bd44
+[tools."http:trureturing-scribe-lean-inputs"]
+version = "0.1.0-alpha.2"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.2/trureturing-scribe.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:a9ae4810abaa42519c615290a00d877d73f3ef609d28f6d23e307d569b97268b"
+headers = { "Cache-Control" = "no-cache" }
+strip_components = 1
+bin_path = "bin"

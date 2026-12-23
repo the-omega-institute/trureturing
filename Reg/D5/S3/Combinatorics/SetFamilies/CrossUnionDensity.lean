@@ -1,0 +1,71 @@
+import D5.S3.Combinatorics.SetFamilies.CrossUnionDensity
+import Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionShifts
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionDensity
+
+open LeanInformationAudit
+open _root_.D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.SingleDependentReadout (sensitivity)
+open _root_.Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionShifts
+  (signature actual rejected actual_dependence emptyOnly emptyOnly_cross)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} {F : Fin 3 → CubeFamily n}, CrossOmit 2 F →
+    (show ℕ from R.readout () n F) ≤ sharpProductLimit n ∧
+      (2 ≤ n → productCard F = sharpProductLimit n → ∀ j, ∃ A ∈ F j, A.card = n-2)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hh := (h (n := 2) (F := emptyOnly 2)
+    (emptyOnly_cross (by decide))).1
+  change 2 ≤ sharpProductLimit 2 at hh
+  norm_num [sharpProductLimit] at hh
+
+def familyRegistration : Registration arena (type_of% (@cross_two_bound_and_maximal)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@cross_two_bound_and_maximal,rejected,rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := actual_dependence
+
+noncomputable def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+      (@cross_two_bound_and_maximal) (Realization signature) Type Unit where
+  unitName :=
+    `D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct.cross_two_bound_and_maximal.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionDensity.familyRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨familyRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .evidence ⟨(show True from trivial)⟩ trivial
+  readout := some (realize signature (fun _ _ G => productCard G) (fun e => nomatch e))
+  variation := .evidence ⟨(show True from trivial)⟩ trivial
+  sensitivity := .evidence ⟨(show True from trivial)⟩ trivial
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.SetFamilies.CrossUnionDensity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","body","fn","arg","fn","arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionDensity

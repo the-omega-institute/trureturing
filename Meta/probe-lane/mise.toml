@@ -1,0 +1,17 @@
+# Scribe source 3e585c429fe0220cd870ac8377b19fbaffa77191
+[tools."http:trureturing-scribe-probe-lane"]
+version = "0.1.0-alpha.1.pr.150"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-probe-lane".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-probe-lane-v0.1.0-alpha.1.pr.150/trureturing-scribe-probe-lane-linux-aarch64.tar.gz"
+checksum = "sha256:0667a1d61430649b485434f7b6d593c20a54961e6a6cebcf17fa4299a5b87f88"
+
+[tools."http:trureturing-scribe-probe-lane".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-probe-lane-v0.1.0-alpha.1.pr.150/trureturing-scribe-probe-lane-linux-x86_64.tar.gz"
+checksum = "sha256:b3fefe8c0a9e17664dcb8ca6fb8d518b74ca39031c273c24883737a83c0c5814"
+
+[tools."http:trureturing-scribe-probe-lane".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-probe-lane-v0.1.0-alpha.1.pr.150/trureturing-scribe-probe-lane-macos-aarch64.tar.gz"
+checksum = "sha256:0b77602c306d9fc65b738ad21be5fd2f375ad46e1a581d43f9a6821acc3dcc71"

@@ -205,5 +205,68 @@ def sevenFiveAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+namespace SevenSquares
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℚ) (fun _ => ℚ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ z => z^2) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 7) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (x y z : ℚ), x^2 + y^2 + R.readout () () z ≠ 7
+
+private theorem erased_fails : ¬ arena.Law rejected := by
+  intro h
+  exact h 0 0 0 (by change (0:ℚ)^2 + 0^2 + 7 = 7; norm_num)
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨(), 0, 1, ?_⟩
+  change (0 : ℚ)^2 ≠ 1^2
+  norm_num
+
+def source : Registration arena (type_of% @seven_not_three_rational_squares) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@seven_not_three_rational_squares, rejected, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@seven_not_three_rational_squares) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.RationalGramCospectral.seven_not_three_rational_squares.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.RationalGramCospectral.SevenSquares.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ z => z^2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RationalGramCospectral
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg"], stateBinder := 2, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SevenSquares
+
 end
 end Reg.D5.S3.Quantum.AURICOmega.RationalGramCospectral

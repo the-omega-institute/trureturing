@@ -8,6 +8,8 @@ url: https://arxiv.org/abs/2506.04993v1
 claim: "Section 3, Conjecture 2 proposes the unrestricted balanced multipartite characterization with independence number alpha(G)."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Products/BoyerKuenzelLylePellicoConjectureTwoRefutation
+  - D5/S3/Combinatorics/Graph/Products/BoyerWellHuedFirstGap
+  - D5/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
 license: citation-only
 triage: anchor
 ---
@@ -48,3 +50,21 @@ The counterexample used here is the two-coordinate Hamming graph on alphabets of
 The arXiv version page identifies the article license as CC BY-NC-SA 4.0
 (https://creativecommons.org/licenses/by-nc-sa/4.0/). This note is an original
 summary for citation; no source code or proof text is copied.
+
+## Prescribed first gap
+
+The final question of Section 5 asks whether every gap $j$ with
+$4\leq j\leq a_1-2$ occurs in a connected well-hued graph.
+The corona of a clique with pendants realizes the range. For
+$a_1=a$, use a clique on $a-j+2$ vertices and $j-2$ base pendants.
+[Section 5](https://arxiv.org/html/2506.04993v1#S5.p1.1)
+
+## The intermediate order range
+
+Problem 1 in Section 3 asks for the connected well-hued graphs with
+sequence $(2,4,\dots,2k,2k+1,\dots,n(G))$ and $2k+1<n(G)<3k$.
+Theorem 6 treats $n(G)\geq3k$ and $k\geq2$ with a clique of order
+$n(G)-k$ and the accompanying Hall condition. The Problem 1 dossier
+states the characterization and gives the origin of the formal proof.
+[Problem 1](https://arxiv.org/html/2506.04993v1#Thmproblem1) ·
+[Theorem 6](https://arxiv.org/html/2506.04993v1#Thmtheorem6)

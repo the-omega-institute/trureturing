@@ -1,0 +1,33 @@
+{
+  "link": "AGENTS.md",
+  "target": "CLAUDE.md",
+  "commands": [
+    {
+      "program": "chrono-instructions",
+      "args": [
+        "rules",
+        "--host-root",
+        "."
+      ],
+      "discard_stdout": true
+    },
+    {
+      "program": "chrono-pr",
+      "args": [
+        "--help"
+      ],
+      "discard_stdout": true
+    },
+    {
+      "program": "chrono-ci",
+      "args": [
+        "verify",
+        "--host-root",
+        ".",
+        "--config",
+        ".chrono-harness/ci/github.json"
+      ],
+      "discard_stdout": false
+    }
+  ]
+}

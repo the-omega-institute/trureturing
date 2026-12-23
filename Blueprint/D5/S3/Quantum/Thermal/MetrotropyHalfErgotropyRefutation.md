@@ -106,6 +106,12 @@ If a diagonal Hamiltonian has nonnegative real diagonal entries and a matrix σ 
 
 The set of unitary output energies is nonempty because it contains the output of the identity unitary. Unitary conjugation preserves positive semidefiniteness, so the same diagonal-energy argument makes every element of this set nonnegative. Its infimum is therefore nonnegative, giving ergotropy at most 178/25. Half the ergotropy is consequently at most 89/25 = 356/100, strictly below the metrotropy lower bound 387/100. Applying the universal inequality to dimension four, H, and ρ would contradict these bounds; hence the proposition is false.
 
+## Sharp projective energy bounds
+
+The stationary half-ergotropy claim also fails. For the Hamiltonian with energies 0, 1/4 and 1, a Fourier measurement on the highest eigenstate extracts 7/12 of its ergotropy. The exact optimum is 169/288. In any finite dimension, the average of the m cyclic phase conjugations of an m-outcome pinching contains the original state. This gives the sharp extracted fraction 1−1/m. A pure input with positive ergotropy attains this fraction exactly when the ground space has dimension at least m−1.
+
+For the highest eigenstate of a qutrit with energies 0, e and 1, the exact metrotropy is (4−3e)²/[24(1−e)] up to e=2/3 and 1/2 thereafter. The middle eigenstate has metrotropy e/2. A separate testing boundary gives the least possible final energy for fixed pure-state outcome probabilities, fixed initial energy and a Hamiltonian spectral ceiling. The Library links the ordinary proofs and Lean targets.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Thermal/MetrotropyHalfErgotropyRefutation.claim`

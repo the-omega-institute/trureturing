@@ -2,6 +2,9 @@
 
 **A scientific method for AI to discover truth and find its next question.**
 
+[Download the latest Truth bundle and DAG](https://github.com/the-omega-institute/trureturing/releases/latest) ·
+[View Truth publication runs](https://github.com/the-omega-institute/trureturing/actions/workflows/truth-release-publish.yml)
+
 [Vision](docs/VISION.md) · [Film](#film) · [Start](#start-your-journey) · [Method](#from-questions-to-knowledge) ·
 [Examples](#three-places-to-look) · [Truth and computation](#truth-and-computation) ·
 [Spacetime](#toward-holographic-spacetime) · [Information escape](#information-escape) ·
@@ -288,7 +291,7 @@ elan selects Lean from [lean-toolchain](lean-toolchain). Mathlib is declared in
 3.12+ as `python3`; see the [full prerequisites](docs/CONTRIBUTING.md#prerequisites).
 
 Clone the project, then build just the introductory module. The `make` entry
-installs the tools release pinned in `Meta/tools-release.json` and prepares a private Lean cache.
+uses the [pinned Lean workspace](Meta/lean-build-workspace/mise.toml) and prepares a private Lean cache.
 
 ```sh
 git clone https://github.com/the-omega-institute/trureturing.git

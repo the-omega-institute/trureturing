@@ -76,5 +76,36 @@ internal sealed class GibbsHiddenProcessDocument : IScribeDocumentDefinition
                         + "Section 4, Definition 3 and Eqs. (12)–(13), formulate channel "
                         + "marginals directly. The equality and diamond formula above are for "
                         + "the two constructed semigroups."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Finite-time caloric bounds and reset records"), Blocks(
+                Paragraph(Text(
+                    "Cruz, arXiv:2612.03866v1, Section V, asks how equilibrium caloric bounds "
+                    + "extend to finite-time driving with system–environment interactions. "
+                    + "Consider a driven qubit initially at Gibbs equilibrium, with prescribed gap, "
+                    + "Poisson reset rate and angular speed cap. The coherent interaction picture "
+                    + "preserves the speed of the Hamiltonian axis. Up to an integrated speed cap "
+                    + "of π, a great circle using the full cap minimizes every pairwise axis dot product.")),
+                Paragraph(Text(
+                    "The same drive maximizes entropy, terminal energy, bath heat and input work "
+                    + "at every prefix. The conditional system state given the last reset time is "
+                    + "the corresponding coherently propagated Gibbs state. For each fixed "
+                    + "coarsening of the timestamp, the same drive maximizes the conditional "
+                    + "information in the full timestamp. The Library proof gives the maxima as "
+                    + "integrals against the last reset time law.")))),
+            new DocumentBlock.Section(H("Energy population reconstruction under a fixed drive"), Blocks(
+                Paragraph(Text(
+                    "For a Gibbs-initialized Davies-form qubit with a known rotating Hamiltonian "
+                    + "and longitudinal relaxation rate, an initial interval of exact energy "
+                    + "populations identifies the state and the time-dependent dephasing rate "
+                    + "almost everywhere. The derivative of the population gives one transverse "
+                    + "coordinate. The ratio of the transverse coordinates eliminates the unknown "
+                    + "rate, and the singular initial value is unique by an integrating factor.")),
+                Paragraph(Text(
+                    "The analytic bounds in the Library give sharp terminal entropy error of order "
+                    + "the square root of uniform population error or the spacing of equally "
+                    + "spaced exact samples. Over longer times, a quadratic zero of the first "
+                    + "transverse coordinate allows two smooth dephasing rates to produce identical "
+                    + "population, mean heat and mean work for all times, with different system "
+                    + "entropies and integrated entropy production. The energy observation uses "
+                    + "repeated independent preparations and the dynamics fix a physical clock.")))))));
 }

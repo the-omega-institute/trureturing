@@ -47,9 +47,9 @@ internal sealed class JensenPolynomialObstructionDocument : IScribeDocumentDefin
                             + "Jensen polynomial hyperbolic, while nonnegative coefficients and "
                             + "a fully hyperbolic tower imply RH.")),
                     Paragraph(Text(
-                        "If RH fails and no coefficient is negative, every coefficient is "
-                            + "nonnegative. If no finite nonhyperbolic witness existed either, "
-                            + "the reverse bridge would imply RH, a contradiction.")),
+                        "If every coefficient is nonnegative and every finite Jensen polynomial in the "
+                            + "criterion is hyperbolic, the reverse bridge gives critical-line "
+                            + "localization. This proves the displayed implication by contraposition.")),
                     Paragraph(Text(
                         "The polynomial and hyperbolicity predicate are concrete Lean "
                             + "definitions. The deep Laguerre-Polya implications remain explicit "

@@ -32,7 +32,7 @@ The answer is affirmative for the source's matrix equation $D^S(G)=J-I-2D$, for 
 
 ## Motivation
 
-The settling GID is `D5/S3/Combinatorics/Graph/KyFanGap/HarithaChithraDistanceSeidelEnergy.result`, preregistered in [#19532](https://github.com/the-omega-institute/trureturing/issues/19532). The source is recorded in `Library/GraphInvariants/harithachithra2022distanceseidel.md`. The source's Propositions 5.2–5.3 cover the first-part sizes two and three; the conclusion here covers the entire family.
+The settling GID is `D5/S3/Combinatorics/Graph/KyFanGap/HarithaChithraDistanceSeidelEnergy.result`, preregistered in [#19532](https://github.com/the-omega-institute/trureturing/issues/19532). The source is recorded in `Library/GraphMetrics/harithachithra2022distanceseidel.md`. The source's Propositions 5.2–5.3 cover the first-part sizes two and three; the conclusion here covers the entire family.
 
 ## Gap
 

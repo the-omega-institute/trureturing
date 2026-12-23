@@ -5,7 +5,7 @@ year: 2025
 title: On the Least Colossally Abundant Exception to Robin's Inequality
 doi: null
 url: https://arxiv.org/abs/2510.23889v1
-claim: The preprint claims that, if RH is false, the least colossally abundant Robin counterexample lies in a narrow asymptotic excess band; this band is much wider than the explicit FIB §250 gap and does not identify a FIB source.
+claim: The preprint claims that, if a nontrivial zeta zero lies in the right half-strip, the least colossally abundant Robin counterexample lies in a narrow asymptotic excess band; this band is much wider than the explicit FIB §250 gap and does not identify a FIB source.
 strata_touched: []
 license: citation-only
 triage: anchor

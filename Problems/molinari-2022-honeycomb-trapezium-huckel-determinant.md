@@ -36,7 +36,7 @@ The proof separates blue and red sites, constructs the binomial kernel lift, pro
 
 ## Falsifier
 
-A commutative ring, `k ≤ n`, and weight functions `x,y` for which the two displayed determinants differ would refute the formal claim. Conjecture 3 is a separate open statement.
+A commutative ring, `k ≤ n`, and weight functions `x,y` for which the two displayed determinants differ would refute the formal claim. For the permanent identity, see the [Conjecture 3 dossier](molinari-2022-honeycomb-trapezium-huckel-permanent.md).
 
 ## Evidence
 
@@ -61,7 +61,7 @@ The public surface is the definitions needed by the settlement (`sourceT`, `sour
 - [computed: python3/SymPy script forming M_(0,n)(x,y) and Q_n=(C(i+j,j))_(i,j=0)^n and expanding det M-det(x Q_n+y I) for n=0,...,5; differences=[0,0,0,0,0,0], total degrees=[1,2,3,4,5,6], palindromic=[true,true,true,true,true,true], coefficients of y^(n+1)=[1,1,1,1,1,1]] The paper's uniform-weight factorization agrees with the reduced matrix in these six symbolic cases, including `x = 0` in its division-free form. In increasing powers of `y`, the coefficient vectors are `(1,1)`, `(1,3,1)`, `(1,9,9,1)`, `(1,29,72,29,1)`, `(1,99,626,626,99,1)` and `(1,351,6084,13869,6084,351,1)`. This is a finite check of the neighbouring degree and palindromy properties, not a universal certification of them.
 - [open] Kernel certification of the paper's full factorization `det H_n(x,y) = det(x Q_n + y I)`, its homogeneous palindromic degree `n+1-k`, its square coefficients for independent weights, and its analytic nanocone/graphannulene consequences requires the respective algebraic or spectral bridges. The settlement supplies the conjectural determinant reduction used by the factorization; those other conclusions are not additional results of this module. Their proofs reported in the paper remain literature results, rather than additional open problems settled here.
 - [computed: python3/SymPy exact determinant and assignment-mask dynamic-programming permanent of source H with x=y=1 for 0≤k≤n≤3; (k,n,det,per)=[(0,0,2,2),(0,1,5,5),(1,1,2,2),(0,2,20,20),(1,2,8,8),(2,2,2,2),(0,3,132,132),(1,3,52,52),(2,3,13,13),(3,3,2,2)], mismatches=0] Conjecture 3 agrees with the settled determinant in these ten finite specializations, including single-row trapezia. These values supply controls for a separate permanent argument.
-- [open] The paper's Conjecture 3, `per H_(k,n)(x,y) = det H_(k,n)(x,y)` for all sizes and arbitrary boundary weights, remains a separate question: determinant-preserving basis changes and the Schur complement do not supply a permanent reduction. A proof must additionally control the signs of contributing permutations or provide a corresponding combinatorial identity; the source paper's loop-covering interpretation therefore has no new universal permanent certificate from this settlement.
+- [proved: D5/S3/Combinatorics/Permanental/HoneycombTrapeziumHuckelPermanent.result] Conjecture 3’s permanent–determinant identity holds for all sizes and arbitrary boundary weights. [Conjecture 3 dossier and frozen theorem](molinari-2022-honeycomb-trapezium-huckel-permanent.md#evidence)
 
 ## ASSUMED-UNVERIFIED
 

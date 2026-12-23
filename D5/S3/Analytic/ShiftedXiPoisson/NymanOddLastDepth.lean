@@ -33,14 +33,14 @@ private def coefficient (n : ℕ) (s : Finset ℝ) : ℝ :=
 private def admissible (n : ℕ) (b : ℝ) (s : Finset ℝ) : Prop :=
   s.card = n+1 ∧ b ∈ s ∧ ∀ x ∈ s, x ∈ Ioc (0 : ℝ) b
 
-private theorem continuous_derivative (n : ℕ) :
+theorem continuous_derivative (n : ℕ) :
     ContinuousOn (iteratedDeriv n kernel) (Ioo (0 : ℝ) 1) := by
   have hSmooth : ContDiffOn ℝ (n : WithTop ℕ∞) kernel (Ioo (0 : ℝ) 1) :=
     fun _ hx => (contDiffAt_kernel hx).contDiffWithinAt
   exact (hSmooth.continuousOn_iteratedDerivWithin le_rfl isOpen_Ioo.uniqueDiffOn).congr
     fun _ hx => (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
 
-private theorem derivative_strictAnti {n : ℕ} (hn : Even n) :
+theorem derivative_strictAnti {n : ℕ} (hn : Even n) :
     StrictAntiOn (iteratedDeriv n kernel) (Ioo (0 : ℝ) 1) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioo (0 : ℝ) 1) (continuous_derivative n)
   intro x hx

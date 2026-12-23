@@ -162,8 +162,8 @@ the frozen classical RH gives the classical bounds
 $M(x)=O_ε(x^{1/2+ε})$ for every $ε>0$ through the standard Mertens-function
 criterion. The frozen prefix estimate
 `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHMobiusInverseLog.mobius_prefix_rh_power`
-also takes `D5/S3/Zeros/GRH.riemannHypothesis` as its premise and gives an
-$O(x^{3/4})$ bound with $m=k=\lfloor x\rfloor$. The sharper bound
+applies with `D5/S3/Zeros/GRH.riemannHypothesis` supplying its RH premise.
+Taking $m=k=\lfloor x\rfloor$ gives the $O(x^{3/4})$ bound. The sharper bound
 $M(x)=O(\sqrt{x})$ remains open.
 
 ## ASSUMED-UNVERIFIED

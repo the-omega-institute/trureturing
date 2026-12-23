@@ -43,7 +43,7 @@ open scoped BigOperators
 private def kernel (m t : ℝ) : ℝ :=
   if m = 1 then 2 / (1 + t) else 2 * (1 - t) * m / (m ^ 2 - t ^ 2)
 
-private theorem eta_one : eta 1 = 2 * Real.log 2 := by norm_num [eta]
+theorem eta_one : eta 1 = 2 * Real.log 2 := by norm_num [eta]
 
 private theorem kernel_continuous (m : ℝ) (hm : 1 ≤ m) :
     ContinuousOn (kernel m) (Set.Icc 0 1) := by
@@ -163,7 +163,7 @@ private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
     unfold eta
     ring
 
-private theorem eta_nonneg (m : ℝ) (hm : 1 ≤ m) : 0 ≤ eta m := by
+theorem eta_nonneg (m : ℝ) (hm : 1 ≤ m) : 0 ≤ eta m := by
   rw [eta_integral m hm]
   apply intervalIntegral.integral_nonneg (by norm_num)
   intro t ht
@@ -179,7 +179,7 @@ private theorem eta_nonneg (m : ℝ) (hm : 1 ≤ m) : 0 ≤ eta m := by
     exact div_nonneg (mul_nonneg (mul_nonneg (by norm_num)
       (by linarith [ht.2])) (by linarith)) this
 
-private theorem eta_antitone_step (m : ℝ) (hm : 1 ≤ m) : eta (m + 1) ≤ eta m := by
+theorem eta_antitone_step (m : ℝ) (hm : 1 ≤ m) : eta (m + 1) ≤ eta m := by
   rw [eta_integral (m + 1) (by linarith), eta_integral m hm]
   apply intervalIntegral.integral_mono_on_of_le_Ioo (by norm_num)
     ((kernel_continuous _ (by linarith)).intervalIntegrable_of_Icc (by norm_num))
@@ -445,5 +445,129 @@ theorem balazard_gram_le_five (M : ℕ) (z : ℕ → ℂ) (hzero : z 0 = 0)
     Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, add_zero, ← sq, sum_add_distrib]
   linarith
+
+@[expose] def lowerFour (n : ℝ) : ℝ :=
+  1 / n + 1 / (6 * n ^ 3) + 1 / (15 * n ^ 5) + 1 / (28 * n ^ 7)
+
+@[expose] def upperFour (n : ℝ) : ℝ :=
+  lowerFour n + 1 / (45 * n ^ 7 * (n ^ 2 - 1))
+
+/-- The exact finite geometric expansion, valid at both integration endpoints. -/
+private theorem four_term_kernel_identity (n t : ℝ) (hn : 2 ≤ n)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    2 * (1 - t) * n / (n ^ 2 - t ^ 2) =
+      2 * (1 - t) *
+        (1 / n + t ^ 2 / n ^ 3 + t ^ 4 / n ^ 5 + t ^ 6 / n ^ 7) +
+          2 * (1 - t) * t ^ 8 / (n ^ 7 * (n ^ 2 - t ^ 2)) := by
+  have hn0 : n ≠ 0 := by linarith
+  have hden : n ^ 2 - t ^ 2 ≠ 0 := by
+    have hnt : 0 < n - t := by linarith
+    have hplus : 0 < n + t := by linarith
+    nlinarith [mul_pos hnt hplus]
+  field_simp [hn0, hden]
+  ring
+
+/-- The full geometric remainder is nonnegative and has a fixed positive
+denominator majorant whose integral is the omitted moment 1/45. -/
+private theorem four_term_remainder_bounds (n t : ℝ) (hn : 2 ≤ n)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    0 ≤ 2 * (1 - t) * t ^ 8 / (n ^ 7 * (n ^ 2 - t ^ 2)) ∧
+      2 * (1 - t) * t ^ 8 / (n ^ 7 * (n ^ 2 - t ^ 2)) ≤
+        2 * (1 - t) * t ^ 8 / (n ^ 7 * (n ^ 2 - 1)) := by
+  have hn0 : 0 < n := by linarith
+  have hsmall : 0 < n ^ 2 - 1 := by nlinarith
+  have ht2 : t ^ 2 ≤ 1 := by nlinarith [mul_nonneg ht0 (sub_nonneg.mpr ht1)]
+  have hlarge : 0 < n ^ 2 - t ^ 2 := by linarith
+  have htleft : 0 ≤ 1 - t := sub_nonneg.mpr ht1
+  have hnum : 0 ≤ 2 * (1 - t) * t ^ 8 := by positivity
+  constructor
+  · exact div_nonneg hnum (le_of_lt (mul_pos (pow_pos hn0 7) hlarge))
+  · apply div_le_div_of_nonneg_left hnum (mul_pos (pow_pos hn0 7) hsmall)
+    exact mul_le_mul_of_nonneg_left (by linarith) (le_of_lt (pow_pos hn0 7))
+
+
+
+private theorem weighted_polynomial_moment (k : ℕ) :
+    (∫ t in (0 : ℝ)..1, 2 * (1 - t) * t ^ k) =
+      2 / (((k : ℝ) + 1) * ((k : ℝ) + 2)) := by
+  have hid : (fun t : ℝ => 2 * (1 - t) * t ^ k) =
+      (fun t : ℝ => 2 * t ^ k - 2 * t ^ (k + 1)) := by
+    funext t
+    rw [pow_succ]
+    ring
+  have hleft : IntervalIntegrable (fun t : ℝ => 2 * t ^ k) volume 0 1 :=
+    (by fun_prop : Continuous (fun t : ℝ => 2 * t ^ k)).intervalIntegrable 0 1
+  have hright : IntervalIntegrable (fun t : ℝ => 2 * t ^ (k + 1)) volume 0 1 :=
+    (by fun_prop : Continuous (fun t : ℝ => 2 * t ^ (k + 1))).intervalIntegrable 0 1
+  rw [hid, intervalIntegral.integral_sub hleft hright,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    integral_pow, integral_pow]
+  simp only [one_pow, zero_pow (Nat.succ_ne_zero k),
+    zero_pow (Nat.succ_ne_zero (k + 1)), sub_zero]
+  push_cast
+  have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
+  have hk2 : (k : ℝ) + 2 ≠ 0 := by positivity
+  field_simp [hk1, hk2]
+  ring
+
+theorem eta_four_term_bounds (n : ℝ) (hn : 2 ≤ n) :
+    lowerFour n ≤ eta n ∧
+      eta n ≤ upperFour n := by
+  have hn0 : 0 < n := by linarith
+  have hnne : n ≠ 1 := by linarith
+  have hn2 : 0 < n ^ 2 - 1 := by nlinarith
+  let p : ℝ → ℝ := fun t =>
+    ∑ k ∈ range 4, 2 * (1 - t) * t ^ (2 * k) / n ^ (2 * k + 1)
+  let q : ℝ → ℝ := fun t =>
+    2 * (1 - t) * t ^ 8 / (n ^ 7 * (n ^ 2 - 1))
+  have hp : Continuous p := by dsimp [p]; fun_prop
+  have hq : Continuous q := by dsimp [q]; fun_prop
+  have hpval (t : ℝ) : p t =
+      2 * (1 - t) *
+        (1 / n + t ^ 2 / n ^ 3 + t ^ 4 / n ^ 5 + t ^ 6 / n ^ 7) := by
+    dsimp [p]
+    norm_num [sum_range_succ]
+    ring
+  have hpi : (∫ t in (0 : ℝ)..1, p t) =
+      lowerFour n := by
+    have hint (k : ℕ) : IntervalIntegrable
+        (fun t : ℝ => 2 * (1 - t) * t ^ (2 * k) / n ^ (2 * k + 1))
+        volume 0 1 := by
+      exact (by fun_prop : Continuous
+        (fun t : ℝ => 2 * (1 - t) * t ^ (2 * k) / n ^ (2 * k + 1))).intervalIntegrable 0 1
+    dsimp [p]
+    rw [intervalIntegral.integral_finsetSum (fun k _ => hint k)]
+    simp_rw [intervalIntegral.integral_div, weighted_polynomial_moment]
+    norm_num [sum_range_succ, lowerFour] <;>
+      field_simp [ne_of_gt hn0] <;> ring
+  have hqi : (∫ t in (0 : ℝ)..1, q t) =
+      1 / (45 * n ^ 7 * (n ^ 2 - 1)) := by
+    dsimp [q]
+    rw [intervalIntegral.integral_div, weighted_polynomial_moment]
+    norm_num <;> field_simp [ne_of_gt hn0, ne_of_gt hn2] <;> ring
+  have hpoint (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+      p t ≤ kernel n t ∧ kernel n t ≤ p t + q t := by
+    have hid := four_term_kernel_identity n t hn ht.1 ht.2
+    have hrem := four_term_remainder_bounds n t hn ht.1 ht.2
+    rw [show kernel n t = 2 * (1 - t) * n / (n ^ 2 - t ^ 2) by
+      simp [kernel, hnne], hpval]
+    dsimp [q]
+    constructor <;> linarith [hrem.1, hrem.2]
+  have hki : IntervalIntegrable (kernel n) volume 0 1 :=
+    (kernel_continuous n (by linarith)).intervalIntegrable_of_Icc
+    (by norm_num : (0 : ℝ) ≤ 1)
+  have hlo := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1)
+    (hp.intervalIntegrable 0 1) hki (fun t ht => (hpoint t ht).1)
+  have hup := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1)
+    hki ((hp.add hq).intervalIntegrable 0 1) (fun t ht => (hpoint t ht).2)
+  rw [hpi, ← eta_integral n (by linarith)] at hlo
+  rw [← eta_integral n (by linarith)] at hup
+  change eta n ≤ ∫ t in (0 : ℝ)..1, p t + q t at hup
+  rw [intervalIntegral.integral_add (hp.intervalIntegrable 0 1)
+      (hq.intervalIntegrable 0 1), hpi, hqi] at hup
+  exact ⟨hlo, by simpa only [upperFour] using hup⟩
+
+
+
 
 end D5.S3.Observer.Hilbert.BalazardFiniteGram

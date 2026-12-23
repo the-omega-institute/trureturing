@@ -89,7 +89,10 @@ internal sealed class MetrotropyHalfErgotropyRefutationDocument : IScribeDocumen
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("solfanelli-buffoni-cuccoli-campisi-2019-metrotropy-half-ergotropy"),
-                    ResolutionKind.Refuted)))));
+                    ResolutionKind.Refuted)),
+            new DocumentBlock.Section(H("Sharp projective energy bounds"), Blocks(
+                Paragraph(Text("The stationary half-ergotropy claim also fails. For the Hamiltonian with energies 0, 1/4 and 1, a Fourier measurement on the highest eigenstate extracts 7/12 of its ergotropy. The exact optimum is 169/288. In any finite dimension, the average of the m cyclic phase conjugations of an m-outcome pinching contains the original state. This gives the sharp extracted fraction 1−1/m. A pure input with positive ergotropy attains this fraction exactly when the ground space has dimension at least m−1.")),
+                Paragraph(Text("For the highest eigenstate of a qutrit with energies 0, e and 1, the exact metrotropy is (4−3e)²/[24(1−e)] up to e=2/3 and 1/2 thereafter. The middle eigenstate has metrotropy e/2. A separate testing boundary gives the least possible final energy for fixed pure-state outcome probabilities, fixed initial energy and a Hamiltonian spectral ceiling. The Library links the ordinary proofs and Lean targets.")))))));
 
     private static DocumentBlock Node(string name, string title, Formula formula,
         string prose, AssessedProvenance provenance) => Describe.Lean(

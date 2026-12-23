@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
 import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 
 /-! Source-bound audits of simplex volume and its null sum boundary. -/
 
@@ -167,4 +168,75 @@ def registration :
 end SimplexSumBoundaryNull
 
 end
+
+open LeanInformationAudit ProbabilityTheory
+
+noncomputable section
+
+private abbrev exponentialMomentSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => Measure ℝ) (fun _ => ℝ)
+
+private def firstMoment : Realization exponentialMomentSignature :=
+  realize exponentialMomentSignature (fun _ _ μ => ∫ t : ℝ, t ∂μ) (fun e => nomatch e)
+
+private def zeroMoment : Realization exponentialMomentSignature :=
+  realize exponentialMomentSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def firstMomentArena : Arena where
+  signature := exponentialMomentSignature
+  Law R := R.readout () () (expMeasure 1) = 1
+
+private theorem zero_moment_rejected : ¬ firstMomentArena.Law zeroMoment := by
+  change ¬ (0 : ℝ) = 1
+  exact zero_ne_one
+
+def firstMomentFamily : Registration firstMomentArena (type_of% positiveExponential_first_moment)
+    where
+  actual := firstMoment
+  bridge := Iff.rfl
+  variation := ⟨positiveExponential_first_moment, zeroMoment, zero_moment_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity firstMomentArena.Law
+    firstMoment zeroMoment zero_moment_rejected
+  dependence := by
+    intro _
+    refine ⟨(), (0 : Measure ℝ), expMeasure 1, fun h => ?_⟩
+    change (∫ t : ℝ, t ∂(0 : Measure ℝ)) = (∫ t : ℝ, t ∂expMeasure 1) at h
+    rw [integral_zero_measure, positiveExponential_first_moment] at h
+    exact zero_ne_one h
+
+def firstMomentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    positiveExponential_first_moment (Realization exponentialMomentSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound.firstMomentAudit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound.firstMomentFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨firstMomentArena⟩
+  objectArena := .source ⟨firstMomentArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source firstMomentArena ⟨firstMomentFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize exponentialMomentSignature firstMoment.readout firstMoment.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
 end Reg.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound

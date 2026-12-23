@@ -1,16 +1,35 @@
-# Source 70b2076393f65ab7d9afe0f915cb1332fecb46b9
+# Source c2e1dcc1e648d197e2cda6370a9acacdd04e9285
 [tools."http:chrono-ci"]
-version = "0.1.12-alpha.12"
+version = "0.2.2"
 bin = "chrono-ci"
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.12/chrono-ci-linux-aarch64"
-checksum = "sha256:b0a7ac60a0530a777c7bfa0bbf4de8b04ed57110e33a5407667b84b0ceaf234d"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-aarch64"
+checksum = "sha256:b0763988b76a73e6261515b46b9f0dd3185329ccbf9b2fcb3fc18225511d5695"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.12/chrono-ci-linux-x86_64"
-checksum = "sha256:693a0a7e16a5c241b1641dd6afe4a388d70d4eac98270f14dc0332f96179dfdc"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-x86_64"
+checksum = "sha256:86aa22e81608b8b8d367694951310e1b79fcca3f15ee50dfcf1e349077ba5544"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.12/chrono-ci-macos-aarch64"
-checksum = "sha256:189e46da9ee4d16337b60de81fc808bd2600d2f086ec14b78963e6ea163b45e7"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-macos-aarch64"
+checksum = "sha256:485d0e56a2d849f3f1d76aaadb36eed75dbe8e52c070673485649a45e5cea8b9"
+
+# Source e4453739eb25d4e8df63fc94afa1b7ae93bb88b5
+# Workflow 5b84a4b23ca529e0c5052b3c41e12acaa8ce0f33
+[tools."http:trureturing-compiled-judge-runtime"]
+version = "0.1.0-beta.3.pr.641.shard.1"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.641.shard.1/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:caabdcd9f493ee91827d0813ee3985f565e0d9781d42c212e6fe6e358d3fb4c4"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.641.shard.1/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:4878c4c3b432f5ca3d164681aca5219d67dd0c84691a28067861b99c28197b4a"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.641.shard.1/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:88d9322d3d4c51b7f0f355912abfa35a41f1b2d24339459833288abb59649ac4"

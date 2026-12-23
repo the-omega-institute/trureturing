@@ -2,7 +2,7 @@ name: Restore Lean Release build seeds
 description: Restore optional Actions material for a Release producer
 inputs:
   mode:
-    description: Automatic selection, legacy project cache, or a complete, partial, absent, or parallel build
+    description: Automatic, complete, partial, absent, previous Release, or parallel build seed
     required: true
   previous-base:
     description: Release identity selected for an incremental publication
@@ -37,6 +37,29 @@ runs:
         path: ${{ fromJSON(inputs.cache-keys || '{}').dependency_archive_path }}
         key: ${{ fromJSON(inputs.cache-keys || '{}').dependency_key }}
         restore-keys: ${{ fromJSON(inputs.cache-keys || '{}').dependency_restore_prefix }}
+    - name: Validate and install the dependency seed
+      shell: bash
+      env:
+        DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+        DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+      run: |
+        MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+    - id: checkpoint_workspace
+      name: Register the Lean workspace before reading a Release checkpoint
+      if: inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0'
+      shell: bash
+      run: |
+        test -f "$GITHUB_WORKSPACE/Meta/checkpoint-workspace/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/checkpoint-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/checkpoint-workspace" exec http:trureturing-compiled-judge-runtime -- \
+          trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" register-workspace
+    - name: Resolve the Reg interface before reading project seeds
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      shell: bash
+      run: lake -d Reg env true
     - id: previous_checkpoint
       name: Find the last published cold Release checkpoint
       if: inputs.verification-history-anchor != '' && (inputs.checkpoint-run != '' || (inputs.checkpoint-seconds != '0' && fromJSON(github.run_attempt) > 1))
@@ -64,7 +87,12 @@ runs:
         PREVIOUS_ATTEMPT: ${{ steps.previous_checkpoint.outputs.attempt }}
         PREVIOUS_RUN: ${{ steps.previous_checkpoint.outputs.run }}
       run: |
-        python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-restore --state resume \
+        test -f "$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/release-checkpoint" exec http:trureturing-compiler-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication checkpoint-restore --state resume \
           --artifact-directory "$RUNNER_TEMP/lean-release-checkpoint-in" \
           --previous-run "$PREVIOUS_RUN" --previous-attempt "$PREVIOUS_ATTEMPT"
         rm -rf -- "$RUNNER_TEMP/lean-release-checkpoint-in/payload"
@@ -76,14 +104,6 @@ runs:
         operation: restore
         require-complete: ${{ inputs.mode == 'complete' }}
         targets: ${{ inputs.mode == 'partial' && 'D5.S0.Tower.GoldenGapWord' || '' }}
-    - id: project
-      if: fromJSON(inputs.cache-keys || '{}').project_key != '' && (inputs.mode == 'legacy' || (inputs.mode == 'auto' && (steps.sharded.outputs.available == '' || steps.sharded.outputs.available == '0')))
-      continue-on-error: true
-      uses: actions/cache/restore@v5
-      with:
-        path: ${{ fromJSON(inputs.cache-keys || '{}').project_archive_path }}
-        key: ${{ fromJSON(inputs.cache-keys || '{}').project_key }}
-        restore-keys: ${{ fromJSON(inputs.cache-keys || '{}').project_restore_prefix }}
     - name: Validate and install the selected seeds
       shell: bash
       env:
@@ -91,36 +111,10 @@ runs:
         AVAILABLE: ${{ steps.sharded.outputs.available || '0' }}
         COMPLETE: ${{ steps.sharded.outputs.complete || 'false' }}
         RESUMED: ${{ steps.resumed.outputs.available || '0' }}
-        DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-        DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-        PROJECT_OUTCOME: ${{ steps.project.outcome }}
+        PROJECT_KEY: ''
+        PROJECT_OUTCOME: skipped
       run: |
-        if [[ "$RESUMED" == 0 ]]; then
-          case "$HANDOFF" in
-            auto|legacy) ;;
-            complete) [[ "$AVAILABLE" =~ ^[1-9][0-9]*$ && "$COMPLETE" == true ]] ;;
-            partial)
-              [[ "$AVAILABLE" =~ ^[1-9][0-9]*$ && "$COMPLETE" == false ]]
-              test -s .lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean
-              ;;
-            none|parallel|release) [[ ! -e .lake/build ]] ;;
-            *) echo "LEAN_RELEASE_HANDOFF_ERROR invalid seed mode" >&2; exit 2 ;;
-          esac
-        else
-          [[ "$RESUMED" =~ ^[1-9][0-9]*$ && ( "$HANDOFF" == none || "$HANDOFF" == partial ) ]]
-        fi
-        echo "LEAN_RELEASE_HANDOFF seed=$HANDOFF available=$AVAILABLE complete=$COMPLETE resumed=$RESUMED"
-        args=(--dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME")
-        if [[ "$AVAILABLE" == 0 && "$RESUMED" == 0 ]]; then
-          args+=(--project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME")
-        else
-          args+=(--layers dependency)
-        fi
-        python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" "${args[@]}"
-        if [[ "$COMPLETE" == true ]]; then
-          echo 'STRATALINT_ACTIONS_CACHE_SEEDED=1' >> "$GITHUB_ENV"
-        fi
+        MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-project-handoff exec http:trureturing-dependency-cache --           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache release-handoff --repository "$GITHUB_WORKSPACE" --project-only
     - name: Prepare cold dependencies for the compiled layers
       if: inputs.mode == 'parallel' || inputs.mode == 'release'
       shell: bash
@@ -171,11 +165,13 @@ runs:
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '3'
+    - if: inputs.mode == 'parallel'
+      uses: ./.github/actions/lean-compile-layer/omega
     - id: layers
       name: Check all recovered compile targets without rebuilding
       if: inputs.mode == 'parallel'
       shell: bash
-      run: python3 tools/scripts/worktree/lean_compile_layers.py verify --artifacts "$RUNNER_TEMP/lean-compile"
+      run: bash .github/actions/lean-compile-layer/verify.sh --artifacts "$RUNNER_TEMP/lean-compile"
     - id: cold_build
       name: Build and validate a slice of the cold Release
       if: inputs.checkpoint-seconds != '0'
@@ -184,9 +180,15 @@ runs:
         STRATALINT_BUILD_TIMEOUT_SECONDS: ${{ inputs.checkpoint-seconds }}
       shell: bash
       run: |
+        mise -C Meta/compiler-supervisor install http:trureturing-report-supervisor
+        supervisor="$(mise -C Meta/compiler-supervisor which trureturing-report-supervisor --tool http:trureturing-report-supervisor)"
+        compiler=(bash tools/scripts/worktree/lean-cache-run.sh --build-release)
+        if [[ -n "${TRURETURING_RELEASE_COMPILER_PROFILE:-}" ]]; then
+          compiler=(env LEAN_CACHE_MODE=verification LEAN_CACHE_INDEXED=1 bash "$GITHUB_ACTION_PATH/compiler-release-startup.sh" prepare verification)
+        fi
         result=0
-        bash tools/scripts/report/report-supervisor.sh --role lean-release-build -- \
-          bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 bash tools/scripts/worktree/lean-cache-run.sh --build-release || result=$?
+        "$supervisor" --host-root "$GITHUB_WORKSPACE" --role lean-release-build -- \
+          bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 "${compiler[@]}" || result=$?
         if [[ "$result" == 124 ]]; then
           echo 'checkpoint=true' >> "$GITHUB_OUTPUT"
         else
@@ -209,7 +211,12 @@ runs:
           args+=(--index "$RUNNER_TEMP/lean-release-checkpoint-in/index.json"
                  --previous-run "$PREVIOUS_RUN" --previous-attempt "$PREVIOUS_ATTEMPT")
         fi
-        python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-pack --state resume \
+        test -f "$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/release-checkpoint" exec http:trureturing-compiler-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication checkpoint-pack --state resume \
           --artifact-directory "$RUNNER_TEMP/lean-release-checkpoint-out" --anchor "$ANCHOR" "${args[@]}"
     - name: Publish the checkpoint artifact for the next attempt
       if: steps.cold_build.outputs.checkpoint == 'true'
@@ -232,6 +239,10 @@ runs:
         echo "LEAN_RELEASE_HANDOFF checkpoint=$SAVED" >&2
         printf 'Continue commit %s with gh run rerun %q --repo %q --failed\n' \
           "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_REPOSITORY" >&2
-        printf 'While %s points to %s, continue in a new run with gh workflow run ci-publication-verify.yml --repo %q --ref %q -f mode=%q -f checkpoint_run=%q -f checkpoint_seconds=%q\n' \
-          "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$MODE" "$GITHUB_RUN_ID" "$INTERVAL" >&2
+        volume_arg=''
+        if [[ -n "${LEAN_CACHE_VOLUME_TEST_ID:-}" ]]; then
+          printf -v volume_arg ' -f volume_test_id=%q' "$LEAN_CACHE_VOLUME_TEST_ID"
+        fi
+        printf 'While %s points to %s, continue in a new run with gh workflow run ci-publication-verify.yml --repo %q --ref %q -f mode=%q -f checkpoint_run=%q -f checkpoint_seconds=%q%s\n' \
+          "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$MODE" "$GITHUB_RUN_ID" "$INTERVAL" "$volume_arg" >&2
         exit 1

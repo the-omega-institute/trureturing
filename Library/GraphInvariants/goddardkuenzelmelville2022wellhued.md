@@ -8,6 +8,7 @@ url: https://people.computing.clemson.edu/~goddard/papers/wellhued.pdf
 claim: "Lemma 6 and Theorem 10 classify well-hued rook graphs and supply the maximal-colorability obstruction at K3 box K3."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Products/BoyerKuenzelLylePellicoConjectureTwoRefutation
+  - D5/S3/Combinatorics/Graph/Products/BoyerWellHuedFirstGap
 license: citation-only
 triage: anchor
 ---
@@ -42,3 +43,12 @@ For complete factors, K_m box K_n is exactly the two-coordinate mixed-alphabet H
 
 This is an original citation summary. The author PDF supplies no general
 reuse license used here; no source code, figures or proof text is copied.
+
+## Coronas
+
+Section 3.2 shows that a corona is always well-covered and that,
+for $k\geq2$, a maximal induced $k$-colorable set consists of a
+maximal induced $k$-colorable set of the base and every private leaf.
+Applying this to the clique with pendants gives order $a$ for
+$k=1$ and $a+(j-2)+\min(k,a-j+2)$ for $k\geq2$.
+[Published paper](https://doi.org/10.1016/j.dam.2022.06.010)

@@ -1,0 +1,9 @@
+{
+  "schema": "lean-compiled-sources-v1",
+  "sources_sha256": "cdd06a0ba30a18a044e37a82a20b43f1071a1f9c000805029b3bd83e1d447194",
+  "symbols_sha256": {
+    "linux-arm64": "43ac7681f1523220bcf81f4d88c1f5ab989759241ad78ae34413ee2966877aac",
+    "linux-x64": "2b83361bc55866c68d672de953daa07070b76ef1e0f940c7e7f4c287415d493a",
+    "macos-arm64": "ed87ba44fdd06b8b66edca59bc7948464cb3be4b7ff0a8554c7a559dff1dcbf1"
+  }
+}

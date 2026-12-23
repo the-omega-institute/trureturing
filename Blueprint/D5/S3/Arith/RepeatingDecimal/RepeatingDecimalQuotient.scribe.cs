@@ -31,6 +31,10 @@ internal sealed class RepeatingDecimalQuotientDocument : IScribeDocumentDefiniti
                 + "state satisfies q P(n)+r(n)=b^n p. The proof inducts on n and uses the "
                 + "Euclidean division identity at each step. Neither the prefix nor the remainder "
                 + "is defined by the claimed closed form.", true),
+            Entry("long-division-remainder-bound", "remainder_lt", "Remainders stay below the denominator",
+                RemainderBoundFormula(),
+                "For natural b, p, q with p<q and every natural n, the remainder r(n) is less than q. "
+                + "The start value is r(0)=p<q, and every later remainder is a residue modulo q>0.", true),
             Entry("long-division-value", "long_division_value", "The infinite positional value",
                 ValueFormula(),
                 "For every natural base b>1 and p<q, the digit series has sum p/q in the reals, "
@@ -95,6 +99,9 @@ internal sealed class RepeatingDecimalQuotientDocument : IScribeDocumentDefiniti
         At("longDivisionPrefix", D(0)), Eq, Sp, D(0), Land, Sp,
         All("n", Seq(At("longDivisionPrefix", Succ(V("n"))), Eq, Sp,
             V("b"), At("longDivisionPrefix", V("n")), Plus, Sp, At("digit", V("n")))))));
+    private static Formula RemainderBoundFormula() => Disp(Parameters(Seq(
+        V("p"), Lt, Sp, V("q"), Rightarrow, Sp,
+        All("n", Seq(At("remainder", V("n")), Lt, Sp, V("q"))))));
     private static Formula InvariantFormula() => Disp(Parameters(All("n", Seq(
         V("q"), At("longDivisionPrefix", V("n")), Plus, Sp, At("remainder", V("n")),
         Eq, Sp, Pow(V("n")), V("p")))));

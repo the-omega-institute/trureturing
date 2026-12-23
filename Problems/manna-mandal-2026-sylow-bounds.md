@@ -1,8 +1,8 @@
 ---
 slug: manna-mandal-2026-sylow-bounds
-bibkey: mannamandal2026primeindexelements
+bibkey: mannamandal2026primeindex
 doi: 10.48550/arXiv.2611.27642
-url: https://arxiv.org/abs/2611.27642v1
+url: https://arxiv.org/pdf/2611.27642v1#page=15
 triage: theorem
 motivation_gids:
   - D5/S3/FiniteGroups/CyclicPrimePowerAction

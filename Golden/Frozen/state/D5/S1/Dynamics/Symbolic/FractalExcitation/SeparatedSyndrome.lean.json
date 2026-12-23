@@ -1,0 +1,1 @@
+{"statement_id":"sha256:5b8029a516a3989ff2a03ef7514c8d397689fd72c5047045da548a587d465a49","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S1),8:Dynamics),8:Symbolic),17:FractalExcitation),24:separated_preimage_bound)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

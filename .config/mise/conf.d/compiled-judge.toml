@@ -1,0 +1,16 @@
+# Source 4dd8770dab6521aba293baa58ae1de33283ee76a
+[tools."http:trureturing-compiled-judge"]
+version = "0.1.0-alpha.1.pr.112"
+bin = "trureturing-compiled-judge"
+
+[tools."http:trureturing-compiled-judge".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-v0.1.0-alpha.1.pr.112/trureturing-compiled-judge-linux-aarch64"
+checksum = "sha256:2721d6454b33e3f18a7982c33bb50346a35c3235edbc9517bae3603da3510d5f"
+
+[tools."http:trureturing-compiled-judge".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-v0.1.0-alpha.1.pr.112/trureturing-compiled-judge-linux-x86_64"
+checksum = "sha256:91a2acfe158f681f272bfd2a3d00557611739cb8310f28fdcf3de61cea4c8c80"
+
+[tools."http:trureturing-compiled-judge".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-v0.1.0-alpha.1.pr.112/trureturing-compiled-judge-macos-aarch64"
+checksum = "sha256:70dbcb914771f0a1a343c1642051e72ac275098ecd3cc70bbd6b65c38089418a"

@@ -38,7 +38,7 @@ $$
 \quad\text{eventually}.
 $$
 
-The first condition makes the relevant supported extrema attain their values at actual integers. The second gives eventual concavity of the transported Robin boundary. The theorem then states that the contact set is infinite and testing Robin on that set is equivalent to testing it on $D$; if RH is false, it contains infinitely many strict violations. Theorem 3.2 applies this at each fixed level together with the coordinate-transition hypotheses. Its eventual conditions are for each fixed level; no uniformity in the level is asserted or required for that theorem.
+The first condition makes the relevant supported extrema attain their values at actual integers. The second gives eventual concavity of the transported Robin boundary. The theorem then states that the contact set is infinite and testing Robin on that set is equivalent to testing it on $D$; if a nontrivial zeta zero lies in the right half-strip, it contains infinitely many strict violations. Theorem 3.2 applies this at each fixed level together with the coordinate-transition hypotheses. Its eventual conditions are for each fixed level; no uniformity in the level is asserted or required for that theorem.
 
 This is a ready-made conditional bridge for a coordinate-based reduction. Before applying it to a FIB construction, one must identify the same source $D$, actual objective, attained supports, transition maps, and the displayed growth and concavity conditions. A unique Zeckendorf encoding or a reversible change of composition coordinates alone supplies none of these analytic hypotheses.
 
@@ -57,7 +57,7 @@ For Theorem 4.1 the coordinates are $(-q_k,-G^{s_k})$: $q_k(n)>0$ decreases stri
 The author's earlier [highest-abundant construction](musin2020strongramanujan.md)
 uses the all-integer domain $n\ge5040$, abscissa $n$, and the weighted
 absolute Robin defect. Its Theorem 3(b) makes the square-root logarithmic
-contact set empty if RH is false. This differs from the unconditional
+contact set empty if a nontrivial zeta zero lies in the right half-strip. This differs from the unconditional
 infinite arithmetic contact families above. A finite supported hull or a
 normalized Robin maximizer cannot be identified with such a global
 highest-abundant contact without proving the missing attainment claim.

@@ -1,16 +1,16 @@
-# Source 6bf2ba421241ca85549e5e2de47b46024b74d1c6
+# Source 5f87a39c83f0d295ff112ec3be802daaacd520b8
 [tools."http:trureturing-compiled-dependencies"]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.6.pr.17"
 bin = "trureturing-compiled-dependencies"
 
 [tools."http:trureturing-compiled-dependencies".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.1/trureturing-compiled-dependencies-linux-aarch64.tar.gz"
-checksum = "sha256:bf35e9402dc8b645f042f6de6f3cbe1352f6dde17f6645a7241837beadc0d106"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.6.pr.17/trureturing-compiled-dependencies-linux-aarch64.tar.gz"
+checksum = "sha256:d42d0da654d496de390e5dc9bbeba765ef135be6bfb6d60f150c40194862de60"
 
 [tools."http:trureturing-compiled-dependencies".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.1/trureturing-compiled-dependencies-linux-x86_64.tar.gz"
-checksum = "sha256:fe85b6ef25c1185c0cdc55d919105a34bfdd4ab78569c25e86b06c8fda947639"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.6.pr.17/trureturing-compiled-dependencies-linux-x86_64.tar.gz"
+checksum = "sha256:f4c7d41bc49c0a8d1ebeecf997ce3955d075719026a843b8a01db3225792ecdd"
 
 [tools."http:trureturing-compiled-dependencies".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.1/trureturing-compiled-dependencies-macos-aarch64.tar.gz"
-checksum = "sha256:631f6580588297f6296fe6f778ec957096057395fd82cae912bfe3d76afedc9c"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.6.pr.17/trureturing-compiled-dependencies-macos-aarch64.tar.gz"
+checksum = "sha256:c2b5c7ed04718561251b680a7c0490a61e2a47ad4858ad13e652422d9531f41c"

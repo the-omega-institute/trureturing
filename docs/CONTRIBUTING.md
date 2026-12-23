@@ -18,6 +18,17 @@ documentation defaults to English.
 
 ## Adopting a tools release
 
+The host selects each component from its own mise configuration under `Meta/`
+or `.config/mise/conf.d/`. Follow the Make target to its configuration and
+check the component release, source revision and asset digests there. Test the
+host command before and after rolling back that component. Agent scripts use
+the [agent scripts release](../Meta/agent-scripts/mise.toml).
+
+### Historical Tools bundle
+
+The following pairing procedure applies only to revisions that still pin
+`Meta/tools-release.json`.
+
 To adopt an open tools PR, prepare its head against the current consumer `dev` pin, pass tools CI at that head, and publish the `pr/NUMBER` preview from tools `dev`. Use `tools/consumer/pin.py` from the tools checkout to record its tag, SHA-256 and full source commit in this checkout. Submit the resulting lock to consumer `dev`. The tools workflow picks up the merged consumer PR and merges the exact tools PR head after its normal checks.
 
 Every changed lock records the Git blob ID of the current consumer `dev` lock as `previous_pin`. Use `git rev-parse origin/dev:Meta/tools-release.json` after fetching `dev`. This also applies to stable releases and rollbacks. CI compares the field with the first parent's lock in the tested merge. The `-merge` attribute in `.gitattributes` makes competing changes to that file conflict as a whole.
@@ -26,7 +37,11 @@ If a concurrent consumer PR changes the pin, integrate that pin's tools source i
 
 Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
 
-On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The host invokes the pinned chrono-distribution release to verify the selected platform and the installed executable’s owner and SHA-256. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
+On macOS arm64 and Linux x86_64, the historical `make install-tools` also
+installs the independent chrono-pr release. Current checkouts can select
+chrono-pr directly with `mise exec -- chrono-pr` using
+`.config/mise/conf.d/chrono-pr.toml`. The legacy installer's `--cache-revision`
+reads the bundle pin at the selected Git revision.
 
 Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
 
@@ -106,8 +121,13 @@ and use its related PR when one already covers the change. Use the common Issue
 template for reports, proposals and questions.
 [Issue chooser](https://github.com/the-omega-institute/trureturing/issues/new/choose)
 
-File tools implementation work in the tools repository and consumer integration
-or pin changes here. [Tools repository](https://github.com/the-omega-institute/trureturing-tools)
+File host integration and pin changes here. For tool implementations and tests,
+follow the Make target or workflow to the component's release URL or checkout.
+File the issue in that repository and include the pinned revision. For example,
+current admission belongs to [Harness CI](https://github.com/the-omega-institute/trureturing-harness-ci),
+the report worker to [Harness Lean](https://github.com/the-omega-institute/trureturing-harness-lean),
+Scribe to [Harness Scribe](https://github.com/the-omega-institute/trureturing-harness-scribe)
+and Truth publication to [Harness Truth](https://github.com/the-omega-institute/trureturing-harness-truth).
 
 Route theory sources, intake and coverage to the theory source repository. Lean
 formalization and its Blueprint belong here. Link related changes across
@@ -119,6 +139,8 @@ Use `bug`, `proposal` or `question`, for example
 existing `Preregister: <exact target>` and `Research unit: <exact target>` titles
 and the relevant research workflow's body fields.
 [Research workflow](../skills/autonomous-research/SKILL.md#3-preregister-probes-and-choose-one-unit)
+
+When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
 
 Start with provenance and identify the affected path, declaration or workflow.
 For a bug, include the commit, environment, smallest reproducing command or input,
@@ -270,6 +292,338 @@ Check `dotnet --version`, `lean --version` and
 `python3 --version` from the checkout. Dependency downloads need network access;
 individual experiments may have additional prerequisites.
 
+For formalization, use mise and run `make formalization-setup` at the root of the
+selected linked worktree. This installs the Lean build runtime and Reg interface
+inventory selected by that commit. Scoped builds and later operations resolve
+their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
+
+### Test the Configuration project
+
+Run the installed Configuration tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
+```
+
+### Test the Runtime project
+
+Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+```
+
+### Test the FileMap project
+
+Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
+```
+
+### Test the RepositoryFileMap project
+
+From the repository root, run the installed suite against this checkout's file registrations, Reg paths and CI check materials. Use `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryFileMap.Tests/StrataLint.RepositoryFileMap.Tests.csproj
+```
+
+### Test the RepositoryConfiguration project
+
+Run the repository policy and routing tests against this checkout. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryConfiguration.Tests/StrataLint.RepositoryConfiguration.Tests.csproj
+```
+
+### Test the Rules project
+
+Run the installed rule tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Rules.Tests/StrataLint.Rules.Tests.csproj
+```
+
+### Test the Engine project
+
+Run the installed Engine tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Engine.Tests/StrataLint.Engine.Tests.csproj
+```
+
+### Test the RepositoryContract project
+
+Run the installed RepositoryContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryContract.Tests/StrataLint.RepositoryContract.Tests.csproj
+```
+
+### Test the ResourceObservation project
+
+Run the installed ResourceObservation tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.ResourceObservation.Tests/StrataLint.ResourceObservation.Tests.csproj
+```
+
+### Test the RepositoryTopology project
+
+Run the installed RepositoryTopology tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryTopology.Tests/StrataLint.RepositoryTopology.Tests.csproj
+```
+
+### Test the ReportSupervisor project
+
+Run the installed ReportSupervisor tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.ReportSupervisor.Tests/StrataLint.ReportSupervisor.Tests.csproj
+```
+
+### Test the InstructionContract project
+
+Run the installed InstructionContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.InstructionContract.Tests/StrataLint.InstructionContract.Tests.csproj
+```
+
+### Test the Cache project
+
+Run the installed Cache tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Tests/StrataLint.Cache.Tests.csproj
+```
+
+### Test the Cache.Native project
+
+Run the installed Cache.Native tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Native.Tests/StrataLint.Cache.Native.Tests.csproj
+```
+
+### Test the Cache.Release project
+
+Run the installed Cache.Release tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj
+```
+
+### Test the PlaybookScript project
+
+Run the installed PlaybookScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj
+```
+
+### Test the DeclaredTemplate project
+
+Run the installed DeclaredTemplate tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.DeclaredTemplate.Tests/StrataLint.DeclaredTemplate.Tests.csproj
+```
+
+### Test the CliIntegration project
+
+Run the installed CliIntegration tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.CliIntegration.Tests/StrataLint.CliIntegration.Tests.csproj
+```
+
+### Test the LeanReportScript project
+
+Run the installed LeanReportScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.LeanReportScript.Tests/StrataLint.LeanReportScript.Tests.csproj
+```
+
+### Test the WorktreeContract project
+
+Run the installed WorktreeContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.WorktreeContract.Tests/StrataLint.WorktreeContract.Tests.csproj
+```
+
+### Test the Truth project
+
+Run Scribe’s released Truth tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/Trureturing.Truth.Tests/Trureturing.Truth.Tests.csproj
+```
+
+### Test the LeanCacheScript project
+
+Run the installed LeanCacheScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj
+```
+
+### Test the ArchitectureTests project
+
+Run the installed ArchitectureTests tests from the repository root. The project uses the independent Admission pin in `Meta/architecture-test-project/mise.toml`. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj
+```
+
+### Test the WorkflowScript project
+
+Run the installed WorkflowScript tests from the repository root. The historical suite returns nonzero with 23 failing cases. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj
+```
+
+### Test the Scribe project
+
+The release-verification tests compile Scribe's embedded manifest verifier. Install the pinned compiler with `rustup toolchain install 1.95.0 --profile minimal`. Run the released Scribe renderer tests against the calling checkout. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Scribe.Tests/StrataLint.Scribe.Tests.csproj
+```
+
+To update the expected digest after intentionally changing the Markdown renderer, check out the Scribe repository at the tag in `Meta/scribe-test-project/mise.toml` and run `make -C tools update-renderer-contract` there. Review the changed digest with the renderer change.
+
+### Test the ScriptTests project
+
+Run the installed ScriptTests tests from the repository root. The historical suite returns nonzero with eight failing cases. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj
+```
+
+### Test the CoreTests project
+
+Run the full installed StrataLint.Tests project from the repository root. The full suite runs 1,737 cases and preserves the source test exit status. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
+```
+
+### Test the Lean project
+
+Run the full installed StrataLint.Lean.Tests project from the repository root. The full suite runs 111 cases and preserves the source test exit status. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean.Tests.csproj
+```
+
+### Test the full managed solution
+
+Run these commands from the root of the host checkout whose fixture inputs
+you want to test. The external checkout contains that revision's
+`Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
+reads the full solution from the tools repository at the pinned source commit.
+The external checkout's Git index records the selected tools so the architecture
+tests can enumerate their source files. The nested report preparation uses that same
+source to build native Lean evidence for the selected host. Its revision is recorded
+inside this temporary Git checkout. Prepare its Reg inputs with the workspace
+component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
+compiler tests also invoke the host's pinned Distribution installer.
+
+```sh
+tools_tag=v0.1.1-pr.213.357.gdf78500cb7a3
+tools_revision=df78500cb7a36e40b40eae6c09ad25d1a66f8306
+host_revision=$(git rev-parse HEAD) &&
+  solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
+  git clone --quiet --local --no-checkout . "$solution_checkout" &&
+  git -C "$solution_checkout" checkout --quiet --detach "$host_revision" &&
+  git diff --cached --binary --no-ext-diff --no-textconv HEAD -- . > "$solution_checkout/.git/index.patch" &&
+  git -C "$solution_checkout" apply --allow-empty --index .git/index.patch &&
+  git diff --binary --no-ext-diff --no-textconv -- . > "$solution_checkout/.git/worktree.patch" &&
+  git -C "$solution_checkout" apply --allow-empty .git/worktree.patch &&
+  git ls-files --others --exclude-standard -z > "$solution_checkout/.git/untracked" &&
+  rsync -a --from0 --files-from="$solution_checkout/.git/untracked" ./ "$solution_checkout/" &&
+  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags https://github.com/the-omega-institute/trureturing-tools.git "refs/tags/$tools_tag" &&
+  test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
+  git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
+  printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
+  (
+    cd "$solution_checkout/.config/mise/conf.d" &&
+    export MISE_CEILING_PATHS="$solution_checkout/.config/mise" &&
+    case "$(uname -s)-$(uname -m)" in
+      Darwin-arm64|Linux-x86_64)
+        MISE_OVERRIDE_CONFIG_FILENAMES=distribution.toml mise install http:chrono-distribution ;;
+    esac &&
+    export MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml &&
+    mise install http:trureturing-reg-workspace &&
+    mise exec http:trureturing-reg-workspace -- trureturing-reg-workspace prepare "$solution_checkout"
+  ) &&
+  TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test
+```
+
+The command passes its exit status through and retains TRX files under
+the caller’s `TEST_RESULTS_DIRECTORY` or `$solution_checkout/.git/test-results/invocation.*/`. The solution runs unfiltered.
+When the test processes succeed, TestEvidence checks the TRX output for the
+assemblies required by the selected host's engineering-project registry.
+
+### Build the managed tools solution
+
+The tools repository owns the full solution build, standalone suites, consumer
+fixtures and release jobs. In a checkout of that repository, use the .NET SDK
+selected by its `global.json` with `make -C tools dotnet`. The command restores
+the locked graph and builds the solution in Release with warnings treated as
+errors. The standalone and consumer-fixture jobs exercise the tests separately.
+[Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
+
+From a fresh host checkout you can build the same solution directly from the
+published tools source. Run the following in the host root with
+`../trureturing-tools-build` available for a new checkout. The selected
+release (#229) has 51 C# projects. For the earlier 52-project release (#226),
+replace the first two assignments with the tag and commit in the table.
+
+```sh
+tools_tag=v0.1.1-pr.229.347.gae0a5e284599
+tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
+git clone --quiet --depth 1 --branch "$tools_tag" https://github.com/the-omega-institute/trureturing-tools.git ../trureturing-tools-build &&
+  (cd ../trureturing-tools-build &&
+   test "$(git rev-parse HEAD)" = "$tools_commit" &&
+   make -C tools dotnet)
+```
+
+| Tools release | Git tag | Source commit | C# projects |
+| --- | --- | --- | --- |
+| #226 | `v0.1.1-pr.226.346.g0a658f91eff9` | `0a658f91eff9817229c49edb17493205a8c4a109` | 52 |
+| #229 | `v0.1.1-pr.229.347.gae0a5e284599` | `ae0a5e284599a346f13c5322746dcb4fe832145b` | 51 |
+
+The original host and standalone source checkouts both restored and built
+these solutions with SDK 10.0.404 on Linux ARM and macOS ARM.
+[Build records](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
+
+To replay the 52-project solution build measured on macOS and Linux ARM, use a
+fresh worktree of the tools repository at the published source below. The ARM
+runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
+[Original ARM runs](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957)
+
+```sh
+git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
+  test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
+  git worktree add --detach ../trureturing-tools-managed-replay 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
+  cd ../trureturing-tools-managed-replay &&
+  dotnet --version &&
+  make -C tools dotnet
+```
+
+### Replaying a historical tools release
+
+Use `make formalization-setup` for the current Lean runtime and Reg interface.
+The instructions below apply to a checkout with a historical Tools pin.
+
 The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
 Run `make install-tools` before using `make -C tools`, a script under `tools/`,
 or Lake directly in `Reg/`. For an offline checkout, install a copy of the
@@ -327,13 +681,16 @@ make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../truretur
 cd ../trureturing-SESSION-ID
 ```
 
-This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+This creates `lane/governance/first-docs` and restores the locked .NET dependencies
+when the selected checkout contains `Meta/tools-release.json`.
 The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
 With `DEST`, selection is limited to that path. Without `DEST`, a compatible
 registered worktree can be selected elsewhere. A matching task branch can
 resume with existing changes. Reassigning a different branch requires a clean
 tree and the HEAD-age or stale-marker condition from §6.1. Set
-`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the contributor
+routes. When no route accepts the request, the pinned Chrono allocator handles
+it with the same destination, base and disk policy.
 
 Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
 commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
@@ -342,7 +699,9 @@ After joining the task's writers, use
 `make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
 and publish together. `make worktree-return` and `make worktree-stale` mark the
 linked checkout's current HEAD for reuse. These commands accept
-`WORKTREE_PROTOCOL=legacy` to select the previous implementation.
+`WORKTREE_PROTOCOL=legacy` to select their compatibility interface. With
+`worktree-checkpoint`, this mode writes the event, status, full branch ref,
+parent and commit to stdout on success. A refusal writes its reason to stderr.
 
 Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
 Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
@@ -354,17 +713,23 @@ and `retained_ignored_ref` to recover a file with
 Native Git removal has a 1,800-second deadline. After a partial native removal,
 repeat the named command. Its recovery directory contains the remaining working
 files and checkout metadata. The failure receipt includes any saved ignored-file ref.
-Other ignored files keep the checkout in place. Both commands accept
-`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+Other ignored files keep the checkout in place. With `WORKTREE_CLEANUP=legacy`,
+`make worktree-remove` removes the named registrations, including dirty and
+Git-locked checkouts. Branch refs survive removal. Set `FORCE=1` to remove
+the 1,800-second Git deletion deadline.
+With `WORKTREE_CLEANUP=legacy`, `make worktree-clean` removes linked
+checkouts whose registered HEAD is older than six hours, including dirty and
+Git-locked checkouts. It resolves `refs/remotes/origin/dev` and reports `BASE`
+as a label. Branch refs survive removal.
 
-Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
+Install or refresh this clone's worker with `make worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
 verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
-`worktree-maintenance-notify` queues a request, `worktree-maintenance-status`
-shows the installed provider and last result, and `worktree-maintenance-run`
-runs one sweep. To restore the previous worker use
-`make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
-Remove the service with `make -C tools worktree-maintenance-uninstall`.
+From the checkout root, `make worktree-maintenance-notify` queues a request and
+`make worktree-maintenance-status` shows the installed provider and last result.
+Run one sweep with `make worktree-maintenance-run` from any checkout. To restore the previous worker use
+`make worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Remove the service with `make worktree-maintenance-uninstall`.
 
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
@@ -392,7 +757,7 @@ new Lean theorem or test. Then follow the applicable checks and PR steps below.
 | Formal definitions and proofs | `D5/**/*.lean`, subject to frozen-state rules |
 | Blueprint or paper narrative | The corresponding `*.scribe.cs` source; regenerate with `make emit` |
 | Experimental evidence | `Evidence/` or the experiment's registered location |
-| Harness code and tests | [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) |
+| Harness code and tests | [The repository that publishes the component](#issues) |
 | Research input | [Theory source repository](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev), under its append-only theory rules |
 
 Read [AGENTS.md](../AGENTS.md) and [agents/CONTEXT.md](../agents/CONTEXT.md) before
@@ -419,6 +784,10 @@ offline. Package analyzers come from the API's locked build. Release resource
 generation uses its separate full-corpus path.
 
 Keep each PR focused. [Current policy](../CLAUDE.md#75-base-判官永久禁令与-sl-030-边界)
+
+After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
+
+To refresh the Git option tables used by SL-030, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE` with `TREE` set to the rule's source checkout. To compare the checked-in C# table with this machine's Git, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE --check`. A difference prints a unified diff and exits with status 1.
 permits a coherent PR to include both content and its checking rules. FILEMAP
 still selects each path's required checks; mixed scope waives none. Different
 classifications for `README.md` and this guide do not themselves require
@@ -448,8 +817,9 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
-Use `make help` and `make -C tools help` for the current command list. Choose
-focused checks while editing:
+Use `make help` for host commands and `make tools-help` for the pinned tools
+command reference. The reference lists commands for a checkout of the tools
+repository. Choose focused checks while editing:
 
 ```sh
 git diff --check
@@ -457,7 +827,15 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 ```
 
 The second command is a targeted Lean build; use your changed module. For harness
-iteration use `make -C tools check-fast` and the affected test project:
+iteration use `make check-fast` and the affected test project:
+
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests`, `StrataLint.PlaybookScript.Tests`, `StrataLint.DeclaredTemplate.Tests`, `StrataLint.CliIntegration.Tests`, `StrataLint.LeanReportScript.Tests`, `StrataLint.WorktreeContract.Tests`, `Trureturing.Truth.Tests`, `StrataLint.LeanCacheScript.Tests`, `StrataLint.ArchitectureTests`, `StrataLint.WorkflowScript.Tests`, `StrataLint.Scribe.Tests`, `StrataLint.ScriptTests`, `StrataLint.Tests` or `StrataLint.Lean.Tests`, use the published project from the repository root.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
+```
+
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
@@ -516,7 +894,7 @@ standard number types. Its frozen record lists `propext` and `Quot.sound`.
 
 `make deposit GID=…` records declaration evidence for a new frozen module. To
 remeasure all existing frozen members, run `make frozen-refresh` from the checkout
-root with the paired tools release pinned. It checks each member's statement pin
+root using the [frozen workspace](../Meta/frozen-refresh-workspace/mise.toml). It checks each member's statement pin
 and declaration identities against current compiler evidence before updating the
 optional fields. The fields describe the last measurement. A proof edit can
 change dependencies while preserving the statement pin. Review the resulting
@@ -567,6 +945,19 @@ checks pass, or enable auto-merge after review. If a contributor without write
 access pushes a new head while auto-merge is enabled, GitHub disables it. A
 maintainer can enable it again after the new head is reviewed.
 
+For a non-interactive caller that only needs to open or reuse a PR, use the
+following command with Python 3.12 or newer available as `python3`.
+
+```sh
+make pr-open-only HEAD=YOUR-USERNAME:lane/governance/first-docs MESSAGE=pr.md
+```
+
+New PRs open as non-drafts. A matching PR, including a draft, can be returned
+with an `outcome` of `"existing"` and retains its current state. The JSON summary
+includes the PR number and observed head. The target returns after the open
+readback, without waiting for checks or requesting auto-merge.
+Use the exact head for the required-check verification below before merging.
+
 Arrange the applicable independent review and address failures in GitHub's
 required checks on the current PR head. Replace `123` with your PR number and
 look up its head on GitHub.
@@ -589,17 +980,14 @@ If neither exists, start a single watcher.
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
 
-The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
-pending checks, the component subscribes to GitHub notifications and reads the
-PR again after activation. Its GitHub credential needs permission to write
-repository webhooks. Each watcher releases its own subscription when it exits.
-Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
-
-If the caller already owns a GitHub notification stream, send one raw webhook
-payload per line on stdin. Subscribe before invoking Make.
+The watcher uses mise’s pinned chrono-pr. For a pending check, provide the
+Actions run ID in `PR_WATCH_RUN` or supply one raw GitHub webhook payload per
+line on stdin. Subscribe before invoking Make. Set `PR_OPEN_BASE` to the
+protected target branch for integration PRs.
 
 ```sh
-PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_RUN="$run_id"
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" < "$notification_stream"
 ```
 
 The protected target must have a nonempty set of required contexts. Green
@@ -607,14 +995,37 @@ requires SUCCESS for every context at the expected head. The adapter returns
 1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
 incomplete evidence or a stream or API failure, and 124 for an observed pending
 check at the notification deadline. GNU Make maps a failing recipe to exit 2.
-Use `PR_WATCH_EVENTS=legacy` to select the tools bundle’s watcher, which also
-accepts NEUTRAL and SKIPPED success states and continues waiting on a stale head.
+Use `PR_WATCH_EVENTS=legacy` for the independently pinned Chrono PR legacy receipt.
+It accepts SUCCESS, NEUTRAL and SKIPPED for the exact head, and waits across a
+temporary head mismatch for a matching notification. Connect the event stream
+before invoking Make. Closing it while the watcher still needs an event returns
+69. An open input at the deadline returns 124. Linux x86-64 and macOS arm64
+install the published binary. Other supported Unix hosts build the locked source.
 
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the
 affected entry point. [Actions on dev](https://github.com/the-omega-institute/trureturing/actions?query=branch%3Adev)
 
 Follow the worktree reuse or cleanup instructions.
+
+### Preview temporary run artifacts
+
+From the primary checkout, set `manifest` to the absolute path of a JSON file
+containing `{"paths": [...]}` and `scratch_root` to its temporary root. On Linux x86-64, Linux ARM64 and macOS ARM64, run
+
+```sh
+mise -C Meta/worktree-runlocal exec http:chrono-worktree -- chrono-worktree clean-manifest --host-root "$repo" --root "$scratch_root" --manifest "$manifest"
+```
+
+Set `repo` to the primary checkout's absolute path. Other supported Unix hosts
+can build the same release from its locked Cargo source.
+
+```sh
+mise -C Meta/worktree-runlocal/source exec cargo:chrono-harness/chrono-harness-worktree -- chrono-worktree clean-manifest --host-root "$repo" --root "$scratch_root" --manifest "$manifest"
+```
+
+The JSON result gives the decision for each listed path. Append `--delete` to
+apply the selection. The default age for unregistered entries is 15 minutes.
 [§6.1](../CLAUDE.md#61-reusable-collaborative-worktrees-and-merged-delivery)
 
 The root [LICENSE](../LICENSE) contains Apache-2.0. The repository's
@@ -625,17 +1036,18 @@ notices.
 
 ### Optional maintainer session queue
 
-Maintainers can take a read-only snapshot of external contributions with Python
-3 and an authenticated [GitHub CLI](https://cli.github.com/):
+Maintainers can take a read-only snapshot of external contributions with the
+pinned `chrono-pr` tool and an authenticated [GitHub CLI](https://cli.github.com/).
 
 ```sh
-python3 tools/scripts/agent/contribution_queue.py
-python3 tools/scripts/agent/contribution_queue.py --pr 123
+make contribution-queue
+make contribution-queue PR=123
 ```
 
 Run these from the checkout, replacing `123` with the PR number to inspect.
-From another directory, pass the script's absolute path. `--help` describes the
-options; `--repo ORGANIZATION/REPOSITORY` selects another repository using the
+From another directory, use `make -sC /path/to/checkout contribution-queue`.
+Add `HELP=1` to display the options. Use `REPO=ORGANIZATION/REPOSITORY`
+to select another repository using the
 same required-check policy adapter. The authenticated account must have active
 organization membership and visibility of all organization owners (Members
 read / `read:org`), plus read access to PRs, Issues, Actions, Checks, commit

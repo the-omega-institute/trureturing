@@ -34,7 +34,7 @@ private theorem attainment {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
   rw [hcard] at hA hscore
   exact ⟨A, B, hA, hB, by omega⟩
 
-private theorem last_fiber (D : Finset Cube) (C : Finset (Cube × F)) (hD : D.card = 19) :
+theorem last_fiber (D : Finset Cube) (C : Finset (Cube × F)) (hD : D.card = 19) :
     lastLocal (Eighteen.sliceOccupancy C 0) (Eighteen.sliceOccupancy C 1)
       (Eighteen.sliceOccupancy C 2) ≤
       19 * C.card - shiftTripleCount (cubeHorizontal D) C := by

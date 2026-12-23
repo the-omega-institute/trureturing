@@ -10,7 +10,7 @@ const entry = {build: 'run.mjs', 'upload-current-products': 'upload-current-prod
 if (!entry) throw new Error('unknown compiler artifact operation');
 const client = join(mkdtempSync(join(RUNNER_TEMP, 'layer-sdk-')), 'lean-compile-checkpoint');
 mkdirSync(client);
-for (const name of ['package.json', 'package-lock.json', entry]) {
+for (const name of ['package.json', 'package-lock.json', entry, ...(operation === 'build' ? ['progress.mjs'] : [])]) {
   copyFileSync(join(source, name), join(client, name));
 }
 execFileSync('npm', ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], {

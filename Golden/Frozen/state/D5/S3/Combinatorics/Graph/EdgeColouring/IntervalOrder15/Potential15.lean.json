@@ -1,0 +1,1 @@
+{"statement_id":"sha256:0c3e2408bf19d045d99c8665c076861afc02ef0b6349e6caf05c3418486b5dbd","declarations":[{"declaration_name_key":"ns(ns(n0,15:IntervalOrder15),10:comparison)","kind":"def","libraries":["Init"],"axioms":["propext"]},{"declaration_name_key":"ns(ns(n0,15:IntervalOrder15),15:comparison_diff)","kind":"theorem","libraries":["Init"],"axioms":["Quot.sound","propext"]}]}

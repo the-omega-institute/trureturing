@@ -1,0 +1,1 @@
+{"statement_id":"sha256:51e05ff563917c3372bc8b72f3ee520b118349cdbdc352ad43e9d896cbac6e46","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),7:Lorentz),23:BallisticRetardedKernel),19:retarded_radius_iff)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

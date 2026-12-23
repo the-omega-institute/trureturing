@@ -122,7 +122,27 @@ internal sealed class GibbsVariationalIdentityDocument : IScribeDocumentDefiniti
                         + "identifies the Gibbs matrix with I/card(n). Substitution into the "
                         + "general identity gives entropy plus relative entropy to the "
                         + "maximally mixed state equal to log(card(n))."))),
-                    DescribeRole.Theorem))));
+                    DescribeRole.Theorem),
+                new DocumentBlock.Section(H("Quantum Schur transport with conserved observations"), Blocks(
+                    Paragraph(Text(
+                        "The matrix trace entropy is dual to the trace exponential. In a finite Schur "
+                        + "transport step, the conserved observables form the kernel of the difference "
+                        + "operator. A record attained by a positive definite profile gives a unique finite "
+                        + "Gibbs potential. A record attainable only on singular profiles gives a finite "
+                        + "unattained infimum. A record outside the positive semidefinite image gives an "
+                        + "unbounded objective, including at limit points of a nonclosed image.")),
+                    Paragraph(Text(
+                        "For a singular feasible record, compression to the joint feasible support attains "
+                        + "the original infimum and preserves the transport quadratic. The supported state and "
+                        + "its edge gradient are unique. The extended relative-entropy balance is finite when "
+                        + "the old local states lie in that support. Its physical boundary term uses the actual "
+                        + "compressed intensity when the boundary pairing agrees.")),
+                    Paragraph(Text(
+                        "For Choi matrices, the trace-preservation observables and additional readings define "
+                        + "the fiber of compatible channels. The variational principle selects a unique channel "
+                        + "within that fiber. The readings identify the channel when their fiber is a "
+                        + "singleton. The proof is recorded in "
+                        + "Library/Divergence/rostampour2026geometricduality.md and request #1379.")))))));
     }
 
     private static Formula.BoundVariable Bound(string name, Formula type) =>

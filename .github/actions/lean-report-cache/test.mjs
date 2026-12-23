@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -493,6 +493,7 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
   let lookups = 0, downloads = 0;
+  let matchedKey = key;
   let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
@@ -508,24 +509,30 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     }
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
-    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key, restore_keys: [key + '-retry-']});
     if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
     if (!present) return json({ok: false});
-    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+    return json({ok: true, matched_key: matchedKey, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
   assert.equal(lookups, 2);
   assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-0123456789abcdef';
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-invalid';
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  matchedKey = key;
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 4);
+  assert.equal(downloads, 5);
   assert.deepEqual(await readFile(destination), payload);
   present = false;
   assert.equal(await compilerUnit(id, sha, size, destination), false);
-  assert.equal(lookups, 4);
-  assert.equal(downloads, 4);
+  assert.equal(lookups, 6);
+  assert.equal(downloads, 5);
   const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
@@ -549,21 +556,307 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const dir = await directory(t);
   const python = join(dir, 'python3');
   const calls = join(dir, 'calls');
+  const runtime = join(dir, 'runtime');
+  const finalWorker = join(dir, 'final-worker');
+  const mise = join(dir, 'mise');
+  await writeFile(mise, '#!/bin/sh\n' +
+    'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" || exit 1\n' +
+    'if test "$2" = "$MISE_CEILING_PATHS/ci-unit-definition"; then\n' +
+    '  test -n "$SCRIBE" || exit 1\n' +
+    '  case "$3 $4" in "install http:trureturing-scribe-lean-inputs") exit 0;; "which trureturing-scribe") echo "$SCRIBE"; exit 0;; *) exit 1;; esac\n' +
+    'fi\n' +
+    'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
+    '  test "$TARGETS" != "" || exit 1\n' +
+    '  case "$3 $4" in "install http:trureturing-compiler-cache") exit 0;; "which trureturing-compiler-publication") echo "$TARGETS"; exit 0;; *) exit 1;; esac\n' +
+    'fi\n' +
+    'test "$2" = "$MISE_CEILING_PATHS/report-publisher-facts" || exit 1\n' +
+    'case "$3" in install) exit 0;; which) echo "$RUNTIME";; *) exit 1;; esac\n');
+  await writeFile(runtime, '#!/bin/sh\ntest "$1" = --help || exit 1\necho "$COMMANDS"\n');
+  await chmod(mise, 0o755);
+  await chmod(runtime, 0o755);
   await writeFile(python, '#!/bin/sh\n' +
     'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$FACT_INPUTS" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
+    'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
+    'test "$TRURETURING_REPORT_CONFLICTS" = "$CONFLICTS" || exit 1\n' +
+    'test "$TRURETURING_REPORT_TRACE" = "$TRACE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_FINGERPRINT" = "$FINGERPRINT" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
+    'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PAIRED_SHARD" = "$PAIRED_SHARD" || exit 1\n' +
+    'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_UNIT_WRITES" = "$UNIT_WRITES" || exit 1\n' +
+    'test "$TRURETURING_REPORT_BACKFILL_UNITS" = "$BACKFILL_UNITS" || exit 1\n' +
+    'test "$TRURETURING_REPORT_LANES" = "$LANES" || exit 1\n' +
+    'test "$TRURETURING_REPORT_OWNER_LANES" = "$OWNER_LANES" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
+    'test "$TRURETURING_REPORT_REPAIR" = "$REPAIR" || exit 1\n' +
+    'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
+    'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_WORKER_OWNER" = "$WORKER_OWNER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
+    'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PROJECTIONS" = "$PROJECTIONS" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
+  await writeFile(finalWorker, '#!/bin/sh\n' +
+    'test "$#" = 10 && test "$1" = --host-root && test "$2" = "$GITHUB_WORKSPACE" || exit 1\n' +
+    'test "$3 $4" = "report-worker run" && test "$6" = cache-final-lane || exit 1\n' +
+    'test "$7" = --plan && test "$8" = "$RUNNER_TEMP/module-plan.json" || exit 1\n' +
+    'test "$9" = --lane && test "${10}" = "$MODULE_LANE" || exit 1\n' +
+    'shift 4\n' +
+    'echo "pinned report worker" >> "$LOG"\n' +
+    'exec python3 -B "$@"\n');
+  await chmod(finalWorker, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
-    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls};
+    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient',
+    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
+    TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
+    TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
+    TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
+    TRURETURING_REPORT_UNIT_WRITES: 'ambient',
+    TRURETURING_REPORT_BACKFILL_UNITS: 'ambient',
+    TRURETURING_REPORT_LANES: 'ambient',
+    TRURETURING_REPORT_OWNER_LANES: 'ambient',
+    TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
+    TRURETURING_REPORT_REPAIR: 'ambient',
+    TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
+    TRURETURING_REPORT_WORKER_OWNER: 'ambient',
+    TRURETURING_REPORT_READY_WAVE: 'ambient',
+    TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
+    TRURETURING_REPORT_PAIRED_SHARD: 'ambient',
+    TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
+  const final = ['report-unit-row', 'report-publication'];
+  const facts = [...final, 'report-fact-inputs', 'report-archive-checks', 'report-shard', 'report-conflicts',
+    'report-traces', 'report-fingerprint', 'report-source', 'report-install', 'report-row', 'report-hash-stream',
+    'report-index', 'report-owners', 'report-projections'];
+  const compose = [...facts, 'report-compose-facts'];
+  const required = {
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
+      'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
+    'finalize-lane': final,
+    backfill: compose,
+    publish: [...compose, 'report-wave'],
+    reuse: [...compose, 'report-assigned-facts'],
+  };
+  const current = [...new Set(Object.values(required).flat()), 'report-worker-owner', 'report-unit-writes',
+    'report-backfill-units', 'report-lanes', 'report-owner-lanes', 'report-paired-shard',
+    'report-repair-missing', 'report-repair-members'];
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['finalize-lane', '', 'report_progress.py cache-final-lane'],
+    ['backfill', '', 'report_cache_backfill.py --source'],
     ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
     ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
-    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
+    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work'],
   ]) {
-    await writeFile(calls, '');
-    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
-    assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+    const reader = op === 'finalize-lane' ? '' : runtime;
+    const worker = (op === 'publish' || op === 'reuse') && owner;
+    const versions = [current, worker ? [...required[op], 'report-worker-owner'] : required[op]];
+    if (op === 'backfill') versions.push([...required[op], 'report-unit-writes']);
+    if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
+    for (const commands of versions) {
+      await writeFile(calls, '');
+      execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+        GITHUB_WORKSPACE: dir,
+        MODULE_LANE: '2',
+        TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
+        TARGETS: join(dir, 'compiler'),
+        TRURETURING_REPORT_SCRIBE: 'ambient',
+        SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
+        COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
+        FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
+        REPAIR: commands === current && op === 'finalize-lane' ? runtime : '',
+        UNIT_WRITES: commands.includes('report-unit-writes') && ['publish', 'reuse', 'backfill'].includes(op) ? runtime : '',
+        BACKFILL_UNITS: commands === current && op === 'backfill' ? runtime : '',
+        LANES: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
+        OWNER_LANES: commands === current && ['coordinate', 'backfill'].includes(op) ? runtime : '',
+        DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
+        WORKER_OWNER: worker ? runtime : '',
+        WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
+        ARCHIVE: reader, SHARD: reader, CONFLICTS: reader, TRACE: reader, FINGERPRINT: reader,
+        SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
+        PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
+        INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader}});
+      const hostedFinal = op === 'finalize-lane' && commands === current;
+      assert.equal((await readFile(calls, 'utf8')).trim(), hostedFinal ? 'pinned report worker\n' + expected : expected);
+    }
   }
+  await writeFile(calls, '');
+  for (const [op, missing] of [
+    ...required.coordinate.map(name => ['coordinate', name]),
+    ['publish', 'report-worker-owner'], ['reuse', 'report-worker-owner'],
+    ['publish', 'report-wave'], ['backfill', 'report-compose-facts'], ['reuse', 'report-assigned-facts'],
+    ['finalize-lane', 'report-publication'], ['finalize-lane', 'report-unit-row'],
+  ]) {
+    const commands = current.filter(name => name !== missing);
+    const result = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op,
+      OWNER_RUN: missing === 'report-worker-owner' ? '41' : '',
+      COMMANDS: [...commands, missing + '-old'].join(' ')}});
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.toString().includes(`Report publisher ${op} requires ${missing}`));
+  }
+  assert.equal(await readFile(calls, 'utf8'), '');
+  const failed = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}});
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr.toString(), /Missing publisher facts runtime/);
+});
+
+test('report restore streams complete worker output through a backpressured runner pipe', async t => {
+  const root = await realpath(await directory(t));
+  const actionDir = join(root, '.github/actions/lean-report-cache');
+  const scripts = join(root, '.github/scripts');
+  await mkdir(actionDir, {recursive: true});
+  await mkdir(scripts, {recursive: true});
+  const action = join(actionDir, 'run.mjs');
+  await copyFile(new URL('./run.mjs', import.meta.url), action);
+  await writeFile(join(scripts, 'restore_report_progress.py'), `
+import json
+import os
+import sys
+
+root = sys.argv[1]
+runtime = "trureturing-compiled-judge-runtime"
+assert sys.argv[2:] == ["-C", root + "/Meta/pr-report-restore", "exec", "http:" + runtime,
+                      "--", "/usr/bin/env", "-C", root, runtime, "--host-root", root,
+                      "restore-pr-reports", "fixture"]
+assert os.environ["LEAN_MODULE_ACTIONS_CACHE"] == "0"
+assert os.environ["MISE_ACTIVATE_AGGRESSIVE"] == "1"
+result = {"restored_module_names": [f"D5.Module{i:05d}" for i in range(65_536)]}
+print("worker started", flush=True)
+print("worker writing", file=sys.stderr, flush=True)
+sys.stdin.buffer.read(1)
+print(json.dumps(result, separators=(",", ":")), flush=True)
+print("worker finished", flush=True)
+sys.exit(int(os.environ["FIXTURE_WORKER_EXIT"]))
+`);
+  const mise = join(root, 'mise');
+  await writeFile(mise, '#!/bin/sh\n' +
+    'exec python3 -B "$FIXTURE_WORKER" "$FIXTURE_ROOT" "$@"\n');
+  await chmod(mise, 0o755);
+  const runner = `
+import os
+import shutil
+import subprocess
+import sys
+
+read_fd, write_fd = os.pipe()
+action = subprocess.Popen(sys.argv[1:], stdin=subprocess.PIPE, stdout=write_fd, stderr=subprocess.PIPE)
+sys.stderr.buffer.write(action.stderr.readline())
+# Set the runner descriptor after the worker has inherited its stdio.
+os.set_blocking(write_fd, False)
+os.close(write_fd)
+action.stdin.write(b"1")
+action.stdin.close()
+# Begin reading only after the worker has tried to write its large result.
+try:
+    action.wait(timeout=0.5)
+except subprocess.TimeoutExpired:
+    pass
+with os.fdopen(read_fd, "rb") as reader:
+    shutil.copyfileobj(reader, sys.stdout.buffer)
+sys.stderr.buffer.write(action.stderr.read())
+sys.exit(action.wait())
+`;
+  const names = Array.from({length: 65_536}, (_, i) => 'D5.Module' + String(i).padStart(5, '0'));
+  const expected = Buffer.from('worker started\n' + JSON.stringify({restored_module_names: names}) + '\nworker finished\n');
+  for (const [workerExit, actionExit] of [[0, 0], [7, 1]]) {
+    const restore = spawnSync('python3', ['-c', runner, process.execPath, action], {
+      env: {...process.env, PATH: root + ':' + process.env.PATH, INPUT_OPERATION: 'restore-pr-reports',
+        GITHUB_EVENT_NAME: 'pull_request', 'INPUT_REPORT-SELECTION': 'fixture',
+        FIXTURE_ROOT: root, FIXTURE_WORKER: join(scripts, 'restore_report_progress.py'),
+        FIXTURE_WORKER_EXIT: String(workerExit)},
+      timeout: 10_000,
+      maxBuffer: 2 * 1024 * 1024,
+    });
+    assert.ifError(restore.error);
+    assert.equal(restore.status, actionExit, `${restore.stdout.length} stdout bytes\n${restore.stderr}`);
+    assert.equal(restore.stderr.toString(), 'worker writing\n' +
+      (workerExit ? `Report cache operation failed: Report worker exited with ${workerExit}\n` : ''));
+    assert.equal(restore.stdout.length, expected.length);
+    assert.ok(restore.stdout.equals(expected), 'worker stdout bytes differ');
+  }
+});
+
+test('report restore uses explicit business inputs and the fixed PR runtime', async t => {
+  const root = await realpath(await directory(t));
+  const actionDir = join(root, '.github/actions/lean-report-cache');
+  await mkdir(actionDir, {recursive: true});
+  const action = join(actionDir, 'run.mjs');
+  await copyFile(new URL('./run.mjs', import.meta.url), action);
+  const fixture = join(root, 'worker.mjs');
+  await writeFile(fixture, `
+console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
+  shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
+`);
+  for (const command of ['mise', 'python3']) {
+    const path = join(root, command);
+    await writeFile(path, '#!/bin/sh\nexec "$FIXTURE_NODE" "$FIXTURE_WORKER" "' + command + '" "$@"\n');
+    await chmod(path, 0o755);
+  }
+  const runtime = 'trureturing-compiled-judge-runtime';
+  const selection = join(root, 'PR selection.json');
+  const targets = join(root, 'targets');
+  const py = ['python3', '-B', join(root, '.github/scripts/restore_report_progress.py'), '--targets-file', targets];
+  const pr = ['mise', '-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', selection];
+  const compiler = ['mise', '-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-compilers', targets];
+  const pushReports = ['mise', '-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets];
+  const cases = [
+    ['restore-pr-reports', 'pull_request', selection, '', '', pr, '0'],
+    ['restore-pr-reports', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
+    ['restore-pr-reports', 'pull_request', '', targets, '', null, '0'],
+    ['restore-pr-reports', 'push', selection, targets, '', null, '0'],
+    ['restore', 'pull_request', selection, targets, '', pr, '0'],
+    ['restore', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
+    ['restore', 'pull_request', '', targets, '', [...py, '--actions-only'], '0'],
+    ['restore', 'pull_request', '', '', '', null, '0'],
+    ['restore', 'push', selection, targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, '', pushReports, '0'],
+    ['restore', 'push', '', '', '', null, '0'],
+    ['restore-compilers', 'pull_request', selection, targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
+    ['restore-compilers', 'push', '', targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
+  ];
+  for (const [op, event, report, target, profile, args, shardCache] of cases) {
+    const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
+      ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+      INPUT_OPERATION: op, GITHUB_EVENT_NAME: event, GITHUB_JOB: 'current',
+      GITHUB_REPOSITORY: 'fork/trureturing', STRATALINT_CACHE_WRITES: 'false',
+      'INPUT_REPORT-SELECTION': report, 'INPUT_TARGETS-FILE': target, 'INPUT_REPORT-RUNTIME-PROFILE': profile,
+    }});
+    assert.ifError(result.error);
+    assert.equal(result.status, args ? 0 : 1, result.stderr);
+    if (!args) {
+      assert.equal(result.stdout, '');
+      assert.match(result.stderr, /requires/);
+      continue;
+    }
+    const observed = JSON.parse(result.stdout);
+    assert.deepEqual(observed.args, args);
+    assert.equal(observed.bridge, action);
+    assert.equal(observed.shardCache, shardCache);
+    if (args[0] === 'mise') assert.equal(observed.aggressive, '1');
+  }
+  await rm(join(root, 'mise'));
+  const unavailable = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
+    ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+    INPUT_OPERATION: 'restore-pr-reports', GITHUB_EVENT_NAME: 'pull_request',
+    'INPUT_REPORT-SELECTION': selection, 'INPUT_TARGETS-FILE': targets,
+  }});
+  assert.ifError(unavailable.error);
+  assert.equal(unavailable.status, 1);
+  assert.equal(unavailable.stdout, '');
+  assert.match(unavailable.stderr, /ENOENT/);
 });

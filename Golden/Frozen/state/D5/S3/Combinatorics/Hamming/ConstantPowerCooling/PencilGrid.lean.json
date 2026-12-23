@@ -1,0 +1,1 @@
+{"statement_id":"sha256:35c4468101e29030c3c59694ff2d3e99d8eb0e1ccc8115a0e008600db29d1aa9","declarations":[{"declaration_name_key":"ns(ns(n0,11:CPECCBridge),17:pencil_grid_bound)","kind":"theorem","libraries":["Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

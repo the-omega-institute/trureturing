@@ -4,6 +4,7 @@ import atexit
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
+from http.client import RemoteDisconnected
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,7 @@ UNIT_PREFIX = "lean-compiler-unit-v1-"
 UNIT_PATH = "build/lean-cache/shards/compiler-checkpoints/unit"
 # The Linux compiler's Actions SDK hashes its literal path, compression method and version salt.
 UNIT_VERSION = hashlib.sha256(f"{UNIT_PATH}|zstd-without-long|1.0".encode()).hexdigest()
-ADDRESS = re.compile(UNIT_PREFIX + r"([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)\Z")
+ADDRESS = re.compile(UNIT_PREFIX + r"([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)(?:-retry-[0-9a-f]{16})?\Z")
 ENDPOINT = ("actions/caches?ref=refs%2Fheads%2Fdev&key=" + UNIT_PREFIX
             + "&sort=created_at&direction=desc&per_page=100&page=")
 
@@ -97,20 +98,38 @@ class ReportRemote(Remote):
         # Earlier writers may have serialized an equivalent JSON object differently.
         return self.publication_layout(version, name) == layout
 
+    def catalog_release(self, tag):
+        # ReportRemote.api owns the release-tag retry budget for catalog reads too.
+        return self.api("releases/tags/" + tag)
+
     def api(self, path, method="GET", **fields):
-        if method != "GET" or not path.startswith("releases/tags/"):
-            return super().api(path, method, **fields)
+        if method == "GET" and path.startswith("releases/tags/"):
+            return self.retry_metadata_get(path, **fields)
+        return super().api(path, method, **fields)
+
+    def retry_metadata_get(self, path, **fields):
         for attempt in range(4):
             try:
-                return super().api(path, method, **fields)
+                return super().api(path, "GET", **fields)
             except host.GitHubCommandError as error:
-                status = re.match(r"HTTP (500|502|503|504):", error.stderr or "")
-                if not status:
+                status = re.match(r"HTTP ([0-9]{3}):", error.stderr or "")
+                if status:
+                    if status[1] not in ("500", "502", "503", "504"):
+                        raise
+                elif not isinstance(error.__cause__, RemoteDisconnected):
+                    raise
+                if attempt == 3:
                     raise
                 delay = 2 ** attempt
-                if attempt == 3 or host.remaining(self.deadline) <= delay:
+                try:
+                    remaining = host.remaining(self.deadline)
+                except TimeoutError:
+                    # Keep the HTTP failure if the request consumed the remaining budget.
+                    remaining = 0
+                if remaining <= delay:
                     raise
-                print(f"Retrying GET {path} in {delay}s after HTTP {status[1]}.", flush=True)
+                reason = f"HTTP {status[1]}" if status else "RemoteDisconnected"
+                print(f"Retrying GET {path} in {delay}s after {reason}.", flush=True)
                 time.sleep(delay)
 
 

@@ -287,7 +287,7 @@ private theorem radixCode_eq_zero_iff {m h : ℕ} (hh : 2 ≤ h) {u v : Fin m �
   · intro hd
     simp [radixCode, hd]
 
-private theorem mem_nsmul_range_iff_counts {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem mem_nsmul_range_iff_counts {ι : Type*} [Fintype ι] [DecidableEq ι]
     (g : ι → ℤ) {h : ℕ} {z : ℤ} :
     z ∈ h • Set.range g ↔
       ∃ c : ι → ℕ, (∑ i, c i) = h ∧ (∑ i, c i • g i) = z := by

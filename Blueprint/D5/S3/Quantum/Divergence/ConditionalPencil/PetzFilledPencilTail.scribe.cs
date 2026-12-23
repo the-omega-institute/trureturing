@@ -11,6 +11,17 @@ internal sealed class PetzFilledPencilTailDocument : IScribeDocumentDefinition
         H("Integrable tails for the physical filled pencil"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("annihilate-kernel-projection"),
+                DeclarationHandle.Create(Module + ".mul_kernelProjection_eq_zero"),
+                H("Annihilation of the kernel projection"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let X and M be complex matrices on a finite index type, and let X be Hermitian. "
+                    + "If M annihilates every vector annihilated by X, then the product of M with the "
+                    + "orthogonal projection onto the kernel of X is zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("physical-segment-common-kernels"),
                 DeclarationHandle.Create(Module + ".physical_segment_common_kernels"),
                 H("Constant kernels along the segment"),

@@ -54,7 +54,7 @@ private theorem cylinder_data (d : ℕ) (w : Fin d → Bool) :
 def layerCount {α : Type*} (d : ℕ) (f : (Fin d → Bool) → α) (a : α) : ℕ :=
   (Finset.univ.filter fun w => f w = a).card
 
-private theorem finite_event {α : Type*} (d : ℕ) (f : (Fin d → Bool) → α) (a : α) :
+theorem finite_event {α : Type*} (d : ℕ) (f : (Fin d → Bool) → α) (a : α) :
     MeasurableSet {t : Tape | f (readPrefix d t) = a} ∧
       fairTape {t : Tape | f (readPrefix d t) = a} =
         (layerCount d f a : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ d := by

@@ -23,6 +23,9 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
 open scoped BigOperators
 open Finset Module
 
+/-- The lower bound on one overlap in a ternary space of cardinality `q`. -/
+def omittedOverlapMin (q m : ℕ) : ℕ := max (m - q / 3) (2 * m - q)
+
 def omittedMin (m : ℕ) : ℕ := max (m - 9) (2 * m - 27)
 
 def elevenDeficit (r : ZMod 27) : ℕ :=
@@ -146,17 +149,18 @@ theorem four_direction_upper {n : ℕ} (B : Finset (Ambient n))
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun c _ => four_direction_fiber_upper _
 
-/-- Three translates have identical pairwise overlaps. Their union is contained in the cube. -/
-private theorem omittedMin_le_shiftCount (C : Finset Cube) (a : Cube) :
-    omittedMin C.card ≤ shiftCount C a := by
-  let U (b : Cube) := C.map (Equiv.addLeft b).toEmbedding
-  have hu (b : Cube) : (U b).card = C.card := Finset.card_map _
+/-- Three translates have identical pairwise overlaps. Their union is contained in the space. -/
+theorem omittedOverlapMin_le_shiftCount {G : Type*} [AddCommGroup G] [Module F G]
+    [Fintype G] [DecidableEq G] (C : Finset G) (a : G) :
+    omittedOverlapMin (Fintype.card G) C.card ≤ shiftCount C a := by
+  let U (b : G) := C.map (Equiv.addLeft b).toEmbedding
+  have hu (b : G) : (U b).card = C.card := Finset.card_map _
   have hadd : a + a = -a := by
     have hthree : (3 : ℕ) • a = 0 := by
       rw [← Nat.cast_smul_eq_nsmul F, show ((3 : ℕ) : F) = 0 by decide, zero_smul]
     rw [three_nsmul] at hthree
     exact eq_neg_of_add_eq_zero_left (by simpa only [add_assoc] using hthree)
-  have hpair (b c : Cube) : (U b ∩ U c).card = shiftCount C (b - c) := by
+  have hpair (b c : G) : (U b ∩ U c).card = shiftCount C (b - c) := by
     unfold shiftCount
     calc
       _ = ((C.filter fun p => b - c + p ∈ C).map (Equiv.addLeft b).toEmbedding).card := by
@@ -172,29 +176,40 @@ private theorem omittedMin_le_shiftCount (C : Finset Cube) (a : Cube) :
   have h12 : (U a ∩ U (-a)).card = shiftCount C a := by
     rw [hpair, sub_neg_eq_add, hadd, shiftCount_neg]
   have hunion := Finset.card_union_add_card_inter (U 0) (U a)
-  have hpairCap := ((U 0 ∪ U a).card_le_univ).trans_eq card_cube
+  have hpairCap := (U 0 ∪ U a).card_le_univ
   have hunion3 := Finset.card_union_add_card_inter (U 0 ∪ U a) (U (-a))
   rw [Finset.union_inter_distrib_right] at hunion3
   have hinter3 := Finset.card_union_add_card_inter (U 0 ∩ U (-a)) (U a ∩ U (-a))
-  have htripleCap := ((U 0 ∪ U a ∪ U (-a)).card_le_univ).trans_eq card_cube
+  have htripleCap := (U 0 ∪ U a ∪ U (-a)).card_le_univ
   simp only [hu, h01, h02, h12] at hunion hunion3 hinter3
-  unfold omittedMin
+  unfold omittedOverlapMin
   omega
 
 /-- Every omitted shift removes at least the common overlap lower bound. -/
-theorem cube_omitted_upper (S C : Finset Cube) :
-    shiftTripleCount S C + (27 - S.card) * omittedMin C.card ≤ C.card ^ 2 := by
-  have hsize : (univ \ S).card = 27 - S.card := by
-    rw [Finset.card_sdiff_of_subset (subset_univ _), Finset.card_univ, card_cube]
-  have hOmitted : (27 - S.card) * omittedMin C.card ≤ ∑ a ∈ univ \ S, shiftCount C a := by
+theorem shiftTripleCount_add_omittedOverlapMin_le {G : Type*} [AddCommGroup G]
+    [Fintype G] [DecidableEq G] [Module F G] (S C : Finset G) :
+    shiftTripleCount S C + (Fintype.card G - S.card) *
+      omittedOverlapMin (Fintype.card G) C.card ≤ C.card ^ 2 := by
+  let lower := omittedOverlapMin (Fintype.card G) C.card
+  change shiftTripleCount S C + (Fintype.card G - S.card) * lower ≤ C.card ^ 2
+  have hsize := Finset.card_sdiff_of_subset (subset_univ S)
+  rw [Finset.card_univ] at hsize
+  have hOmitted : (Fintype.card G - S.card) * lower ≤
+      ∑ a ∈ univ \ S, shiftCount C a := by
     calc
-      _ = ∑ _ ∈ univ \ S, omittedMin C.card := by
+      _ = ∑ _ ∈ univ \ S, lower := by
         rw [Finset.sum_const_nat (fun _ _ => rfl), hsize]
-      _ ≤ _ := Finset.sum_le_sum fun a _ => omittedMin_le_shiftCount C a
+      _ ≤ _ := Finset.sum_le_sum fun a _ => omittedOverlapMin_le_shiftCount C a
   have hsum := Finset.sum_sdiff (f := shiftCount C) (subset_univ S)
   rw [← shiftTripleCount_eq_sum_shiftCount S C, ← shiftTripleCount_eq_sum_shiftCount univ C,
     shiftTripleCount_univ] at hsum
   omega
+
+/-- The omitted-shift bound specialized to cube fibers. -/
+theorem cube_omitted_upper (S C : Finset Cube) :
+    shiftTripleCount S C + (27 - S.card) * omittedMin C.card ≤ C.card ^ 2 := by
+  simpa only [card_cube, omittedMin, omittedOverlapMin] using
+    shiftTripleCount_add_omittedOverlapMin_le S C
 
 theorem eleven_cube_upper (S C : Finset Cube) (hS : S.card = 11) :
     shiftTripleCount S C + elevenDeficit (C.card : ZMod 27) ≤ 11 * C.card := by

@@ -24,6 +24,20 @@ For the witness, take levels 0 through M + 8 with multiplicity Fib(j + 1) at lev
 
 Equation (1) and the bath degeneracy question in Section V of Frederik vom Ende's arXiv:2207.11189v4 provide the setting. The Library note also credits the higher-dimensional obstruction from Musat and Rørdam's factorization result and explains how arbitrary finite bath spectra can realize the earlier qutrit examples for a single maximally mixed matrix ancilla.
 
+## Exact qubit coherence at fixed bath width
+
+For a qubit of gap E and a finite Gibbs bath of width at most (n−1)E, fix the downward transition b. The maximum coherence magnitude over arbitrary bath spectra and multiplicities is attained by the nondegenerate n-level ladder. Adjacent no-transition blocks share their nonunit singular values. Sorting and splitting the lists into scalar chains reduces the upper bound to the weighted squared difference of neighboring shell cosines. The exact minimum decreases strictly with chain length.
+
+The optimal rotations form one continuous family from finite to infinite temperature. For fixed b in (0,1), the deficit from the closure coherence frontier decays as q to the power n−1 at fixed Gibbs ratio q<1 and as n⁻² at q=1. This also fixes the attainable free-energy interval for the hidden-coherence circuit example under the same bath width. The formulas and their hypotheses are recorded in `D5/L/Resource/vomende2022thermaloperations`.
+
+Near maximal coherence at fixed transfer, the Gibbs mass of shorter chains is at most 2s times the coherence deficit divided by the optimal residual gap between the two longest chain lengths. After energy-preserving bath basis changes, the unitary is within a Gibbs-weighted distance of order the square root of the deficit from an optimal ladder on the retained chain and a separate unitary on the discarded directions. Both orders are sharp.
+
+For channel-only discrimination between the two adjacent width optima at known phase, entangled probes give query costs of order q to the power minus n at fixed q<1 and n⁴ at q=1. If each input is unentangled and only classical history is retained, the costs have order q to the power minus 2n and n⁶. The entangled probe measures a null direction of the limiting Choi block.
+
+With fresh references and classical history, the query cost with a cap on the smaller probe Schmidt probability improves once the cap is comparable to the coherence deficit from the boundary. Separable readout retains the product-query order. If the reference has dimension R and the smaller Schmidt probability of each normalized rank-one effect vector is at most f, unused reference directions raise the effective readout budget to order (R−1)f. Imposing the bound on the actual probe support gives effective budget f.
+
+An exact copy of a prescribed rank-one effect of Schmidt probabilities α and β has minimum ambient cap given by the smaller root of (R−1)f−(2R−3)f²=αβ. Padding along both system Schmidt directions attains that cap with a separable complementary effect.
+
 ## References
 
 - Truth anchor: `D5/S3/QuantumChannels/ThermalDegeneracyNoUniformCap.no_uniform_bath_cap`
