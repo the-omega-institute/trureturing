@@ -14,7 +14,7 @@ $$\begin{aligned}k \le D \land \operatorname{FeasibleNonempty}\left(L, R, D\righ
 
 *Commentary.*
 
-Fix the coarse rectangular margins and a reachable nearest distance D in the wall-free whole-block model. The finite timing criterion uses positive displacement on each of the k bilateral axes and requires D at least k. Reachability gives a nonempty family of feasible signs and a minimum-norm point v of their convex hull Q. The rate is rho=D-k/2+NormOne(v)/2. At each positive integer width w, N(w) is the least tick attained by an admissible source configuration.
+Fix the coarse rectangular margins and a reachable nearest distance D in the wall-free whole-block model. When D is at least k, every feasible direction has a witnessing offset at distance D with nonzero displacement of the prescribed sign on each of the k bilateral axes. Reachability gives a nonempty family of feasible signs and a minimum-norm point v of their convex hull Q. The rate is rho=D-k/2+NormOne(v)/2. At each positive integer width w, N(w) is the least tick attained by an admissible source configuration.
 
 Take a rational optimizer of the continuous sign problem on the unit cube. An extreme point of the maximizing face has active constraint rows of full column rank. A nonzero vector in their kernel would give opposite feasible perturbations, contradicting extremeness. The integer Gram matrix of the active rows is positive definite, and its adjugate clears denominators.
 

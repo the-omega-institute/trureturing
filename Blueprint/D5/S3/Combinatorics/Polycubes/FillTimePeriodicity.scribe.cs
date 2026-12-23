@@ -18,7 +18,8 @@ internal sealed class FillTimePeriodicityDocument : IScribeDocumentDefinition
             Blocks(
                 Paragraph(Text(
                     "Fix the coarse rectangular margins and a reachable nearest distance D in the wall-free whole-block model. "
-                    + "The finite timing criterion uses positive displacement on each of the k bilateral axes and requires D at least k. "
+                    + "When D is at least k, every feasible direction has a witnessing offset at distance D "
+                    + "with nonzero displacement of the prescribed sign on each of the k bilateral axes. "
                     + "Reachability gives a nonempty family of feasible signs and a minimum-norm point v of their convex hull Q. "
                     + "The rate is rho=D-k/2+NormOne(v)/2. At each positive integer width w, N(w) is the least tick "
                     + "attained by an admissible source configuration.")),
