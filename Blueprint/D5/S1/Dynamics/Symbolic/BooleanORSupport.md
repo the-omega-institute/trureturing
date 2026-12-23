@@ -74,7 +74,7 @@ Lean statement: `D5/S1/Dynamics/Symbolic/BooleanORSupport.result`
 
 *Commentary.*
 
-Apply the uniform agreement criterion to the two Boolean rules and then the trace bound. This supplies the comparison step in trureturing-research issue 258. Computing the entropy value requires additional arguments.
+Apply the uniform agreement criterion to the two Boolean rules and then the trace bound. Adding the midpoint to two offsets preserves the comparison because two midpoint steps have the displacement of one step of each original kind.
 
 ## References
 
