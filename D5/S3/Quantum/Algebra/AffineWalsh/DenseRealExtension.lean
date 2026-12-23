@@ -49,10 +49,10 @@ def planeIndex (i j : ι) (h : i ≠ j) :
         rcases hx with rfl | rfl <;> simp [h.symm] }
   (Equiv.sumCongr pair (Equiv.refl _)).trans (Equiv.sumCompl (fun x : ι => x = i ∨ x = j))
 
-theorem planeIndex_left (i j : ι) (h : i ≠ j) :
+private theorem planeIndex_left (i j : ι) (h : i ≠ j) :
     planeIndex i j h (Sum.inl 0) = i := rfl
 
-theorem planeIndex_right (i j : ι) (h : i ≠ j) :
+private theorem planeIndex_right (i j : ι) (h : i ≠ j) :
     planeIndex i j h (Sum.inl 1) = j := rfl
 
 theorem planeIndex_other (i j : ι) (h : i ≠ j)

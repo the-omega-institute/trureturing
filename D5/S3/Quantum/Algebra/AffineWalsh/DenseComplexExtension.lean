@@ -15,9 +15,8 @@ import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Instances.Matrix
-
 import Mathlib.Topology.Algebra.Group.Subgroup
+import Mathlib.Topology.Instances.Matrix
 
 /-! The complex closure is recovered from the real special orthogonal subgroup and
 opposite diagonal phase circles. The orthogonal–diagonal–orthogonal factorization
@@ -30,6 +29,7 @@ open Matrix
 open scoped Matrix BigOperators
 
 set_option maxHeartbeats 1000000 in
+-- The orthonormal eigenbasis comparison elaborates in joint eigenspaces.
 private theorem joint_diagonalization {n : Type*} [Fintype n] [DecidableEq n] (A B : Matrix n n ℝ)
     (hA : A.IsHermitian) (hB : B.IsHermitian) (hAB : Commute A B) :
     ∃ O : Matrix n n ℝ, Oᵀ * O = 1 ∧ O * Oᵀ = 1 ∧
@@ -187,6 +187,7 @@ private theorem recover_real_factor {n : Type*} [Fintype n] [DecidableEq n] (V O
     rw [Matrix.mul_assoc (V * O) Dᴴ D, hD, mul_one, Matrix.mul_assoc, hO', mul_one]
 
 set_option maxHeartbeats 1800000 in
+-- The matrix-valued real and complex coercions enlarge the factorization proof.
 private theorem orthogonal_diagonal_orthogonal {n : Type*} [Fintype n] [DecidableEq n] (V : unitaryGroup n ℂ) :
     ∃ W O : Matrix n n ℝ, Wᵀ * W = 1 ∧ Oᵀ * O = 1 ∧
       ∃ d : n → ℂ, diagonal d ∈ unitaryGroup n ℂ ∧
@@ -263,7 +264,6 @@ private def complexOfRealSO {n : Type*} [Fintype n] [DecidableEq n] :
   map_one' := Subtype.ext (Matrix.map_one Complex.ofRealHom (map_zero _) (map_one _))
   map_mul' A B := Subtype.ext (Matrix.map_mul)
 
-
 private theorem determinant_square_of_orthogonal {n : Type*} [Fintype n] [DecidableEq n]
     {O : Matrix n n ℝ} (hO : Oᵀ * O = 1) : O.det * O.det = 1 := by
   have h := congrArg Matrix.det hO
@@ -297,6 +297,7 @@ private theorem normalize_orthogonal_factor {n : Type*} [Fintype n] [DecidableEq
   · rw [Matrix.det_mul, hd, hOdet]
 
 set_option maxHeartbeats 2000000 in
+-- The determinant-one factorization uses nested subtypes and matrix products.
 private theorem special_odo {n : Type*} [Fintype n] [DecidableEq n] (p : n)
     (V : specialUnitaryGroup n ℂ) :
     ∃ L R : specialOrthogonalGroup n ℝ, ∃ d : n → ℂ,
@@ -502,7 +503,6 @@ private theorem circle_mem_of_power {G : Type*} [Group G] [TopologicalSpace G]
     exact H.zpow_mem hseed k
   exact closure_minimal hall hpre (dense_circle_power z hz m hm a)
 
-
 private theorem matrix_commutes_diagonal {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     (M : Matrix n n R) (d : n → R) (hs : ∀ i j, M i j ≠ 0 → d i = d j) :
     Commute M (diagonal d) := by
@@ -512,8 +512,6 @@ private theorem matrix_commutes_diagonal {n R : Type*} [Fintype n] [DecidableEq 
   by_cases h : M i j = 0
   · simp [h]
   · rw [hs i j h, mul_comm]
-
-section AffineSeed
 
 local instance {n : Type*} [Fintype n] [DecidableEq n] :
     IsTopologicalGroup (specialUnitaryGroup n ℂ) where
@@ -564,18 +562,9 @@ private theorem complexPhase_fourth : complexPhase ^ 4 = 1 := by
     change ((Pi.mulSingle phaseLeft quarterPhase : Cell → Circle) k *
       (Pi.mulSingle phaseRight (quarterPhase⁻¹) : Cell → Circle) k) ^ 4 = 1
     rw [mul_pow]
-    by_cases hl : k = phaseLeft
-    · subst k
-      have h : phaseLeft ≠ phaseRight := by decide
-      simp [h, quarterPhase_fourth]
-    · by_cases hr : k = phaseRight
-      · subst k
-        simp [hl, inv_pow, quarterPhase_fourth]
-      · simp [hl, hr]
-  calc
-    _ = circleDiagonal (oppositeCircles phaseLeft phaseRight quarterPhase ^ 4) :=
-      (map_pow circleDiagonal _ _).symm
-    _ = 1 := by rw [hp, map_one]
+    by_cases hl : k = phaseLeft <;> by_cases hr : k = phaseRight <;>
+      simp [Pi.mulSingle_apply, hl, hr, inv_pow, quarterPhase_fourth]
+  rw [← map_pow, hp, map_one]
 
 private theorem rotation_commutes_phase : Commute complexRotation complexPhase := by
   let d (k : Cell) : ℂ := ((oppositeCircles phaseLeft phaseRight quarterPhase).1 k : ℂ)
@@ -640,12 +629,11 @@ private theorem recover_real_and_phase (H : Subgroup (specialUnitaryGroup Cell �
     intro A
     exact closure_minimal incl (hClosed.preimage continuous_complexOfRealSO) (rational_seed_dense A)
 
-end AffineSeed
 
-
-private theorem permutation_sends_pair {n : Type*} [DecidableEq n]
+private theorem permutation_sends_pair {n : Type*}
     {r s a b : n} (hrs : r ≠ s) (hab : a ≠ b) :
     ∃ σ : Equiv.Perm n, σ r = a ∧ σ s = b := by
+  classical
   let τ := Equiv.swap r a
   have hr : τ r = a := Equiv.swap_apply_left _ _
   have hs : τ s ≠ a := fun h => hrs (τ.injective (hr.trans h.symm))
@@ -718,6 +706,289 @@ private theorem transported_phase {n : Type*} [Fintype n] [DecidableEq n]
     simp only [Function.comp_apply, opposite_phase_entry _ _ hrs, opposite_phase_entry _ _ hab,
       Equiv.symm_apply_eq, hσr, hσs]
   exact htarget ▸ hm
+
+private theorem phase_block_conjugation (c s u : ℂ) (hu : u * u + u * u = 1) :
+    (!![u, -u; u, u] : Matrix (Fin 2) (Fin 2) ℂ) *
+      ((!![Complex.I, 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℂ) *
+        !![c, -s; s, c] * !![-Complex.I, 0; 0, 1]) * (!![u, -u; u, u] : Matrix (Fin 2) (Fin 2) ℂ)ᵀ =
+      !![c + Complex.I * s, 0; 0, c - Complex.I * s] := by
+  have hphase :
+      (!![Complex.I, 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℂ) * !![c, -s; s, c] *
+        !![-Complex.I, 0; 0, 1] = !![c, -(Complex.I * s); -(Complex.I * s), c] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_assoc] <;>
+      ring_nf <;> simp [pow_two, Complex.I_mul_I]
+  rw [hphase]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  · linear_combination (c + Complex.I * s) * hu
+  · ring
+  · ring
+  · linear_combination (c - Complex.I * s) * hu
+
+private theorem phase_block_conjugation_with_complement {m : Type*} [Fintype m] [DecidableEq m]
+    (J : Matrix m m ℂ) (hJ : J * Jᴴ = 1) (c s u : ℂ) (hu : u * u + u * u = 1) :
+    let T : Matrix (Fin 2) (Fin 2) ℂ := !![u, -u; u, u]
+    let P : Matrix (Fin 2) (Fin 2) ℂ := !![Complex.I, 0; 0, 1]
+    let Q : Matrix (Fin 2) (Fin 2) ℂ := !![-Complex.I, 0; 0, 1]
+    let W : Matrix (Fin 2) (Fin 2) ℂ := !![c, -s; s, c]
+    Matrix.fromBlocks T 0 0 (1 : Matrix m m ℂ) *
+      (Matrix.fromBlocks P 0 0 J * Matrix.fromBlocks W 0 0 1 * Matrix.fromBlocks Q 0 0 Jᴴ) *
+      Matrix.fromBlocks Tᵀ 0 0 1 = Matrix.fromBlocks !![c + Complex.I * s, 0; 0, c - Complex.I * s]
+        0 0 (1 : Matrix m m ℂ) := by
+  dsimp only
+  simp only [Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero,
+    zero_add, Matrix.mul_one, hJ, phase_block_conjugation c s u hu]
+
+private theorem diagonal_plane_decomposition {n : Type*} [Fintype n] [DecidableEq n]
+    (i j : n) (hij : i ≠ j) (d : n → ℂ) :
+    let e := planeIndex i j hij
+    Matrix.reindexAlgEquiv ℂ ℂ e
+      (Matrix.fromBlocks (Matrix.diagonal fun k : Fin 2 => d (e (Sum.inl k))) 0 0
+        (Matrix.diagonal fun k : {x : n // ¬ (x = i ∨ x = j)} => d k.1)) =
+      Matrix.diagonal d := by
+  dsimp only
+  let e := planeIndex i j hij
+  ext a b
+  obtain ⟨a, rfl⟩ := e.surjective a
+  obtain ⟨b, rfl⟩ := e.surjective b
+  change (Matrix.fromBlocks (Matrix.diagonal fun k : Fin 2 => d (e (Sum.inl k))) 0 0
+    (Matrix.diagonal fun k : {x : n // ¬ (x = i ∨ x = j)} => d k.1))
+      (e.symm (e a)) (e.symm (e b)) = Matrix.diagonal d (e a) (e b)
+  simp only [Equiv.symm_apply_apply, Matrix.diagonal_apply, e.injective.eq_iff]
+  cases a <;> cases b <;>
+    simp [Matrix.fromBlocks, Matrix.diagonal_apply, e, planeIndex_other]
+
+private theorem complexOfReal_planeCircle {n : Type*} [Fintype n] [DecidableEq n]
+    (i j : n) (hij : i ≠ j) (z : Circle) :
+    (complexOfRealSO (planeCircle i j hij z)).1 = planeMatrix i j hij
+      ((z : ℂ).re : ℂ) ((z : ℂ).im : ℂ) := by
+  change (planeMatrix i j hij (z : ℂ).re (z : ℂ).im).map Complex.ofRealHom = _
+  ext a b
+  simp only [Matrix.map_apply, planeMatrix_apply]
+  split_ifs <;> simp
+
+private theorem phase_circle_mem {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Subgroup (specialUnitaryGroup n ℂ))
+    (hReal : ∀ Q : specialOrthogonalGroup n ℝ, complexOfRealSO Q ∈ H)
+    (i j k : n) (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j)
+    (hPhase : circleDiagonal (oppositeCircles i k quarterPhase) ∈ H)
+    (z : Circle) : circleDiagonal (oppositeCircles i j z) ∈ H := by
+  let e := planeIndex i j hij
+  let lift := Matrix.reindexAlgEquiv ℂ ℂ e
+  let C := {x : n // ¬ (x = i ∨ x = j)}
+  let d (l : n) : ℂ := ((oppositeCircles i k quarterPhase).1 l : ℂ)
+  let J : Matrix C C ℂ := diagonal (fun l => d l.1)
+  let P : Matrix (Fin 2) (Fin 2) ℂ := !![Complex.I, 0; 0, 1]
+  let P' : Matrix (Fin 2) (Fin 2) ℂ := !![-Complex.I, 0; 0, 1]
+  let h := Real.sqrt 2 / 2
+  let T : Matrix (Fin 2) (Fin 2) ℂ := turnBlock (h : ℂ) (h : ℂ)
+  let W : Matrix (Fin 2) (Fin 2) ℂ := turnBlock ((z : ℂ).re : ℂ) ((z : ℂ).im : ℂ)
+  let A := complexOfRealSO (planeCircle i j hij z)
+  let Q := complexOfRealSO (planeCircle i j hij (Circle.exp (Real.pi / 4)))
+  let D := circleDiagonal (oppositeCircles i k quarterPhase)
+  have hPos : (z : ℂ) = ((z : ℂ).re : ℂ) + Complex.I * ((z : ℂ).im : ℂ) := by
+    rw [mul_comm Complex.I, Complex.re_add_im]
+  have hNeg : ((z⁻¹ : Circle) : ℂ) = ((z : ℂ).re : ℂ) - Complex.I * ((z : ℂ).im : ℂ) := by
+    rw [Circle.coe_inv_eq_conj]
+    apply Complex.ext <;> simp
+  have hdLeft : (fun t : Fin 2 => d (e (Sum.inl t))) = ![Complex.I, 1] := by
+    funext t
+    fin_cases t
+    · change d i = Complex.I
+      dsimp only [d]
+      rw [opposite_phase_entry i k hki.symm quarterPhase i, ite_eq_left rfl]
+      rfl
+    · change d j = 1
+      dsimp only [d]
+      simp [opposite_phase_entry _ _ hki.symm, hij.symm, hkj.symm]
+  have hdBlock : diagonal ![Complex.I, 1] = P := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [P]
+  have hD : D.1 = lift (fromBlocks P 0 0 J) := by
+    change diagonal d = lift (fromBlocks P 0 0 J)
+    have he := diagonal_plane_decomposition i j hij d
+    change lift (fromBlocks (diagonal fun t : Fin 2 => d (e (Sum.inl t))) 0 0 J) = diagonal d at he
+    rw [hdLeft, hdBlock] at he
+    exact he.symm
+  have hP' : Pᴴ = P' := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [P, P', Matrix.conjTranspose_apply]
+  have hDinv : (D⁻¹).1 = lift (fromBlocks P' 0 0 Jᴴ) := by
+    change D.1ᴴ = _
+    rw [hD]
+    change (Matrix.reindex e e (fromBlocks P 0 0 J))ᴴ = _
+    simp only [Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose,
+      conjTranspose_zero, hP']
+    rfl
+  have hJ : J * Jᴴ = 1 := by
+    dsimp only [J]
+    rw [diagonal_conjTranspose, diagonal_mul_diagonal]
+    have hd (l : C) : d l.1 * star (d l.1) = 1 := by
+      dsimp only [d]
+      rw [mul_comm, Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
+        Circle.normSq_coe, Complex.ofReal_one]
+    ext a b
+    by_cases hab : a = b
+    · subst b
+      simpa using hd a
+    · simp [hab]
+  have hA : A.1 = lift (fromBlocks W 0 0 1) := by
+    dsimp only [A]
+    rw [complexOfReal_planeCircle]
+    rfl
+  have hQ : Q.1 = lift (fromBlocks T 0 0 1) := by
+    dsimp only [Q]
+    rw [complexOfReal_planeCircle]
+    have hRe : ((Circle.exp (Real.pi / 4) : Circle) : ℂ).re = h := by
+      rw [Circle.coe_exp, Complex.exp_ofReal_mul_I_re, Real.cos_pi_div_four]
+    have hIm : ((Circle.exp (Real.pi / 4) : Circle) : ℂ).im = h := by
+      rw [Circle.coe_exp, Complex.exp_ofReal_mul_I_im, Real.sin_pi_div_four]
+    rw [hRe, hIm]
+    rfl
+  have hT : Tᴴ = Tᵀ := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [T, turnBlock, Matrix.conjTranspose_apply]
+  have hQinv : (Q⁻¹).1 = lift (fromBlocks Tᵀ 0 0 1) := by
+    change Q.1ᴴ = _
+    rw [hQ]
+    change (Matrix.reindex e e (fromBlocks T 0 0 (1 : Matrix C C ℂ)))ᴴ = _
+    simp only [Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose,
+      conjTranspose_zero, conjTranspose_one, hT]
+    rfl
+  let dz (l : n) : ℂ := ((oppositeCircles i j z).1 l : ℂ)
+  have hzLeft : (fun t : Fin 2 => dz (e (Sum.inl t))) = ![(z : ℂ), (z⁻¹ : Circle)] := by
+    funext t
+    fin_cases t
+    · change dz i = (z : ℂ)
+      simp [dz, opposite_phase_entry _ _ hij]
+    · change dz j = ((z⁻¹ : Circle) : ℂ)
+      simp [dz, opposite_phase_entry _ _ hij, hij.symm]
+  have hzRest : (fun t : C => dz t.1) = fun _ => 1 := by
+    funext l
+    simp [dz, opposite_phase_entry _ _ hij, (not_or.mp l.2).1, (not_or.mp l.2).2]
+  have hzBlock : diagonal ![(z : ℂ), (z⁻¹ : Circle)] =
+      !![((z : ℂ).re : ℂ) + Complex.I * ((z : ℂ).im : ℂ), 0;
+        0, ((z : ℂ).re : ℂ) - Complex.I * ((z : ℂ).im : ℂ)] := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp <;> assumption
+  have hzFactor : (circleDiagonal (oppositeCircles i j z)).1 =
+      lift (fromBlocks !![((z : ℂ).re : ℂ) + Complex.I * ((z : ℂ).im : ℂ), 0;
+        0, ((z : ℂ).re : ℂ) - Complex.I * ((z : ℂ).im : ℂ)] 0 0 (1 : Matrix C C ℂ)) := by
+    change diagonal dz = _
+    have he := diagonal_plane_decomposition i j hij dz
+    change lift (fromBlocks (diagonal fun t : Fin 2 => dz (e (Sum.inl t))) 0 0
+      (diagonal fun l : C => dz l.1)) = diagonal dz at he
+    rw [hzLeft, hzBlock, hzRest, diagonal_one] at he
+    exact he.symm
+  have hhalf : (h : ℂ) * (h : ℂ) + (h : ℂ) * (h : ℂ) = 1 := by
+    norm_cast
+    dsimp only [h]
+    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+  have heq : Q * (D * A * D⁻¹) * Q⁻¹ = circleDiagonal (oppositeCircles i j z) := by
+    apply Subtype.ext
+    change Q.1 * (D.1 * A.1 * (D⁻¹).1) * (Q⁻¹).1 = _
+    rw [hQ, hD, hA, hDinv, hQinv, hzFactor]
+    simp only [← map_mul]
+    apply congrArg lift
+    exact phase_block_conjugation_with_complement J hJ _ _ _ hhalf
+  have ha : A ∈ H := hReal _
+  have hq : Q ∈ H := hReal _
+  exact heq ▸ H.mul_mem (H.mul_mem hq (H.mul_mem (H.mul_mem hPhase ha) (H.inv_mem hPhase)))
+    (H.inv_mem hq)
+
+private theorem complexSeed_dense : DenseComplexAffineExtension complexSeed := by
+  let K := Subgroup.closure (insert complexSeed complexAffineGenerators)
+  let H := K.topologicalClosure
+  have hSeed : complexSeed ∈ H :=
+    Subgroup.le_topologicalClosure _ (Subgroup.subset_closure (Set.mem_insert _ _))
+  have hAffine : complexAffineGenerators ⊆ H := by
+    intro T ht
+    exact Subgroup.le_topologicalClosure _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ ht))
+  obtain ⟨hPhase, hReal⟩ := recover_real_and_phase H K.isClosed_topologicalClosure hSeed hAffine
+  have hTop : H = ⊤ := by
+    apply subgroup_eq_top_of_real_and_phases cellZero H hReal
+    intro i hi z
+    obtain ⟨a, ha, hb⟩ := Fin.exists_ne_and_ne_of_two_lt i.1 cellZero.1 (by decide)
+    let k : Cell := (a, 0, 0)
+    have hki : k ≠ i := fun hx => ha (congrArg Prod.fst hx)
+    have hkp : k ≠ cellZero := fun hx => hb (congrArg Prod.fst hx)
+    have hk := transported_phase H hReal (show phaseLeft ≠ phaseRight by decide)
+      quarterPhase hPhase hki.symm
+    exact phase_circle_mem H hReal i cellZero k hi hki hkp hk z
+  change Dense (K : Set (specialUnitaryGroup Cell ℂ))
+  rw [dense_iff_closure_eq, ← Subgroup.topologicalClosure_coe]
+  change (H : Set (specialUnitaryGroup Cell ℂ)) = Set.univ
+  rw [hTop]
+  rfl
+
+/-- Every entry is a rational real part plus a rational multiple of `I`. -/
+def GaussianRationalEntries (U : Matrix Cell Cell ℂ) : Prop :=
+  ∀ i j, ∃ a b : ℚ, U i j = (a : ℂ) + (b : ℂ) * Complex.I
+
+private theorem complexSeed_gaussian : GaussianRationalEntries complexSeed.1 := by
+  intro i j
+  let q := rationalSeed.1 i j
+  have hEntry : complexSeed.1 i j = (q : ℂ) *
+      ((oppositeCircles phaseLeft phaseRight quarterPhase).1 j : ℂ) := by
+    change (complexRotation.1 * diagonal (fun k =>
+      ((oppositeCircles phaseLeft phaseRight quarterPhase).1 k : ℂ))) i j = _
+    rw [Matrix.mul_diagonal]
+    rfl
+  rw [hEntry, opposite_phase_entry _ _ (by decide : phaseLeft ≠ phaseRight)]
+  split_ifs
+  · exact ⟨0, q, by simp [quarterPhase]⟩
+  · refine ⟨0, -q, ?_⟩
+    rw [Circle.coe_inv_eq_conj]
+    simp [quarterPhase]
+  · exact ⟨q, 0, by simp⟩
+
+private def realEntrySubgroup : Subgroup (specialUnitaryGroup Cell ℂ) where
+  carrier := {A | ∀ i j, (A.1 i j).im = 0}
+  one_mem' i j := by simp [Matrix.one_apply, apply_ite]
+  mul_mem' := by
+    intro A B hA hB i j
+    change ((A.1 * B.1) i j).im = 0
+    simp [Matrix.mul_apply, Complex.im_sum, Complex.mul_im, hA i, fun k => hB k j]
+  inv_mem' := by
+    intro A hA i j
+    change (A.1ᴴ i j).im = 0
+    simp [Matrix.conjTranspose_apply, hA j i]
+
+private theorem realEntry_closed : IsClosed (realEntrySubgroup : Set (specialUnitaryGroup Cell ℂ)) := by
+  have hset : (realEntrySubgroup : Set (specialUnitaryGroup Cell ℂ)) =
+      ⋂ i, ⋂ j, {A | (A.1 i j).im = 0} := by
+    ext A
+    simp [realEntrySubgroup]
+  rw [hset]
+  exact isClosed_iInter fun i => isClosed_iInter fun j =>
+    isClosed_eq (Complex.continuous_im.comp (continuous_subtype_val.matrix_elem i j)) continuous_const
+
+private theorem identity_complex_extension_not_dense : ¬ DenseComplexAffineExtension 1 := by
+  have hincl : insert 1 complexAffineGenerators ⊆ realEntrySubgroup := by
+    rintro _ (rfl | ⟨ab, rfl⟩)
+    · exact realEntrySubgroup.one_mem
+    · intro i j
+      change (Complex.ofReal ((affineSO ab.1.1 ab.1.2 ab.2).1 i j)).im = 0
+      simp
+  intro h
+  have hmem := closure_minimal ((Subgroup.closure_le realEntrySubgroup).mpr hincl)
+    realEntry_closed (h complexPhase)
+  have him := hmem phaseLeft phaseLeft
+  change ((diagonal (fun k => ((oppositeCircles phaseLeft phaseRight quarterPhase).1 k : ℂ)))
+    phaseLeft phaseLeft).im = 0 at him
+  rw [Matrix.diagonal_apply_eq, opposite_phase_entry _ _ (by decide : phaseLeft ≠ phaseRight),
+    ite_eq_left rfl] at him
+  simp [quarterPhase] at him
+
+/-- One Gaussian-rational special unitary matrix suffices for dense subgroup
+ generation with the original invertible affine operators. With the identity
+ addition the closure consists of real matrices and is proper. -/
+theorem gaussian_rational_unitary_affine_generates_dense :
+    (∃ U : specialUnitaryGroup Cell ℂ,
+      GaussianRationalEntries U.1 ∧ DenseComplexAffineExtension U) ∧
+      ¬ DenseComplexAffineExtension 1 :=
+  ⟨⟨complexSeed, complexSeed_gaussian, complexSeed_dense⟩, identity_complex_extension_not_dense⟩
 
 end
 
