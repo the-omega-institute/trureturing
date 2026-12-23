@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/PowerCutoffH
 
 For 0<α≤1, p>1+α, and c>0, put β=(p−1)/α and q=p−1+β. There is a continuous real profile g with g(0)=0 and g(t)>0 for all t>0. It satisfies one pairwise α-Hölder bound on [0,1]. Its primitive P(t)=∫₀ᵗg(x)dx satisfies P(t)−ct^p=O(t^q) and P(t)/t^p→c at zero from above. No finite limit exists for g(t)/t^(p−1).
 
-Add nonnegative tents of height aₙ^(p−1) and half-width aₙ^β/8 to the power profile, using dyadic centers aₙ. Each height divided by the corresponding half-width to the power α equals 8^α. Disjointness and the pointwise height and slope bounds give a uniform Hölder bound. Only centers at most 8t/7 can contribute to the primitive up to t. Their integral bounds form a geometric tail of order t^q. The normalized density equals pc+1 at the centers and pc at the intermediate gap points.
+Add nonnegative tents of height aₙ^(p−1) and half-width aₙ^β/8 to the power profile, using dyadic centers aₙ. Each height divided by the corresponding half-width to the power α equals 8^α. Disjointness and the pointwise height and slope bounds give a uniform Hölder bound. Only centers at most 8t/7 can contribute to the primitive up to t. Their integral bounds form a geometric tail of order t^q. The normalized density equals pc+1 at the centers aₙ and pc at the gap points 3aₙ/4.
 
 **Theorem 1.2 (Critical big-O error at the actual symmetric cutoffs).**
 

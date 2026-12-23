@@ -30,7 +30,7 @@ internal sealed class PowerCutoffHolderSharpnessDocument : IScribeDocumentDefini
                         + "and the pointwise height and slope bounds give a uniform Hölder bound. "
                         + "Only centers at most 8t/7 can contribute to the primitive up to t. Their "
                         + "integral bounds form a geometric tail of order t^q. The normalized "
-                        + "density equals pc+1 at the centers and pc at the intermediate gap points."))),
+                        + "density equals pc+1 at the centers aₙ and pc at the gap points 3aₙ/4."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("quadratic-cutoff-power-bigo-nonconvergence"),
