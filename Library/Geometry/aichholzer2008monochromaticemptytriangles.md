@@ -34,8 +34,8 @@ of the theorem statement.
 The original Lean layer count and the four files `HullLayer.lean`,
 `BlueOnEdges.lean`, `FanDiscrepancy.lean`, and `OrderCounting.lean`
 are adapted in `MonochromaticEmptyTriangles/CountingLayers.lean`.
-The full [CC BY 4.0](../../docs/reports/licenses/monochromatic-empty-triangles/CC-BY-4.0.txt)
-and [Apache 2.0](../../docs/reports/licenses/monochromatic-empty-triangles/Apache-2.0.txt)
+The full [CC BY 4.0](../../docs/reports/licenses/monochromatic-empty-triangles/cc-by/LICENSE.txt)
+and [Apache 2.0](../../docs/reports/licenses/monochromatic-empty-triangles/apache/LICENSE.txt)
 licenses accompany the respective contributions. Replace the adaptations
 when the adopted Mathlib revision contains a verified statement implying
 the same finite point-set bound with the same hypotheses and explicit
