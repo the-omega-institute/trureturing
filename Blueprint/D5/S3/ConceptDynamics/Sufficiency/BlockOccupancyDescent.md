@@ -32,6 +32,10 @@ Within one output row, each restriction to one input block is zero or injective 
 
 Two bijective restrictions allow two inputs with the same occupied blocks, one giving cancellation in the row and the other giving a nonzero value. Equality on single-block inputs determines the whole linear row. Conversely, a zero row or an invertible copy determines its output bit from the input occupancy.
 
+At width one, the occupancy readout is bijective. The two-block map sending (a, b) to (a + b, 0) descends and its first row depends on both input blocks.
+
+Finiteness lets the single-block restrictions determine the whole row. For an infinite index set, a nonprincipal ultrafilter selects the unique value in the finite block space whose preimage belongs to the ultrafilter. Repeating this linear limit in every output row gives a descended update because the zero test is membership of the zero-block set in the ultrafilter. Its rows vanish on single-block inputs and preserve nonzero constant inputs (written example).
+
 ## References
 
 - Truth anchor: `D5/S3/ConceptDynamics/Sufficiency/BlockOccupancyDescent.descends_iff_zero_or_invertible_copy`
