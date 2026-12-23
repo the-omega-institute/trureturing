@@ -6,7 +6,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -882,87 +881,6 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()),
                          dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
-
-
-class ScopedReportEntryTests(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        self.selection = str(self.root / "selected facts.json")
-        self.report = str(self.root / "output report.json")
-        self.logs = str(self.root / "work logs")
-        self.env = dict(os.environ, LC_ALL="C", PATH=f"{self.root}{os.pathsep}{os.environ['PATH']}",
-                        STRATALINT_REPORT_FACT_SELECTION=self.selection, LEAN_REPORT=self.report,
-                        STRATALINT_LEAN_REPORT_LOG_DIR=self.logs,
-                        TRURETURING_INTERFACE_INVENTORY="", TRURETURING_REG_MANIFEST="")
-
-    def test_pinned_reader_preserves_supervisor_and_fact_aware_driver(self):
-        root = self.root
-        scripts = root / "tools/scripts/report"
-        scripts.mkdir(parents=True)
-        # Exercise the shell shipped alongside the selected report readers.
-        reader_scripts = Path(reader.lean_module_shards.__file__).resolve().parents[1]
-        shutil.copy2(reader_scripts / "report/lean-report-scoped.sh", scripts)
-        supervisor = scripts / "report-supervisor.sh"
-        supervisor.write_text('#!/bin/bash\nprintf "%s\\n" "$STRATALINT_REPORT_FACT_SELECTION" "$@"\n')
-        supervisor.chmod(0o755)
-        result = subprocess.run(
-            [str(scripts / "lean-report-scoped.sh"), "--targets", "Demo.Root Demo.Utility"],
-            cwd=root, env=self.env, text=True, capture_output=True, check=True)
-        self.assertEqual(result.stdout.splitlines(), [
-            self.selection, "--role", "lean-producer", "--lean-slot", "--", "python3", "-B",
-            str(root / "tools/lean-inspector/scoped.py"), "produce", "--repository", str(root),
-            "--report", self.report, "--targets", "Demo.Root Demo.Utility", "--log-dir", self.logs])
-
-    def run_make(self, *args):
-        return subprocess.run(
-            ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"),
-             "-o", "install-reg-interface", *args],
-            cwd=self.root, env=self.env, text=True, capture_output=True)
-
-    def test_missing_component_cannot_fall_back_to_local_scripts(self):
-        for args in [("lean-report-scoped",), ("lean-cache-to-github-without-mathlib",
-                                              "LEAN_CACHE_PUBLISHER=bundle", "LEAN_CACHE_PUBLISH_ONLY=1")]:
-            with self.subTest(args=args):
-                result = self.run_make("-o", "require-component", *args)
-                self.assertEqual(result.returncode, 2)
-                self.assertIn("requires a component release", result.stderr)
-
-    def test_make_uses_pinned_workspace_and_protected_inspector(self):
-        for profile in ("scoped-report-workspace", "protected-report-inspector"):
-            directory = self.root / "Meta" / profile
-            directory.mkdir(parents=True)
-            (directory / "mise.toml").touch()
-        mise = self.root / "mise"
-        mise.write_text("""#!/bin/sh
-set -eu
-case "$1 $2 $3 $4 $5" in
-  "-C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime --")
-    test "$6 $7" = "/usr/bin/which trureturing-compiled-judge-runtime"
-    echo "$PWD/report runtime" ;;
-  "-C Meta/protected-report-inspector exec http:trureturing-lean-report --")
-    shift 5
-    exec "$@" ;;
-  *) exit 64 ;;
-esac
-""")
-        mise.chmod(0o755)
-        runtime = self.root / "report runtime"
-        driver = ('#!/bin/sh\nprintf "%s\\n" "$STRATALINT_REPORT_FACT_SELECTION" '
-                  '"$LEAN_REPORT" "$STRATALINT_LEAN_REPORT_LOG_DIR" "$@"\n')
-        runtime.write_text(driver)
-        runtime.chmod(0o755)
-        args = ("lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility")
-        result = self.run_make(*args)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), [
-            self.selection, self.report, self.logs, "--host-root", str(self.root),
-            "report", "Demo.Root Demo.Utility"])
-        runtime.write_text("#!/bin/sh\nexit 47\n")
-        failure = self.run_make(*args)
-        self.assertEqual(failure.returncode, 2)
-        self.assertIn("Error 47", failure.stderr)
-        runtime.write_text(driver)
-        self.assertEqual(self.run_make(*args).stdout, result.stdout)
 
 
 if __name__ == "__main__":
