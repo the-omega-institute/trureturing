@@ -310,6 +310,90 @@ def coeffRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   familyRecord := none
   options := #[]
 
+universe u
+
+private abbrev scaledSignature := Reg.Support.SingleDependentReadout.signature Unit
+  (fun _ => ℕ) (fun _ => ℝ)
+
+private def scaledActual : Realization scaledSignature :=
+  realize scaledSignature (fun _ _ n => (n : ℝ)) (fun e => nomatch e)
+
+private def scaledBad : Realization scaledSignature :=
+  realize scaledSignature (fun _ _ _ => -1) (fun e => nomatch e)
+
+private abbrev scaledArena : Arena where
+  signature := scaledSignature
+  Law R := ∀ {ι : Type u} [Fintype ι] (A : Finset (ι → ℤ)) (hA : A.Nonempty)
+    (_hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1)
+    (x : Option ι → ℝ)
+    (_hx : ∀ y : Option ι → ℝ,
+      (∀ i, |y i| ≤ scoreBound (Fintype.card ι) i) →
+      (∀ σ ∈ A, y none ≤ ∑ i, (σ i : ℝ) * y (some i)) → y none ≤ x none)
+    {r : ℕ} (t : ι → Fin (r + 1)),
+    (probeMin A hA t : ℝ) ≤ R.readout () () r * x none
+
+private theorem scaled_rejected : ¬ scaledArena.{u}.Law scaledBad := by
+  classical
+  intro h
+  let ι := ULift.{u} Empty
+  let σ : ι → ℤ := fun i => nomatch i.down
+  let A : Finset (ι → ℤ) := {σ}
+  have hA : A.Nonempty := ⟨σ, Finset.mem_singleton_self _⟩
+  have hcoeff : ∀ s ∈ A, ∀ i, |s i| ≤ 1 := fun _ _ i => isEmptyElim i
+  let x : Option ι → ℝ := fun _ => 1
+  have hx : ∀ y : Option ι → ℝ, (∀ i, |y i| ≤ scoreBound (Fintype.card ι) i) →
+      (∀ s ∈ A, y none ≤ ∑ i, (s i : ℝ) * y (some i)) →
+      y none ≤ x none := by
+    intro y hb _
+    have hh := (abs_le.mp (hb none)).2
+    have hz : y none ≤ 0 := by simpa [scoreBound] using hh
+    exact hz.trans (by norm_num [x])
+  have he := h A hA hcoeff x hx (r := 0) (fun i => isEmptyElim i)
+  have heq : probeMin A hA (fun i => isEmptyElim i : ι → Fin 1) = 0 := by
+    simp [probeMin, probeDot, A]
+  norm_num [scaledBad, realize, x, heq] at he
+
+def scaledFamily : Registration scaledArena.{u} (type_of% @min_le_scaled_optimum.{u}) where
+  actual := scaledActual
+  bridge := Iff.rfl
+  variation := ⟨@min_le_scaled_optimum.{u}, scaledBad, scaled_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ scaled_rejected
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    norm_num [scaledActual, realize]
+
+def scaledRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@min_le_scaled_optimum.{u}) (Realization scaledSignature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.min_le_scaled_optimum.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.scaledFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scaledArena.{u}⟩
+  objectArena := .source ⟨scaledArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source scaledArena.{u} ⟨scaledFamily.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize scaledSignature (fun _ _ n => (n : ℝ)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 end
 end Reg.D5.S3.Combinatorics.Polycubes.FillTimePeriodicity

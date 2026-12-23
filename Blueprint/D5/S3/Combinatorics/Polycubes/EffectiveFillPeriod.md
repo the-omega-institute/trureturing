@@ -32,7 +32,7 @@ $$\begin{aligned}k \le D \land \operatorname{FeasibleNonempty}\left(L, R, D\righ
 
 Keep the fixed margins, reachable D at least k and K=3kM+1 from the preceding theorem. Let A consist of the reversed feasible signs. The score polytope bounds each absolute probe coordinate by one and the absolute score by k. Every sign dot product is an upper bound on the score. An optimal score vector x maximizes x(none) on this polytope. Call a positive even step p certified by x when every p times probe coordinate is an even integer. The same least tick and convex rate then give the forward inequality for all positive widths and equality from K with p in place of q.
 
-Scaling x by p yields a parity-grid probe. The minimum over the sign rows equals p times the continuous optimum, and this minimum is an even integer. Translating probes gives monotonicity of the score after subtracting its linear rate. Starting at radius at least K-1, the known q recurrence returns this correction to its original value after p q. The p steps in between must preserve it. The exact timing criterion transfers the result.
+Scaling x by p yields a parity-grid probe. The minimum over the sign rows equals p times the continuous optimum, and this minimum is an even integer. Translating probes gives monotonicity of the score after subtracting its linear rate. Starting at radius at least K-1, the known q recurrence returns this correction to its original value after p q. The q steps of size p in between must preserve it. The exact timing criterion transfers the result.
 
 ## References
 

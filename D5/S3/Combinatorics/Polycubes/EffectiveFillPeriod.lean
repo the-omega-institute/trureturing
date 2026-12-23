@@ -418,19 +418,17 @@ private theorem grid_witness_of_even_optimum {ι : Type*} [Fintype ι] [Decidabl
     rw [abs_of_nonneg (by positivity : 0 ≤ 2*(m : ℝ))] at hm'
     have hR : |(z i : ℝ)| ≤ (m : ℝ) := by linarith
     exact abs_le.mp (by exact_mod_cast hR)
-  let t : ι → Fin (p+1) := fun i => ⟨(z i + (m : ℤ)).toNat, by
-    have := hzbox i
-    omega⟩
-  have ht (i : ι) : 2*((t i).val : ℤ)-(p : ℤ) = 2*z i := by
-    have hn : 0 ≤ z i + (m : ℤ) := by have := hzbox i; omega
-    change 2*((z i + (m : ℤ)).toNat : ℤ)-(p : ℤ) = 2*z i
-    rw [Int.toNat_of_nonneg hn, hpmZ]
-    ring
+  obtain ⟨t,ht⟩ := exists_parity_probe p (fun i => 2*z i)
+    (fun i => by
+      rw [abs_mul, abs_of_nonneg (by norm_num : (0:ℤ) ≤ 2), hpmZ]
+      have hi := abs_le.mpr (hzbox i)
+      linarith)
+    (fun i => ⟨z i+(m : ℤ),by rw [hpmZ]; ring⟩)
   let s := probeMin A hA t
   have hdot (σ : ι → ℤ) : (probeDot t σ : ℝ) =
       (p : ℝ) * ∑ i, (σ i : ℝ)*x (some i) := by
     unfold probeDot
-    simp_rw [ht]
+    simp_rw [← ht]
     push_cast
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [← hz]; ring
@@ -439,27 +437,10 @@ private theorem grid_witness_of_even_optimum {ι : Type*} [Fintype ι] [Decidabl
   have hlo : (p : ℝ)*x none ≤ s := by
     rw [← hmin, hdot]
     exact mul_le_mul_of_nonneg_left (hxbox.2 σ hσ) hpR.le
-  let y : Option ι → ℝ := fun i => i.elim ((s : ℝ)/p) (fun j => x (some j))
-  have hy : y ∈ halfspaces (scoreMatrix A) (scoreRhs A (Fintype.card ι)) := by
-    apply (score_constraints A (Fintype.card ι) y).mpr
-    constructor
-    · intro i
-      cases i with
-      | none =>
-        change |(s : ℝ)/p| ≤ (Fintype.card ι : ℤ)
-        rw [abs_div, abs_of_pos hpR, div_le_iff₀ hpR, mul_comm]
-        exact_mod_cast probeMin_bound A hA hcoeff t
-      | some i =>
-        exact hxbox.1 (some i)
-    · intro σ' hσ'
-      change (s : ℝ)/p ≤ ∑ i, (σ' i : ℝ)*x (some i)
-      apply (div_le_iff₀ hpR).mpr
-      rw [mul_comm, ← hdot]
-      exact_mod_cast probeMin_le_dot A hA t hσ'
-  have heq : (p : ℝ)*x none = s := by
-    apply le_antisymm hlo
-    have hu : (s : ℝ)/p ≤ x none := hxmax y hy
-    simpa only [mul_comm] using (div_le_iff₀ hpR).mp hu
+  have hup : (s : ℝ) ≤ (p : ℝ)*x none :=
+    min_le_scaled_optimum A hA hcoeff x (fun y hy hsign =>
+      hxmax y ((score_constraints A (Fintype.card ι) y).mpr ⟨hy,hsign⟩)) t
+  have heq : (p : ℝ)*x none = s := le_antisymm hlo hup
   obtain ⟨_,_,hzero⟩ := score_polytope A (Fintype.card ι)
   have hx0 : 0 ≤ x none := hxmax 0 hzero
   have hs0 : 0 ≤ s := by
@@ -469,7 +450,7 @@ private theorem grid_witness_of_even_optimum {ι : Type*} [Fintype ι] [Decidabl
   have hse : Even s := by
     rw [← hmin]
     unfold probeDot
-    simp_rw [ht]
+    simp_rw [← ht]
     refine ⟨∑ i, σ i*z i, ?_⟩
     rw [← two_mul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring

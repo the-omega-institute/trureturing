@@ -414,7 +414,7 @@ theorem probeMin_bound {ι : Type*} [Fintype ι]
   rw [← he]
   exact probeDot_bound t σ (hcoeff σ hσ)
 
-private theorem min_le_scaled_optimum {ι : Type*} [Fintype ι]
+theorem min_le_scaled_optimum {ι : Type*} [Fintype ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) (hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1)
     (x : Option ι → ℝ)
     (hx : ∀ y : Option ι → ℝ,

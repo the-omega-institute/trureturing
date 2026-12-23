@@ -62,7 +62,7 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
                         + "the continuous optimum, and this minimum is an even integer. Translating probes gives "
                         + "monotonicity of the score after subtracting its linear rate. Starting at radius at least K-1, "
                         + "the known q recurrence returns this correction to its original value after p q. "
-                        + "The p steps in between must preserve it. The exact timing criterion transfers the result."))),
+                        + "The q steps of size p in between must preserve it. The exact timing criterion transfers the result."))),
                 DescribeRole.Theorem))));
 
     private static Formula Apply(string name, params Formula[] args) =>
