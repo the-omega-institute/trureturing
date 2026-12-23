@@ -243,3 +243,261 @@ def byRankAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.Idempotents
+
+namespace Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.TwoProbes
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.Algebra.AffineWalsh (Cell)
+open _root_.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
+  (Affine eval addCell constant identity two_probe_reconstruct eq_iff_two_probes)
+open LeanInformationAudit
+
+set_option autoImplicit false
+
+noncomputable section
+
+private abbrev probeSignature : Signature where
+  Params := Unit
+  State _ := Affine
+  Role := Bool
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := Cell
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actual : Realization probeSignature :=
+  realize probeSignature (fun role => match role with
+    | true => fun _ f => eval f (1, 1, 1)
+    | false => fun _ f => eval f (0, 0, 0))
+    (fun e => nomatch e)
+
+private def replaced (role : Bool) (value : Cell) : Realization probeSignature :=
+  realize probeSignature (fun r p f => if r = role then value else actual.readout r p f)
+    (fun e => nomatch e)
+
+private theorem actual_dependence : ObservationalDependence probeSignature actual := by
+  intro role
+  refine ⟨(), constant (0, 0, 0), constant (1, 0, 0), ?_⟩
+  cases role <;> decide +kernel
+
+private theorem fixed_elsewhere (role : Bool) (value : Cell) (other : Bool) (different : other ≠ role) :
+    actual.readout other = (replaced role value).readout other := by
+  funext p f
+  simp [replaced, realize, different]
+
+private abbrev reconstructArena : Arena where
+  signature := probeSignature
+  Law O := ∀ f : Affine,
+    (⟨addCell (O.readout true () f) (O.readout false () f), O.readout false () f⟩ : Affine) = f
+
+private theorem reconstruct_rejected (role : Bool) :
+    ¬ reconstructArena.Law (replaced role (1, 0, 0)) := by
+  intro law
+  have atZero := law (constant (0, 0, 0))
+  cases role <;> revert atZero <;> decide +kernel
+
+def reconstructFamily : Registration reconstructArena (type_of% two_probe_reconstruct) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨two_probe_reconstruct, replaced true (1, 0, 0), reconstruct_rejected true⟩
+  sensitivity := by
+    constructor
+    · intro role
+      refine ⟨replaced role (1, 0, 0), fixed_elsewhere role (1, 0, 0), rfl,
+        reconstruct_rejected role⟩
+    · intro e
+      exact nomatch e
+  dependence := actual_dependence
+
+def reconstructAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    two_probe_reconstruct (Realization probeSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.two_probe_reconstruct.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.TwoProbes.reconstructFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨reconstructArena⟩
+  objectArena := .source ⟨reconstructArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source reconstructArena ⟨reconstructFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize probeSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
+    definition := none
+    coordinates := #[]
+    -- The compiled Fintype Bool lists true before false. The false readout is
+    -- used twice, so a single replacement changes both uses of that probe.
+    readouts := #[
+      { path := #["body", "fn", "arg", "fn", "arg", "fn", "arg"]
+        stateBinder := 0
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false },
+      { path := #["body", "fn", "arg", "fn", "arg", "arg"]
+        stateBinder := 0
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev equalityArena : Arena where
+  signature := probeSignature
+  Law O := ∀ g f : Affine,
+    g = f ↔ O.readout false () g = O.readout false () f ∧ O.readout true () g = O.readout true () f
+
+private theorem equality_rejected (role : Bool) :
+    ¬ equalityArena.Law (replaced role (0, 0, 0)) := by
+  intro law
+  cases role
+  · have eq := (law identity (constant (1, 1, 1))).2 (by decide +kernel)
+    revert eq
+    decide +kernel
+  · have eq := (law identity (constant (0, 0, 0))).2 (by decide +kernel)
+    revert eq
+    decide +kernel
+
+def equalityFamily : Registration equalityArena (type_of% eq_iff_two_probes) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨eq_iff_two_probes, replaced true (0, 0, 0), equality_rejected true⟩
+  sensitivity := by
+    constructor
+    · intro role
+      exact ⟨replaced role (0, 0, 0), fixed_elsewhere role (0, 0, 0), rfl,
+        equality_rejected role⟩
+    · intro e
+      exact nomatch e
+  dependence := actual_dependence
+
+def equalityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    eq_iff_two_probes (Realization probeSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.eq_iff_two_probes.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.TwoProbes.equalityFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨equalityArena⟩
+  objectArena := .source ⟨equalityArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source equalityArena ⟨equalityFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize probeSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
+    definition := none
+    coordinates := #[]
+    -- Each selected observation is applied to both affine states in the law.
+    readouts := #[
+      { path := #["body", "body", "arg", "arg", "fn", "arg"]
+        stateBinder := 0
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false },
+      { path := #["body", "body", "arg", "fn", "arg", "fn", "arg"]
+        stateBinder := 0
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.TwoProbes
+
+namespace Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.RankStratum
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
+open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
+open LeanInformationAudit
+
+set_option autoImplicit false
+
+noncomputable section
+
+private abbrev rankSignature : Signature :=
+  signature Unit (fun _ => Affine) (fun _ => ℕ)
+
+private def actual : Realization rankSignature :=
+  realize rankSignature (fun _ _ f => rank f) (fun e => nomatch e)
+
+private def erased : Realization rankSignature :=
+  realize rankSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := rankSignature
+  Law O := ∀ r : ℕ,
+    Fintype.card {f : Affine // O.readout () () f = r} = Nat.choose 3 r * 3 ^ r * 64
+
+private theorem erasure_rejected : ¬ arena.Law erased := by
+  intro bad
+  have h := bad 3
+  change Fintype.card {f : Affine // (0 : ℕ) = 3} = 1728 at h
+  let : IsEmpty {f : Affine // (0 : ℕ) = 3} :=
+    ⟨fun f => Nat.zero_ne_add_one (n := 2) f.property⟩
+  rw [Fintype.card_of_isEmpty] at h
+  exact (by decide : (0 : ℕ) ≠ 1728) h
+
+private theorem depends_on_rank : ObservationalDependence rankSignature actual := by
+  intro role
+  cases role
+  refine ⟨(), identity, constant (0, 0, 0), ?_⟩
+  change rank identity ≠ rank (constant (0, 0, 0))
+  decide +kernel
+
+def family : Registration arena (type_of% @rank_stratum_card) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@rank_stratum_card, erased, erasure_rejected⟩
+  sensitivity := sensitivity arena.Law actual erased erasure_rejected
+  dependence := depends_on_rank
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@rank_stratum_card) (Realization rankSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.rank_stratum_card.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.RankStratum.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rankSignature (fun _ _ f => rank f) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "fn", "arg", "arg", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine.RankStratum
