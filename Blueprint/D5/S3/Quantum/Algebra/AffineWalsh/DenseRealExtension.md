@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Algebra/AffineWalsh/DenseRealExtension.rational_r
 
 *Commentary.*
 
-The states are the threefold product of the four-element field. Use its standard computational basis. An invertible coordinatewise affine operator sends the basis vector at x to the one at a·x+b, with all three multipliers nonzero. These permutation matrices are special orthogonal.
+The states are the threefold product of the four-element field. Use its standard computational basis. An invertible coordinatewise affine operator sends the basis vector at x to the one at a·x+b, with all three multipliers nonzero. The digit table realizes the quadratic field with u²=u+1 over the two-element field. Each axis permutation has sign ±1. The product representation repeats each factor on sixteen fibers, so the determinant of each spatial permutation is one.
 
 Adjoin a matrix that acts on the ordered pair of basis vectors at (0,0,0) and (1,1,1) by the two-dimensional rotation with cosine 3/5 and sine 4/5. It acts as the identity on every other coordinate. The block is rational, orthogonal and has determinant one. Niven's theorem rules out a rational angle divided by π for this cosine. The density of irrational circle rotations puts the whole coordinate rotation circle in the closure of its powers.
 
@@ -22,7 +22,7 @@ If x and y differ on all three axes, the affine permutation with translation x a
 
 The coordinate plane rotations generate the real special orthogonal group. Rotations on pairs of rows eliminate entries of a unit column. A half-turn corrects a negative pivot when the remaining dimension is at least two. Orthogonality fixes the corresponding row once the column is fixed. The complementary block has determinant one, so the argument continues on that block. Dimensions zero and one contribute only the identity.
 
-Density uses the entrywise real topology on the special orthogonal group in this fixed representation. With the identity addition all operators remain in the finite set of permutation matrices, which is closed. The finite words use multiplication and inversion. The conclusion places no condition on complex phase extensions, a physical realization, or an intrinsic law for amplitude evolution.
+Density uses the entrywise real topology on the special orthogonal group in this fixed representation. With the identity addition all operators remain in the finite closed permutation subgroup. The rational rotation's diagonal entry 3/5 excludes it from this subgroup, so the identity extension has proper closure. Group words use multiplication and inversion. The conclusion places no condition on complex phase extensions, a physical realization, or an intrinsic law for amplitude evolution.
 
 ## References
 

@@ -7,6 +7,10 @@
    digest: Real coordinate-plane rotations from a rational rotation and the affine action. -/
 
 import D5.S3.Quantum.Algebra.AffineWalsh.RationalExtension
+import Batteries.Tactic.OpenPrivate
+import Mathlib.Algebra.QuadraticAlgebra.Basic
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.NumberTheory.Niven
@@ -351,71 +355,81 @@ end CoordinatePlanes
 open Matrix
 open scoped Matrix Kronecker
 
-private abbrev axisState (x : Fin 4) : Cell := (x, 0, 0)
+open private fieldAdd fieldMul affineAxis forwardAffine_eq_tensor from
+  D5.S3.Quantum.Algebra.AffineWalsh.RationalExtension
+
+private abbrev FourField := QuadraticAlgebra (ZMod 2) 1 1
+
+local instance : Fact (∀ r : ZMod 2, r ^ 2 ≠ 1 + 1 * r) := ⟨by
+  intro r h
+  have hr : r ^ 2 = r := ZMod.pow_card r
+  rw [hr, one_mul] at h
+  simp at h⟩
+
+private def axisEncoding : Fin 4 ≃ FourField where
+  toFun x := ⟨(x.val : ZMod 2), (x.val / 2 : ℕ)⟩
+  invFun x := ⟨x.re.val + 2 * x.im.val, by
+    have hr := x.re.val_lt
+    have hi := x.im.val_lt
+    omega⟩
+  left_inv x := by
+    apply Fin.ext
+    change ((x.val : ZMod 2).val + 2 * (((x.val / 2 : ℕ) : ZMod 2).val)) = x.val
+    rw [ZMod.val_natCast, ZMod.val_natCast_of_lt (by omega : x.val / 2 < 2)]
+    omega
+  right_inv x := by
+    ext
+    · change ((x.re.val + 2 * x.im.val : ℕ) : ZMod 2) = x.re
+      push_cast
+      simp [show (2 : ZMod 2) = 0 from ZMod.natCast_self 2]
+    · change (((x.re.val + 2 * x.im.val) / 2 : ℕ) : ZMod 2) = x.im
+      have he : (x.re.val + 2 * x.im.val) / 2 = x.im.val := by
+        have hr := x.re.val_lt
+        omega
+      rw [he, ZMod.natCast_zmod_val]
+
+private theorem axisEncoding_zero : axisEncoding 0 = 0 := rfl
+
+private theorem axisEncoding_one : axisEncoding 1 = 1 := rfl
+
+-- These identities check the encoding of the pinned tables against the field operations.
+private theorem axisEncoding_add (x y : Fin 4) :
+    axisEncoding (fieldAdd x y) = axisEncoding x + axisEncoding y := by
+  fin_cases x <;> fin_cases y <;> rfl
+
+private theorem axisEncoding_mul (x y : Fin 4) :
+    axisEncoding (fieldMul x y) = axisEncoding x * axisEncoding y := by
+  fin_cases x <;> fin_cases y <;> rfl
+
+private noncomputable def axisPerm (a b : Fin 4) (ha : a ≠ 0) : Equiv.Perm (Fin 4) :=
+  let ha' : axisEncoding a ≠ 0 := by
+    rw [← axisEncoding_zero]
+    exact fun h => ha (axisEncoding.injective h)
+  axisEncoding.trans (((Equiv.mulLeft₀ (axisEncoding a) ha').trans
+    (Equiv.addRight (axisEncoding b))).trans axisEncoding.symm)
+
+private theorem axisPerm_apply (a b : Fin 4) (ha : a ≠ 0) (x : Fin 4) :
+    axisPerm a b ha x = fieldAdd (fieldMul a x) b := by
+  apply axisEncoding.injective
+  simp [axisPerm, axisEncoding_add, axisEncoding_mul]
 
 private theorem axis_pair (x y : Fin 4) (h : x ≠ y) :
-    ∃ a b : Fin 4, a ≠ 0 ∧
-      forwardAffine (a, 1, 1) (b, 0, 0) (axisState x) (axisState 0) = 1 ∧
-      forwardAffine (a, 1, 1) (b, 0, 0) (axisState y) (axisState 1) = 1 := by
-  revert x y
-  decide +kernel
+    ∃ a b : Fin 4, ∃ ha : a ≠ 0, axisPerm a b ha 0 = x ∧ axisPerm a b ha 1 = y := by
+  let a := axisEncoding.symm (axisEncoding y - axisEncoding x)
+  have ha : a ≠ 0 := by
+    intro he
+    have he' := congrArg axisEncoding he
+    exact h (axisEncoding.injective (sub_eq_zero.mp (by simpa [a, axisEncoding_zero] using he')).symm)
+  refine ⟨a, x, ha, ?_, ?_⟩
+  · apply axisEncoding.injective
+    simp [axisPerm, axisEncoding_zero]
+  · apply axisEncoding.injective
+    simp [axisPerm, axisEncoding_one, a]
 
-private theorem affine_ordered_pair (x y : Cell) (h : x.1 ≠ y.1 ∧ x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2) :
-    ∃ a b : Cell, FullSupport a ∧
-      forwardAffine a b x (0, 0, 0) = 1 ∧
-      forwardAffine a b y (1, 1, 1) = 1 := by
-  rcases x with ⟨x₁, x₂, x₃⟩
-  rcases y with ⟨y₁, y₂, y₃⟩
-  obtain ⟨a₁, b₁, ha₁, hx₁, hy₁⟩ := axis_pair _ _ h.1
-  obtain ⟨a₂, b₂, ha₂, hx₂, hy₂⟩ := axis_pair _ _ h.2.1
-  obtain ⟨a₃, b₃, ha₃, hx₃, hy₃⟩ := axis_pair _ _ h.2.2
-  refine ⟨(a₁, a₂, a₃), (b₁, b₂, b₃), ⟨ha₁, ha₂, ha₃⟩, ?_, ?_⟩
-  all_goals
-    simp only [forwardAffine, Matrix.of_apply, axisState, ite_eq_iff,
-      Prod.mk.injEq, eq_self, and_true, zero_ne_one, and_false, or_false] at hx₁ hy₁ hx₂ hy₂ hx₃ hy₃ ⊢
-  · exact ⟨hx₁.1, hx₂.1, hx₃.1⟩
-  · exact ⟨hy₁.1, hy₂.1, hy₃.1⟩
-
-open scoped Kronecker Matrix
-
-private def axisMatrix (a b : Fin 4) : Matrix (Fin 4) (Fin 4) ℚ :=
-  (forwardAffine (a, 1, 1) (b, 0, 0)).submatrix axisState axisState
-
-private theorem axis_orthogonal (a b : Fin 4) (ha : a ≠ 0) :
-    (axisMatrix a b)ᵀ * axisMatrix a b = 1 := by
-  revert a b
-  decide +kernel
-
-private theorem axis_det (a b : Fin 4) (ha : a ≠ 0) : (axisMatrix a b).det = 1 := by
-  revert a b
-  decide +kernel
-
-private theorem forward_factor (a b : Cell) :
-    forwardAffine a b =
-      axisMatrix a.1 b.1 ⊗ₖ (axisMatrix a.2.1 b.2.1 ⊗ₖ axisMatrix a.2.2 b.2.2) := by
-  ext ⟨i₁, i₂, i₃⟩ ⟨j₁, j₂, j₃⟩
-  simp only [axisMatrix, Matrix.submatrix_apply, axisState, Matrix.kronecker_apply,
-    forwardAffine, Matrix.of_apply, Prod.mk.injEq]
-  have hIte (p q r : Prop) [Decidable p] [Decidable q] [Decidable r] :
-      (if p ∧ q ∧ r then (1 : ℚ) else 0) =
-        (if p ∧ (0 : Fin 4) = 0 ∧ (0 : Fin 4) = 0 then 1 else 0) *
-          ((if q ∧ (0 : Fin 4) = 0 ∧ (0 : Fin 4) = 0 then 1 else 0) *
-            (if r ∧ (0 : Fin 4) = 0 ∧ (0 : Fin 4) = 0 then 1 else 0)) := by
-    by_cases hp : p <;> by_cases hq : q <;> by_cases hr : r <;> simp [hp, hq, hr]
-  exact hIte _ _ _
-
-private theorem forward_affine_orthogonal (a b : Cell) (ha : FullSupport a) :
-    (forwardAffine a b)ᵀ * forwardAffine a b = 1 ∧ (forwardAffine a b).det = 1 := by
-  rw [forward_factor]
-  constructor
-  · simp [← Matrix.kroneckerMap_transpose, ← Matrix.mul_kronecker_mul,
-      axis_orthogonal _ _ ha.1, axis_orthogonal _ _ ha.2.1, axis_orthogonal _ _ ha.2.2]
-  · simp [Matrix.det_kronecker, axis_det _ _ ha.1, axis_det _ _ ha.2.1, axis_det _ _ ha.2.2]
-
-private theorem axis_permutation (a b : Fin 4) (ha : a ≠ 0) :
-    ∃ σ : Equiv.Perm (Fin 4), axisMatrix a b = σ.permMatrix ℚ := by
-  revert a b
-  decide +kernel
+private theorem axisPerm_matrix (a b : Fin 4) (ha : a ≠ 0) :
+    affineAxis a b = ((axisPerm a b ha)⁻¹).permMatrix ℚ := by
+  ext x y
+  simp [affineAxis, Equiv.symm_apply_eq, axisPerm_apply]
 
 private theorem permMatrix_kron {α β : Type*} [DecidableEq α] [DecidableEq β]
     (σ : Equiv.Perm α) (τ : Equiv.Perm β) :
@@ -425,13 +439,58 @@ private theorem permMatrix_kron {α β : Type*} [DecidableEq α] [DecidableEq β
     Matrix.one_apply, Equiv.prodCongr_apply]
   split_ifs <;> simp_all
 
+private noncomputable def cellAffinePerm (a b : Cell) (ha : FullSupport a) : Equiv.Perm Cell :=
+  Equiv.prodCongr (axisPerm a.1 b.1 ha.1)
+    (Equiv.prodCongr (axisPerm a.2.1 b.2.1 ha.2.1) (axisPerm a.2.2 b.2.2 ha.2.2))
+
+private theorem forward_affine_perm_eq (a b : Cell) (ha : FullSupport a) :
+    forwardAffine a b = ((cellAffinePerm a b ha)⁻¹).permMatrix ℚ := by
+  rw [forwardAffine_eq_tensor, axisPerm_matrix _ _ ha.1, axisPerm_matrix _ _ ha.2.1,
+    axisPerm_matrix _ _ ha.2.2, permMatrix_kron, permMatrix_kron]
+  rfl
+
 private theorem forward_affine_permutation (a b : Cell) (ha : FullSupport a) :
-    ∃ σ : Equiv.Perm Cell, forwardAffine a b = (σ⁻¹).permMatrix ℚ := by
-  obtain ⟨σ, hσ⟩ := axis_permutation a.1 b.1 ha.1
-  obtain ⟨τ, hτ⟩ := axis_permutation a.2.1 b.2.1 ha.2.1
-  obtain ⟨υ, hυ⟩ := axis_permutation a.2.2 b.2.2 ha.2.2
-  refine ⟨(Equiv.prodCongr σ (Equiv.prodCongr τ υ))⁻¹, ?_⟩
-  simp [forward_factor, hσ, hτ, hυ, permMatrix_kron]
+    ∃ σ : Equiv.Perm Cell, forwardAffine a b = (σ⁻¹).permMatrix ℚ :=
+  ⟨cellAffinePerm a b ha, forward_affine_perm_eq a b ha⟩
+
+private theorem affine_ordered_pair (x y : Cell) (h : x.1 ≠ y.1 ∧ x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2) :
+    ∃ a b : Cell, FullSupport a ∧
+      forwardAffine a b x (0, 0, 0) = 1 ∧
+      forwardAffine a b y (1, 1, 1) = 1 := by
+  obtain ⟨a₁, b₁, ha₁, hx₁, hy₁⟩ := axis_pair _ _ h.1
+  obtain ⟨a₂, b₂, ha₂, hx₂, hy₂⟩ := axis_pair _ _ h.2.1
+  obtain ⟨a₃, b₃, ha₃, hx₃, hy₃⟩ := axis_pair _ _ h.2.2
+  let a : Cell := (a₁, a₂, a₃)
+  let b : Cell := (b₁, b₂, b₃)
+  have ha : FullSupport a := ⟨ha₁, ha₂, ha₃⟩
+  have hx : cellAffinePerm a b ha (0, 0, 0) = x := Prod.ext hx₁ (Prod.ext hx₂ hx₃)
+  have hy : cellAffinePerm a b ha (1, 1, 1) = y := Prod.ext hy₁ (Prod.ext hy₂ hy₃)
+  refine ⟨a, b, ha, ?_, ?_⟩
+  · rw [forward_affine_perm_eq _ _ ha]
+    simp [Equiv.symm_apply_eq, hx]
+  · rw [forward_affine_perm_eq _ _ ha]
+    simp [Equiv.symm_apply_eq, hy]
+
+private theorem axis_det_sq (a b : Fin 4) (ha : a ≠ 0) : (affineAxis a b).det ^ 2 = 1 := by
+  rw [axisPerm_matrix _ _ ha, Matrix.det_permutation]
+  rcases Int.units_eq_one_or (Equiv.Perm.sign (axisPerm a b ha)⁻¹) with h | h <;> simp [h]
+
+private theorem forward_affine_orthogonal (a b : Cell) (ha : FullSupport a) :
+    (forwardAffine a b)ᵀ * forwardAffine a b = 1 ∧ (forwardAffine a b).det = 1 := by
+  constructor
+  · rw [forward_affine_perm_eq _ _ ha, transpose_permMatrix, ← permMatrix_mul,
+      inv_inv, inv_mul_cancel, permMatrix_one]
+  · have h4 (a b : Fin 4) (ha : a ≠ 0) : (affineAxis a b).det ^ 4 = 1 := by
+      calc
+        _ = ((affineAxis a b).det ^ 2) ^ 2 := by ring
+        _ = 1 := by rw [axis_det_sq _ _ ha, one_pow]
+    have h16 (a b : Fin 4) (ha : a ≠ 0) : (affineAxis a b).det ^ 16 = 1 := by
+      calc
+        _ = ((affineAxis a b).det ^ 4) ^ 4 := by ring
+        _ = 1 := by rw [h4 _ _ ha, one_pow]
+    rw [forwardAffine_eq_tensor]
+    norm_num [Matrix.det_kronecker, Fintype.card_prod, h16 _ _ ha.1,
+      h4 _ _ ha.2.1, h4 _ _ ha.2.2]
 
 private noncomputable def liftSO {ι : Type*} [DecidableEq ι] [Fintype ι]
     (A : Matrix.specialOrthogonalGroup ι ℚ) : Matrix.specialOrthogonalGroup ι ℝ :=
@@ -507,16 +566,12 @@ private def CoordinateDifferent (x y : Cell) : Prop :=
 private theorem CoordinateDifferent.ne {x y : Cell} (h : CoordinateDifferent x y) : x ≠ y :=
   fun e => h.1 (congrArg Prod.fst e)
 
-private theorem axis_has_middle (x y : Fin 4) : ∃ z : Fin 4, x ≠ z ∧ z ≠ y := by
-  revert x y
-  decide +kernel
-
 private theorem cell_has_middle (x y : Cell) :
     ∃ z : Cell, CoordinateDifferent x z ∧ CoordinateDifferent z y := by
-  obtain ⟨z₁, hx₁, hy₁⟩ := axis_has_middle x.1 y.1
-  obtain ⟨z₂, hx₂, hy₂⟩ := axis_has_middle x.2.1 y.2.1
-  obtain ⟨z₃, hx₃, hy₃⟩ := axis_has_middle x.2.2 y.2.2
-  exact ⟨(z₁, z₂, z₃), ⟨hx₁, hx₂, hx₃⟩, ⟨hy₁, hy₂, hy₃⟩⟩
+  obtain ⟨z₁, hx₁, hy₁⟩ := Fin.exists_ne_and_ne_of_two_lt x.1 y.1 (by decide)
+  obtain ⟨z₂, hx₂, hy₂⟩ := Fin.exists_ne_and_ne_of_two_lt x.2.1 y.2.1 (by decide)
+  obtain ⟨z₃, hx₃, hy₃⟩ := Fin.exists_ne_and_ne_of_two_lt x.2.2 y.2.2 (by decide)
+  exact ⟨(z₁, z₂, z₃), ⟨hx₁.symm, hx₂.symm, hx₃.symm⟩, ⟨hy₁, hy₂, hy₃⟩⟩
 
 private theorem planeCircle_from_affine_orbit
     (H : Subgroup (Matrix.specialOrthogonalGroup Cell ℝ))
