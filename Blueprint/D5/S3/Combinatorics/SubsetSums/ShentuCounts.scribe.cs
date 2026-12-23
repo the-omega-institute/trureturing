@@ -1,0 +1,46 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SubsetSums;
+
+internal sealed class ShentuCountsDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Combinatorics/SubsetSums/ShentuCounts.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/shentu2026a400093");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Every term of Shentu’s sequence from the eighth onward exceeds its index.",
+        H("A lower bound for Shentu’s subset counts"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("shentu-prefix"),
+                DeclarationHandle.Create(Prefix + "subsetPrefix"),
+                H("Choosing indices"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("At each step keep the preceding entries and append one weight. "
+                    + "Prescribe the first seed terms by their indices. Each later weight counts "
+                    + "subsets of the preceding indices whose weights sum to the new index. "
+                    + "The finite table is zero outside its positive prefix."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("shentu-sequence"),
+                DeclarationHandle.Create(Prefix + "shentu"),
+                H("Shentu’s sequence"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("OEIS A400093, revision 11, lines 5 and 6, takes seed three. "
+                    + "The sequence begins 1, 2, 3, 1, 2, 5, 6, 10. "
+                    + "Indices one and four both carry weight one and can be chosen independently."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("shentu-lower-bound"),
+                DeclarationHandle.Create(Prefix + "result"),
+                H("The strict lower bound"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n at least eight, a(n) exceeds n. "
+                    + "For a prefix of total weight S, count subsets by sum. Near the middle "
+                    + "each coefficient exceeds the distance to the nearer end of the support. "
+                    + "A second estimate compares each coefficient with the cumulative count below it. "
+                    + "Together the estimates put the next weight above its index and at most S/3. "
+                    + "Adding its translate preserves both estimates. The induction starts after "
+                    + "sixteen weights, which are recomputed from the defining recurrence."))),
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a400093-shentu-subset-counts"),
+                    ResolutionKind.Proved))), []));
+}
