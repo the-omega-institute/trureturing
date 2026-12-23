@@ -10,6 +10,8 @@ import D5.S3.Quantum.Algebra.AffineWalsh.RationalExtension
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Fintype.Prod
 
 /-! The finite coordinatewise action, with separate code types for affine maps and arrows. -/
@@ -25,9 +27,6 @@ def cellCode : Cell ≃ Fin 64 :=
   (Equiv.prodComm _ _).trans
     ((Equiv.prodCongr ((Equiv.prodComm _ _).trans finProdFinEquiv) (Equiv.refl _)).trans
       finProdFinEquiv)
-
-theorem cellCode_val (x : Cell) :
-    (cellCode x).val = x.1.val + 4 * (x.2.1.val + 4 * x.2.2.val) := rfl
 
 /-- Componentwise multiplication in the existing four-element digit model. -/
 def mulCell (a x : Cell) : Cell :=
@@ -50,9 +49,6 @@ def affineCode : Affine ≃ Fin 4096 :=
       left_inv := fun ⟨_, _⟩ => rfl
       right_inv := fun ⟨_, _⟩ => rfl }).trans
     ((Equiv.prodCongr cellCode cellCode).trans finProdFinEquiv)
-
-theorem affineCode_val (f : Affine) :
-    (affineCode f).val = (cellCode f.shift).val + 64 * (cellCode f.scale).val := rfl
 
 def eval (f : Affine) (x : Cell) : Cell := addCell (mulCell f.scale x) f.shift
 
@@ -88,7 +84,7 @@ theorem eval_comp (g f : Affine) (x : Cell) : eval (comp g f) x = eval g (eval f
   simp only [eval, comp, addCell, mulCell, digit_comp]
 
 /-- The forward matrix has a single unit entry in the row of each input's output. -/
-theorem forwardAffine_apply (f : Affine) (x y : Cell) :
+private theorem forwardAffine_apply (f : Affine) (x y : Cell) :
     forwardAffine f.scale f.shift y x = if y = eval f x then 1 else 0 := rfl
 
 /-- Matrix multiplication uses the same order as functional composition. -/
@@ -112,7 +108,7 @@ theorem eq_iff_two_probes (g f : Affine) :
   · rintro ⟨h₀, h₁⟩
     rw [← two_probe_reconstruct g, ← two_probe_reconstruct f, h₀, h₁]
 
-theorem eval_injective : Function.Injective eval :=
+private theorem eval_injective : Function.Injective eval :=
   fun _ _ h => (eq_iff_two_probes _ _).2 ⟨congrFun h _, congrFun h _⟩
 
 theorem comp_assoc (h g f : Affine) : comp (comp h g) f = comp h (comp g f) :=
@@ -126,10 +122,10 @@ theorem forwardAffine_identity : forwardAffine identity.scale identity.shift = 1
   ext y x
   rw [forwardAffine_apply, eval_identity, Matrix.one_apply]
 
-theorem identity_comp (f : Affine) : comp identity f = f :=
+private theorem identity_comp (f : Affine) : comp identity f = f :=
   eval_injective (funext fun x => by rw [eval_comp, eval_identity])
 
-theorem comp_identity (f : Affine) : comp f identity = f :=
+private theorem comp_identity (f : Affine) : comp f identity = f :=
   eval_injective (funext fun x => by rw [eval_comp, eval_identity])
 
 instance : Monoid Affine where
@@ -139,14 +135,14 @@ instance : Monoid Affine where
   one_mul := identity_comp
   mul_one := comp_identity
 
-theorem eval_constant (x y : Cell) : eval (constant x) y = x := by
+private theorem eval_constant (x y : Cell) : eval (constant x) y = x := by
   rcases x with ⟨x, y, z⟩
   simp only [constant, eval, addCell, mulCell, digit_constant]
 
 theorem comp_constant (f : Affine) (x : Cell) : comp f (constant x) = constant (eval f x) :=
   eval_injective (funext fun y => by rw [eval_comp, eval_constant, eval_constant])
 
-theorem constant_comp (x : Cell) (f : Affine) : comp (constant x) f = constant x :=
+private theorem constant_comp (x : Cell) (f : Affine) : comp (constant x) f = constant x :=
   eval_injective (funext fun y => by rw [eval_comp, eval_constant, eval_constant])
 
 theorem left_zero_iff (f : Affine) :
@@ -168,7 +164,7 @@ theorem constant_ideal :
   rintro I ⟨f, hf⟩ left _ _ ⟨x, rfl⟩
   simpa only [constant_comp] using left (constant x) f hf
 
-def digitAt (x : Cell) (i : Fin 3) : Digit := ![x.1, x.2.1, x.2.2] i
+private def digitAt (x : Cell) (i : Fin 3) : Digit := ![x.1, x.2.1, x.2.2] i
 
 def support (f : Affine) : Finset (Fin 3) := Finset.univ.filter fun i => digitAt f.scale i ≠ 0
 def rank (f : Affine) : ℕ := (support f).card
@@ -182,9 +178,9 @@ theorem support_comp (g f : Affine) : support (comp g f) = support g ∩ support
   simp only [support, Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
   fin_cases i <;> exact digit_mul_nonzero _ _
 
-theorem rank_comp (g f : Affine) : rank (comp g f) = (support g ∩ support f).card := by
+private theorem rank_comp (g f : Affine) : rank (comp g f) = (support g ∩ support f).card := by
   rw [rank, support_comp]
-theorem rank_le_three (f : Affine) : rank f ≤ 3 := by
+private theorem rank_le_three (f : Affine) : rank f ≤ 3 := by
   simpa [rank, support] using
     (Finset.card_filter_le (Finset.univ : Finset (Fin 3)) (fun i => digitAt f.scale i ≠ 0))
 
@@ -261,20 +257,76 @@ theorem image_card (f : Affine) :
 
 instance : Fintype Affine := Fintype.ofEquiv (Fin 4096) affineCode.symm
 
-private def rankMultiplier (a : Cell) : ℕ := rank ⟨a, (0, 0, 0)⟩
+private def cellDigits : Cell ≃ (Fin 3 → Digit) where
+  toFun := digitAt
+  invFun := fun x => (x 0, x 1, x 2)
+  left_inv := fun ⟨_, _, _⟩ => rfl
+  right_inv x := by
+    funext i
+    fin_cases i <;> rfl
 
-/-- The multiplier controls the stratum. Each multiplier admits 64 shifts. -/
-theorem rank_stratum_card (r : Fin 4) :
-    Fintype.card {f : Affine // rank f = r.val} = ![64, 576, 1728, 1728] r := by
-  let e : {f : Affine // rank f = r.val} ≃ {a : Cell // rankMultiplier a = r.val} × Cell :=
-    { toFun := fun f => (⟨f.1.scale, f.2⟩, f.1.shift)
-      invFun := fun p => ⟨⟨p.1.1, p.2⟩, p.1.2⟩
-      left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
-      right_inv := fun ⟨⟨_, _⟩, _⟩ => rfl }
-  rw [Fintype.card_congr e, Fintype.card_prod]
-  fin_cases r <;> decide +kernel
+private def fixedSupportEquiv (axes : Finset (Fin 3)) :
+    {f : Affine // support f = axes} ≃
+      ((i : Fin 3) → {a : Digit // a ≠ 0 ↔ i ∈ axes}) × Cell where
+  toFun f := (fun i => ⟨digitAt f.val.scale i, by
+    have h : i ∈ support f.val ↔ i ∈ axes := by rw [f.property]
+    simpa only [support, Finset.mem_filter, Finset.mem_univ, true_and] using h⟩, f.val.shift)
+  invFun x := ⟨⟨cellDigits.symm fun i => (x.1 i).val, x.2⟩, by
+    ext i
+    change i ∈ support ⟨cellDigits.symm (fun j => (x.1 j).val), x.2⟩ ↔ i ∈ axes
+    simp only [support, Finset.mem_filter, Finset.mem_univ, true_and]
+    change cellDigits (cellDigits.symm (fun j => (x.1 j).val)) i ≠ 0 ↔ i ∈ axes
+    rw [Equiv.apply_symm_apply]
+    exact (x.1 i).property⟩
+  left_inv := fun ⟨⟨a, b⟩, _⟩ =>
+    Subtype.ext (congrArg (fun z => Affine.mk z b) (cellDigits.symm_apply_apply a))
+  right_inv x := by
+    refine Prod.ext ?_ rfl
+    funext i
+    exact Subtype.ext (congrFun (cellDigits.apply_symm_apply fun j => (x.1 j).val) i)
 
-theorem eval_not_injective_of_rank_lt_three (f : Affine) (hr : rank f < 3) :
+private theorem digitSupportCard (active : Prop) [Decidable active] :
+    Fintype.card {a : Digit // a ≠ 0 ↔ active} = if active then 3 else 1 := by
+  by_cases h : active
+  · let e : {a : Digit // a ≠ 0 ↔ active} ≃ {a : Digit // a ≠ 0} :=
+      Equiv.subtypeEquivRight fun a => by simp [h]
+    rw [Fintype.card_congr e, ite_eq_left h, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
+      Fintype.card_fin]
+  · let e : {a : Digit // a ≠ 0 ↔ active} ≃ {a : Digit // a = 0} :=
+      Equiv.subtypeEquivRight fun a => by simp [h]
+    rw [Fintype.card_congr e, ite_eq_right h, Fintype.card_subtype_eq]
+
+private theorem support_stratum_card (axes : Finset (Fin 3)) :
+    Fintype.card {f : Affine // support f = axes} = 3 ^ axes.card * 64 := by
+  rw [Fintype.card_congr (fixedSupportEquiv axes), Fintype.card_prod, Fintype.card_pi]
+  simp only [digitSupportCard, Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
+  rw [Fintype.card_congr cellCode, Fintype.card_fin]
+
+/-- Choose the active axes, then independently choose their nonzero digits and the shift. -/
+theorem rank_stratum_card (r : ℕ) :
+    Fintype.card {f : Affine // rank f = r} = Nat.choose 3 r * 3 ^ r * 64 := by
+  let e : {f : Affine // rank f = r} ≃
+      Σ s : {axes : Finset (Fin 3) // axes.card = r}, {f : Affine // support f = s.val} :=
+    { toFun := fun f => ⟨⟨support f.val, f.property⟩, f.val, rfl⟩
+      invFun := fun p => ⟨p.2.val, (congrArg Finset.card p.2.property).trans p.1.property⟩
+      left_inv := fun _ => Subtype.ext rfl
+      right_inv := by
+        rintro ⟨⟨s, hs⟩, ⟨f, hf⟩⟩
+        change support f = s at hf
+        subst s
+        rfl }
+  have haxes : Fintype.card {axes : Finset (Fin 3) // axes.card = r} = Nat.choose 3 r := by
+    calc
+      _ = ((Finset.univ : Finset (Fin 3)).powersetCard r).card :=
+        Fintype.card_of_finset' (p := {axes : Finset (Fin 3) | axes.card = r}) _ (by intro s; simp)
+      _ = _ := by simp
+  have hcard (s : {axes : Finset (Fin 3) // axes.card = r}) :
+      Fintype.card {f : Affine // support f = s.val} = 3 ^ r * 64 := by
+    rw [support_stratum_card, s.property]
+  rw [Fintype.card_congr e, Fintype.card_sigma, Finset.sum_const_nat (fun s _ => hcard s),
+    Finset.card_univ, haxes, mul_assoc]
+
+private theorem eval_not_injective_of_rank_lt_three (f : Affine) (hr : rank f < 3) :
     ¬ Function.Injective (eval f) := by
   intro hf
   let y := eval f (0, 0, 0)
@@ -295,7 +347,7 @@ private theorem digit_inj_of_nonzero (a b : Digit) (ha : a ≠ 0) :
   revert a b x y
   decide +kernel
 
-theorem rank_eq_three_iff (f : Affine) :
+private theorem rank_eq_three_iff (f : Affine) :
     rank f = 3 ↔ f.scale.1 ≠ 0 ∧ f.scale.2.1 ≠ 0 ∧ f.scale.2.2 ≠ 0 := by
   rw [rank_eq_flags]
   by_cases h₁ : f.scale.1 = 0 <;> by_cases h₂ : f.scale.2.1 = 0 <;>
@@ -388,7 +440,7 @@ def arrowCode : Arrow ≃ Fin 4096 :=
       right_inv := fun ⟨_, _⟩ => rfl }).trans
     ((Equiv.prodCongr cellCode cellCode).trans finProdFinEquiv)
 
-theorem arrowCode_val (f : Arrow) :
+private theorem arrowCode_val (f : Arrow) :
     (arrowCode f).val = (cellCode f.source).val + 64 * (cellCode f.target).val := rfl
 
 namespace Arrow
@@ -403,8 +455,6 @@ theorem id_code (x : Cell) : (arrowCode (id x)).val = 65 * (cellCode x).val := b
   rw [arrowCode_val]
   simp only [id]
   omega
-
-theorem id_injective : Function.Injective id := fun _ _ h => congrArg Arrow.source h
 
 theorem comp_eq_some_iff (g f j : Arrow) :
     comp g f = some j ↔ f.target = g.source ∧ j = ⟨f.source, g.target⟩ := by
@@ -426,59 +476,6 @@ theorem identities_and_inverses (f : Arrow) :
   simp [comp, id, inv]
 
 end Arrow
-
-/- Code-level checks keep the two interpretations of a word distinct. -/
-example : cellCode (1, 1, 1) = 21 ∧ affineCode identity = 1344 := by decide +kernel
-
-example : (∀ a b : Fin 4, fieldAdd a b = a ^^^ b) ∧ fieldMul 2 2 = 3 ∧ fieldMul 2 3 = 1 := by
-  constructor
-  · intro a b
-    fin_cases a <;> fin_cases b <;> decide +kernel
-  · decide +kernel
-
-example :
-    (∀ x : Cell, eval (affineCode.symm 2730) x = x ↔ x = cellCode.symm 63) ∧
-    (∀ x : Cell, eval (affineCode.symm 2709) x = x ↔ x = cellCode.symm 42) := by
-  decide +kernel
-
-example :
-    (Arrow.comp (arrowCode.symm 4074) (arrowCode.symm 2709)).map arrowCode = some 4053 ∧
-    Arrow.comp (arrowCode.symm 2709) (arrowCode.symm 4074) = none ∧
-    (Arrow.comp (arrowCode.symm 2730) (arrowCode.symm 2730)).map arrowCode = some 2730 := by
-  decide +kernel
-
-example :
-    affineCode (comp (affineCode.symm 2730) (affineCode.symm 2730)) = 4053 ∧
-    affineCode (comp (affineCode.symm 2730) (affineCode.symm 4053)) = 1344 ∧
-    affineCode (comp (affineCode.symm 2730) (affineCode.symm 42)) = 21 ∧
-    affineCode (comp (affineCode.symm 42) (affineCode.symm 2730)) = 42 ∧
-    affineCode (comp (affineCode.symm 104) (affineCode.symm 1282)) = 42 ∧
-    affineCode (comp (affineCode.symm 1282) (affineCode.symm 104)) = 42 := by
-  decide +kernel
-
-example :
-    rank (affineCode.symm 1282) = 2 ∧ rank (affineCode.symm 104) = 1 ∧
-    rank (affineCode.symm 42) = 0 ∧ rank (affineCode.symm 2730) = 3 := by
-  decide +kernel
-
-/-- One zero multiplier suffices for failure of cancellation at rank two. -/
-theorem planar_cancellation_counterexample :
-    affineCode.symm 1344 ≠ affineCode.symm 1345 ∧
-      comp (affineCode.symm 1282) (affineCode.symm 1344) =
-        comp (affineCode.symm 1282) (affineCode.symm 1345) := by
-  decide +kernel
-
-/-- Two probes distinguish affine maps only. This axis-separable map agrees with zero
-on both probes and returns one on the first axis at input digit two. -/
-theorem axis_separable_nonaffine :
-    ¬ ∃ f : Affine, ∀ x : Cell, eval f x = (if x.1 = 2 then 1 else 0, 0, 0) := by
-  rintro ⟨f, hf⟩
-  have he : f = constant (0, 0, 0) :=
-    (eq_iff_two_probes f _).2 ⟨by simpa [eval_constant] using hf (0, 0, 0),
-      by simpa [eval_constant] using hf (1, 1, 1)⟩
-  have h := hf (2, 0, 0)
-  rw [he, eval_constant] at h
-  exact (by decide : (0 : Fin 4) ≠ 1) (congrArg Prod.fst h)
 
 end FiniteAffine
 end D5.S3.Quantum.Algebra.AffineWalsh

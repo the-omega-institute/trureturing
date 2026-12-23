@@ -24,16 +24,8 @@ internal sealed class FiniteAffineDocument : IScribeDocumentDefinition
                 "The three axes use the RationalExtension digit tables in the order 0, 1, u, 1+u, "
                 + "with u² = u+1. A cell code lies in Fin 64, and the first axis is the low digit. "
                 + "The affine and arrow carriers each have a separate equivalence to Fin 4096. "
-                + "Composition is written with the later operation on the left.")),
-            Theorem("cellCode_val", "Little-endian cell code",
-                "The value of the code of the cell (x, y, z) is x + 4(y + 4z), using the "
-                + "natural-number values of the three digits."),
-            Theorem("affineCode_val", "Affine code",
-                "For each affine parameter pair, the code value is the shift code value "
-                + "plus 64 times the scale code value."),
-            Theorem("arrowCode_val", "Pair-arrow code",
-                "For each pair arrow, the code value is the source code value plus 64 times "
-                + "the target code value."),
+                + "The affine code places the scale above the shift. The arrow code places the "
+                + "target above the source. Composition places the later operation on the left.")),
             Theorem("comp_eq_some_iff", "Exact domain and result of arrow composition",
                 "For arrows f, g, j, the option-valued product of g after f returns j exactly "
                 + "when the target of f equals the source of g and j has the source of f "
@@ -88,8 +80,9 @@ internal sealed class FiniteAffineDocument : IScribeDocumentDefinition
                 "For every affine map f, the number of distinct output cells is "
                 + "4 raised to the number of nonzero multiplier axes."),
             Theorem("rank_stratum_card", "Sizes of the four rank strata",
-                "For each r in Fin 4, the number of affine parameter pairs of rank r "
-                + "is entry r of the list 64, 576, 1728, 1728, in ascending rank order."),
+                "For every natural number r, the number of affine parameter pairs of rank r "
+                + "is choose(3, r) times 3 raised to r times 64. Choose the r active axes, "
+                + "choose one of three nonzero digits on each active axis, and choose the shift."),
             Theorem("rank_drop_noninjective", "Strict rank drop gives a collision",
                 "For any affine maps f and g, if the rank of g after f is strictly below "
                 + "the rank of f, the action of the product on cells is non-injective."),
@@ -98,18 +91,5 @@ internal sealed class FiniteAffineDocument : IScribeDocumentDefinition
                 + "multiplier is nonzero on all three axes."),
             Theorem("idempotent_iff", "Coordinatewise criterion for affine idempotents",
                 "An affine map squares to itself exactly when, on each axis, its scale "
-                + "is zero or its scale is one and its shift is zero."),
-            Theorem("planar_cancellation_counterexample", "A rank-two map fails left cancellation",
-                "The affine parameters coded by 1344 and 1345 are distinct, but left "
-                + "composition by the affine parameters coded by 1282 gives the same result."),
-            Theorem("axis_separable_nonaffine", "An axis-separable map outside the affine carrier",
-                "There is no coordinatewise affine map whose output on every cell has first "
-                + "digit one exactly for input first digit two, first digit zero otherwise, "
-                + "and both remaining digits zero."),
-            Paragraph(Text(
-                "The book's numeric examples can be checked in the two encodings. The arrow "
-                + "4074 after 2709 is 4053 and the reverse product is undefined. The affine "
-                + "rotor 2730 squares to 4053 and its product with that square is the identity. "
-                + "The mixed rotor and reset products return 21 and 42 in opposite orders. "
-                + "The planar and axial projectors 1282 and 104 give the constant 42 in either order.")))));
+                + "is zero or its scale is one and its shift is zero."))));
 }
