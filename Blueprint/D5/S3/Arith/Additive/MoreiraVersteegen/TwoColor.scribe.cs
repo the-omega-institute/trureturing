@@ -31,7 +31,7 @@ internal sealed class MoreiraVersteegenTwoColorDocument : IScribeDocumentDefinit
                         + "This is equivalent to lower limit zero for the nonnegative quotient, including the case in which a lower limit could be infinite.")),
                     Paragraph(Text("For each stage k starting at zero, set its gap d(k) to one plus the first coordinate of Nat.unpair k. Every positive gap recurs cofinally, by the indices Nat.pair(d−1,j). "
                         + "Begin with T(0)=0. Use divergence to choose N(k)>T(k) with H(N(k))≥(k+1)(T(k)+1), and set T(k+1)=N(k)+k+1. "
-                        + "The endpoints strictly increase and exhaust the positive integers. On the stage T(k)<x≤T(k+1), assign the parity of floor(x/d(k)). "
+                        + "The endpoints are strictly increasing and cofinal, and the half-open stages (T(k), T(k+1)] partition the positive integers. On the stage T(k)<x≤T(k+1), assign the parity of floor(x/d(k)). "
                         + "Stage zero has gap one and contains both 1 and 2, so the construction gives both colors on the positive integers.")),
                     Paragraph(Text("Fix a monochromatic sumset B+C and choose a,b in B with a<b. At a stage with d(k)=b−a and b≤k+1, every T(k)<c≤N(k) places both a+c and b+c in that stage, including its right endpoint. "
                         + "The two floor quotients differ by one, so the colors differ. A monochromatic B+C therefore has at most T(k) members of C in [1,N(k)]. "
