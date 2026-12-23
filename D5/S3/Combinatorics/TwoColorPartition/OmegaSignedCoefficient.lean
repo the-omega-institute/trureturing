@@ -1,0 +1,684 @@
+/- GID: D5/S3/Combinatorics/TwoColorPartition/OmegaSignedCoefficient
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/TwoColorPartition/OmegaSignedCoefficient
+   mirror-E: none(waiver:external-partition-conjecture)
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Intervals,mathlib/module/Mathlib.Algebra.BigOperators.Ring.Finset,mathlib/module/Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries,mathlib/module/Mathlib.Data.Int.ModEq,mathlib/module/Mathlib.FieldTheory.Finite.Basic,mathlib/module/Mathlib.Order.Filter.AtTopBot.Finset,mathlib/module/Mathlib.RingTheory.Ideal.Quotient.Defs,mathlib/module/Mathlib.RingTheory.Ideal.Span,mathlib/module/Mathlib.RingTheory.PowerSeries.Expand,mathlib/module/Mathlib.RingTheory.PowerSeries.Inverse,mathlib/module/Mathlib.Tactic.IntervalCases,mathlib/module/Mathlib.Tactic.Linarith,mathlib/module/Mathlib.Tactic.LinearCombination,mathlib/module/Mathlib.Tactic.Positivity,mathlib/module/Mathlib.Tactic.Ring]
+   utility: none
+   digest: A signed divisor count gives the even coefficients of the normalized mock theta series. -/
+
+import D5.S3.Combinatorics.TwoColorPartition.OmegaOddModFour
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
+import Mathlib.Data.Int.ModEq
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Order.Filter.AtTopBot.Finset
+import Mathlib.RingTheory.Ideal.Quotient.Defs
+import Mathlib.RingTheory.Ideal.Span
+import Mathlib.RingTheory.PowerSeries.Expand
+import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace D5.S3.Combinatorics.TwoColorPartition.OmegaSignedCoefficient
+
+/- The OmegaOdd lemmas adapt the finite Watson proof by AlyciaBHZ, reorganized and shortened here.
+https://github.com/lean4human/L4H-20261222-075320-9BEF-MockThetaOmegaNotEventuallyPeriodicModuloOddPrimes/tree/072500dad99ce3703ff023131697af433be05c66/lean/proofs/proposition/Modules
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The reduction follows Banerjee, Bringmann and El Bachraoui, arXiv:2604.02239, (4.1). -/
+
+/- The finite partial fraction and triangular product arguments below adapt the
+private lemmas of OmegaOddModFour to an exact signed coefficient identity. -/
+namespace OmegaOdd
+open Finset
+
+variable {R : Type*} [CommRing R] (x : R) (u : ℕ → R)
+
+private def ev (k : ℕ) : R := ∏ i ∈ range k, u (2*i+1)
+
+private def ker (j : ℕ) : R := (1+x^(2*j+1))*u (2*j)
+
+private def part (n j : ℕ) : R :=
+  (-1:R)^j * x^(j*(j+1)) * ker x u j * ev u (n-j) * ev u (n+j+1)
+
+private def residual (n j : ℕ) : R :=
+  (-1:R)^j * x^(j*(j+1)+2*(n-j)) * (1-x^(4*j+2)) * ev u (n-j) * ev u (n+j+1)
+
+private def boundary (n j : ℕ) : R :=
+  (-1:R)^j * x^(j*(j+1)+2*(n-j)) * (1-x^(2*j)) * ev u (n-j) * ev u (n+j)
+
+variable (hu : ∀ i, (1-x^(i+1))*u i = 1)
+include hu
+
+private theorem ev_step (k : ℕ) : (1-x^(2*(k+1)))*ev u (k+1) = ev u k := by
+  unfold ev
+  rw [prod_range_succ, mul_left_comm, show 2*(k+1) = 2*k+1+1 by omega, hu, mul_one]
+
+private theorem ker_step (j : ℕ) : (1-x^(2*j+1))*ker x u j = 1+x^(2*j+1) := by
+  unfold ker
+  rw [mul_left_comm, hu, mul_one]
+
+private theorem step (n j : ℕ) (hj : j ≤ n) :
+    (1-x^(2*(n+1)+1))^2 * part x u (n+1) j =
+      part x u n j + residual x u (n+1) j := by
+  have e : (1-x^(2*(n+1)+1))^2 =
+      (1-x^(2*(n+1-j)))*(1-x^(2*(n+1+j+1))) +
+        x^(2*(n+1-j))*(1-x^(2*j+1))^2 := by
+    let a := x^(2*(n+1-j))
+    let b := x^(2*j+1)
+    have e1 : x^(2*(n+1)+1) = a*b := by
+      unfold a b
+      rw [← pow_add]
+      congr 1
+      omega
+    have e2 : x^(2*(n+1+j+1)) = a*b^2 := by
+      unfold a b
+      rw [← pow_mul, ← pow_add]
+      congr 1
+      omega
+    rw [e1,e2]
+    change (1-a*b)^2 = (1-a)*(1-a*b^2)+a*(1-b)^2
+    ring
+  have hker : (1-x^(2*j+1))^2 * ker x u j = 1-x^(4*j+2) := by
+    rw [sq, mul_assoc, ker_step x u hu, show 4*j+2=(2*j+1)*2 by omega,pow_mul]
+    ring
+  unfold part residual
+  rw [e,add_mul]
+  congr 1
+  · rw [show n+1-j = n-j+1 by omega, show n+1+j = n+j+1 by omega]
+    rw [← ev_step x u hu (n-j), ← ev_step x u hu (n+j+1)]
+    ring
+  · rw [← hker, pow_add x (j*(j+1)) (2*(n+1-j))]
+    ring
+
+private theorem diagonal (n : ℕ) :
+    (1-x^(2*n+1))^2 * part x u n n = residual x u n n := by
+  have hker : (1-x^(2*n+1))^2 * ker x u n = 1-x^(4*n+2) := by
+    rw [sq, mul_assoc, ker_step x u hu, show 4*n+2=(2*n+1)*2 by omega,pow_mul]
+    ring
+  unfold part residual
+  rw [← hker, Nat.sub_self, Nat.mul_zero, Nat.add_zero]
+  ring
+
+private theorem telescope (n j : ℕ) (hj : j < n) :
+    (1-x^(2*n))*residual x u n j =
+      boundary x u n j - boundary x u n (j+1) := by
+  have h1 := ev_step x u hu (n+j)
+  have h2 : (1-x^(2*(n-j)))*ev u (n-j) = ev u (n-(j+1)) := by
+    simpa only [show n-(j+1)+1 = n-j by omega] using ev_step x u hu (n-(j+1))
+  have he : (1-x^(2*n))*(1-x^(4*j+2)) =
+      (1-x^(2*j))*(1-x^(2*(n+j+1))) +
+      x^(2*j)*(1-x^(2*(j+1)))*(1-x^(2*(n-j))) := by
+    let a := x^(2*(n-j))
+    let b := x^(2*j)
+    let c := x^2
+    have e : x^(2*n) = a*b := by unfold a b; rw [← pow_add]; congr 1; omega
+    have f : x^(4*j+2) = b^2*c := by unfold b c; rw [← pow_mul,← pow_add]; congr 1; omega
+    have g : x^(2*(n+j+1)) = a*b^2*c := by
+      unfold a b c
+      rw [← pow_mul,← pow_add,← pow_add]
+      congr 1
+      omega
+    have h : x^(2*(j+1)) = b*c := by unfold b c; rw [← pow_add]; congr 1
+    rw [e,f,g,h]
+    change (1-a*b)*(1-b^2*c) = (1-b)*(1-a*b^2*c)+b*(1-b*c)*(1-a)
+    ring
+  have heq : (j+1)*(j+1+1)+2*(n-(j+1)) = (j*(j+1)+2*(n-j))+2*j := by
+    rw [show (j+1)*(j+1+1) = j*(j+1)+2*j+2 by ring]
+    omega
+  unfold boundary residual
+  rw [heq, pow_add x (j*(j+1)+2*(n-j)) (2*j),pow_succ (-1:R) j,
+    show n+(j+1) = n+j+1 by omega, ← h1, ← h2]
+  linear_combination ((-1:R)^j*x^(j*(j+1)+2*(n-j))*ev u (n-j)*ev u (n+j+1)) * he
+
+private theorem cancel_res (n : ℕ) :
+    ∑ j ∈ range (n+1+1), residual x u (n+1) j = 0 := by
+  have e : (1-x^(2*(n+1)))*residual x u (n+1) (n+1) =
+      boundary x u (n+1) (n+1) := by
+    unfold residual boundary
+    rw [← ev_step x u hu (n+1+(n+1)),show 2*(n+1+(n+1)+1)=4*(n+1)+2 by omega]
+    ring
+  have zero : (1-x^(2*(n+1))) * (∑ j ∈ range (n+1+1), residual x u (n+1) j) = 0 := by
+    rw [sum_range_succ, mul_add, e, mul_sum]
+    have t : ∑ j ∈ range (n+1), (1-x^(2*(n+1))) * residual x u (n+1) j =
+        ∑ j ∈ range (n+1), (boundary x u (n+1) j - boundary x u (n+1) (j+1)) :=
+      sum_congr rfl fun j hj => telescope x u hu _ j (mem_range.mp hj)
+    rw [t,sum_range_sub',sub_add_cancel]
+    simp [boundary]
+  have inv : (1-x^(2*(n+1)))*u (2*n+1) = 1 := by
+    rw [show 2*(n+1)=2*n+1+1 by omega,hu]
+  rw [← one_mul (∑ j ∈ range (n+1+1), residual x u (n+1) j), ← inv,mul_comm _ (u _),
+    mul_assoc, zero,mul_zero]
+
+private theorem fractions (n : ℕ) :
+    ∑ j ∈ range (n+1), part x u n j = (∏ i ∈ range (n+1), u (2*i))^2 := by
+  induction n with
+  | zero =>
+    have h₀ := hu 0
+    have h₁ := hu 1
+    have k : (1+x) * u 1 = u 0 := by
+      calc
+        _ = (1+x) * u 1 * ((1-x^(0+1))*u 0) := by rw [h₀,mul_one]
+        _ = ((1-x^(1+1))*u 1) * u 0 := by ring
+        _ = _ := by rw [h₁,one_mul]
+    simp [part,ker,ev]
+    linear_combination u 0 * k
+  | succ n ih =>
+    have h : (1-x^(2*(n+1)+1))^2 * (∑ j ∈ range (n+1+1), part x u (n+1) j) =
+        ∑ j ∈ range (n+1), part x u n j := by
+      rw [sum_range_succ, mul_add, diagonal x u hu, mul_sum]
+      have t : ∑ j ∈ range (n+1), (1-x^(2*(n+1)+1))^2 * part x u (n+1) j =
+          ∑ j ∈ range (n+1), (part x u n j + residual x u (n+1) j) :=
+        sum_congr rfl fun j hj => step x u hu _ j (Nat.le_of_lt_succ (mem_range.mp hj))
+      have z := cancel_res x u hu n
+      rw [sum_range_succ] at z
+      rw [t,sum_add_distrib,add_assoc,z,add_zero]
+    rw [prod_range_succ,mul_pow,← ih,← h,mul_right_comm,← mul_pow,hu,one_pow,one_mul]
+
+end OmegaOdd
+
+/- A finite Durfee rectangle identity in a ring with nilpotent variable. -/
+namespace OmegaOdd
+open Finset
+variable {R : Type*} [CommRing R] (x : R) (u : ℕ → R)
+
+private def rect (a k : ℕ) : R :=
+  x^(2*k*(k+a)) * ev u k * ev u (k+a)
+
+private def edge (a k : ℕ) : R :=
+  x^(2*k*(k+a)) * (1-x^(2*k)) * ev u k * ev u (k+a)
+
+private theorem nil_ge {K : ℕ} (hx : x^(K+1) = 0) {m : ℕ} (h : K < m) : x^m = 0 := by
+  obtain ⟨i,hi⟩ := Nat.exists_eq_add_of_le (show K+1 ≤ m from h)
+  rw [hi,pow_add,hx,zero_mul]
+
+variable (hu : ∀ i, (1-x^(i+1))*u i = 1)
+include hu
+
+private theorem diff (a k : ℕ) :
+    rect x u a k - rect x u (a+1) k = edge x u a k - edge x u a (k+1) := by
+  have reduce : edge x u a (k+1) =
+      x^(2*k*(k+a))*x^(2*k)*x^(2*(k+a+1))*ev u k*ev u (k+a+1) := by
+    unfold edge
+    rw [mul_assoc (x^_ : R) (1-_) (ev u _), ev_step x u hu,
+      show k+1+a = k+a+1 by omega, ← pow_add, ← pow_add]
+    rw [show 2*(k+1)*(k+a+1) = 2*k*(k+a)+2*k+2*(k+a+1) by ring]
+  rw [reduce]
+  unfold rect edge
+  rw [show k+(a+1)=k+a+1 by omega, show 2*k*(k+a+1)=2*k*(k+a)+2*k by ring,
+    pow_add x (2*k*(k+a)) (2*k), ← ev_step x u hu (k+a)]
+  ring
+
+private theorem stable {K : ℕ} (hx : x^(K+1)=0) (a : ℕ) :
+    ∑ k ∈ range (K+1), rect x u a k = ∑ k ∈ range (K+1), rect x u (a+1) k := by
+  rw [← sub_eq_zero, ← sum_sub_distrib]
+  simp_rw [diff x u hu a]
+  rw [sum_range_sub']
+  have hi : K < 2*(K+1)*(K+1+a) := by
+    have h := Nat.le_mul_of_pos_right (2*(K+1)) (show 0 < K+1+a by omega)
+    omega
+  simp [edge,nil_ge x hx hi]
+
+private theorem durfee {K : ℕ} (hx : x^(K+1)=0) (a : ℕ) :
+    ∑ k ∈ range (K+1), rect x u a k = ev u K := by
+  have same (b : ℕ) : ∑ k ∈ range (K+1), rect x u b k =
+      ∑ k ∈ range (K+1), rect x u 0 k := by
+    induction b with
+    | zero => rfl
+    | succ b ih => rw [← stable x u hu hx b, ih]
+  rw [same a,← same K]
+  rw [sum_eq_single_of_mem 0 (mem_range.mpr (by omega))]
+  · simp [rect,ev]
+  intro j _ hj
+  have hi : K < 2*j*(j+K) := by
+    have h := Nat.le_mul_of_pos_left (j+K) (show 0 < 2*j by omega)
+    omega
+  simp [rect,nil_ge x hx hi]
+
+end OmegaOdd
+
+namespace OmegaOdd
+open Finset
+variable {R : Type*} [CommRing R] (x : R) (u : ℕ → R)
+
+private def wat (j : ℕ) : R :=
+  (-1:R)^j * x^(3*j^2+3*j+1) * ker x u j
+
+private theorem collect (f : ℕ → ℕ → R) (K : ℕ) :
+    (∑ n ∈ range (K+1), ∑ j ∈ range (n+1), f j (n-j)) =
+      ∑ j ∈ range (K+1), ∑ k ∈ range (K-j+1), f j k := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    rw [sum_range_succ, ih, sum_range_succ (fun j => f j (K+1-j)),
+      sum_range_succ (fun j => ∑ k ∈ range (K+1-j+1), f j k)]
+    rw [← add_assoc, ← sum_add_distrib, Nat.sub_self]
+    congr 1
+    · apply sum_congr rfl
+      intro j hj
+      have jl := mem_range.mp hj
+      rw [show K+1-j = K-j+1 by omega,sum_range_succ (f j) (K-j+1)]
+    simp
+
+private theorem regroup (n j : ℕ) (le : j ≤ n) :
+    x^(2*n*(n+1)+1) * part x u n j = wat x u j * rect x u (2*j+1) (n-j) := by
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le le
+  unfold part wat rect
+  rw [show j+k-j = k by omega,show k+(2*j+1)=j+k+j+1 by omega]
+  have ex : x^(2*(j+k)*(j+k+1)+1)*x^(j*(j+1)) =
+      x^(3*j^2+3*j+1)*x^(2*k*(j+k+j+1)) := by
+    rw [← pow_add,← pow_add]
+    congr 1
+    ring
+  linear_combination ((-1:R)^j*ker x u j*ev u k*ev u (j+k+j+1)) * ex
+
+private theorem watson (hu : ∀ i, (1-x^(i+1))*u i = 1) (K : ℕ) (hx : x^(K+1) = 0) :
+    (∑ n ∈ range (K+1), x^(2*n*(n+1)+1) * (∏ i ∈ range (n+1), u (2*i))^2) =
+      (∑ j ∈ range (K+1), wat x u j) * ev u K := by
+  let f := fun j k => wat x u j * rect x u (2*j+1) k
+  have split (n : ℕ) : x^(2*n*(n+1)+1) * (∏ i ∈ range (n+1), u (2*i))^2 =
+      ∑ j ∈ range (n+1), f j (n-j) := by
+    rw [← fractions x u hu, mul_sum]
+    exact sum_congr rfl fun j hj => regroup x u n j (Nat.le_of_lt_succ (mem_range.mp hj))
+  simp_rw [split]
+  rw [collect f, sum_mul]
+  apply sum_congr rfl
+  intro j _
+  rw [← durfee x u hu hx (2*j+1), mul_sum]
+  refine sum_subset (range_mono (show K-j+1 ≤ K+1 by omega)) ?_
+  intro k _ h
+  have small := mt mem_range.mpr h
+  have hi : K < (3*j^2+3*j+1)+2*k*(k+(2*j+1)) := by
+    have t := Nat.le_mul_of_pos_right (2*k) (show 0 < k+(2*j+1) by omega)
+    omega
+  unfold f wat rect
+  have e : x^(3*j^2+3*j+1)*x^(2*k*(k+(2*j+1))) = 0 := by
+    rw [← pow_add,nil_ge x hx hi]
+  linear_combination ((-1:R)^j*ker x u j*ev u k*ev u (k+(2*j+1))) * e
+
+end OmegaOdd
+
+namespace OmegaOdd
+open Finset PowerSeries
+noncomputable section
+
+private abbrev PS := PowerSeries ℤ
+
+private def cutIdeal (K : ℕ) : Ideal PS := Ideal.span {X^(K+1)}
+
+private def cut (K : ℕ) := Ideal.Quotient.mk (cutIdeal K)
+
+private theorem cut_iff (K : ℕ) (a b : PS) :
+    cut K a = cut K b ↔ ∀ i, i ≤ K → coeff i a = coeff i b := by
+  calc
+    _ ↔ a-b ∈ cutIdeal K := Ideal.Quotient.eq
+    _ ↔ (X : PS)^(K+1) ∣ a-b := Ideal.mem_span_singleton
+    _ ↔ ∀ i, i < K+1 → coeff i (a-b) = 0 := PowerSeries.X_pow_dvd_iff
+    _ ↔ _ := by simp only [map_sub,sub_eq_zero,Nat.lt_succ_iff]
+
+private theorem cut_nil (K : ℕ) : (cut K (X : PS))^(K+1) = 0 := by
+  rw [← map_pow]
+  exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
+
+private def recip (i : ℕ) : PS := AndrewsElBachraouiDefs.geom (i+1)
+
+private theorem recip_step (i : ℕ) : (1-X^(i+1))*recip i = 1 := by
+  rw [mul_comm]
+  exact AndrewsElBachraouiFiveReduction.geom_mul_one_sub _ (Nat.succ_pos i)
+
+private def wterm (i : ℕ) : PS := X^(2*i*(i+1)+1)*(∏ j ∈ range (i+1), recip (2*j))^2
+
+private def ws : PS := PowerSeries.mk fun N => ∑ i ∈ range (N+1), coeff N (wterm i)
+
+private theorem cut_ws (K : ℕ) : cut K ws = cut K (∑ i ∈ range (K+1),wterm i) := by
+  apply (cut_iff _ _ _).mpr
+  intro m hm
+  rw [ws,coeff_mk,map_sum]
+  refine sum_subset (range_mono (Nat.succ_le_succ hm)) ?_
+  intro i _ h
+  have hi := mt mem_range.mpr h
+  have lt : m < 2*i*(i+1)+1 := by
+    have t := Nat.le_mul_of_pos_right (2*i) (show 0 < i+1 by omega)
+    omega
+  rw [wterm, coeff_X_pow_mul',ite_eq_right (not_le.mpr lt)]
+
+end
+end OmegaOdd
+
+namespace OmegaOdd
+open PowerSeries Finset Filter
+noncomputable section
+
+private def evenProd (m : ℕ) : PS := ∏ j ∈ range m, (1-X^(2*j+1+1))
+
+private def eulerEven : PS := expand 2 (by decide) (pentagonalSeries ℤ)
+
+private theorem cut_prod (K : ℕ) : cut K eulerEven = cut K (evenProd K) := by
+  have eventually : ∀ᶠ m : ℕ in atTop, ∀ i ∈ range (K+1),
+      coeff i (∏ j ∈ range m, (1 - (X : PS) ^ (j+1))) = coeff i (pentagonalSeries ℤ) := by
+    apply (eventually_all_finset _).mpr
+    intro i _
+    exact tendsto_finset_range.eventually (coeff_prod_one_sub_X_pow_eventually_eq ℤ i)
+  obtain ⟨m,hm,h⟩ := ((eventually_ge_atTop K).and eventually).exists
+  have pe : evenProd m = expand 2 (by decide)
+      (∏ j ∈ range m, (1 - (X : PS) ^ (j+1))) := by
+    rw [evenProd,map_prod]
+    apply prod_congr rfl
+    intro j _
+    rw [map_sub,map_one,map_pow,expand_X,← pow_mul,show 2*(j+1)=2*j+1+1 by omega]
+  have eq : cut K eulerEven = cut K (evenProd m) := by
+    apply (cut_iff _ _ _).mpr
+    intro i hi
+    rw [pe, eulerEven, coeff_expand, coeff_expand]
+    rw [h (i/2) (mem_range.mpr (by omega))]
+  rw [eq, evenProd, evenProd, map_prod, map_prod]
+  symm
+  refine prod_subset (range_mono hm) ?_
+  intro j _ hsmall
+  have big := mt mem_range.mpr hsmall
+  have vanish : cut K ((X : PS) ^ (2*j+1+1)) = 0 := by
+    rw [← map_zero (cut K)]
+    apply (cut_iff _ _ _).mpr
+    intro i hi
+    rw [coeff_X_pow,ite_eq_right (by omega),map_zero]
+  rw [map_sub,map_one,vanish,sub_zero]
+
+end
+end OmegaOdd
+
+/- Watson's formula with both sides tested to arbitrary finite order. -/
+namespace OmegaOdd
+open PowerSeries Finset
+
+private theorem ev_cancel (K : ℕ) : evenProd K * ev recip K = 1 := by
+  unfold evenProd ev
+  rw [← prod_mul_distrib]
+  exact prod_eq_one fun i _ => recip_step (2*i+1)
+
+private theorem mapped (K : ℕ) :
+    cut K ws = cut K (∑ j ∈ range (K+1), wat (X : PS) recip j) * cut K (ev recip K) := by
+  have hu (i : ℕ) : (1-(cut K (X : PS))^(i+1))*cut K (recip i) = 1 := by
+    simpa only [map_mul,map_sub,map_one,map_pow] using congrArg (cut K) (recip_step i)
+  have h := watson (cut K (X : PS)) (fun i => cut K (recip i)) hu K (cut_nil K)
+  rw [cut_ws]
+  simp only [wterm,wat,ker,ev,map_sum,map_mul,map_pow,map_prod,map_neg,map_one,map_add]
+  exact h
+
+private theorem watson_coeff (K : ℕ) :
+    coeff K (eulerEven * ws) =
+      ∑ j ∈ range (K+1), coeff K (wat (X : PS) recip j) := by
+  have eq : cut K (eulerEven * ws) = cut K (∑ j ∈ range (K+1), wat (X : PS) recip j) := by
+    rw [map_mul,cut_prod,mapped,mul_left_comm,← map_mul,ev_cancel,map_one,mul_one]
+  rw [← map_sum]
+  exact (cut_iff K _ _).mp eq K le_rfl
+
+private theorem ker_coeff (j d : ℕ) :
+    coeff d (ker (X : PS) recip j) =
+      if d = 0 then 1 else if 2*j+1 ∣ d then 2 else 0 := by
+  have eq : ker (X : PS) recip j = recip (2*j)+recip (2*j)-1 := by
+    unfold ker
+    linear_combination -(recip_step (2*j))
+  rw [eq,map_sub,map_add,recip,AndrewsElBachraouiDefs.geom,coeff_mk,coeff_one]
+  by_cases hd : d = 0
+  · subst d
+    simp
+  rw [ite_eq_right hd,sub_zero]
+  split <;> decide
+
+private theorem wat_coeff (j K : ℕ) :
+    coeff K (wat (X : PS) recip j) =
+      (-1 : ℤ)^j * (if 3*j^2+3*j+1 ≤ K then
+        coeff (K-(3*j^2+3*j+1)) (ker (X : PS) recip j) else 0) := by
+  have sign : (-1 : PS)^j = PowerSeries.C ((-1 : ℤ)^j) := by
+    rw [map_pow,map_neg,map_one]
+  rw [wat,sign,mul_assoc,coeff_C_mul,coeff_X_pow_mul']
+
+end OmegaOdd
+open PowerSeries
+
+namespace TwoColorHalf
+private abbrev PS := PowerSeries ℤ
+
+end TwoColorHalf
+namespace TwoColorGauss
+open OmegaOdd Finset
+variable {R : Type*} [CommRing R] (x : R) (u : ℕ → R)
+
+private def term (a k : ℕ) : R := x^(k*(k+1)+2*a*k) * ev u k
+
+variable (hu : ∀ i, (1-x^(i+1))*u i = 1)
+include hu
+
+private lemma step (a k : ℕ) :
+    term x u a (k+1) - term x u (a+1) (k+1) =
+      x^(2*a+2) * term x u (a+1) k := by
+  unfold term
+  rw [show (k+1)*(k+1+1)+2*(a+1)*(k+1) = ((k+1)*(k+1+1)+2*a*(k+1))+2*(k+1) by ring,
+    pow_add x _ (2*(k+1)), mul_assoc (x^_) (x^_) _, ← mul_sub,
+    show ev u (k+1) - x^(2*(k+1))*ev u (k+1) = ev u k by
+      simpa only [sub_mul,one_mul] using ev_step x u hu k]
+  rw [← mul_assoc,← pow_add,show (k+1)*(k+1+1)+2*a*(k+1)=2*a+2+(k*(k+1)+2*(a+1)*k) by ring]
+
+private lemma row {K : ℕ} (hx : x^(K+1)=0) (a : ℕ) :
+    ∑ k ∈ range (K+1), term x u a k =
+      (1+x^(2*a+2)) * ∑ k ∈ range (K+1), term x u (a+1) k := by
+  rw [add_mul,one_mul,← sub_eq_iff_eq_add',← sum_sub_distrib,
+    sum_range_succ' (fun k => term x u a k - term x u (a+1) k)]
+  simp_rw [step x u hu a]
+  have hi : K < 2*a+2+(K*(K+1)+2*(a+1)*K) := by
+    have h := Nat.le_mul_of_pos_left K (show 0 < 2*(a+1) by omega)
+    omega
+  have z : x^(2*a+2)*term x u (a+1) K = 0 := by
+    rw [term,← mul_assoc,← pow_add,nil_ge x hx hi,zero_mul]
+  rw [sum_range_succ (fun k => term x u (a+1) k),mul_add,z,add_zero,mul_sum]
+  simp [term]
+
+private theorem euler {K : ℕ} (hx : x^(K+1)=0) :
+    ∑ k ∈ range (K+1), x^(k*(k+1))*ev u k =
+      ∏ j ∈ range K, (1+x^(2*j+2)) := by
+  have aux (a : ℕ) :
+      ∑ k ∈ range (K+1), term x u 0 k =
+      (∏ j ∈ range a, (1+x^(2*j+2))) * ∑ k ∈ range (K+1), term x u a k := by
+    induction a with
+    | zero => simp
+    | succ a ih => rw [ih,row x u hu hx a,prod_range_succ,mul_assoc]
+  have last : ∑ k ∈ range (K+1), term x u K k = 1 := by
+    rw [sum_eq_single_of_mem 0 (mem_range.mpr (by omega))]
+    · simp [term,ev]
+    intro j _ hj
+    have hi : K < j*(j+1)+2*K*j := by
+      have := Nat.le_mul_of_pos_right (2*K) (show 0 < j by omega)
+      have : 0 < j*(j+1) := Nat.mul_pos (by omega) (by omega)
+      omega
+    rw [term,nil_ge x hx hi,zero_mul]
+  simpa [last,show ∀ k, term x u 0 k = x^(k*(k+1))*ev u k by intro k; simp [term]] using aux K
+
+end TwoColorGauss
+
+namespace TwoColorGauss
+open OmegaOdd Finset
+variable {R : Type*} [CommRing R]
+
+private lemma triangle (f g : ℕ → R) (h0 : g 0 = f 0) (h : ∀ i, g (i+1) = f (i+1)+f i)
+    (K : ℕ) : (∑ i ∈ range (K+1), f i)^2 =
+      ∑ n ∈ range (K+1), ∑ j ∈ range (n+1), g (n-j)*f n := by
+  have s (n : ℕ) : ∑ i ∈ range (n+1), g i =
+      (∑ i ∈ range (n+1), f i) + ∑ i ∈ range n, f i := by
+    rw [sum_range_succ' g,sum_range_succ' f,h0]
+    simp_rw [h]
+    rw [sum_add_distrib]
+    ring
+  induction K with
+  | zero => simp [h0,sq]
+  | succ K ih =>
+    have ref := sum_range_reflect g (K+1+1)
+    rw [Nat.add_sub_cancel] at ref
+    rw [sum_range_succ f,sum_range_succ (fun n => ∑ j ∈ range (n+1), g (n-j)*f n),
+      ← sum_mul,ref,s,sum_range_succ f (K+1),← ih]
+    ring
+
+variable (x : R) (u : ℕ → R)
+
+private theorem gauss (hu : ∀ i, (1-x^(i+1))*u i = 1) {K : ℕ} (hx : x^(K+1)=0) :
+    (∏ j ∈ range K, (1+x^(2*j+2)))^2 =
+    (∑ i ∈ range (K+1), x^(i*(i+1))) * ev u K := by
+  let f := fun i => x^(i*(i+1))*ev u i
+  let g := fun i => x^(i*i-i)*ev u i
+  have sub (k : ℕ) : k ≤ k*k := Nat.le_mul_self k
+  have step (i : ℕ) : g (i+1) = f (i+1)+f i := by
+    unfold f g
+    rw [show (i+1)*(i+1)-(i+1) = i*(i+1) by rw [Nat.add_mul,one_mul,Nat.add_sub_cancel],
+      show (i+1)*(i+1+1)=i*(i+1)+2*(i+1) by ring,pow_add,← ev_step x u hu i]
+    ring
+  have diag (a k : ℕ) : g k * f (k+a) = x^(a*(a+1)) * rect x u a k := by
+    unfold g f rect
+    have e : x^(k*k-k) * x^((k+a)*(k+a+1)) = x^(a*(a+1))*x^(2*k*(k+a)) := by
+      rw [← pow_add,← pow_add]
+      congr 1
+      apply Nat.add_right_cancel (m:=k)
+      rw [add_right_comm, Nat.sub_add_cancel (sub k)]
+      ring
+    linear_combination (ev u k * ev u (k+a)) * e
+  have main (a : ℕ) (ha : a ≤ K) :
+      ∑ k ∈ range (K-a+1), g k * f (k+a) = x^(a*(a+1)) * ev u K := by
+    rw [← durfee x u hu hx a,mul_sum]
+    simp_rw [diag]
+    refine sum_subset (range_mono (by omega)) ?_
+    intro i _ hi
+    have b := mt mem_range.mpr hi
+    have le : K < (i+a)*(i+a+1) := by
+      have : i+a ≤ (i+a)*(i+a+1) := Nat.le_mul_of_pos_right (i+a) (Nat.succ_pos (i+a))
+      omega
+    rw [← diag]
+    unfold f
+    rw [nil_ge x hx le,zero_mul,mul_zero]
+  rw [← euler x u hu hx]
+  change (∑ i ∈ range (K+1), f i)^2 = _
+  rw [triangle f g (by simp [g,f]) step,sum_mul]
+  refine Eq.trans ?_ ((OmegaOdd.collect (fun j k => g k * f (k+j)) K).trans ?_)
+  · refine sum_congr rfl fun n _ => sum_congr rfl fun j hj => ?_
+    rw [Nat.sub_add_cancel (Nat.le_of_lt_succ (mem_range.mp hj))]
+  · exact sum_congr rfl fun a ha => main a (Nat.le_of_lt_succ (mem_range.mp ha))
+
+end TwoColorGauss
+
+namespace TwoColorGauss
+open PowerSeries Finset
+open OmegaOdd (cut cut_iff cut_nil recip recip_step ev eulerEven evenProd cut_prod)
+open TwoColorHalf (PS)
+
+private noncomputable def tri (K : ℕ) : PS :=
+  ∑ i ∈ range (K+1), X^(i*(i+1))
+
+private noncomputable def positive (K : ℕ) : PS :=
+  ∏ j ∈ range K, (1+X^(2*j+2))
+
+private lemma gaussCut (K : ℕ) :
+    cut K (tri K) = cut K ((positive K)^2 * evenProd K) := by
+  let x := cut K (X:PS)
+  let u := fun i => cut K (recip i)
+  have hu (i : ℕ) : (1-x^(i+1))*u i = 1 := by
+    simpa only [x,u,map_mul,map_sub,map_one,map_pow] using congrArg (cut K) (recip_step i)
+  have inv : ev u K * cut K (evenProd K) = 1 := by
+    rw [ev,evenProd,map_prod,← prod_mul_distrib]
+    refine prod_eq_one fun i _ => ?_
+    rw [map_sub,map_one,map_pow,mul_comm]
+    exact hu (2*i+1)
+  have hp : cut K (positive K)^2 = cut K (tri K) * ev u K := by
+    simp only [positive,tri,map_prod,map_sum,map_pow,map_add,map_one]
+    exact gauss x u hu (cut_nil K)
+  rw [map_mul,map_pow,hp,mul_assoc,inv,mul_one]
+
+end TwoColorGauss
+
+namespace TwoColorCount
+open PowerSeries Finset
+open OmegaOdd (eulerEven ws watson_coeff wat_coeff ker_coeff)
+open TwoColorGauss (tri)
+open TwoColorHalf (PS)
+
+private def offset (i j : ℕ) := i*(i+1) + (3*j^2+3*j+1)
+
+private def hit (K i j : ℕ) : ℤ :=
+  if offset i j < K ∧ 2*j+1 ∣ K - offset i j then 1 else 0
+
+private lemma oddOffset (i j : ℕ) : offset i j % 2 = 1 := by
+  have p (k : ℕ) : k*(k+1)%2 = 0 := by
+    rw [Nat.mul_mod,Nat.add_mod k 1]
+    rcases Nat.mod_two_eq_zero_or_one k with h|h <;> rw [h]
+  rw [offset,show 3*j^2+3*j+1 = 3*(j*(j+1))+1 by ring,Nat.add_mod,p,
+    Nat.add_mod (3*_),Nat.mul_mod 3,p]
+
+private lemma entry (K i j : ℕ) (hk : K%2=0) (hi : i*(i+1) ≤ K) :
+    coeff (K-i*(i+1)) (OmegaOdd.wat (X:PS) OmegaOdd.recip j) =
+      2 * (-1:ℤ)^j * hit K i j := by
+  have h := oddOffset i j
+  unfold hit
+  unfold offset at *
+  rw [wat_coeff,ker_coeff,Nat.sub_sub]
+  split_ifs <;> omega
+
+private lemma row (K i : ℕ) (hk : K%2=0) :
+    coeff K ((X:PS)^(i*(i+1)) * (eulerEven * ws)) =
+      ∑ j ∈ range (K+1), 2 * (-1:ℤ)^j * hit K i j := by
+  rw [coeff_X_pow_mul']
+  split
+  next h =>
+    rw [watson_coeff]
+    apply Eq.trans (b := ∑ j ∈ range (K-i*(i+1)+1), 2 * (-1:ℤ)^j * hit K i j)
+    · exact sum_congr rfl fun j _ => entry K i j hk h
+    refine sum_subset (range_mono (by omega)) ?_
+    intro j _ hj
+    have := mt mem_range.mpr hj
+    have : j ≤ 3*j := by omega
+    rw [hit,ite_eq_right (by unfold offset; omega),mul_zero]
+  next h =>
+    symm
+    apply sum_eq_zero
+    intro j _
+    rw [hit,ite_eq_right (by unfold offset; omega),mul_zero]
+
+end TwoColorCount
+
+open Finset OmegaOdd TwoColorGauss TwoColorCount
+
+/-- Euler-normalized coefficient of the public mock theta series. -/
+noncomputable def weighted (K : ℕ) : ℤ :=
+  coeff K ((∏ j ∈ range K, (1-(X:PS)^(4*(j+1))))^2 *
+    PowerSeries.mk OmegaOddModFour.omegaCoeff)
+
+/-- Signed divisor count in the finite Watson expansion. -/
+def signed (K : ℕ) : ℤ :=
+  ∑ i ∈ range (K+1), ∑ j ∈ range (K+1), 2 * (-1:ℤ)^j * hit K i j
+
+/-- At every even degree the normalization removes the Euler denominator. -/
+theorem result : ∀ n : ℕ, weighted (2*n) = signed (2*n) := by
+  intro n
+  let K := 2*n
+  have p : positive K * evenProd K =
+      ∏ j ∈ range K, (1-(X:PS)^(4*(j+1))) := by
+    unfold positive evenProd
+    rw [← prod_mul_distrib]
+    refine prod_congr rfl fun i _ => ?_
+    rw [show 4*(i+1)= (2*i+2)*2 by omega,pow_mul,show 2*i+1+1=2*i+2 by omega]
+    ring
+  have w : PowerSeries.mk OmegaOddModFour.omegaCoeff = ws := by
+    ext i
+    rw [coeff_mk]
+    rfl
+  have h : cut K ((positive K * evenProd K)^2 * ws) =
+      cut K (tri K * (eulerEven * ws)) := by
+    rw [map_mul,map_pow,map_mul,map_mul _ (tri _),gaussCut,
+      map_mul _ eulerEven,cut_prod,map_mul,map_pow]
+    ring
+  change weighted K = signed K
+  rw [weighted,w,← p,(cut_iff _ _ _).mp h K le_rfl,tri,sum_mul,map_sum,signed]
+  exact sum_congr rfl fun i _ => TwoColorCount.row K i (by unfold K; omega)
+
+end D5.S3.Combinatorics.TwoColorPartition.OmegaSignedCoefficient
