@@ -207,13 +207,31 @@ private theorem weak_form [Nontrivial J] (e : J → I) (he : Injective e) (A : I
     linarith
   · simpa [hi] using hoff i j hi
 
+omit [Fintype I] in
+private theorem subsingleton_form [Subsingleton J] (e : J → I) (A : I → J → ℝ) (s : ℝ) :
+    ∃ b, Form e A b s := by
+  classical
+  cases isEmpty_or_nonempty J with
+  | inl h =>
+    exact ⟨fun _ => 0, fun _ j => isEmptyElim j⟩
+  | inr h =>
+    let j := Classical.choice h
+    refine ⟨fun i => A i j - (if i = e j then s else 0), ?_⟩
+    intro i k
+    rw [Subsingleton.elim k j]
+    ring
+
 /-- Any nonempty open coordinate interval already forces the nonnegative
 common-offset form from weak maximum preservation. -/
-theorem weak_iff [Nontrivial J] (e : J → I) (he : Injective e) (A : I → J → ℝ)
+theorem weak_iff (e : J → I) (he : Injective e) (A : I → J → ℝ)
     (l u : ℝ) (hlu : l < u) :
     Weak e A l u ↔ ∃ b s, 0 ≤ s ∧ Form e A b s := by
   constructor
-  · exact weak_form e he A l u hlu
+  · intro h
+    rcases subsingleton_or_nontrivial J with hs | hn
+    · obtain ⟨b, hform⟩ := subsingleton_form e A 0
+      exact ⟨b, 0, le_rfl, hform⟩
+    · exact weak_form e he A l u hlu h
   · rintro ⟨b, s, hs, hform⟩ w j hw k
     have hh : w (e k) ≤ w (e j) := by
       by_cases heq : e k = e j
@@ -232,11 +250,14 @@ private theorem winner_exists (e : J → I) (l u : ℝ) (hlu : l < u) (j : J) :
   · intro i hi; simp [hi]; linarith
 
 /-- Strict preservation holds exactly for a strictly positive shared increment. -/
-theorem strict_iff [Nontrivial J] (e : J → I) (he : Injective e) (A : I → J → ℝ)
+theorem strict_iff (e : J → I) (he : Injective e) (A : I → J → ℝ)
     (l u : ℝ) (hlu : l < u) :
     Strict e A l u ↔ ∃ b s, 0 < s ∧ Form e A b s := by
   constructor
   · intro h
+    rcases subsingleton_or_nontrivial J with hs | hn
+    · obtain ⟨b, hform⟩ := subsingleton_form e A 1
+      exact ⟨b, 1, by norm_num, hform⟩
     have hw : Weak e A l u := by
       intro w j hw k
       by_cases heq : k = j
@@ -279,12 +300,15 @@ theorem weak_nonconstant_iff [Nontrivial J] (e : J → I) (he : Injective e) (A 
 /-- A least-label tie break agrees on every local strict input winner exactly
 for a positive common increment. The pairwise predicate specifies that the
 winner is maximal and no smaller label has an equal score. -/
-theorem priority_iff [Nontrivial J] [LinearOrder J] (e : J → I) (he : Injective e)
+theorem priority_iff [LinearOrder J] (e : J → I) (he : Injective e)
     (A : I → J → ℝ) (l u : ℝ) (hlu : l < u) :
     (∀ w j, Winner e l u w j → ∀ k, score A w k ≤ score A w j ∧
       (score A w k = score A w j → j ≤ k)) ↔ ∃ b s, 0 < s ∧ Form e A b s := by
   constructor
   · intro h
+    rcases subsingleton_or_nontrivial J with hs | hn
+    · obtain ⟨b, hform⟩ := subsingleton_form e A 1
+      exact ⟨b, 1, by norm_num, hform⟩
     have hw : Weak e A l u := fun w j hw k => (h w j hw k).1
     apply (weak_nonconstant_iff e he A l u hlu).mp
     refine ⟨hw, ?_⟩
