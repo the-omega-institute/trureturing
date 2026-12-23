@@ -129,6 +129,19 @@ internal sealed class MarginalReadingClassificationDocument : IScribeDocumentDef
                     + "into a sum of four Gram forms of the kernel, with coefficients multiplied by one "
                     + "coordinate."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-flip-one"),
+                DeclarationHandle.Create(Prefix + "signFlip_eq_one_iff"),
+                H("The flip configuration of ones"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, A, Sp, Subseteq, Sp, FinN, Comma, Esc,
+                    Flip(A), Sp, Eq, Sp, D(1), Sp, Iff, Sp, A, Sp, Eq, Sp, Emptyset))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every set A of cells, the flip configuration of A is the configuration 1 "
+                    + "exactly when A is empty. The flip configuration of the empty set is 1 in every "
+                    + "cell. If a cell a lies in A, then the value of signFlip(A) in cell a is -1, "
+                    + "whose real part is -1 and not 1."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-flip-value"),
                 DeclarationHandle.Create(Prefix + "mixture_one_flip"),
                 H("Value of a mixture at a flip configuration"),
@@ -174,6 +187,50 @@ internal sealed class MarginalReadingClassificationDocument : IScribeDocumentDef
                     + "against A, and the orthogonality of the sign functions isolates c(T) with the "
                     + "factor 2^N. The weights are therefore given explicitly by the 2^N values at the "
                     + "base point: c(T) = 2^(-N) sum_A (-1)^|T intersect A| mixture_c(1, signFlip(A))."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-mixture-translate"),
+                DeclarationHandle.Create(Prefix + "mixture_translate"),
+                H("Translation invariance of a mixture"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, C, Colon, Weights, Comma, Esc,
+                    Forall, Sp, F.Id("g"), Comma, Sp, F.Id("h"), Comma, Sp, X, Comma, Sp, Y, Colon, Cells, Comma, Esc,
+                    Mixture(C), Pair(Seq(F.Id("g"), Sp, X, Sp, F.Id("h")), Seq(F.Id("g"), Sp, Y, Sp, F.Id("h"))),
+                    Sp, Eq, Sp,
+                    Mixture(C), Pair(X, Y)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For all real weights c on the sets of cells and all configurations g, h, x and y, "
+                    + "the mixture at the translated configurations g x h and g y h, multiplied cell by "
+                    + "cell, equals the mixture at x and y. The overlap of two unit quaternions is "
+                    + "invariant under simultaneous left multiplication by g_a and right multiplication "
+                    + "by h_a, so every product of cell overlaps is invariant. No hypothesis on c is "
+                    + "needed."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-mixture-gram"),
+                DeclarationHandle.Create(Prefix + "gram_nonneg_mixture_iff"),
+                H("Gram forms of a mixture"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, C, Colon, Weights, Comma, Esc,
+                    Open,
+                    Forall, Sp, F.Id("n"), Sp, InMacro, Sp, Naturals, Comma, Esc,
+                    Forall, Sp, F.Id("p"), Colon, Operatorname, Grp(F.Id("Fin")), Sp, F.Id("n"), Sp, To, Sp,
+                    Open, Cells, Close, Comma, Esc,
+                    Forall, Sp, Seq(C, Apos), Colon, Operatorname, Grp(F.Id("Fin")), Sp, F.Id("n"), Sp, To, Sp,
+                    Reals, Comma, Esc,
+                    D(0), Sp, Le, Sp,
+                    Subscript(Sum, F.Id("i")), Subscript(Sum, F.Id("j")), Sp,
+                    Subscript(Seq(C, Apos), F.Id("i")), Subscript(Seq(C, Apos), F.Id("j")), Sp,
+                    Mixture(C), Pair(Subscript(F.Id("p"), F.Id("i")), Subscript(F.Id("p"), F.Id("j"))),
+                    Close, Sp, Iff, Sp,
+                    Forall, Sp, S, Sp, Subseteq, Sp, FinN, Comma, Esc, D(0), Sp, Le, Sp, Value(S)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For all real weights c on the sets of cells, every finite Gram form of the mixture "
+                    + "is nonnegative exactly when every weight is nonnegative. If every weight is "
+                    + "nonnegative, a Gram form of the mixture is the sum over S of c(S) times the Gram "
+                    + "form of the product of the cell overlaps over S, which is nonnegative. "
+                    + "Conversely, the Gram form at the 2^N flip configurations with the signs "
+                    + "(-1)^|T intersect A| as coefficients equals 4^N c(T)."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-fair-mixture"),
                 DeclarationHandle.Create(Prefix + "isMarginalReading_mixture"),

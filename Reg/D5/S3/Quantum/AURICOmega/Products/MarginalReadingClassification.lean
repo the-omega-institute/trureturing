@@ -8,9 +8,11 @@ unit-quaternion cells.
 The audited observations are the Gram form of a product of cell overlaps, as a function of its
 coefficients; the signed sum of the weights at a flip configuration and the recovered weights
 `4 ^ N * c T` and `2 ^ N * c T`, as functions of the weights; the injectivity of the mixture map,
-as a property of the map; the marginal-reading property of the mixture of a fair law; and the
-fair-law condition on the weights of a marginal reading. Each rejected law replaces the
-observation by a constant. The constant one reading of zero cells is a marginal
+as a property of the map; the marginal-reading property of the mixture of a fair law; the
+fair-law condition on the weights of a marginal reading; the value of the mixture at two
+configurations, as a function of the weights; the nonnegativity of all weights, as a property of
+the weights; and the emptiness of a flipped set, as a property of the set. Each rejected law
+replaces the observation by a constant. The constant one reading of zero cells is a marginal
 reading and supplies the counterexample of the classification. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
@@ -639,6 +641,270 @@ def IsFairLaw.isMarginalReading_mixture_registration :
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-- Every mixture of zero cells is the weight of the empty set. -/
+private theorem mixture_zero (c : Finset (Fin 0) → ℝ) (x y : Fin 0 → unitary ℍ[ℝ]) :
+    mixture c x y = c ∅ := by
+  have hx : x = 1 := funext fun a => a.elim0
+  have hy : y = signFlip ∅ := funext fun a => a.elim0
+  rw [hx, hy, mixture_one_flip]
+  simp only [Finset.inter_empty, Finset.card_empty, pow_zero, mul_one]
+  exact Fintype.sum_eq_single ∅ fun S hS => (hS (Subsingleton.elim S ∅)).elim
+
+/-! The value of the mixture at two configurations, as a function of the weights. -/
+namespace Translate
+
+/-- The number of cells, the two translating configurations and the two configurations. -/
+abbrev Params :=
+  Σ N : ℕ, Σ _ : Fin N → unitary ℍ[ℝ], Σ _ : Fin N → unitary ℍ[ℝ], Σ _ : Fin N → unitary ℍ[ℝ],
+    Fin N → unitary ℍ[ℝ]
+
+abbrev signature : Signature where
+  Params := Params
+  State p := Finset (Fin p.1) → ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ p c => mixture c p.2.2.2.1 p.2.2.2.2) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) (g h x y : Fin N → unitary ℍ[ℝ]),
+    mixture c (g * x * h) (g * y * h) = r.readout () ⟨N, g, h, x, y⟩ c
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 := h (N := 0) (fun _ => 1) 1 1 1 1
+  rw [mixture_zero] at h0
+  norm_num [constant, realize] at h0
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨⟨0, 1, 1, 1, 1⟩, fun _ => 0, fun _ => 1, fun h => ?_⟩
+  have h' : mixture (N := 0) (fun _ => 0) 1 1 = mixture (N := 0) (fun _ => 1) 1 1 := h
+  rw [mixture_zero, mixture_zero] at h'
+  norm_num at h'
+
+def source_registration : Registration arena (type_of% @mixture_translate) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@mixture_translate, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end Translate
+
+def mixture_translate_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@mixture_translate) (Realization Translate.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification.mixture_translate_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification.Translate.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨Translate.arena⟩
+  objectArena := .source ⟨Translate.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source Translate.arena ⟨Translate.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize Translate.signature (fun _ p c => mixture c p.2.2.2.1 p.2.2.2.2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
+    definition := none
+    coordinates := #[0, 2, 3, 4, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The nonnegativity of all weights, as a property of the weights. -/
+namespace MixtureGram
+
+abbrev signature : Signature where
+  Params := ℕ
+  State N := Finset (Fin N) → ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := Prop
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ c => ∀ S, 0 ≤ c S) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ),
+    (∀ (n : ℕ) (p : Fin n → Fin N → unitary ℍ[ℝ]) (c' : Fin n → ℝ),
+      0 ≤ ∑ i, ∑ j, c' i * c' j * mixture c (p i) (p j)) ↔ r.readout () N c
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  refine (h (N := 0) fun _ => 0).1 fun n p c' => ?_
+  simp only [mixture_zero, mul_zero, Finset.sum_const_zero, le_refl]
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨0, fun _ => 0, fun _ => -1, fun h => ?_⟩
+  have h' : (∀ S : Finset (Fin 0), (0 : ℝ) ≤ 0) = (∀ S : Finset (Fin 0), (0 : ℝ) ≤ -1) := h
+  have h0 := cast h' (fun _ => le_rfl) ∅
+  norm_num at h0
+
+def source_registration : Registration arena (type_of% @gram_nonneg_mixture_iff) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@gram_nonneg_mixture_iff, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end MixtureGram
+
+def gram_nonneg_mixture_iff_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@gram_nonneg_mixture_iff) (Realization MixtureGram.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification.gram_nonneg_mixture_iff_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification.MixtureGram.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨MixtureGram.arena⟩
+  objectArena := .source ⟨MixtureGram.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source MixtureGram.arena ⟨MixtureGram.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize MixtureGram.signature (fun _ _ c => ∀ S, 0 ≤ c S) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The emptiness of the flipped set, as a property of the set. -/
+namespace FlipOne
+
+abbrev signature : Signature where
+  Params := ℕ
+  State N := Finset (Fin N)
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := Prop
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ A => A = ∅) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ} (A : Finset (Fin N)), signFlip A = 1 ↔ r.readout () N A
+
+theorem rejected : ¬ arena.Law constant := fun h =>
+  (h (N := 1) ∅).1 (funext fun a => by simp [signFlip])
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨1, ∅, Finset.univ, fun h => ?_⟩
+  have h' : ((∅ : Finset (Fin 1)) = ∅) = ((Finset.univ : Finset (Fin 1)) = ∅) := h
+  exact Finset.univ_nonempty.ne_empty (cast h' rfl)
+
+def source_registration : Registration arena (type_of% @signFlip_eq_one_iff) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@signFlip_eq_one_iff, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end FlipOne
+
+def signFlip_eq_one_iff_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@signFlip_eq_one_iff) (Realization FlipOne.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification.signFlip_eq_one_iff_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification.FlipOne.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨FlipOne.arena⟩
+  objectArena := .source ⟨FlipOne.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source FlipOne.arena ⟨FlipOne.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize FlipOne.signature (fun _ _ A => A = ∅) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

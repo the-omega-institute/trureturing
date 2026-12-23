@@ -15,7 +15,9 @@ The marginal readings of `N` cells are exactly the functions
 `∑ S, c S * ∏ a ∈ S, ⟪x a, y a⟫` whose weights `c` on the sets of cells are nonnegative and give
 every cell total weight one half both on the sets that contain it and on the sets that do not.
 For `N ≥ 1` these weights are the joint laws of `N` fair bits. The weights are determined by the
-reading. -/
+reading. For all weights, the mixture is invariant under simultaneous two-sided translation of
+both configurations. Its finite Gram forms are all nonnegative exactly when every weight is
+nonnegative. A flip configuration is the configuration of ones exactly when its set is empty. -/
 
 open scoped InnerProductSpace Quaternion
 
@@ -81,9 +83,18 @@ private theorem inner_flip (A B : Finset (Fin N)) (a : Fin N) :
   unfold signFlip
   split_ifs <;> simp [Unitary.coe_neg, inner_neg_left, inner_neg_right]
 
-/-- The configuration of ones is the flip configuration of the empty set. -/
-private theorem one_eq_flip_empty : (1 : Fin N → unitary ℍ[ℝ]) = signFlip ∅ :=
-  funext fun a => by simp [signFlip]
+/-- A flip configuration is the configuration of ones exactly when its set is empty. -/
+theorem signFlip_eq_one_iff (A : Finset (Fin N)) : signFlip A = 1 ↔ A = ∅ := by
+  constructor
+  · intro h
+    refine Finset.eq_empty_of_forall_notMem fun a ha => ?_
+    have h1 := congrArg (fun x : Fin N → unitary ℍ[ℝ] => ((x a : unitary ℍ[ℝ]) : ℍ[ℝ]).re) h
+    simp only [signFlip, ha, ite_true, Pi.one_apply, Unitary.coe_neg, OneMemClass.coe_one,
+      QuaternionAlgebra.re_neg, QuaternionAlgebra.re_one] at h1
+    norm_num at h1
+  · rintro rfl
+    funext a
+    simp [signFlip]
 
 /-- The value at two flip configurations: the weights summed with the product of the signs. -/
 private theorem mixture_flip_flip (c : Finset (Fin N) → ℝ) (A B : Finset (Fin N)) :
@@ -94,7 +105,7 @@ private theorem mixture_flip_flip (c : Finset (Fin N) → ℝ) (A B : Finset (Fi
 /-- The value at a flip configuration: the weights summed with the signs `(-1) ^ |S ∩ A|`. -/
 theorem mixture_one_flip (c : Finset (Fin N) → ℝ) (A : Finset (Fin N)) :
     mixture c 1 (signFlip A) = ∑ S, c S * (-1) ^ (S ∩ A).card := by
-  rw [one_eq_flip_empty, mixture_flip_flip]
+  rw [← (signFlip_eq_one_iff ∅).mpr rfl, mixture_flip_flip]
   simp only [Finset.inter_empty, Finset.card_empty, pow_zero, one_mul]
 
 /-- Orthogonality of the sign characters of the sets of cells. -/
@@ -164,20 +175,29 @@ theorem mixture_injective : Function.Injective (mixture (N := N)) := by
   rw [h, sum_flip_mixture d T] at h1
   exact (mul_left_cancel₀ (pow_ne_zero N (by norm_num)) h1).symm
 
-/-- Two-sided translation by unit quaternions preserves the overlap of unit quaternions. -/
-private theorem inner_translate (g h u v : unitary ℍ[ℝ]) :
-    ⟪((g * u * h : unitary ℍ[ℝ]) : ℍ[ℝ]), ((g * v * h : unitary ℍ[ℝ]) : ℍ[ℝ])⟫_ℝ =
-      ⟪(u : ℍ[ℝ]), (v : ℍ[ℝ])⟫_ℝ := by
-  have h1 := QuaternionTwoPointHomogeneity.kappa_mul_mul g h u v
-  simp only [quaternionModel] at h1
-  linarith
+/-- The mixture is invariant under simultaneous two-sided translation of both configurations,
+for all weights. -/
+theorem mixture_translate (c : Finset (Fin N) → ℝ) (g h x y : Fin N → unitary ℍ[ℝ]) :
+    mixture c (g * x * h) (g * y * h) = mixture c x y := by
+  have hi : ∀ u v w z : unitary ℍ[ℝ],
+      ⟪((u * w * v : unitary ℍ[ℝ]) : ℍ[ℝ]), ((u * z * v : unitary ℍ[ℝ]) : ℍ[ℝ])⟫_ℝ =
+        ⟪(w : ℍ[ℝ]), (z : ℍ[ℝ])⟫_ℝ := fun u v w z => by
+    have h1 := QuaternionTwoPointHomogeneity.kappa_mul_mul u v w z
+    simp only [quaternionModel] at h1
+    linarith
+  simp only [mixture, Pi.mul_apply, hi]
 
-/-- The mixture of a fair law is a marginal reading. -/
-theorem IsFairLaw.isMarginalReading_mixture {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c) :
-    IsMarginalReading (mixture c) where
-  translate g h x y := by
-    simp only [mixture, Pi.mul_apply, inner_translate]
-  gram n p c' := by
+/-- Every finite Gram form of the mixture is nonnegative exactly when all weights are
+nonnegative. -/
+theorem gram_nonneg_mixture_iff (c : Finset (Fin N) → ℝ) :
+    (∀ (n : ℕ) (p : Fin n → Fin N → unitary ℍ[ℝ]) (c' : Fin n → ℝ),
+      0 ≤ ∑ i, ∑ j, c' i * c' j * mixture c (p i) (p j)) ↔ ∀ S, 0 ≤ c S := by
+  constructor
+  · intro h T
+    have h' := gram_nonneg_of_fintype h signFlip fun A => (-1 : ℝ) ^ (T ∩ A).card
+    rw [sum_flip_mixture] at h'
+    exact (mul_nonneg_iff_of_pos_left (by positivity)).mp h'
+  · intro hc n p c'
     have h : ∑ i, ∑ j, c' i * c' j * mixture c (p i) (p j) =
         ∑ S, c S * ∑ i, ∑ j, c' i * c' j * ∏ a ∈ S, ⟪(p i a : ℍ[ℝ]), (p j a : ℍ[ℝ])⟫_ℝ := by
       simp only [mixture, Finset.mul_sum]
@@ -186,8 +206,13 @@ theorem IsFairLaw.isMarginalReading_mixture {c : Finset (Fin N) → ℝ} (hc : I
         Finset.sum_congr rfl fun j _ => ?_
       ring
     rw [h]
-    exact Finset.sum_nonneg fun S _ =>
-      mul_nonneg (hc.nonneg S) (gram_prod_inner_nonneg S n p c')
+    exact Finset.sum_nonneg fun S _ => mul_nonneg (hc S) (gram_prod_inner_nonneg S n p c')
+
+/-- The mixture of a fair law is a marginal reading. -/
+theorem IsFairLaw.isMarginalReading_mixture {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c) :
+    IsMarginalReading (mixture c) where
+  translate := mixture_translate c
+  gram := (gram_nonneg_mixture_iff c).mpr hc.nonneg
   marginal a v := by
     have hb : ∀ b, b ≠ a →
         ⟪((1 : Fin N → unitary ℍ[ℝ]) b : ℍ[ℝ]),
@@ -243,7 +268,7 @@ private theorem isFairLaw_of {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → u
   have htot : ∀ a : Fin N, ∑ S, c S = 1 := by
     intro a
     have h := hκ.marginal a 1
-    rw [Pi.mulSingle_one, quaternionModel.kappa_self, hc, one_eq_flip_empty,
+    rw [Pi.mulSingle_one, quaternionModel.kappa_self, hc, ← (signFlip_eq_one_iff ∅).mpr rfl,
       mixture_flip_flip] at h
     simpa only [Finset.inter_empty, Finset.card_empty, pow_zero, mul_one] using h
   have hdiff : ∀ a, ∑ S with a ∉ S, c S - ∑ S with a ∈ S, c S = 0 := by
@@ -272,9 +297,7 @@ private theorem isFairLaw_of {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → u
     simp only [hS, Finset.sum_ite, Finset.sum_neg_distrib] at h
     linarith
   refine ⟨fun T => ?_, fun a => ?_, fun a => ?_⟩
-  · have h := gram_nonneg_of_fintype hκ.gram signFlip fun A => (-1 : ℝ) ^ (T ∩ A).card
-    rw [hc, sum_flip_mixture] at h
-    exact (mul_nonneg_iff_of_pos_left (by positivity)).mp h
+  · exact (gram_nonneg_mixture_iff c).mp (hc ▸ hκ.gram) T
   · linarith [hsplit a, hdiff a, htot a]
   · linarith [hsplit a, hdiff a, htot a]
 
