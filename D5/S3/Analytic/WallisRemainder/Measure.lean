@@ -43,7 +43,7 @@ private lemma odd_hasSum {p : ℕ} {s : ℝ}
   · simp
   · exact hv.symm
 
-private lemma odd_two : HasSum (fun n : ℕ => 1 / (2 * (n : ℝ) + 1) ^ 2)
+lemma odd_two : HasSum (fun n : ℕ => 1 / (2 * (n : ℝ) + 1) ^ 2)
     (Real.pi ^ 2 / 8) := by
   convert odd_hasSum hasSum_zeta_two using 1; ring
 

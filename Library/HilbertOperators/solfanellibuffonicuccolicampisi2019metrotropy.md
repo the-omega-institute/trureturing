@@ -5,7 +5,7 @@ year: 2019
 title: "Maximal energy extraction via quantum measurement"
 doi: 10.1088/1742-5468/ab3721
 url: https://arxiv.org/abs/1905.10262v2
-claim: "The metrotropy, the maximal energy extractable from a finite quantum system by a nonselective rank-one projective measurement, satisfies M ≤ W/2 for stationary states, where W is the ergotropy, and M ≤ W in general. Whether M ≤ W/2 holds for non-stationary states is stated as open."
+claim: "The paper defines metrotropy and states a stationary half-ergotropy bound. The stationary counterexample below refutes that bound, and the cyclic phase average gives the sharp replacement for each number of projectors."
 strata_touched:
   - D5/S3/Quantum/Thermal/MetrotropyHalfErgotropyRefutation
 license: citation-only
@@ -20,7 +20,7 @@ The ergotropy $\mathcal W$ is "the maximal amount of energy that can be extracte
 
 > $$\rho' = \sum_k \pi_k \rho \pi_k$$
 
-with a complete set of orthogonal projectors, assumed of rank one, $\pi_k=|\psi_k\rangle\langle\psi_k|$, and $\mathcal M=E-\min E'$. For stationary states the paper proves $\mathcal M\le\mathcal W/2$, with equality when the ergotropy permutation is an involution, and for non-stationary states it shows $\mathcal M\le\mathcal W$. Section 3.1 ends:
+with a complete set of orthogonal projectors, assumed of rank one, $\pi_k=|\psi_k\rangle\langle\psi_k|$, and $\mathcal M=E-\min E'$. The paper asserts $\mathcal M\le\mathcal W/2$ for stationary states and obtains $\mathcal M\le\mathcal W$ in general. Section 3.1 asks the following question.
 
 > Whether the relation $\mathcal M \leq \mathcal W/2$ holds in the case $[H,\rho]\neq 0$ remains an open question.
 
@@ -32,3 +32,53 @@ Source: https://arxiv.org/abs/1905.10262v2
   - the abstract, l. 102; ergotropy, l. 130–157;
   - rank-one projective measurements, l. 164–175; the metrotropy formula, l. 272;
   - the remarks and the open question, l. 277–308.
+
+## Stationary counterexample and sharp replacement
+
+Take the Hamiltonian with energies 0, 1/4 and 1 and start in its
+highest eigenstate. A Fourier basis measurement gives the maximally
+mixed state, so it extracts 7/12 while the ergotropy is one. In the
+argument before Eq. (33), the squared-modulus matrix of this Fourier
+basis has no Birkhoff decomposition into pairwise complementary
+permutations. A complementary family in dimension three has at most
+two permutations, whereas the Fourier matrix has three positive
+entries per row.
+
+An m-outcome projective pinching is the average of m cyclic phase
+conjugations, including the identity. The other m−1 energies are
+bounded below by the passive energy. Thus the extracted energy is at
+most (1−1/m) times the ergotropy, a sharp factor in every dimension
+at least m. A pure input with positive ergotropy attains equality
+exactly when the ground space has dimension at least m−1. For a
+nondegenerate Hamiltonian and m at least three, the bound is strict
+at positive ergotropy.
+
+For a qutrit with energies 0, e and 1, the highest eigenstate has
+metrotropy (4−3e)²/[24(1−e)] up to e=2/3 and 1/2 thereafter. The
+middle eigenstate has metrotropy e/2. In the highest-state example
+at e=1/4, the exact optimum is 169/288. Compressing the diagonal
+outcome law to the orthogonal complement of the input reduces the
+proof to a two-by-two eigenvalue problem.
+[Proof, exact checks and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1778)
+
+## Energy with fixed record probabilities
+
+For a pure input with positive record probabilities p_j, the
+Hamiltonian can be treated as an effect after imposing ground
+energy zero and a spectral ceiling of one. When the initial
+energy w is at most m² divided by the sum of 1/p_j, the smallest
+final energy is w/m. Above this threshold a rank-one optimizing
+Hamiltonian is selected by the positive eigenvalue of a rank-one
+update of the negative diagonal outcome law. This is the lower
+testing boundary for the pure input and its pinched state.
+
+The outcome law supplies the Shannon entropy of the classical
+record. Its ideal isothermal reset cost with a degenerate memory
+and no side information uses that entropy and the bath
+temperature. The measurement-induced system energy change uses
+the specified Hamiltonian. The quasistatic engine of arXiv:2612.07367
+further uses the gap ratios of two driven spectra, a prescribed
+measurement and complete rethermalization.
+[Testing-boundary derivation](https://github.com/the-omega-institute/trureturing-requests/issues/1778)
+[Measurement engine, equations (49)–(50)](https://arxiv.org/html/2612.07367#S4.SS2)
+[Conditional erasure](https://arxiv.org/abs/1009.1630)

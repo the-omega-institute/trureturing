@@ -1,0 +1,1 @@
+{"statement_id":"sha256:7fd2255e3e76214ab6b0a9e835a3d8b1e0d1d8fe9a1cd8c9acb448daa7c4c6aa","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),7:Lorentz),19:CausalCubicContrast),14:cubic_contrast)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

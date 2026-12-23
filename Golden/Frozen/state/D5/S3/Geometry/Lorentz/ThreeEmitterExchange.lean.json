@@ -1,0 +1,1 @@
+{"statement_id":"sha256:9879abc4a62ad538c0dade92effddb6131ccdf0f2d4d5ad1e4ceecbb25489b9e","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),7:Lorentz),20:ThreeEmitterExchange),15:modal_linewidth)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

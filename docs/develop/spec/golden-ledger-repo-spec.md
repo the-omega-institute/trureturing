@@ -284,7 +284,7 @@ Registration bindings belong to their Reg occurrence owner. Delta selects change
 
 **A14.3 模块写入。** 对模块 M 的登记或重新钉定仅写 M 自己的状态片;规范内容相同即不写。writer 不改写其他模块的记录,不因 import 关系连带重钉下游,不要求整库报告,不做全账闭包检查。所需证据是 M 的当前范围报告,包括其编译 import 与 utility 输入;缺失或无效的所需证据仍拒绝写入。多模块请求逐模块遵守同一写集合边界。`--retire-registration` 的显式请求、源已移除、无残留 import、声明与证明保全及 Scribe/coverage 清理义务见 A5.6,不依赖事件依赖图。
 
-首次 deposit 从当前编译证据写出逐声明注记。纯 Mathlib 模块直接使用官方后端，省略 Omega 导入与后端指令。对直接或经导入链使用 Omega 公共接口的 D5 模块，首次冻结与刷新均按当前工具链和官方编译产物中的模块元数据选择后端。模块声明 `compile_only_with_mathlib` 或导入闭包中有此声明时，记录官方端的实测依赖，刷新时移除已失去配对依据的 `strict_omega`。其余入选模块用同一份源码双编，核对两个后端的产物归属与翻译后的导出，再将同一声明的两份闭包测量原子写入同一状态片。声明闭包实测零公理与空内核重放是两项证据，重放的结论只涵盖实际重放的闭包。重新钉定改变模块陈述 pin 时，该模块的逐声明注记须重新测量或清除。现有成员的全量重新测量由用户显式运行 `make frozen-refresh`。根 Makefile 经 `install-tools` 安装钉版工具，再从消费仓根目录无参数调用 `tools/scripts/agent/frozen-refresh.sh`。目标集合取全部已有状态片，编译检查覆盖这些模块的报告输入及其所需依赖。每个待写模块的现存陈述 pin 与声明身份须匹配当前报告，证据缺失、无效或不匹配时报错，该模块不得写入。刷新只更新可选注记，保持模块成员资格与陈述 pin。相同测量结果重复执行时零字节变化。采用读取器和 writer 本身无需迁移既有文件，普通读取和 CI 也无需重新测量。
+首次 deposit 从当前编译证据写出逐声明注记。纯 Mathlib 模块直接使用官方后端，省略 Omega 导入与后端指令。对直接或经导入链使用 Omega 公共接口的 D5 模块，首次冻结与刷新均按当前工具链和官方编译产物中的模块元数据选择后端。模块声明 `compile_only_with_mathlib` 或导入闭包中有此声明时，记录官方端的实测依赖，刷新时移除已失去配对依据的 `strict_omega`。其余入选模块用同一份源码双编，核对两个后端的产物归属与翻译后的导出，再将同一声明的两份闭包测量原子写入同一状态片。声明闭包实测零公理与空内核重放是两项证据，重放的结论只涵盖实际重放的闭包。重新钉定改变模块陈述 pin 时，该模块的逐声明注记须重新测量或清除。现有成员的全量重新测量由用户显式运行 `make frozen-refresh`。从消费仓根目录运行该目标。带整包锁的检出使用 `Meta/frozen-refresh/mise.toml` 固定的 `trureturing-frozen-refresh`。移除整包锁并选用独立工作区与成员读取配置后，Make 通过 `Meta/frozen-refresh-workspace/mise.toml` 调用 `trureturing-compiled-judge-runtime` 的 `frozen-refresh --driver-profile=frozen-membership`。目标集合取全部已有状态片，编译检查覆盖这些模块的报告输入及其所需依赖。每个待写模块的现存陈述 pin 与声明身份须匹配当前报告，证据缺失、无效或不匹配时报错，该模块不得写入。刷新只更新可选注记，保持模块成员资格与陈述 pin。相同测量结果重复执行时零字节变化。采用读取器和 writer 本身无需迁移既有文件，普通读取和 CI 也无需重新测量。
 
 writer 不提供事件追加、事件替换、`Reattest`、`Revoke`、`Supersede`、`EnvironmentRecoordinate` 动作,不提供 `ledger-append` 别名或 `--from-accepted` 物化入口。
 
@@ -402,7 +402,7 @@ Creation and continuation retain native registration, same-clone identity, sourc
 
 `make worktree-clean` runs `chrono-worktree sweep-expired` with the same removal checks and the six-hour HEAD age threshold. Both commands require matching native registration and leases. They retain pending source, hidden index entries, Git locks and unfinished operations. Declared ignored regular files under `tools/` and `build/` are saved in a local bare Git repository with their executable bit. Each retained tree has a recovery ref. Other ignored paths keep the checkout in place. Branch refs and locally unique detached tips remain accessible. The explicit `WORKTREE_CLEANUP=legacy` override selects the previous forced-removal implementation. Its named removal accepts `FORCE=1` to disable the 1800-second deadline.
 
-`make -C tools clean-all` previews artifacts; `FORCE=1` executes. Artifact and release-staging retention defaults to 24 hours; `CLEAN_MIN_AGE_HOURS` supplies the explicit cutoff. `CLEAN_TMP_ROOT` selects one temporary root, including paths with spaces, replacing `/tmp` and Python's current temporary directory defaults. Archived-system temporary locations require that explicit selection; cleanup performs no automatic archived-system search. Ownership, activity, symlink, mount and registered-tree boundaries remain enforced by the artifact owner. Qualified sibling remnants retain unknown/source/Git bytes and unrecoverable Blueprint; recognized `.lake/build`, compiled `.lake/config/<index>/lakefile.olean{,.trace,.lock}` and producer cache stamps can be reclaimed separately under the cache guard, including package builds alongside retained package repositories. Rollback backups remain excluded from release-staging cleanup. Item deletion failures fail the sweep after independent candidates continue, with retained-path/residue diagnostics; release fetch also reports staging cleanup failures as failures.
+`make clean-all` previews artifacts; `FORCE=1` executes. Artifact and release-staging retention defaults to 24 hours; `CLEAN_MIN_AGE_HOURS` supplies the explicit cutoff. `CLEAN_TMP_ROOT` selects one temporary root, including paths with spaces, replacing `/tmp` and Python's current temporary directory defaults. Archived-system temporary locations require that explicit selection; cleanup performs no automatic archived-system search. Ownership, activity, symlink, mount and registered-tree boundaries remain enforced by the artifact owner. Qualified sibling remnants retain unknown/source/Git bytes and unrecoverable Blueprint; recognized `.lake/build`, compiled `.lake/config/<index>/lakefile.olean{,.trace,.lock}` and producer cache stamps can be reclaimed separately under the cache guard, including package builds alongside retained package repositories. Rollback backups remain excluded from release-staging cleanup. Item deletion failures fail the sweep after independent candidates continue, with retained-path/residue diagnostics; release fetch also reports staging cleanup failures as failures.
 **A20.2 Clone-local agent attribution and pending reminders** Attribution is advisory current state, never lifecycle authority. The immutable creator identifies the caller that registered this native linked tree; the current allocation identifies the agent explicitly assigned its current branch. Neither establishes exclusive ownership, a lease, activity, delivery or permission to delete. All A20 age, stale, compatibility, expiry and removal rules remain unchanged.
 
 Identity precedence is the first **present** variable in `WORKTREE_AGENT_ID`, `CODEX_THREAD_ID`, `CODEX_SESSION_ID`, `CLAUDE_CODE_SESSION_ID`. The explicit override must be `<namespace>:<session>`; the host variables become `codex:<value>`, `codex:<value>`, `claude:<value>` respectively. Namespace syntax is `[a-z][a-z0-9-]{0,31}`; session syntax is `[A-Za-z0-9][A-Za-z0-9_.-]{0,159}`. Empty or malformed higher-precedence values yield explicit unknown without falling through. Missing identity is unknown. No user, Git author, model, path, PID or per-command UUID supplies identity. Existing initialization and embedded adapters propagate these environment variables. A session is a local recovery pointer, not proof of personal identity.
@@ -427,9 +427,10 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 | 入口 | 义务 |
 |---|---|
-| `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
-| `make -C tools selftest` | 执行 selftest 的放行与拒绝判据。 |
-| `make -C tools compile-proof PROOF=capability-proof` / `PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |
+| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 接受 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 与 `StrataLint.Lean.Tests` 的完整仓库相对项目路径。运行发布的程序集，按 owner 校验实际 TRX。无测试匹配或项目不受支持时失败。 |
+| `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | 其他注册项目、绝对路径和解决方案沿用 Tools 入口。locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
+| `make selftest` | 执行 selftest 的放行与拒绝判据。 |
+| `make compile-proof PROOF=capability-proof` / `make compile-proof PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |
 | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` | 生成指定模块及其编译依赖的报告。 |
 | `check-source --current [--protected-base <40-hex-sha>]` | 仅运行报告前的源码前置子集：SL-003 current 容量与 SL-015 路径/组合保护；显式 base 时另取原 delta affectedness 与容量核心。PR 与 push 在有可读基线且命中源码 delta 范围时传入 base。 |
 | `check-current --changed-paths-from FILE [--scoped-reports-from FILE] [--scope-base SHA]` | 根据变更路径选择 Lean 输入，验证当前树。 |
@@ -437,7 +438,9 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 | `.github/scripts/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
 | `filemap-conform` | 独立核对当前 FILEMAP、路径、producer/verifier 与生成物契约。 |
 
-`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 与 `local-harness-gate.sh --base <ref> [--purpose ...]` 消费 `Meta/ci-units.json` 中唯一的 `CI_UNITS` 与执行声明，通过同一个 `ci_checks.py` 运行所有适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make -C tools check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
+准入程序读取 `Meta/admission-selftest/source.json` 选择治理源码，并按其中的 `inventory_sha256` 核验清单。
+
+`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate`，消费 `Meta/ci-units.json` 的 `CI_UNITS` 与执行声明，运行适用单元、实际子检查、互补测试过滤器和 TRX 校验。历史整包入口 `local-harness-gate.sh --base <ref> [--purpose ...]` 调用同一整包的 `ci_checks.py local`。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
 
 **共用检查边界。** `ci_contract.py` 消费唯一声明，不解释 workflow、不建立影响图或通用调度器。current 的报告适用性、定向目标、源码 delta 范围及编译审计、Fourier source evidence 的选择取同一契约；单元的 project/command、dotnet、lean 与依赖恢复声明也在该契约内，不在本地或 workflow 维护副本。检查所有者输出实际 check id、原始 exit 与解释；普通检查保留实际退出码。超时、取消保留原始退出；前置拒绝门失败时，其守护的后继明确 blocked，不声称已执行，也不等同未适用；已进入阶段中前置满足的独立适用检查继续给出结果，保留原有可达性与退出语义。make 外层仍遵守其原有 0/2，分类诊断以检查所有者输出为准。
 
@@ -483,6 +486,8 @@ Truth Release 按 A14.2 发布冻结声明最近一次测量的库根与公理�
 
 Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth Release 时直接返回其发布坐标。对新来源，读取最近发布且来源为当前提交祖先的正式 Truth Release，按其发布坐标找到同一来源的独立报告索引。两个索引的报告有效键相同的模块复用上次发布的原始报告行。新增或报告键变化的模块从当前索引指定的物理 Release 分片提取 ZIP，移除的模块退出当前报告。首次发布、旧 Truth Release 尚无独立报告索引或基线格式不兼容时，读取当前完整报告集。下载分片须与当前索引登记的归档长度和 SHA-256 相符，并含全部所选 ZIP。源码钉版的 Inspector 汇总当前模块报告。Scribe 从普通 Actions 缓存恢复由上次构建保留的资源包和输入信息，按当前源码更新资源；支持该缓存的构建成功后以当前来源提交为键保存。工作流独立钉住的 `trureturing-tools` 发布器负责生成 DAG 与 truth bundle。发布阶段无需安装 Lean、恢复编译器产物、重新验证报告或编译 Lean 项目。发布清单的 `required_checks` 为空。归档发布到 GHCR，`truth-release-<digest>` GitHub Release 提供同一归档、发布坐标与 `DAG.md`。
 
+GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建。镜像发布和 Latest 更新使用作业自带的 `GITHUB_TOKEN`。源码版本取自 `truth-release-publication.v1.json` 的 `source_commit`，可与标签指向的提交不同。增量构建、重试和 Latest 排序均按发布记录中的源码版本判断。公开镜像仍须核对标签摘要、源码树、归档和 OCI 来源证明。
+
 
 <a id="a22-ci-cache-flow"></a>
 **缓存角色与数据流。** 普通 push 在事件提交、PR 在 merge candidate 上计算模块编译和适用报告的输入键。作业沿受保护 `dev` 的第一父链选取最近已验收的编译 Release，从报告引用选取报告 Release。两者可对应不同的源码提交。作业按各自完整索引、模块名和依赖闭包恢复产物。普通 PR 先按当前检出的报告输入键逐模块恢复正式报告，再从受保护 dev 的报告 Release 读取已校验的增量分片。分片按成员及输入指纹匹配，Lake 用当前编译产物复核已恢复的报告。显式指定版本时读取指定的索引。Actions 缓存未命中时，读者可从对应索引指定的物理 Release 取回同一分片。PR 对入选模块可以按名称恢复旧普通编译产物作为候选，随后须由 Lake 校验目标及依赖，复用有效产物并补编失效项。报告、发布和指定版本验收按各自完整键选择产物。
@@ -492,6 +497,8 @@ Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth
 本仓编译发布范围包含 Trureturing、Reg 及其导入的本仓接口模块。OmegaMath 库、编译辅助程序及其 Mathlib 对照核验由独立的 OmegaMath 仓库发布。D5 和 Reg 按本仓钉版消费这些产物。编译发布为每个固定源码提交生成并持久保存一份编译计划。计划器读取项目导入关系和 Omega 后端的额外依赖，对照上一正式发布与已上传检查点的模块编译输入，为每个缺失模块分配一个工作单元。计划记录单元前置、Lake 目标与要恢复的产物。独占的编译发布作业根据就绪依赖持续派发子工作流。每个子工作流处理一批指定的编译单元或正式分片，批量和同时在途的子工作流数可配置。编译单元及其成员目录写入受保护 dev 的 GitHub Actions Cache，完成的正式分片写入该源码版本的 Release。发布中断后，规划器读取固定计划和 Release 已上传的分片，并复用输入仍匹配的缓存单元，只分发剩余工作。缓存被淘汰的模块可重新编译。报告协调器按同源编译计划分工。一个 worker 可以连续上传多个已就绪的小分片。worker 先复用精确输入键匹配的报告，整组与上一正式索引匹配时直接复制该归档。仍有缺项才准备项目编译依赖并调用 Inspector。单模块所需的编译输入就绪后即可单独提取报告，按模块输入键写入受保护的 Actions Cache。编译发布确认物理分片及其拆分后，报告作业按该分片中全部报告模块和各自所需输入生成正式格式归档，使用编译分片键加 `-report` 作为资产名。普通读取器可在完整索引发布前，用受保护源码记录的模块输入、归档指纹和实际成员恢复报告。历史小批次可作为同源报告的迁移输入。`LEAN_REPORT_WORKERS` 默认启用 64 个报告 worker；每个 worker 的日志和作业摘要显示本路已发布的报告模块数。报告 Release 保存输入指纹、分片成员和编译发布身份。编译正式发布后，报告计划直接采用已经写入的匹配分片，补齐缺失的正式分片，验证完整覆盖。完整索引记录本版新分片以及继承分片的物理地址。编译发布器将候选索引暂存为 `candidate-index.json`。干净 runner 按候选索引恢复指定版本的样本，用 Lake 加载成功后，发布器将同一份索引作为正式资产 `index.json` 提交。报告发布器直接使用已上传的报告分片，按完整候选索引的摘要发布正式报告索引。
 
 旧协议可能在恢复验证前写入 `index.json`。读取旧索引时，原编译引用或与索引摘要绑定的 `published.json` 可证明该版本已正式发布。缺少旧验收证据的版本经自动补验后方可选用。旧编译引用可以指向没有 `kind` 字段的混合索引。默认恢复可按各自输入键从该索引取回编译和报告，报告发布器也可迁移其中匹配的报告。报告 CD 在同源 `kind: compiler` 索引完成发布后验收完整报告。显式报告版本的校验和 Truth Release 只接受 `kind: report` 的独立报告索引。
+
+普通 PR 与 dev、integration 的落地检查在已核对的变更全部带有 Git 属性 `lean-prepare-pair` 时给 Lake 两个工作线程，其余变更使用一个。属性按实测输入逐文件登记在 `.gitattributes`。新增登记应给出同域冷编译的耗时、内存及受影响的真实作业。
 
 **本机 Lake 缓存与定向构建。** 干净的主 `dev` 经 `make warm-donor FULL_BUILD=1` 完成各 workspace 的预热。Lake 将可缓存的产物和输入映射写入本机原生 artifact cache，并在开发检出保留可供现有消费者使用的产物。定向构建和报告准备按各目标的依赖 trace 在本工作树中恢复或编译。定向报告只读取或恢复与 trace 相符的编译产物；Git 源码使用 manifest 钉版。定向入口在私有写锁下核对 pin 和探针，项目层为空时也可运行。独立全量缓存准备显式调用 `make lean-cache-ensure FULL_BUILD=1`，仅全量路径允许 donor clonefile。Release 与 Actions 恢复使用各自的入口。
 
@@ -993,25 +1000,26 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 核对指定 Lean 模块、utility 输入及 imports / 发射所选 Scribe | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` / `make emit [PATHS=<NUL分隔路径文件>]` |
 | 构建并冻结形式化模块 | `make deposit GID=<gid>` |
 | 摄入、查阅、覆盖或退役理论 atom | 在[理论源仓](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev)运行相应 Make 目标 |
-| 快速 .NET 结构检查 | `make -C tools check-fast`（不验证 Lean 或完整准入） |
+| 快速 .NET 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
 | 基线到当前工作树的完整增量检查 | `make gate BASE=<40位commit-SHA>` |
-| .NET 构建 / 全量测试 | `make -C tools dotnet` / `make -C tools test` |
+| 完整 .NET 解决方案构建 | 在独立工具仓的固定提交运行 `make -C tools dotnet`。[获取固定源码并构建](../../CONTRIBUTING.md#build-the-managed-tools-solution) |
+| 完整 .NET 解决方案测试 | 从主仓根目录按[全量测试步骤](../../CONTRIBUTING.md#test-the-full-managed-solution)选择当前宿主提交与固定的工具源码，运行整份解决方案。 |
 | 数学门 / 本地 CI 准入流程 | `make test` / `make gate` |
 | 建 PR | `make pr HEAD=<分支> MESSAGE=<消息文件>`（首行为标题；默认自动合并并等 required CI；`AUTO_MERGE=0` 关闭自动合并；`DRAFT=1` 创建草稿后直接返回；`pr-open` 同义） |
 | 等指定 PR 提交的 CI | `make pr-watch PR=<编号> HEAD_SHA=<40位commit-SHA>` |
-| 预览可回收 worktree | `make -C tools clean-lanes`（加 `FORCE=1` 执行；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
+| 预览可回收 worktree | `make clean-lanes`（显式执行使用 `make clean-lanes FORCE=1`；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
 | 交付后无兼容后续工作时归还 worktree 并保留缓存 | `make worktree-stale` 或 `make worktree-return`（及时提交后写入当前 HEAD 的 native stale marker，无 PR、merge、remote、join、clean 或 branch-switch 前置条件；第 6.1 条） |
 | 显式删除指定 worktree | `make worktree-remove NAMES="<目录名>"`（第 6.1 条） |
-| 磁盘可用空间低于 5% 时回收 | `make -C tools clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |
+| 磁盘可用空间低于 5% 时回收 | `make clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |
 
 ### CLAUDE 常用独立脚本
 
 | 用途 | 命令 |
 |---|---|
-| 查指定修订的工具文件 / 目录容量余量 | `bash tools/scripts/agent/headroom.sh HEAD` |
-| 提取定理前的节级假设 | `bash tools/scripts/agent/section-context.sh <源文件.md> <定理号>` |
-| Nyx 提问(oracle broker 单次流式调用) | `python3 tools/scripts/agent/nyx/nyx.py ask <brief文件> <输出文件>` |
-| 查看 Nyx 可用池 | `python3 tools/scripts/agent/nyx/nyx.py pools` |
+| 查指定修订的工具文件 / 目录容量余量 | `mise --quiet -C Meta/tool-source-headroom exec http:trureturing-tool-headroom -- /usr/bin/env -C "$PWD" trureturing-tool-headroom HEAD` |
+| 提取定理前的节级假设 | `mise --quiet exec http:trureturing-research-readouts -- trureturing-research-readouts section-context <源文件.md> <定理号>` |
+| Nyx 提问(oracle broker 单次流式调用) | `mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask <brief文件> <输出文件>` |
+| 查看 Nyx 可用池 | `mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker pools` |
 | 抓取网页或 PDF(可选 NyxID Firecrawl；文献读取路线见第 5.11 条) | `nyxid proxy request api-firecrawl v1/scrape -m POST -H "Content-Type:application/json" -d '{"url":"<地址>","formats":["markdown"]}' --output json` |
 
 ### CLAUDE §3.5 用途样本读数

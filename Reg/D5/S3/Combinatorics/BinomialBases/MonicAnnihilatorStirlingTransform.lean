@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.BinomialBases.MonicAnnihilatorStirlingTransform
 import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -487,5 +488,76 @@ noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
   options := #[] }
 
 end Bases
+
+namespace Audit
+
+abbrev signature : Signature := Reg.Support.SingleDependentReadout.signature
+  Unit (fun _ => ℕ) (fun _ => Polynomial ℂ)
+
+noncomputable def actual : Realization signature :=
+  realize signature (fun _ _ n => newton 0 0 n) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ n : ℕ, r.readout () () n = (Polynomial.X : Polynomial ℂ) ^ n
+
+private noncomputable def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem zero_not_law : ¬ arena.Law zeroReadout := by
+  intro h
+  have hz : (0 : Polynomial ℂ) = (Polynomial.X : Polynomial ℂ) ^ (0 : ℕ) := h 0
+  exact zero_ne_one (by simpa only [pow_zero] using hz)
+
+noncomputable def registration : Registration arena (type_of% (@newton_zero_zero)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨newton_zero_zero, zeroReadout, zero_not_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ zero_not_law
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    intro h
+    change newton 0 0 0 = newton 0 0 1 at h
+    rw [newton_zero_zero 0, newton_zero_zero 1] at h
+    have hcoeff := congrArg (fun p : Polynomial ℂ => p.coeff 0) h
+    exact one_ne_zero (by
+      simpa only [pow_zero, pow_one, Polynomial.coeff_one_zero, Polynomial.coeff_X_zero]
+        using hcoeff)
+
+noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
+    (@newton_zero_zero)
+    (type_of% (realize signature (fun _ _ n => newton 0 0 n) (fun e => nomatch e))) Type Unit where
+  unitName := `D5.S3.Combinatorics.BinomialBases.MonicAnnihilatorStirlingTransform.newton_zero_zero.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.BinomialBases.MonicAnnihilatorStirlingTransform.Audit.registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n => newton 0 0 n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.BinomialBases.MonicAnnihilatorStirlingTransform
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Audit
 
 end Reg.D5.S3.Combinatorics.BinomialBases.MonicAnnihilatorStirlingTransform

@@ -6,7 +6,8 @@ title: Divided Differences
 doi: null
 url: https://arxiv.org/abs/math/0502036
 claim: Newton interpolation and divided differences, including the scalar mean-value theorem.
-strata_touched: []
+strata_touched:
+  - D5/S3/Analytic/Interpolation/ImaginaryRootJetBound
 license: citation-only
 triage: anchor
 ---
@@ -23,4 +24,6 @@ The derivative-to-monomial coefficient budget in UniformCoefficientBudget combin
 - Version: arXiv:math/0502036v1, submitted 2005-02-01 at 23:34:54 UTC.
 - The abstract record identifies C. de Boor, *Divided Differences*, and the journal reference *Surveys in Approximation Theory* 1 (2005), 46–69.
 
-The abstract page returned HTTP 200 on 2026-10-11 UTC. Locator verification covers its bibliographic metadata and submission history; the full paper was not inspected for this locator check.
+- Section 9, printed pp. 63–64, gives the contour representation in equations (50)–(51) and the Genocchi–Hermite integral representation in equation (52), including discussion of repeated interpolation sites. [Versioned source](https://arxiv.org/pdf/math/0502036v1#page=18)
+
+This reference supplies divided-difference background for the pure exponential case of the imaginary-root factorization. The closed-window residual bound itself uses the ordered first-order differential operators and the norm comparison argument.

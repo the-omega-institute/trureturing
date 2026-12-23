@@ -543,63 +543,72 @@ private lemma sqrtConcave (t : ℝ) (ht : t ≤ 1) :
 private lemma radicand_pos (t : ℝ) (ht : t ≤ 1) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     0 < 1 - t*r := sub_pos.mpr ((mul_le_of_le_one_left hr.1.le ht).trans_lt hr.2)
 
+/-- Rationalize the difference between normalized costs at two scales. -/
+lemma normalizedCost_sub_scale_eq {t s r : ℝ} (ht : t ≤ 1) (hs : s ≤ 1)
+    (hr : r ∈ Ioo 0 1) :
+    normalizedCost t r - normalizedCost s r =
+      (s - t) * (r⁻¹ * (1 - r)⁻¹ * (Real.sqrt (1 - t * r) + Real.sqrt (1 - s * r))⁻¹) +
+        (s - t) / 4 * r⁻¹ := by
+  let p := Real.sqrt (1 - t * r)
+  let q := Real.sqrt (1 - s * r)
+  have hp := radicand_pos t ht hr
+  have hq := radicand_pos s hs hr
+  have hsum : 0 < p + q := add_pos (Real.sqrt_pos.2 hp) (Real.sqrt_pos.2 hq)
+  have hpq : p ^ 2 = 1 - t * r := Real.sq_sqrt hp.le
+  have hqq : q ^ 2 = 1 - s * r := Real.sq_sqrt hq.le
+  unfold normalizedCost
+  symm
+  change (s - t) * (r⁻¹ * (1 - r)⁻¹ * (p + q)⁻¹) + (s - t) / 4 * r⁻¹ =
+    (1 + p) / (r ^ 2 * (1 - r)) - t / (4 * r) -
+      ((1 + q) / (r ^ 2 * (1 - r)) - s / (4 * r))
+  field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne', hsum.ne']
+  linear_combination -4 * hpq + 4 * hqq
+
 private lemma normalizedCost_sub_endpoint_eq {t r : ℝ} (ht : t ≤ 1)
     (hr : r ∈ Ioo 0 1) :
     normalizedCost t r - normalizedCost 1 r =
       (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (Real.sqrt (1 - t * r) + Real.sqrt (1 - r))⁻¹) +
         (1 - t) / 4 * r⁻¹ := by
-  let s := Real.sqrt (1 - t * r)
-  let q := Real.sqrt (1 - r)
-  have hs := radicand_pos t ht hr
-  have hq := sub_pos.mpr hr.2
-  have hsum : 0 < s + q := add_pos (Real.sqrt_pos.2 hs) (Real.sqrt_pos.2 hq)
-  have hsq : s ^ 2 = 1 - t * r := Real.sq_sqrt hs.le
-  have hqq : q ^ 2 = 1 - r := Real.sq_sqrt hq.le
-  unfold normalizedCost
-  simp only [one_mul]
-  symm
-  change (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (s + q)⁻¹) + (1 - t) / 4 * r⁻¹ =
-    (1 + s) / (r ^ 2 * (1 - r)) - t / (4 * r) -
-      ((1 + q) / (r ^ 2 * (1 - r)) - 1 / (4 * r))
-  field_simp [hr.1.ne', hq.ne', hsum.ne']
-  linear_combination -4 * hsq + 4 * hqq
+  simpa only [one_mul] using normalizedCost_sub_scale_eq ht le_rfl hr
 
-private lemma deltaConvex {t : ℝ} (ht : t ≤ 1) :
-    ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => normalizedCost t r - normalizedCost 1 r) := by
-  let s (r : ℝ) := Real.sqrt (1-t*r)
-  let q (r : ℝ) := Real.sqrt (1-r)
-  have hq : ConcaveOn ℝ (Ioo (0 : ℝ) 1) q := by simpa [q] using sqrtConcave 1 le_rfl
-  have hs : ConcaveOn ℝ (Ioo (0 : ℝ) 1) s := sqrtConcave t ht
-  have hadd (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) 1) : 0 < s r + q r :=
-    add_pos (Real.sqrt_pos.2 (radicand_pos t ht hr)) (Real.sqrt_pos.2 (sub_pos.mpr hr.2))
+/-- The cost at the smaller scale exceeds the cost at the larger scale by a convex function of the legal ratio. -/
+lemma normalizedCost_sub_scale_convex {t s : ℝ} (ht : t ≤ s) (hs : s ≤ 1) :
+    ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => normalizedCost t r - normalizedCost s r) := by
+  let p (r : ℝ) := Real.sqrt (1-t*r)
+  let q (r : ℝ) := Real.sqrt (1-s*r)
+  have hq : ConcaveOn ℝ (Ioo (0 : ℝ) 1) q := sqrtConcave s hs
+  have hp : ConcaveOn ℝ (Ioo (0 : ℝ) 1) p := sqrtConcave t (ht.trans hs)
+  have hadd (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) 1) : 0 < p r + q r :=
+    add_pos (Real.sqrt_pos.2 (radicand_pos t (ht.trans hs) hr)) (Real.sqrt_pos.2 (radicand_pos s hs hr))
   have hA : ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => -Real.log r) :=
     negLogConcave (concaveOn_id (convex_Ioo ..)) (fun _ hr => hr.1)
   have hB : ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => -Real.log (1-r)) :=
     negLogConcave ((concaveOn_const (c := (1 : ℝ)) (convex_Ioo ..)).sub
       (convexOn_id (convex_Ioo ..))) (fun _ hr => sub_pos.mpr hr.2)
-  have hC := negLogConcave (hs.add hq) hadd
-  let f (r : ℝ) := -Real.log r + -Real.log (1-r) + -Real.log (s r + q r)
+  have hC := negLogConcave (hp.add hq) hadd
+  let f (r : ℝ) := -Real.log r + -Real.log (1-r) + -Real.log (p r + q r)
   have hf : ConvexOn ℝ (Ioo (0 : ℝ) 1) f := (hA.add hB).add hC
   have hx := convex_exp_convex hf
   have hi := convex_exp_convex hA
-  have h := (hx.smul (c := 1-t) (sub_nonneg.mpr ht)).add
-    (hi.smul (c := (1-t)/4) (by positivity))
+  have h := (hx.smul (c := s-t) (sub_nonneg.mpr ht)).add
+    (hi.smul (c := (s-t)/4) (by positivity))
   apply h.congr
   intro r hr
   simp only [Pi.add_apply, smul_eq_mul, f, Real.exp_add, Real.exp_neg,
     Real.exp_log hr.1, Real.exp_log (sub_pos.mpr hr.2), Real.exp_log (hadd r hr)]
-  exact (normalizedCost_sub_endpoint_eq ht hr).symm
+  exact (normalizedCost_sub_scale_eq (ht.trans hs) hs hr).symm
 
 private theorem normalizedCost_strongConvex_uniform {t : ℝ} (ht : t ≤ 1) :
     StrongConvexOn (Ioo (0 : ℝ) 1) 128 (normalizedCost t) := by
   rw [strongConvexOn_iff_convex]
-  apply ((deltaConvex ht).add endpointConvex).congr
+  apply ((normalizedCost_sub_scale_convex ht le_rfl).add endpointConvex).congr
   intro r hr
   unfold endpointResidual
   simp only [Pi.add_apply, Real.norm_eq_abs, sq_abs]
   ring
 
-private theorem threeDesignCost_scale_compare {t x y : ℝ} (ht : t ∈ Ioc 0 1)
+/-- At fixed inner-to-outer ratio, taking full depth lowers the cost scaled by the cube of the outer ratio. -/
+theorem threeDesignCost_scale_compare {t x y : ℝ} (ht : t ∈ Ioc 0 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
     threeDesignCost t (x / y) 1 ≤ y ^ 3 * threeDesignCost t x y := by
   have hy0 : 0 < y := hx.trans hxy

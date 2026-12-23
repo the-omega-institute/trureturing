@@ -6,7 +6,6 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from types import ModuleType
 import unittest
 from unittest.mock import Mock, patch
 
@@ -24,10 +23,9 @@ class BackendScheduling(unittest.TestCase):
             pin = {"name": "omegamath", "rev": "a" * 40, "configFile": "lakefile.toml"}
             (root / "lake-manifest.json").write_text(json.dumps({"version": "1.3.0", "packages": [pin]}))
             donor = Mock()
-            donor.strict_config.side_effect = AssertionError("the hosted projection is not the strict build")
             common = root / "common"
             with patch.multiple(host_lake, ROOT=root, UPSTREAM=package), \
-                 patch.object(host_lake, "foundation", return_value=donor):
+                 patch.object(host_lake, "upstream_portable", return_value=donor):
                 for label, fn, args, options in (
                     ("reference", donor.reference_config, (), {"reference": True}),
                     ("strict", donor.isolated_config, (), {"strict": True}),
@@ -50,50 +48,38 @@ class BackendScheduling(unittest.TestCase):
                 key = "c" * 64
                 descriptor = package / "hosted.toml"
                 descriptor.write_text(f'buildDir = "build"\nleanLibDir = {json.dumps(str(view))}\n')
-                donor.lake_layout.return_value = (["lake", "-f", descriptor], view)
+                donor.hosted_overlay.return_value = descriptor
                 command, libraries = host_lake.lake_layout(True, False, hosted=(view, key))
-                donor.lake_layout.assert_called_once_with(True, hosted=(view, key))
+                donor.hosted_overlay.assert_called_once_with((view, key))
                 self.assertEqual(libraries["OmegaInit"], view)
                 root_config = tomllib.loads(Path(command[command.index("-f") + 1]).read_text())
                 self.assertIn("-Dweak.omegaHostedBasis=" + key, root_config["moreLeanArgs"])
 
-    def test_pinned_sibling_wins_and_import_state_survives_failure(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary).resolve()
-            source = root / "src"
-            checks = source / "OmegaChecks"
-            checks.mkdir(parents=True)
-            (checks / "strict_lake.py").write_text("owner = 'pinned strict'\n")
-            (checks / "hosted.py").write_text("owner = 'pinned hosted'\n")
-            script = ("import hosted, strict_lake\n"
-                      "owners = (hosted.owner, strict_lake.owner)\n"
-                      "assert owners == ('pinned hosted', 'pinned strict')\n")
-            (checks / "portable.py").write_text(script)
-            collision = ModuleType("hosted")
-            collision.owner = "host"
-            original_path = sys.path
-            path_entries = original_path[:]
-            self.addCleanup(host_lake.foundation.cache_clear)
-            self.addCleanup(host_lake.upstream_portable.cache_clear)
-            with patch.multiple(host_lake, ROOT=root, UPSTREAM_SRC=source), \
-                 patch.dict(sys.modules, {"strict_lake": None, "hosted": collision}):
-                host_lake.foundation.cache_clear()
-                host_lake.upstream_portable.cache_clear()
-                self.assertEqual(host_lake.upstream_portable().owners, ("pinned hosted", "pinned strict"))
-                self.assertIs(sys.path, original_path)
-                self.assertEqual(sys.path, path_entries)
-                self.assertIs(sys.modules["hosted"], collision)
-                self.assertIsNone(sys.modules["strict_lake"])
-                host_lake.upstream_portable.cache_clear()
-                (checks / "portable.py").write_text(script + "import sys\nsys.path.clear()\n"
-                                                    "raise RuntimeError('failed after sibling imports')\n")
-                with self.assertRaisesRegex(RuntimeError, "failed after sibling imports"):
-                    host_lake.upstream_portable()
-                self.assertIs(sys.path, original_path)
-                self.assertEqual(sys.path, path_entries)
-                self.assertIs(sys.modules["hosted"], collision)
-                self.assertIn("strict_lake", sys.modules)
-                self.assertIsNone(sys.modules["strict_lake"])
+    def test_package_uses_pinned_lean_tools_and_host_python(self):
+        package = host_lake.upstream_portable()
+        self.assertEqual(Path(package.__file__).parent, Path(host_lake.__file__).parent)
+        self.assertEqual(package.GENERATOR, host_lake.UPSTREAM_SRC / "OmegaChecks/InitPort/Hosted.lean")
+        self.assertEqual(package.MATHLIB, host_lake.REFERENCE)
+
+    def test_package_rejects_forged_exclusions(self):
+        package = host_lake.upstream_portable()
+        for name, chain in [("D5.A", ["D5.B"]), ("D5.A", []), ("OmegaInit.Nat", ["OmegaInit.Nat"])]:
+            response = json.dumps({"mathlibOnly": {name: chain}})
+            with self.subTest(name=name, chain=chain), patch.object(package, "output", return_value=response):
+                with self.assertRaises(RuntimeError):
+                    package.backend_plan("build/lib/lean", [name], prepared=True)
+
+    def test_package_rejects_changed_snapshot(self):
+        package = host_lake.upstream_portable()
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            artifact = tree / "A.olean"
+            artifact.write_bytes(b"original")
+            snapshots = {tree: package.artifact_snapshot(tree)}
+            package.verify_artifact_snapshots(snapshots)
+            artifact.write_bytes(b"modified")
+            with self.assertRaisesRegex(RuntimeError, "staged artifacts changed"):
+                package.verify_artifact_snapshots(snapshots)
 
     def test_marker_changes_and_transitive_targets(self):
         with tempfile.TemporaryDirectory(prefix="omega-scheduling-") as directory:
@@ -102,7 +88,7 @@ class BackendScheduling(unittest.TestCase):
                 shutil.copyfile(ROOT / filename, project / filename)
             checks = project / "src/D5Checks"
             checks.mkdir(parents=True)
-            for filename in ("portable.py", "host_lake.py"):
+            for filename in ("portable.py", "host_lake.py", "omega_package.py"):
                 shutil.copyfile(ROOT / "src/D5Checks" / filename, checks / filename)
             subprocess.run(["git", "init", "--quiet"], cwd=project, check=True)
             (project / ".lake").mkdir()

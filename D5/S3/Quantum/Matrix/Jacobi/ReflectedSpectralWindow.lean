@@ -50,7 +50,7 @@ private theorem pair_re (a b x y t : ℝ) :
         Complex.exp ((-(y * t) : ℝ) * Complex.I)) by push_cast; ring]
   rw [← Complex.exp_add, hsum, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
 
-private theorem amplitude_energy {ι : Type*} [Fintype ι] (freq c : ι → ℝ) (t : ℝ) :
+theorem amplitude_energy {ι : Type*} [Fintype ι] (freq c : ι → ℝ) (t : ℝ) :
     ‖amplitude freq c t‖ ^ 2 = ∑ i, ∑ j, c i * c j * Real.cos ((freq i - freq j) * t) := by
   calc
     ‖amplitude freq c t‖ ^ 2 = (amplitude freq c t * (starRingEnd ℂ) (amplitude freq c t)).re := by
@@ -215,7 +215,7 @@ private theorem simple_eigenvector_span {ι : Type*} [Fintype ι] [DecidableEq �
       (by simp)
 
 /-- Reflection of coordinates preserves the absolute value of each eigenvector entry. -/
-private theorem reflected_entry_abs {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem reflected_entry_abs {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : _root_.Matrix ι ι ℝ} (hA : A.IsHermitian) (hinj : Function.Injective hA.eigenvalues)
     (ρ : ι ≃ ι) (hinv : Function.Involutive ρ)
     (hρ : ∀ x y, A (ρ x) (ρ y) = A x y) (i x : ι) :
@@ -253,7 +253,7 @@ noncomputable def evolution {ι : Type*} [Fintype ι] [DecidableEq ι]
   NormedSpace.exp ((-Complex.I * (t : ℂ)) • A.map Complex.ofReal)
 
 /-- Expand the actual matrix exponential in the signed real endpoint weights. -/
-private theorem evolution_entry {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem evolution_entry {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : _root_.Matrix ι ι ℝ} (hA : A.IsHermitian) (t : ℝ) (x y : ι) :
     evolution A t y x =
       amplitude (fun j => -hA.eigenvalues j)
@@ -330,13 +330,13 @@ private theorem reflected_transition_average {ι : Type*} [Fintype ι] [Decidabl
 open CentralSqrtTwoDefectGap
 open D5.S3.Quantum.Algebra.ZeitlinSixJ.Recurrence (jacobiMatrix upperBand)
 
-private theorem central_hermitian (n : ℕ) :
+theorem central_hermitian (n : ℕ) :
     (centralDefect (n + 1) (by omega)).IsHermitian := by
   rw [Matrix.isHermitian_iff_isSymm]
   unfold centralDefect jacobiMatrix
   simp [Matrix.IsSymm, Matrix.transpose_add, add_assoc, add_comm, add_left_comm]
 
-private theorem central_reflection (n : ℕ) (i j : Fin (2 * (n + 1) - 1 + 1)) :
+theorem central_reflection (n : ℕ) (i j : Fin (2 * (n + 1) - 1 + 1)) :
     centralDefect (n + 1) (by omega) i.rev j.rev =
       centralDefect (n + 1) (by omega) i j := by
   have hleft : i.rev.val + 1 = j.rev.val ↔ j.val + 1 = i.val := by
@@ -367,7 +367,7 @@ noncomputable def spectralDifferences {ι : Type*} [Fintype ι] [DecidableEq ι]
   ((Finset.univ.product Finset.univ).filter (fun ij : ι × ι => ij.1 ≠ ij.2)).image
     (fun ij => |freq ij.1 - freq ij.2|)
 
-private theorem spectralDifferences_nonempty {ι : Type*} [Fintype ι] [DecidableEq ι] [Nontrivial ι]
+theorem spectralDifferences_nonempty {ι : Type*} [Fintype ι] [DecidableEq ι] [Nontrivial ι]
     (freq : ι → ℝ) : (spectralDifferences freq).Nonempty := by
   obtain ⟨i, j, h⟩ := exists_pair_ne ι
   exact ⟨_, Finset.mem_image.mpr ⟨(i, j), by simp [h], rfl⟩⟩

@@ -1,12 +1,8 @@
 """Dispatch verified compiler units and physical shards for one pinned publication."""
 
 import argparse
-import base64
 from collections import deque
 from datetime import timedelta
-import gzip
-import hashlib
-import io
 import math
 import json
 import os
@@ -18,14 +14,12 @@ import tempfile
 import threading
 import time
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from urllib.parse import urlencode
-import zipfile
 
 
 WORKFLOW = "ci-lean-generation-compile.yml"
-CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
-SHA = re.compile(r"[0-9a-f]{40}")
-DIGEST = re.compile(r"[0-9a-f]{64}")
+MATRIX_PROFILE = Path("release-workflow/Meta/compiler-matrix-publisher")
 DISPATCH_INPUT_LIMIT = 65_535
 INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
 RUN_PAGE_CACHE_LIMIT = 4 * 1024 * 1024
@@ -46,158 +40,126 @@ def valid_ids(values, valid):
     return isinstance(values, list) and all(valid(v) for v in values) and len(values) == len(set(values))
 
 
-def validate_receipts(plan, receipts):
-    units = plan["compiler_dag"]["units"]
+def check_publisher(command, request, profile=None, *, archive=None, data_path=None):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "request.json"
+        path.write_text(json.dumps(request, separators=(",", ":")))
+        args = [ready_publisher(profile or READY_PROFILE), command, str(path)]
+        if archive is not None:
+            payload = path.with_name("result.zip")
+            payload.write_bytes(archive)
+            args.append(str(payload))
+        if data_path is not None:
+            args.append(str(data_path))
+        result = subprocess.run(args, capture_output=True, text=True)
+        if result.returncode:
+            raise ValueError(result.stderr.strip() or f"{command} rejected the request")
+        if result.stdout:
+            return json.loads(result.stdout)
+
+
+def validate_receipts(plan, receipts, profile=None):
     if not isinstance(receipts, dict):
         raise ValueError("compiler receipts must be keyed by unit")
-    for key, row in receipts.items():
-        unit = units.get(key)
-        if not unit or not isinstance(row, dict) or any(
-                row.get(field) != unit[field] for field in ("key", "asset", "fingerprint", "members", "artifact_kind")):
-            raise ValueError(f"receipt does not match planned unit {key}")
-        if (type(row.get("bytes")) is not int or row["bytes"] <= 0 or not isinstance(row.get("sha256"), str)
-                or not DIGEST.fullmatch(row["sha256"]) or not isinstance(row.get("version"), str)
-                or not row["version"]):
-            raise ValueError(f"missing compiler artifact identity for {key}")
+    if not receipts:
+        return
+    units = plan["compiler_dag"]["units"]
+    selected = {key: units[key] for key in receipts if key in units}
+    check_publisher("check-compiler-results", dict(units=selected, receipts=receipts), profile)
+
+
+READY_PROFILE = Path("release-workflow/Meta/compiler-ready")
+
+
+@lru_cache(maxsize=2)
+def ready_publisher(profile):
+    profile = profile.resolve(strict=True)
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    path = subprocess.check_output(
+        ["mise", "-q", "-C", str(profile), "exec", "http:trureturing-compiler-cache",
+         "--", "/usr/bin/which", "trureturing-compiler-publication"], text=True, env=env).strip()
+    if not Path(path).is_absolute():
+        raise ValueError("invalid compiler batch publisher")
+    return path
 
 
 class ReadyUnits:
-    """Select ready batches and resolve their transitive prerequisite receipts."""
+    """Track assignments and project receipts for the pinned scheduler."""
 
     def __init__(self, units, keys, receipts):
         self.units = units
+        self.required = set(keys)
         self.receipts = dict(receipts)
-        self.waiting = set(keys) - self.receipts.keys()
-        self.successors = {key: [] for key in keys}
-        for child in keys:
-            for parent in self.units[child]["deps"]:
-                if parent in self.successors:
-                    self.successors[parent].append(child)
+        self.waiting = self.required - self.receipts.keys()
+        self.graph = {key: {"rank": units[key]["rank"], "deps": units[key]["deps"]} for key in keys}
 
-    def take_units(self, unit_size, slots=None):
-        selected = self.unit_batch(self.waiting, self.receipts, unit_size, slots)
-        self.waiting.difference_update(selected)
-        return selected or None
+    def batches(self, profile, mode, lanes, unit_size, shard_size, slots, limit):
+        request = dict(units=self.graph, waiting=sorted(self.waiting), received=sorted(self.receipts),
+                       lanes=lanes, mode=mode, unit_size=unit_size, shard_size=shard_size, slots=slots, limit=limit)
+        return self.query(profile, "ready-compiler-batches", request)
 
-    def unit_batch(self, waiting, receipts, unit_size, slots):
-        ready = sorted((key for key in waiting if set(self.units[key]["deps"]).issubset(receipts)),
-                       key=lambda key: (-self.units[key]["rank"], key))
-        if not ready:
+    @staticmethod
+    def query(profile, command, request):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ready.json"
+            path.write_text(json.dumps(request, separators=(",", ":")))
+            return json.loads(subprocess.check_output([ready_publisher(profile), command, str(path)]))
+
+    def receipt_groups(self, profile, groups, plan):
+        if not groups:
             return []
-        # Spread the ready frontier across the runners useful for the remaining work.
-        # Independent leaves can share setup, while a narrow frontier can start immediately.
-        runners = math.ceil(len(waiting) / unit_size)
-        if slots is not None:
-            runners = min(runners, slots)
-        # Fill triples when possible, and at least half of larger configured batches.
-        # Continue an unbranched dependency path up to the full batch size.
-        target = min(unit_size, max(3, (unit_size + 1) // 2, math.ceil(len(ready) / runners)))
-        selected = []
-        available = set(receipts)
-        for root in ready:
-            key = root
-            while True:
-                selected.append(key)
-                available.add(key)
-                children = self.successors[key]
-                if len(selected) == unit_size or len(children) != 1:
-                    break
-                key = children[0]
-                if key not in waiting or key in available or not available.issuperset(self.units[key]["deps"]):
-                    break
-            if len(selected) >= target:
-                break
-        return selected
-
-    def dependency_receipts(self, keys):
-        needed = set(keys)
-        frontier = list(needed)
-        while frontier:
-            parents = set(self.units[frontier.pop()]["deps"]) - needed
-            needed.update(parents)
-            frontier.extend(parents)
-        return {key: self.receipts[key] for key in sorted(needed & self.receipts.keys())}
+        units = {k: {"deps": u["deps"], "members": u.get("members")} for k, u in self.units.items()}
+        request = dict(units=units, received=sorted(self.receipts))
+        if any(phase == "shards" for phase, _ in groups):
+            request.update(lanes=plan["lanes"], shards={k: {"members": s["members"]}
+                                                       for k, s in plan["shards"].items()})
+        projected = []
+        # One refresh can cover failures from several 256-job workflows.
+        for offset in range(0, len(groups), 256):
+            chunk = groups[offset:offset + 256]
+            scopes = self.query(profile, "compiler-receipt-scopes", dict(request, groups=chunk))
+            if not isinstance(scopes, list) or len(scopes) != len(chunk):
+                raise ValueError("incomplete compiler receipt scopes")
+            for keys in scopes:
+                if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.receipts):
+                    raise ValueError("invalid compiler receipt scope")
+                projected.append({key: self.receipts[key] for key in keys})
+        return projected
 
 
 class Schedule(ReadyUnits):
     def __init__(self, plan, pending, receipts):
         self.units = plan["compiler_dag"]["units"]
         self.plan = plan
-        validate_receipts(plan, receipts)
+        request = dict(units=self.units, lane_count=len(plan["lanes"]), pending=pending, receipts=receipts)
+        check_publisher("check-compiler-schedule", request)
         keys, lanes = pending["units"], pending["lanes"]
-        if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
-            raise ValueError("unknown or duplicate pending compiler unit")
-        if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
-            raise ValueError("unknown or duplicate pending physical lane")
-        self.required = set(keys)
         super().__init__(self.units, keys, receipts)
         self.lanes = set(lanes)
         self.finished_lanes = set(range(len(plan["lanes"]))) - self.lanes
         self.lane_units = pending["lane_units"]
-        if set(self.lane_units) != {str(n) for n in lanes}:
-            raise ValueError("missing or unexpected physical lane dependency list")
-        known = set(keys) | self.receipts.keys()
-        for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
-            if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
-                raise ValueError("physical plan omits a compiler prerequisite")
 
-        self.lane_receipts = {}
-        owners = {n: k for k, row in self.units.items() for n in row["members"]}
-        for lane in lanes:
-            # Include already assembled pieces too. The worker uses their receipt
-            # identities to rediscover any physical splits after an interruption.
-            groups = (plan["shards"][group] for group in plan["lanes"][lane])
-            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
-
-    def take_serial_units(self, unit_size, slots):
-        # Replay whole normal batches while one worker owns the only ready frontier.
-        waiting = self.waiting.copy()
-        received = set(self.receipts)
-        selected = []
-        while waiting and len(selected) < unit_size:
-            batch = self.unit_batch(waiting, received, unit_size, slots)
-            if not batch or len(selected) + len(batch) > unit_size:
-                break
-            waiting.difference_update(batch)
-            if any(received.issuperset(self.units[k]["deps"]) for k in waiting):
-                break  # Another batch can run in parallel at this boundary.
-            selected.extend(batch)
-            received.update(batch)
-            if any(received.issuperset(self.lane_units[str(lane)]) for lane in self.lanes):
-                break  # Publish this batch's receipts as soon as a shard can start.
-        if not any(len(set(self.units[k]["deps"]).intersection(selected)) > 1 for k in selected):
-            return None  # Leave independent branches to the usual scheduler.
-        self.waiting.difference_update(selected)
-        return selected
+    def take_batches(self, unit_size, shard_size, slots, limit):
+        if not self.waiting and not self.lanes:
+            return []
+        lanes = {str(n): self.lane_units[str(n)] for n in self.lanes}
+        groups = self.batches(READY_PROFILE, "dispatch", lanes, unit_size, shard_size, slots, limit)
+        for phase, keys in groups:
+            (self.lanes if phase == "shards" else self.waiting).difference_update(keys)
+        return groups
 
     def take(self, unit_size, shard_size, slots=None):
-        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
-        if ready:
-            selected = ready[:shard_size]
-            self.lanes.difference_update(selected)
-            return "shards", selected
-        selected = None
-        if self.waiting and self.required.difference(self.receipts) == self.waiting:
-            selected = self.take_serial_units(unit_size, slots)
-        selected = selected or self.take_units(unit_size, slots)
-        return ("units", selected) if selected else None
-
-    def assignment_receipts(self, phase, assignment):
-        if phase == "shards":
-            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
-        else:
-            needed = set(assignment)
-        return self.dependency_receipts(needed)
+        batches = self.take_batches(unit_size, shard_size, slots, 1)
+        return tuple(batches[0]) if batches else None
 
     def accept(self, phase, assignment, result):
+        units = {key: self.units[key] for key in assignment if key in self.units}
+        check_publisher("check-compiler-batch", dict(phase=phase, assignment=assignment,
+                                                   units=units, receipts=result))
         if phase == "shards":
-            if result != {"lanes": assignment} or not valid_ids(result["lanes"], lambda n: type(n) is int):
-                raise ValueError("incomplete or unexpected physical shard result")
             self.finished_lanes.update(assignment)
             return
-        if not isinstance(result, dict) or set(result) != set(assignment):
-            raise ValueError("incomplete or unexpected compiler unit result")
-        validate_receipts(self.plan, result)
         self.receipts.update(result)
 
 
@@ -220,11 +182,50 @@ def http_diagnostic(status, headers):
     return ", ".join(parts)
 
 
+@lru_cache(maxsize=2)
+def dispatch_classifier(profile):
+    profile = profile.resolve(strict=True)
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    path = subprocess.check_output(
+        ["mise", "-q", "-C", str(profile), "exec", "http:chrono-ci-dispatch",
+         "--", "/usr/bin/which", "chrono-ci"], text=True, env=env).strip()
+    if not Path(path).is_absolute():
+        raise ValueError("invalid workflow dispatch classifier")
+    return path
+
+
+def dispatch_reply(classifier, profile, endpoint, result, attempt):
+    stderr = result.stderr.decode(errors="replace").strip()
+    observation = dict(success=result.returncode == 0, attempt=attempt, now=int(time.time()),
+                       stdout=result.stdout.decode(errors="replace"), stderr=stderr)
+    try:
+        reply = json.loads(subprocess.check_output(
+            [classifier, "classify-workflow-dispatch"], input=json.dumps(observation).encode(),
+            cwd=profile, timeout=30))
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        raise RuntimeError(f"unconfirmed GitHub {endpoint} after classifier failure") from error
+    if not isinstance(reply, dict):
+        raise RuntimeError("invalid workflow dispatch reply")
+    action = reply.get("action")
+    if action == "run" and type(reply.get("id")) is int and reply["id"] > 0:
+        return {"workflow_run_id": reply["id"]}
+    diagnostic = ": ".join(filter(None, (str(reply.get("diagnostic", "")), stderr)))
+    if action == "reject":
+        raise DispatchRejected(f"GitHub {endpoint}: {diagnostic}")
+    delay = reply.get("seconds")
+    if action == "retry" and attempt < 4 and type(delay) is int and delay > 0:
+        print(f"GitHub rate limit for {endpoint}; retry in {delay}s ({diagnostic})", file=sys.stderr, flush=True)
+        time.sleep(delay)
+        return None
+    raise RuntimeError(f"unconfirmed GitHub {endpoint}: {diagnostic}")
+
+
 class GitHubAPI:
     def __init__(self, repo):
         self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False, deadline=None, page_cache=None, decode_json=False):
+    def api(self, endpoint, *, payload=None, pages=False, page_cache=None, decode_json=False, headers_out=None):
         command = ["gh", "api", "--allow-escape-sequences"]
         saved = None
         if page_cache is not None:
@@ -240,20 +241,24 @@ class GitHubAPI:
         if include_headers:
             command.append("--include")
         if payload is not None:
+            # Load the protected controller's pin only when submitting work, before the first POST.
+            classifier = dispatch_classifier(self.dispatch_profile)
             command.extend(["--method", "POST", "--input", "-"])
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
         for attempt in range(4):
-            timeout = 120 if deadline is None else min(120, deadline - time.monotonic())
-            if timeout <= 0:
-                raise TimeoutError(f"deadline for GitHub {endpoint}")
             try:
-                result = subprocess.run(command, input=data, capture_output=True, timeout=timeout)
+                result = subprocess.run(command, input=data, capture_output=True, timeout=120)
             except subprocess.TimeoutExpired:
                 delay = 2 ** attempt
-                if payload is not None or attempt == 3 or (deadline is not None and time.monotonic() + delay >= deadline):
+                if payload is not None or attempt == 3:
                     raise
                 time.sleep(delay)
+                continue
+            if payload is not None:
+                accepted = dispatch_reply(classifier, self.dispatch_profile, endpoint, result, attempt + 1)
+                if accepted is not None:
+                    return accepted
                 continue
             body = result.stdout
             headers = {}
@@ -272,28 +277,22 @@ class GitHubAPI:
                     raise RuntimeError(f"unexpected HTTP 304 for GitHub {endpoint}")
                 if etag and etag.removeprefix("W/") != saved[0].removeprefix("W/"):
                     page_cache.clear()
-                    return self.api(endpoint, deadline=deadline, page_cache=page_cache, decode_json=decode_json)
+                    return self.api(endpoint, page_cache=page_cache, decode_json=decode_json, headers_out=headers_out)
                 body = saved[1]
             if not result.returncode or status == "304":
                 if page_cache is not None and status != "304":
                     page_cache.clear()
                     if status == "200" and re.fullmatch(r'(?:W/)?"[!#-~]*"', etag) and len(body) <= RUN_PAGE_CACHE_LIMIT:
                         page_cache[endpoint] = (etag, body)
+                if headers_out is not None:
+                    headers_out.clear()
+                    headers_out.update(headers)
                 if not decode_json:
                     return body
-                if not body.strip() and (payload is None or status == "204"):
-                    return None
-                try:
-                    return json.loads(body)
-                except ValueError as error:
-                    if payload is None:
-                        raise
-                    diagnostic = ": ".join(filter(None, (http_diagnostic(status, headers), str(error))))
-                    raise RuntimeError(f"GitHub {endpoint}: {diagnostic}") from error
+                return json.loads(body) if body.strip() else None
             message = result.stderr.decode(errors="replace").strip()
-            # Only an actual rejection can authorize a second POST. Paginated GETs
-            # omit headers, so they may also use gh's status diagnostic for backoff.
-            if not status and payload is None and (match := re.search(r"\bHTTP (\d{3})\b", message)):
+            # Paginated GETs omit headers, so they can use gh's status diagnostic for backoff.
+            if not status and (match := re.search(r"\bHTTP (\d{3})\b", message)):
                 status = match[1]
             diagnostic = ": ".join(filter(None, (http_diagnostic(status, headers), message)))
             forbidden = status == "403"
@@ -301,9 +300,7 @@ class GitHubAPI:
                 headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
             temporary = status in ("404", "408", "500", "502", "503", "504") or (not status and any(
                 reason in message.lower() for reason in ("timed out", "i/o timeout", "connection reset", "unexpected eof", "tls handshake")))
-            if attempt == 3 or not (limited or (temporary and payload is None)):
-                if payload is not None and status in ("400", "401", "403", "404", "405", "410", "413", "415", "422", "429"):
-                    raise DispatchRejected(f"GitHub {endpoint}: {diagnostic}")
+            if attempt == 3 or not (limited or temporary):
                 raise RuntimeError(f"GitHub {endpoint}: {diagnostic}")
             delay = 60 * 2 ** attempt if limited else 2 ** attempt
             if limited and (after := headers.get("retry-after")):
@@ -316,8 +313,6 @@ class GitHubAPI:
                         pass
             if limited and headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
                 delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
-            if deadline is not None and time.monotonic() + delay >= deadline:
-                raise TimeoutError(f"GitHub {endpoint} requires a retry after the parent check deadline: {diagnostic}")
             if limited:
                 print(f"GitHub rate limit for {endpoint}; retry in {delay}s ({diagnostic})", file=sys.stderr, flush=True)
             time.sleep(delay)
@@ -327,7 +322,29 @@ class GitHubAPI:
         return self.api(endpoint, decode_json=True, **options)
 
 
+def compose_matrix(assignments, path):
+    profile = MATRIX_PROFILE.resolve(strict=True)
+    source = path.with_name("assignments.json")
+    with source.open("w", encoding="ascii") as stream:
+        json.dump(assignments, stream, separators=(",", ":"))
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    command = ["mise", "-q", "-C", str(profile), "exec", "http:trureturing-compiler-cache", "--",
+               "trureturing-compiler-publication", "compose-compiler-matrix", str(source), str(path)]
+    try:
+        return json.loads(subprocess.check_output(command, env=env))
+    except subprocess.CalledProcessError as error:
+        raise ValueError("compiler matrix rejected") from error
+
+
+def upload_matrix(digest, path):
+    subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
+                    "compiler-receipts-put", digest, str(path)], check=True)
+
+
 class GitHub(GitHubAPI):
+    dispatch_profile = Path("release-workflow/Meta/publisher-dispatch")
+
     def __init__(self, source):
         super().__init__(os.environ["GITHUB_REPOSITORY"])
         self.parent = str(positive(os.environ["GITHUB_RUN_ID"]))
@@ -347,74 +364,42 @@ class GitHub(GitHubAPI):
         return [run for page in pages for run in page["workflow_runs"]]
 
     def jobs(self, identifier):
-        pages = self.json(f"actions/runs/{identifier}/attempts/1/jobs?per_page=100", pages=True)
-        return [job for page in pages for job in page["jobs"]]
+        endpoint = f"actions/runs/{identifier}/attempts/1/jobs?per_page=100"
+        jobs = []
+        page = 1
+        while True:
+            target = endpoint if page == 1 else f"{endpoint}&page={page}"
+            headers = {}
+            jobs.extend(self.json(target, headers_out=headers)["jobs"])
+            if 'rel="next"' not in headers.get("link", ""):
+                return jobs
+            page += 1
 
     def title(self, batch, phase):
         return f"Compiler release {self.parent}/{self.attempt}/{batch} {phase}"
 
-    def matches(self, row, title):
-        return (row.get("workflow_id") == self.workflow_id and row.get("display_title") == title
-                and (row.get("actor") or {}).get("login") == "github-actions[bot]"
-                and row.get("event") == "workflow_dispatch" and row.get("head_branch") == "dev"
-                and (row.get("repository") or {}).get("full_name") == self.repo
-                and (row.get("head_repository") or {}).get("full_name") == self.repo)
+    def encode(self, batch, phase, assignment, path):
+        request = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
+                       batch=batch, phase=phase, assignment=assignment,
+                       inline_limit=INLINE_RECEIPT_LIMIT, dispatch_limit=DISPATCH_INPUT_LIMIT)
+        dispatch = check_publisher("encode-compiler-dispatch", request, data_path=path)
+        if dispatch["digest"] is not None:
+            upload_matrix(dispatch["digest"], path)
+        return dispatch["payload"]
 
     def dispatch(self, batch, phase, assignment, receipts):
-        inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
-                      batch=str(batch), phase=phase, assignment=json.dumps(assignment, separators=(",", ":")))
-        data = json.dumps(receipts, separators=(",", ":"), sort_keys=True).encode()
-        payload = dict(ref="dev", inputs=inputs, return_run_details=True)
-        if len(data) <= INLINE_RECEIPT_LIMIT:
-            inputs["receipts"] = base64.b64encode(gzip.compress(data, mtime=0)).decode()
-        if "receipts" not in inputs or len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
-            inputs.pop("receipts", None)
-            digest = hashlib.sha256(data).hexdigest()
-            inputs["receipt_digest"] = digest
-            if len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
-                raise ValueError("compiler assignment exceeds the workflow dispatch limit")
-            with tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / "receipts.json"
-                path.write_bytes(data)
-                subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
-                                "compiler-receipts-put", digest, str(path.resolve())], check=True)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "receipts.json"
+            path.write_bytes(json.dumps(receipts, separators=(",", ":"), sort_keys=True).encode())
+            payload = self.encode(batch, phase, assignment, path)
         return self.submit(payload, title=self.title(batch, phase))
 
     def dispatch_group(self, assignments):
-        if not 1 <= len(assignments) <= 256:
-            raise ValueError("a compiler matrix requires 1 to 256 batches")
-        serials = [batch for batch, _, _, _ in assignments]
-        if not valid_ids(serials, lambda n: type(n) is int and n > 0):
-            raise ValueError("invalid compiler matrix batch numbers")
-        batches, shared = {}, {}
-        for batch, phase, values, receipts in assignments:
-            if phase not in ("units", "shards") or not values:
-                raise ValueError("invalid compiler matrix assignment")
-            for key, row in receipts.items():
-                if shared.setdefault(key, row) != row:
-                    raise ValueError("conflicting compiler receipts for " + key)
-            batches[str(batch)] = dict(phase=phase, assignment=values, receipts=sorted(receipts))
-        first = serials[0]
-        jobs = [{"batch": batch, "phase": phase} for batch, phase, _, _ in assignments]
-        inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
-                      batch=str(first), phase="matrix", assignment=json.dumps(jobs, separators=(",", ":")))
-        payload = dict(ref="dev", inputs=inputs, return_run_details=True)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "compiler-matrix.json"
-            with path.open("w", encoding="ascii") as stream:
-                json.dump(dict(batches=batches, receipts=shared), stream, separators=(",", ":"), sort_keys=True)
-            if path.stat().st_size <= INLINE_RECEIPT_LIMIT:
-                packed = gzip.compress(path.read_bytes(), compresslevel=1, mtime=0)
-                if len(packed) <= DISPATCH_INPUT_LIMIT:
-                    inputs["bundle"] = base64.b64encode(packed).decode("ascii")
-            if "bundle" not in inputs or len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
-                with path.open("rb") as stream:
-                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
-                inputs["bundle"] = "sha256:" + digest
-                if len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
-                    raise ValueError("compiler matrix exceeds the workflow dispatch limit")
-                subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
-                                "compiler-receipts-put", digest, str(path)], check=True)
+            jobs = compose_matrix(assignments, path)
+            first = jobs[0]["batch"]
+            payload = self.encode(first, "matrix", jobs, path)
         return self.submit(payload, title=self.title(first, "matrix"))
 
     def submit(self, payload, *, title):
@@ -430,14 +415,15 @@ class GitHub(GitHubAPI):
         except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
             print(f"Recovering dispatch {title} after {error}", file=sys.stderr, flush=True)
         # A lost response or a successful 204 must not dispatch the assignment a second time.
-        for delay in (1, 4, 10, 20, 40):
-            time.sleep(delay)
-            matches = [row["id"] for row in self.runs(since) if self.matches(row, title)]
-            if len(matches) == 1:
-                return matches[0]
-            if matches:
-                raise ValueError("multiple workflow runs match dispatch " + title)
-        raise RuntimeError("cannot identify the child run for " + title)
+        request = dict(dispatch=compiler_dispatch(self, title), poll=0, rows=[])
+        while True:
+            decision = check_publisher("resolve-compiler-dispatch", request)
+            if "identifier" in decision:
+                return decision["identifier"]
+            if "error" in decision:
+                raise RuntimeError(decision["error"])
+            time.sleep(decision["delay"])
+            request.update(poll=decision["poll"], rows=self.runs(since))
 
     def result(self, identifier, batch):
         name = f"compiler-result-{self.attempt}-{batch}"
@@ -445,21 +431,13 @@ class GitHub(GitHubAPI):
         for delay in (0, 2, 4, 8):
             if delay:
                 time.sleep(delay)
-            artifacts = [a for a in self.json(endpoint)["artifacts"] if a["name"] == name]
-            if artifacts:
-                break
-        if len(artifacts) != 1 or artifacts[0]["expired"]:
-            raise ValueError(f"child {identifier} has no unique live result artifact")
-        if "workflow_run" in artifacts[0] and artifacts[0]["workflow_run"].get("id") != identifier:
-            raise ValueError(f"child {identifier} has no unique result artifact")
-        artifact = artifacts[0]
-        raw = self.api(f"actions/artifacts/{artifact['id']}/zip")
-        if artifact.get("digest") != "sha256:" + hashlib.sha256(raw).hexdigest():
-            raise ValueError("child result archive digest differs")
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            if archive.namelist() != ["result.json"]:
-                raise ValueError("unexpected child result archive contents")
-            return json.loads(archive.read("result.json"))
+            request = dict(identifier=identifier, attempt=int(self.attempt), batch=batch,
+                           artifacts=self.json(endpoint)["artifacts"])
+            artifact = check_publisher("compiler-result-artifact", request)
+            if artifact is not None:
+                raw = self.api(f"actions/artifacts/{artifact}/zip")
+                return check_publisher("compiler-result-artifact", request, archive=raw)
+        raise ValueError(f"child {identifier} has no unique live result artifact")
 
 
 class CompilerProgress:
@@ -565,73 +543,76 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None, *
         heartbeat.join()
 
 
-def matrix_results(github, identifier, first, batches, row):
-    title = github.title(first, "matrix")
-    if row is None or not github.matches(row, title):
-        row = github.json(f"actions/runs/{identifier}")
-    if row.get("id") != identifier or row.get("run_attempt", 1) != 1:
-        raise ValueError(f"untrusted compiler workflow run {identifier}")
-    if not github.matches(row, title):
-        if row.get("status") == "completed":
-            raise ValueError(f"untrusted compiler workflow run {identifier}")
-        return
-    if row.get("status") not in ("in_progress", "completed"):
-        return
-    jobs = {}
-    for job in github.jobs(identifier):
-        name = job["name"]
-        if not name.startswith("compiler batch "):
-            continue
-        if name in jobs or job["run_id"] != identifier or job.get("run_attempt", 1) != 1:
-            raise ValueError(f"ambiguous or untrusted job {name} in compiler run {identifier}")
-        jobs[name] = job
-    for batch in batches:
-        job = jobs.get(f"compiler batch {batch}")
-        if job and job["status"] == "completed":
-            yield batch, job["conclusion"]
-        elif row["status"] == "completed":
-            yield batch, f"missing completed job in {row['conclusion']} matrix"
+def compiler_dispatch(github, title):
+    return dict(repo=github.repo, workflow_id=github.workflow_id, title=title)
 
 
-def single_result(github, identifier, batch, phase, row):
-    if row is not None and row.get("status") != "completed":
-        return
-    title = github.title(batch, phase)
-    if row is None or not github.matches(row, title):
-        row = github.json(f"actions/runs/{identifier}")
-    if row.get("status") != "completed":
-        return
-    if row.get("id") != identifier or not github.matches(row, title):
-        raise ValueError(f"untrusted compiler workflow run {identifier}")
-    yield batch, row["conclusion"]
+def compiler_results(github, identifier, title, batches, row, matrix):
+    request = dict(dispatch=compiler_dispatch(github, title), identifier=identifier,
+                   batches=list(batches), row=row, matrix=matrix)
+    result = check_publisher("compiler-job-results", request)
+    if result.get("fetch") == "run":
+        request.update(row=github.json(f"actions/runs/{identifier}"), exact=True)
+        result = check_publisher("compiler-job-results", request)
+    if result.get("fetch") == "jobs":
+        request.update(jobs=github.jobs(identifier))
+        result = check_publisher("compiler-job-results", request)
+    return result["results"]
+
+
+def recover_dispatch(schedule, failed, active, attempts, matrix, refresh):
+    receipts = pending = None
+    affected = set()
+    if refresh:
+        phase = "shards" if any(item[2] == "shards" for item in failed) else "units"
+        receipts, pending = refresh(phase)
+        if receipts is not None:
+            validate_receipts(schedule.plan, receipts)
+            if matrix:
+                groups = [(kind, values) for _, _, kind, values, _ in failed]
+                for scope in schedule.receipt_groups(READY_PROFILE, groups, schedule.plan):
+                    affected.update(scope)
+    running = {key for _, kind, values in active.values() if kind == "units" for key in values}
+    state = check_publisher("recover-compiler-dispatch", dict(
+        matrix=matrix, required=sorted(schedule.required), received=sorted(schedule.receipts),
+        waiting=sorted(schedule.waiting), running=sorted(running), lanes=sorted(schedule.lanes),
+        finished=sorted(schedule.finished_lanes), affected=sorted(affected),
+        fresh=None if receipts is None else sorted(receipts),
+        pending=None if pending is None else pending["lanes"], failed=failed, attempts=attempts))
+    if receipts is not None:
+        merged = schedule.receipts | receipts
+        schedule.receipts = {key: merged[key] for key in state["received"]}
+    schedule.waiting = set(state["waiting"])
+    schedule.lanes = set(state["lanes"])
+    schedule.finished_lanes = set(state["finished"])
+    if state["error"]:
+        raise RuntimeError(state["error"])
+    for (identifier, _, _, values, conclusion), count in zip(failed, state["counts"], strict=True):
+        print(f"Compiler run {identifier} ended {conclusion}; "
+              f"{count} of {len(values)} inputs remain", file=sys.stderr, flush=True)
+    return state["attempts"]
 
 
 def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, active, progress, matrix):
-    # GitHub limits the combined workflow_dispatch input payload to 65,535 characters.
-    # Unit keys are 64 hexadecimal characters. Keep room for the pinned source and run IDs.
-    unit_size = min(unit_size, 940)
-    shard_size = min(shard_size, 4000)
     runs = {}
-    failures = {}
+    attempts = {}
     serial = 0
     while schedule.waiting or schedule.lanes or active:
         sent = 0
-        # Legacy sources accept one batch per workflow, with a poll every twenty dispatches.
-        group_size = 256 if matrix else 1
-        while matrix or sent < 20:
-            assignments = []
-            for _ in range(group_size):
-                slots = None if maximum is None else maximum - len(active) - len(assignments)
-                if slots is not None and slots <= 0:
-                    break
-                assignment = schedule.take(unit_size, shard_size, slots)
-                if not assignment:
-                    break
-                phase, values = assignment
-                serial += 1
-                assignments.append((serial, phase, values, schedule.assignment_receipts(phase, values)))
-            if not assignments:
+        while True:
+            graph = dict(units=schedule.graph, waiting=sorted(schedule.waiting), received=sorted(schedule.receipts),
+                         lanes={str(n): schedule.lane_units[str(n)] for n in schedule.lanes})
+            wave = check_publisher("plan-compiler-dispatch", dict(
+                graph=graph, matrix=matrix, maximum=maximum, active=len(active), serial=serial, sent=sent,
+                unit_size=unit_size, shard_size=shard_size))
+            groups = wave["groups"]
+            if not groups:
                 break
+            scopes = schedule.receipt_groups(READY_PROFILE, groups, schedule.plan)
+            assignments = []
+            for batch, ((phase, values), scope) in enumerate(zip(groups, scopes, strict=True), serial + 1):
+                assignments.append((batch, phase, values, scope))
+                (schedule.lanes if phase == "shards" else schedule.waiting).difference_update(values)
             since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
             first = assignments[0][0]
             identifier = github.dispatch_group(assignments) if matrix else github.dispatch(*assignments[0])
@@ -640,13 +621,11 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
             runs[identifier] = (since, first, {batch for batch, _, _, _ in assignments})
             for batch, phase, values, _ in assignments:
                 active[batch] = (batch, phase, values)
-            sent += len(assignments)
+            serial, sent = wave["serial"], wave["sent"]
             progress.report(active)
             print(f"Dispatched compiler batches {first}–{serial} in run {identifier}", flush=True)
-            if len(assignments) < group_size:
+            if not wave["again"]:
                 break
-        if not active:
-            raise ValueError("compiler dependencies do not admit a ready batch")
         if sent and serial == sent:
             progress.report(active, changed=True)
         since = min(start for start, _, _ in runs.values())
@@ -655,11 +634,8 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
         failed = []
         for identifier, (_, first, batches) in list(runs.items()):
             row = recent.get(identifier)
-            if matrix:
-                results = matrix_results(github, identifier, first, batches, row)
-            else:
-                results = single_result(github, identifier, first, active[first][1], row)
-            for batch, conclusion in list(results):
+            title = github.title(first, "matrix" if matrix else active[first][1])
+            for batch, conclusion in compiler_results(github, identifier, title, batches, row, matrix):
                 _, phase, values = active.pop(batch)
                 if conclusion == "success":
                     schedule.accept(phase, values, github.result(identifier, batch))
@@ -669,73 +645,45 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
                 completed = True
             if not batches:
                 del runs[identifier]
-        pending = None
-        if failed and refresh:
-            phase = "shards" if any(item[2] == "shards" for item in failed) else "units"
-            receipts, pending = refresh(phase)
-            if receipts is not None:
-                validate_receipts(schedule.plan, receipts)
-                if matrix:
-                    # A listing may lag a successful sibling in the same workflow run.
-                    for _, _, kind, values, _ in failed:
-                        for key in schedule.assignment_receipts(kind, values).keys() - receipts.keys():
-                            schedule.receipts.pop(key, None)
-                    schedule.receipts.update(receipts)
-                else:
-                    schedule.receipts = receipts
-                running = {key for _, kind, values in active.values() if kind == "units" for key in values}
-                schedule.waiting = schedule.required - schedule.receipts.keys() - running
-        for identifier, batch, phase, values, conclusion in failed:
-            outstanding = set(values)
-            if phase == "units":
-                outstanding.difference_update(schedule.receipts)
-                schedule.waiting.update(outstanding)
-            else:
-                if pending is not None:
-                    outstanding.intersection_update(pending["lanes"])
-                    schedule.finished_lanes.update(set(values) - outstanding)
-                schedule.lanes.update(outstanding)
-            for value in sorted(outstanding):
-                attempts = failures.setdefault((phase, value), [])
-                attempts.append(identifier)
-                if len(attempts) >= 3:
-                    raise RuntimeError(f"compiler {phase} batch {batch} ended {conclusion}; "
-                                       f"child runs {attempts}; remaining inputs {sorted(outstanding)}")
-            print(f"Compiler run {identifier} ended {conclusion}; "
-                  f"{len(outstanding)} of {len(values)} inputs remain", file=sys.stderr, flush=True)
+        if failed:
+            attempts = recover_dispatch(schedule, failed, active, attempts, matrix, refresh)
         progress.report(active, changed=completed)
-        if not completed and (matrix or sent < 20):
+        if not completed and wave["wait"]:
             time.sleep(30)
 
 
+@lru_cache(maxsize=1)
+def compiler_reader():
+    profile = Path.cwd() / "release-workflow/Meta/module-plan"
+    tool = "http:trureturing-compiler-cache"
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    mise = ["mise", "-q", "-C", str(profile)]
+    subprocess.run([*mise, "install", tool], env=env, check=True)
+    reader = subprocess.check_output([*mise, "which", "--tool", tool, "trureturing-compiler-publication"],
+                                     env=env, text=True).strip()
+    if not Path(reader).is_absolute():
+        raise ValueError("invalid compiler reader path")
+    return reader
+
+
 def cache(operation, plan, output, *options):
-    subprocess.run([sys.executable, CACHE_TOOL, operation, "--plan", str(plan),
-                    "--output", str(output), *map(str, options)], check=True)
-
-
-def verify_parent():
-    repo = os.environ["GITHUB_REPOSITORY"]
-    run = os.environ["COMPILER_PARENT_RUN"]
-    attempt = os.environ["COMPILER_PARENT_ATTEMPT"]
-    batch = os.environ["COMPILER_BATCH"]
-    if not all(re.fullmatch(r"[1-9][0-9]*", value) for value in (run, attempt, batch)) or not SHA.fullmatch(
-            os.environ["COMPILER_SOURCE"]):
-        raise ValueError("invalid compiler dispatch inputs")
-    parent = GitHubAPI(repo).json(f"actions/runs/{run}", deadline=time.monotonic() + 65 * 60)
-    event = parent["event"]
-    if not (parent["path"] == ".github/workflows/cache-release-publish.yml" and parent["status"] == "in_progress"
-            and str(parent["run_attempt"]) == attempt and parent["head_branch"] == "dev"
-            and parent["repository"]["full_name"] == repo and (parent.get("head_repository") or {}).get("full_name") == repo
-            and (event in ("push", "schedule") or (event == "workflow_dispatch"
-                 and parent["actor"]["login"] == "loning" and parent["triggering_actor"]["login"] == "loning"))):
-        raise ValueError(f"run {run} is not the active protected compiler publisher attempt {attempt}")
+    command = [compiler_reader(), operation, str(plan)]
+    if options:
+        option, resume = options
+        if operation != "compiler-pending-shards" or option != "--resume-plan":
+            raise ValueError("unexpected compiler reader options")
+        result = json.loads(subprocess.check_output([*command, "--resume"]))
+        pending, resumed = result["pending"], result["resume_plan"]
+        resume.write_text(json.dumps(resumed, separators=(",", ":")))
+        output.write_text(json.dumps(pending, separators=(",", ":")))
+    else:
+        output.write_bytes(subprocess.check_output(command))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--plan", type=Path)
-    mode.add_argument("--verify-parent", action="store_true")
+    parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--matrix", action="store_true", help="the pinned source supports compiler matrix assignments")
     parser.add_argument("--directory", type=Path)
@@ -744,9 +692,6 @@ def main():
     parser.add_argument("--units-per-batch", type=positive, default=3)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
-    if args.verify_parent:
-        verify_parent()
-        return
     if args.prepare_only:
         if not args.directory or args.pending:
             parser.error("--prepare-only requires --directory")
@@ -757,9 +702,7 @@ def main():
     if args.directory or not args.pending:
         parser.error("dispatch requires --pending")
     plan = read(args.plan)
-    source = plan["source"]
-    if plan.get("kind") != "compiler" or not SHA.fullmatch(source) or plan["version"] != f"lean-modules-{source}":
-        raise ValueError("invalid pinned compiler release")
+    check_publisher("check-compiler-release", {k: plan.get(k) for k in ("kind", "source", "version")})
     with tempfile.TemporaryDirectory() as directory:
         receipts = Path(directory) / "receipts.json"
         pending = read(args.pending)

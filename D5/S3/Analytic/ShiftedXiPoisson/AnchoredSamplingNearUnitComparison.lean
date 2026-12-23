@@ -31,7 +31,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
   (quadraticGapQuotient scale_gap_quotient_unique)
 
-private theorem minimizer_bracket_of_test_derivatives {f : ℝ → ℝ} {lo hi a dl dh : ℝ}
+theorem minimizer_bracket_of_test_derivatives {f : ℝ → ℝ} {lo hi a dl dh : ℝ}
     (hc : StrictConvexOn ℝ (Ioo (0:ℝ) 1) f)
     (hlo : lo ∈ Ioo (0:ℝ) 1) (hhi : hi ∈ Ioo (0:ℝ) 1) (ha : a ∈ Ioo (0:ℝ) 1)
     (ham : IsMinOn f (Ioo (0:ℝ) 1) a) (had : DifferentiableAt ℝ f a)

@@ -13,11 +13,7 @@ internal sealed class LongCoreUpperDocument : IScribeDocumentDefinition
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The original local cell proof", H("The original local cell proof"),
-        Blocks(Paragraph(Text("Cell weights, all actual path constraints and across-cell constraints are distinct data. The received proofs bound a cell, classify tight cells and bound three-cell blocks with one or two selected hubs. These local lemmas alone do not assert a graph parameter or an all-length assembly.")),
-            Node("Cell", "Cell", "Exact declaration: structure Cell.", DescribeRole.Definition),
-            Node("Cell.weight", "Cell.weight", "Exact declaration: def Cell.weight (cell : Cell) : Nat.", DescribeRole.Definition),
-            Node("Valid", "Valid", "Exact declaration: def Valid (cell : Cell) (evenHub oddHub : Nat) : Prop.", DescribeRole.Definition),
-            Node("Across", "Across", "Exact declaration: def Across (first second : Cell) : Prop.", DescribeRole.Definition),
+        Blocks(Paragraph(Text("Omega.StarForming.CellScore defines Cell, Cell.weight, Valid and Across. Cell weights, all actual path constraints and across-cell constraints are distinct data. The received proofs bound a cell, classify tight cells and bound three-cell blocks with one or two selected hubs. These local lemmas alone do not assert a graph parameter or an all-length assembly.")),
             Node("cell_cap", "cell cap", "Exact declaration: theorem cell_cap (cell : Cell) (evenHub oddHub : Nat) (hvalid : Valid cell evenHub oddHub) : cell.weight ≤ 3.", DescribeRole.Theorem),
             Node("one_hub_tight", "one hub tight", "Exact declaration: theorem one_hub_tight (cell : Cell) (hvalid : Valid cell 1 0) (htight : cell.weight = 3) : (cell.cut = 0 ∧ cell.leafLeft = 1 ∧ cell.leafRight = 1 ∧ cell.highLeft = 0 ∧ cell.highRight = 1) ∨ (cell.cut = 1 ∧ cell.leafLeft = 0 ∧ cell.highLeft = 1 ∧ cell.highRight + cell.leafRight = 1).", DescribeRole.Theorem),
             Node("two_hub_tight", "two hub tight", "Exact declaration: theorem two_hub_tight (cell : Cell) (hvalid : Valid cell 1 1) (htight : cell.weight = 3) : cell.cut = 1 ∧ cell.leafLeft = 0 ∧ cell.leafRight = 0 ∧ cell.highLeft = 1 ∧ cell.highRight = 1.", DescribeRole.Theorem),

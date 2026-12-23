@@ -176,12 +176,14 @@ theorem actualTrace_periodic_iff {η T : ℝ} (hη : 0 < η) :
 def actualWeight (η : ℝ) (i : ℕ) : ℝ :=
   1 / (η ^ 2 + actualFrequency i ^ 2)
 
-private theorem actualWeight_pos {η : ℝ} (hη : 0 < η) (i : ℕ) :
+/-- Each actual spectral weight is positive at positive Poisson width. -/
+theorem actualWeight_pos {η : ℝ} (hη : 0 < η) (i : ℕ) :
     0 < actualWeight η i := by
   unfold actualWeight
   positivity
 
-private theorem actualWeight_summable {η : ℝ} (hη : 0 < η) :
+/-- At positive Poisson width the actual spectral weights have finite total mass. -/
+theorem actualWeight_summable {η : ℝ} (hη : 0 < η) :
     Summable (actualWeight η) := by
   have hBase : Summable (baseWeight actualFrequency) :=
     actualBase_summable fun t => Complex.hasSum_ofReal.mp

@@ -1,0 +1,31 @@
+name: Dependabot auto-merge
+on:
+  pull_request:
+    branches: ["dev"]
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions: {}
+jobs:
+  auto-merge:
+    if: >-
+      github.event.pull_request.base.ref == 'dev' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.head.repo.fork &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enable auto-merge after required checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_ID: ${{ github.event.pull_request.node_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api graphql -f query='
+            mutation($pr: ID!, $head: GitObjectID!) {
+              enablePullRequestAutoMerge(input: {
+                pullRequestId: $pr, expectedHeadOid: $head, mergeMethod: MERGE
+              }) { pullRequest { id headRefOid } }
+            }' -f pr="$PR_ID" -f head="$HEAD_SHA"

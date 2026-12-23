@@ -22,7 +22,7 @@ noncomputable section
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingScaleOrder
 
 open AnchoredSamplingStability (samplingMatrix)
-open AnchoredSamplingUniqueness (normalizedCost normalize_minimizer)
+open AnchoredSamplingUniqueness (normalizedCost normalize_minimizer normalizedCost_sub_scale_eq)
 
 private def roots (s t x : ℝ) : ℝ := Real.sqrt (1 - s * x) + Real.sqrt (1 - t * x)
 
@@ -102,20 +102,9 @@ private theorem gap_hasDeriv_pos {s t x : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
 private theorem gap_rationalization {s t x : ℝ} (hs : s ≤ 1) (ht : t ≤ 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) :
     normalizedCost t x - normalizedCost s x = -(t - s) * gapWeight s t x := by
-  let u := Real.sqrt (1 - s * x)
-  let v := Real.sqrt (1 - t * x)
-  have hu : 0 < u := Real.sqrt_pos.2 (root_positive hs hx)
-  have hv : 0 < v := Real.sqrt_pos.2 (root_positive ht hx)
-  have hu2 : u^2 = 1 - s * x := Real.sq_sqrt (root_positive hs hx).le
-  have hv2 : v^2 = 1 - t * x := Real.sq_sqrt (root_positive ht hx).le
-  have hsum : 0 < u + v := add_pos hu hv
-  have hdiff : (v - u) * (u + v) = -(t - s) * x := by nlinarith
-  unfold normalizedCost gapWeight roots
-  change (1 + v) / (x ^ 2 * (1 - x)) - t / (4 * x) -
-    ((1 + u) / (x ^ 2 * (1 - x)) - s / (4 * x)) = _
-  change _ = -(t - s) * (1 / (x * (1 - x) * (u + v)) + 1 / (4 * x))
-  field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne', hsum.ne']
-  linear_combination 4 * hdiff
+  rw [normalizedCost_sub_scale_eq ht hs hx]
+  simp only [gapWeight, roots, one_div, mul_inv_rev]
+  ring
 
 private theorem normalizedCost_differentiableAt {t x : ℝ} (ht : t ≤ 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) :

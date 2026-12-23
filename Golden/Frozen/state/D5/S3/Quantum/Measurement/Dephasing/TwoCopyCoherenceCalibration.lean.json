@@ -1,0 +1,1 @@
+{"statement_id":"sha256:c516df063b2311a3f77f84b5f4afd54b094d9a9a67458cfc957c86786f4c1b8e","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),11:Measurement),9:Dephasing),27:TwoCopyCoherenceCalibration),18:feasible_error_iff)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

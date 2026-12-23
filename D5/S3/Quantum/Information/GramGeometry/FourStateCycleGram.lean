@@ -5,8 +5,7 @@
    anchors: []
    utility: none
    digest: Exact phase feasibility and least realization dimension of the four-state overlap cycle. -/
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.Matrix.Order
+import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -47,7 +46,7 @@ noncomputable def phaseThreshold (a b c d : ℝ) : ℝ :=
   ((1 - a ^ 2 - b ^ 2) * (1 - c ^ 2 - d ^ 2) - (a * d) ^ 2 - (b * c) ^ 2) /
     (2 * a * b * c * d)
 
-private noncomputable def residual (x y : ℝ) (w : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+noncomputable def residual (x y : ℝ) (w : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(x : ℂ), -w; -star w, (y : ℂ)]
 
 private theorem block_form (a b c d : ℝ) (z : ℂ) :
@@ -61,7 +60,7 @@ private theorem residual_det (x y : ℝ) (w : ℂ) :
     (residual x y w).det = ((x * y - ‖w‖ ^ 2 : ℝ) : ℂ) := by
   simp [residual, det_fin_two, Complex.mul_conj', pow_two]
 
-private theorem residual_psd (x y : ℝ) (w : ℂ) :
+theorem residual_psd (x y : ℝ) (w : ℂ) :
     (residual x y w).PosSemidef ↔ 0 ≤ x ∧ 0 ≤ y ∧ ‖w‖ ^ 2 ≤ x * y := by
   constructor
   · intro h
@@ -174,42 +173,13 @@ theorem phase_exists_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     linarith only [hg]
 
 
-private theorem rank_block_diag (S : Matrix (Fin 2) (Fin 2) ℂ) :
-    (fromBlocks (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 S).rank = 2 + S.rank := by
-  let e := LinearEquiv.sumArrowLequivProdArrow (Fin 2) (Fin 2) ℂ ℂ
-  let A := (fromBlocks (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 S).mulVecLin
-  have hmap : Submodule.map e.toLinearMap A.range = (⊤ : Submodule ℂ (Fin 2 → ℂ)).prod
-      S.mulVecLin.range := by
-    have h : e.toLinearMap.comp A = ((LinearMap.id : (Fin 2 → ℂ) →ₗ[ℂ] _).prodMap
-        S.mulVecLin).comp e.toLinearMap := by
-      apply LinearMap.ext
-      intro v
-      change e (fromBlocks (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 S *ᵥ v) =
-        (v ∘ Sum.inl, S *ᵥ (v ∘ Sum.inr))
-      simp only [fromBlocks_mulVec, one_mulVec, zero_mulVec, add_zero, zero_add]
-      rfl
-    rw [← LinearMap.range_comp, h, LinearMap.range_comp_of_range_eq_top _ e.range,
-      LinearMap.range_prodMap, LinearMap.range_id]
-  change Module.finrank ℂ A.range = 2 + S.rank
-  rw [(e.ofSubmodules _ _ hmap).finrank_eq, (Submodule.prodEquiv _ _).finrank_eq,
-    Module.finrank_prod, finrank_top, Module.finrank_pi, Fintype.card_fin]
-  rfl
-
 private theorem rank_schur (a b c d : ℝ) (z : ℂ) :
     (cycleGram a b c d z).rank = 2 + (1 - (cross a b c d z)ᴴ * cross a b c d z).rank := by
-  let B := cross a b c d z
-  let S := 1 - Bᴴ * B
-  let L := fromBlocks (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 Bᴴ (1 : Matrix (Fin 2) (Fin 2) ℂ)
-  let U := fromBlocks (1 : Matrix (Fin 2) (Fin 2) ℂ) B 0 (1 : Matrix (Fin 2) (Fin 2) ℂ)
-  have hL : L.det ≠ 0 := by simp [L]
-  have hU : U.det ≠ 0 := by simp [U]
-  have h : fromBlocks 1 B Bᴴ 1 = L * fromBlocks 1 0 0 S * U := by
-    let : Invertible (1 : Matrix (Fin 2) (Fin 2) ℂ) := invertibleOne
-    simpa [L, U, S] using fromBlocks_eq_of_invertible₁₁ (1 : Matrix (Fin 2) (Fin 2) ℂ) B Bᴴ 1
-  rw [← rank_submatrix (cycleGram a b c d z) (finSumFinEquiv (m := 2) (n := 2)) (finSumFinEquiv (m := 2) (n := 2)), block_form]
-  change (fromBlocks 1 B Bᴴ 1).rank = 2 + S.rank
-  rw [h, rank_mul_eq_left_of_det_ne_zero _ _ hU, rank_mul_eq_right_of_det_ne_zero _ _ hL,
-    rank_block_diag]
+  rw [← rank_submatrix (cycleGram a b c d z) (finSumFinEquiv (m := 2) (n := 2))
+    (finSumFinEquiv (m := 2) (n := 2)), block_form]
+  simpa only [Fintype.card_fin, inv_one, Matrix.mul_one] using
+    CycleGramSupport.rank_fromBlocks_schur (1 : Matrix (Fin 2) (Fin 2) ℂ)
+      (cross a b c d z) (cross a b c d z)ᴴ 1 isUnit_one
 
 private theorem det_cycleGram (a b c d : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
     (cycleGram a b c d z).det =
@@ -218,7 +188,7 @@ private theorem det_cycleGram (a b c d : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
   rw [← det_submatrix_equiv_self (finSumFinEquiv (m := 2) (n := 2)), block_form,
     det_fromBlocks_one₁₁, schur_eq a b c d hz, residual_det]
 
-private theorem rank_residual {x y : ℝ} {w : ℂ} (h : (residual x y w).PosSemidef) :
+theorem rank_residual {x y : ℝ} {w : ℂ} (h : (residual x y w).PosSemidef) :
     ((residual x y w).rank = 2 ↔ ‖w‖ ^ 2 < x * y) ∧
     ((residual x y w).rank = 1 ↔ ‖w‖ ^ 2 = x * y ∧ (0 < x ∨ 0 < y)) ∧
     ((residual x y w).rank = 0 ↔ x = 0 ∧ y = 0) := by
@@ -346,47 +316,12 @@ theorem rank_two_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     rw [hdiag, hoff, show residual 0 0 0 = 0 by ext i j; fin_cases i <;>
       fin_cases j <;> simp [residual], rank_zero]
 
-private theorem gram_factor {n : ℕ} (V : Matrix (Fin n) (Fin 4) ℂ) :
-    gram ℂ (fun j => WithLp.toLp 2 (V.col j)) = Vᴴ * V := by
-  rw [Matrix.gram_eq_conjTranspose_mul (EuclideanSpace.basisFun (Fin n) ℂ)]
-  congr 2
-
-private theorem gram_realization {G : Matrix (Fin 4) (Fin 4) ℂ} {n : ℕ} :
-    (∃ v : Fin 4 → EuclideanSpace ℂ (Fin n), gram ℂ v = G) ↔ G.PosSemidef ∧ G.rank ≤ n := by
-  constructor
-  · rintro ⟨v, rfl⟩
-    refine ⟨posSemidef_gram ℂ v, ?_⟩
-    rw [gram_eq_conjTranspose_mul (EuclideanSpace.basisFun (Fin n) ℂ), rank_conjTranspose_mul_self]
-    exact rank_le_height _
-  · rintro ⟨hG, hn⟩
-    obtain ⟨A, hA⟩ := (CStarAlgebra.nonneg_iff_eq_star_mul_self (a := G)).mp hG.nonneg
-    change G = Aᴴ * A at hA
-    let S := Submodule.span ℂ (Set.range A.col)
-    let E := S.comap (WithLp.linearEquiv 2 ℂ (Fin 4 → ℂ)).toLinearMap
-    have hE : Module.finrank ℂ E = G.rank := by
-      rw [hA, rank_conjTranspose_mul_self, rank_eq_finrank_span_cols]
-      exact ((WithLp.linearEquiv 2 ℂ (Fin 4 → ℂ)).ofSubmodules E S
-        (Submodule.map_comap_eq_of_surjective
-          (WithLp.linearEquiv 2 ℂ (Fin 4 → ℂ)).surjective S)).finrank_eq
-    let v : Fin 4 → E := fun j => ⟨WithLp.toLp 2 (A.col j), Submodule.subset_span ⟨j, rfl⟩⟩
-    have hv : gram ℂ v = G := (gram_factor A).trans hA.symm
-    let b := (stdOrthonormalBasis ℂ E).reindex (finCongr hE)
-    let W : Matrix (Fin G.rank) (Fin 4) ℂ := of fun i j => (b.repr (v j)).ofLp i
-    have hW : Wᴴ * W = G := (gram_eq_conjTranspose_mul b v).symm.trans hv
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
-    let U : Matrix (Fin (G.rank + k)) (Fin 4) ℂ :=
-      of fun i j => Fin.addCases (W.col j) (fun _ => 0) i
-    refine ⟨fun j => WithLp.toLp 2 (U.col j), (gram_factor U).trans ?_⟩
-    refine Eq.trans (show Uᴴ * U = Wᴴ * W from ?_) hW
-    ext i j
-    simp [Matrix.mul_apply, U, Fin.sum_univ_add]
-
 /-- Realization by four labeled unit states in complex dimension `n`. -/
 theorem normal_realization_iff {a b c d : ℝ} {z : ℂ} {n : ℕ} :
     (∃ v : Fin 4 → EuclideanSpace ℂ (Fin n), (∀ i, ‖v i‖ = 1) ∧
       gram ℂ v = cycleGram a b c d z) ↔
     (cycleGram a b c d z).PosSemidef ∧ (cycleGram a b c d z).rank ≤ n := by
-  rw [← gram_realization]
+  rw [← CycleGramSupport.gram_realization]
   constructor
   · rintro ⟨v, _, hv⟩
     exact ⟨v, hv⟩

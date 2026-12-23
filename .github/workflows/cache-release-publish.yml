@@ -42,7 +42,7 @@ jobs:
     uses: ./.github/workflows/ci-compiler-release-writer.yml
     with:
       kind: compiler
-      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+      shard_mib: ${{ fromJSON(format('{0}', inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256')) }}
 
   pin:
     needs: publish

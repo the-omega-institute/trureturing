@@ -21,6 +21,7 @@ import D5.S3.Quantum.Entanglement.AbsolutePPT.QutritPerturbationAttainment
 import D5.S3.Quantum.Entanglement.AbsoluteSeparability.LowRankRays
 import D5.S3.Quantum.Entanglement.AbsolutePPT.QuadbitSpectralReduction
 import D5.S3.Quantum.Entanglement.AbsolutePPT.QuadbitSpectralPurityBound
+import D5.S3.Quantum.Entanglement.AbsolutePPT.SeparablePartialTranspose
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -76,25 +77,8 @@ theorem norm_of_dot_eq_one {I : Type} [Fintype I] (v : I → ℂ)
 
 theorem separableCone_partialTranspose_posSemidef {m n : ℕ}
     {W : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
-    (hW : separableCone W) : (partialTranspose W).PosSemidef := by
-  rcases hW with ⟨k, A, B, hAB, rfl⟩
-  have hterm : ∀ i : Fin k, (partialTranspose (A i ⊗ₖ B i)).PosSemidef := by
-    intro i
-    have heq : partialTranspose (A i ⊗ₖ B i) = A i ⊗ₖ (B i).transpose := by
-      ext ⟨a,b⟩ ⟨c,d⟩
-      simp [partialTranspose, Matrix.kronecker_apply]
-    rw [heq]
-    exact (hAB i).1.kronecker (hAB i).2.transpose
-  have hs := Matrix.posSemidef_sum (s := (Finset.univ : Finset (Fin k)))
-    (x := fun i : Fin k => partialTranspose (A i ⊗ₖ B i)) (by
-      intro i hi
-      exact hterm i)
-  have hlin : partialTranspose (∑ i, A i ⊗ₖ B i) =
-      ∑ i, partialTranspose (A i ⊗ₖ B i) := by
-    ext ⟨a,b⟩ ⟨c,d⟩
-    simp [partialTranspose, Matrix.sum_apply]
-  rw [hlin]
-  exact hs
+    (hW : separableCone W) : (partialTranspose W).PosSemidef :=
+  SeparablePartialTranspose.separableCone_partialTranspose_posSemidef hW
 
 private theorem attaining_pos : attainingDensity.PosSemidef := by
   apply Matrix.PosSemidef.smul _ (Complex.zero_le_real.mpr (by norm_num))

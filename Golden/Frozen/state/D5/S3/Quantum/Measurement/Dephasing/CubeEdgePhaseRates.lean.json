@@ -1,0 +1,1 @@
+{"statement_id":"sha256:023cf3bc117bd0e2ca6127deee531b6580515c759a0201e71f1ab855016e944f","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),11:Measurement),9:Dephasing),18:CubeEdgePhaseRates),14:edge_power_iff)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

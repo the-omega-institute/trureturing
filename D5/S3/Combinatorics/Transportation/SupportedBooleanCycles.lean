@@ -93,7 +93,7 @@ private theorem count_move {α : Type*} [Fintype α]
   simpa only [Finset.card_filter, q] using hs
 
 omit [Fintype R] [Fintype C] in
-private theorem mem_red_row (w : Cycle R C) (i : Fin w.k) (b : C) :
+theorem mem_red_row (w : Cycle R C) (i : Fin w.k) (b : C) :
     (w.row i,b) ∈ red w ↔ b = w.col i := by
   classical
   simp only [red, Finset.mem_image, Finset.mem_univ, true_and, Prod.mk.injEq]
@@ -104,7 +104,7 @@ private theorem mem_red_row (w : Cycle R C) (i : Fin w.k) (b : C) :
   · intro h; exact ⟨i,rfl,h.symm⟩
 
 omit [Fintype R] [Fintype C] in
-private theorem mem_blue_row (w : Cycle R C) (i : Fin w.k) (b : C) :
+theorem mem_blue_row (w : Cycle R C) (i : Fin w.k) (b : C) :
     (w.row i,b) ∈ blue w ↔ b = w.col (finRotate w.k i) := by
   classical
   simp only [blue, Finset.mem_image, Finset.mem_univ, true_and, Prod.mk.injEq]
@@ -171,7 +171,7 @@ private theorem flip_pattern (w : Cycle R C) (M B : Table R C)
     · simp [flip, cells, h, (hr a b h).1, (hr a b h).2]
     · simp [flip, cells, h, (hb a b h).1, (hb a b h).2]
 
-private theorem flip_margins (w : Cycle R C) (M B : Table R C)
+theorem flip_margins (w : Cycle R C) (M B : Table R C)
     (hp : ∀ i, M (w.row i) (w.col i) = true ∧ B (w.row i) (w.col i) = false ∧
       M (w.row i) (w.col (finRotate w.k i)) = false ∧
       B (w.row i) (w.col (finRotate w.k i)) = true) : SameMargins (flip w M) M := by

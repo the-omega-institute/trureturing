@@ -1,0 +1,41 @@
+name: Prepare pinned report readers
+description: Load the selected source's report readers for coordination and backfill
+outputs:
+  readers:
+    description: Python modules exported by the source-pinned runtime
+    value: ${{ steps.prepare.outputs.readers }}
+  runtime:
+    description: Source-pinned report worker executable
+    value: ${{ steps.prepare.outputs.runtime }}
+runs:
+  using: composite
+  steps:
+    - id: prepare
+      shell: bash
+      env:
+        WORKFLOW_SHA: ${{ github.workflow_sha }}
+        MISE_ACTIVATE_AGGRESSIVE: '1'
+      run: |
+        set -euo pipefail
+        controller="$(cd "$GITHUB_ACTION_PATH/../../../.." && pwd)"
+        selector="$controller/Meta/source-tool-route"
+        profile=Meta/report-worker-managed-lean
+        export MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml
+        export MISE_CEILING_PATHS="$controller/Meta"
+        mise -C "$selector" install http:chrono-ci
+        route="$(mise -C "$selector" exec http:chrono-ci -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+          "$profile/mise.toml" --controller "$WORKFLOW_SHA")"
+        if [[ "$route" != route=pinned ]]; then
+          echo "Expected pinned report readers for the selected source" >&2
+          exit 1
+        fi
+        profile="$(bash "$GITHUB_ACTION_PATH/worker-profile.sh")"
+        export MISE_CEILING_PATHS="${profile%/*}"
+        export MISE_TRUSTED_CONFIG_PATHS="$profile"
+        tool=http:trureturing-compiled-judge-runtime
+        mise -C "$profile" install "$tool"
+        runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+        readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
+        test -f "$readers/lean_module_remote.py"
+        printf 'readers=%s\nruntime=%s\n' "$readers" "$runtime" >> "$GITHUB_OUTPUT"

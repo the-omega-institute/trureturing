@@ -27,7 +27,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
   (quadraticGapQuotient scale_gap_quotient_unique endpoint_gap_quotient_unique)
 
-private theorem scaleGap_strictConvex {t a : ℝ} (ht : t ∈ Ioc 0 1)
+theorem scaleGap_strictConvex {t a : ℝ} (ht : t ∈ Ioc 0 1)
     (ha : a ∈ Ioo 0 1) (hm : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
     StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient (normalizedCost t) a) := by
   obtain ⟨r, hr, hu, hstrict, _⟩ := scale_gap_quotient_unique ht
@@ -238,7 +238,7 @@ private theorem stationary_branch_matches
     · exact ht.2.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)
   exact hconv.eq_of_isMinOn hmin hoptMin ht.1 hoptMem
 
-private theorem scalar_map_invertible {L : ℝ →L[ℝ] ℝ} (h : L 1 ≠ 0) :
+theorem scalar_map_invertible {L : ℝ →L[ℝ] ℝ} (h : L 1 ≠ 0) :
     L.IsInvertible := by
   have he (x : ℝ) : L x = x * L 1 := by
     calc

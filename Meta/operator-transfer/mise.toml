@@ -1,0 +1,17 @@
+# Source 1b7cf47bc66ccd2fa5508da61da6dc0856ce476d
+[tools."http:trureturing-operator-transfer"]
+version = "0.1.0-alpha.1.pr.416"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-operator-transfer".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/operator-transfer-v0.1.0-alpha.1.pr.416/trureturing-operator-transfer-linux-aarch64.tar.gz"
+checksum = "sha256:63dcb09b6dbe69602cba1bf8b0bc2af032837618e12b2e3440dab73938d00a78"
+
+[tools."http:trureturing-operator-transfer".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/operator-transfer-v0.1.0-alpha.1.pr.416/trureturing-operator-transfer-linux-x86_64.tar.gz"
+checksum = "sha256:fafbca4b90d00028e06dbcd2c742399004bfe8241c785892f59818c3a42b9a9a"
+
+[tools."http:trureturing-operator-transfer".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/operator-transfer-v0.1.0-alpha.1.pr.416/trureturing-operator-transfer-macos-aarch64.tar.gz"
+checksum = "sha256:2c0eb1a825555c8f0419ed499828d599ab8b9c71800a8c80c3eacaf8e6d82251"

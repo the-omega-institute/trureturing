@@ -25,6 +25,7 @@ open OrderEight (anchor triples without fits splitGroup rows)
 
 private theorem split_anchor {a : ℕ} {rest : List ℕ} {s : Split}
     (hs : s ∈ splitsOfRest 8 a rest) : anchor s = a := by
+  rw [splitsOfRest_eq] at hs
   obtain ⟨_, _, h⟩ := List.mem_filterMap.mp hs
   simp only [Bool.cond_eq_ite] at h
   split at h <;> cases h
@@ -74,6 +75,7 @@ private theorem triple_form {a b c : ℕ} {s : Split}
     (hab : a < b) (hbc : b < c) (hs : s ∈ splitsOfRest 8 a [b, c]) :
     s = ⟨[a, b], [c]⟩ ∧ c = 8 + a + b := by
   have hsub : [b, c].sublists = [[], [b], [c], [b, c]] := rfl
+  rw [splitsOfRest_eq] at hs
   obtain ⟨p, hp, eq⟩ := List.mem_filterMap.mp hs
   rw [hsub] at hp
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp

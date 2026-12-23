@@ -238,7 +238,7 @@ private theorem triangle_exists {a b c : ℝ}
   · simp [point_inner]
   · simp [point_inner]
   · rw [point_inner, ht]
-private theorem insert_triangle {a b c : ℝ}
+theorem insert_triangle {a b c : ℝ}
     (hb : b ∈ Icc 0 π)
     (hab : |a - c| ≤ b) (hadd : b ≤ a + c) (hper : a + b + c ≤ 2 * π)
     (x y : EuclideanSpace ℝ (Fin 3))

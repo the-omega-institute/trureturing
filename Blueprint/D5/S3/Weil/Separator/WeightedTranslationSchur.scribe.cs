@@ -53,9 +53,28 @@ internal sealed class WeightedTranslationSchurDocument : IScribeDocumentDefiniti
                 + "square makes its real part exactly 2 a(n) Re C(f,log n), including the "
                 + "original Mangoldt and inverse-square-root factors. This gives the stated "
                 + "inequality without RH or a common cell profile. The pointwise row bound "
-                + "remains a premise. The explicit five-cell 719/480 ceiling, the original "
-                + "Gamma form, both pole contributions and complete Weil positivity require "
-                + "further estimates."))),
+                + "is the only additional analytic premise.")),
+            Paragraph(Text("Take N=5 and 2e<1/17. Write I(j)={x : (j-2)log 2-e <= x and x <= (j-2)log 2+e} "
+                + "for j=0,1,2,3,4, and assume tsupport(f) is contained in their union. "
+                + "Set b=(100,168,251,336,400), B(x)=sum_j b(j) indicator(I(j),x), and "
+                + "w(x)=exp(-x/2)B(x). The cells are disjoint because 2e<log 2. "
+                + "For x in I(i) and integer k, translation by k log 2 belongs to I(j) exactly when j=i+k. "
+                + "Hence B(x)=b(i)>0 wherever f(x) is nonzero, and the ground state is "
+                + "measurable and nonnegative on the whole real line. This includes the "
+                + "zero source and needs no positive lower bound on e.")),
+            Paragraph(Text("For n>0, the product of n^(-1/2) with "
+                + "(w(x-log n)+w(x+log n))/w(x) is exactly "
+                + "(B(x-log n)+B(x+log n)/n)/B(x) when B(x) is nonzero. "
+                + "The surviving addresses are 2,4,8,16 and each Mangoldt factor is log 2. "
+                + "After division by log 2, the five rows are "
+                + "171/80,719/336,536/251,719/336,171/80. Their maximum is 719/336. "
+                + "The translation theorem therefore gives Re primeTerm(convolutionSquare(f)) "
+                + "at most (log 2)(719/336)M(f), and log 2<7/10 gives the ceiling "
+                + "(719/480)M(f). This lies M(f)/480 below (3/2)M(f); a strict gap "
+                + "requires positive mass. Both translation directions and the native "
+                + "factor of two are retained. No common cell profile or RH assumption "
+                + "is used. The original Gamma and both pole contributions still require "
+                + "separate estimates for complete Weil positivity."))),
         []));
 
     private static Formula TranslationStatement()
