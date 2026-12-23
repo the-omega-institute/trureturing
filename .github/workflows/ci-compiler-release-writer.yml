@@ -41,7 +41,7 @@ jobs:
       skipped_unpinned: ${{ steps.pin.outputs.skipped_unpinned }}
       superseded: ${{ steps.pin.outputs.superseded }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
@@ -62,13 +62,13 @@ jobs:
         if: steps.pin.outputs.skipped_unpinned == 'true'
         run: echo 'Protected dev advanced before this publication chose a source.'
       - if: steps.pin.outputs.upload == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/pin/source
       - name: Start the release deployment
         if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
         with:
@@ -90,19 +90,16 @@ jobs:
     env:
       TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.pin.outputs.source }}
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
@@ -136,7 +133,7 @@ jobs:
       STRATALINT_CACHE_WRITES: 'true'
       TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.source }}
           sparse-checkout: |
@@ -144,21 +141,18 @@ jobs:
             Meta
             tools
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /Meta/module-plan/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
@@ -180,14 +174,14 @@ jobs:
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/compiler-resume/module-plan.json
             ${{ runner.temp }}/compiler-resume/compiler-producer/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: compiler-pending-${{ github.run_attempt }}
           path: ${{ runner.temp }}/compiler-resume/pending.json
@@ -209,7 +203,7 @@ jobs:
       STRATALINT_CACHE_WRITES: 'true'
       TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.source }}
           sparse-checkout: |
@@ -217,16 +211,13 @@ jobs:
             Meta
             tools
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /Meta/module-plan/mise.toml
@@ -235,7 +226,7 @@ jobs:
             /Meta/publisher-dispatch/mise.toml
             /Meta/staged-compiler-check/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
@@ -286,7 +277,7 @@ jobs:
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}

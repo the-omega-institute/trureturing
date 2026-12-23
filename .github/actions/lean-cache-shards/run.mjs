@@ -888,16 +888,14 @@ async function runModuleCache() {
         if (error.code !== 'ENOENT') throw error;
       });
       if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
-      if (!issuer) {
-        const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
-        if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
-        execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
-          '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
-          env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
-            MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
-          stdio: 'inherit',
-        });
-      }
+      const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
+      if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
+      execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
+        '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
+        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
+          MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
+        stdio: 'inherit',
+      });
       const profile = join(workspace, 'Meta/omega-published-restore');
       const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
       if (args.includes('--lake-seed')) restore.push('--lake-seed');

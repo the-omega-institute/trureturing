@@ -30,7 +30,7 @@ class ReportCheckoutTests(unittest.TestCase):
                 result = subprocess.check_output([sys.executable, "-B", "-c", command], env=env, text=True)
                 self.assertEqual(result.strip(), expected)
 
-    def test_content_delta_uses_pinned_scribe_or_historical_archive(self):
+    def test_content_delta_uses_pinned_scribe(self):
         plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
         paths = b"Blueprint/Updated path.md\0D5/Changed.lean\0"
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, TRURETURING_REPORT_SCRIBE="/bin/scribe"):
@@ -47,11 +47,6 @@ class ReportCheckoutTests(unittest.TestCase):
                 command = ["/bin/scribe"]
                 self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed"})
                 self.assertEqual(run.call_count, 1)
-                (root / "Meta").mkdir()
-                (root / "Meta/tools-release.json").write_text("{}")
-                command = ["dotnet", str(root / "tools/StrataLint.Scribe/bin/Release/net10.0/StrataLint.Scribe.dll")]
-                self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed"})
-                self.assertEqual(run.call_args.args[0][:2], ["dotnet", "build"])
 
     def test_empty_delta_skips_scribe_and_missing_pin_stops_changed_delta(self):
         plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)

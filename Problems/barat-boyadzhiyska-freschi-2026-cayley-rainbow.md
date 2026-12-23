@@ -117,7 +117,10 @@ alternative has a negative settlement with finite abelian witnesses of
 every prescribed natural surplus and hence of unbounded real threshold.
 The typed resolution is `Refuted`.
 
+The circulant specialization of Question 6.7 is outside this settlement.
+Its positive follow-up holds for all positive cyclic orders under one
+absolute real degree threshold. [Circulant dossier](barat-boyadzhiyska-freschi-2026-circulant-rainbow.md)
+
 ## ASSUMED-UNVERIFIED
 
-The circulant specialization of Question 6.7 is outside this settlement.
 Literature priority beyond the bounded search remains unverified.

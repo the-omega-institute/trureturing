@@ -32,13 +32,13 @@ jobs:
         run: |
           python3 -B .github/scripts/test-read-module-reports.py
           python3 -B .github/scripts/test-truth-mirror.py
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
-      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
         with:
           version: 1.3.0
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -80,7 +80,7 @@ jobs:
           sparse-checkout: Golden/Frozen/state
           persist-credentials: false
       - id: exporter
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@aa596f55a357f933f406349d752374f2661ee6ef
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@391b9093ccac687d0f720619e55a4fb026e0c6db
       - name: Compare the regenerated export with the published bytes
         env:
           EXPORTER: ${{ steps.exporter.outputs.executable }}
@@ -108,7 +108,7 @@ jobs:
             /Golden/Projection/statement-projection-expansion-v1.json
           persist-credentials: false
       - name: Compare every issued artifact and DAG with the managed assembler
-        uses: the-omega-institute/trureturing-harness-scribe/actions/compare-truth-assembly@b00b6df44c13101e1a20a53d768862c97c833940
+        uses: the-omega-institute/trureturing-harness-scribe/actions/compare-truth-assembly@e817fbf805fc65e0e19671fab90d7a5fce1148e3
         with:
           fixture: issuer-fixture
           exporter: ${{ steps.exporter.outputs.executable }}
@@ -116,18 +116,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-harness-truth
-          ref: c1828515b9374b69fbc20d46732b3181eea2bb65
+          ref: 506315c72041d5da62edc00c5498ca9313ac9689
           path: truth-tools
           persist-credentials: false
       - name: Check out the Scribe projects used by the Truth publisher
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-harness-scribe
-          ref: aa596f55a357f933f406349d752374f2661ee6ef
+          ref: 391b9093ccac687d0f720619e55a4fb026e0c6db
           path: truth-tools/scribe
           persist-credentials: false
       - name: Install the pinned Lean closure checker
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/truth-lean-closure

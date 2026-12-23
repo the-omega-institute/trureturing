@@ -47,7 +47,7 @@ runs:
           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
     - id: checkpoint_workspace
       name: Register the Lean workspace before reading a Release checkpoint
-      if: hashFiles('Meta/tools-release.json') == '' && (inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0')
+      if: inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0'
       shell: bash
       run: |
         test -f "$GITHUB_WORKSPACE/Meta/checkpoint-workspace/mise.toml"

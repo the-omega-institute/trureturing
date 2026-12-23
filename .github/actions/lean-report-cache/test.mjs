@@ -652,9 +652,6 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const current = [...new Set(Object.values(required).flat()), 'report-worker-owner', 'report-unit-writes',
     'report-backfill-units', 'report-lanes', 'report-owner-lanes', 'report-paired-shard',
     'report-repair-missing', 'report-repair-members'];
-  const historical = join(dir, 'archive');
-  await mkdir(join(historical, 'Meta'), {recursive: true});
-  await writeFile(join(historical, 'Meta/tools-release.json'), '{}');
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
     ['finalize-lane', '', 'report_progress.py cache-final-lane'],
@@ -671,12 +668,12 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     for (const commands of versions) {
       await writeFile(calls, '');
       execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
-        GITHUB_WORKSPACE: commands === current ? dir : historical,
+        GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
         TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
-        TARGETS: commands === current ? join(dir, 'compiler') : '',
+        TARGETS: join(dir, 'compiler'),
         TRURETURING_REPORT_SCRIBE: 'ambient',
-        SCRIBE: op === 'backfill' && commands === current ? join(dir, 'scribe') : '',
+        SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
         REPAIR: commands === current && op === 'finalize-lane' ? runtime : '',

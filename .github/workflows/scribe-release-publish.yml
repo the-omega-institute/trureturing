@@ -23,24 +23,21 @@ jobs:
     timeout-minutes: 120
     steps:
       - id: checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || 'dev' }}
           persist-credentials: false
-      - name: Install the pinned tools release
-        if: hashFiles('Meta/scribe-publish/mise.toml') == '' && hashFiles('Meta/tools-release.json') != '' && hashFiles('.github/scripts/install-tools.py') != ''
-        run: python3 .github/scripts/install-tools.py
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
       - name: Install Scribe and Host Release for publication
         if: hashFiles('Meta/scribe-publish/mise.toml') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
