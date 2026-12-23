@@ -25,21 +25,14 @@ internal sealed class FiniteAffineDocument : IScribeDocumentDefinition
                 + "with u² = u+1. A cell code lies in Fin 64, and the first axis is the low digit. "
                 + "The affine and arrow carriers each have a separate equivalence to Fin 4096. "
                 + "The affine code places the scale above the shift. The arrow code places the "
-                + "target above the source. Composition places the later operation on the left.")),
-            Theorem("comp_eq_some_iff", "Exact domain and result of arrow composition",
-                "For arrows f, g, j, the option-valued product of g after f returns j exactly "
-                + "when the target of f equals the source of g and j has the source of f "
-                + "and target of g."),
-            Theorem("comp_eq_none_iff", "Endpoint mismatch",
-                "For arrows f and g, the option-valued product of g after f is empty exactly "
-                + "when the target of f differs from the source of g."),
+                + "target above the source. Composition places the later operation on the left. "
+                + "The option-valued product returns the arrow with the first source and last "
+                + "target when the middle endpoints match, and is empty when they differ.")),
             Theorem("identities_and_inverses", "Arrow identities and inverses",
                 "For every arrow f, composing on the left with the identity at its target "
                 + "and on the right with the identity at its source both return f. Its "
                 + "reverse after f returns the source identity. The product of f after "
                 + "its reverse returns the target identity."),
-            Theorem("id_code", "Diagonal arrow code",
-                "The value of the identity-arrow code at every cell is 65 times the value of its cell code."),
             Theorem("eval_comp", "Evaluation of an affine product",
                 "For all affine maps f and g and every cell x, evaluating the product of g "
                 + "after f at x equals evaluating g at the output of f at x."),
@@ -79,7 +72,7 @@ internal sealed class FiniteAffineDocument : IScribeDocumentDefinition
             Theorem("image_card", "Exact size of the affine image",
                 "For every affine map f, the number of distinct output cells is "
                 + "4 raised to the number of nonzero multiplier axes."),
-            Theorem("rank_stratum_card", "Sizes of the four rank strata",
+            Theorem("rank_stratum_card", "Affine maps by rank",
                 "For every natural number r, the number of affine parameter pairs of rank r "
                 + "is choose(3, r) times 3 raised to r times 64. Choose the r active axes, "
                 + "choose one of three nonzero digits on each active axis, and choose the shift."),

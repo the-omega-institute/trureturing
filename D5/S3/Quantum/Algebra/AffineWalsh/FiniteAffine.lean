@@ -440,9 +440,6 @@ def arrowCode : Arrow ≃ Fin 4096 :=
       right_inv := fun ⟨_, _⟩ => rfl }).trans
     ((Equiv.prodCongr cellCode cellCode).trans finProdFinEquiv)
 
-private theorem arrowCode_val (f : Arrow) :
-    (arrowCode f).val = (cellCode f.source).val + 64 * (cellCode f.target).val := rfl
-
 namespace Arrow
 
 def comp (g f : Arrow) : Option Arrow :=
@@ -450,19 +447,6 @@ def comp (g f : Arrow) : Option Arrow :=
 
 def id (x : Cell) : Arrow := ⟨x, x⟩
 def inv (f : Arrow) : Arrow := ⟨f.target, f.source⟩
-
-theorem id_code (x : Cell) : (arrowCode (id x)).val = 65 * (cellCode x).val := by
-  rw [arrowCode_val]
-  simp only [id]
-  omega
-
-theorem comp_eq_some_iff (g f j : Arrow) :
-    comp g f = some j ↔ f.target = g.source ∧ j = ⟨f.source, g.target⟩ := by
-  by_cases h : f.target = g.source <;> simp [comp, h, eq_comm]
-
-theorem comp_eq_none_iff (g f : Arrow) :
-    comp g f = none ↔ f.target ≠ g.source := by
-  by_cases h : f.target = g.source <;> simp [comp, h]
 
 theorem comp_assoc (h g f : Arrow) :
     (comp h g).bind (fun j => comp j f) = (comp g f).bind (comp h) := by
