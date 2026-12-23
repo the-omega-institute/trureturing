@@ -7,7 +7,6 @@
    digest: Real coordinate-plane rotations from a rational rotation and the affine action. -/
 
 import D5.S3.Quantum.Algebra.AffineWalsh.RationalExtension
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Algebra.GroupWithZero.Units.Equiv
 import Mathlib.FieldTheory.Finite.Basic
@@ -354,9 +353,6 @@ end CoordinatePlanes
 
 open Matrix
 open scoped Matrix Kronecker
-
-open private fieldAdd fieldMul affineAxis forwardAffine_eq_tensor from
-  D5.S3.Quantum.Algebra.AffineWalsh.RationalExtension
 
 private abbrev FourField := QuadraticAlgebra (ZMod 2) 1 1
 
