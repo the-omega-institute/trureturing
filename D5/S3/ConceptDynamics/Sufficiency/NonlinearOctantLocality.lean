@@ -220,10 +220,25 @@ private theorem lower_bound (r : ℕ) (T : State → State)
   rw [hy] at hny
   omega
 
-private theorem inner_covers :
-    ∀ (j : Octant) (q : Voxel), hammingDist j q.1 ≤ 1 →
-      voxelDist (j, antipode j) q ≤ 4 := by
-  decide +kernel
+private theorem hamming_as_sum (j i : Octant) :
+    (∑ k : Fin 3, if j k ≠ i k then (1 : ℕ) else 0) = hammingDist j i := by
+  simp only [hammingDist, Finset.sum_boole, Nat.cast_id]
+
+private theorem inward_axis (j i u : Bool) :
+    Nat.dist (2 * j.toNat + (!j).toNat) (2 * i.toNat + u.toNat) ≤
+      1 + (if j ≠ i then 1 else 0) := by
+  cases j <;> cases i <;> cases u <;> decide
+
+private theorem inner_covers (j : Octant) (q : Voxel) (h : hammingDist j q.1 ≤ 1) :
+    voxelDist (j, antipode j) q ≤ 4 := by
+  unfold voxelDist
+  calc
+    _ ≤ ∑ k : Fin 3, (1 + if j k ≠ q.1 k then (1 : ℕ) else 0) :=
+      Finset.sum_le_sum (fun k _ => inward_axis (j k) (q.1 k) (q.2 k))
+    _ = 3 + hammingDist j q.1 := by
+      rw [Finset.sum_add_distrib, hamming_as_sum]
+      simp
+    _ ≤ 4 := by omega
 
 private theorem rule_local (r : ℕ) : Local (sensing r) (rule r) := by
   intro p x y h
@@ -268,7 +283,7 @@ private theorem reflected_dist (s a b c d : Bool) :
     Nat.dist (2 * (Bool.xor s a).toNat + (Bool.xor s b).toNat)
       (2 * (Bool.xor s c).toNat + (Bool.xor s d).toNat) =
     Nat.dist (2 * a.toNat + b.toNat) (2 * c.toNat + d.toNat) := by
-  decide +revert
+  cases s <;> cases a <;> cases b <;> cases c <;> cases d <;> rfl
 
 private theorem voxelDist_signed (axes : Equiv.Perm (Fin 3)) (s : Octant) (p q : Voxel) :
     voxelDist (signedVoxel axes s p) (signedVoxel axes s q) = voxelDist p q := by
@@ -344,10 +359,21 @@ private theorem rule_equivariant (r : ℕ) (axes : Equiv.Perm (Fin 3))
       rwa [voxelDist_signed]
     exact hi (R q) hq' hd'
 
-private theorem all_neighbours_visible :
-    ∀ (p : Voxel) (i : Octant), hammingDist p.1 i ≤ 1 →
-      ∃ u : Octant, voxelDist p (i,u) ≤ 2 := by
-  decide +kernel
+private theorem clamped_axis (j u i : Bool) :
+    Nat.dist (2 * j.toNat + u.toNat) (2 * i.toNat + (if j = i then u else !i).toNat) ≤
+      2 * (if j ≠ i then 1 else 0) := by
+  cases j <;> cases u <;> cases i <;> decide
+
+private theorem all_neighbours_visible (p : Voxel) (i : Octant) (h : hammingDist p.1 i ≤ 1) :
+    ∃ u : Octant, voxelDist p (i,u) ≤ 2 := by
+  refine ⟨fun k => if p.1 k = i k then p.2 k else !(i k), ?_⟩
+  unfold voxelDist
+  calc
+    _ ≤ ∑ k : Fin 3, 2 * (if p.1 k ≠ i k then (1 : ℕ) else 0) :=
+      Finset.sum_le_sum (fun k _ => clamped_axis (p.1 k) (p.2 k) (i k))
+    _ = 2 * hammingDist p.1 i := by
+      rw [← Finset.mul_sum, hamming_as_sum]
+    _ ≤ 2 := by omega
 
 private theorem rule_zero (r : ℕ) (hr : 4 ≤ r) (p : Voxel) :
     rule r (fun _ => false) p = false := by
