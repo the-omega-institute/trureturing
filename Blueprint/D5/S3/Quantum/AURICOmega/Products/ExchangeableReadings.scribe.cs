@@ -47,8 +47,6 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
 
     private static Formula Naturals { get; } = Seq(Mathbb, Grp(F.Id("N")));
 
-    private static Formula NonnegReals { get; } = Subscript(Reals, Seq(Ge, Sp, D(0)));
-
     private static Formula Measures { get; } = Seq(Op("Measure"), Open, Reals, Close);
 
     private static Formula Card(Formula set) => Seq(Lvert, Sp, set, Sp, Rvert);
@@ -64,10 +62,6 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
     private static Formula Exch(Formula measure, Formula cells) =>
         Subscript(Superscript(Op("exch"), Seq(Open, cells, Close)), measure);
 
-    private static Formula Law(Formula eps) => Subscript(Mu, eps);
-
-    private static Formula Dirac(Formula point) => Subscript(DeltaLower, point);
-
     private static Formula Integral(Formula integrand, Formula measure) =>
         Seq(Int, Sp, integrand, Sp, F.Id("d"), measure, Open, Q, Close);
 
@@ -78,12 +72,8 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
 
     private static Formula Icc { get; } = Seq(OpenBracket, Minus, D(1), Comma, Sp, D(1), CloseBracket);
 
-    private static Formula Ioo { get; } = Seq(Open, Minus, D(1), Comma, Sp, D(1), Close);
-
     private static Formula Finite(Formula measure) =>
         Seq(Mass(measure, Reals), Sp, Lt, Sp, Infty);
-
-    private static Formula Probability(Formula measure) => Seq(Mass(measure, Reals), Sp, Eq, Sp, D(1));
 
     private static Formula Carried(Formula measure) =>
         Seq(Mass(measure, Seq(Reals, Sp, Setminus, Sp, Icc)), Sp, Eq, Sp, D(0));
@@ -104,12 +94,7 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
 
     private static Formula Marginal(Formula kappa) => Seq(Op("IsMarginalReading"), Open, kappa, Close);
 
-    private static Formula Iterated(Formula cells) =>
-        Subscript(Superscript(Kappa, Seq(Open, cells, Close)), Varepsilon);
-
     private static Formula SignFlip(Formula set) => Subscript(F.Id("s"), set);
-
-    private static Formula PositiveMass { get; } = Mass(Mu, Ioo);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Averaging over a measure mu on the parameter q the readings of N unit-quaternion cells that read "
@@ -154,36 +139,6 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
                     + "complement of the set has measure zero, which is how Lean's almost-every statements "
                     + "such as: almost every q lies in [-1, 1], are written out."))),
                 DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-two-point-law"),
-                DeclarationHandle.Create(Prefix + "twoPointLaw"),
-                H("Two-point law with parameter epsilon"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    Law(Varepsilon), Sp, Eq, Sp,
-                    Fraction(Varepsilon, Seq(D(1), Sp, Plus, Sp, Varepsilon)), Sp, Dirac(D(1)), Sp, Plus, Sp,
-                    Fraction(D(1), Seq(D(1), Sp, Plus, Sp, Varepsilon)), Sp, Dirac(Seq(Minus, Varepsilon)),
-                    Comma, Quad, Sp, Varepsilon, Sp, InMacro, Sp, NonnegReals))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For a nonnegative real epsilon the law puts mass epsilon/(1 + epsilon) at the point 1 and "
-                    + "mass 1/(1 + epsilon) at the point -epsilon. For epsilon = 0 it is the point mass at 0, "
-                    + "and for epsilon = 1 it is the fair law on {-1, 1}. Its mean is "
-                    + "(epsilon - epsilon)/(1 + epsilon) = 0 and its second moment is "
-                    + "(epsilon + epsilon^2)/(1 + epsilon) = epsilon; these two moments are checked by hand and "
-                    + "not part of the formal statement, and the mean also follows from the theorems below, as "
-                    + "explained there."))),
-                DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-two-point-law-probability"),
-                DeclarationHandle.Create(Prefix + "isProbabilityMeasure_twoPointLaw"),
-                H("The two-point law is a probability measure"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    Forall, Sp, Varepsilon, Sp, InMacro, Sp, NonnegReals, Comma, Esc,
-                    Probability(Law(Varepsilon))))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The two masses epsilon/(1 + epsilon) and 1/(1 + epsilon) add up to one. The statement is "
-                    + "an instance, so the probability-measure hypotheses of the theorems below are found "
-                    + "automatically for the two-point law."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exchangeable-readings-order"),
                 DeclarationHandle.Create(Prefix + "exchangeableReading_comp_perm"),
                 H("The order of the cells does not matter"),
@@ -352,131 +307,5 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
                         + "[-1, 1] with mean zero. Such a representation would follow the pattern of de "
                         + "Finetti's theorem on exchangeable sequences; it is not formalized here, and its "
                         + "transfer to these readings is not checked."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-feature-rank"),
-                DeclarationHandle.Create(Prefix + "exchangeableReading_least_feature_rank"),
-                H("Least feature dimension"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    ForallCells, ForallMeasure(Mu),
-                    Probability(Mu), Sp, Implies, Sp, Carried(Mu), Sp, Implies, Sp, Mean(Mu), Sp, Implies, Sp,
-                    D(1), Sp, Le, Sp, N, Sp, Implies, Esc,
-                    Op("IsLeast"), Sp,
-                    OpenBrace, F.Id("r"), Sp, InMacro, Sp, Naturals, Sp, Mid, Sp,
-                    Exists, Sp, Varphi, Colon, Open, Configs(N), Close, Sp, To, Sp, Superscript(Reals, F.Id("r")),
-                    Comma, Esc,
-                    ForallConfigs(N),
-                    Exch(Mu, N), Pair(X, Y), Sp, Eq, Sp,
-                    Seq(Langle, Sp, Varphi, Open, X, Close, Comma, Sp, Varphi, Open, Y, Close, Sp, Rangle),
-                    CloseBrace, Esc,
-                    Op("ite"), Open, PositiveMass, Sp, Eq, Sp, D(0), Comma, Sp,
-                    D(1), Sp, Plus, Sp, Superscript(D(4), N), Comma, Sp, Superscript(D(5), N), Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "For a probability measure with mean zero carried by [-1, 1] and at least one cell, "
-                        + "the least dimension of a real Euclidean space carrying a feature map of the reading "
-                        + "is 1 + 4^N if mu gives no mass to the open interval (-1, 1), and 5^N otherwise. If "
-                        + "mu gives positive mass to (-1, 1), every weight of the mixture expansion is the "
-                        + "integral of a function that is positive on (-1, 1), so every weight is positive and "
-                        + "the least feature dimension of a mixture, the sum of 4^|S| over the sets of positive "
-                        + "weight, is (1 + 4)^N. If mu gives no mass to (-1, 1), it is carried by {-1, 1}, the "
-                        + "mean condition forces the masses 1/2 and 1/2, and the reading is the tensor reading, "
-                        + "whose least feature dimension is 1 + 4^N.")),
-                    Paragraph(Text(
-                        "The hypotheses N >= 1 and mean zero are necessary: for N = 0 the reading is the "
-                        + "constant one, of least dimension 1, while the formula gives 2 for the fair law on "
-                        + "{-1, 1}; the point mass at 1 is a probability measure without mass in (-1, 1) whose "
-                        + "reading is the constant one, again of least dimension 1. The support hypothesis is "
-                        + "necessary as well, since (delta_(-2) + delta_2)/2 has a negative weight and then no "
-                        + "feature map exists. Mass one is used only to identify the case without mass in "
-                        + "(-1, 1); a positive multiple of a law has the same least feature dimension. These "
-                        + "examples and the last remark are checked by hand and not part of the formal "
-                        + "statement."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-tensor"),
-                DeclarationHandle.Create(Prefix + "exchangeableReading_eq_tensorReading_iff"),
-                H("When the mixture is the tensor reading"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    ForallCells, ForallMeasure(Mu),
-                    Probability(Mu), Sp, Implies, Sp, Carried(Mu), Sp, Implies, Sp, Mean(Mu), Sp, Implies, Esc,
-                    Open, Exch(Mu, N), Sp, Eq, Sp, Subscript(Op("tensorReading"), N), Sp, Iff, Sp,
-                    N, Sp, Le, Sp, D(1), Sp, Lor, Sp, PositiveMass, Sp, Eq, Sp, D(0), Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The tensor reading (1 + product of the overlaps inner(x_a, y_a))/2 is the reading of "
-                    + "the fair law on {-1, 1}, half mass at -1 and half mass at 1. For a probability measure "
-                    + "with mean zero carried by [-1, 1], the reading of N cells is the tensor reading exactly "
-                    + "when N <= 1 or mu gives no mass to (-1, 1). For N <= 1 every such mu gives the product "
-                    + "of the single-cell readings, which for at most one cell is also the tensor reading. For "
-                    + "N >= 2 a measure with mass in (-1, 1) has least feature dimension 5^N, larger than the "
-                    + "1 + 4^N of the tensor reading. Without the support hypothesis the criterion fails: "
-                    + "(delta_(-2) + delta_2)/2 gives no mass to (-1, 1) but has weight -3/4 on single cells "
-                    + "for N = 2, while the tensor reading has weight zero there; this is checked by hand and "
-                    + "not part of the formal statement."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-product"),
-                DeclarationHandle.Create(Prefix + "exchangeableReading_eq_productReading_iff"),
-                H("When the mixture is the product reading"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    ForallCells, ForallMeasure(Mu),
-                    Probability(Mu), Sp, Implies, Sp, Carried(Mu), Sp, Implies, Sp, Mean(Mu), Sp, Implies, Esc,
-                    Open, Exch(Mu, N), Sp, Eq, Sp, Subscript(Op("productReading"), N), Sp, Iff, Sp,
-                    N, Sp, Le, Sp, D(1), Sp, Lor, Sp,
-                    Mass(Mu, Seq(Reals, Sp, Setminus, Sp, OpenBrace, D(0), CloseBrace)), Sp, Eq, Sp, D(0), Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The product reading, the product of the single-cell readings, is the reading of the point "
-                    + "mass at 0. For a probability measure with mean zero carried by [-1, 1], the reading of "
-                    + "N cells is the product reading exactly when N <= 1 or mu is carried by 0, written in "
-                    + "Lean as: almost every q is 0. For N >= 2 the flip value at two cells is the second "
-                    + "moment of mu, while the product reading is zero there, and a second moment zero forces "
-                    + "q = 0 almost everywhere. For N <= 1 total mass one and mean zero already give the "
-                    + "product reading; without them it fails, for instance the point mass at 1 reads the "
-                    + "constant one."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-two-point-support"),
-                DeclarationHandle.Create(Prefix + "ae_mem_Icc_twoPointLaw_iff"),
-                H("The two-point law is carried by [-1, 1] exactly when epsilon <= 1"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    Forall, Sp, Varepsilon, Sp, InMacro, Sp, NonnegReals, Comma, Esc,
-                    Carried(Law(Varepsilon)), Sp, Iff, Sp, Varepsilon, Sp, Le, Sp, D(1)))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The point 1 always lies in [-1, 1], and the point -epsilon, which carries the positive "
-                    + "mass 1/(1 + epsilon), lies in [-1, 1] exactly when epsilon <= 1."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exchangeable-readings-two-point-reading"),
-                DeclarationHandle.Create(Prefix + "exchangeableReading_twoPointLaw"),
-                H("The iterated two-cell rule is the reading of the two-point law"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    Forall, Sp, Varepsilon, Sp, InMacro, Sp, NonnegReals, Comma, Esc,
-                    ForallCells,
-                    Exch(Law(Varepsilon), N), Sp, Eq, Sp, Iterated(N)))),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Here kappa^(N)_epsilon is the two-cell rule F_epsilon(a, b) = a b + "
-                        + "epsilon (1 - a)(1 - b) folded over the single-cell readings of the N cells. For "
-                        + "epsilon >= 0 it is the reading of the two-point law mu_epsilon. The law integrates "
-                        + "the independent-cell reading to (epsilon ind_1 + ind_(-epsilon))/(1 + epsilon); "
-                        + "ind_1 is the constant one, and ind_(-epsilon) is the product of "
-                        + "k_a - epsilon (1 - k_a), which is the closed form (epsilon + that product)/(1 + "
-                        + "epsilon) of the folded rule.")),
-                    Paragraph(Text(
-                        "How this connects to the criterion for marginal readings, checked by hand and not "
-                        + "part of the formal statement: the two-point law is a probability measure, it is "
-                        + "carried by [-1, 1] exactly when epsilon <= 1, and its mean is the flip value of one "
-                        + "cell, which by this theorem is k(1, -1) = 0. So for 0 <= epsilon <= 1 the criterion "
-                        + "for marginal readings shows that the folded rule gives a marginal reading for every "
-                        + "number of cells; this is the backward direction of the classification of the folded "
-                        + "rule in the module on repeated use of the two-cell rule, obtained here from a "
-                        + "different argument. For epsilon > 1 the law is not carried by [-1, 1] and this "
-                        + "route says nothing; the folded rule is then not a marginal reading for two cells.")),
-                    Paragraph(Text(
-                        "The three named members of the family: the point mass at 0 gives the product reading, "
-                        + "the fair law on {-1, 1} gives the tensor reading, and the two-point law mu_epsilon "
-                        + "gives the folded two-cell rule; mu_0 is the point mass at 0 and mu_1 is the fair law, "
-                        + "matching the folded rule at epsilon = 0 and epsilon = 1. For N <= 1 all three "
-                        + "readings coincide."))),
                 DescribeRole.Theorem))));
 }
