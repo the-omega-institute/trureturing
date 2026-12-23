@@ -93,8 +93,8 @@ def complete {α : Type*} [DecidableEq α] (a b c : α) : α :=
 
 /-- Recover any omitted corner from the other three, with no distinctness
 requirement. The first supplied corner is diagonally opposite the omission. -/
-theorem complete_corner [∀ i, DecidableEq (X i)] (p q : Overwrite X)
-    (d x : (i : ι) → X i) (s t : Bool) (i : ι) :
+theorem complete_corner (p q : Overwrite X)
+    (d x : (i : ι) → X i) (s t : Bool) (i : ι) [DecidableEq (X i)] :
     complete (corner p q d x (!s, !t) i) (corner p q d x (s, !t) i)
       (corner p q d x (!s, t) i) = corner p q d x (s, t) i := by
   cases hp : p i <;> cases hq : q i <;> cases s <;> cases t <;>

@@ -30,7 +30,7 @@ internal sealed class CoordinateOverwriteCornersDocument : IScribeDocumentDefini
             Entry("overwrite-complete", "complete", "Ternary completion",
                 "Return the third value if the first two agree. If the first and third agree return the second. In the remaining case return the first."),
             Theorem("overwrite-completion", "complete_corner", "Any missing corner",
-                "For any choice of omitted order and input tags, the ternary rule applied coordinatewise to the other three outputs recovers the omitted output, even for degenerate rectangles.",
+                "For any choice of omitted order and input tags, the ternary rule applied coordinatewise to the other three outputs recovers the omitted output, even for degenerate rectangles. The rule needs decidable equality only on the coordinate being evaluated.",
                 "At a coordinate all four values agree, or their values occur in equal pairs determined by just one of the two tags. If the values are different, among the three retained values two coincide and the remaining one equals the omitted value."),
             Theorem("overwrite-faithfulness", "eval_injective", "Faithfulness of instructions",
                 "If each coordinate alphabet has at least two values, an overwrite instruction is determined by its map on the product.",
