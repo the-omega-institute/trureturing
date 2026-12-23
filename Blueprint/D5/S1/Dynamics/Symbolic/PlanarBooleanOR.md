@@ -32,7 +32,7 @@ Lean statement: `D5/S1/Dynamics/Symbolic/PlanarBooleanOR.exact_entropy`
 
 *Commentary.*
 
-Every update on the planar Boolean full shift that takes the disjunction at the east, north and northeast neighbors has entropy 4 log 2 with the natural logarithm. The counting argument comes from trureturing-research issue 243.
+Every update on the planar Boolean full shift that takes the disjunction at the east, north and northeast neighbors has entropy 4 log 2 with the natural logarithm.
 
 After t steps a true input at p can reach z exactly when both coordinate differences are at most t and their sum is at least t. Window traces count the minimum covers of the associated dynamical entourages.
 
