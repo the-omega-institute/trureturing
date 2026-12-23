@@ -9,56 +9,81 @@ internal sealed class DividedPowerJetsDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Calculus/DividedPowerJets.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Coefficient tuples over a commutative ring form truncated jets that read Hasse derivatives without division.",
-        H("Divided-power jets over commutative rings"),
+        "Truncated jets read Hasse derivatives without division and give their chain rule and the units of truncated polynomials.",
+        H("Divided-power jets"),
         Blocks(
-            Paragraph(Text(
-                "Let R be a commutative ring and n a natural number. A jet of order n is a tuple of coefficients in "
-                    + "degrees 0 through n. Addition is coordinatewise and multiplication is the Cauchy product with "
-                    + "all degrees above n discarded. The increment is the jet whose only nonzero entry is a one in "
-                    + "degree one, and h denotes it below. A scalar x is identified with the jet having constant term x. "
-                    + "The Hasse derivative of order k sends X^m to binomial(m,k) X^(m-k); it is written with a bracketed exponent.")),
-            Item("jet-presentation", "jet_presentation", "The truncated polynomial ring in coordinates",
-                Presentation(),
-                "The isomorphism sends a tuple to the class of the polynomial with those coefficients. Its inverse reads "
-                    + "the coefficients of any representative. The convolution law is respected because two polynomials "
-                    + "have the same class exactly when their coefficients agree through degree n. The increment "
-                    + "corresponds to X, so its power of order n+1 vanishes and its lower powers are coordinates."),
-            Item("jet-evaluation", "aeval_jet", "Evaluation of a polynomial at an arbitrary jet",
+            Paragraph(
+                Text("Let R be a commutative semiring and n a natural number. The jets of order n are the tuples "),
+                Math(Seq(V("a"), Eq, Family("a", 0))),
+                Text(" of elements of R. They form a set "), Math(Jets()),
+                Text(", and a subscript on a jet always reads the coefficient in that degree. Addition is coordinatewise. "
+                    + "Multiplication is the Cauchy product with all degrees above n discarded: "),
+                Math(Seq(Low(Paren(V("a"), V("b")), V("k")), Eq, SumTo(From("i", 0), V("k")),
+                    Low(V("a"), V("i")), Low(V("b"), V("k"), Minus, V("i")))),
+                Text(" for k at most n. The increment h has a one in degree one and zeros elsewhere; for n=0 there is no "
+                    + "degree one and h is zero. An element r of R is identified with the jet having constant term r "
+                    + "and no other terms.")),
+            Paragraph(
+                Text("For a polynomial P, "), Math(CoeffOf(V("i"), V("P"))),
+                Text(" is its coefficient in degree i, and "), Math(Hasse(V("P"), V("k"))),
+                Text(" is its Hasse derivative of order k. The Hasse derivative is additive and sends "),
+                Math(Seq(V("c"), High(V("X"), V("m")))), Text(" to "),
+                Math(Seq(Call("binom", Seq(V("m"), Comma, V("k"))), V("c"), High(V("X"), V("m"), Minus, V("k")))),
+                Text(", or to zero when m is less than k.")),
+            Item("jet-increment-readout", "aeval_increment", "Coefficients as values at the increment",
+                Disp(Seq(Low(Seq(V("P"), Paren(V("h"))), V("i")), Eq, CoeffOf(V("i"), V("P")), Comma, Sp, UpTo("i", 0))),
+                "Truncating the coefficients of a polynomial is a homomorphism onto the jets. "
+                    + "It sends X to h, so it is evaluation at h."),
+            Item("jet-evaluation", "aeval_jet", "Evaluation at an arbitrary jet",
                 Evaluation(),
-                "Write v as its constant term plus d. Translate P by the constant term and evaluate at d. Its coefficients "
-                    + "are the Hasse derivatives there. The jet d has no constant term, so its power of order j starts in "
-                    + "degree j and only orders up to k contribute in degree k. In degree two this gives "
-                    + "P'(v_0) v_2 + P^[2](v_0) v_1^2."),
+                "Translate P by r and evaluate at d. The coefficients of the translate are the Hasse derivatives at r. "
+                    + "The jet d has no constant term, so its power of order j starts in degree j and only orders up to k "
+                    + "can contribute in degree k. Every jet has the form r+d with d of this kind."),
             Item("jet-taylor-readout", "aeval_add_increment", "The Taylor readout",
-                Readout(),
-                "Evaluation at x+h reads the value and every Hasse derivative through order n. "
-                    + "No factorial is inverted: the coefficient of order two is the divided derivative itself, "
-                    + "and twice it is the ordinary second derivative."),
+                Disp(Seq(Low(Seq(V("P"), Paren(V("x"), Plus, V("h"))), V("k")), Eq, Hasse(V("P"), V("k")), Paren(V("x")),
+                    Comma, Sp, UpTo("k", 0))),
+                "Evaluation at x+h reads the value and every Hasse derivative of order at most n, without inverting a "
+                    + "factorial. Twice the second Hasse derivative is the ordinary second derivative. In characteristic two "
+                    + "the square of X has zero second derivative, while its second Hasse derivative is one."),
             Item("hasse-chain-rule", "hasseDeriv_comp_eq_sum", "The chain rule for Hasse derivatives",
                 ChainRule(),
-                "Evaluate the composite at the jet X+h over the polynomial ring R[X]. Direct evaluation reads the Hasse "
-                    + "derivative of the composite. Evaluating Q first gives a jet with constant term Q, and "
-                    + "evaluation of P at that jet gives the sum. In order two the identity reads "
-                    + "(P o Q)^[2] = (P^[2] o Q) (Q')^2 + (P' o Q) Q^[2]."),
-            Item("derivative-determines-hasse", "iterate_derivative_determines_hasseDeriv_iff",
-                "When ordinary derivatives suffice",
-                Determination(),
-                "The derivative of order k is k! times the Hasse derivative, which gives sufficiency. If k! r=0, "
-                    + "the polynomials r X^k and 0 have equal derivatives of order k, while their Hasse derivatives are r and 0. "
-                    + "Over a ring of characteristic two, X^2 therefore has zero second derivative and second Hasse derivative one."),
-            Item("jet-inverse", "mul_inverse_formula", "The finite inverse series",
-                Inverse(),
-                "After scaling by u the jet is 1-d, where d has no constant term and its power of order n+1 vanishes. "
-                    + "The finite geometric series is therefore an exact inverse. Only the constant term is inverted."),
-            Item("jet-unit-criterion", "isUnit_iff_isUnit_coeff_zero", "Units are detected by the constant term",
-                Disp(Seq(Call("IsUnit", V("a")), Sp, Leftrightarrow, Sp, Call("IsUnit", Low(V("a"), D(0))))),
-                "Reading the constant term is a ring homomorphism, so units have unit constant terms. "
-                    + "The finite inverse series supplies the converse."),
-            Item("jet-unit-count", "card_units", "The number of units",
-                Disp(Seq(Card(Units(Jets())), Eq, Card(Units(V("R"))), Sp, Card(V("R")), Caret, Grp(V("n")))),
-                "A unit is given by a unit constant term and n unrestricted higher coefficients. The equality is an "
-                    + "equality of natural-number cardinalities, which are zero for infinite types; no finiteness of R is assumed."))));
+                "Here P and Q are polynomials over a commutative semiring, k is any order, and T is a polynomial "
+                    + "variable over R[X]. Evaluate the composite at the jet X+h of order k over the semiring R[X]. Direct "
+                    + "evaluation reads the Hasse derivative of the composite. Evaluating Q first gives a jet with constant "
+                    + "term Q whose higher part is the displayed sum at T=h, and evaluating P at that jet gives the right side."),
+            Item("jet-presentation", "jet_presentation", "The truncated polynomial ring in coordinates",
+                Presentation(),
+                "Let R be a commutative ring and let cl(P) be the class of P modulo the ideal generated by the power of "
+                    + "X of order n+1. Evaluation at h maps R[X] onto the jets. Its kernel consists of the polynomials "
+                    + "whose coefficients vanish through degree n, which is that ideal."),
+            Item("unit-decomposition", "exists_units_equiv_prod_ker_iff", "Units along a homomorphism with a section",
+                UnitDecomposition(),
+                "Let S and T be rings, not necessarily commutative, let f be a ring homomorphism from S to T, and let s "
+                    + "be a function from T to S with f(s(t))=t for every t. A superscript times sign denotes the units. "
+                    + "The map f reflects units when every element of S with a unit image is itself a unit; this holds "
+                    + "whenever the kernel of f is nilpotent. If f reflects units, a pair (t,x) comes from the unit s(t)+x. "
+                    + "Conversely, if a has a unit image, the unit corresponding to the pair (f(a), a-s(f(a))) equals a."),
+            Item("jet-units", "jet_units_equiv", "Units of the jet ring",
+                Disp(new Formula.Aligned([
+                    Seq(Exists, Sp, V("e"), Colon, Sp, Units(Jets()), To, Sp, UnitTarget(), Sp, Bijective(), Comma),
+                    Seq(Forall, Sp, V("u"), InMacro, Sp, Units(Jets()), Comma, Sp, V("e"), Paren(V("u")), Eq,
+                        Paren(Low(V("u"), D(0)), Comma, Family("u", 1))),
+                ])),
+                "For a commutative ring R, reading the constant term is a homomorphism with the constants as a section. "
+                    + "Its kernel elements have vanishing powers of order n+1, so it reflects units. The kernel is "
+                    + "identified with the tuples of coefficients in degrees 1 through n."),
+            Item("truncated-polynomial-units", "truncated_polynomial_units", "Units of truncated polynomials",
+                Disp(new Formula.Aligned([
+                    Seq(Exists, Sp, V("e"), Colon, Sp, Units(Truncated()), To, Sp, UnitTarget(), Sp, Bijective(), Comma),
+                    Seq(Forall, Sp, V("P"), InMacro, Sp, PolynomialRing(), Comma, Sp, ClassOf(V("P")), InMacro, Sp,
+                        Units(Truncated()), Sp, Rightarrow, Sp, V("e"), Paren(ClassOf(V("P"))), Eq,
+                        Paren(CoeffOf(D(0), V("P")), Comma, Low(Paren(CoeffOf(V("i"), V("P"))), UpTo("i", 1))), Comma),
+                    Seq(Card(Units(Truncated())), Eq, Card(Units(V("R"))), Sp, High(Card(V("R")), V("n"))),
+                ])),
+                "Transport the units of the jet ring through the coordinate isomorphism. The bijection holds over every "
+                    + "commutative ring R. The last line counts both sides in natural numbers, with infinite types counted "
+                    + "as zero. For infinite R and positive n it therefore reads 0=0, and for n=0 it compares the units "
+                    + "of R with themselves."))));
 
     private static DocumentBlock Item(string id, string name, string title, Formula statement, string text) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
@@ -76,44 +101,45 @@ internal sealed class DividedPowerJetsDocument : IScribeDocumentDefinition
     private static Formula Card(Formula x) => Call("card", x);
     private static Formula SumTo(Formula lower, Formula upper) => Seq(Sum, Underscore, Grp(lower), Caret, Grp(upper), Sp);
     private static Formula From(string i, byte start) => Seq(V(i), Eq, D(start));
-
-    private static Formula Presentation() => Disp(new Formula.Aligned([
-        Seq(Exists, Sp, V("e"), InMacro, Sp, Low(Seq(Operatorname, Grp(F.Id("AlgIso"))), V("R")),
-            Paren(Jets(), Comma, Sp, V("R"), OpenBracket, V("X"), CloseBracket, Slash,
-                Paren(High(V("X"), V("n"), Plus, D(1)))), Comma),
-        Seq(V("e"), Paren(V("a")), Eq,
-            OpenBracket, SumTo(From("i", 0), V("n")), Low(V("a"), V("i")), High(V("X"), V("i")), CloseBracket, Comma, Sp,
-            Low(Seq(High(V("e"), Minus, D(1)), Paren(OpenBracket, V("P"), CloseBracket)), V("i")), Eq,
-            OpenBracket, High(V("X"), V("i")), CloseBracket, V("P"), Comma),
-        Seq(High(V("h"), V("n"), Plus, D(1)), Eq, D(0), Comma, Sp,
-            V("a"), Eq, SumTo(From("i", 0), V("n")), Low(V("a"), V("i")), High(V("h"), V("i"))),
-    ]));
+    private static Formula UpTo(string i, byte start) => Seq(D(start), Le, Sp, V(i), Le, Sp, V("n"));
+    private static Formula Family(string a, byte start) => Low(Paren(Low(V(a), V("i"))), UpTo("i", start));
+    private static Formula CoeffOf(Formula i, Formula p) => Seq(Low(Seq(Operatorname, Grp(F.Id("coeff"))), i), Paren(p));
+    private static Formula ClassOf(Formula p) => Call("cl", p);
+    private static Formula PolynomialRing() => Seq(V("R"), OpenBracket, V("X"), CloseBracket);
+    private static Formula Truncated() =>
+        Paren(PolynomialRing(), Slash, Paren(High(V("X"), V("n"), Plus, D(1))));
+    private static Formula UnitTarget() => Seq(Units(V("R")), Times, Sp, High(V("R"), V("n")));
+    private static Formula Bijective() => Seq(Operatorname, Grp(F.Id("bijective")));
 
     private static Formula Evaluation() => Disp(Seq(
-        Low(Seq(V("P"), Paren(V("v"))), V("k")), Eq, SumTo(From("j", 0), V("k")),
-        Hasse(V("P"), V("j")), Paren(Low(V("v"), D(0))), Sp,
-        Low(Paren(High(Paren(V("v"), Minus, Low(V("v"), D(0))), V("j"))), V("k"))));
-
-    private static Formula Readout() => Disp(Seq(
-        Low(Seq(V("P"), Paren(V("x"), Plus, V("h"))), V("k")), Eq, Hasse(V("P"), V("k")), Paren(V("x")),
-        Comma, Sp, D(0), Le, Sp, V("k"), Le, Sp, V("n")));
+        Low(V("d"), D(0)), Eq, D(0), Sp, Rightarrow, Sp,
+        Low(Seq(V("P"), Paren(V("r"), Plus, V("d"))), V("k")), Eq, SumTo(From("j", 0), V("k")),
+        Hasse(V("P"), V("j")), Paren(V("r")), Sp, Low(Paren(High(V("d"), V("j"))), V("k")),
+        Comma, Sp, UpTo("k", 0)));
 
     private static Formula ChainRule() => Disp(Seq(
         Hasse(Paren(V("P"), Circ, Sp, V("Q")), V("k")), Eq, SumTo(From("j", 0), V("k")),
         Paren(Hasse(V("P"), V("j")), Circ, Sp, V("Q")), Sp,
-        OpenBracket, High(V("T"), V("k")), CloseBracket,
-        High(Paren(SumTo(From("i", 1), V("k")), Hasse(V("Q"), V("i")), High(V("T"), V("i"))), V("j"))));
+        CoeffOf(V("k"),
+            High(Paren(SumTo(From("i", 1), V("k")), Hasse(V("Q"), V("i")), High(V("T"), V("i"))), V("j")))));
 
-    private static Formula Determination() => Disp(new Formula.Aligned([
-        Seq(Paren(Forall, Sp, V("P"), Comma, V("Q"), InMacro, Sp, V("R"), OpenBracket, V("X"), CloseBracket, Comma, Sp,
-            High(V("P"), Paren(V("k"))), Eq, High(V("Q"), Paren(V("k"))), Sp, Rightarrow, Sp,
-            Hasse(V("P"), V("k")), Eq, Hasse(V("Q"), V("k")))),
-        Seq(Leftrightarrow, Sp, Paren(Forall, Sp, V("r"), InMacro, Sp, V("R"), Comma, Sp,
-            V("k"), Bang, V("r"), Eq, D(0), Sp, Rightarrow, Sp, V("r"), Eq, D(0))),
+    private static Formula Presentation() => Disp(new Formula.Aligned([
+        Seq(Exists, Sp, V("e"), InMacro, Sp, Low(Seq(Operatorname, Grp(F.Id("AlgIso"))), V("R")),
+            Paren(Jets(), Comma, Sp, Truncated()), Comma),
+        Seq(Forall, Sp, V("a"), InMacro, Sp, Jets(), Comma, Sp, V("e"), Paren(V("a")), Eq,
+            ClassOf(Seq(SumTo(From("i", 0), V("n")), Low(V("a"), V("i")), High(V("X"), V("i")))), Comma),
+        Seq(Forall, Sp, V("P"), InMacro, Sp, PolynomialRing(), Comma, Sp,
+            Low(Seq(High(V("e"), Minus, D(1)), Paren(ClassOf(V("P")))), V("i")), Eq, CoeffOf(V("i"), V("P")),
+            Comma, Sp, UpTo("i", 0)),
     ]));
 
-    private static Formula Inverse() => Disp(Seq(
-        V("u"), Low(V("a"), D(0)), Eq, D(1), Sp, Rightarrow, Sp,
-        V("a"), Sp, V("u"), SumTo(From("j", 0), V("n")),
-        High(Paren(Minus, V("u"), Paren(V("a"), Minus, Low(V("a"), D(0)))), V("j")), Eq, D(1)));
+    private static Formula UnitDecomposition() => Disp(new Formula.Aligned([
+        Seq(Paren(Exists, Sp, V("e"), Colon, Sp, Units(V("S")), To, Sp, Units(V("T")), Times, Sp, Call("ker", V("f")), Sp,
+            Bijective(), Comma, Sp, Forall, Sp, V("u"), InMacro, Sp, Units(V("S")), Comma, Sp,
+            V("e"), Paren(V("u")), Eq, Paren(V("f"), Paren(V("u")), Comma, Sp,
+                V("u"), Minus, V("s"), Paren(V("f"), Paren(V("u")))))),
+        Seq(Leftrightarrow, Sp, Paren(Forall, Sp, V("a"), InMacro, Sp, V("S"), Comma, Sp,
+            V("f"), Paren(V("a")), InMacro, Sp, Units(V("T")), Sp, Rightarrow, Sp,
+            V("a"), InMacro, Sp, Units(V("S")))),
+    ]));
 }

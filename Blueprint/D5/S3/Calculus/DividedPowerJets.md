@@ -1,26 +1,28 @@
-# Divided-power jets over commutative rings
+# Divided-power jets
 
 ## Abstract
 
-Coefficient tuples over a commutative ring form truncated jets that read Hasse derivatives without division.
+Truncated jets read Hasse derivatives without division and give their chain rule and the units of truncated polynomials.
 
-Let R be a commutative ring and n a natural number. A jet of order n is a tuple of coefficients in degrees 0 through n. Addition is coordinatewise and multiplication is the Cauchy product with all degrees above n discarded. The increment is the jet whose only nonzero entry is a one in degree one, and h denotes it below. A scalar x is identified with the jet having constant term x. The Hasse derivative of order k sends X^m to binomial(m,k) X^(m-k); it is written with a bracketed exponent.
+Let R be a commutative semiring and n a natural number. The jets of order n are the tuples $a=(a_{i})_{0\le i\le n}$ of elements of R. They form a set $J_{n}(R)$, and a subscript on a jet always reads the coefficient in that degree. Addition is coordinatewise. Multiplication is the Cauchy product with all degrees above n discarded: $(ab)_{k}=\sum_{i=0}^{k} a_{i}b_{k-i}$ for k at most n. The increment h has a one in degree one and zeros elsewhere; for n=0 there is no degree one and h is zero. An element r of R is identified with the jet having constant term r and no other terms.
 
-**Theorem 1.1 (The truncated polynomial ring in coordinates).**
+For a polynomial P, $\operatorname{coeff}_{i}(P)$ is its coefficient in degree i, and $P^{[k]}$ is its Hasse derivative of order k. The Hasse derivative is additive and sends $cX^{m}$ to $\operatorname{binom}(m,k)cX^{m-k}$, or to zero when m is less than k.
 
-$$\begin{aligned}\exists e\in \operatorname{AlgIso}_{R}(J_{n}(R), R[X]/(X^{n+1})),\\e(a)=[\sum_{i=0}^{n} a_{i}X^{i}], e^{-1}([P])_{i}=[X^{i}]P,\\h^{n+1}=0, a=\sum_{i=0}^{n} a_{i}h^{i}\end{aligned}$$
+**Theorem 1.1 (Coefficients as values at the increment).**
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.jet_presentation` (`✓ std3`). ∎
+$$P(h)_{i}=\operatorname{coeff}_{i}(P), 0\le i\le n$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.aeval_increment` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-The isomorphism sends a tuple to the class of the polynomial with those coefficients. Its inverse reads the coefficients of any representative. The convolution law is respected because two polynomials have the same class exactly when their coefficients agree through degree n. The increment corresponds to X, so its power of order n+1 vanishes and its lower powers are coordinates.
+Truncating the coefficients of a polynomial is a homomorphism onto the jets. It sends X to h, so it is evaluation at h.
 
-**Theorem 1.2 (Evaluation of a polynomial at an arbitrary jet).**
+**Theorem 1.2 (Evaluation at an arbitrary jet).**
 
-$$P(v)_{k}=\sum_{j=0}^{k} P^{[j]}(v_{0}) ((v-v_{0})^{j})_{k}$$
+$$d_{0}=0 \Rightarrow P(r+d)_{k}=\sum_{j=0}^{k} P^{[j]}(r) (d^{j})_{k}, 0\le k\le n$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.aeval_jet` (`✓ std3`). ∎
 
@@ -28,7 +30,7 @@ $$P(v)_{k}=\sum_{j=0}^{k} P^{[j]}(v_{0}) ((v-v_{0})^{j})_{k}$$
 
 *Commentary.*
 
-Write v as its constant term plus d. Translate P by the constant term and evaluate at d. Its coefficients are the Hasse derivatives there. The jet d has no constant term, so its power of order j starts in degree j and only orders up to k contribute in degree k. In degree two this gives P'(v_0) v_2 + P^[2](v_0) v_1^2.
+Translate P by r and evaluate at d. The coefficients of the translate are the Hasse derivatives at r. The jet d has no constant term, so its power of order j starts in degree j and only orders up to k can contribute in degree k. Every jet has the form r+d with d of this kind.
 
 **Theorem 1.3 (The Taylor readout).**
 
@@ -40,11 +42,11 @@ $$P(x+h)_{k}=P^{[k]}(x), 0\le k\le n$$
 
 *Commentary.*
 
-Evaluation at x+h reads the value and every Hasse derivative through order n. No factorial is inverted: the coefficient of order two is the divided derivative itself, and twice it is the ordinary second derivative.
+Evaluation at x+h reads the value and every Hasse derivative of order at most n, without inverting a factorial. Twice the second Hasse derivative is the ordinary second derivative. In characteristic two the square of X has zero second derivative, while its second Hasse derivative is one.
 
 **Theorem 1.4 (The chain rule for Hasse derivatives).**
 
-$$(P\circ Q)^{[k]}=\sum_{j=0}^{k} (P^{[j]}\circ Q) [T^{k}](\sum_{i=1}^{k} Q^{[i]}T^{i})^{j}$$
+$$(P\circ Q)^{[k]}=\sum_{j=0}^{k} (P^{[j]}\circ Q) \operatorname{coeff}_{k}((\sum_{i=1}^{k} Q^{[i]}T^{i})^{j})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.hasseDeriv_comp_eq_sum` (`✓ std3`). ∎
 
@@ -52,63 +54,63 @@ $$(P\circ Q)^{[k]}=\sum_{j=0}^{k} (P^{[j]}\circ Q) [T^{k}](\sum_{i=1}^{k} Q^{[i]
 
 *Commentary.*
 
-Evaluate the composite at the jet X+h over the polynomial ring R[X]. Direct evaluation reads the Hasse derivative of the composite. Evaluating Q first gives a jet with constant term Q, and evaluation of P at that jet gives the sum. In order two the identity reads (P o Q)^[2] = (P^[2] o Q) (Q')^2 + (P' o Q) Q^[2].
+Here P and Q are polynomials over a commutative semiring, k is any order, and T is a polynomial variable over R[X]. Evaluate the composite at the jet X+h of order k over the semiring R[X]. Direct evaluation reads the Hasse derivative of the composite. Evaluating Q first gives a jet with constant term Q whose higher part is the displayed sum at T=h, and evaluating P at that jet gives the right side.
 
-**Theorem 1.5 (When ordinary derivatives suffice).**
+**Theorem 1.5 (The truncated polynomial ring in coordinates).**
 
-$$\begin{aligned}(\forall P,Q\in R[X], P^{(k)}=Q^{(k)} \Rightarrow P^{[k]}=Q^{[k]})\\\Leftrightarrow (\forall r\in R, k!r=0 \Rightarrow r=0)\end{aligned}$$
+$$\begin{aligned}\exists e\in \operatorname{AlgIso}_{R}(J_{n}(R), (R[X]/(X^{n+1}))),\\\forall a\in J_{n}(R), e(a)=\operatorname{cl}(\sum_{i=0}^{n} a_{i}X^{i}),\\\forall P\in R[X], e^{-1}(\operatorname{cl}(P))_{i}=\operatorname{coeff}_{i}(P), 0\le i\le n\end{aligned}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.iterate_derivative_determines_hasseDeriv_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The derivative of order k is k! times the Hasse derivative, which gives sufficiency. If k! r=0, the polynomials r X^k and 0 have equal derivatives of order k, while their Hasse derivatives are r and 0. Over a ring of characteristic two, X^2 therefore has zero second derivative and second Hasse derivative one.
-
-**Theorem 1.6 (The finite inverse series).**
-
-$$ua_{0}=1 \Rightarrow a u\sum_{j=0}^{n} (-u(a-a_{0}))^{j}=1$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.mul_inverse_formula` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.jet_presentation` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-After scaling by u the jet is 1-d, where d has no constant term and its power of order n+1 vanishes. The finite geometric series is therefore an exact inverse. Only the constant term is inverted.
+Let R be a commutative ring and let cl(P) be the class of P modulo the ideal generated by the power of X of order n+1. Evaluation at h maps R[X] onto the jets. Its kernel consists of the polynomials whose coefficients vanish through degree n, which is that ideal.
 
-**Theorem 1.7 (Units are detected by the constant term).**
+**Theorem 1.6 (Units along a homomorphism with a section).**
 
-$$\operatorname{IsUnit}(a) \Leftrightarrow \operatorname{IsUnit}(a_{0})$$
+$$\begin{aligned}(\exists e: S^{\times}\to T^{\times}\times \operatorname{ker}(f) \operatorname{bijective}, \forall u\in S^{\times}, e(u)=(f(u), u-s(f(u))))\\\Leftrightarrow (\forall a\in S, f(a)\in T^{\times} \Rightarrow a\in S^{\times})\end{aligned}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.isUnit_iff_isUnit_coeff_zero` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Reading the constant term is a ring homomorphism, so units have unit constant terms. The finite inverse series supplies the converse.
-
-**Theorem 1.8 (The number of units).**
-
-$$\operatorname{card}(J_{n}(R)^{\times})=\operatorname{card}(R^{\times}) \operatorname{card}(R)^{n}$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.card_units` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.exists_units_equiv_prod_ker_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-A unit is given by a unit constant term and n unrestricted higher coefficients. The equality is an equality of natural-number cardinalities, which are zero for infinite types; no finiteness of R is assumed.
+Let S and T be rings, not necessarily commutative, let f be a ring homomorphism from S to T, and let s be a function from T to S with f(s(t))=t for every t. A superscript times sign denotes the units. The map f reflects units when every element of S with a unit image is itself a unit; this holds whenever the kernel of f is nilpotent. If f reflects units, a pair (t,x) comes from the unit s(t)+x. Conversely, if a has a unit image, the unit corresponding to the pair (f(a), a-s(f(a))) equals a.
+
+**Theorem 1.7 (Units of the jet ring).**
+
+$$\begin{aligned}\exists e: J_{n}(R)^{\times}\to R^{\times}\times R^{n} \operatorname{bijective},\\\forall u\in J_{n}(R)^{\times}, e(u)=(u_{0},(u_{i})_{1\le i\le n})\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.jet_units_equiv` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a commutative ring R, reading the constant term is a homomorphism with the constants as a section. Its kernel elements have vanishing powers of order n+1, so it reflects units. The kernel is identified with the tuples of coefficients in degrees 1 through n.
+
+**Theorem 1.8 (Units of truncated polynomials).**
+
+$$\begin{aligned}\exists e: (R[X]/(X^{n+1}))^{\times}\to R^{\times}\times R^{n} \operatorname{bijective},\\\forall P\in R[X], \operatorname{cl}(P)\in (R[X]/(X^{n+1}))^{\times} \Rightarrow e(\operatorname{cl}(P))=(\operatorname{coeff}_{0}(P),(\operatorname{coeff}_{i}(P))_{1\le i\le n}),\\\operatorname{card}((R[X]/(X^{n+1}))^{\times})=\operatorname{card}(R^{\times}) \operatorname{card}(R)^{n}\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Calculus/DividedPowerJets.truncated_polynomial_units` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Transport the units of the jet ring through the coordinate isomorphism. The bijection holds over every commutative ring R. The last line counts both sides in natural numbers, with infinite types counted as zero. For infinite R and positive n it therefore reads 0=0, and for n=0 it compares the units of R with themselves.
 
 ## References
 
 - Truth anchor: `D5/S3/Calculus/DividedPowerJets.aeval_add_increment`
+- Truth anchor: `D5/S3/Calculus/DividedPowerJets.aeval_increment`
 - Truth anchor: `D5/S3/Calculus/DividedPowerJets.aeval_jet`
-- Truth anchor: `D5/S3/Calculus/DividedPowerJets.card_units`
+- Truth anchor: `D5/S3/Calculus/DividedPowerJets.exists_units_equiv_prod_ker_iff`
 - Truth anchor: `D5/S3/Calculus/DividedPowerJets.hasseDeriv_comp_eq_sum`
-- Truth anchor: `D5/S3/Calculus/DividedPowerJets.isUnit_iff_isUnit_coeff_zero`
-- Truth anchor: `D5/S3/Calculus/DividedPowerJets.iterate_derivative_determines_hasseDeriv_iff`
 - Truth anchor: `D5/S3/Calculus/DividedPowerJets.jet_presentation`
-- Truth anchor: `D5/S3/Calculus/DividedPowerJets.mul_inverse_formula`
+- Truth anchor: `D5/S3/Calculus/DividedPowerJets.jet_units_equiv`
+- Truth anchor: `D5/S3/Calculus/DividedPowerJets.truncated_polynomial_units`
