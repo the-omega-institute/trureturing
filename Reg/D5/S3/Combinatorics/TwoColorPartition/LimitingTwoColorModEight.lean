@@ -1,3 +1,4 @@
+import Reg.D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModFour
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModEight
 import Reg.Support.SingleDependentReadout
@@ -30,22 +31,6 @@ private theorem bad_not_law : ¬ arena.Law bad := by
   change (1 : ℤ) ≡ 0 [ZMOD 8] at ht
   exact (by decide : ¬ (1 : ℤ) ≡ 0 [ZMOD 8]) ht
 
-private theorem different : cCoeff 0 ≠ cCoeff 1 := by
-  let t (N k : ℕ) : PowerSeries ℤ :=
-    (∏ j ∈ Finset.range (N+1), (1 + X ^ (2*k+2+2*j))) *
-    invOfUnit (∏ j ∈ Finset.range (N+1), (1 - X ^ (2*k+1+2*j))) 1 ^ 2
-  have formula (N : ℕ) : cCoeff N =
-      ∑ k ∈ Finset.range (N+1), coeff N (X^(2*k+1) * t N k) := by
-    unfold cCoeff
-    apply Finset.sum_congr rfl
-    intro k _
-    dsimp [t]
-    rw [← mul_assoc]
-    rfl
-  rw [formula,formula]
-  norm_num [Finset.sum_range_succ, coeff_X_pow_mul', coeff_zero_eq_constantCoeff,
-    t,constantCoeff_invOfUnit]
-
 noncomputable def registration : Registration arena
     (type_of% (@_root_.D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModEight.result)) where
   actual := actual
@@ -53,7 +38,7 @@ noncomputable def registration : Registration arena
   variation := ⟨_root_.D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModEight.result,
     bad, bad_not_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ bad_not_law
-  dependence := fun _ => ⟨(), 0, 1, different⟩
+  dependence := _root_.Reg.D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModFour.registration.dependence
 
 noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
     (@_root_.D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModEight.result)

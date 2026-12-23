@@ -12,7 +12,7 @@ internal sealed class LimitingTwoColorModEightDocument : IScribeDocumentDefiniti
         H("The limiting two-color partition congruence modulo eight"),
         Blocks(
             Node("limiting-two-color-eight", "The second congruence of Andrews and El Bachraoui", "result",
-                "For every natural number n the coefficient c(8n+6) is congruent to zero modulo eight. Theorem 1.5 of Banerjee, Bringmann and El Bachraoui proves this conjecture. The finite transform writes the coefficient as twice the main coefficient at 8n+5 plus the shifted omega coefficient at 8n+6. The former is divisible by four and the latter by eight.",
+                "For every natural number n the coefficient c(8n+6) is congruent to zero modulo eight. Theorem 1.5 of Banerjee, Bringmann and El Bachraoui proves this conjecture. Their transform gives twice the main coefficient at 8n+5 plus the shifted omega coefficient at 8n+6. A weighted telescope and an involution on positive odd triples with x²+2yz=8m+3 and x distinct from y show that the main coefficient at 4m+1 is divisible by four. Watson’s expansion, the triangular identity of Gauss and cancellation of the signed divisor count give divisibility by eight for the shifted omega coefficient.",
                 DescribeRole.Theorem)
         ), []));
 

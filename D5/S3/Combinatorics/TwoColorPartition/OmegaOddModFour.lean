@@ -194,7 +194,7 @@ private def rect (a k : ℕ) : R :=
 private def edge (a k : ℕ) : R :=
   x^(2*k*(k+a)) * (1-x^(2*k)) * ev u k * ev u (k+a)
 
-private theorem nil_ge {K : ℕ} (hx : x^(K+1) = 0) {m : ℕ} (h : K < m) : x^m = 0 := by
+theorem nil_ge {K : ℕ} (hx : x^(K+1) = 0) {m : ℕ} (h : K < m) : x^m = 0 := by
   obtain ⟨i,hi⟩ := Nat.exists_eq_add_of_le (show K+1 ≤ m from h)
   rw [hi,pow_add,hx,zero_mul]
 
@@ -308,13 +308,13 @@ namespace OmegaOdd
 open Finset PowerSeries
 noncomputable section
 
-private abbrev PS := PowerSeries ℤ
+abbrev PS := PowerSeries ℤ
 
-private def cutIdeal (K : ℕ) : Ideal PS := Ideal.span {X^(K+1)}
+def cutIdeal (K : ℕ) : Ideal PS := Ideal.span {X^(K+1)}
 
-private def cut (K : ℕ) := Ideal.Quotient.mk (cutIdeal K)
+def cut (K : ℕ) := Ideal.Quotient.mk (cutIdeal K)
 
-private theorem cut_iff (K : ℕ) (a b : PS) :
+theorem cut_iff (K : ℕ) (a b : PS) :
     cut K a = cut K b ↔ ∀ i, i ≤ K → coeff i a = coeff i b := by
   calc
     _ ↔ a-b ∈ cutIdeal K := Ideal.Quotient.eq
@@ -322,7 +322,7 @@ private theorem cut_iff (K : ℕ) (a b : PS) :
     _ ↔ ∀ i, i < K+1 → coeff i (a-b) = 0 := PowerSeries.X_pow_dvd_iff
     _ ↔ _ := by simp only [map_sub,sub_eq_zero,Nat.lt_succ_iff]
 
-private theorem cut_nil (K : ℕ) : (cut K (X : PS))^(K+1) = 0 := by
+theorem cut_nil (K : ℕ) : (cut K (X : PS))^(K+1) = 0 := by
   rw [← map_pow]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
 
@@ -334,7 +334,7 @@ private theorem recip_step (i : ℕ) : (1-X^(i+1))*recip i = 1 := by
 
 private def wterm (i : ℕ) : PS := X^(2*i*(i+1)+1)*(∏ j ∈ range (i+1), recip (2*j))^2
 
-private def ws : PS := PowerSeries.mk fun N => ∑ i ∈ range (N+1), coeff N (wterm i)
+def ws : PS := PowerSeries.mk fun N => ∑ i ∈ range (N+1), coeff N (wterm i)
 
 private theorem cut_ws (K : ℕ) : cut K ws = cut K (∑ i ∈ range (K+1),wterm i) := by
   apply (cut_iff _ _ _).mpr
@@ -355,11 +355,11 @@ namespace OmegaOdd
 open PowerSeries Finset Filter
 noncomputable section
 
-private def evenProd (m : ℕ) : PS := ∏ j ∈ range m, (1-X^(2*j+1+1))
+def evenProd (m : ℕ) : PS := ∏ j ∈ range m, (1-X^(2*j+1+1))
 
-private def eulerEven : PS := expand 2 (by decide) (pentagonalSeries ℤ)
+def eulerEven : PS := expand 2 (by decide) (pentagonalSeries ℤ)
 
-private theorem cut_prod (K : ℕ) : cut K eulerEven = cut K (evenProd K) := by
+theorem cut_prod (K : ℕ) : cut K eulerEven = cut K (evenProd K) := by
   have eventually : ∀ᶠ m : ℕ in atTop, ∀ i ∈ range (K+1),
       coeff i (∏ j ∈ range m, (1 - (X : PS) ^ (j+1))) = coeff i (pentagonalSeries ℤ) := by
     apply (eventually_all_finset _).mpr
@@ -673,13 +673,13 @@ open PowerSeries Finset
 open OmegaOdd (cut cut_iff cut_nil recip recip_step ev eulerEven evenProd cut_prod)
 open TwoColorHalf (PS)
 
-private noncomputable def tri (K : ℕ) : PS :=
+noncomputable def tri (K : ℕ) : PS :=
   ∑ i ∈ range (K+1), X^(i*(i+1))
 
-private noncomputable def positive (K : ℕ) : PS :=
+noncomputable def positive (K : ℕ) : PS :=
   ∏ j ∈ range K, (1+X^(2*j+2))
 
-private lemma gaussCut (K : ℕ) :
+lemma gaussCut (K : ℕ) :
     cut K (tri K) = cut K ((positive K)^2 * evenProd K) := by
   let x := cut K (X:PS)
   let u := fun i => cut K (recip i)
@@ -732,15 +732,15 @@ open OmegaOdd (eulerEven ws watson_coeff wat_coeff ker_coeff)
 open TwoColorGauss (tri gaussCoeff)
 open TwoColorHalf (PS)
 
-private def offset (i j : ℕ) := i*(i+1) + (3*j^2+3*j+1)
+def offset (i j : ℕ) := i*(i+1) + (3*j^2+3*j+1)
 
-private def hit (K i j : ℕ) : ℤ :=
+def hit (K i j : ℕ) : ℤ :=
   if offset i j < K ∧ 2*j+1 ∣ K - offset i j then 1 else 0
 
 private def tally (K : ℕ) : ℤ :=
   ∑ i ∈ range (K+1), ∑ j ∈ range (K+1), hit K i j
 
-private lemma oddOffset (i j : ℕ) : offset i j % 2 = 1 := by
+lemma oddOffset (i j : ℕ) : offset i j % 2 = 1 := by
   have p (k : ℕ) : k*(k+1)%2 = 0 := by
     rw [Nat.mul_mod,Nat.add_mod k 1]
     rcases Nat.mod_two_eq_zero_or_one k with h|h <;> rw [h]
@@ -756,7 +756,7 @@ private lemma entry (K i j : ℕ) (hk : K%2=0) (hi : i*(i+1) ≤ K) :
   rw [wat_coeff,ker_coeff,Nat.sub_sub]
   split_ifs <;> omega
 
-private lemma row (K i : ℕ) (hk : K%2=0) :
+lemma row (K i : ℕ) (hk : K%2=0) :
     coeff K ((X:PS)^(i*(i+1)) * (eulerEven * ws)) =
       ∑ j ∈ range (K+1), 2 * (-1:ℤ)^j * hit K i j := by
   rw [coeff_X_pow_mul']
@@ -816,7 +816,7 @@ end TwoColorCount
 
 namespace TwoColorCount
 
-private abbrev Triple := ℤ × ℤ × ℤ
+abbrev Triple := ℤ × ℤ × ℤ
 
 private def Valid (n : ℕ) (p : Triple) : Prop :=
   let (a,d,b) := p
@@ -828,7 +828,7 @@ private def flip (p : Triple) : Triple :=
   else if a < d-b then (a,d,-b)
   else (d,a,b)
 
-private lemma oddSq8 (a : ℤ) (h : a%2=1) : a^2%8=1 := by
+lemma oddSq8 (a : ℤ) (h : a%2=1) : a^2%8=1 := by
   rw [sq,Int.mul_emod]
   have v : a%8=1 ∨ a%8=3 ∨ a%8=5 ∨ a%8=7 := by omega
   rcases v with e|e|e|e <;> rw [e] <;> decide
@@ -877,7 +877,7 @@ end TwoColorCount
 
 namespace TwoColorCount
 
-private def decode (p : Triple) : ℕ × ℕ :=
+def decode (p : Triple) : ℕ × ℕ :=
   ((2*p.2.2-p.1).natAbs/2,p.1.toNat/2)
 
 private lemma decode_inj (n : ℕ) : Set.InjOn decode {p | Valid n p} := by

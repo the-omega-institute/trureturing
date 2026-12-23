@@ -9,9 +9,7 @@ claim: "For every nonnegative integer n, the limiting two-color coefficients c(8
 strata_touched:
   - D5/S3/Combinatorics/TwoColorPartition/OmegaOddModFour
   - D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour
-  - D5/S3/Combinatorics/TwoColorPartition/OmegaSignedCoefficient
-  - D5/S3/Combinatorics/TwoColorPartition/OmegaOddModEight
-  - D5/S3/Combinatorics/TwoColorPartition/LimitingLambertModFour
+  - D5/S3/Combinatorics/TwoColorPartition/OmegaZagierCount
   - D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModEight
 license: citation-only
 triage: anchor

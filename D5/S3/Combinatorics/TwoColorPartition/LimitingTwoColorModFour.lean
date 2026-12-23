@@ -58,13 +58,13 @@ end OmegaOdd
 
 open PowerSeries
 
-private noncomputable def plusPoch (a n : ℕ) : PowerSeries ℤ :=
+noncomputable def plusPoch (a n : ℕ) : PowerSeries ℤ :=
   ∏ j ∈ Finset.range n, (1 + X ^ (a + 2 * j))
 
-private noncomputable def minusPoch (a n : ℕ) : PowerSeries ℤ :=
+noncomputable def minusPoch (a n : ℕ) : PowerSeries ℤ :=
   ∏ j ∈ Finset.range n, (1 - X ^ (a + 2 * j))
 
-private noncomputable def invOne (f : PowerSeries ℤ) : PowerSeries ℤ :=
+noncomputable def invOne (f : PowerSeries ℤ) : PowerSeries ℤ :=
   invOfUnit f 1
 
 private noncomputable def cTerm (N n : ℕ) : PowerSeries ℤ :=
@@ -150,10 +150,10 @@ private lemma quietEven {f : PowerSeries ℤ} (h : Supported 0 f) : Quiet f := b
   rw [h _ (by omega)]
   exact dvd_zero _
 
-private noncomputable def pref (N : ℕ) : PowerSeries ℤ :=
+noncomputable def pref (N : ℕ) : PowerSeries ℤ :=
   plusPoch 2 (N+1) * invOne (minusPoch 1 (N+1)) ^ 2
 
-private noncomputable def mockB (N : ℕ) (u : ℕ → PowerSeries ℤ) : PowerSeries ℤ :=
+noncomputable def mockB (N : ℕ) (u : ℕ → PowerSeries ℤ) : PowerSeries ℤ :=
   ∑ i ∈ range (N+1), X^(i*(i+1)) * plusPoch 2 i * (u i)^2
 
 private lemma bQuiet (N : ℕ) (u : ℕ → PowerSeries ℤ) : Quiet (mockB N u) := by
@@ -290,14 +290,14 @@ open OmegaOdd (cut)
 private noncomputable def tailA (N n : ℕ) : PS :=
   plusPoch (2*n+2) (N+1) * invOne (minusPoch (2*n+1) (N+1))^2
 
-private noncomputable def posInv (k : ℕ) : PS := invOne (plusPoch 1 k)
+noncomputable def posInv (k : ℕ) : PS := invOne (plusPoch 1 k)
 
-private lemma invMinus (n k : ℕ) :
+lemma invMinus (n k : ℕ) :
     minusPoch (2*n+1) k * invOne (minusPoch (2*n+1) k) = 1 := by
   apply mul_invOfUnit
   simp [minusPoch,map_prod]
 
-private lemma invPlus (k : ℕ) : plusPoch 1 k * posInv k = 1 := by
+lemma invPlus (k : ℕ) : plusPoch 1 k * posInv k = 1 := by
   apply mul_invOfUnit
   simp [plusPoch,map_prod]
 
@@ -382,9 +382,9 @@ namespace TwoColorRamanujan
 open TwoColorHalf PowerSeries Finset
 open OmegaOdd (cut)
 
-private noncomputable def u (k : ℕ) : PS := posInv (k+1)
+noncomputable def u (k : ℕ) : PS := posInv (k+1)
 
-private noncomputable def negOmega (N : ℕ) : PS :=
+noncomputable def negOmega (N : ℕ) : PS :=
   ∑ k ∈ range (N+1), X^(2*k*(k+1)) * u k ^ 2
 
 private lemma splitSum (N : ℕ) :
@@ -430,7 +430,7 @@ private lemma cutFormula (N : ℕ) :
   rw [l,t,← splitSum,map_mul]
   simp only [x,A,v,map_sum,map_mul,map_sub,map_ofNat,map_add,map_pow,map_prod,map_one]
 
-private theorem formula (m : ℕ) :
+theorem formula (m : ℕ) :
     cCoeff (m+1) = 2 * coeff m (pref (m+1) * mockB (m+1) u) -
       coeff m (negOmega (m+1)) := by
   have hd := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp (cutFormula (m+1)))
@@ -473,7 +473,7 @@ private lemma signedTerm (k : ℕ) :
   rw [wterm,map_mul,map_pow,map_pow,rescale_neg_one_X,invSign,pow_succ',
     mul_assoc 2 k (k+1),pow_mul,neg_sq,← pow_mul,neg_mul,neg_mul,mul_assoc]
 
-private lemma signedCoeff (m : ℕ) :
+lemma signedCoeff (m : ℕ) :
     (-1:ℤ)^(m+1) * OmegaOddModFour.omegaCoeff (m+1) = -coeff m (negOmega (m+1)) := by
   have form (n : ℕ) : OmegaOddModFour.omegaCoeff n =
       ∑ i ∈ range (n+1), coeff n (wterm i) :=

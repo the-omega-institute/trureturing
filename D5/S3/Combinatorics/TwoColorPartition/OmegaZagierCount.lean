@@ -1,12 +1,12 @@
-/- GID: D5/S3/Combinatorics/TwoColorPartition/OmegaOddModEight
+/- GID: D5/S3/Combinatorics/TwoColorPartition/OmegaZagierCount
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/TwoColorPartition/OmegaOddModEight
+   mirror-B: D5/B/S3/Combinatorics/TwoColorPartition/OmegaZagierCount
    mirror-E: none(waiver:external-partition-conjecture)
    anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Intervals,mathlib/module/Mathlib.Algebra.BigOperators.Ring.Finset,mathlib/module/Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries,mathlib/module/Mathlib.Data.Int.ModEq,mathlib/module/Mathlib.FieldTheory.Finite.Basic,mathlib/module/Mathlib.Order.Filter.AtTopBot.Finset,mathlib/module/Mathlib.RingTheory.Ideal.Quotient.Defs,mathlib/module/Mathlib.RingTheory.Ideal.Span,mathlib/module/Mathlib.RingTheory.PowerSeries.Expand,mathlib/module/Mathlib.RingTheory.PowerSeries.Inverse,mathlib/module/Mathlib.Tactic.IntervalCases,mathlib/module/Mathlib.Tactic.Linarith,mathlib/module/Mathlib.Tactic.LinearCombination,mathlib/module/Mathlib.Tactic.Positivity,mathlib/module/Mathlib.Tactic.Ring]
    utility: none
-   digest: Signed divisor pairs and two involutions prove the omega congruence modulo eight. -/
+   digest: Zagier’s involution pairs the divisor counts from Watson’s expansion. -/
 
-import D5.S3.Combinatorics.TwoColorPartition.OmegaSignedCoefficient
+import D5.S3.Combinatorics.TwoColorPartition.OmegaOddModFour
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
@@ -26,113 +26,13 @@ import Mathlib.Tactic.Ring
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Combinatorics.TwoColorPartition.OmegaOddModEight
+namespace D5.S3.Combinatorics.TwoColorPartition.OmegaZagierCount
 
-/- The target congruence is the second assertion of Andrews, Passary, Sellers
-and Yee, Theorem 3.4. Here we use the signed coefficient identity instead of
-the dissection in their proof. The three-branch map is Zagier's involution. -/
-namespace OmegaOdd
-open Finset PowerSeries
-noncomputable section
-
-private abbrev PS := PowerSeries ℤ
-
-private def cutIdeal (K : ℕ) : Ideal PS := Ideal.span {X^(K+1)}
-
-private def cut (K : ℕ) := Ideal.Quotient.mk (cutIdeal K)
-
-private theorem cut_iff (K : ℕ) (a b : PS) :
-    cut K a = cut K b ↔ ∀ i, i ≤ K → coeff i a = coeff i b := by
-  calc
-    _ ↔ a-b ∈ cutIdeal K := Ideal.Quotient.eq
-    _ ↔ (X : PS)^(K+1) ∣ a-b := Ideal.mem_span_singleton
-    _ ↔ ∀ i, i < K+1 → coeff i (a-b) = 0 := PowerSeries.X_pow_dvd_iff
-    _ ↔ _ := by simp only [map_sub,sub_eq_zero,Nat.lt_succ_iff]
-
-private theorem cut_nil (K : ℕ) : (cut K (X : PS))^(K+1) = 0 := by
-  rw [← map_pow]
-  exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
-
-private lemma nil_ge {K : ℕ} {R : Type*} [CommRing R] (x : R) (hx : x^(K+1)=0) {m : ℕ}
-    (h : K < m) : x^m = 0 := pow_eq_zero_of_le h hx
-end
-end OmegaOdd
-
-open PowerSeries Finset
-namespace TwoColorHalf
-private abbrev PS := PowerSeries ℤ
-end TwoColorHalf
-open TwoColorHalf (PS)
-
-private lemma linearProd {R : Type*} [CommRing R] (f : ℕ → R) (n : ℕ) :
-    ∃ e : R, (∏ i ∈ range n, (1+2*f i)) = 1+2*(∑ i ∈ range n, f i)+4*e := by
-  induction n with
-  | zero => exact ⟨0,by simp⟩
-  | succ n ih =>
-    obtain ⟨e,he⟩ := ih
-    refine ⟨e*(1+2*f n)+(∑ i ∈ range n, f i)*f n,?_⟩
-    rw [prod_range_succ,sum_range_succ,he]
-    ring
-
-variable {R : Type*} [CommRing R]
-private def ep (x : R) (d k : ℕ) := ∏ j ∈ range k, (1-x^(d*(j+1)))
-private def pp (x : R) (d k : ℕ) := ∏ j ∈ range k, (1+x^(d*(j+1)))
-private lemma epDouble (x : R) (d k : ℕ) : pp x d k * ep x d k = ep x (2*d) k := by
-  unfold pp ep
-  rw [← prod_mul_distrib]
-  refine prod_congr rfl fun j _ => ?_
-  rw [mul_assoc 2 d, pow_mul' x 2 (d*(j+1)),sq]
-  ring
-
-private lemma lampOne (x : R) {k : ℕ} (hx : x^k=0) :
-    (1+2*∑ j ∈ range k, x^(j+1)) * (1-x) = 1+x := by
-  have h := geom_sum_mul x k
-  rw [hx] at h
-  simp_rw [pow_succ]
-  rw [← sum_mul]
-  linear_combination -2*x*h
-
-private lemma lampMany (x : R) {k : ℕ} (hx : x^k=0) (m : ℕ) (hm : k ≤ m) :
-    (∏ i ∈ range m, (1+2*∑ j ∈ range m, x^((i+1)*(j+1)))) * ep x 1 m =
-      pp x 1 m := by
-  unfold ep pp
-  rw [← prod_mul_distrib]
-  refine prod_congr rfl fun i _ => ?_
-  simp only [one_mul,pow_mul]
-  apply lampOne
-  rw [← pow_mul]
-  exact pow_eq_zero_of_le (by nlinarith) hx
-
-private noncomputable def invOne (f : PowerSeries ℤ) : PowerSeries ℤ :=
-  invOfUnit f 1
-
-namespace OmegaOdd
-private noncomputable def ws : PowerSeries ℤ := PowerSeries.mk OmegaOddModFour.omegaCoeff
-end OmegaOdd
-namespace TwoColorCount
-private def offset (i j : ℕ) := i*(i+1) + (3*j^2+3*j+1)
-
-private def hit (K i j : ℕ) : ℤ :=
-  if offset i j < K ∧ 2*j+1 ∣ K - offset i j then 1 else 0
-
-private lemma oddOffset (i j : ℕ) : offset i j % 2 = 1 := by
-  have p (k : ℕ) : k*(k+1)%2 = 0 := by
-    rw [Nat.mul_mod,Nat.add_mod k 1]
-    rcases Nat.mod_two_eq_zero_or_one k with h|h <;> rw [h]
-  rw [offset,show 3*j^2+3*j+1 = 3*(j*(j+1))+1 by ring,Nat.add_mod,p,
-    Nat.add_mod (3*_),Nat.mul_mod 3,p]
-
-end TwoColorCount
-namespace Pair
-private lemma sq8 (x : ℤ) (h : x%2=1) : x^2%8=1 := by
-  rw [sq,Int.mul_emod]
-  have t : x%8=1 ∨ x%8=3 ∨ x%8=5 ∨ x%8=7 := by omega
-  rcases t with e|e|e|e <;> rw [e] <;> decide
-
-end Pair
+open Finset OmegaOddModFour
+open OmegaOddModFour.TwoColorCount (Triple oddSq8 decode hit)
 namespace LimitingEight.Zagier
 open Finset
-private abbrev Triple := ℤ × ℤ × ℤ
+
 private def valid (m : ℤ) (p : Triple) :=
   0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ p.1%2=1 ∧
   p.1^2 + 4*p.2.1*p.2.2 = m
@@ -153,7 +53,7 @@ private theorem spec (m : ℤ) (hm : m%8=5) (p : Triple) (hp : valid m p) :
   have ne : x ≠ y-z := by
     intro h
     have a : (x+2*z)^2 = m := by rw [show y=x+z by omega] at e;linear_combination e
-    have b := Pair.sq8 (x+2*z) (by omega)
+    have b := oddSq8 (x+2*z) (by omega)
     omega
   unfold zag
   dsimp only
@@ -187,7 +87,7 @@ private def pos (K : ℤ) (p : Triple) : Prop :=
 private def solutions (K : ℤ) : Finset Triple :=
   (Icc 1 K ×ˢ Icc 1 K ×ˢ Icc 1 K).filter (pos K)
 
-@[simp] lemma memSol (K : ℤ) (p : Triple) : p ∈ solutions K ↔ pos K p := by
+private lemma memSol (K : ℤ) (p : Triple) : p ∈ solutions K ↔ pos K p := by
   rw [solutions,mem_filter,and_iff_right_iff_imp]
   rcases p with ⟨a,d,b⟩
   rintro ⟨ha,hd,hb,_,_,_,h⟩
@@ -205,7 +105,7 @@ private def valid4 (K : ℤ) (p : ℤ × Triple) := 0 < p.1 ∧ p.1%2=1 ∧ vali
 private def pool (K : ℤ) : Finset (ℤ × Triple) :=
   (Icc 1 K ×ˢ Icc 1 K ×ˢ Icc 1 K ×ˢ Icc 1 K).filter (valid4 K)
 
-@[simp] lemma memPool (K : ℤ) (p : ℤ × Triple) : p ∈ pool K ↔ valid4 K p := by
+private lemma memPool (K : ℤ) (p : ℤ × Triple) : p ∈ pool K ↔ valid4 K p := by
   rw [pool,mem_filter,and_iff_right_iff_imp]
   rcases p with ⟨b,x,y,z⟩
   simp only [valid4,valid,mem_product,mem_Icc]
@@ -235,7 +135,7 @@ private lemma poolParity (K : ℤ) (hk : K%8=6) :
     rintro ⟨b,p⟩ hp
     rw [memPool] at hp
     obtain ⟨hb,ob,h⟩ := hp
-    have t := Pair.sq8 b ob
+    have t := oddSq8 b ob
     obtain ⟨h1,h2,h3⟩ := spec (K-b^2) (by omega) p h
     exact ⟨(memPool _ _).mpr ⟨hb,ob,h1⟩,by simp [h2],by simp [h3]⟩
   have c : ((fixedB K).card : ZMod 2) = ((pool K).card : ZMod 2) := by
@@ -260,7 +160,7 @@ noncomputable section
 open scoped Classical
 private lemma sameMod {a d b K : ℤ} (ha : a%2=1) (hb : b%2=1) (e : a*d+b^2=K) (hk : K%4=2) :
     d%4=a%4 := by
-  have t := Pair.sq8 b hb
+  have t := oddSq8 b hb
   have q : a*d%4=1 := by omega
   rw [Int.mul_emod] at q
   have u : a%4=1 ∨ a%4=3 := by omega
@@ -342,8 +242,8 @@ private lemma twiceOrder (K : ℤ) (hk : K%8=6) : total K = 2*∑ p ∈ ordered 
         intro eq
         subst d
         rw [← sq] at e
-        have := Pair.sq8 a oa
-        have := Pair.sq8 b ob
+        have := oddSq8 a oa
+        have := oddSq8 b ob
         omega
       simp only [ordered,mem_filter,memSol,pos]
       exact ⟨⟨hd,ha,hb,od,oa,ob,by rw [mul_comm d];exact e⟩,by omega⟩
@@ -393,9 +293,6 @@ private lemma hitIff (n i j : ℕ) (hn : n%2=0) :
     rw [eq] at hk
     have hp : 0 < (2*j+1)*(2*k+1) := by positivity
     exact ⟨by omega,2*k+1,by omega⟩
-
-private def decode (p : Triple) : ℕ × ℕ :=
-  ((2*p.2.2-p.1).natAbs/2,p.1.toNat/2)
 
 private lemma decode_inj (n : ℕ) : Set.InjOn decode {p | domain n p} := by
   rintro ⟨a,d,b⟩ ⟨pa,oa,od,ob,_,eq⟩ ⟨a',d',b'⟩ ⟨pa',oa',od',ob',_,eq'⟩ h
@@ -579,38 +476,6 @@ end
 end LimitingEight.Zagier
 
 namespace LimitingEight.Zagier
-open TwoColorCount
-open OmegaOdd (cut cut_iff ws)
-noncomputable section
-open scoped Classical
-private def T (K : ℕ) : PS := ep X 4 K ^ 2 * ws
-
-private theorem coeffT (K n : ℕ) (hn : n ≤ K) (hk : n%4=2) :
-    coeff n (T K) = 2 * total n := by
-  have e : cut n (ep (X:PS) 4 K) = cut n (ep (X:PS) 4 n) := by
-    simp only [ep,map_prod,map_sub,map_one,map_pow]
-    symm
-    refine prod_subset (range_mono hn) ?_
-    intro i _ hi
-    have := mt mem_range.mpr hi
-    rw [OmegaOdd.nil_ge _ (OmegaOdd.cut_nil n) (by omega : n < 4*(i+1)),sub_zero]
-
-  have t : cut n (T K) = cut n (T n) := by
-    rw [T,T,map_mul,map_mul,map_pow,map_pow,e]
-  rw [(cut_iff _ _ _).mp t n le_rfl]
-  have r := OmegaSignedCoefficient.result (n/2)
-  rw [show 2*(n/2)=n by omega] at r
-  change OmegaSignedCoefficient.weighted n = _
-  rw [r,← gridSum n (by omega),grid,sum_filter,sum_product,mul_sum]
-  change (∑ i ∈ range (n+1), ∑ j ∈ range (n+1), 2 * (-1:ℤ)^j * hit n i j) = _
-  refine sum_congr rfl fun i _ => ?_
-  rw [mul_sum]
-  refine sum_congr rfl fun j _ => ?_
-  simp only [hit]
-  split <;> simp
-end
-end LimitingEight.Zagier
-namespace LimitingEight.Zagier
 open Finset
 noncomputable section
 open scoped Classical
@@ -709,124 +574,46 @@ private lemma emptyTotal (k : ℤ) (hk : k < 0) : total k = 0 := by
   nlinarith
 end
 end LimitingEight.Zagier
-namespace LimitingEight.Zagier
-open Finset PowerSeries
-open TwoColorHalf (PS)
-open OmegaOdd (cut cut_nil cut_iff ws)
-noncomputable section
 
-private def lam (K : ℕ) : PS := ∑ i ∈ range (K+1), ∑ j ∈ range (K+1),
-  (X:PS)^(4*((i+1)*(j+1)))
-private def L (K : ℕ) : PS := ∏ i ∈ range (K+1),
-  (1+2*∑ j ∈ range (K+1), (X:PS)^(4*((i+1)*(j+1))))
+open LimitingEight.Zagier
 
-private lemma lamCoeff (K : ℕ) (hk : K%4=2) :
-    coeff K (lam K * T (K+1)) = 2*corr K := by
-  simp only [lam,sum_mul,map_sum,corr,mul_sum]
+/-- Watson's signed divisor count after the triangular shift. -/
+def signed (K : ℕ) : ℤ :=
+  ∑ i ∈ range (K+1), ∑ j ∈ range (K+1), (-1:ℤ)^j * hit K i j
+
+/-- The Lambert convolution, with all shifts by positive multiples of four. -/
+def correction (K : ℕ) : ℤ :=
+  ∑ i ∈ range (K+1), ∑ j ∈ range (K+1),
+    if 4*((i+1)*(j+1)) ≤ K then signed (K-4*((i+1)*(j+1))) else 0
+
+private lemma signedEq (K : ℕ) (hk : K%4=2) : signed K = total K := by
+  rw [← gridSum K (by omega),grid,sum_filter,sum_product,signed]
   refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-  rw [coeff_X_pow_mul']
+  simp only [hit]
+  split <;> simp
+
+private lemma correctionEq (K : ℕ) (hk : K%4=2) : correction K = corr K := by
+  unfold correction corr
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
   have h : shift K i j = (K:ℤ)-↑(4*((i+1)*(j+1)):ℕ) := by
     unfold shift
     push_cast
     ring
   rw [h]
   split
-  next he =>
-    rw [coeffT _ _ (by omega) (by omega),Nat.cast_sub he]
-  next he =>
-    rw [emptyTotal _ (by omega),mul_zero]
+  next he => rw [signedEq _ (by omega),Nat.cast_sub he]
+  next he => rw [emptyTotal _ (by omega)]
 
-set_option maxHeartbeats 800000 in
-private lemma linear (K : ℕ) : ∃ e : PS, L K = 1+2*lam K+4*expand 4 (by decide) e := by
-  obtain ⟨e,he⟩ := linearProd (fun i => ∑ j ∈ range (K+1), (X:PS)^((i+1)*(j+1))) (K+1)
-  refine ⟨e,?_⟩
-  have h := congrArg (expand 4 (by decide) (R:=ℤ)) he
-  simp only [map_prod,map_add,map_one,map_mul,map_ofNat,map_sum,map_pow,expand_X,← pow_mul] at h
-  unfold L lam
-  exact h
-
-private lemma errorEven (K : ℕ) (hk : K%4=2) (e : PS) :
-    (2:ℤ) ∣ coeff K (expand 4 (by decide) e * T (K+1)) := by
-  rw [coeff_mul]
-  apply dvd_sum
-  intro z hz
-  have h := Finset.HasAntidiagonal.mem_antidiagonal.mp hz
-  by_cases a : 4 ∣ z.1
-  · rw [coeffT _ _ (by omega) (by omega)]
-    exact dvd_mul_of_dvd_right (dvd_mul_right _ _) _
-  rw [coeff_expand_of_not_dvd 4 (by decide) _ a,zero_mul]
-  exact dvd_zero _
-
-private theorem normalized (K : ℕ) (hk : K%8=6) :
-    (8:ℤ) ∣ coeff K (L K * T (K+1)) := by
-  obtain ⟨e,he⟩ := linear K
-  have h := errorEven K (by omega) e
+/-- The surviving diagonal cancels the Lambert correction modulo four. -/
+theorem result : ∀ n : ℕ, (4:ℤ) ∣ signed (8*n+6) + 2*correction (8*n+6) := by
+  intro n
+  let K := 8*n+6
+  have hk : K%8=6 := by unfold K; omega
   have a := Int.modEq_iff_dvd.mp (totalMod K (by omega))
   have b := (ZMod.intCast_zmod_eq_zero_iff_dvd (corr K-((fixedC K).card:ℤ)) 2).mp
     (by rw [Int.cast_sub,corrMod,Int.cast_natCast,sub_self])
-  rw [he,add_mul,add_mul,one_mul,mul_assoc,mul_assoc,show (2:PS)=C (2:ℤ) by simp,
-    show (4:PS)=C (4:ℤ) by simp,map_add,map_add,coeff_C_mul,coeff_C_mul,
-    lamCoeff K (by omega),coeffT _ _ (by omega) (by omega)]
+  change (4:ℤ) ∣ signed K + 2*correction K
+  rw [signedEq K (by omega),correctionEq K (by omega)]
   omega
-end
-end LimitingEight.Zagier
-namespace LimitingEight.Zagier
-open Finset PowerSeries
-open TwoColorHalf (PS)
-open OmegaOdd (cut cut_nil cut_iff ws)
-noncomputable section
 
-private lemma normalizedCut (K : ℕ) :
-    cut K (L K * T (K+1)) = cut K (ep X 8 (K+1) * ws) := by
-  let x := cut K (X:PS)
-  have hx : (x^4)^(K+1)=0 := by
-    rw [← pow_mul,mul_comm,pow_mul]
-    simp [x,cut_nil]
-  have h : cut K (L K) * cut K (ep (X:PS) 4 (K+1)) = cut K (pp X 4 (K+1)) := by
-    simp only [L,ep,pp,map_prod,map_add,map_sub,map_one,map_mul,map_ofNat,map_sum,map_pow]
-    have a := lampMany (x^4) hx (K+1) le_rfl
-    simpa only [ep,pp,x,one_mul,← pow_mul] using a
-  rw [T,map_mul,map_mul,map_pow,sq,← mul_assoc,← mul_assoc,h,← map_mul,epDouble,map_mul]
-
-private theorem coeffEight (K n : ℕ) (hn : n ≤ K) (hk : n%8=6) :
-    (8:ℤ) ∣ coeff n (ep X 8 (K+1) * ws) := by
-  have h : cut n (ep X 8 (K+1) * ws) = cut n (L n * T (n+1)) := by
-    rw [normalizedCut,map_mul,map_mul]
-    congr 1
-    simp only [ep,map_prod,map_sub,map_one,map_pow]
-    symm
-    refine prod_subset (range_mono (by omega)) ?_
-    intro i _ hi
-    have := mt mem_range.mpr hi
-    rw [OmegaOdd.nil_ge _ (cut_nil n) (by omega : n < 8*(i+1)),sub_zero]
-  rw [(cut_iff _ _ _).mp h n le_rfl]
-  exact normalized n hk
-
-private theorem omegaEight (K : ℕ) (hk : K%8=6) : (8:ℤ) ∣ coeff K ws := by
-  let e : PS := ep X 1 (K+1)
-  have u : e * invOne e = 1 := by
-    apply mul_invOfUnit
-    simp [e,ep,map_prod]
-  have h : ep (X:PS) 8 (K+1) = expand 8 (by decide) e := by
-    simp only [ep,e,map_prod,map_sub,map_one,map_pow,expand_X,one_mul,← pow_mul]
-  have a : expand 8 (by decide) (invOne e) * (ep X 8 (K+1)*ws) = ws := by
-    rw [h,← mul_assoc,← map_mul,mul_comm (invOne e),u,map_one,one_mul]
-  rw [← a,coeff_mul]
-  apply dvd_sum
-  intro z hz
-  have t := Finset.HasAntidiagonal.mem_antidiagonal.mp hz
-  by_cases b : 8 ∣ z.1
-  · exact dvd_mul_of_dvd_right (coeffEight K z.2 (by omega) (by omega)) _
-  rw [coeff_expand_of_not_dvd 8 (by decide) _ b,zero_mul]
-  exact dvd_zero _
-end
-end LimitingEight.Zagier
-
-/-- The coefficients of q times omega at degrees 8n+6 vanish modulo eight. -/
-theorem result : ∀ n : ℕ, (8:ℤ) ∣ OmegaOddModFour.omegaCoeff (8*n+6) := by
-  intro n
-  have h := LimitingEight.Zagier.omegaEight (8*n+6) (by omega)
-  rw [OmegaOdd.ws,coeff_mk] at h
-  exact h
-
-end D5.S3.Combinatorics.TwoColorPartition.OmegaOddModEight
+end D5.S3.Combinatorics.TwoColorPartition.OmegaZagierCount
