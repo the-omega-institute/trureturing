@@ -46,45 +46,26 @@ private theorem support_split (b : X → I) (J : I → I → Prop) (N : X → Se
       rintro p rfl
       exact hobs p hem
 
-private theorem participant_nonempty (b : X → I) (J : I → I → Prop) {i j : I}
-    (hne : ¬ EmptyParticipant b J i) (hj : J i j) : ∃ q, b q = j := by
-  classical
-  by_contra! h
-  exact hne ⟨j,hj,h⟩
-
-private theorem rule_true (b : X → I) (J : I → I → Prop) (x : X → Bool) (p : X) :
-    rule b J x p = true ↔ EmptyParticipant b J (b p) ∨ x p = true ∨
-      ∃ j, J (b p) j ∧ j ≠ b p ∧ full b x j := by
-  classical
-  simp [rule]
-
 private theorem rule_local (b : X → I) (J : I → I → Prop) (N : X → Set X)
     (h : ObservationSupport b J N) : Local N (rule b J) := by
   classical
   intro p x y he
   by_cases hempty : EmptyParticipant b J (b p)
-  · have hx := (rule_true b J x p).mpr (Or.inl hempty)
-    have hy := (rule_true b J y p).mpr (Or.inl hempty)
-    rw [hx,hy]
-  · obtain ⟨hself,hothers⟩ := h p hempty
-    have hfull (j : I) (hj : J (b p) j) (hne : j ≠ b p) :
-        full b x j ↔ full b y j := by
-      constructor <;> intro hf q hq
-      · rw [← he q (hothers q (hq.trans_ne hne) (hq.symm ▸ hj))]
-        exact hf q hq
-      · rw [he q (hothers q (hq.trans_ne hne) (hq.symm ▸ hj))]
-        exact hf q hq
-    apply Bool.eq_iff_iff.mpr
-    rw [rule_true,rule_true,he p hself]
-    constructor
-    · rintro (h | h | ⟨j,hj,hn,hf⟩)
-      · exact Or.inl h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr ⟨j,hj,hn,(hfull j hj hn).mp hf⟩)
-    · rintro (h | h | ⟨j,hj,hn,hf⟩)
-      · exact Or.inl h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr ⟨j,hj,hn,(hfull j hj hn).mpr hf⟩)
+  · simp [rule, hempty]
+  obtain ⟨hself, hothers⟩ := h p hempty
+  have other_full :
+      (∃ j, J (b p) j ∧ j ≠ b p ∧ full b x j) ↔
+        (∃ j, J (b p) j ∧ j ≠ b p ∧ full b y j) := by
+    apply exists_congr
+    intro j
+    refine and_congr_right fun hj => and_congr_right fun hjp => ?_
+    unfold full
+    apply forall_congr'
+    intro q
+    refine imp_congr_right fun hq => ?_
+    rw [he q (hothers q (hq.trans_ne hjp) (hq.symm ▸ hj))]
+  apply Bool.eq_iff_iff.mpr
+  simp [rule, he p hself, other_full]
 
 private theorem rule_local_required (b : X → I) (J : I → I → Prop) (N : X → Set X)
     (h : Local N (rule b J)) : ObservationSupport b J N := by
@@ -104,29 +85,32 @@ private theorem rule_local_required (b : X → I) (J : I → I → Prop) (N : X 
   · apply distinguish p (fun _ => false)
     · apply Bool.eq_false_iff.mpr
       intro hr
-      rcases (rule_true b J _ _).mp hr with hh | hh | ⟨j,hj,_,hf⟩
+      simp only [rule, decide_eq_true_eq] at hr
+      rcases hr with hh | hh | ⟨j, hj, _, hf⟩
       · exact hem hh
       · contradiction
-      · obtain ⟨q,hq⟩ := participant_nonempty b J hem hj
-        exact Bool.false_ne_true (hf q hq)
-    · exact (rule_true b J _ _).mpr (Or.inr (Or.inl (by simp)))
+      · exact hem ⟨j, hj, fun q hq => Bool.false_ne_true (hf q hq)⟩
+    · simp [rule]
   · intro q hq hj
     let x : X → Bool := fun z => decide (b z = b q ∧ z ≠ q)
     apply distinguish q x
     · apply Bool.eq_false_iff.mpr
       intro hr
-      rcases (rule_true b J _ _).mp hr with hh | hp | ⟨j,hj',_,hf⟩
+      simp only [rule, decide_eq_true_eq] at hr
+      rcases hr with hh | hp | ⟨j, hj', _, hf⟩
       · exact hem hh
       · exact hq ((of_decide_eq_true hp).1.symm)
       · by_cases hje : j = b q
         · have hh := hf q hje.symm
           simp [x] at hh
-        · obtain ⟨z,hz⟩ := participant_nonempty b J hem hj'
+        · apply hem
+          refine ⟨j, hj', fun z hz => ?_⟩
           have hh := hf z hz
-          simp [x,hz,hje] at hh
-    · refine (rule_true b J _ _).mpr (Or.inr (Or.inr ⟨b q,hj,hq,?_⟩))
+          simp [x, hz, hje] at hh
+    · simp only [rule, decide_eq_true_eq]
+      refine Or.inr (Or.inr ⟨b q, hj, hq, ?_⟩)
       intro z hz
-      by_cases h : z = q <;> simp [h,x,hz]
+      by_cases h : z = q <;> simp [h, x, hz]
 
 private theorem rule_unique (b : X → I) (J : I → I → Prop) (T : (X → Bool) → X → Bool)
     (hc : Commutes b J T) (he : Extensive T)
