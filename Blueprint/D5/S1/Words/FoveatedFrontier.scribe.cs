@@ -42,7 +42,7 @@ internal sealed class FoveatedFrontierDocument : IScribeDocumentDefinition
                 "XOR with the difference between source and aperture twice is the identity. "
                 + "At the source, the two source words cancel and leave the aperture."))));
 
-    private static ScribeNode Theorem(string id, string name, string title, string statement) =>
+    private static DocumentBlock.Describe Theorem(string id, string name, string title, string statement) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Gid + "." + name),
             H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(statement))), DescribeRole.Theorem);
