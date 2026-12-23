@@ -22,16 +22,20 @@ internal sealed class RestrictedPermutationQueryOrderDocument : IScribeDocumentD
             Theorem("restricted-permutation-collision", "collision", "A same-answer pair with different second values",
                 "Above the threshold, for every ordered pair of different input positions there are two permutations in the pool that agree at the first and differ at the second.",
                 "Absence of such a pair would make the second value constant on each fiber of the first."),
+            Theorem("restricted-permutation-reachable-iff", "reachable_iff", "Reachable values are attained values",
+                "If every left-table permutation has an admissible distinct right partner, a first answer is reachable exactly when some left table attains it.",
+                "Use the legal pair for the forward implication. Conversely choose an admissible right partner for the given left table."),
             Theorem("restricted-permutation-order", "exact_order_of_large_pools", "Forced order above the pool threshold",
-                "Suppose the finite carrier has at least three elements, and both pools have size greater than the threshold plus one. "
-                + "For disjoint pools the strict bound is the threshold itself. Exact recovery of the composition from two returned values "
+                "Suppose the finite carrier has at least three elements. The left pool must have size strictly greater than the threshold, and "
+                + "the right pool strictly greater than the threshold plus one, or the threshold if the pools are disjoint. Exact recovery of the composition from two returned values "
                 + "holds precisely when the first query reads the first table at the target input and the second query reads the second table "
                 + "at the first answer throughout the reachable answers.",
-                "Hold one table fixed and remove it from the other pool. The remaining size ensures a same-answer pair with different values "
-                + "at a missed input. A branch reading one table twice therefore cannot recover the target. Reading the wrong position of the "
-                + "first table leaves the target input variable. Reading the second table first leaves a possible intermediate value different "
-                + "from its queried position. A second query at the wrong position after the correct first query also leaves a same-history "
-                + "pair with different targets. With the specified keys the second answer equals the target."),
+                "The right pool after removing the fixed left table still has a same-answer pair for any two different inputs. "
+                + "The left pool after removing a fixed right table has more members than a single-entry fiber, so its target value varies. "
+                + "These facts exclude reading one table twice. For an incorrect first-table position, choose a collision from the full left pool "
+                + "and a right table distinct from both witnesses. For a right-first query choose an admissible intermediate value distinct from "
+                + "its queried position and use the right-pool collision. The same right-pool argument excludes an incorrect second key on any "
+                + "reachable branch. With the specified keys the second answer equals the target."),
             Theorem("restricted-permutation-sharp", "sharply_recoverable", "Sharpness for a common pool",
                 "For every carrier of size at least three and every two distinct inputs x and j, there is a common pool of size "
                 + "the threshold plus one. A protocol recovers the composition for all ordered pairs of different permutations from the pool, "
@@ -39,7 +43,14 @@ internal sealed class RestrictedPermutationQueryOrderDocument : IScribeDocumentD
                 "Choose a fixed-point-free function omitting x. Take all permutations whose value at x is that function applied to "
                 + "their value at j, then add the identity. Each possible value at j contributes one full two-entry fiber. If the first "
                 + "answer is x, the first permutation is the identity and the second belongs to the constrained family. The function "
-                + "then recovers the desired entry from the answer at j. On the other branches the protocol follows the composition."))));
+                + "then recovers the desired entry from the answer at j. On the other branches the protocol follows the composition."),
+            Theorem("restricted-permutation-disjoint-sharp", "sharply_recoverable_disjoint", "Sharpness for two disjoint pools",
+                "For every carrier of size at least three and every two distinct inputs x and j, there are disjoint pools both of size "
+                + "exactly the threshold. A protocol is exact throughout the admissible pairs and reads the right table at j "
+                + "when the reachable first answer is x.",
+                "Use the same right-table constraint. On the left take a constraint family for a second fixed-point-free function which "
+                + "differs pointwise from the right-table function and sends j to x. Both pools consist of full two-entry fibers and are "
+                + "disjoint. The left pool contains the identity, so the exceptional branch is reachable, and the same decoding rule works."))));
 
     private static DocumentBlock Definition(string id, string name, string title, string statement) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),

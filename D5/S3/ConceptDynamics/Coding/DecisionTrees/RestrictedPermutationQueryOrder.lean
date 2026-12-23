@@ -9,6 +9,7 @@
 import D5.S3.ConceptDynamics.Coding.DecisionTrees.PermutationQueryOrder
 import Mathlib.GroupTheory.Perm.Finite
 import Mathlib.Data.Fintype.Perm
+import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-! The two-entry composition problem for arbitrary finite pools of permutations. -/
@@ -58,21 +59,19 @@ private def fixedPairEquiv (i j : I) :
     ext x
     exact Equiv.Perm.ofSubtype_apply_of_mem q x.property
 
-omit [Fintype I] in
+omit [Fintype I] [DecidableEq I] in
 private theorem pair_exists (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
     ∃ p : Equiv.Perm I, p i = a ∧ p j = b := by
-  let s := Equiv.swap i a
-  have hsj : s j ≠ a := by
-    intro e
-    have hsi : s i = a := Equiv.swap_apply_left i a
-    exact hij ((s.injective (e.trans hsi.symm)).symm)
-  refine ⟨s.trans (Equiv.swap (s j) b), ?_, ?_⟩
-  · change Equiv.swap (s j) b (s i) = a
-    rw [show s i = a from Equiv.swap_apply_left i a,
-      Equiv.swap_apply_of_ne_of_ne hsj.symm hab]
-  · exact Equiv.swap_apply_left _ _
+  let f : Bool → I := fun t => if t then j else i
+  let g : Bool → I := fun t => if t then b else a
+  have hf : Function.Injective f := Bool.injective_iff.mpr hij
+  have hg : Function.Injective g := Bool.injective_iff.mpr hab
+  obtain ⟨p,hp⟩ := Equiv.Perm.exists_extending_pair f g hf hg
+  exact ⟨p,hp false,hp true⟩
 
-private theorem pair_card (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
+/-- A prescribed two-entry fiber has the cardinality of permutations of the
+complement of the two inputs. -/
+private theorem two_entry_fiber_card (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
     (Finset.univ.filter (fun p : Equiv.Perm I => p i = a ∧ p j = b)).card =
       (Fintype.card I - 2).factorial := by
   obtain ⟨p₀,hi,hj⟩ := pair_exists i j a b hij hab
@@ -90,6 +89,41 @@ private theorem pair_card (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
       right_inv := by intro p; apply Subtype.ext; ext x; exact p₀.symm_apply_apply _ }
   rw [← Fintype.card_subtype, Fintype.card_congr (e.trans (fixedPairEquiv i j)),
     Fintype.card_perm, rest_card i j hij]
+
+/-- One specified entry has a factorial-sized fiber. A distinct companion
+input permits the partition into two-entry fibers. -/
+private theorem one_entry_fiber_card (i j a : I) (hij : i ≠ j) :
+    (Finset.univ.filter (fun p : Equiv.Perm I => p i = a)).card =
+      (Fintype.card I - 1).factorial := by
+  let P := Finset.univ.filter (fun p : Equiv.Perm I => p i = a)
+  have split := Finset.card_eq_sum_card_fiberwise
+    (s := P) (t := Finset.univ.erase a) (f := fun p : Equiv.Perm I => p j) (by
+      intro p hp
+      have hp' := (Finset.mem_filter.mp hp).2
+      have hn : p j ≠ a := by
+        rw [← hp']
+        exact fun e => hij (p.injective e.symm)
+      exact Finset.mem_erase.mpr ⟨hn,Finset.mem_univ _⟩)
+  have fiber (b : I) : P.filter (fun p => p j = b) =
+      Finset.univ.filter (fun p : Equiv.Perm I => p i = a ∧ p j = b) := by
+    ext p
+    simp [P]
+  have hn : 2 ≤ Fintype.card I := by
+    have hc := Finset.card_le_univ (s := ({i,j} : Finset I))
+    simpa [Finset.card_insert_of_notMem (show i ∉ ({j} : Finset I) from by simp [hij])] using hc
+  change P.card = _
+  rw [split]
+  calc
+    ∑ b ∈ Finset.univ.erase a, (P.filter fun p => p j = b).card =
+        ∑ _ ∈ Finset.univ.erase a, (Fintype.card I - 2).factorial := by
+      apply Finset.sum_congr rfl
+      intro b hb
+      rw [fiber, two_entry_fiber_card i j a b hij (Finset.mem_erase.mp hb).1.symm]
+    _ = (Fintype.card I - 1) * (Fintype.card I - 2).factorial := by simp
+    _ = (Fintype.card I - 1).factorial := by
+      have he : Fintype.card I - 1 = (Fintype.card I - 2) + 1 := by omega
+      conv_rhs => rw [he, Nat.factorial_succ]
+      rw [← he]
 
 /-- The maximum size of a pool in which one entry can determine a distinct entry. -/
 def threshold : ℕ := Fintype.card I * (Fintype.card I - 2).factorial
@@ -112,7 +146,7 @@ theorem dependent_card (S : Finset (Equiv.Perm I)) (i j : I) (hij : i ≠ j)
       · obtain ⟨p,hp⟩ := hE
         obtain ⟨hpS,hpa⟩ := Finset.mem_filter.mp hp
         have hab : a ≠ p j := by rw [← hpa]; exact fun he => hij (p.injective he)
-        rw [← pair_card i j a (p j) hij hab]
+        rw [← two_entry_fiber_card i j a (p j) hij hab]
         apply Finset.card_le_card
         intro q hq
         obtain ⟨hqS,hqa⟩ := Finset.mem_filter.mp hq
@@ -165,7 +199,10 @@ private theorem ordered_of_separated (L R : Finset (Equiv.Perm I))
     (x : I) (k : Key I) (next : I → Key I)
     (room : ∃ i : I, i ≠ x)
     (hn : Nonempty (States L R))
-    (hL : ∀ B ∈ R, Separated (L.erase B)) (hR : ∀ A ∈ L, Separated (R.erase A)) :
+    (hL : Separated L)
+    (hLvary : ∀ B ∈ R, ∃ A ∈ L.erase B, ∃ A' ∈ L.erase B, A x ≠ A' x)
+    (hrich : ∀ A A' : Equiv.Perm I, ∃ B ∈ R, B ≠ A ∧ B ≠ A')
+    (hR : ∀ A ∈ L, Separated (R.erase A)) :
     (∃ decode : I × I → I,
       (fun p : States L R => target x p.val) =
         decode ∘ (fun p : States L R => transcript k next p.val)) ↔
@@ -174,18 +211,6 @@ private theorem ordered_of_separated (L R : Finset (Equiv.Perm I))
   let _ : Nonempty (States L R) := hn
   refine (target_recovery_criterion (fun p : States L R => transcript k next p.val)
     (fun p => target x p.val)).1.trans ?_
-  have contradictL
-      (sound : ∀ ⦃p q : States L R⦄, transcript k next p.val = transcript k next q.val →
-        target x p.val = target x q.val)
-      (B : Equiv.Perm I) (hB : B ∈ R) (i : I) (hix : i ≠ x)
-      (same : ∀ A ∈ L.erase B, ∀ A' ∈ L.erase B, A i = A' i →
-        transcript k next (A,B) = transcript k next (A',B)) : False := by
-    obtain ⟨A,hA,A',hA',he,hne⟩ := hL B hB i x hix
-    have pA := Finset.mem_erase.mp hA
-    have pA' := Finset.mem_erase.mp hA'
-    let p : States L R := ⟨(A,B),pA.2,hB,pA.1⟩
-    let q : States L R := ⟨(A',B),pA'.2,hB,pA'.1⟩
-    exact hne (B.injective (sound (p := p) (q := q) (same A hA A' hA' he)))
   have contradictR
       (sound : ∀ ⦃p q : States L R⦄, transcript k next p.val = transcript k next q.val →
         target x p.val = target x q.val)
@@ -219,9 +244,14 @@ private theorem ordered_of_separated (L R : Finset (Equiv.Perm I))
       | true =>
         intro hsame
         have hs : (next (B i)).1 = true := hsame.symm
-        apply contradictL sound B hB z hzx
-        intro A₁ _ A₂ _ _
-        simp [transcript,answer,hs]
+        obtain ⟨A₁,h₁,A₂,h₂,hne⟩ := hLvary B hB
+        obtain ⟨hd₁,hm₁⟩ := Finset.mem_erase.mp h₁
+        obtain ⟨hd₂,hm₂⟩ := Finset.mem_erase.mp h₂
+        let p : States L R := ⟨(A₁,B),hm₁,hB,hd₁⟩
+        let q : States L R := ⟨(A₂,B),hm₂,hB,hd₂⟩
+        have htrace : transcript (true,i) next p.val = transcript (true,i) next q.val := by
+          simp [p,q,transcript,answer,hs]
+        exact hne (B.injective (sound htrace))
     have false_first (i : I) (hk : k = (false,i))
         (A B : Equiv.Perm I) (hA : A ∈ L.erase B) (hB : B ∈ R) :
         (next (A i)).1 = true := by
@@ -239,15 +269,18 @@ private theorem ordered_of_separated (L R : Finset (Equiv.Perm I))
       | false =>
         congr 1
         by_contra hi
-        have hB := p.property.2.1
-        apply contradictL sound p.val.2 hB i hi
-        intro A hA A' _ he
-        have hs := false_first i rfl A p.val.2 hA hB
-        simp [transcript,answer,← he,hs]
+        obtain ⟨A,hA,A',hA',he,hne⟩ := hL i x hi
+        obtain ⟨B,hB,hnA,hnA'⟩ := hrich A A'
+        let p : States L R := ⟨(A,B),hA,hB,hnA.symm⟩
+        let q : States L R := ⟨(A',B),hA',hB,hnA'.symm⟩
+        have hs := false_first i rfl A B (Finset.mem_erase.mpr ⟨hnA.symm,hA⟩) hB
+        have htrace : transcript (false,i) next p.val = transcript (false,i) next q.val := by
+          simp [p,q,transcript,answer,← he,hs]
+        exact hne (B.injective (sound htrace))
       | true =>
         exfalso
         have hB := p.property.2.1
-        obtain ⟨A₁,h₁,A₂,h₂,_,hne⟩ := hL p.val.2 hB z x hzx
+        obtain ⟨A₁,h₁,A₂,h₂,hne⟩ := hLvary p.val.2 hB
         have hw : ∃ A ∈ L.erase p.val.2, i ≠ A x := by
           by_cases h : i = A₁ x
           · exact ⟨A₂,h₂,fun he => hne (h.symm.trans he)⟩
@@ -290,40 +323,68 @@ private theorem ordered_of_separated (L R : Finset (Equiv.Perm I))
     simpa [transcript,answer,pnext,qnext,target] using eq₂
 
 
+omit [DecidableEq I] in
 private theorem spare (hn : 3 ≤ Fintype.card I) (a b : I) :
     ∃ c : I, c ≠ a ∧ c ≠ b := by
+  apply ENat.exists_ne_ne_of_three_le _ a b
+  rw [ENat.card_eq_coe_fintype_card]
+  exact ENat.natCast_le_natCast.mpr hn
+
+private theorem varying_after_erase
+    (L : Finset (Equiv.Perm I)) (x z : I) (hzx : z ≠ x)
+    (hL : threshold (I := I) < L.card) (B : Equiv.Perm I) :
+    ∃ A ∈ L.erase B, ∃ A' ∈ L.erase B, A x ≠ A' x := by
+  let P := L.erase B
+  have hP : threshold (I := I) ≤ P.card := by
+    by_cases hB : B ∈ L
+    · have he : P.card + 1 = L.card := Finset.card_erase_add_one hB
+      omega
+    · change threshold (I := I) ≤ (L.erase B).card
+      rw [Finset.erase_eq_of_notMem hB]
+      exact hL.le
   by_contra! h
-  have hs : (Finset.univ : Finset I) ⊆ {a,b} := by
-    intro i _
-    by_cases ha : i = a
-    · simp [ha]
-    · simp [h i ha]
-  have hc := Finset.card_le_card hs
-  have ht : ({a,b} : Finset I).card ≤ 2 := by
-    calc
-      _ ≤ ({b} : Finset I).card + 1 := Finset.card_insert_le _ _
-      _ = 2 := by simp
-  rw [Finset.card_univ] at hc
-  omega
+  obtain ⟨A,hA⟩ := Finset.card_pos.mp ((cardinal_nonzero x).trans_le hP)
+  let y := A x
+  have same (p : Equiv.Perm I) (hp : p ∈ P) : p x = y := h p hp A hA
+  have bound : P.card ≤ (Fintype.card I - 1).factorial := by
+    rw [← one_entry_fiber_card x z y hzx.symm]
+    exact Finset.card_le_card fun p hp => Finset.mem_filter.mpr ⟨Finset.mem_univ _,same p hp⟩
+  have hn : 2 ≤ Fintype.card I := by
+    have hc := Finset.card_le_univ (s := ({z,x} : Finset I))
+    simpa [Finset.card_insert_of_notMem (show z ∉ ({x} : Finset I) from by simp [hzx])] using hc
+  have he : Fintype.card I - 1 = (Fintype.card I - 2) + 1 := by omega
+  have hcard : Fintype.card I - 1 < Fintype.card I :=
+    Nat.sub_lt (Fintype.card_pos_iff.mpr ⟨x⟩) (by decide)
+  have strict := Nat.mul_lt_mul_of_pos_right hcard (Nat.factorial_pos (Fintype.card I - 2))
+  have bound' : P.card ≤ (Fintype.card I - 1) * (Fintype.card I - 2).factorial := by
+    rw [he, ← Nat.factorial_succ, ← he]
+    exact bound
+  exact (not_lt_of_ge (bound'.trans' hP)) strict
+
+/-- With a legal right partner for every left table, reachability is exactly
+attainment by a member of the left pool. -/
+theorem reachable_iff (L R : Finset (Equiv.Perm I)) (x t : I)
+    (h : ∀ A ∈ L, (R.erase A).Nonempty) :
+    Reachable L R x t ↔ ∃ A ∈ L, A x = t := by
+  constructor
+  · rintro ⟨p,hp⟩
+    exact ⟨p.val.1,p.property.1,hp⟩
+  · rintro ⟨A,hA,hAx⟩
+    obtain ⟨B,hB⟩ := h A hA
+    obtain ⟨hne,hm⟩ := Finset.mem_erase.mp hB
+    exact ⟨⟨(A,B),hA,hm,hne.symm⟩,hAx⟩
 
 /-- Above the pool-size threshold the two composition entries must be queried in order.
-The second-key obligation ranges over reachable first answers. -/
+Only the right pool needs the extra unit when the pools overlap. -/
 theorem exact_order_of_large_pools
     (hn : 3 ≤ Fintype.card I) (L R : Finset (Equiv.Perm I)) (x : I)
-    (hL : threshold (I := I) + (if Disjoint L R then 0 else 1) < L.card)
+    (hL : threshold (I := I) < L.card)
     (hR : threshold (I := I) + (if Disjoint L R then 0 else 1) < R.card)
     (k : Key I) (next : I → Key I) :
     (∃ decode : I × I → I,
       (fun p : States L R => target x p.val) =
         decode ∘ (fun p : States L R => transcript k next p.val)) ↔
-      k = (false,x) ∧ ∀ t, Reachable L R x t → next t = (true,t) := by
-  have hLe (B : Equiv.Perm I) (hB : B ∈ R) :
-      threshold (I := I) < (L.erase B).card := by
-    by_cases hd : Disjoint L R
-    · have hbL : B ∉ L := fun hb => Finset.disjoint_left.mp hd hb hB
-      rw [Finset.erase_eq_of_notMem hbL]
-      simpa [hd] using hL
-    · exact erased_large _ B (by simpa [hd] using hL)
+      k = (false,x) ∧ ∀ t, (∃ A ∈ L, A x = t) → next t = (true,t) := by
   have hRe (A : Equiv.Perm I) (hA : A ∈ L) :
       threshold (I := I) < (R.erase A).card := by
     by_cases hd : Disjoint L R
@@ -331,12 +392,27 @@ theorem exact_order_of_large_pools
       simpa [hd] using hR
     · exact erased_large _ A (by simpa [hd] using hR)
   have hLn : L.Nonempty := Finset.card_pos.mp (by omega)
-  have hN := inhabited_of_erased L R hLn (fun A hA => Finset.card_pos.mp
-    (Nat.zero_lt_of_lt (hRe A hA)))
+  have hRn (A : Equiv.Perm I) (hA : A ∈ L) : (R.erase A).Nonempty :=
+    Finset.card_pos.mp (Nat.zero_lt_of_lt (hRe A hA))
+  have hN := inhabited_of_erased L R hLn hRn
+  have hthreshold : 3 ≤ threshold (I := I) := by
+    rw [threshold]
+    exact hn.trans (Nat.le_mul_of_pos_right _ (Nat.factorial_pos _))
+  have right_room (A A' : Equiv.Perm I) : ∃ B ∈ R, B ≠ A ∧ B ≠ A' := by
+    by_contra! h
+    have hs : R ⊆ {A,A'} := fun p hp => by
+      by_cases he : p = A
+      · simp [he]
+      · simp [h p hp he]
+    have hc := (Finset.card_le_card hs).trans (Finset.card_insert_le ..)
+    have hc' : R.card ≤ 2 := by simpa using hc
+    omega
   obtain ⟨z,hzx,_⟩ := spare hn x x
-  exact ordered_of_separated L R x k next ⟨z,hzx⟩ hN
-    (fun B hB i j hij => collision _ (hLe B hB) i j hij)
-    (fun A hA i j hij => collision _ (hRe A hA) i j hij)
+  have main := ordered_of_separated L R x k next ⟨z,hzx⟩ hN
+    (fun i j hij => collision _ hL i j hij)
+    (fun B _ => varying_after_erase L x z hzx hL B)
+    right_room (fun A hA i j hij => collision _ (hRe A hA) i j hij)
+  simpa only [reachable_iff L R x _ hRn] using main
 
 private theorem constraint_card (x j : I) (hxj : x ≠ j) (f : I → I)
     (hf : ∀ a, f a ≠ a) :
@@ -357,7 +433,7 @@ private theorem constraint_card (x j : I) (hxj : x ≠ j) (f : I → I)
       exact ⟨h₂,h₁.trans (congrArg f h₂)⟩
     · rintro ⟨h₁,h₂⟩
       exact ⟨h₂.trans (congrArg f h₁).symm,h₁⟩
-  simp_rw [fiber, pair_card j x _ _ hxj.symm (hf _).symm]
+  simp_rw [fiber, two_entry_fiber_card j x _ _ hxj.symm (hf _).symm]
   simp
 
 /-- At the common-pool boundary, a legal and reachable second key can depart from
@@ -407,6 +483,55 @@ theorem sharply_recoverable (hn : 3 ≤ Fintype.card I) (x j : I) (hxj : x ≠ j
       · exact False.elim (hAB (hAid.trans h.symm))
       · exact h
     have hb := (Finset.mem_filter.mp hBmem).2
+    simp [target,transcript,answer,next,decode,ht,hb]
+  · simp [target,transcript,answer,next,decode,ht]
+
+/-- The disjoint-pool strict threshold is sharp even when both pools have size
+exactly the threshold. -/
+theorem sharply_recoverable_disjoint (hn : 3 ≤ Fintype.card I) (x j : I) (hxj : x ≠ j) :
+    ∃ L R : Finset (Equiv.Perm I), Disjoint L R ∧
+      L.card = threshold (I := I) ∧ R.card = threshold (I := I) ∧
+      ∃ next : I → Key I, Reachable L R x x ∧ next x = (true,j) ∧
+        ∃ decode : I × I → I,
+          (fun p : States L R => target x p.val) =
+            decode ∘ (fun p : States L R => transcript (false,x) next p.val) := by
+  classical
+  obtain ⟨r,hrx,hrj⟩ := spare hn x j
+  let f : I → I := fun a => if a = j then r else j
+  have hf (a : I) : f a ≠ a := by
+    by_cases ha : a = j
+    · simp [f,ha,hrj]
+    · simp [f,ha,Ne.symm ha]
+  have hfx (a : I) : f a ≠ x := by
+    by_cases ha : a = j <;> simp [f,ha,hrx,hxj.symm]
+  choose u hua huf using fun a => spare hn a (f a)
+  let g : I → I := fun a => if a = j then x else u a
+  have hg (a : I) : g a ≠ a := by
+    by_cases ha : a = j
+    · simp [g,ha,hxj]
+    · simp [g,ha,hua]
+  have hgf (a : I) : g a ≠ f a := by
+    by_cases ha : a = j
+    · simp [g,ha,Ne.symm (hfx j)]
+    · simp [g,ha,huf]
+  let L : Finset (Equiv.Perm I) := Finset.univ.filter (fun p : Equiv.Perm I => p x = g (p j))
+  let R : Finset (Equiv.Perm I) := Finset.univ.filter (fun p : Equiv.Perm I => p x = f (p j))
+  have hL : L.card = threshold (I := I) := constraint_card x j hxj g hg
+  have hR : R.card = threshold (I := I) := constraint_card x j hxj f hf
+  have hd : Disjoint L R := by
+    refine Finset.disjoint_left.mpr ?_
+    intro p hpL hpR
+    exact hgf _ ((Finset.mem_filter.mp hpL).2.symm.trans (Finset.mem_filter.mp hpR).2)
+  have hOne : (1 : Equiv.Perm I) ∈ L := by simp [L,g]
+  obtain ⟨B,hB⟩ := Finset.card_pos.mp (hR ▸ cardinal_nonzero x)
+  have hne : (1 : Equiv.Perm I) ≠ B := fun he =>
+    Finset.disjoint_left.mp hd hOne (he.symm ▸ hB)
+  let next : I → Key I := fun t => if t=x then (true,j) else (true,t)
+  let decode : I × I → I := fun t => if t.1=x then f t.2 else t.2
+  refine ⟨L,R,hd,hL,hR,next,⟨⟨(1,B),hOne,hB,hne⟩,rfl⟩,by simp [next],decode,?_⟩
+  funext p
+  by_cases ht : p.val.1 x = x
+  · have hb := (Finset.mem_filter.mp p.property.2.1).2
     simp [target,transcript,answer,next,decode,ht,hb]
   · simp [target,transcript,answer,next,decode,ht]
 
