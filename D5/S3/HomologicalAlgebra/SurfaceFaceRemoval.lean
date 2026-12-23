@@ -9,16 +9,14 @@
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Abel
 
 /-!
 A cellulated closed surface enters through its edges and faces. Every edge records the face
 on its left and the face on its right. Nothing else is assumed, so the first section holds
 for every finite directed multigraph with vertex set the faces. The curl of an edge cochain
-adds the values with the
-left face and subtracts them with the right face. Coefficients lie in any additive
-commutative group.
+at a face adds the values of the edges with that left face and subtracts the values of the
+edges with that right face. Coefficients lie in any additive commutative group.
 
 The last section treats the bipyramid over an `n`-cycle. It has two poles, `n` rim vertices,
 `3 * n` edges and `2 * n` triangles. For `n = 4` it is the octahedron. For `n = 1` and
@@ -131,26 +129,30 @@ theorem mem_range_curl_iff [Fintype F] (left right : E → F) (v : F → A) :
         exact congrArg Quotient.out (Quotient.sound (s := s) (s.symm (hr f)))
       exact this.trans hf.symm
 
-/-- With coefficients in a ring, the linear relations between the face equations are exactly
-the weights that agree on linked faces. On a connected surface the sum of all equations is
-therefore the only relation up to a factor. -/
-theorem curl_relation_iff {R : Type*} [Ring R] [Fintype F] (left right : E → F) (a : F → R) :
-    (∀ c : E → R, ∑ f, a f * curl left right c f = 0) ↔
+/-- The additive relations between the face equations are exactly the weights that agree on
+linked faces. The weights are homomorphisms into any additive commutative group. On a connected
+surface every relation is one homomorphism applied to the sum of all equations. -/
+theorem curl_relation_iff {B : Type*} [AddCommGroup B] [Fintype F] (left right : E → F)
+    (a : F → A →+ B) :
+    (∀ c : E → A, ∑ f, a f (curl left right c f) = 0) ↔
       ∀ f g, linked left right f g → a f = a g := by
+  have ai (f : F) (p : Prop) [Decidable p] (y : A) :
+      a f (if p then y else 0) = if p then a f y else 0 := by split_ifs <;> simp
   constructor
   · intro h f g hfg
-    obtain ⟨c, hc⟩ := exists_transport left right (1 : R) hfg
+    ext x
+    obtain ⟨c, hc⟩ := exists_transport left right x hfg
     have hs := h c
-    simp only [hc, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, Pi.single_apply, mul_ite,
-      mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hs
+    simp only [hc, Pi.sub_apply, map_sub, Finset.sum_sub_distrib, Pi.single_apply, ai,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hs
     exact sub_eq_zero.mp hs
   · intro h c
-    change ∑ f, a f * ∑ e, _ = 0
-    simp_rw [Finset.mul_sum]
+    change ∑ f, a f (∑ e, _) = 0
+    simp_rw [map_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun e _ => ?_
     have he : a (left e) = a (right e) := h _ _ (Relation.EqvGen.rel _ _ ⟨e, rfl, rfl⟩)
-    simp only [mul_sub, mul_ite, mul_zero, Finset.sum_sub_distrib, Finset.sum_ite_eq,
+    simp only [map_sub, ai, Finset.sum_sub_distrib, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
     rw [he, sub_self]
 

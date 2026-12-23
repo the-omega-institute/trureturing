@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The Cayley map of a quadratic algebra identifies units modulo scalars with norm-one elements at nonzero discriminant. Its kernel and its range are determined in every case.
+The Cayley map of a quadratic algebra identifies units modulo scalars with norm-one elements at nonzero discriminant. Its kernel and its range are determined over every field and at every discriminant.
 
 Let K be any field and Q the quadratic algebra with basis 1, ω and ω² = a + bω. Write star for its conjugation, N for its norm and b² + 4a for its discriminant. Units of Q modulo nonzero scalars form the open part of the projective line over K where N does not vanish.
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_ker_eq_scalars_iff`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Algebra/QuadraticCayleyTorus.cayley_ker_eq_scalars_iff` (`✓ std3`). ∎
 
-*Citation.* Keith Conrad (2026). *Linear independence of characters*. URL: <https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf>.
+*Source.* Repository-derived.
 
 *Commentary.*
 
@@ -66,7 +66,39 @@ Suppose the discriminant is zero. Outside characteristic two, a unit mapping to 
 
 The two criteria together show that the kernel is scalar and the map is surjective exactly at nonzero discriminant. An imperfect field of characteristic two with b = 0 and a not a square has a surjective Cayley map at discriminant zero.
 
-**Theorem 1.5 (The isomorphism and its inverse).**
+The cited source proves surjectivity for cyclic field extensions, which covers separable quadratic fields. The split algebra and the cases of discriminant zero are proved here directly.
+
+**Theorem 1.5 (The kernel in every case).**
+
+Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all a and b in K, a unit lies in the kernel of the Cayley map if and only if it is a scalar, or both 2 = 0 in K and b = 0.
+
+In the exceptional case conjugation is the identity, so the condition holds for every unit and the kernel is the whole unit group.
+
+**Theorem 1.6 (The range in every case).**
+
+Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.mem_range_cayley_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/QuadraticCayleyTorus.mem_range_cayley_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all a and b in K, a norm-one element w lies in the range of the Cayley map if and only if 1 + w is a unit, or w = -1 and moreover b² + 4a is nonzero or 2 = 0 in K.
+
+If 1 + w is a unit, its Cayley image is w. For w = -1 the element ω - star ω works at nonzero discriminant, and in characteristic two -1 equals 1.
+
+Conversely let w be the image of z. At nonzero discriminant either w = -1 or 1 + w is a unit. At discriminant zero in characteristic two the only value is 1 = -1. At discriminant zero otherwise, (1 + w) times star z is z + star z. Its norm is four times the norm of z, which is nonzero, so 1 + w is a unit.
+
+**Theorem 1.7 (The isomorphism and its inverse).**
 
 Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_quotient_equiv`
 
@@ -86,4 +118,6 @@ In rational circle coordinates write z = q + pω with ω² = -1. The formula z²
 - Truth anchor: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_ker_eq_scalars_iff`
 - Truth anchor: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_quotient_equiv`
 - Truth anchor: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_surjective_iff`
+- Truth anchor: `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff`
+- Truth anchor: `D5/S3/Algebra/QuadraticCayleyTorus.mem_range_cayley_iff`
 - Truth anchor: `D5/S3/Algebra/QuadraticCayleyTorus.scalars`

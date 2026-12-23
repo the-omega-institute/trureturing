@@ -20,8 +20,8 @@ internal sealed class CayleyGroupLawDocument : IScribeDocumentDefinition
             "The product of integer pairs, the Cayley map to the rational circle, its fibers and its range.",
             H("Group law and Cayley map on the rational projective line"),
             Blocks(
-                Paragraph(Text("A pair (p, q) stands for the Gaussian integer q + ip. The product of (p, q) and (r, s) is the pair (ps + qr, qs - pr). The Cayley coordinates are X = (q squared - p squared) / (p squared + q squared) and Y = 2pq / (p squared + q squared). Equivalence of fractions is equality of rational numbers by cross multiplication.")),
-                Paragraph(Text("The closure, composition, fiber and range statements together say that the Cayley map is a bijective homomorphism from projective classes of nonzero pairs onto the rational unit circle.")),
+                Paragraph(Text("A pair (p, q) stands for the Gaussian integer q + ip. The product of (p, q) and (r, s) is the pair (ps + qr, qs - pr). The Cayley coordinates are X = (q squared - p squared) / (p squared + q squared) and Y = 2pq / (p squared + q squared). A fraction here has a positive denominator, and there is one further value called undefined, taken by both coordinates at the zero pair. Equivalence of fractions is equality of rational numbers by cross multiplication, and undefined is equivalent only to itself.")),
+                Paragraph(Text("The theorem D5/S3/Quantum/AURICOmega/OmegaCircleClosure.cayley_circle_unit places the image of every nonzero pair on the unit circle. Together with the closure, composition, fiber and range statements below, it says that the Cayley map is a bijective homomorphism from projective classes of nonzero pairs onto the rational unit circle.")),
                 Law("nonzero-product", "projective_mul_nonzero", "Nonzero pairs are closed under multiplication",
                     All(["p", "q", "r", "s"], "Z", If(first, If(second, Nonzero(Call("fst", product), Call("snd", product))))),
                     "The squared norm of the product is the product of the squared norms, so it is positive. Here fst and snd name the two coordinates p and q of a pair."),
@@ -47,7 +47,7 @@ internal sealed class CayleyGroupLawDocument : IScribeDocumentDefinition
                     All(["x", "y"], "Q", If(Equiv(Add(Mul(x, x), Mul(y, y)), one), new Formula.BindMany(FormulaQuantifier.Exists,
                         [Bound("p", "Z"), Bound("q", "Z")],
                         And(first, And(Equiv(X(p, q), x), Equiv(Y(p, q), y)))))),
-                    "Write x = a/n and y = b/n. If n + a is nonzero the pair (b, n + a) works. Otherwise the point is (-1, 0) and comes from (1, 0)."))));
+                    "Write x = a/n and y = b/n. If n + a is nonzero the pair (b, n + a) works. Otherwise the point is (-1, 0) and comes from (1, 0). The circle equation excludes the undefined value, so x and y range over the rational numbers.", true))));
     }
 
     private static Formula X(Formula left, Formula right) => Call("X", left, right);
@@ -84,13 +84,15 @@ internal sealed class CayleyGroupLawDocument : IScribeDocumentDefinition
     private static Formula If(Formula left, Formula right) =>
         new Formula.Logic(left, FormulaLogicOperator.Implies, right);
 
-    private static DocumentBlock.Describe Law(string id, string selector, string title, Formula statement, string commentary) =>
+    private static DocumentBlock.Describe Law(string id, string selector, string title, Formula statement, string commentary, bool cited = false) =>
         Describe.Lean(
             DescribeId.Create(id),
             DeclarationHandle.Create($"{Module}.{selector}"),
             H(title),
             StatementSource.FromAuthor(statement),
-            AssessedProvenance.FromRepo(),
+            cited
+                ? AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/conrad2026linearcharacters"))
+                : AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(commentary))),
             DescribeRole.Theorem);
 }

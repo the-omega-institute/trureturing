@@ -4,9 +4,9 @@
 
 The product of integer pairs, the Cayley map to the rational circle, its fibers and its range.
 
-A pair (p, q) stands for the Gaussian integer q + ip. The product of (p, q) and (r, s) is the pair (ps + qr, qs - pr). The Cayley coordinates are X = (q squared - p squared) / (p squared + q squared) and Y = 2pq / (p squared + q squared). Equivalence of fractions is equality of rational numbers by cross multiplication.
+A pair (p, q) stands for the Gaussian integer q + ip. The product of (p, q) and (r, s) is the pair (ps + qr, qs - pr). The Cayley coordinates are X = (q squared - p squared) / (p squared + q squared) and Y = 2pq / (p squared + q squared). A fraction here has a positive denominator, and there is one further value called undefined, taken by both coordinates at the zero pair. Equivalence of fractions is equality of rational numbers by cross multiplication, and undefined is equivalent only to itself.
 
-The closure, composition, fiber and range statements together say that the Cayley map is a bijective homomorphism from projective classes of nonzero pairs onto the rational unit circle.
+The theorem D5/S3/Quantum/AURICOmega/OmegaCircleClosure.cayley_circle_unit places the image of every nonzero pair on the unit circle. Together with the closure, composition, fiber and range statements below, it says that the Cayley map is a bijective homomorphism from projective classes of nonzero pairs onto the rational unit circle.
 
 **Theorem 1.1 (Nonzero pairs are closed under multiplication).**
 
@@ -86,11 +86,11 @@ $$\forall x \in \mathbb{Q}, y \in \mathbb{Q},\; \operatorname{Equivalent}\left(x
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/ProjectiveCircle/CayleyGroupLaw.cayley_surjective` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Keith Conrad (2026). *Linear independence of characters*. URL: <https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf>.
 
 *Commentary.*
 
-Write x = a/n and y = b/n. If n + a is nonzero the pair (b, n + a) works. Otherwise the point is (-1, 0) and comes from (1, 0).
+Write x = a/n and y = b/n. If n + a is nonzero the pair (b, n + a) works. Otherwise the point is (-1, 0) and comes from (1, 0). The circle equation excludes the undefined value, so x and y range over the rational numbers.
 
 ## References
 

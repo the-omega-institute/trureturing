@@ -70,11 +70,11 @@ Lean statement: `D5/S3/HomologicalAlgebra/SurfaceFaceRemoval.curl_relation_iff`
 
 *Commentary.*
 
-Let F be finite and let the coefficients form a ring. Weights a(f) satisfy that the weighted sum of the curls over all faces is zero for every edge cochain if and only if a takes equal values on linked faces.
+Let F be finite and let B be any additive commutative group. Give each face f a homomorphism a(f) from A to B. The sum over all faces of a(f) applied to the curl at f is zero for every edge cochain if and only if a(f) = a(g) for all linked faces f and g.
 
-The transporting cochain between two linked faces f and g has curl 1 at f and -1 at g, so a relation gives a(f) = a(g). Conversely each edge contributes the same value with opposite signs at two linked faces.
+The transporting cochain between two linked faces f and g has curl x at f and -x at g, so a relation gives a(f)(x) = a(g)(x) for every x. Conversely each edge contributes the same value with opposite signs at two linked faces.
 
-On a connected surface the relations are therefore the constant weights. The vanishing of the total sum is the only relation up to a factor, and over a field the equations of all faces but one are linearly independent.
+For coefficients in a ring the weights include multiplications by scalars. On a connected surface every relation is a single homomorphism applied to the total sum. Over a field the equations of all faces but one are therefore linearly independent.
 
 **Definition 1.6 (Balanced functions on the removed faces).**
 
@@ -116,7 +116,9 @@ Lean statement: `D5/S3/HomologicalAlgebra/SurfaceFaceRemoval.removed_faces_equiv
 
 Assume any two faces are linked, let S be any set of faces and let f₀ belong to S. Form the quotient of the cochains closed off S by the cochains with zero curl everywhere. Reading the curl at the faces of S other than f₀ gives an additive isomorphism from this quotient onto all functions from S without f₀ to A. Finiteness of F follows from finiteness of E and connectedness.
 
-The curl of such a cochain sums to zero, so vanishing on S without f₀ forces it to vanish at f₀ as well. Any prescribed values on S without f₀ extend by minus their sum at f₀ and by zero off S, and the range theorem realizes the extension. Membership of f₀ in S is needed. If S is empty the reading at f₀ is unavailable and the quotient is zero.
+The curl of such a cochain sums to zero, so vanishing on S without f₀ forces it to vanish at f₀ as well. Any prescribed values on S without f₀ extend by minus their sum at f₀ and by zero off S, and the range theorem realizes the extension. If S is empty both sides are zero. Otherwise membership of f₀ in S is needed. For S = {g} with g different from f₀ and A nonzero, the quotient is zero while the target is A.
+
+Connectedness is needed as well. For two faces, no edges, S equal to both faces and A nonzero, the quotient is zero while the target is A. The classification above covers surfaces with several components.
 
 **Definition 1.9 (Vertices of the bipyramid).**
 

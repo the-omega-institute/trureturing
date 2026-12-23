@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact kernel and surjectivity criteria for the Cayley map of a quadratic algebra. -/
+   digest: The kernel and the range of the Cayley map of a quadratic algebra over any field. -/
 
 import Mathlib.Algebra.QuadraticAlgebra.Discriminant
 import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -12,7 +12,8 @@ import Mathlib.Tactic.LinearCombination
 
 /-!
 For a quadratic algebra over a field, the Cayley map sends a unit `z` to `z / star z`.
-The projective line of the algebra is its unit group modulo nonzero scalars.
+Units modulo nonzero scalars are the points of the projective line over the field where the
+norm does not vanish. They fill the whole line exactly when the norm is anisotropic.
 The split algebra and characteristic two are included.
 -/
 
@@ -247,6 +248,67 @@ private theorem ker_eq_scalars (hd : discr a b ≠ 0) : (cayley a b).ker = scala
   refine (cayley_ker_eq_scalars_iff a b).mpr fun ⟨h2, hb⟩ => hd ?_
   rw [discr_def, hb]
   linear_combination 2 * a * h2
+
+/-- The range of the Cayley map over every field. A norm-one element `w` is attained exactly
+when `1 + w` is a unit, except that `-1` needs nonzero discriminant or characteristic two. -/
+theorem mem_range_cayley_iff (a b : K) (w : unitary (QuadraticAlgebra K a b)) :
+    w ∈ (cayley a b).range ↔ IsUnit (1 + (w : QuadraticAlgebra K a b)) ∨
+      (w = -1 ∧ (discr a b ≠ 0 ∨ (2 : K) = 0)) := by
+  constructor
+  · rintro ⟨z, rfl⟩
+    by_cases hd : discr a b = 0
+    · by_cases h2 : (2 : K) = 0
+      · right
+        have hb : b = 0 := by
+          rw [discr_def] at hd
+          exact pow_eq_zero_iff two_ne_zero |>.mp (by linear_combination hd - 2 * a * h2)
+        refine ⟨?_, .inr h2⟩
+        rw [cayley_eq_iff, Unitary.coe_neg, OneMemClass.coe_one]
+        ext
+        · simp [hb]; linear_combination -(z : QuadraticAlgebra K a b).re * h2
+        · simp
+      · left
+        rw [isUnit_iff_norm_isUnit, isUnit_iff_ne_zero]
+        intro h0
+        have hz := isUnit_iff_ne_zero.mp (isUnit_iff_norm_isUnit.mp z.isUnit)
+        have hs : (1 + (cayley a b z : QuadraticAlgebra K a b)) *
+            star (z : QuadraticAlgebra K a b) = star (z : QuadraticAlgebra K a b) + z := by
+          rw [add_mul, one_mul, cayley_mul_star]
+        have hn := congrArg norm hs
+        rw [map_mul, h0, zero_mul] at hn
+        rw [discr_def] at hd
+        have h4 : (4 : K) ≠ 0 := fun h => h2 (mul_self_eq_zero.mp (by linear_combination h))
+        apply hz
+        apply (mul_eq_zero.mp (?_ : (4 : K) * _ = 0)).resolve_left h4
+        simp only [norm_def, re_add, im_add, re_star, im_star] at hn ⊢
+        linear_combination -hn - (z : QuadraticAlgebra K a b).im ^ 2 * hd
+    · by_cases hw : (cayley a b z : QuadraticAlgebra K a b) = -1
+      · exact .inr ⟨Subtype.ext hw, .inl hd⟩
+      · exact .inl (isUnit_one_add hd _ hw)
+  · rintro (h | ⟨rfl, hd | h2⟩)
+    · obtain ⟨u, hu⟩ := h
+      exact ⟨u, cayley_one_add w u hu⟩
+    · exact cayley_surjective hd _
+    · refine ⟨1, ?_⟩
+      rw [map_one]
+      ext1
+      rw [Unitary.coe_neg, OneMemClass.coe_one]
+      ext
+      · simp only [re_one, re_neg]; linear_combination h2
+      · simp
+
+/-- The kernel of the Cayley map over every field: the scalars, or every unit when `2 = 0` and
+`b = 0`. -/
+theorem mem_ker_cayley_iff (z : (QuadraticAlgebra K a b)ˣ) :
+    z ∈ (cayley a b).ker ↔ z ∈ scalars a b ∨ ((2 : K) = 0 ∧ b = 0) := by
+  by_cases h : (2 : K) = 0 ∧ b = 0
+  · refine iff_of_true ?_ (.inr h)
+    rw [mem_ker_iff]
+    ext
+    · simp [h.2]
+    · simp only [im_star]
+      linear_combination -(z : QuadraticAlgebra K a b).im * h.1
+  · rw [(cayley_ker_eq_scalars_iff a b).mpr h]; simp [h]
 
 /-- For nonzero discriminant the Cayley map is a group isomorphism from units modulo scalars
 onto norm-one elements. It equals `z² / N(z)`, its inverse is `w ↦ [1 + w]` away from `-1`,
