@@ -570,50 +570,56 @@ assemblies required by the selected host's engineering-project registry.
 
 ### Build the managed tools solution
 
-The tools repository owns the full solution build, standalone suites, consumer
-fixtures and release jobs. In a checkout of that repository, use the .NET SDK
-selected by its `global.json` with `make -C tools dotnet`. The command restores
-the locked graph and builds the solution in Release with warnings treated as
-errors. The standalone and consumer-fixture jobs exercise the tests separately.
-[Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
+Run the standalone build in a new checkout. Use the .NET SDK selected by
+its `global.json`. The original `make -C tools dotnet` command restores the
+locked graph and builds the solution in Release with warnings treated as
+errors. A failed restore stops the build. For tests, use the
+[full solution test instructions](#test-the-full-managed-solution).
 
-From a fresh host checkout you can build the same solution directly from the
-published tools source. Run the following in the host root with
-`../trureturing-tools-build` available for a new checkout. The selected
-release (#229) has 51 C# projects. For the earlier 52-project release (#226),
-replace the first two assignments with the tag and commit in the table.
-
-```sh
-tools_tag=v0.1.1-pr.229.347.gae0a5e284599
-tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
-git clone --quiet --depth 1 --branch "$tools_tag" https://github.com/the-omega-institute/trureturing-tools.git ../trureturing-tools-build &&
-  (cd ../trureturing-tools-build &&
-   test "$(git rev-parse HEAD)" = "$tools_commit" &&
-   make -C tools dotnet)
-```
-
-| Tools release | Git tag | Source commit | C# projects |
-| --- | --- | --- | --- |
-| #226 | `v0.1.1-pr.226.346.g0a658f91eff9` | `0a658f91eff9817229c49edb17493205a8c4a109` | 52 |
-| #229 | `v0.1.1-pr.229.347.gae0a5e284599` | `ae0a5e284599a346f13c5322746dcb4fe832145b` | 51 |
-
-The original host and standalone source checkouts both restored and built
-these solutions with SDK 10.0.404 on Linux ARM and macOS ARM.
-[Build records](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
-
-To replay the 52-project solution build measured on macOS and Linux ARM, use a
-fresh worktree of the tools repository at the published source below. The ARM
-runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
-[Original ARM runs](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957)
+Start in the host root with `../trureturing-tools-build` available for a
+new checkout. The default build uses the 51 projects in #229. To build
+the 52 projects in #226, set `build_version=226` on the first line.
+The [source packs](https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/solution-source-v0.1.0-alpha.2.pr.887)
+preserve each original commit and its complete tree. Git must allow a local
+clone from the verified temporary repository.
 
 ```sh
-git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
-  test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
-  git worktree add --detach ../trureturing-tools-managed-replay 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
-  cd ../trureturing-tools-managed-replay &&
-  dotnet --version &&
-  make -C tools dotnet
+build_version=229
+(
+  case "$build_version" in
+    229)
+      tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
+      tools_tag=v0.1.1-pr.229.347.gae0a5e284599
+      digest=11014fc5aec4bfb4cb19617f5c6cff169c164ce14d5d1cc34fcaf6e23ecfd7ae ;;
+    226)
+      tools_commit=0a658f91eff9817229c49edb17493205a8c4a109
+      tools_tag=v0.1.1-pr.226.346.g0a658f91eff9
+      digest=16c33865321a24b952736668ef390e190d3438936d7f4800b4cb384fbf49dfde ;;
+    *) exit 2 ;;
+  esac
+  source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.2.pr.887
+  source_dir=$(mktemp -d "${TMPDIR:-/tmp}/solution-build.XXXXXXXX") || exit 1
+  source_dir=$(cd "$source_dir" && pwd -P) || exit 1
+  trap 'rm -rf -- "$source_dir"' EXIT
+  source_git="$source_dir/source.git"
+  curl --fail --silent --show-error --location "$source_url/tools-$build_version.pack" --output "$source_dir/build.pack" &&
+    (cd "$source_dir" && printf '%s  build.pack\n' "$digest" | shasum -a 256 -c - >/dev/null) &&
+    git init --quiet --bare --object-format=sha1 "$source_git" &&
+    git --git-dir="$source_git" index-pack --stdin < "$source_dir/build.pack" >/dev/null &&
+    printf '%s\n' "$tools_commit" > "$source_git/shallow" &&
+    git --git-dir="$source_git" update-ref "refs/tags/$tools_tag" "$tools_commit" &&
+    git clone --quiet --no-local --origin origin --depth 1 --branch "$tools_tag" "$source_git" ../trureturing-tools-build &&
+    cd ../trureturing-tools-build &&
+    git remote remove origin &&
+    test "$(git rev-parse HEAD)" = "$tools_commit" &&
+    test "$(git write-tree)" = "$(git rev-parse 'HEAD^{tree}')" &&
+    make -C tools dotnet
+)
 ```
+
+The original host and standalone checkouts built both solutions with SDK
+10.0.404 on Linux ARM and macOS ARM. See the [#226 and #229 build results](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
+and the [earlier #184 replay](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957).
 
 ## Your first change
 
