@@ -20,27 +20,27 @@ set_option maxHeartbeats 1600000
 noncomputable section
 
 -- The pulse index starts at zero.
-private def center (k : ℕ) : ℝ := (1 / 8) * (1 / 2) ^ k
+def center (k : ℕ) : ℝ := (1 / 8) * (1 / 2) ^ k
 private def width (k : ℕ) : ℝ := center k ^ 2
 private def left (k : ℕ) : ℝ := center k - width k
 private def right (k : ℕ) : ℝ := center k + width k
 
-private theorem center_pos (k : ℕ) : 0 < center k := by
+theorem center_pos (k : ℕ) : 0 < center k := by
   unfold center
   positivity
 
-private theorem center_le (k : ℕ) : center k ≤ 1 / 8 := by
+theorem center_le (k : ℕ) : center k ≤ 1 / 8 := by
   unfold center
   calc
     _ ≤ (1 / 8 : ℝ) * 1 := mul_le_mul_of_nonneg_left
       (pow_le_one₀ (by norm_num) (by norm_num)) (by norm_num)
     _ = _ := mul_one _
 
-private theorem center_succ (k : ℕ) : center (k + 1) = center k / 2 := by
+theorem center_succ (k : ℕ) : center (k + 1) = center k / 2 := by
   simp only [center, pow_succ]
   ring
 
-private theorem center_antitone : Antitone center := by
+theorem center_antitone : Antitone center := by
   apply antitone_nat_of_succ_le
   intro k
   rw [center_succ]
@@ -169,7 +169,7 @@ private theorem weighted_zero_on_prefix {d t : ℝ} {k : ℕ} (h : t ≤ left k)
   have hn : x ∉ Ioo (left k) (right k) := fun hi => hi.1.not_ge (hx.2.trans h)
   simp [weighted, tent_zero_of_not_mem hn]
 
-private theorem center_add (j k : ℕ) : center (j + k) = center k * (1 / 2) ^ j := by
+theorem center_add (j k : ℕ) : center (j + k) = center k * (1 / 2) ^ j := by
   simp only [center, pow_add]
   ring
 
@@ -179,7 +179,7 @@ private theorem tendsto_center : Tendsto center atTop (𝓝 0) := by
   change Tendsto (fun k : ℕ => (1 / 8 : ℝ) * (1 / 2) ^ k) atTop (𝓝 0)
   simpa only [mul_zero] using h.const_mul (1 / 8 : ℝ)
 
-private theorem summable_center : Summable center :=
+theorem summable_center : Summable center :=
   (summable_geometric_of_lt_one (by norm_num) (by norm_num : (1 / 2 : ℝ) < 1)).mul_left _
 
 private theorem center_cube_add (j k : ℕ) :
@@ -240,16 +240,16 @@ private theorem pulse_tail_bound (d : ℕ → ℝ) (M t : ℝ) (hM : ∀ k, |d k
       gcongr
       exact (center_pos N).le
 
-private def target (l u : ℝ) (k : ℕ) : ℝ :=
+def target (l u : ℝ) (k : ℕ) : ℝ :=
   if k % 2 = 0 then u else l + (1 / 4 - l) / ((k : ℝ) + 2)
 
-private def amplitude (l u : ℝ) (k : ℕ) : ℝ := target l u k - 1 / 4
+def amplitude (l u : ℝ) (k : ℕ) : ℝ := target l u k - 1 / 4
 
 private def kappa (l u x : ℝ) : ℝ := 1 / 4 + ∑' k : ℕ, amplitude l u k * tent k x
 
 private def g (l u x : ℝ) : ℝ := x + ∑' k : ℕ, weighted (amplitude l u k) k x
 
-private theorem target_mem {l u : ℝ} (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k : ℕ) :
+theorem target_mem {l u : ℝ} (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k : ℕ) :
     target l u k ∈ Icc l u := by
   unfold target
   split
@@ -260,7 +260,7 @@ private theorem target_mem {l u : ℝ} (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k 
       div_le_self (sub_nonneg.mpr hl) (by exact_mod_cast (show 1 ≤ k + 2 by omega))
     exact ⟨by linarith, by linarith⟩
 
-private theorem target_pos {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k : ℕ) :
+theorem target_pos {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k : ℕ) :
     0 < target l u k := by
   unfold target
   split
@@ -271,7 +271,7 @@ private theorem target_pos {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 
       rw [he]
       positivity
 
-private theorem abs_amplitude_le {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k : ℕ) :
+theorem abs_amplitude_le {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (k : ℕ) :
     |amplitude l u k| ≤ u := by
   have hh := target_mem hl hu k
   unfold amplitude
@@ -422,13 +422,13 @@ private theorem kappa_low_centers (l u : ℝ) (j : ℕ) :
     kappa l u (center (2 * j + 1)) = l + (1 / 4 - l) / (((2 * j + 1 : ℕ) : ℝ) + 2) := by
   rw [kappa_center, target, ite_eq_right (by omega)]
 
-private theorem tendsto_center_right : Tendsto center atTop (𝓝[>] (0 : ℝ)) :=
+theorem tendsto_center_right : Tendsto center atTop (𝓝[>] (0 : ℝ)) :=
   tendsto_nhdsWithin_iff.2 ⟨tendsto_center, Eventually.of_forall center_pos⟩
 
-private theorem tendsto_even_indices : Tendsto (fun j : ℕ => 2 * j) atTop atTop :=
+theorem tendsto_even_indices : Tendsto (fun j : ℕ => 2 * j) atTop atTop :=
   tendsto_atTop_mono (fun j => by dsimp [id]; omega) tendsto_id
 
-private theorem tendsto_odd_indices : Tendsto (fun j : ℕ => 2 * j + 1) atTop atTop :=
+theorem tendsto_odd_indices : Tendsto (fun j : ℕ => 2 * j + 1) atTop atTop :=
   tendsto_atTop_mono (fun j => by dsimp [id]; omega) tendsto_id
 
 private theorem tendsto_kappa_high_centers (l u : ℝ) :
