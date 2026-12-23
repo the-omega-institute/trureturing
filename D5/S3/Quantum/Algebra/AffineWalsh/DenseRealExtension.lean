@@ -565,4 +565,377 @@ private theorem all_plane_circles_in_closure
     (planeCircle_from_affine_orbit H haff hSeed hxm)
     (planeCircle_from_affine_orbit H haff hSeed hmy) z
 
+section GivensElimination
+
+variable {ι : Type*} [DecidableEq ι] [Fintype ι]
+
+private theorem plane_mulVec (i j : ι) (h : i ≠ j) (c s : ℝ) (v : ι → ℝ) (k : ι) :
+    (planeMatrix i j h c s *ᵥ v) k =
+      if k = i then c * v i - s * v j else if k = j then s * v i + c * v j else v k := by
+  rw [planeMatrix_as_update]
+  simp only [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq,
+    Pi.add_apply]
+  by_cases hki : k = i
+  · subst k
+    simp [h]
+    ring
+  · by_cases hkj : k = j
+    · subst k
+      simp [h.symm]
+      ring
+    · simp [hki, hkj]
+
+private theorem givens_pair (a b : ℝ) :
+    ∃ z : Circle, (z : ℂ).re * a - (z : ℂ).im * b = √(a ^ 2 + b ^ 2) ∧
+      (z : ℂ).im * a + (z : ℂ).re * b = 0 := by
+  let r := √(a ^ 2 + b ^ 2)
+  have hrSq : r ^ 2 = a ^ 2 + b ^ 2 := sq_sqrt (by positivity)
+  by_cases h0 : r = 0
+  · have ha : a = 0 := by nlinarith [sq_nonneg b]
+    have hb : b = 0 := by nlinarith [sq_nonneg a]
+    exact ⟨1, by simp [ha, hb]⟩
+  · let w : ℂ := ⟨a / r, -(b / r)⟩
+    have hnorm : Complex.normSq w = 1 := by
+      dsimp [w, Complex.normSq_apply]
+      field_simp
+      nlinarith
+    have hw : ‖w‖ = 1 := by
+      have hw' : ‖w‖ ^ 2 = 1 := (Complex.sq_norm w).trans hnorm
+      nlinarith [norm_nonneg w]
+    refine ⟨⟨w, mem_sphere_zero_iff_norm.mpr hw⟩, ?_, ?_⟩
+    · change a / r * a - -(b / r) * b = r
+      field_simp
+      nlinarith
+    · change -(b / r) * a + a / r * b = 0
+      ring
+
+private theorem exists_rotation_product_zeroing
+    (H : Subgroup (Matrix.specialOrthogonalGroup ι ℝ))
+    (hH : ∀ (i j : ι) (h : i ≠ j) (z : Circle), planeCircle i j h z ∈ H)
+    (i : ι) (v : ι → ℝ) (s : Finset ι) (hi : i ∉ s) :
+    ∃ g ∈ H, ∀ k ∈ s, ((g : Matrix ι ι ℝ) *ᵥ v) k = 0 := by
+  induction s using Finset.induction_on with
+  | empty => exact ⟨1, H.one_mem, by simp⟩
+  | @insert j s hj ih =>
+    have hij : i ≠ j := fun e => hi (e ▸ Finset.mem_insert_self j s)
+    have hi' : i ∉ s := fun hm => hi (Finset.mem_insert_of_mem hm)
+    obtain ⟨g, hg, hZero⟩ := ih hi'
+    let w := (g : Matrix ι ι ℝ) *ᵥ v
+    obtain ⟨z, _, hz⟩ := givens_pair (w i) (w j)
+    let u := planeCircle i j hij z
+    refine ⟨u * g, H.mul_mem (hH i j hij z) hg, ?_⟩
+    intro k hk
+    change (((u : Matrix ι ι ℝ) * (g : Matrix ι ι ℝ)) *ᵥ v) k = 0
+    rw [← Matrix.mulVec_mulVec]
+    change (planeMatrix i j hij (z : ℂ).re (z : ℂ).im *ᵥ w) k = 0
+    rw [plane_mulVec]
+    rcases Finset.mem_insert.mp hk with rfl | hk'
+    · simpa [hij.symm] using hz
+    · have hki : k ≠ i := fun e => hi' (e ▸ hk')
+      have hkj : k ≠ j := fun e => hj (e ▸ hk')
+      rw [ite_eq_right hki, ite_eq_right hkj]
+      exact hZero k hk'
+
+private theorem exists_rotation_product_to_axis
+    (H : Subgroup (Matrix.specialOrthogonalGroup ι ℝ))
+    (hH : ∀ (i j : ι) (h : i ≠ j) (z : Circle), planeCircle i j h z ∈ H)
+    (i j : ι) (hij : i ≠ j) (v : ι → ℝ) (hv : v ⬝ᵥ v = 1) :
+    ∃ g ∈ H, (g : Matrix ι ι ℝ) *ᵥ v = Pi.single i 1 := by
+  classical
+  obtain ⟨g, hg, hZero⟩ :=
+    exists_rotation_product_zeroing H hH i v (Finset.univ.erase i) (Finset.notMem_erase i _)
+  let G : Matrix ι ι ℝ := g
+  let w := G *ᵥ v
+  have hZero' (k : ι) (hk : k ≠ i) : w k = 0 :=
+    hZero k (Finset.mem_erase.mpr ⟨hk, Finset.mem_univ _⟩)
+  have hOrth : Gᵀ * G = 1 := (Matrix.mem_orthogonalGroup_iff' ι ℝ).mp
+    (Matrix.mem_specialOrthogonalGroup_iff.mp g.2).1
+  have hw : w ⬝ᵥ w = 1 := by
+    change (G *ᵥ v) ⬝ᵥ (G *ᵥ v) = 1
+    nth_rw 1 [← Matrix.vecMul_transpose G v]
+    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, hOrth, Matrix.vecMul_one, hv]
+  have hwSq : w i ^ 2 = 1 := by
+    rw [dotProduct, Finset.sum_eq_single i (fun k _ hk => by rw [hZero' k hk, zero_mul])
+      (fun h => (h (Finset.mem_univ i)).elim), ← pow_two] at hw
+    exact hw
+  rcases (sq_eq_sq_iff_eq_or_eq_neg (b := (1 : ℝ))).mp (by simpa using hwSq) with hi | hi
+  · refine ⟨g, hg, ?_⟩
+    funext k
+    change w k = (Pi.single i (1 : ℝ) : ι → ℝ) k
+    by_cases hk : k = i
+    · subst k
+      simpa using hi
+    · simp [hk, hZero' k hk]
+  · let z : Circle := ⟨-1, mem_sphere_zero_iff_norm.mpr (by simp)⟩
+    let u := planeCircle i j hij z
+    refine ⟨u * g, H.mul_mem (hH i j hij z) hg, ?_⟩
+    funext k
+    change (((u : Matrix ι ι ℝ) * G) *ᵥ v) k = (Pi.single i (1 : ℝ) : ι → ℝ) k
+    rw [← Matrix.mulVec_mulVec]
+    change (planeMatrix i j hij (z : ℂ).re (z : ℂ).im *ᵥ w) k =
+      (Pi.single i (1 : ℝ) : ι → ℝ) k
+    have hc : (z : ℂ).re = -1 := by simp [z]
+    have hs : (z : ℂ).im = 0 := by simp [z]
+    rw [hc, hs, plane_mulVec]
+    by_cases hki : k = i
+    · subst k
+      simp [hi]
+    · by_cases hkj : k = j
+      · subst k
+        simp [hij.symm, hZero' j hij.symm]
+      · simp [hki, hkj, hZero' k hki]
+
+private theorem fixed_column_fixed_row (A : Matrix ι ι ℝ) (hA : Aᵀ * A = 1)
+    (i : ι) (hc : ∀ k, A k i = (1 : Matrix ι ι ℝ) k i) :
+    ∀ k, A i k = (1 : Matrix ι ι ℝ) i k := by
+  intro k
+  have hk := congrArg (fun M : Matrix ι ι ℝ => M i k) hA
+  simpa [Matrix.mul_apply, hc, Matrix.one_apply, ite_mul, Finset.sum_ite_eq,
+    eq_comm] using hk
+
+private def pivotSplit (i : ι) :
+    {a : ι // a = i} ⊕ {a : ι // a ≠ i} ≃ ι :=
+  Equiv.sumCompl (fun a => a = i)
+
+private theorem split_fixed_pivot (A : Matrix ι ι ℝ) (hA : Aᵀ * A = 1)
+    (i : ι) (hc : ∀ k, A k i = (1 : Matrix ι ι ℝ) k i) :
+    Matrix.reindex (pivotSplit i).symm (pivotSplit i).symm A =
+      Matrix.fromBlocks 1 0 0
+        (A.submatrix (Subtype.val : {a : ι // a ≠ i} → ι) Subtype.val) := by
+  have hr := fixed_column_fixed_row A hA i hc
+  ext (x | x) (y | y)
+  · have hx := x.2
+    have hy := y.2
+    change A x.1 y.1 = _
+    simp [hx, hy, hc, Matrix.one_apply, Subtype.ext_iff]
+  · have hx := x.2
+    change A x.1 y.1 = 0
+    simp [hx, hr, y.2.symm]
+  · have hy := y.2
+    change A x.1 y.1 = 0
+    simp [hy, hc, x.2]
+  · rfl
+
+private def pivotMatrix (i : ι) (B : Matrix {a : ι // a ≠ i} {a : ι // a ≠ i} ℝ) :
+    Matrix ι ι ℝ :=
+  Matrix.reindex (pivotSplit i) (pivotSplit i) (Matrix.fromBlocks 1 0 0 B)
+
+private def pivotEmbed (i : ι) :
+    Matrix.specialOrthogonalGroup {a : ι // a ≠ i} ℝ →*
+      Matrix.specialOrthogonalGroup ι ℝ where
+  toFun B := ⟨pivotMatrix i B.1, by
+    have h := Matrix.mem_specialOrthogonalGroup_iff.mp B.2
+    have hOrth := (Matrix.mem_orthogonalGroup_iff' _ ℝ).mp h.1
+    refine Matrix.mem_specialOrthogonalGroup_iff.mpr ⟨?_, ?_⟩
+    · apply (Matrix.mem_orthogonalGroup_iff' ι ℝ).mpr
+      simp only [pivotMatrix, Matrix.transpose_reindex, Matrix.fromBlocks_transpose,
+        transpose_zero, transpose_one]
+      let e := Matrix.reindexAlgEquiv ℝ ℝ (pivotSplit i)
+      change e (fromBlocks 1 0 0 (B.1)ᵀ) * e (fromBlocks 1 0 0 B.1) = 1
+      rw [← map_mul, Matrix.fromBlocks_multiply]
+      simp [hOrth]
+    · simp [pivotMatrix, h.2]⟩
+  map_one' := Subtype.ext (by simp [pivotMatrix])
+  map_mul' A B := Subtype.ext (by
+    let e := Matrix.reindexAlgEquiv ℝ ℝ (pivotSplit i)
+    change e (fromBlocks 1 0 0 (A.1 * B.1)) =
+      e (fromBlocks 1 0 0 A.1) * e (fromBlocks 1 0 0 B.1)
+    rw [← map_mul, Matrix.fromBlocks_multiply]
+    simp)
+
+private theorem pivotEmbed_plane (i : ι) (x y : {a : ι // a ≠ i}) (hxy : x ≠ y) (z : Circle) :
+    pivotEmbed i (planeCircle x y hxy z) =
+      planeCircle x.1 y.1 (fun e => hxy (Subtype.ext e)) z := by
+  apply Subtype.ext
+  ext a b
+  obtain ⟨a, rfl⟩ := (pivotSplit i).surjective a
+  obtain ⟨b, rfl⟩ := (pivotSplit i).surjective b
+  change (fromBlocks 1 0 0 (planeMatrix x y hxy (z : ℂ).re (z : ℂ).im))
+      ((pivotSplit i).symm (pivotSplit i a)) ((pivotSplit i).symm (pivotSplit i b)) =
+    planeMatrix x.1 y.1 (fun e => hxy (Subtype.ext e)) (z : ℂ).re (z : ℂ).im
+      (pivotSplit i a) (pivotSplit i b)
+  simp only [Equiv.symm_apply_apply]
+  rcases a with a | a <;> rcases b with b | b
+  · change (1 : Matrix {a : ι // a = i} {a : ι // a = i} ℝ) a b =
+      planeMatrix x.1 y.1 _ (z : ℂ).re (z : ℂ).im a.1 b.1
+    simp [planeMatrix_apply, a.2, b.2, x.2.symm, y.2.symm, Matrix.one_apply, Subtype.ext_iff]
+  · change 0 = planeMatrix x.1 y.1 _ (z : ℂ).re (z : ℂ).im a.1 b.1
+    simp [planeMatrix_apply, a.2, x.2.symm, y.2.symm, b.2.symm]
+  · change 0 = planeMatrix x.1 y.1 _ (z : ℂ).re (z : ℂ).im a.1 b.1
+    by_cases hax : a.1 = x.1 <;> by_cases hay : a.1 = y.1 <;>
+      simp [planeMatrix_apply, b.2, x.2.symm, y.2.symm, a.2, hax, hay]
+  · change planeMatrix x y hxy (z : ℂ).re (z : ℂ).im a b =
+      planeMatrix x.1 y.1 _ (z : ℂ).re (z : ℂ).im a.1 b.1
+    simp only [planeMatrix_apply, Subtype.ext_iff]
+
+private theorem exists_pivotEmbed_of_fixed_column (A : Matrix.specialOrthogonalGroup ι ℝ)
+    (i : ι) (hc : ∀ k, (A : Matrix ι ι ℝ) k i = (1 : Matrix ι ι ℝ) k i) :
+    ∃ B, pivotEmbed i B = A := by
+  have h := Matrix.mem_specialOrthogonalGroup_iff.mp A.2
+  have hOrth := (Matrix.mem_orthogonalGroup_iff' _ ℝ).mp h.1
+  let B : Matrix {a : ι // a ≠ i} {a : ι // a ≠ i} ℝ :=
+    (A : Matrix ι ι ℝ).submatrix Subtype.val Subtype.val
+  have hEq : A.1 = pivotMatrix i B := by
+    let e := Matrix.reindexAlgEquiv ℝ ℝ (pivotSplit i).symm
+    apply e.injective
+    change e A.1 = e (e.symm (fromBlocks 1 0 0 B))
+    rw [AlgEquiv.apply_symm_apply]
+    exact split_fixed_pivot A.1 hOrth i hc
+  have hBOrth : Bᵀ * B = 1 := by
+    rw [hEq] at hOrth
+    simp only [pivotMatrix, Matrix.transpose_reindex, Matrix.fromBlocks_transpose,
+      transpose_zero, transpose_one] at hOrth
+    let e := Matrix.reindexAlgEquiv ℝ ℝ (pivotSplit i)
+    change e (fromBlocks 1 0 0 Bᵀ) * e (fromBlocks 1 0 0 B) = 1 at hOrth
+    rw [← map_mul, Matrix.fromBlocks_multiply, ← e.map_one] at hOrth
+    have hSmall := congrArg Matrix.toBlocks₂₂ (e.injective hOrth)
+    have hOne : Matrix.toBlocks₂₂ (1 : Matrix
+        ({a : ι // a = i} ⊕ {a : ι // a ≠ i}) ({a : ι // a = i} ⊕ {a : ι // a ≠ i}) ℝ) = 1 := by
+      ext x y
+      simp [Matrix.toBlocks₂₂, Matrix.one_apply]
+    simpa [hOne] using hSmall
+  have hBDet : B.det = 1 := by simpa [hEq, pivotMatrix] using h.2
+  refine ⟨⟨B, Matrix.mem_specialOrthogonalGroup_iff.mpr
+    ⟨(Matrix.mem_orthogonalGroup_iff' _ ℝ).mpr hBOrth, hBDet⟩⟩, ?_⟩
+  exact Subtype.ext hEq.symm
+
+universe u
+
+private theorem coordinate_rotations_generate {ι : Type u} [DecidableEq ι] [Fintype ι]
+    (H : Subgroup (Matrix.specialOrthogonalGroup ι ℝ))
+    (hH : ∀ (i j : ι) (h : i ≠ j) (z : Circle), planeCircle i j h z ∈ H) : H = ⊤ := by
+  classical
+  suffices aux : ∀ n (κ : Type u) [DecidableEq κ] [Fintype κ], Fintype.card κ = n →
+      ∀ K : Subgroup (Matrix.specialOrthogonalGroup κ ℝ),
+        (∀ (i j : κ) (h : i ≠ j) (z : Circle), planeCircle i j h z ∈ K) → K = ⊤ by
+    exact aux _ ι rfl H hH
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro κ _ _ hn K hK
+    apply top_unique
+    intro A _
+    classical
+    by_cases hNonempty : Nonempty κ
+    · let i := Classical.choice hNonempty
+      by_cases hOther : ∃ j, i ≠ j
+      · obtain ⟨j, hij⟩ := hOther
+        let v : κ → ℝ := fun k => (A : Matrix κ κ ℝ) k i
+        have hOrth := (Matrix.mem_orthogonalGroup_iff' κ ℝ).mp
+          (Matrix.mem_specialOrthogonalGroup_iff.mp A.2).1
+        have hv : v ⬝ᵥ v = 1 := by
+          have hv' := congrArg (fun M : Matrix κ κ ℝ => M i i) hOrth
+          simpa [v, Matrix.mul_apply, dotProduct] using hv'
+        obtain ⟨g, hg, hgEq⟩ := exists_rotation_product_to_axis K hK i j hij v hv
+        have hFixed (k : κ) : ((g * A : Matrix.specialOrthogonalGroup κ ℝ) : Matrix κ κ ℝ) k i =
+            (1 : Matrix κ κ ℝ) k i := by
+          have hk := congrFun hgEq k
+          change ((g : Matrix κ κ ℝ) * (A : Matrix κ κ ℝ)) k i = _
+          simpa [v, Matrix.mul_apply, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply] using hk
+        obtain ⟨B, hB⟩ := exists_pivotEmbed_of_fixed_column (g * A) i hFixed
+        let K' := K.comap (pivotEmbed i)
+        have hK' (a b : {a : κ // a ≠ i}) (hab : a ≠ b) (z : Circle) :
+            planeCircle a b hab z ∈ K' := by
+          change pivotEmbed i (planeCircle a b hab z) ∈ K
+          rw [pivotEmbed_plane]
+          exact hK _ _ _ _
+        have hlt : Fintype.card {a : κ // a ≠ i} < n := by
+          rw [← hn]
+          exact Fintype.card_subtype_lt (x := i) (not_not.mpr rfl)
+        have hMem : B ∈ K' := by
+          rw [ih _ hlt _ rfl K' hK']
+          exact Subgroup.mem_top B
+        change pivotEmbed i B ∈ K at hMem
+        rw [hB] at hMem
+        simpa only [← mul_assoc, inv_mul_cancel, one_mul] using K.mul_mem (K.inv_mem hg) hMem
+      · have hOnly (k : κ) : k = i := by
+          by_contra hne
+          exact hOther ⟨k, fun e => hne e.symm⟩
+        let _ : Unique κ := ⟨⟨i⟩, hOnly⟩
+        have hA := (Matrix.mem_specialOrthogonalGroup_iff.mp A.2).2
+        have hOne : A = 1 := Subtype.ext (by
+          ext a b
+          rw [hOnly a, hOnly b]
+          simpa [Matrix.det_unique, hOnly (default : κ)] using hA)
+        simpa only [hOne] using K.one_mem
+    · let _ : IsEmpty κ := not_nonempty_iff.mp hNonempty
+      have hOne : A = 1 := Subtype.ext (by ext a b; exact isEmptyElim a)
+      simpa only [hOne] using K.one_mem
+
+end GivensElimination
+
+private def affineExtensionGenerators (R : Matrix.specialOrthogonalGroup Cell ℚ) :
+    Set (Matrix.specialOrthogonalGroup Cell ℝ) :=
+  insert (liftSO R)
+    (Set.range fun ab : {p : Cell × Cell // FullSupport p.1} => affineSO ab.1.1 ab.1.2 ab.2)
+
+/-- The original invertible affine operators and one rational operator have dense
+subgroup closure in the real special orthogonal group in the entrywise topology. -/
+def DenseAffineExtension (R : Matrix.specialOrthogonalGroup Cell ℚ) : Prop :=
+  Dense ((Subgroup.closure (affineExtensionGenerators R)) :
+    Set (Matrix.specialOrthogonalGroup Cell ℝ))
+
+private theorem rational_seed_dense : DenseAffineExtension rationalSeed := by
+  let S := affineExtensionGenerators rationalSeed
+  let H := Subgroup.closure S
+  change Dense (H : Set (Matrix.specialOrthogonalGroup Cell ℝ))
+  have haff (a b : Cell) (ha : FullSupport a) : affineSO a b ha ∈ H :=
+    Subgroup.subset_closure (Set.mem_insert_of_mem _ ⟨⟨(a, b), ha⟩, rfl⟩)
+  have hSeed : liftSO rationalSeed ∈ H := Subgroup.subset_closure (Set.mem_insert _ _)
+  have hTop := coordinate_rotations_generate H.topologicalClosure
+    (all_plane_circles_in_closure H haff hSeed)
+  rw [dense_iff_closure_eq, ← Subgroup.topologicalClosure_coe, hTop]
+  rfl
+
+private def permutationSO : Subgroup (Matrix.specialOrthogonalGroup Cell ℝ) where
+  carrier := {A | ∃ σ : Equiv.Perm Cell, (A : Matrix Cell Cell ℝ) = (σ⁻¹).permMatrix ℝ}
+  one_mem' := ⟨1, by simp⟩
+  mul_mem' := by
+    rintro A B ⟨σ, hσ⟩ ⟨τ, hτ⟩
+    refine ⟨σ * τ, ?_⟩
+    change (A : Matrix Cell Cell ℝ) * (B : Matrix Cell Cell ℝ) = ((σ * τ)⁻¹).permMatrix ℝ
+    rw [hσ, hτ, _root_.mul_inv_rev, Matrix.permMatrix_mul]
+  inv_mem' := by
+    rintro A ⟨σ, hσ⟩
+    refine ⟨σ⁻¹, ?_⟩
+    change (A : Matrix Cell Cell ℝ)ᵀ = ((σ⁻¹)⁻¹).permMatrix ℝ
+    rw [hσ, Matrix.transpose_permMatrix]
+
+private theorem identity_extension_not_dense : ¬ DenseAffineExtension 1 := by
+  have hClosed : IsClosed (permutationSO : Set (Matrix.specialOrthogonalGroup Cell ℝ)) := by
+    have hSet : (permutationSO : Set (Matrix.specialOrthogonalGroup Cell ℝ)) =
+        Subtype.val ⁻¹' Set.range (fun σ : Equiv.Perm Cell => (σ⁻¹).permMatrix ℝ) := by
+      ext A
+      exact exists_congr (fun _ => eq_comm)
+    rw [hSet]
+    exact (Set.finite_range _).isClosed.preimage continuous_subtype_val
+  have hInclusion : affineExtensionGenerators 1 ⊆ permutationSO := by
+    rintro A (rfl | ⟨⟨⟨a, b⟩, ha⟩, rfl⟩)
+    · have hOne : liftSO (1 : Matrix.specialOrthogonalGroup Cell ℚ) = 1 :=
+        Subtype.ext (Matrix.map_one (Rat.castHom ℝ) (map_zero _) (map_one _))
+      rw [hOne]
+      exact permutationSO.one_mem
+    · obtain ⟨σ, hp⟩ := forward_affine_permutation a b ha
+      refine ⟨σ, ?_⟩
+      change (forwardAffine a b).map (Rat.castHom ℝ) = _
+      rw [hp, cast_permMatrix]
+  intro hd
+  obtain ⟨σ, hσ⟩ := closure_minimal ((Subgroup.closure_le permutationSO).mpr hInclusion) hClosed
+    (hd (liftSO rationalSeed))
+  have he : (liftSO rationalSeed : Matrix Cell Cell ℝ) cellZero cellZero = 3 / 5 := by
+    change (Rat.castHom ℝ)
+      (planeMatrix cellZero cellOne cellZero_ne_cellOne (3 / 5) (4 / 5) cellZero cellZero) = _
+    norm_num [planeMatrix_apply]
+  have hEntry := congrArg (fun A : Matrix Cell Cell ℝ => A cellZero cellZero) hσ
+  rw [he] at hEntry
+  simp only [PEquiv.toMatrix_toPEquiv_eq, Matrix.submatrix_apply, id_eq, Matrix.one_apply] at hEntry
+  split_ifs at hEntry <;> norm_num at hEntry
+
+/-- One rational special orthogonal matrix suffices for dense subgroup generation
+with the original invertible affine operators. The identity addition fails. -/
+theorem rational_rotation_affine_generates_dense :
+    (∃ R : Matrix.specialOrthogonalGroup Cell ℚ, DenseAffineExtension R) ∧
+      ¬ DenseAffineExtension 1 :=
+  ⟨⟨rationalSeed, rational_seed_dense⟩, identity_extension_not_dense⟩
+
 end D5.S3.Quantum.Algebra.AffineWalsh
