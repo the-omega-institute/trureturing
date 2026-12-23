@@ -510,7 +510,10 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean
 Run these commands from the root of the host checkout whose fixture inputs
 you want to test. The external checkout contains that revision's
 `Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from the tools repository at the pinned source commit.
+reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/72fd1495372a9e1cc04cead95ebe1fbfa03058d3/solution-source/README.md).
+The pack contains the original commit and its complete tree. Verify its digest
+before opening it in a private bare repository. The commit is the shallow
+boundary because the pack excludes parent history.
 The external checkout's Git index records the selected tools so the architecture
 tests can enumerate their source files. The nested report preparation uses that same
 source to build native Lean evidence for the selected host. Its revision is recorded
@@ -519,7 +522,8 @@ component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
 compiler tests also invoke the host's pinned Distribution installer.
 
 ```sh
-tools_tag=v0.1.1-pr.213.357.gdf78500cb7a3
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.1.pr.213/tools-213.pack
+source_sha256=f577766e5c0c5568529d9e8203028ee2464bdffd7312ad856e44559594281095
 tools_revision=df78500cb7a36e40b40eae6c09ad25d1a66f8306
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
@@ -531,7 +535,15 @@ host_revision=$(git rev-parse HEAD) &&
   git -C "$solution_checkout" apply --allow-empty .git/worktree.patch &&
   git ls-files --others --exclude-standard -z > "$solution_checkout/.git/untracked" &&
   rsync -a --from0 --files-from="$solution_checkout/.git/untracked" ./ "$solution_checkout/" &&
-  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags https://github.com/the-omega-institute/trureturing-tools.git "refs/tags/$tools_tag" &&
+  source_git="$solution_checkout/.git/solution.git" &&
+  source_pack="$solution_checkout/.git/solution.pack" &&
+  curl --fail --silent --show-error --location "$source_url" --output "$source_pack" &&
+  (cd "$solution_checkout/.git" && printf '%s  solution.pack\n' "$source_sha256" | shasum -a 256 -c - >/dev/null) &&
+  git init --quiet --bare --object-format=sha1 "$source_git" &&
+  git --git-dir="$source_git" index-pack --stdin < "$source_pack" >/dev/null &&
+  printf '%s\n' "$tools_revision" > "$source_git/shallow" &&
+  git --git-dir="$source_git" update-ref refs/heads/source "$tools_revision" &&
+  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags "$source_git" "$tools_revision" &&
   test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
   git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
   printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
@@ -549,8 +561,10 @@ host_revision=$(git rev-parse HEAD) &&
   TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test
 ```
 
-The command passes its exit status through and retains TRX files under
-the caller’s `TEST_RESULTS_DIRECTORY` or `$solution_checkout/.git/test-results/invocation.*/`. The solution runs unfiltered.
+The command runs the solution unfiltered and returns its exit status. It keeps
+any TRX files it produces under the caller’s `TEST_RESULTS_DIRECTORY` or
+`$solution_checkout/.git/test-results/invocation.*/`. A restore failure can
+stop the run before it produces any TRX files.
 When the test processes succeed, TestEvidence checks the TRX output for the
 assemblies required by the selected host's engineering-project registry.
 
