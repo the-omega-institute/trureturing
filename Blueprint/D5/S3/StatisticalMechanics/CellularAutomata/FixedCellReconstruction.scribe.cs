@@ -61,6 +61,51 @@ internal sealed class FixedCellReconstructionDocument : IScribeDocumentDefinitio
                     + "determines the field for each of the child's two inverse steps. Reversing in "
                     + "this order recovers both complete cells. The parent field e is a fixed input "
                     + "in each direction."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("boolean-cell-fixed-field-permission"),
+                DeclarationHandle.Create(Owner + "permission_exact"),
+                H("Exact fixed-field rewrite permission"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The old current frame becomes the new archive. With "
+                    + "the first-step field fixed, the first public frame uses the already-mounted "
+                    + "control. To install any prescribed next control, apply the inverse phase and "
+                    + "XOR with the old control. This characterizes the whole set of successors."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("boolean-cell-permission-counts"),
+                DeclarationHandle.Create(Owner + "permission_counts"),
+                H("Candidate and reachable successor counts"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("There are 4096 cell states. Fixing only the archive leaves "
+                    + "512 candidates, and the fixed field then leaves exactly the 64 reachable "
+                    + "successors indexed by the new control. A static snapshot that fixes only "
+                    + "the current frame has a different 512-state fiber."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("boolean-world-independent-permission-counts"),
+                DeclarationHandle.Create(Owner + "independent_permission_counts"),
+                H("Independent commanded rewrites across a finite world"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a fixed starting world the mixer sees only the old "
+                    + "current-frame function, so the field at each site is fixed as commands vary. "
+                    + "A command specifies each site's rewrite independently. The product of the "
+                    + "64-element local successor sets has cardinality 64 to the number of sites."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("boolean-cell-next-target-fiber-card"),
+                DeclarationHandle.Create(Owner + "nextTarget_fiber_card"),
+                H("Exact multiplicities for second-step public targets"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Fix the starting cell and both external fields. The first "
+                    + "public frame is independent of the first-step rewrite, and that rewrite "
+                    + "selects the next control bijectively. A second-step target fixes precisely "
+                    + "the needed three-bit force after undoing the field and archived-current "
+                    + "XORs. For each axis one constant mode matches the desired output bit. "
+                    + "The projection and NAND modes each contribute when their output also "
+                    + "matches. Multiply the three local counts because the control chunks are "
+                    + "independent. Every target is reachable, with multiplicity depending on "
+                    + "the mounted frame and target."))),
                 DescribeRole.Theorem))));
 
     private static Formula Op(string name, params Formula[] args) =>
