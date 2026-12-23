@@ -9,7 +9,8 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The number of bilateral axes determines a sufficient period and stabilization width.",
         H("An Explicit Stabilization Width for Cooperative Fill Time"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
             DescribeId.Create("polycube-effective-fill-period"),
             DeclarationHandle.Create(
                 "D5/S3/Combinatorics/Polycubes/EffectiveFillPeriod.effective_optimal_fill_period"),
@@ -39,18 +40,41 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
                     + "w-1, and each subtracted coordinate is an even integer. "
                     + "The forward translation and this predecessor give equality in the score recurrence. "
                     + "The least tick inherits the recurrence through the finite timing criterion."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("polycube-certified-fill-period"),
+                DeclarationHandle.Create(
+                    "D5/S3/Combinatorics/Polycubes/EffectiveFillPeriod.optimal_fill_period_of_even_optimal_probe"),
+                H("The same onset for an even integral optimal-probe step"),
+                StatementSource.FromAuthor(Recurrence(certified: true)),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Keep the fixed margins, reachable D at least k and K=3kM+1 from the preceding theorem. "
+                        + "Let A consist of the reversed feasible signs. An optimal score vector x satisfies "
+                        + "the score polytope constraints: absolute probe coordinates at most one, absolute score at most k, "
+                        + "and score at most each sign dot product. Its score x(none) is maximal on this polytope. "
+                        + "Call a positive even step p certified by x when every p times probe coordinate is an even integer. "
+                        + "The same least tick and convex rate then give the forward inequality for all positive widths "
+                        + "and equality from K with p in place of q.")),
+                    Paragraph(Text(
+                        "Scaling x by p yields a parity-grid probe. The minimum over the sign rows equals p times "
+                        + "the continuous optimum, and this minimum is an even integer. Translating probes gives "
+                        + "monotonicity of the score after subtracting its linear rate. Starting at radius at least K-1, "
+                        + "the known q recurrence returns this correction to its original value after p q. "
+                        + "The p steps in between must preserve it. The exact timing criterion transfers the result."))),
+                DescribeRole.Theorem))));
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 
-    private static Formula Recurrence()
+    private static Formula Recurrence(bool certified = false)
     {
         var l = F.Id("L");
         var r = F.Id("R");
         var k = F.Id("k");
         var d = F.Id("D");
-        var q = F.Id("q");
+        var q = F.Id(certified ? "p" : "q");
         var w = F.Id("w");
         var v = F.Id("v");
         var n = F.Id("N");
@@ -59,9 +83,14 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
         var rate = Apply("Rate", d, k, v);
         var tick = new Formula.Apply(n, [w]);
         var next = new Formula.Apply(n, [Seq(w, Plus, q)]);
+        var premises = Seq(k, Sp, Le, Sp, d, Sp, Land, Sp, Apply("FeasibleNonempty", l, r, d));
+        var positiveEven = Seq(D(0), Sp, Lt, Sp, q, Sp, Land, Sp, Apply("Even", q));
+        var first = certified
+            ? Seq(premises, Sp, Land, Sp, positiveEven, Sp, Land, Sp,
+                Apply("OptimalScoreProbe", l, r, d, F.Id("x")), Sp, Land, Sp, Apply("EvenIntegralProbe", q, F.Id("x")), Sp, Rightarrow)
+            : Seq(premises, Sp, Rightarrow, Sp, positiveEven, Sp, Land);
         return Disp(new Formula.Aligned([
-            Seq(k, Sp, Le, Sp, d, Sp, Land, Sp, Apply("FeasibleNonempty", l, r, d), Sp, Rightarrow, Sp,
-                D(0), Sp, Lt, Sp, q, Sp, Land, Sp, Apply("Even", q), Sp, Land),
+            first,
             Seq(Exists, Sp, v, Sp, InMacro, Sp, hull, Comma, Sp, Apply("MinimizesNormOne", v, hull), Sp, Land),
             Seq(Exists, Sp, n, Comma, Sp, Apply("LeastFeasibleTicks", l, r, d, n), Sp, Land),
             Seq(Open, Forall, Sp, w, Comma, Sp, D(0), Sp, Lt, Sp, w, Sp, Rightarrow, Sp,

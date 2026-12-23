@@ -395,12 +395,114 @@ private theorem rounded_centered_score {ι : Type*} [Fintype ι] (A : Finset (ι
       exact Finset.sum_congr rfl fun i _ => by ring
     _ ≤ _ := Finset.sum_le_sum fun i _ => hpoint i
 
+private theorem grid_witness_of_even_optimum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Finset (ι → ℤ)) (hA : A.Nonempty) (hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1)
+    (p : ℕ) (hp : 0 < p) (hpe : Even p) (x : Option ι → ℝ)
+    (hx : x ∈ halfspaces (scoreMatrix A) (scoreRhs A (Fintype.card ι)))
+    (hxmax : ∀ y ∈ halfspaces (scoreMatrix A) (scoreRhs A (Fintype.card ι)), y none ≤ x none)
+    (hcert : ∀ i : ι, ∃ z : ℤ, (p : ℝ) * x (some i) = 2 * (z : ℝ)) :
+    ∃ s : ℤ, 0 ≤ s ∧ Even s ∧ (p : ℝ) * x none = (s : ℝ) ∧
+      ∀ r, gridLevel A hA r + s ≤ gridLevel A hA (r+p) := by
+  classical
+  obtain ⟨m,hm⟩ := hpe
+  choose z hz using hcert
+  have hpR : 0 < (p : ℝ) := by exact_mod_cast hp
+  have hpm : (p : ℝ) = 2*(m : ℝ) := by exact_mod_cast (show p = 2*m by omega)
+  have hpmZ : (p : ℤ) = 2*(m : ℤ) := by exact_mod_cast (show p = 2*m by omega)
+  have hxbox := (score_constraints A (Fintype.card ι) x).mp hx
+  have hzbox (i : ι) : -(m : ℤ) ≤ z i ∧ z i ≤ m := by
+    have h : |x (some i)| ≤ 1 := by simpa [scoreBound] using hxbox.1 (some i)
+    have hm' := mul_le_mul_of_nonneg_left h hpR.le
+    rw [← abs_of_pos hpR, ← abs_mul, hz, abs_mul, hpm, abs_of_pos (by norm_num : (0:ℝ) < 2),
+      mul_one] at hm'
+    rw [abs_of_nonneg (by positivity : 0 ≤ 2*(m : ℝ))] at hm'
+    have hR : |(z i : ℝ)| ≤ (m : ℝ) := by linarith
+    exact abs_le.mp (by exact_mod_cast hR)
+  let t : ι → Fin (p+1) := fun i => ⟨(z i + (m : ℤ)).toNat, by
+    have := hzbox i
+    omega⟩
+  have ht (i : ι) : 2*((t i).val : ℤ)-(p : ℤ) = 2*z i := by
+    have hn : 0 ≤ z i + (m : ℤ) := by have := hzbox i; omega
+    change 2*((z i + (m : ℤ)).toNat : ℤ)-(p : ℤ) = 2*z i
+    rw [Int.toNat_of_nonneg hn, hpmZ]
+    ring
+  let s := probeMin A hA t
+  have hdot (σ : ι → ℤ) : (probeDot t σ : ℝ) =
+      (p : ℝ) * ∑ i, (σ i : ℝ)*x (some i) := by
+    unfold probeDot
+    simp_rw [ht]
+    push_cast
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by rw [← hz]; ring
+  obtain ⟨σ,hσ,hmin⟩ := Finset.mem_image.mp (Finset.min'_mem _ (hA.image (probeDot t)))
+  change probeDot t σ = s at hmin
+  have hlo : (p : ℝ)*x none ≤ s := by
+    rw [← hmin, hdot]
+    exact mul_le_mul_of_nonneg_left (hxbox.2 σ hσ) hpR.le
+  let y : Option ι → ℝ := fun i => i.elim ((s : ℝ)/p) (fun j => x (some j))
+  have hy : y ∈ halfspaces (scoreMatrix A) (scoreRhs A (Fintype.card ι)) := by
+    apply (score_constraints A (Fintype.card ι) y).mpr
+    constructor
+    · intro i
+      cases i with
+      | none =>
+        change |(s : ℝ)/p| ≤ (Fintype.card ι : ℤ)
+        rw [abs_div, abs_of_pos hpR, div_le_iff₀ hpR, mul_comm]
+        exact_mod_cast probeMin_bound A hA hcoeff t
+      | some i =>
+        exact hxbox.1 (some i)
+    · intro σ' hσ'
+      change (s : ℝ)/p ≤ ∑ i, (σ' i : ℝ)*x (some i)
+      apply (div_le_iff₀ hpR).mpr
+      rw [mul_comm, ← hdot]
+      exact_mod_cast probeMin_le_dot A hA t hσ'
+  have heq : (p : ℝ)*x none = s := by
+    apply le_antisymm hlo
+    have hu : (s : ℝ)/p ≤ x none := hxmax y hy
+    simpa only [mul_comm] using (div_le_iff₀ hpR).mp hu
+  obtain ⟨_,_,hzero⟩ := score_polytope A (Fintype.card ι)
+  have hx0 : 0 ≤ x none := hxmax 0 hzero
+  have hs0 : 0 ≤ s := by
+    have hpδ : 0 ≤ (p : ℝ)*x none := mul_nonneg hpR.le hx0
+    rw [heq] at hpδ
+    exact_mod_cast hpδ
+  have hse : Even s := by
+    rw [← hmin]
+    unfold probeDot
+    simp_rw [ht]
+    refine ⟨∑ i, σ i*z i, ?_⟩
+    rw [← two_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  exact ⟨s,hs0,hse,heq,fun r => grid_shift A hA r p s t
+    (fun _ hσ' => probeMin_le_dot A hA t hσ')⟩
+
+private theorem constant_under_certified_step (f : ℕ → ℝ) {q p K : ℕ}
+    (hq : 0 < q) (hperiod : ∀ r ≥ K, f (r+q) = f r)
+    (hadvance : ∀ r, f r ≤ f (r+p)) :
+    ∀ r ≥ K, f (r+p) = f r := by
+  intro r hr
+  have hqmul (j : ℕ) : f (r+j*q) = f r := by
+    induction j with
+    | zero => simp
+    | succ j ih => rw [Nat.succ_mul, ← Nat.add_assoc, hperiod _ (by omega), ih]
+  have hpmono (i j : ℕ) (hij : i ≤ j) : f (r+i*p) ≤ f (r+j*p) := by
+    induction j, hij using Nat.le_induction with
+    | base => rfl
+    | succ j _ ih =>
+      rw [Nat.succ_mul, ← Nat.add_assoc]
+      exact ih.trans (hadvance _)
+  have hu := hpmono 1 q hq
+  rw [one_mul, mul_comm q p, hqmul] at hu
+  exact le_antisymm hu (hadvance r)
+
 private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) (hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1) :
     let k := Fintype.card ι
     let M := denominatorBound (k+1)
     let q := 2*M
-    ∃ s : ℤ, 0 ≤ s ∧ Even s ∧
+    let C := halfspaces (scoreMatrix A) (scoreRhs A k)
+    ∃ v ∈ C, (∀ w ∈ C, w none ≤ v none) ∧
+      ∃ s : ℤ, 0 ≤ s ∧ Even s ∧ (q : ℝ)*v none = (s : ℝ) ∧
       (∀ r, gridLevel A hA r + s ≤ gridLevel A hA (r+q)) ∧
       (∀ r ≥ 3*k*M, gridLevel A hA (r+q) = gridLevel A hA r + s) := by
   classical
@@ -418,48 +520,14 @@ private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     (scoreMatrix A) (scoreRhs A k) none hcompact ⟨0,hzero⟩
   have hv := extremePoints_subset hvC
   let δ := v none
-  have hδ0 : 0 ≤ δ := hmax 0 hzero
   have hopt (w : Option ι → ℝ) (hw : w ∈ C) : score w ≤ δ := hmax w hw
   have hcard : Fintype.card (Option ι) = k+1 := by simp [k]
   obtain ⟨hvertex_grid,hvertices⟩ := score_vertex_coverage A hcoeff k
   rw [hcard] at hvertex_grid
   obtain ⟨z,hz⟩ := hvertex_grid v hvC
-  let s : ℤ := 2*z none
-  have hs : (q : ℝ)*δ = (s : ℝ) := by
-    rw [hqR, mul_assoc]; change 2*((M : ℝ)*v none) = _; rw [hz]
-    simp [s]
-  have hs0 : 0 ≤ s := by
-    have h := mul_nonneg (show 0 ≤ (q : ℝ) by positivity) hδ0
-    rw [hs] at h
-    exact_mod_cast h
+  obtain ⟨s,hs0,hse,hs,hadvance⟩ := grid_witness_of_even_optimum A hA hcoeff q hq
+    ⟨M,by simp [q,two_mul]⟩ v hv hmax (fun i => ⟨z (some i),by rw [hqR,mul_assoc,hz]⟩)
   have hvbox := (score_constraints A k v).mp hv
-  have hzb (i : ι) : -((M : ℤ)) ≤ z (some i) ∧ z (some i) ≤ (M : ℤ) := by
-    have h : |v (some i)| ≤ 1 := by simpa [scoreBound] using hvbox.1 (some i)
-    have h' := mul_le_mul_of_nonneg_left h hMR.le
-    rw [← abs_of_pos hMR, ← abs_mul, hz, abs_of_pos hMR, mul_one] at h'
-    exact abs_le.mp (by exact_mod_cast h')
-  let u : ι → Fin (q+1) := fun i => ⟨(z (some i)+(M : ℤ)).toNat, by
-    have := hzb i
-    dsimp [q]
-    omega⟩
-  have huval (i : ι) : 2*((u i).val : ℤ)-(q : ℤ) = 2*z (some i) := by
-    have hn : 0 ≤ z (some i)+(M : ℤ) := by linarith [(hzb i).1]
-    change 2*((z (some i)+(M : ℤ)).toNat : ℤ)-(q : ℤ) = 2*z (some i)
-    rw [Int.toNat_of_nonneg hn]
-    simp only [q, Nat.cast_mul, Nat.cast_ofNat]
-    ring
-  have hu (σ : ι → ℤ) (hσ : σ ∈ A) : s ≤ probeDot u σ := by
-    have h := mul_le_mul_of_nonneg_left (hvbox.2 σ hσ) (show 0 ≤ (q : ℝ) by positivity)
-    change (q : ℝ)*δ ≤ _ at h
-    rw [hs, Finset.mul_sum] at h
-    unfold probeDot
-    simp_rw [huval]
-    apply (Int.cast_le (R := ℝ)).mp
-    push_cast
-    refine h.trans_eq (Finset.sum_congr rfl fun i _ => ?_)
-    calc
-      (q : ℝ)*((σ i : ℝ)*v (some i)) = σ i * (2*((M : ℝ)*v (some i))) := by rw [hqR]; ring
-      _ = _ := by rw [hz]
   have hlower (r : ℕ) : (r : ℝ)*δ-k ≤ (gridLevel A hA r : ℝ) := by
     obtain ⟨t,ht⟩ := rounded_centered_score A hcoeff r (fun i => v (some i)) δ
       (fun i => by simpa [scoreBound] using hvbox.1 (some i))
@@ -472,9 +540,9 @@ private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     have hgrid : probeMin A hA t ≤ gridLevel A hA r :=
       Finset.le_max' _ _ (Finset.mem_image.mpr ⟨t,Finset.mem_univ _,rfl⟩)
     exact hp.trans (by exact_mod_cast hgrid)
-  refine ⟨s,hs0,⟨z none,by dsimp [s]; omega⟩,fun r => grid_shift A hA r q s u hu,?_⟩
+  refine ⟨v,hv,hmax,s,hs0,hse,hs,hadvance,?_⟩
   intro r hr
-  apply le_antisymm ?_ (grid_shift A hA r q s u hu)
+  apply le_antisymm ?_ (hadvance r)
   let R := r+q
   have hR : 0 < R := by dsimp [R]; omega
   have hRR : 0 < (R : ℝ) := by exact_mod_cast hR
@@ -636,7 +704,7 @@ theorem effective_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
   have hq : 0 < q := Nat.mul_pos (by decide) (denominatorBound_pos _)
   have hqe : Even q := ⟨M, by simp [q,two_mul]⟩
   have hkcount : Fintype.card (Axis left right) = k := by simp [Axis,k]
-  obtain ⟨s,hs,hsev,hadvance,hperiod⟩ := uniform_grid_period A hA hcoeff
+  obtain ⟨_,_,_,s,hs,hsev,_,hadvance,hperiod⟩ := uniform_grid_period A hA hcoeff
   rw [hkcount] at hadvance hperiod
   change ∀ r, gridLevel A hA r + s ≤ gridLevel A hA (r+q) at hadvance
   change ∀ r ≥ K, gridLevel A hA (r+q) = gridLevel A hA r + s at hperiod
@@ -644,5 +712,80 @@ theorem effective_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
     hq hqe hs hsev hadvance hperiod⟩
 
 #print axioms effective_optimal_fill_period
+
+/-- An even step with an integral optimal probe uses the same stabilization width. -/
+theorem optimal_fill_period_of_even_optimal_probe (left right : Fin d → ℕ) (D p : ℕ)
+    (hk : (bilateralAxes left right).card ≤ D)
+    (hne : (feasibleVectors left right D).Nonempty)
+    (hp : 0 < p) (hpe : Even p)
+    (x : Option (Axis left right) → ℝ)
+    (hx : x ∈ halfspaces (scoreMatrix (signFamily left right D))
+      (scoreRhs (signFamily left right D) (bilateralAxes left right).card))
+    (hxmax : ∀ y ∈ halfspaces (scoreMatrix (signFamily left right D))
+      (scoreRhs (signFamily left right D) (bilateralAxes left right).card), y none ≤ x none)
+    (hcert : ∀ i : Axis left right, ∃ z : ℤ, (p : ℝ)*x (some i) = 2*(z : ℝ)) :
+    let k := (bilateralAxes left right).card
+    let M := denominatorBound (k+1)
+    let K := 3*k*M+1
+    ∃ v ∈ convexHull ℝ (feasibleVectors left right D),
+      (∀ u ∈ convexHull ℝ (feasibleVectors left right D), l1Norm v ≤ l1Norm u) ∧
+      ∃ N : ℕ → ℕ,
+        (∀ w, 0 < w → AttainableBy left right w D (N w) ∧
+          ∀ n, AttainableBy left right w D n → N w ≤ n) ∧
+        (∀ w, 0 < w → (N w : ℝ) + (p : ℝ)*
+          ((D : ℝ)-k/2+l1Norm v/2) ≤ (N (w+p) : ℝ)) ∧
+        ∀ w ≥ K, (N (w+p) : ℝ) = (N w : ℝ) + (p : ℝ)*
+          ((D : ℝ)-k/2+l1Norm v/2) := by
+  classical
+  let A := signFamily left right D
+  have hA := signFamily_nonempty left right D hne
+  have hcoeff := signFamily_coeff left right D
+  let k := (bilateralAxes left right).card
+  let M := denominatorBound (k+1)
+  let q := 2*M
+  let K := 3*k*M
+  have hkcount : Fintype.card (Axis left right) = k := by simp [Axis,k]
+  have hq : 0 < q := Nat.mul_pos (by decide) (denominatorBound_pos _)
+  obtain ⟨v,hv,hvmax,s,_,_,hs,_,hperiod⟩ := uniform_grid_period A hA hcoeff
+  rw [hkcount] at hv hvmax hperiod hs
+  change ∀ r ≥ K, gridLevel A hA (r+q) = gridLevel A hA r + s at hperiod
+  change x ∈ halfspaces (scoreMatrix A) (scoreRhs A k) at hx
+  change ∀ y ∈ halfspaces (scoreMatrix A) (scoreRhs A k), y none ≤ x none at hxmax
+  have hδ : v none = x none := le_antisymm (hxmax v hv) (hvmax x hx)
+  have hx' : x ∈ halfspaces (scoreMatrix A) (scoreRhs A (Fintype.card (Axis left right))) := by
+    rw [hkcount]
+    exact hx
+  have hxmax' : ∀ y ∈ halfspaces (scoreMatrix A)
+      (scoreRhs A (Fintype.card (Axis left right))), y none ≤ x none := by
+    rw [hkcount]
+    exact hxmax
+  obtain ⟨t,ht0,hte,ht,hadvance⟩ :=
+    grid_witness_of_even_optimum A hA hcoeff p hp hpe x hx' hxmax' hcert
+  let f (r : ℕ) := (gridLevel A hA r : ℝ)-(r : ℝ)*x none
+  have hqperiod (r : ℕ) (hr : K ≤ r) : f (r+q) = f r := by
+    have he : (gridLevel A hA (r+q) : ℝ) = (gridLevel A hA r : ℝ) + (s : ℝ) := by
+      exact_mod_cast hperiod r hr
+    dsimp [f]
+    rw [he, Nat.cast_add, ← hs, hδ]
+    ring
+  have hmono (r : ℕ) : f r ≤ f (r+p) := by
+    have he : (gridLevel A hA r : ℝ)+(t : ℝ) ≤ (gridLevel A hA (r+p) : ℝ) := by
+      exact_mod_cast hadvance r
+    rw [← ht] at he
+    dsimp [f]
+    rw [Nat.cast_add, add_mul]
+    linarith
+  have hpperiod (r : ℕ) (hr : K ≤ r) :
+      gridLevel A hA (r+p) = gridLevel A hA r + t := by
+    have he := constant_under_certified_step f hq hqperiod hmono r hr
+    dsimp [f] at he
+    rw [Nat.cast_add,add_mul, ht] at he
+    have he' : (gridLevel A hA (r+p) : ℝ) =
+        (gridLevel A hA r : ℝ)+(t : ℝ) := by linarith
+    exact_mod_cast he'
+  exact optimal_fill_period_of_grid_increment left right D hk hne hA p K t
+    hp hpe ht0 hte hadvance hpperiod
+
+#print axioms optimal_fill_period_of_even_optimal_probe
 
 end D5.S3.Combinatorics.Polycubes.EffectiveFillPeriod
