@@ -55,5 +55,27 @@ internal sealed class ShentuCountsDocument : IScribeDocumentDefinition
                     + "positions extends to a sum equal to the index, giving the required growth."))),
                 DescribeRole.Theorem, new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("oeis-a400093-superpolynomial"),
+                    ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("shentu-sharp-ratio"),
+                DeclarationHandle.Create(Prefix + "sharpBound"),
+                H("The optimal ratio from index 78"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("From index 78 the maximum ratio of consecutive counts is "
+                    + "2455/2342. The counts at indices 82 and 83 are 2342 and 2455. "
+                    + "A signed coefficient inequality gives the upper bound for every index "
+                    + "in the stated range."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("oeis-a400093-successive-ratio"),
+                DeclarationHandle.Create(Prefix + "ratioResult"),
+                H("A uniform bound on successive terms"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("From index 78 the eighth power of each next count is at most "
+                    + "three halves of the eighth power of the current count. Apply the sharp "
+                    + "bound above and compare the eighth powers of the two integers. "
+                    + "The proof controls a signed difference of adjacent coefficients. "
+                    + "A margin in the middle of each row absorbs the translated deficits from "
+                    + "small degrees. The induction starts with a checked row of thirty weights."))),
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a400093-successive-ratio"),
                     ResolutionKind.Proved))), []));
 }

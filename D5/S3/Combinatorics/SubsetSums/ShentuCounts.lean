@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Analysis.SpecialFunctions.Pow.Real,mathlib/module/Mathlib.Analysis.SpecificLimits.Basic,mathlib/module/Mathlib.Data.Finset.Powerset,mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Basic]
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/SubsetSums/ShentuCounts.result; instance=D5/S3/Combinatorics/SubsetSums/ShentuCounts.initial
-   digest: Shentu’s subset counts exceed their indices from eight and grow faster than every positive power. -/
+   digest: Shentu’s subset counts exceed their indices from eight and grow faster than every positive power, with successive ratios at most 2455/2342 from 78. -/
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -672,5 +672,227 @@ theorem superpolynomial : ∀ d : ℝ, 0 < d → ∀ B : ℝ, ∃ N : ℕ, 1 ≤
   exact p j hN
 
 end Growth
+
+/- The rational factor 2455/2342 has eighth power less than 3/2. Multiplying
+the difference inequality by 2342 lets us track integer margins. We extend the
+coefficient row by zero to the left of degree zero. -/
+private def delta (f : ℕ → ℕ) (t : ℕ) : ℤ :=
+  2455 * (if t = 0 then 0 else (f (t-1) : ℤ)) - 2342 * (f t : ℤ)
+
+private lemma delta_step (f : ℕ → ℕ) (w t : ℕ) (hw : 0 < w) :
+    delta (addWeight f w) t =
+    delta f t + if w ≤ t then delta f (t-w) else 0 := by
+  unfold delta addWeight
+  rw [show t-1-w = t-w-1 by omega]
+  split_ifs <;> omega
+
+/- Negative differences can occur below degree 79. The worst deficit is
+28583. In the interior, measure the distance to the nearer end of the
+difference row, then subtract j + 88 to pay for shifting this deficit. -/
+private structure Ratio (f : ℕ → ℕ) (j s : ℕ) : Prop where
+  large : 30 ≤ j
+  support : 1117 ≤ s
+  bulk : ∀ t, j+1 ≤ t → t+(j+1) ≤ s → min t (s-t) + 88 ≤ f t
+  floor : ∀ t, -28583 ≤ delta f t
+  pos : ∀ t, 79 ≤ t → 0 ≤ delta f t
+  margin : ∀ t, 79 ≤ t →
+    28583 * (min t (s+1-t) : ℕ) ≤ delta f t + 28583 * ((j:ℤ)+88)
+
+private lemma ratio_middle {f j s w} (h : Ratio f j s) (hw : j+89 ≤ w)
+    (hs : 3*w+9*j ≤ s) (t : ℕ) (a : j+1+1 ≤ t) (b : t+(j+1+1) ≤ s+w) :
+    min t (s+w-t) + 88 ≤ addWeight f w t := by
+  have := h.large
+  unfold addWeight
+  by_cases l : 2*t ≤ s
+  · have := h.bulk t (by omega) (by omega)
+    omega
+  rw [ite_eq_left (by omega)]
+  have d := h.bulk (t-w) (by omega) (by omega)
+  by_cases r : s ≤ 2*(t-w)
+  · omega
+  have := h.bulk t (by omega) (by omega)
+  omega
+
+/- In the crossing region the two distances add to s + 1 - w.
+The new distance is at most (s + 1 + w)/2. Their excess covers the
+extra allowance because 3w + 9j ≤ s. -/
+private lemma ratio_gap {f j s w} (h : Ratio f j s) (hw : j+89 ≤ w)
+    (hs : 3*w+9*j ≤ s) (t : ℕ) (a : 79 ≤ t) :
+    0 ≤ delta (addWeight f w) t ∧
+    28583 * (min t (s+w+1-t) : ℕ) ≤ delta (addWeight f w) t + 28583 * ((j:ℤ)+1+88) := by
+  have H := h.large
+  have P := h.pos t a
+  have Q := h.margin t a
+  rw [delta_step f w t (by omega)]
+  split
+  next ht =>
+    by_cases e : t-w < 79
+    · have := h.floor (t-w)
+      omega
+    have U := h.pos (t-w) (by omega)
+    have V := h.margin (t-w) (by omega)
+    by_cases l : 2*t ≤ s+1
+    · omega
+    by_cases r : s+1 ≤ 2*(t-w)
+    · omega
+    omega
+  next ht => omega
+
+private lemma Ratio.step {f j s} (h : Ratio f j s) (g : Good f j s) :
+    Ratio (addWeight f (f (j+1))) (j+1) (s+f (j+1)) := by
+  have a := h.large
+  have b := h.support
+  have c := g.enough
+  have hw : j+89 ≤ f (j+1) := by
+    have := h.bulk (j+1) le_rfl (by omega)
+    omega
+  have hs : 3*f (j+1)+9*j ≤ s := by
+    have H := g.gap (j+1) (by omega)
+    rw [g.balance] at H
+    omega
+  refine ⟨by omega,by omega,ratio_middle h hw hs,?_,fun t ht => (ratio_gap h hw hs t ht).1,?_⟩
+  · intro t
+    by_cases ht : 79 ≤ t
+    · exact le_trans (by decide : (-28583:ℤ) ≤ 0) (ratio_gap h hw hs t ht).1
+    rw [delta_step _ _ _ (by omega),ite_eq_right (by omega),add_zero]
+    exact h.floor t
+  · intro t ht
+    have := (ratio_gap h hw hs t ht).2
+    omega
+
+/- Scan the initial row from left to right, keeping the previous coefficient
+y. The last test is the margin inequality after moving all negative terms
+to the other side. At j = 30 the allowance is 118. -/
+private def valid (t y x : ℕ) : Prop :=
+  (31 ≤ t → t+31 ≤ 1117 → min t (1117-t) + 88 ≤ x) ∧
+  2342*x ≤ 2455*y+28583 ∧
+  (79 ≤ t → 2342*x ≤ 2455*y) ∧
+  (79 ≤ t → 2342*x + 28583 * min t (1118-t) ≤ 2455*y + 28583*118)
+
+private instance (t y x : ℕ) : Decidable (valid t y x) := by unfold valid; infer_instance
+
+private def auditRow : List ℕ → ℕ → ℕ → Bool
+  | [], t, _ => decide (1118 ≤ t)
+  | x::l,t,y => decide (valid t y x) && auditRow l (t+1) x
+
+private lemma audit_sound (l : List ℕ) (t y : ℕ) (h : auditRow l t y = true) (n : ℕ) :
+    valid (t+n) (if n = 0 then y else read l (n-1)) (read l n) := by
+  induction l generalizing n t y with
+  | nil =>
+    have e : 1118 ≤ t := of_decide_eq_true h
+    simp only [read]
+    unfold valid
+    omega
+  | cons x l ih =>
+    rw [auditRow,Bool.and_eq_true] at h
+    cases n with
+    | zero => simpa [read] using (of_decide_eq_true h.1 : valid t y x)
+    | succ n =>
+      rw [show t+(n+1)=t+1+n by omega]
+      have r := ih _ _ h.2 n
+      cases n <;> simpa [read] using r
+
+private def verifyRatio : List ℕ → ℕ → List ℕ → Bool
+  | [], j, l => decide (j = 30 ∧ mass (read l) 31 = 1135 ∧ read l 82 = 2342 ∧ read l 83 = 2455) && auditRow l 0 0
+  | w::ws, j, l =>
+    decide ((if j+1 ≤ 3 then j+1 else read l (j+1)) = w) &&
+    verifyRatio ws (j+1) (push l w)
+
+private lemma verifyRatio_sound (ws : List ℕ) (j : ℕ) (l : List ℕ)
+    (eq : count j = read l) (pass : verifyRatio ws j l = true) :
+    Ratio (count 30) 30 1117 ∧ mass (count 30) 31 = 1135 ∧
+      count 30 82 = 2342 ∧ count 30 83 = 2455 := by
+  induction ws generalizing j l with
+  | nil =>
+    rw [verifyRatio,Bool.and_eq_true] at pass
+    obtain ⟨rfl,c⟩ := (of_decide_eq_true pass.1 : j = 30 ∧ mass (read l) 31 = 1135 ∧ read l 82 = 2342 ∧ read l 83 = 2455)
+    rw [eq]
+    have H (t : ℕ) : valid t (if t=0 then 0 else read l (t-1)) (read l t) := by
+      simpa only [Nat.zero_add] using audit_sound l 0 0 pass.2 t
+    refine ⟨⟨by decide,by decide,fun t => (H t).1,?_,?_,?_⟩,c⟩
+    · intro t
+      have := (H t).2.1
+      unfold delta
+      split_ifs at * <;> omega
+    · intro t ht
+      have := (H t).2.2.1 ht
+      unfold delta
+      split_ifs at * <;> omega
+    · intro t ht
+      have := (H t).2.2.2 ht
+      unfold delta
+      split_ifs at * <;> omega
+  | cons w ws ih =>
+    rw [verifyRatio,Bool.and_eq_true] at pass
+    have e : (if j+1 ≤ 3 then j+1 else read l (j+1)) = w := of_decide_eq_true pass.1
+    have v : shentu (j+1) = w := by rw [value,eq,e]
+    have z : count (j+1) = read (push l w) := by rw [count_step,eq,v,read_push]
+    exact ih _ _ z pass.2
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+private lemma ratioSeed : Ratio (count 30) 30 1117 ∧ mass (count 30) 31 = 1135 ∧
+      count 30 82 = 2342 ∧ count 30 83 = 2455 :=
+  verifyRatio_sound [1,2,3,1,2,5,6,10,11,11,15,17,19,23,23,27,33,36,42,46,49,56,61,66,72,78,86,96,106,114]
+    0 [1] count_zero (by decide +kernel)
+
+private lemma allRatio (j : ℕ) (hj : 30 ≤ j) : ∃ s, Good (count j) j s ∧ Ratio (count j) j s := by
+  induction j,hj using Nat.le_induction with
+  | base =>
+    obtain ⟨s,g⟩ := largeRows 30 (by decide)
+    have b := g.balance
+    have c := ratioSeed.2.1
+    change mass (count 30) 31 = s+18 at b
+    rw [c] at b
+    have : s = 1117 := by omega
+    subst s
+    exact ⟨1117,g,ratioSeed.1⟩
+  | succ j hj ih =>
+    obtain ⟨s,g,h⟩ := ih
+    refine ⟨s + count j (j+1), ?_⟩
+    rw [count_step,value,ite_eq_right (by omega)]
+    exact ⟨g.step,h.step g⟩
+
+private lemma bound (k : ℕ) (hk : 78 ≤ k) : 2342 * shentu (k+1) ≤ 2455 * shentu k := by
+  obtain ⟨s,_,h⟩ := allRatio k (by omega)
+  have e := h.pos (k+1) (by omega)
+  have eq : count k k = shentu k := by
+    obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show k ≠ 0 by omega)
+    have r := result (j+1) (by omega)
+    rw [count_step,addWeight,ite_eq_right (by omega),add_zero]
+    exact (by rw [value,ite_eq_right (by omega)])
+  rw [delta,ite_eq_right (by omega),Nat.add_sub_cancel,eq] at e
+  rw [value,ite_eq_right (by omega)]
+  omega
+
+private lemma atSmall (n : ℕ) (a : 31 ≤ n) (b : n ≤ 83) :
+    shentu n = count 30 n := by
+  have fixed (j : ℕ) (hj : 30 ≤ j) : count j n = count 30 n := by
+    induction j,hj using Nat.le_induction with
+    | base => rfl
+    | succ j hj ih =>
+      obtain ⟨s,g,h⟩ := allRatio j hj
+      have e := g.enough
+      have z := h.bulk (j+1) le_rfl (by omega)
+      rw [count_step,value,ite_eq_right (by omega),addWeight,ite_eq_right (by omega),add_zero,ih]
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
+  rw [value,ite_eq_right (by omega),fixed j (by omega)]
+
+/-- The optimal ratio bound from index 78 is attained at index 82. -/
+theorem sharpBound :
+    (∀ k : ℕ, 78 ≤ k → 2342 * shentu (k+1) ≤ 2455 * shentu k) ∧
+    shentu 82 = 2342 ∧ shentu 83 = 2455 :=
+  ⟨bound, (atSmall 82 (by decide) (by decide)).trans ratioSeed.2.2.1,
+    (atSmall 83 (by decide) (by decide)).trans ratioSeed.2.2.2⟩
+
+private lemma eighth (x y : ℕ) (h : 2342*x ≤ 2455*y) : 2*x^8 ≤ 3*y^8 := by
+  have e := Nat.pow_le_pow_left h 8
+  rw [Nat.mul_pow,Nat.mul_pow] at e
+  have z := Nat.mul_le_mul_right (y^8) (by decide : 2*2455^8 ≤ 3*2342^8)
+  omega
+
+/-- Shentu’s proposed bound on successive terms, written without radicals. -/
+theorem ratioResult : ∀ k : ℕ, 78 ≤ k → 2 * shentu (k + 1) ^ 8 ≤ 3 * shentu k ^ 8 :=
+  fun k hk => eighth _ _ (sharpBound.1 k hk)
 
 end D5.S3.Combinatorics.SubsetSums.ShentuCounts
