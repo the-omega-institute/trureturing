@@ -51,9 +51,9 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Keep the fixed margins, reachable D at least k and K=3kM+1 from the preceding theorem. "
-                        + "Let A consist of the reversed feasible signs. An optimal score vector x satisfies "
-                        + "the score polytope constraints: absolute probe coordinates at most one, absolute score at most k, "
-                        + "and score at most each sign dot product. Its score x(none) is maximal on this polytope. "
+                        + "Let A consist of the reversed feasible signs. The score polytope bounds each absolute probe "
+                        + "coordinate by one and the absolute score by k. Every sign dot product is an upper bound "
+                        + "on the score. An optimal score vector x maximizes x(none) on this polytope. "
                         + "Call a positive even step p certified by x when every p times probe coordinate is an even integer. "
                         + "The same least tick and convex rate then give the forward inequality for all positive widths "
                         + "and equality from K with p in place of q.")),
