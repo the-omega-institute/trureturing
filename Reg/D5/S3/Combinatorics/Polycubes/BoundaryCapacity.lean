@@ -10,6 +10,7 @@ open _root_.D5.S3.Combinatorics.Polycubes.CooperativeFillTime
 open _root_.D5.S3.Combinatorics.Polycubes.BoundaryCapacity
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
+open scoped BigOperators
 
 noncomputable section
 
@@ -142,6 +143,60 @@ def oddRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["arg", "body", "arg", "body", "arg", "body", "arg", "arg",
         "arg", "arg", "body", "arg", "arg"]
       stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev allocationArena : Arena where
+  signature := signature
+  Law R := ∀ {ι : Type} [Fintype ι] (B : Finset ι) (capacity : ι → ℕ),
+    (∀ i ∈ B, 0 < capacity i) → ∀ n : ℕ, n ≤ ∑ i, capacity i →
+    ∃ a : ι → ℕ, (∀ i, a i ≤ capacity i) ∧ ∑ i, a i = R.readout () () n ∧
+      (B.filter (fun i => a i ≠ 0)).card = min B.card n
+
+private theorem allocation_rejected : ¬ allocationArena.Law one := by
+  intro h
+  let B : Finset (Fin 0) := ∅
+  let capacity : Fin 0 → ℕ := fun _ => 0
+  obtain ⟨a,_,hs,_⟩ := h B capacity (fun i => Fin.elim0 i) 0 (Nat.zero_le _)
+  change (∑ i, a i) = 1 at hs
+  simp at hs
+
+def allocationFamily : Registration allocationArena (type_of% @allocate_with_support) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@allocate_with_support, one, allocation_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ allocation_rejected
+  dependence := depends
+
+def allocationRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@allocate_with_support) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.Polycubes.BoundaryCapacity.allocate_with_support.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.BoundaryCapacity.allocationFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨allocationArena⟩
+  objectArena := .source ⟨allocationArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source allocationArena ⟨allocationFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n => n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.BoundaryCapacity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "fn", "arg", "arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
