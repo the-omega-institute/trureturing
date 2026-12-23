@@ -111,7 +111,9 @@ abbrev arena : Arena where
       (∀ p : Voxel w, extensiveRule r (fun _ => false) p = false ∧
         extensiveRule r (fun _ => true) p = true) ∧
       (∀ axes s x p, extensiveRule r (x ∘ signedVoxel (w := w) axes s) p =
-        extensiveRule r x (signedVoxel axes s p))
+        extensiveRule r x (signedVoxel axes s p)) ∧
+      (∀ T : State w → State w, Commutes T → Extensive T →
+        ∀ x p, extensiveRule r x p = true → T x p = true)
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h

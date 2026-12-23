@@ -22,7 +22,7 @@ At radius 4w-3, every target voxel sees its entire block and all three face neig
 
 **Theorem 1.2 (An extensive, monotone and equivariant realizing rule).**
 
-$$\begin{aligned}4w - 3 \le r \Rightarrow \operatorname{Local}\left(r, E_{r}\right) \land \operatorname{Realizes}\left(E_{r}\right) \land\\\operatorname{Extensive}\left(E_{r}\right) \land \operatorname{Monotone}\left(E_{r}\right) \land \operatorname{FixedUniform}\left(E_{r}\right) \land \operatorname{Equivariant}\left(E_{r}\right)\end{aligned}$$
+$$\begin{aligned}4w - 3 \le r \Rightarrow \operatorname{Local}\left(r, E_{r}\right) \land \operatorname{Realizes}\left(E_{r}\right) \land\\\operatorname{Extensive}\left(E_{r}\right) \land \operatorname{Monotone}\left(E_{r}\right) \land \operatorname{FixedUniform}\left(E_{r}\right) \land \operatorname{Equivariant}\left(E_{r}\right) \land \operatorname{LeastExtensiveRealizer}\left(E_{r}\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/Sufficiency/ExtensiveOctantLocality.canonical_extensive` (`✓ std3`). ∎
 
@@ -30,7 +30,7 @@ $$\begin{aligned}4w - 3 \le r \Rightarrow \operatorname{Local}\left(r, E_{r}\rig
 
 *Commentary.*
 
-For positive w and any r at or above the sharp bound, take the pointwise OR of the input voxel and the canonical local rule from WideOctantLocality.canonical_rule. The local rule tests whole source blocks at these radii. If a contributing block is full, all outputs in the target are lit. Otherwise any target input hole remains a hole. The new rule is local and extensive, is monotone, fixes the two uniform states and commutes with every signed axis permutation.
+For positive w and any r at or above the sharp bound, take the pointwise OR of the input voxel and the canonical local rule from WideOctantLocality.canonical_rule. The local rule tests whole source blocks at these radii. If a contributing block is full, all outputs in the target are lit. Otherwise any target input hole remains a hole. The new rule is local and extensive, is monotone, fixes the two uniform states and commutes with every signed axis permutation. It is pointwise least among all extensive exact realizing updates: such an update must retain a lit input voxel, and it must light every target voxel whenever the coarse output is true.
 
 This result constrains arbitrary-state extensive rules on the bounded eight-block cube. A fixed nearest-neighbor dilation or a multi-step schedule has its own realization conditions.
 

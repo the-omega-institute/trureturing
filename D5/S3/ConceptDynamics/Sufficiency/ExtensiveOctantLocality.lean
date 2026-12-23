@@ -192,7 +192,8 @@ private theorem rule_commutes {w : ℕ} (hw : 0 < w) {r : ℕ}
     simp [extensiveRule,h]
 
 /-- At every allowed radius the canonical extensive rule attains descent,
-preserves both uniform states and is monotone and signed-equivariant. -/
+preserves both uniform states, is monotone and signed-equivariant, and is
+pointwise least among extensive commuting updates. -/
 theorem canonical_extensive {w : ℕ} (hw : 0 < w) {r : ℕ}
     (hr : extensiveRadius w ≤ r) :
     Local (sensing r) (extensiveRule (w := w) r) ∧
@@ -202,10 +203,12 @@ theorem canonical_extensive {w : ℕ} (hw : 0 < w) {r : ℕ}
       (∀ p : Voxel w, extensiveRule r (fun _ => false) p = false ∧
         extensiveRule r (fun _ => true) p = true) ∧
       (∀ axes s x p, extensiveRule r (x ∘ signedVoxel (w := w) axes s) p =
-        extensiveRule r x (signedVoxel axes s p)) := by
+        extensiveRule r x (signedVoxel axes s p)) ∧
+      (∀ T : State w → State w, Commutes T → Extensive T →
+        ∀ x p, extensiveRule r x p = true → T x p = true) := by
   obtain ⟨hl, _, hm, hu, hs⟩ :=
     canonical_rule hw ((radius_le_extensiveRadius w hw).trans hr)
-  refine ⟨?_, rule_commutes hw hr, extensive_rule r, ?_, ?_, ?_⟩
+  refine ⟨?_, rule_commutes hw hr, extensive_rule r, ?_, ?_, ?_, ?_⟩
   · intro p x y h
     unfold extensiveRule
     rw [h p (self_visible r p), hl p x y h]
@@ -221,6 +224,11 @@ theorem canonical_extensive {w : ℕ} (hw : 0 < w) {r : ℕ}
     change (x (signedVoxel axes s p) || rule r (x ∘ signedVoxel axes s) p) =
       (x (signedVoxel axes s p) || rule r x (signedVoxel axes s p))
     rw [hs]
+  · intro T hc he x p h
+    rw [extensiveRule, Bool.or_eq_true] at h
+    rcases h with hx | hg
+    · exact he x p hx
+    · exact (hc x (blockOf p)).mpr ((rule_true_iff_coarse hw hr x p).mp hg) p rfl
 
 /-- Extensivity raises the least locality radius to the greatest distance
 between a target voxel and a voxel in one of its face-neighbor blocks. -/

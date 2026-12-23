@@ -55,7 +55,7 @@ internal sealed class ExtensiveOctantLocalityDocument : IScribeDocumentDefinitio
                             + "is full, all outputs in the target are lit. Otherwise any "
                             + "target input hole remains a hole. The new rule is local "
                             + "and extensive, is monotone, fixes the two uniform states "
-                            + "and commutes with every signed axis permutation.")),
+                            + "and commutes with every signed axis permutation. It is pointwise least among all extensive exact realizing updates: such an update must retain a lit input voxel, and it must light every target voxel whenever the coarse output is true.")),
                     Paragraph(Text(
                         "This result constrains arbitrary-state extensive rules on the "
                             + "bounded eight-block cube. A fixed nearest-neighbor dilation "
@@ -87,7 +87,8 @@ internal sealed class ExtensiveOctantLocalityDocument : IScribeDocumentDefinitio
             Seq(Threshold(w), Sp, Le, Sp, r, Sp, Rightarrow, Sp,
                 Apply("Local", r, rule), Sp, Land, Sp, Apply("Realizes", rule), Sp, Land),
             Seq(Apply("Extensive", rule), Sp, Land, Sp, Apply("Monotone", rule), Sp, Land,
-                Sp, Apply("FixedUniform", rule), Sp, Land, Sp, Apply("Equivariant", rule)),
+                Sp, Apply("FixedUniform", rule), Sp, Land, Sp, Apply("Equivariant", rule), Sp, Land,
+                Sp, Apply("LeastExtensiveRealizer", rule)),
         ]));
     }
 }
