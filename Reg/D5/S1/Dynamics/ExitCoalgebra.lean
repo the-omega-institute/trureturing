@@ -434,5 +434,98 @@ def countdownNoSpineAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   familyRecord := none
   options := #[]
 
+
+-- A structural decision procedure keeps the threshold check inside Lean.
+private def thresholdDecision : (steps fuel : Nat) → Decidable (steps < fuel)
+  | 0, 0 => isFalse (Nat.not_lt_zero 0)
+  | 0, fuel + 1 => isTrue (Nat.zero_lt_succ fuel)
+  | steps + 1, 0 => isFalse (Nat.not_lt_zero (steps + 1))
+  | steps + 1, fuel + 1 =>
+    match thresholdDecision steps fuel with
+    | isTrue h => isTrue (Nat.succ_lt_succ h)
+    | isFalse h => isFalse fun h' => h (Nat.lt_of_succ_lt_succ h')
+
+private theorem same_threshold {A : Type u} (a : A) (steps fuel : Nat) :
+    @ite (Option A) (steps < fuel) (thresholdDecision steps fuel) (some a) none =
+      (if steps < fuel then some a else none) := by
+  exact congrArg (fun d => @ite (Option A) (steps < fuel) d (some a) none)
+    (Subsingleton.elim _ _)
+
+private abbrev countdownInspectSignature : Signature :=
+  signature (Σ _ : Type u, Nat) (fun p => p.1 × Nat) (fun p => Option p.1)
+
+private def countdownInspectActual : Realization countdownInspectSignature :=
+  realize countdownInspectSignature
+    (fun _ p s => inspect (countdown p.1) p.2 s) (fun e => nomatch e)
+
+private def countdownInspectErased : Realization countdownInspectSignature :=
+  realize countdownInspectSignature (fun _ _ _ => none) (fun e => nomatch e)
+
+private abbrev countdownInspectArena : Arena where
+  signature := countdownInspectSignature.{u}
+  Law O := ∀ {A : Type u} (a : A) (steps fuel : Nat),
+    O.readout () ⟨A, fuel⟩ (a, steps) =
+      @ite (Option A) (steps < fuel) (thresholdDecision steps fuel) (some a) none
+
+private theorem countdown_inspect_erasure_rejected :
+    ¬ countdownInspectArena.{u}.Law countdownInspectErased := by
+  intro bad
+  have h := @bad TestExit.{u} PUnit.unit 0 1
+  change (none : Option TestExit.{u}) = some PUnit.unit at h
+  cases h
+
+private theorem countdown_inspect_dependence :
+    ObservationalDependence countdownInspectSignature.{u} countdownInspectActual := by
+  intro role
+  refine ⟨⟨TestExit.{u}, 1⟩, (PUnit.unit, 0), (PUnit.unit, 1), ?_⟩
+  intro h
+  change some PUnit.unit = (none : Option TestExit.{u}) at h
+  cases h
+
+def countdownInspectFamily : Registration countdownInspectArena.{u}
+    (type_of% @countdown_inspect.{u}) where
+  actual := countdownInspectActual
+  bridge := by
+    simp only [countdownInspectActual, realize, same_threshold]
+  variation := ⟨by
+    simpa only [countdownInspectArena, countdownInspectActual, realize, same_threshold] using
+      @countdown_inspect.{u}, countdownInspectErased, countdown_inspect_erasure_rejected⟩
+  sensitivity := sensitivity countdownInspectArena.Law countdownInspectActual countdownInspectErased
+    countdown_inspect_erasure_rejected
+  dependence := countdown_inspect_dependence
+
+def countdownInspectAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@countdown_inspect.{u}) (Realization countdownInspectSignature.{u}) (Type u) Unit where
+  unitName := `D5.S1.Dynamics.ExitCoalgebra.countdown_inspect.audit
+  realizationName := `Reg.D5.S1.Dynamics.ExitCoalgebra.countdownInspectFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨countdownInspectArena⟩
+  objectArena := .source ⟨countdownInspectArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source countdownInspectArena ⟨countdownInspectFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize countdownInspectSignature
+    (fun _ p s => inspect (countdown p.1) p.2 s) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.Dynamics.ExitCoalgebra
+    definition := none
+    coordinates := #[0, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S1.Dynamics.ExitCoalgebra
