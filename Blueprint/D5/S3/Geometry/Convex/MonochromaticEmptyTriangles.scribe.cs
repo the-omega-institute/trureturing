@@ -8,7 +8,7 @@ internal sealed class MonochromaticEmptyTrianglesDocument : IScribeDocumentDefin
 {
     private const string Module = "D5/S3/Geometry/Convex/MonochromaticEmptyTriangles";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/aichholzer2008monochromaticemptytriangles");
+        LibraryNoteRef.Create("D5/L/Convexity/aichholzer2008monochromaticemptytriangles");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An explicit five-fourths lower bound for monochromatic empty triangles.",

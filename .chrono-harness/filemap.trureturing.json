@@ -575,6 +575,8 @@
     {"path": "docs/reports/licenses/leray-hopf-interval-LICENSE.txt", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "docs/reports/licenses/mathlib-subtree-helly/LICENSE.txt", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "docs/reports/licenses/menger-hamiltonian-LICENSE.txt", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": "docs/reports/licenses/monochromatic-empty-triangles/apache/LICENSE.txt", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": "docs/reports/licenses/monochromatic-empty-triangles/cc-by/LICENSE.txt", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "docs/reports/licenses/multilinear-continuity-third-party.md", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "docs/reports/licenses/notik-golomb-archive.md", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "docs/reports/licenses/one-bend-universal.md", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
