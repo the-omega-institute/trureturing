@@ -12,7 +12,7 @@ namespace Reg.D5.S3.Combinatorics.Hamming.ConstantPowerCooling.ExteriorOrbits
 noncomputable section
 
 abbrev signature : Signature where
-  Params := Type × Type
+  Params := Σ _ : Type, Type
   State p := p.1 → p.2 → Prop
   Role := Unit
   finiteRole := inferInstance
@@ -33,7 +33,7 @@ def arena : Arena where
   Law O := ∀ {G P B : Type} [Group G] [Fintype G] [Fintype P] [Fintype B]
     [MulAction G P] [MulAction G B] (R : P → B → Prop)
     (_a : ∀ (g : G) x b, R x b → R (g • x) (g • b)),
-    (∀ y b (h k : G), R (h • y) (k • b) ↔ k⁻¹ * h ∈ offsets G (O.readout () (P,B) R) y b) ∧
+    (∀ y b (h k : G), R (h • y) (k • b) ↔ k⁻¹ * h ∈ offsets G (O.readout () ⟨P,B⟩ R) y b) ∧
     (Fintype.card G = 7 → Fintype.card P = 56 → Fintype.card B = 56 →
       regular R → regular (flip R) →
       trace R (fixed G P) (fixed G B) → trace (flip R) (fixed G B) (fixed G P) →
@@ -50,7 +50,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(Unit,Unit), (fun _ _ => False), (fun _ _ => True), ?_⟩
+  refine ⟨⟨Unit,Unit⟩, (fun _ _ => False), (fun _ _ => True), ?_⟩
   intro h
   exact False.elim ((congrFun (congrFun h ()) ()).mpr trivial)
 
