@@ -66,7 +66,21 @@ internal sealed class ExtensiveObservationDocument : IScribeDocumentDefinition
                             + "coarse output has a target input hole, which the rule "
                             + "preserves. A comparison rule dominates this rule pointwise exactly when "
                             + "it is extensive and fills every coarse-positive target. "
-                            + "The rule is also monotone independently of Support. Its simultaneous locality and exact realization are equivalent to Support.")),
+                            + "The rule is monotone independently of Support.")),
+                    Paragraph(Text(
+                        "Locality is equivalent to ObservationSupport. At a target without "
+                            + "an empty participant, every queried voxel must observe itself "
+                            + "and all voxels of each other participating block. Exact "
+                            + "realization is equivalent to AdmissibleParticipation. Each "
+                            + "target must have an empty participant or participate in its "
+                            + "own update. These are independent tests of the canonical rule.")),
+                    Paragraph(Text(
+                        "Every monotone extensive exact realizing map equals the canonical "
+                            + "rule. At a coarse-negative target, filling all its original "
+                            + "holes except p keeps its coarse bit negative. Extensivity and "
+                            + "exactness then force p to stay unlit, and monotonicity forces "
+                            + "the same for the original input. This applies to comparison "
+                            + "maps regardless of their observation sets.")),
                     Paragraph(Text(
                         "When all blocks are nonempty and each block participates "
                             + "in its own output, each voxel must observe itself "
@@ -86,9 +100,13 @@ internal sealed class ExtensiveObservationDocument : IScribeDocumentDefinition
         Formula j = F.Id("J");
         Formula n = F.Id("N");
         Formula t = F.Id("T");
-        return Disp(Seq(Open, Exists, Sp, t, Comma, Sp, Apply("Local", n, t), Sp, Land, Sp,
-            Apply("Realizes", b, j, t), Sp, Land, Sp, Apply("Extensive", t), Close,
-            Sp, Leftrightarrow, Sp, Apply("Support", b, j, n)));
+        return Disp(new Formula.Aligned([
+            Seq(Open, Open, Exists, Sp, t, Comma, Sp, Apply("Local", n, t), Sp, Land, Sp,
+                Apply("Realizes", b, j, t), Sp, Land, Sp, Apply("Extensive", t), Close,
+                Sp, Leftrightarrow, Sp, Apply("Support", b, j, n), Close, Sp, Land),
+            Seq(Open, Apply("UniqueMonotoneExtensiveLocalRealizer", b, j, n), Sp, Leftrightarrow, Sp,
+                Apply("Support", b, j, n), Close),
+        ]));
     }
 
     private static Formula CanonicalCriterion()
@@ -98,10 +116,13 @@ internal sealed class ExtensiveObservationDocument : IScribeDocumentDefinition
         Formula n = F.Id("N");
         Formula rule = new Formula.Subscript(F.Id("R"), Seq(b, Comma, j));
         return Disp(new Formula.Aligned([
-            Seq(Open, Apply("Local", n, rule), Sp, Land, Sp, Apply("Realizes", b, j, rule),
-                Sp, Leftrightarrow, Sp, Apply("Support", b, j, n), Close, Sp, Land),
+            Seq(Open, Apply("Local", n, rule), Sp, Leftrightarrow, Sp,
+                Apply("ObservationSupport", b, j, n), Close, Sp, Land),
+            Seq(Open, Apply("Realizes", b, j, rule), Sp, Leftrightarrow, Sp,
+                Apply("AdmissibleParticipation", b, j), Close, Sp, Land),
             Seq(Apply("Extensive", rule), Sp, Land, Sp, Apply("Monotone", rule), Sp, Land,
-                Sp, Apply("DominanceCriterion", b, j, rule)),
+                Sp, Apply("DominanceCriterion", b, j, rule), Sp, Land),
+            Seq(Apply("UniqueMonotoneExtensiveRealizer", b, j, rule)),
         ]));
     }
 }

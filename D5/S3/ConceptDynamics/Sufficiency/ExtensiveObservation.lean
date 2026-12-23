@@ -43,6 +43,28 @@ def Support (b : X → I) (J : I → I → Prop) (N : X → Set X) : Prop :=
     (J i i ∧ ∀ p, b p = i → p ∈ N p ∧
       ∀ q, b q ≠ i → J i (b q) → q ∈ N p)
 
+def ObservationSupport (b : X → I) (J : I → I → Prop) (N : X → Set X) : Prop :=
+  ∀ p, ¬ EmptyParticipant b J (b p) →
+    p ∈ N p ∧ ∀ q, b q ≠ b p → J (b p) (b q) → q ∈ N p
+
+def AdmissibleParticipation (b : X → I) (J : I → I → Prop) : Prop :=
+  ∀ i, EmptyParticipant b J i ∨ J i i
+
+private theorem support_split (b : X → I) (J : I → I → Prop) (N : X → Set X) :
+    Support b J N ↔ ObservationSupport b J N ∧ AdmissibleParticipation b J := by
+  classical
+  constructor
+  · intro h
+    refine ⟨?_, fun i => (h i).imp_right And.left⟩
+    intro p hem
+    exact ((h (b p)).resolve_left hem).2 p rfl
+  · rintro ⟨hobs,hpart⟩ i
+    by_cases hem : EmptyParticipant b J i
+    · exact Or.inl hem
+    · refine Or.inr ⟨(hpart i).resolve_left hem, ?_⟩
+      rintro p rfl
+      exact hobs p hem
+
 private theorem participant_nonempty (b : X → I) (J : I → I → Prop) {i j : I}
     (hne : ¬ EmptyParticipant b J i) (hj : J i j) : ∃ q, b q = j := by
   classical
@@ -153,14 +175,14 @@ private theorem rule_true (b : X → I) (J : I → I → Prop) (x : X → Bool) 
   simp [rule]
 
 private theorem rule_local (b : X → I) (J : I → I → Prop) (N : X → Set X)
-    (h : Support b J N) : Local N (rule b J) := by
+    (h : ObservationSupport b J N) : Local N (rule b J) := by
   classical
   intro p x y he
-  rcases h (b p) with hempty | ⟨_,hp⟩
+  by_cases hempty : EmptyParticipant b J (b p)
   · have hx := (rule_true b J x p).mpr (Or.inl hempty)
     have hy := (rule_true b J y p).mpr (Or.inl hempty)
     rw [hx,hy]
-  · obtain ⟨hself,hothers⟩ := hp p rfl
+  · obtain ⟨hself,hothers⟩ := h p hempty
     have hfull (j : I) (hj : J (b p) j) (hne : j ≠ b p) :
         full b x j ↔ full b y j := by
       constructor <;> intro hf q hq
@@ -180,13 +202,13 @@ private theorem rule_local (b : X → I) (J : I → I → Prop) (N : X → Set X
       · exact Or.inr (Or.inl h)
       · exact Or.inr (Or.inr ⟨j,hj,hn,(hfull j hj hn).mpr hf⟩)
 
-private theorem rule_commutes (b : X → I) (J : I → I → Prop) (N : X → Set X)
-    (h : Support b J N) : Commutes b J (rule b J) := by
+private theorem rule_commutes (b : X → I) (J : I → I → Prop)
+    (h : AdmissibleParticipation b J) : Commutes b J (rule b J) := by
   classical
   intro x i
   constructor
   · intro hf
-    rcases h i with he | ⟨hii,_⟩
+    rcases h i with he | hii
     · obtain ⟨j,hj,hempty⟩ := he
       exact ⟨j,hj,fun q hq => False.elim (hempty q hq)⟩
     · by_contra hn
@@ -205,6 +227,48 @@ private theorem rule_commutes (b : X → I) (J : I → I → Prop) (N : X → Se
     by_cases hji : j = i
     · exact Or.inr (Or.inl (hf p (hp.trans hji.symm)))
     · exact Or.inr (Or.inr ⟨j,hp.symm ▸ hj,hp.symm ▸ hji,hf⟩)
+
+private theorem rule_local_required (b : X → I) (J : I → I → Prop) (N : X → Set X)
+    (h : Local N (rule b J)) : ObservationSupport b J N := by
+  classical
+  intro p hem
+  have distinguish (q : X) (x : X → Bool)
+      (hx : rule b J x p = false) (hy : rule b J (fun z => if z = q then true else x z) p = true) :
+      q ∈ N p := by
+    by_contra hn
+    have he := h p x (fun z => if z = q then true else x z) (by
+      intro z hz
+      have hnq : z ≠ q := fun hh => hn (hh ▸ hz)
+      simp [hnq])
+    rw [hx,hy] at he
+    contradiction
+  constructor
+  · apply distinguish p (fun _ => false)
+    · apply Bool.eq_false_iff.mpr
+      intro hr
+      rcases (rule_true b J _ _).mp hr with hh | hh | ⟨j,hj,_,hf⟩
+      · exact hem hh
+      · contradiction
+      · obtain ⟨q,hq⟩ := participant_nonempty b J hem hj
+        exact Bool.false_ne_true (hf q hq)
+    · exact (rule_true b J _ _).mpr (Or.inr (Or.inl (by simp)))
+  · intro q hq hj
+    let x : X → Bool := fun z => decide (b z = b q ∧ z ≠ q)
+    apply distinguish q x
+    · apply Bool.eq_false_iff.mpr
+      intro hr
+      rcases (rule_true b J _ _).mp hr with hh | hp | ⟨j,hj',_,hf⟩
+      · exact hem hh
+      · exact hq ((of_decide_eq_true hp).1.symm)
+      · by_cases hje : j = b q
+        · have hh := hf q hje.symm
+          simp [x] at hh
+        · obtain ⟨z,hz⟩ := participant_nonempty b J hem hj'
+          have hh := hf z hz
+          simp [x,hz,hje] at hh
+    · refine (rule_true b J _ _).mpr (Or.inr (Or.inr ⟨b q,hj,hq,?_⟩))
+      intro z hz
+      by_cases h : z = q <;> simp [h,x,hz]
 
 private theorem rule_extensive (b : X → I) (J : I → I → Prop) : Extensive (rule b J) :=
   fun x p h => (rule_true b J x p).mpr (Or.inr (Or.inl h))
@@ -239,31 +303,83 @@ private theorem rule_dominance (b : X → I) (J : I → I → Prop)
     · exact he x p h
     · exact hpos x (b p) ⟨j,hj,hf⟩ p rfl
 
-/-- The canonical extensive and monotone rule is pointwise least among
-the extensive maps that fill every coarse-positive target. It is local
-and commuting exactly under the observation support condition. -/
+private theorem rule_unique (b : X → I) (J : I → I → Prop) (T : (X → Bool) → X → Bool)
+    (hc : Commutes b J T) (he : Extensive T)
+    (hm : ∀ x y, (∀ q, x q = true → y q = true) → ∀ p, T x p = true → T y p = true) :
+    T = rule b J := by
+  classical
+  funext x p
+  apply Bool.eq_iff_iff.mpr
+  refine ⟨?_, (rule_dominance b J T).mpr ⟨he,fun y i => (hc y i).mpr⟩ x p⟩
+  intro htp
+  by_contra hr
+  have hnot : ¬ coarse b J x (b p) := fun hn =>
+    hr ((rule_dominance b J (rule b J)).mp (fun _ _ h => h) |>.2 x (b p) hn p rfl)
+  have hp : x p ≠ true := fun hx => hr (rule_extensive b J x p hx)
+  let y : X → Bool := fun q => if b q = b p ∧ q ≠ p then true else x q
+  have hxy (q : X) (hq : x q = true) : y q = true := by
+    simp [y,hq]
+  have hty : T y p = true := hm x y hxy p htp
+  apply hnot
+  obtain ⟨j,hj,hfull⟩ := (hc y (b p)).mp (by
+    intro q hq
+    by_cases hqp : q = p
+    · rwa [hqp]
+    · apply he
+      simp [y,hq,hqp])
+  refine ⟨j,hj,?_⟩
+  intro q hq
+  by_cases hji : j = b p
+  · have hyp := hfull p hji.symm
+    exact False.elim (hp (by simpa [y] using hyp))
+  · simpa [y,hq,hji] using hfull q hq
+
+/-- The canonical rule has exact separate criteria for locality and commutation.
+Its domination condition uses only the positive coarse implication, and every
+monotone extensive exact commutor equals it. -/
 theorem canonical_rule (b : X → I) (J : I → I → Prop) (N : X → Set X) :
-    (Local N (rule b J) ∧ Commutes b J (rule b J) ↔ Support b J N) ∧
+    (Local N (rule b J) ↔ ObservationSupport b J N) ∧
+      (Commutes b J (rule b J) ↔ AdmissibleParticipation b J) ∧
       Extensive (rule b J) ∧
       (∀ x y, (∀ q, x q = true → y q = true) → ∀ p, rule b J x p = true → rule b J y p = true) ∧
       (∀ T, (∀ x p, rule b J x p = true → T x p = true) ↔
-        Extensive T ∧ ∀ x i, coarse b J x i → full b (T x) i) :=
-  ⟨⟨fun h => support_required b J N (rule b J) h.1 h.2 (rule_extensive b J),
-      fun h => ⟨rule_local b J N h, rule_commutes b J N h⟩⟩,
-    rule_extensive b J, rule_monotone b J, rule_dominance b J⟩
+        Extensive T ∧ ∀ x i, coarse b J x i → full b (T x) i) ∧
+      (∀ T, Commutes b J T → Extensive T →
+        (∀ x y, (∀ q, x q = true → y q = true) → ∀ p, T x p = true → T y p = true) →
+        T = rule b J) := by
+  classical
+  refine ⟨⟨rule_local_required b J N,rule_local b J N⟩, ⟨?_,rule_commutes b J⟩,
+    rule_extensive b J,rule_monotone b J,rule_dominance b J,rule_unique b J⟩
+  intro hc i
+  by_cases hem : EmptyParticipant b J i
+  · exact Or.inl hem
+  · exact Or.inr (own_participates b J _ hc (rule_extensive b J) i hem)
 
 /-- Exact support is necessary and sufficient for arbitrary block maps,
 participation relations and observation sets, with vacuous fullness for
 empty blocks. -/
 theorem realizes_iff (b : X → I) (J : I → I → Prop) (N : X → Set X) :
-    (∃ T, Local N T ∧ Commutes b J T ∧ Extensive T) ↔ Support b J N := by
+    ((∃ T, Local N T ∧ Commutes b J T ∧ Extensive T) ↔ Support b J N) ∧
+      ((∃! T, Local N T ∧ Commutes b J T ∧ Extensive T ∧
+        (∀ x y, (∀ q, x q = true → y q = true) → ∀ p, T x p = true → T y p = true)) ↔
+        Support b J N) := by
+  have canonical := canonical_rule b J N
+  have hex : (∃ T, Local N T ∧ Commutes b J T ∧ Extensive T) ↔ Support b J N := by
+    constructor
+    · rintro ⟨T,hl,hc,he⟩
+      exact support_required b J N T hl hc he
+    · intro h
+      obtain ⟨hl,hr⟩ := (support_split b J N).mp h
+      exact ⟨rule b J,canonical.1.mpr hl,canonical.2.1.mpr hr,canonical.2.2.1⟩
+  refine ⟨hex,?_⟩
   constructor
-  · rintro ⟨T,hl,hc,he⟩
-    exact support_required b J N T hl hc he
+  · rintro ⟨T,⟨hl,hc,he,_⟩,_⟩
+    exact hex.mp ⟨T,hl,hc,he⟩
   · intro h
-    have hc := canonical_rule b J N
-    obtain ⟨hl,hr⟩ := hc.1.mpr h
-    exact ⟨rule b J,hl,hr,hc.2.1⟩
+    obtain ⟨hl,hr⟩ := (support_split b J N).mp h
+    exact ⟨rule b J,⟨canonical.1.mpr hl,canonical.2.1.mpr hr,
+      canonical.2.2.1,canonical.2.2.2.1⟩,
+      fun T ht => canonical.2.2.2.2.2 T ht.2.1 ht.2.2.1 ht.2.2.2⟩
 
 #print axioms canonical_rule
 #print axioms realizes_iff

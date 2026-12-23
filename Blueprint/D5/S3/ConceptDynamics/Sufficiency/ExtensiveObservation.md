@@ -6,7 +6,7 @@ Exact required observations for extensive local realization with full-block read
 
 **Theorem 1.1 (Necessary and sufficient observation support).**
 
-$$(\exists T, \operatorname{Local}\left(N, T\right) \land \operatorname{Realizes}\left(b, J, T\right) \land \operatorname{Extensive}\left(T\right)) \Leftrightarrow \operatorname{Support}\left(b, J, N\right)$$
+$$\begin{aligned}((\exists T, \operatorname{Local}\left(N, T\right) \land \operatorname{Realizes}\left(b, J, T\right) \land \operatorname{Extensive}\left(T\right)) \Leftrightarrow \operatorname{Support}\left(b, J, N\right)) \land\\(\operatorname{UniqueMonotoneExtensiveLocalRealizer}\left(b, J, N\right) \Leftrightarrow \operatorname{Support}\left(b, J, N\right))\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/Sufficiency/ExtensiveObservation.realizes_iff` (`✓ std3`). ∎
 
@@ -22,7 +22,7 @@ For a target without an empty participant, force observation of a voxel q in ano
 
 **Theorem 1.2 (A monotone least extensive realizing rule).**
 
-$$\begin{aligned}(\operatorname{Local}\left(N, R_{b,J}\right) \land \operatorname{Realizes}\left(b, J, R_{b,J}\right) \Leftrightarrow \operatorname{Support}\left(b, J, N\right)) \land\\\operatorname{Extensive}\left(R_{b,J}\right) \land \operatorname{Monotone}\left(R_{b,J}\right) \land \operatorname{DominanceCriterion}\left(b, J, R_{b,J}\right)\end{aligned}$$
+$$\begin{aligned}(\operatorname{Local}\left(N, R_{b,J}\right) \Leftrightarrow \operatorname{ObservationSupport}\left(b, J, N\right)) \land\\(\operatorname{Realizes}\left(b, J, R_{b,J}\right) \Leftrightarrow \operatorname{AdmissibleParticipation}\left(b, J\right)) \land\\\operatorname{Extensive}\left(R_{b,J}\right) \land \operatorname{Monotone}\left(R_{b,J}\right) \land \operatorname{DominanceCriterion}\left(b, J, R_{b,J}\right) \land\\\operatorname{UniqueMonotoneExtensiveRealizer}\left(b, J, R_{b,J}\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/Sufficiency/ExtensiveObservation.canonical_rule` (`✓ std3`). ∎
 
@@ -30,7 +30,11 @@ $$\begin{aligned}(\operatorname{Local}\left(N, R_{b,J}\right) \land \operatornam
 
 *Commentary.*
 
-The rule ORs the presence of an empty participating block, the queried input voxel, and full occupancy of another participating block. Under Support this rule is local, since the first case is constant and the remaining tests use only the prescribed observations. Full coarse output forces each target voxel lit. Under Support, a negative coarse output has a target input hole, which the rule preserves. A comparison rule dominates this rule pointwise exactly when it is extensive and fills every coarse-positive target. The rule is also monotone independently of Support. Its simultaneous locality and exact realization are equivalent to Support.
+The rule ORs the presence of an empty participating block, the queried input voxel, and full occupancy of another participating block. Under Support this rule is local, since the first case is constant and the remaining tests use only the prescribed observations. Full coarse output forces each target voxel lit. Under Support, a negative coarse output has a target input hole, which the rule preserves. A comparison rule dominates this rule pointwise exactly when it is extensive and fills every coarse-positive target. The rule is monotone independently of Support.
+
+Locality is equivalent to ObservationSupport. At a target without an empty participant, every queried voxel must observe itself and all voxels of each other participating block. Exact realization is equivalent to AdmissibleParticipation. Each target must have an empty participant or participate in its own update. These are independent tests of the canonical rule.
+
+Every monotone extensive exact realizing map equals the canonical rule. At a coarse-negative target, filling all its original holes except p keeps its coarse bit negative. Extensivity and exactness then force p to stay unlit, and monotonicity forces the same for the original input. This applies to comparison maps regardless of their observation sets.
 
 When all blocks are nonempty and each block participates in its own output, each voxel must observe itself and every voxel of each other participating block. The rule has no need to read the remaining voxels of its own block. This result specifies observation support for arbitrary sets of voxels. It does not identify a finite computation for infinite observation sets.
 

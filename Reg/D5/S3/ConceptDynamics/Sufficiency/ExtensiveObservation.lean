@@ -72,12 +72,15 @@ private theorem no_support_empty :
 abbrev supportArena : Arena where
   signature := signature.{u}
   Law R := ∀ {X : Type u} {I : Type v} (b : X → I) (J : I → I → Prop) (N : X → Set X),
-    (∃ T, Local (R.readout () X N) T ∧ Commutes b J T ∧ Extensive T) ↔ Support b J N
+    ((∃ T, Local (R.readout () X N) T ∧ Commutes b J T ∧ Extensive T) ↔ Support b J N) ∧
+      ((∃! T, Local N T ∧ Commutes b J T ∧ Extensive T ∧
+        (∀ x y, (∀ q, x q = true → y q = true) → ∀ p, T x p = true → T y p = true)) ↔
+        Support b J N)
 
 private theorem support_rejected : ¬ supportArena.{u,v}.Law rejected := by
   intro h
-  obtain ⟨T,hl,hc,he⟩ := (h _ _ _).mpr support_univ.{u,v}
-  exact no_support_empty.{u,v} ((realizes_iff _ _ _).mp ⟨T,hl,hc,he⟩)
+  obtain ⟨T,hl,hc,he⟩ := (h _ _ _).1.mpr support_univ.{u,v}
+  exact no_support_empty.{u,v} ((realizes_iff _ _ _).1.mp ⟨T,hl,hc,he⟩)
 
 def supportFamily : Registration supportArena.{u,v} (type_of% @realizes_iff.{u,v}) where
   actual := actual
@@ -109,7 +112,7 @@ def supportRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg", "body",
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "body",
         "fn", "arg", "fn", "arg"]
       stateBinder := 4
       functionOperand := false
@@ -122,18 +125,23 @@ def supportRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
 abbrev canonicalArena : Arena where
   signature := signature.{u}
   Law R := ∀ {X : Type u} {I : Type v} (b : X → I) (J : I → I → Prop) (N : X → Set X),
-    (Local (R.readout () X N) (rule b J) ∧ Commutes b J (rule b J) ↔ Support b J N) ∧
+    (Local (R.readout () X N) (rule b J) ↔ ObservationSupport b J N) ∧
+      (Commutes b J (rule b J) ↔ AdmissibleParticipation b J) ∧
       Extensive (rule b J) ∧
       (∀ x y, (∀ q, x q = true → y q = true) → ∀ p, rule b J x p = true → rule b J y p = true) ∧
       (∀ T, (∀ x p, rule b J x p = true → T x p = true) ↔
-        Extensive T ∧ ∀ x i, coarse b J x i → full b (T x) i)
+        Extensive T ∧ ∀ x i, coarse b J x i → full b (T x) i) ∧
+      (∀ T, Commutes b J T → Extensive T →
+        (∀ x y, (∀ q, x q = true → y q = true) → ∀ p, T x p = true → T y p = true) →
+        T = rule b J)
 
 private theorem canonical_rejected : ¬ canonicalArena.{u,v}.Law rejected := by
   intro h
   have hh := h (X := ULift.{u} Unit) (I := ULift.{v} Unit) (fun _ => ⟨()⟩)
     (fun _ _ => True) (fun _ => Set.univ)
-  obtain ⟨hl,hc⟩ := hh.1.mpr support_univ
-  exact no_support_empty.{u,v} ((realizes_iff _ _ _).mp ⟨rule _ _,hl,hc,hh.2.1⟩)
+  have hl := hh.1.mpr (fun p _ => ⟨Set.mem_univ p,fun q _ _ => Set.mem_univ q⟩)
+  have hc := hh.2.1.mpr (fun _ => Or.inr trivial)
+  exact no_support_empty.{u,v} ((realizes_iff _ _ _).1.mp ⟨rule _ _,hl,hc,hh.2.2.1⟩)
 
 def canonicalFamily :
     Registration canonicalArena.{u,v} (type_of% @canonical_rule.{u,v}) where
@@ -166,8 +174,7 @@ def canonicalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
-        "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none
