@@ -3,12 +3,15 @@ import D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 import D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
 import Reg.Support.DependentFamily
 
-/-! Source-bound audits of the lower bound on the rank of a fair law.
+/-! Source-bound audits of the lower bound on the rank of a fair law and of its equality case.
 
 The audited observation is the bound `1 + 2 ^ (N - 1) * rankFactor N`, as a function of the
-number `N` of cells, in the bound on the rank of a fair law and in the bound on the dimension of
-a feature map of a nonnegative marginal reading. Each rejected law replaces the observation by
-the constant `6` and fails on the product reading of one cell, whose least feature rank is `5`. -/
+number `N` of cells, in the bound on the rank of a fair law, in the bound on the dimension of a
+feature map of a nonnegative marginal reading and in the equality case of the rank bound. In the
+two bounds the rejected law replaces the observation by the constant `6` and fails on the product
+reading of one cell, whose least feature rank is `5`. In the equality case it replaces the
+observation by the constant `25` and fails on the uniform law on all four sets of two cells,
+whose rank is `25`, whose code has `4` members and for which `N + 2 = 4` is not `2 * 4`. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 
@@ -21,7 +24,8 @@ open _root_.D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
 open _root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank (productReading)
 open _root_.D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open scoped Quaternion InnerProductSpace
+open _root_.D5.S3.Quantum.AURICOmega.Products.MarginalReadingCodeLaws
+open scoped Quaternion InnerProductSpace symmDiff
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -197,6 +201,117 @@ def rank_lower_bound_dim_registration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The bound, as a function of the number of cells, in the equality case of the rank bound. -/
+namespace EqualityBound
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ N => 1 + 2 ^ (N - 1) * rankFactor N) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => 25) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ}, 1 ≤ N → ∀ {c : Finset (Fin N) → ℝ}, IsFairLaw c →
+    (∀ A, 0 ≤ mixture c 1 (signFlip A)) → ∑ S with 0 < c S, 4 ^ S.card = r.readout () () N →
+    ∃ K : Finset (Finset (Fin N)), ∃ k, ∅ ∈ K ∧ (∀ S ∈ K, ∀ T ∈ K, S ∆ T ∈ K) ∧
+      c = codeLaw K ∧ K.card = 2 ^ k ∧
+      (N % 4 = 0 ∨ N % 4 = 1 → mixture c 1 (signFlip Finset.univ) = 0) ∧
+      ((N % 4 = 0 → N = 2 ^ k) ∧ (N % 4 = 1 → N + 3 = 2 ^ (k + 1)) ∧
+        (N % 4 = 2 → N + 2 = 2 ^ (k + 1)) ∧ (N % 4 = 3 → N + 1 = 2 ^ k)) ∧
+      ∀ S ∈ K, S ≠ ∅ →
+        (N % 4 = 0 → 2 * (S.card : ℤ) = N + 1 - (-1) ^ S.card) ∧
+        (N % 4 = 1 → 2 * (S.card : ℤ) = N + 2 + (-1) ^ S.card) ∧
+        (N % 4 = 2 → 2 * S.card = N + 2) ∧ (N % 4 = 3 → 2 * S.card = N + 1)
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have hcl : ∀ S ∈ (Finset.univ : Finset (Finset (Fin 2))), ∀ T ∈ Finset.univ, S ∆ T ∈ Finset.univ :=
+    fun _ _ _ _ => Finset.mem_univ _
+  have hc : IsFairLaw (codeLaw (Finset.univ : Finset (Finset (Fin 2)))) :=
+    (isFairLaw_codeLaw_iff hcl).2 fun a => ⟨{a}, Finset.mem_univ _, Finset.mem_singleton_self a⟩
+  have hf : ∀ A, 0 ≤ mixture (codeLaw (Finset.univ : Finset (Finset (Fin 2)))) 1 (signFlip A) := by
+    intro A
+    rw [mixture_one_flip_codeLaw (Finset.mem_univ _) hcl]
+    split_ifs <;> norm_num
+  have hr : ∑ S with 0 < codeLaw (Finset.univ : Finset (Finset (Fin 2))) S, 4 ^ S.card = 25 := by
+    rw [rank_codeLaw]
+    decide
+  obtain ⟨K, k, hK0, -, hcK, hk, -, ⟨-, -, h2, -⟩, -⟩ := h (N := 2) (by norm_num) hc hf hr
+  have h0 := congrFun hcK ∅
+  simp only [codeLaw, Finset.mem_univ, hK0, ↓reduceIte, Finset.card_univ, Fintype.card_finset,
+    Fintype.card_fin] at h0
+  have hcard : K.card = 4 := by
+    have hpos : (0 : ℝ) < K.card := Nat.cast_pos.mpr (Finset.card_pos.mpr ⟨∅, hK0⟩)
+    field_simp at h0
+    have h4 : K.card = 2 ^ 2 := by exact_mod_cast h0
+    simpa using h4
+  have e := h2 (by norm_num)
+  rw [pow_succ, ← hk, hcard] at e
+  omega
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  exact ⟨(), 1, 2, by decide⟩
+
+def source_registration : Registration arena (type_of% @eq_rank_bound) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@eq_rank_bound, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end EqualityBound
+
+def eq_rank_bound_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@eq_rank_bound) (Realization EqualityBound.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound.eq_rank_bound_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound.EqualityBound.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨EqualityBound.arena⟩
+  objectArena := .source ⟨EqualityBound.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source EqualityBound.arena ⟨EqualityBound.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize EqualityBound.signature (fun _ _ N => 1 + 2 ^ (N - 1) * rankFactor N) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

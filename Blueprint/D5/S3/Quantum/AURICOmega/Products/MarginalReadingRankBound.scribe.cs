@@ -65,12 +65,39 @@ internal sealed class MarginalReadingRankBoundDocument : IScribeDocumentDefiniti
 
     private static Formula AtLeastOne { get; } = Seq(D(1), Sp, Le, Sp, N, Sp, Implies, Esc);
 
+    private static Formula K { get; } = F.Id("K");
+
+    private static Formula T { get; } = F.Id("T");
+
+    private static Formula A { get; } = F.Id("A");
+
+    private static Formula SmallK { get; } = F.Id("k");
+
+    private static Formula SymmDiff(Formula first, Formula second) =>
+        Seq(Open, first, Sp, Setminus, Sp, second, Close, Sp, Cup, Sp, Open, second, Sp, Setminus, Sp, first, Close);
+
+    private static Formula Closed { get; } =
+        Seq(Open, Forall, Sp, S, Sp, InMacro, Sp, K, Comma, Sp, Forall, Sp, T, Sp, InMacro, Sp, K, Comma, Sp,
+            SymmDiff(S, T), Sp, InMacro, Sp, K, Close);
+
+    private static Formula CodeLaw { get; } = Subscript(Seq(Operatorname, Grp(F.Id("codeLaw"))), K);
+
+    private static Formula PowK(Formula exponent) => Superscript(D(2), exponent);
+
+    private static Formula Case(byte residue, params Formula[] claim) =>
+        Seq(Open, Congruent(residue), Sp, Implies, Sp, Seq(claim), Close);
+
+    private static Formula TwiceSize { get; } = Seq(D(2), Card(S));
+
+    private static Formula Sign { get; } = Superscript(Seq(Open, Minus, D(1), Close), Card(S));
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A fair law on N >= 1 unit-quaternion cells in which no set is heavier than the empty set and "
         + "whose flip value at the set of all cells is nonnegative has rank at least "
         + "1 + 2^(N - 1) rankFactor(N); hence every feature map of a nonnegative marginal reading has at "
-        + "least this dimension.",
-        H("A lower bound on the rank of a fair law"),
+        + "least this dimension. With all flip values nonnegative, equality forces the uniform law on a "
+        + "linear binary code with 2^k members, tight set sizes and a fixed relation between N and k.",
+        H("A lower bound on the rank of a fair law and its equality case"),
         Blocks(
             Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-factor"),
                 DeclarationHandle.Create(Prefix + "rankFactor"),
@@ -135,12 +162,64 @@ internal sealed class MarginalReadingRankBoundDocument : IScribeDocumentDefiniti
                         + "on each single cell has rank 4 + 4 = 8 < 17; the single cells are heavier than "
                         + "the empty set, and the flip value at the set of both cells is -1.")),
                     Paragraph(Text(
-                        "Checked by hand and not part of the formal statement: the bound is attained for "
-                        + "N = 1, ..., 8, by uniform laws on linear binary codes, of ranks 5, 17, 49, "
-                        + "145, 385, 769, 1793 and 4865. "
-                        + "Since rankFactor(N) >= 4 N, the bound is at least 1 + N 2^(N + 1), and it is at "
+                        "The page on simplex-type codes proves that the bound is the least feature dimension "
+                        + "of a nonnegative marginal reading exactly when 2^K - 3 <= N <= 2^K for some "
+                        + "K >= 2; this covers N = 1, ..., 8, with the values 5, 17, 49, 145, 385, 769, 1793 "
+                        + "and 4865. The next theorem shows that only uniform laws on linear binary codes "
+                        + "can attain it. Checked by hand and not part of the formal statement: since "
+                        + "rankFactor(N) >= 4 N, the bound is at least 1 + N 2^(N + 1), and it is at "
                         + "least 1 + 16 C(N, 2), where C(N, 2) = N (N - 1)/2 is the number of pairs of "
                         + "cells."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-equality"),
+                DeclarationHandle.Create(Prefix + "eq_rank_bound"),
+                H("Equality in the rank bound forces a uniform law on a linear code"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, AtLeastOne,
+                    Forall, Sp, C, Colon, Superscript(D(2), FinN), Sp, To, Sp, Reals, Comma, Esc,
+                    Operatorname, Grp(F.Id("IsFairLaw")), Open, C, Close, Sp, Land, Sp,
+                    Open, Forall, Sp, A, Sp, Subseteq, Sp, FinN, Comma, Sp, D(0), Sp, Le, Sp, FlipValue(A), Close,
+                    Sp, Land, Sp, Rank, Sp, Eq, Sp, Bound, Sp, Implies, Esc,
+                    Exists, Sp, K, Sp, Subseteq, Sp, Superscript(D(2), FinN), Comma, Sp,
+                    Exists, Sp, SmallK, Sp, InMacro, Sp, Naturals, Comma, Sp,
+                    Emptyset, Sp, InMacro, Sp, K, Sp, Land, Sp, Closed, Sp, Land, Sp,
+                    C, Sp, Eq, Sp, CodeLaw, Sp, Land, Sp, Card(K), Sp, Eq, Sp, PowK(SmallK), Sp, Land, Esc,
+                    Open, Congruent(0), Sp, Lor, Sp, Congruent(1), Sp, Implies, Sp,
+                    FlipValue(FinN), Sp, Eq, Sp, D(0), Close, Sp, Land, Esc,
+                    Case(0, N, Sp, Eq, Sp, PowK(SmallK)), Sp, Land, Sp,
+                    Case(1, N, Sp, Plus, Sp, D(3), Sp, Eq, Sp, PowK(Seq(SmallK, Sp, Plus, Sp, D(1)))), Sp, Land, Esc,
+                    Case(2, N, Sp, Plus, Sp, D(2), Sp, Eq, Sp, PowK(Seq(SmallK, Sp, Plus, Sp, D(1)))), Sp, Land, Sp,
+                    Case(3, N, Sp, Plus, Sp, D(1), Sp, Eq, Sp, PowK(SmallK)), Sp, Land, Esc,
+                    Forall, Sp, S, Sp, InMacro, Sp, K, Comma, Sp, S, Sp, Neq, Sp, Emptyset, Sp, Implies, Esc,
+                    Case(0, TwiceSize, Sp, Eq, Sp, N, Sp, Plus, Sp, D(1), Sp, Minus, Sp, Sign), Sp, Land, Sp,
+                    Case(1, TwiceSize, Sp, Eq, Sp, N, Sp, Plus, Sp, D(2), Sp, Plus, Sp, Sign), Sp, Land, Esc,
+                    Case(2, TwiceSize, Sp, Eq, Sp, N, Sp, Plus, Sp, D(2)), Sp, Land, Sp,
+                    Case(3, TwiceSize, Sp, Eq, Sp, N, Sp, Plus, Sp, D(1))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let c be a fair law on N >= 1 cells whose flip values are all nonnegative and whose "
+                        + "rank equals 1 + 2^(N - 1) rankFactor(N). In the proof of the bound the rank exceeds "
+                        + "the bound by a sum of nonnegative gaps, one for each set, plus p times the flip "
+                        + "value at the set of all cells times a positive factor, where p is the parity weight "
+                        + "of the previous theorem. Equality makes every term zero. A zero gap at a nonempty "
+                        + "set of positive weight forces its weight to equal the weight of the empty set and "
+                        + "its size k to be one where 2^N q(k) = 2 * 4^k, so every positive weight equals the "
+                        + "weight of the empty set and the set sizes are tight; and p > 0 when N leaves "
+                        + "remainder 0 or 1 on division by 4, so then the flip value at the set of all cells "
+                        + "vanishes. By the rigidity theorem on the page on code laws, c is then the uniform "
+                        + "law on a linear code K. Its flip values are 0 and 1 and add up to 2^N c(empty set) "
+                        + "= 2^N/|K|, so |K| divides 2^N and |K| = 2^k. Summing the tight sizes against the "
+                        + "mean set size N/2 and the vanishing flip value gives the relation between N and k: "
+                        + "N = 2^k, N + 3 = 2^(k + 1), N + 2 = 2^(k + 1) or N + 1 = 2^k when N leaves "
+                        + "remainder 0, 1, 2 or 3 on division by 4. The size formulas are equations between "
+                        + "integers.")),
+                    Paragraph(Text(
+                        "In each residue class the relation gives N = 2^K - j with K = k or K = k + 1 and j "
+                        + "between 0 and 3, and N >= 1 rules out K < 2, so 2^K - 3 <= N <= 2^K for some "
+                        + "K >= 2. The page on simplex-type codes carries out this step and proves that the "
+                        + "bound is attained for every such N; in particular it is not attained for "
+                        + "N = 9, 10, 11 or 12."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-dimension"),
                 DeclarationHandle.Create(Prefix + "rank_lower_bound_dim"),

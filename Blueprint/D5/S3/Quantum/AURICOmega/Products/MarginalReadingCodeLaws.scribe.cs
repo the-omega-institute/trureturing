@@ -37,6 +37,23 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
 
     private static Formula Naturals { get; } = Seq(Mathbb, Grp(F.Id("N")));
 
+    private static Formula Reals { get; } = Seq(Mathbb, Grp(F.Id("R")));
+
+    private static Formula C { get; } = F.Id("c");
+
+    private static Formula Value(Formula set) => Seq(C, Open, set, Close);
+
+    private static Formula WeightFlip(Formula set) =>
+        Seq(Subscript(Op("mixture"), C), Pair(D(1), Flip(set)));
+
+    private static Formula ForallSets(Formula set) => Seq(Forall, Sp, set, Sp, Subseteq, Sp, Fin(N), Comma, Sp);
+
+    private static Formula FlipsNonneg { get; } =
+        Seq(Open, ForallSets(A), D(0), Sp, Le, Sp, WeightFlip(A), Close);
+
+    private static Formula Weights { get; } =
+        Seq(Forall, Sp, C, Colon, Superscript(D(2), Fin(N)), Sp, To, Sp, Reals, Comma, Esc);
+
     private static Formula Card(Formula set) => Seq(Lvert, Sp, set, Sp, Rvert);
 
     private static Formula Law(Formula family) => Subscript(Op("codeLaw"), family);
@@ -76,8 +93,10 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The uniform law on a linear binary code has flip values 0 and 1, is a fair law exactly when the code "
-        + "covers every cell, and has rank the sum of 4^|S| over the code.",
-        H("Code laws: flip values, fairness and rank"),
+        + "covers every cell, and has rank the sum of 4^|S| over the code; conversely, nonnegative weights of "
+        + "total one with nonnegative flip values are such a law exactly when every set of positive weight "
+        + "carries the weight of the empty set.",
+        H("Code laws: flip values, fairness, rank and rigidity"),
         Blocks(
             Describe.Lean(DescribeId.Create("marginal-reading-code-laws-code-law"),
                 DeclarationHandle.Create(Prefix + "codeLaw"),
@@ -185,9 +204,72 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
                         + "the rank bound, so for one to eight cells that bound is the least feature dimension "
                         + "of a nonnegative marginal reading.")),
                     Paragraph(Text(
-                        "Also checked by hand and not part of the formal statement: for N = 9 the bound "
-                        + "1 + 2^8 * 44 = 11265 is not attained by any fair law with nonnegative flip values; "
-                        + "an exact search found the least rank 12289. Whether the codes above are the only "
-                        + "minimizers, up to renaming the cells, is not known here."))),
+                        "By the equality case on the page on the rank bound, a fair law with nonnegative flip "
+                        + "values that attains the bound is the code law of a linear code with 2^k members "
+                        + "whose sizes are fixed there, and the page on simplex-type codes proves that the "
+                        + "bound is attained exactly when 2^K - 3 <= N <= 2^K for some K >= 2. For N = 9 the "
+                        + "equality case requires 12 = 2^(k + 1), which is impossible, so the bound "
+                        + "1 + 2^8 * 44 = 11265 is not attained. Checked by hand and not part of the formal "
+                        + "statement: an exact search found the least rank 12289 for N = 9. Whether the codes "
+                        + "above are the only linear codes with these sizes, up to renaming the cells, is not "
+                        + "proved here."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-code-laws-period"),
+                DeclarationHandle.Create(Prefix + "apply_symmDiff_of_eq_empty"),
+                H("A set as heavy as the empty set is a period of the weights"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, Weights,
+                    FlipsNonneg, Sp, Implies, Esc,
+                    ForallSets(S), Value(S), Sp, Eq, Sp, Value(Emptyset), Sp, Implies, Sp,
+                    ForallSets(T), Value(SymmDiff(S, T)), Sp, Eq, Sp, Value(T)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let c be weights on the sets of N cells whose flip values mixture_c(1, signFlip(A)), "
+                        + "the sums over S of c(S) (-1)^|S cap A|, are all nonnegative. Every set S with "
+                        + "c(S) = c(empty set) is a period of c: the symmetric difference of S and any set T "
+                        + "has the weight of T. By the weight bounds, c(S) = c(empty set) holds exactly when "
+                        + "the flip value vanishes at every A that meets S in an odd number of cells. The sign "
+                        + "(-1)^|(S symmetric difference T) cap A| is (-1)^|S cap A| (-1)^|T cap A|, and the "
+                        + "first factor is 1 wherever the flip value is not zero. Since 2^N c(T) is the sum "
+                        + "over A of (-1)^|T cap A| times the flip value at A, the weights of the symmetric "
+                        + "difference and of T agree.")),
+                    Paragraph(Text(
+                        "The flip values are needed; this example is checked by hand and not part of the "
+                        + "formal statement. On two cells the weights 1, 1, 0, 1 on the empty set, {0}, {1} "
+                        + "and {0, 1} give c({0}) = c(empty set) but c({0, 1}) = 1 and c({1}) = 0; their flip "
+                        + "value at {0} is -1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-code-laws-rigidity"),
+                DeclarationHandle.Create(Prefix + "eq_empty_of_pos_iff_exists_codeLaw"),
+                H("Flat laws with nonnegative flip values are code laws"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, Weights,
+                    Open, ForallSets(S), D(0), Sp, Le, Sp, Value(S), Close, Sp, Land, Sp,
+                    Subscript(Sum, Seq(S, Sp, Subseteq, Sp, Fin(N))), Sp, Value(S), Sp, Eq, Sp, D(1), Sp, Land, Sp,
+                    FlipsNonneg, Sp, Implies, Esc,
+                    Open, Open, ForallSets(S), D(0), Sp, Lt, Sp, Value(S), Sp, Implies, Sp,
+                    Value(S), Sp, Eq, Sp, Value(Emptyset), Close, Sp, Iff, Esc,
+                    Exists, Sp, K, Sp, Subseteq, Sp, Superscript(D(2), Fin(N)), Comma, Sp,
+                    ContainsEmpty, Sp, Land, Sp, Closed, Sp, Land, Sp, C, Sp, Eq, Sp, Law(K), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let c be nonnegative weights of total one on the sets of N cells whose flip values "
+                        + "are all nonnegative. Every set of positive weight carries the weight of the empty "
+                        + "set exactly when c is the code law of a linear code K, a family containing the "
+                        + "empty set and closed under symmetric difference. For the forward direction K is "
+                        + "the set of sets of positive weight. The empty set has positive weight because it "
+                        + "is the heaviest set and the total is one, every member has weight c(empty set), "
+                        + "so c(empty set) = 1/|K|, and K is closed because each member is a period of c by "
+                        + "the previous theorem. The converse holds because a code law gives the same weight "
+                        + "1/|K| to every member of K.")),
+                    Paragraph(Text(
+                        "Each hypothesis is needed; these examples are checked by hand and not part of the "
+                        + "formal statement. On two cells the weights 1/3 on the empty set, {0} and {1} are "
+                        + "flat, but their flip value at {0, 1} is -1/3 and their support is not closed. On "
+                        + "one cell the weights 3/2 on the empty set and -1/2 on the cell have nonnegative "
+                        + "flip values and total one, are flat, and are not a code law. The zero weights have "
+                        + "total zero, are flat, have nonnegative flip values and are not a code law."))),
                 DescribeRole.Theorem))));
 }
