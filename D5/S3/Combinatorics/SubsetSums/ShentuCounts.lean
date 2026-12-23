@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/SubsetSums/ShentuCounts
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Data.Finset.Powerset,mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Basic]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/SubsetSums/ShentuCounts.result; instance=D5/S3/Combinatorics/SubsetSums/ShentuCounts.initial
    digest: Shentu’s subset count exceeds its index from the eighth term onward. -/
 
 import Mathlib.Data.Finset.Powerset
