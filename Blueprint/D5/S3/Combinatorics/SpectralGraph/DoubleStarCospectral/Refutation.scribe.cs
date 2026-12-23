@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SpectralGraph.DoubleSt
 internal sealed class RefutationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/barrancabarrus2025doublestars");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/AdjacencyProduct/barrancabarrus2025doublestars");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Refutation at thirty-four leaves",

@@ -17,7 +17,7 @@ cospectral to the double star P2(1,n)*, arXiv:2506.06934v1, page 10,
 Section 4, conjecture that P2(4,k) has multiple nonisomorphic cospectral
 mates for every integer k greater than two.
 
-The [source note](../Library/GraphInvariants/barrancabarrus2025doublestars.md)
+The [source note](../Library/AdjacencyProduct/barrancabarrus2025doublestars.md)
 records the fixed edition. The [formalization issue](https://github.com/the-omega-institute/trureturing/issues/46510)
 and [Lean4Human target](https://lean4human.org/en/problems/L4H-20261222-172203-FEBA-DoubleStarFourLeavesTwoCospectralMates)
 give the exact claim.
@@ -29,6 +29,14 @@ give the exact claim.
 | Two cospectral mates | Existential graphs G and H, with equal adjacency characteristic polynomials to the double star |
 | Both are mates of the original and not isomorphic to each other | Three empty graph-isomorphism types |
 | Refutation | `Refutation.result : ¬ Refutation.claim` |
+
+## Motivation
+
+The adjacency spectrum can identify a graph's isomorphism class or leave multiple distinct classes. The conjecture predicts multiple other classes uniformly for this double-star family.
+
+## Gap
+
+To refute the universal claim it suffices to find one allowed parameter with at most one other cospectral isomorphism class.
 
 ## Route
 
@@ -61,9 +69,18 @@ five-vertex path form. There is at most one non-original isomorphism
 class and hence no pair of the asserted mates. This upper bound alone
 suffices for the refutation.
 
+## Falsifier
+
+Two mutually nonisomorphic, non-original graphs with the adjacency characteristic polynomial of the forty-vertex double star would contradict the bound at k = 34.
+
+## Evidence
+
+The [refutation blueprint](../Blueprint/D5/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation.md) links the spectral, rank-two and blow-up arguments to the frozen result.
+
 ## Triage
 
-The result refutes the universal conjecture and establishes the
-at-most-one bound at k = 34. The five-vertex path form is the only possible
-non-original isomorphism class, but its actual cospectrality is not needed
-and has not been proved here. Other parameters remain outside this classification.
+The result refutes the universal conjecture and establishes the at-most-one bound at k = 34.
+
+## ASSUMED-UNVERIFIED
+
+Actual cospectrality of the remaining five-vertex path blow-up is unverified. Other parameters remain outside this classification.
