@@ -36,7 +36,7 @@ open scoped Matrix Kronecker
 
 variable {ι : Type*} [DecidableEq ι]
 
-private def planeIndex (i j : ι) (h : i ≠ j) :
+def planeIndex (i j : ι) (h : i ≠ j) :
     Fin 2 ⊕ {x : ι // ¬ (x = i ∨ x = j)} ≃ ι :=
   let pair : Fin 2 ≃ {x : ι // x = i ∨ x = j} :=
     { toFun := fun k => ⟨![i, j] k, by fin_cases k <;> simp⟩
@@ -49,22 +49,22 @@ private def planeIndex (i j : ι) (h : i ≠ j) :
         rcases hx with rfl | rfl <;> simp [h.symm] }
   (Equiv.sumCongr pair (Equiv.refl _)).trans (Equiv.sumCompl (fun x : ι => x = i ∨ x = j))
 
-private theorem planeIndex_left (i j : ι) (h : i ≠ j) :
+theorem planeIndex_left (i j : ι) (h : i ≠ j) :
     planeIndex i j h (Sum.inl 0) = i := rfl
 
-private theorem planeIndex_right (i j : ι) (h : i ≠ j) :
+theorem planeIndex_right (i j : ι) (h : i ≠ j) :
     planeIndex i j h (Sum.inl 1) = j := rfl
 
-private theorem planeIndex_other (i j : ι) (h : i ≠ j)
+theorem planeIndex_other (i j : ι) (h : i ≠ j)
     (x : {x : ι // ¬ (x = i ∨ x = j)}) :
     planeIndex i j h (Sum.inr x) = x := rfl
 
 variable [Fintype ι]
 
-private def turnBlock {R : Type*} [Ring R] (c s : R) : Matrix (Fin 2) (Fin 2) R :=
+def turnBlock {R : Type*} [Ring R] (c s : R) : Matrix (Fin 2) (Fin 2) R :=
   !![c, -s; s, c]
 
-private def planeMatrix {R : Type*} [Ring R] (i j : ι) (h : i ≠ j) (c s : R) :
+def planeMatrix {R : Type*} [Ring R] (i j : ι) (h : i ≠ j) (c s : R) :
     Matrix ι ι R :=
   let e := planeIndex i j h
   Matrix.reindex e e (Matrix.fromBlocks (turnBlock c s) 0 0 1)
@@ -113,7 +113,7 @@ private theorem planeMatrix_mul {R : Type*} [CommRing R] (i j : ι) (h : i ≠ j
   simp [turnBlock_mul]
 
 omit [Fintype ι] in
-private theorem planeMatrix_apply {R : Type*} [Ring R] (i j : ι) (h : i ≠ j)
+theorem planeMatrix_apply {R : Type*} [Ring R] (i j : ι) (h : i ≠ j)
     (c s : R) (k l : ι) :
     planeMatrix i j h c s k l =
       if k = i then (if l = i then c else if l = j then -s else 0)
@@ -153,7 +153,7 @@ private theorem circle_sq (z : Circle) : (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1
     _ = Complex.normSq (z : ℂ) := by simp [Complex.normSq_apply, pow_two]
     _ = 1 := Circle.normSq_coe z
 
-private def planeCircle (i j : ι) (h : i ≠ j) :
+def planeCircle (i j : ι) (h : i ≠ j) :
     Circle →* Matrix.specialOrthogonalGroup ι ℝ where
   toFun z := ⟨planeMatrix i j h (z : ℂ).re (z : ℂ).im,
     Matrix.mem_specialOrthogonalGroup_iff.mpr
@@ -165,7 +165,7 @@ private def planeCircle (i j : ι) (h : i ≠ j) :
       planeMatrix i j h (z : ℂ).re (z : ℂ).im * planeMatrix i j h (w : ℂ).re (w : ℂ).im
     simp [Complex.mul_re, Complex.mul_im, planeMatrix_mul, add_comm])
 
-private theorem planeCircle_continuous (i j : ι) (h : i ≠ j) :
+theorem planeCircle_continuous (i j : ι) (h : i ≠ j) :
     Continuous (planeCircle i j h) := by
   apply Continuous.subtype_mk
   apply continuous_matrix
@@ -218,7 +218,7 @@ private theorem angle_irrational {θ : ℝ} (hc : cos θ = 3 / 5) :
   have hcos := niven ⟨2 * q, hθ⟩ ⟨3 / 5, by norm_num [hc]⟩
   norm_num [hc] at hcos
 
-private theorem circle_pow_dense {θ : ℝ} (hc : cos θ = 3 / 5) :
+theorem circle_pow_dense {θ : ℝ} (hc : cos θ = 3 / 5) :
     DenseRange (fun n : ℤ => Circle.exp θ ^ n) := by
   let T := 2 * π
   have hT : T ≠ 0 := by dsimp [T]; positivity
@@ -488,7 +488,7 @@ private theorem forward_affine_orthogonal (a b : Cell) (ha : FullSupport a) :
     norm_num [Matrix.det_kronecker, Fintype.card_prod, h16 _ _ ha.1,
       h4 _ _ ha.2.1, h4 _ _ ha.2.2]
 
-private noncomputable def liftSO {ι : Type*} [DecidableEq ι] [Fintype ι]
+noncomputable def liftSO {ι : Type*} [DecidableEq ι] [Fintype ι]
     (A : Matrix.specialOrthogonalGroup ι ℚ) : Matrix.specialOrthogonalGroup ι ℝ :=
   ⟨(A : Matrix ι ι ℚ).map (Rat.castHom ℝ), by
     have h := Matrix.mem_specialOrthogonalGroup_iff.mp A.2
@@ -500,7 +500,7 @@ private noncomputable def liftSO {ι : Type*} [DecidableEq ι] [Fintype ι]
     · change ((Rat.castHom ℝ).mapMatrix (A : Matrix ι ι ℚ)).det = 1
       rw [← (Rat.castHom ℝ).map_det, h.2, map_one]⟩
 
-private noncomputable def affineSO (a b : Cell) (ha : FullSupport a) :
+noncomputable def affineSO (a b : Cell) (ha : FullSupport a) :
     Matrix.specialOrthogonalGroup Cell ℝ :=
   let h := forward_affine_orthogonal a b ha
   liftSO ⟨forwardAffine a b, Matrix.mem_specialOrthogonalGroup_iff.mpr
@@ -518,12 +518,12 @@ private theorem perm_moves_of_entry_one (σ : Equiv.Perm Cell) (x y : Cell)
     simp [hne] at h
   exact ((Equiv.symm_apply_eq σ).mp hy).symm
 
-private abbrev cellZero : Cell := (0, 0, 0)
-private abbrev cellOne : Cell := (1, 1, 1)
+abbrev cellZero : Cell := (0, 0, 0)
+abbrev cellOne : Cell := (1, 1, 1)
 
-private theorem cellZero_ne_cellOne : cellZero ≠ cellOne := by decide
+theorem cellZero_ne_cellOne : cellZero ≠ cellOne := by decide
 
-private def rationalSeed : Matrix.specialOrthogonalGroup Cell ℚ :=
+def rationalSeed : Matrix.specialOrthogonalGroup Cell ℚ :=
   ⟨planeMatrix cellZero cellOne cellZero_ne_cellOne (3 / 5) (4 / 5),
     Matrix.mem_specialOrthogonalGroup_iff.mpr
       ⟨(Matrix.mem_orthogonalGroup_iff' Cell ℚ).mpr
@@ -531,9 +531,9 @@ private def rationalSeed : Matrix.specialOrthogonalGroup Cell ℚ :=
 
 open Real
 
-private noncomputable def seedAngle : ℝ := arccos (3 / 5)
+noncomputable def seedAngle : ℝ := arccos (3 / 5)
 
-private theorem seed_cos : cos seedAngle = 3 / 5 :=
+theorem seed_cos : cos seedAngle = 3 / 5 :=
   cos_arccos (by norm_num) (by norm_num)
 
 private theorem seed_sin : sin seedAngle = 4 / 5 := by
@@ -541,7 +541,7 @@ private theorem seed_sin : sin seedAngle = 4 / 5 := by
   have h : (0 : ℝ) ≤ 1 - (3 / 5) ^ 2 := by norm_num
   nlinarith [sq_sqrt h, sqrt_nonneg (1 - (3 / 5 : ℝ) ^ 2)]
 
-private theorem lift_seed_eq :
+theorem lift_seed_eq :
     liftSO rationalSeed = planeCircle cellZero cellOne cellZero_ne_cellOne (Circle.exp seedAngle) := by
   apply Subtype.ext
   ext i j
@@ -915,7 +915,7 @@ private theorem coordinate_rotations_generate {ι : Type u} [DecidableEq ι] [Fi
 
 end GivensElimination
 
-private def affineExtensionGenerators (R : Matrix.specialOrthogonalGroup Cell ℚ) :
+def affineExtensionGenerators (R : Matrix.specialOrthogonalGroup Cell ℚ) :
     Set (Matrix.specialOrthogonalGroup Cell ℝ) :=
   insert (liftSO R)
     (Set.range fun ab : {p : Cell × Cell // FullSupport p.1} => affineSO ab.1.1 ab.1.2 ab.2)
@@ -926,7 +926,7 @@ def DenseAffineExtension (R : Matrix.specialOrthogonalGroup Cell ℚ) : Prop :=
   Dense ((Subgroup.closure (affineExtensionGenerators R)) :
     Set (Matrix.specialOrthogonalGroup Cell ℝ))
 
-private theorem rational_seed_dense : DenseAffineExtension rationalSeed := by
+theorem rational_seed_dense : DenseAffineExtension rationalSeed := by
   let S := affineExtensionGenerators rationalSeed
   let H := Subgroup.closure S
   change Dense (H : Set (Matrix.specialOrthogonalGroup Cell ℝ))
