@@ -4,7 +4,9 @@
 
 Exact fine-state images and auxiliary alphabet sizes after iterating the canonical extensive full-block rule.
 
-A map b assigns each point of X to a block indexed by I. The participation relation J selects the source blocks for each target block. Use the existing canonical extensive rule T and fullness predicate. For the fiber and alphabet formulas the block map is surjective, so every indexed block is nonempty. The induced coarse evolution uses reflexive participation. The cardinality, diversity, and alphabet formulas use finite point and block types.
+A map b assigns each point of X to a block indexed by I. The participation relation J selects the source blocks for each target block. Use the existing canonical extensive rule T and fullness predicate. For the fiber and alphabet formulas the block map is surjective, so every indexed block is nonempty. The attainable-fiber and per-fiber count formulas use the given coarse step under reflexive participation. The cardinality, diversity, and alphabet formulas use finite point and block types.
+
+The following cases evaluate the definitions directly. With one two-point block, no participation, and all points initially true, the fine rule preserves the all-true state while the coarse step yields false. An indexed empty block is vacuously full, so an initial record marking it false has no fine preimage. A universal participation relation can still send such a record to all true if the record marks another block full. An empty block would contribute a zero factor to the proposed worst-fiber product, even though some initial state always exists.
 
 **Definition 1.1 (Full-block observation).**
 
