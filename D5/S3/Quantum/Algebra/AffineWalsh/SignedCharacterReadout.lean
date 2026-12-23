@@ -96,19 +96,27 @@ theorem hidden_word (o a b c d : I) (S : Set I)
     (hoa : o ≠ a) (hob : o ≠ b) (hoc : o ≠ c) (hod : o ≠ d)
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) (e f : Bool)
-    {J : Type*} (col : J → I → ℚ)
-    (h₁ : ∀ j, col j a = signed e (col j b))
-    (h₂ : ∀ j, col j c = signed f (col j d)) :
-    ∃ U ∈ words o S, U ≠ (1 : Function.End (I → ℚ)) ∧ ∀ j, U (col j) = col j := by
-  refine ⟨doubleExchange a b c d e f,
-    doubleExchange_mem o a b c d S ha hb hc hd hoa hob hoc hod hab hac had hbc hbd hcd e f,
+    {J : Type*} (col : J → I → ℚ) :
+    doubleExchange a b c d e f ∈ words o S ∧
+      doubleExchange a b c d e f ≠ (1 : Function.End (I → ℚ)) ∧
+      ((∀ j, doubleExchange a b c d e f (col j) = col j) ↔
+        (∀ j, col j a = signed e (col j b)) ∧
+          (∀ j, col j c = signed f (col j d))) := by
+  refine ⟨doubleExchange_mem o a b c d S ha hb hc hd hoa hob hoc hod hab hac had hbc hbd hcd e f,
     ?_, ?_⟩
   · intro h
     let v : I → ℚ := fun i => if i = a then 1 else 0
     have he := congrFun (congrFun h v) a
     change doubleExchange a b c d e f v a = v a at he
     simp [doubleExchange, signed, v, Ne.symm hab] at he
-  · intro j
+  · constructor
+    · intro hfix
+      constructor
+      · intro j
+        simpa [doubleExchange] using (congrFun (hfix j) a).symm
+      · intro j
+        simpa [doubleExchange, Ne.symm hac, Ne.symm hbc] using (congrFun (hfix j) c).symm
+    rintro ⟨h₁,h₂⟩ j
     funext i
     by_cases ia : i = a
     · subst i; simpa [doubleExchange] using (h₁ j).symm
@@ -187,11 +195,6 @@ private theorem constant_difference {k : ℕ} (hk : 0 < k) (S : Finset (Word k))
   have hz : phase (r-s) (x-x₀) = 0 := by rw [add_sub_phase,hh,sub_self]
   rwa [phase_sub, sub_eq_zero] at hz
 
-private theorem block_choices (r : Block) :
-    ∃ a c : Block, a ≠ 0 ∧ a+r ≠ 0 ∧ c ≠ 0 ∧ c+r ≠ 0 ∧ a ≠ c := by
-  revert r
-  decide +kernel
-
 private theorem twoPairs {k : ℕ} (hk : 2 ≤ k) {r : Word k} (hr : r ≠ 0) :
     ∃ a b c d : Word k,
       full a ∧ full b ∧ full c ∧ full d ∧
@@ -209,6 +212,10 @@ private theorem twoPairs {k : ℕ} (hk : 2 ≤ k) {r : Word k} (hr : r ≠ 0) :
     have e := congrArg Fin.val eq
     exact Nat.zero_ne_one e
   obtain ⟨j,hji⟩ := hj
+  have block_choices (s : Block) :
+      ∃ a c : Block, a ≠ 0 ∧ a+s ≠ 0 ∧ c ≠ 0 ∧ c+s ≠ 0 ∧ a ≠ c := by
+    revert s
+    decide +kernel
   choose a c ha hb hc hd hac using fun q => block_choices (r q)
   let p : Word k := fun q => if q = j then c q else a q
   have ha_ne_b : a ≠ a+r := by
@@ -237,13 +244,14 @@ private theorem twoPairs {k : ℕ} (hk : 2 ≤ k) {r : Word k} (hr : r ≠ 0) :
 /-- At most twice the block count of sampled points leaves two disjoint pairs of
 full-support characters with a common relative phase. -/
 theorem collision_pairs {k : ℕ} (hk : 2 ≤ k) (S : Finset (Word k)) (hS : S.card ≤ 2*k) :
-    ∃ a b c d : Word k, ∃ e : ZMod 2,
+    ∃ a b c d r : Word k, ∃ e : ZMod 2,
+      r ≠ 0 ∧ b = a+r ∧ d = c+r ∧
       full a ∧ full b ∧ full c ∧ full d ∧
       a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
-      ∀ x ∈ S, phase b x = phase a x + e ∧ phase d x = phase c x + e := by
+      ∀ x ∈ S, phase r x = e ∧ phase b x = phase a x + e ∧ phase d x = phase c x + e := by
   obtain ⟨r,hr,e,he⟩ := constant_difference (by omega) S hS
   obtain ⟨a,b,c,d,ha,hb,hc,hd,hab,hac,had,hbc,hbd,hcd,rfl,rfl⟩ := twoPairs hk hr
-  exact ⟨a,a+r,c,c+r,e,ha,hb,hc,hd,hab,hac,had,hbc,hbd,hcd,
+  exact ⟨a,a+r,c,c+r,r,e,hr,rfl,rfl,ha,hb,hc,hd,hab,hac,had,hbc,hbd,hcd,
     fun x hx => by simp [phase_add,he x hx]⟩
 
 end BlockCharacters
@@ -254,12 +262,6 @@ open BlockCharacters
 
 def character {k : ℕ} (a x : Word k) : ℚ := if phase a x = 0 then 1 else -1
 
-private theorem character_add (a b : ZMod 2) :
-    (if a + b = 0 then (1 : ℚ) else -1) =
-      (if a = 0 then 1 else -1) * (if b = 0 then 1 else -1) := by
-  revert a b
-  decide +kernel
-
 private theorem full_ne_zero {k : ℕ} (hk : 0 < k) {a : Word k} (ha : full a) : 0 ≠ a :=
   fun e => ha ⟨0,hk⟩ (congrFun e.symm _)
 
@@ -269,26 +271,31 @@ theorem character_collision {k : ℕ} (hk : 2 ≤ k) (S : Finset (Word k))
     (hS : S.card ≤ 2*k) (weight : Word k → ℚ) :
     ∃ U ∈ words (0 : Word k) {a | full a}, U ≠ (1 : Function.End (Word k → ℚ)) ∧
       ∀ x ∈ S, U (fun a => weight x * character a x) = fun a => weight x * character a x := by
-  obtain ⟨a,b,c,d,e,ha,hb,hc,hd,hab,hac,had,hbc,hbd,hcd,he⟩ :=
+  obtain ⟨a,b,c,d,_,e,_,_,_,ha,hb,hc,hd,hab,hac,had,hbc,hbd,hcd,he⟩ :=
     collision_pairs hk S hS
+  have character_add (a b : ZMod 2) :
+      (if a + b = 0 then (1 : ℚ) else -1) =
+        (if a = 0 then 1 else -1) * (if b = 0 then 1 else -1) := by
+    revert a b
+    decide +kernel
   let sign := decide (e=0)
   have h₁ (x : ↥S) :
       weight x * character b x = signed sign (weight x * character a x) := by
     unfold character
-    rw [(he x x.property).1, character_add]
+    rw [(he x x.property).2.1, character_add]
     by_cases hs : e=0 <;> simp [signed,sign,hs]
   have h₂ (x : ↥S) :
       weight x * character d x = signed sign (weight x * character c x) := by
     unfold character
-    rw [(he x x.property).2, character_add]
+    rw [(he x x.property).2.2, character_add]
     by_cases hs : e=0 <;> simp [signed,sign,hs]
   have p : 0 < k := by omega
-  obtain ⟨U,hU,hn,hfix⟩ :=
+  obtain ⟨hU,hn,hfix⟩ :=
     hidden_word 0 b a d c {a | full a} hb ha hd hc
       (full_ne_zero p hb) (full_ne_zero p ha) (full_ne_zero p hd) (full_ne_zero p hc)
       hab.symm hbd hbc had hac hcd.symm sign sign
-      (fun x : ↥S => fun a => weight x * character a x) h₁ h₂
-  exact ⟨U,hU,hn,fun x hx => hfix ⟨x,hx⟩⟩
+      (fun x : ↥S => fun a => weight x * character a x)
+  exact ⟨doubleExchange b a d c sign sign,hU,hn,fun x hx => hfix.mpr ⟨h₁,h₂⟩ ⟨x,hx⟩⟩
 
 end StarTurns
 
@@ -313,17 +320,32 @@ theorem card_visited [DecidableEq I] (policy : List V → I) (read : I → V)
       exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ih)
 
 theorem history_eq [DecidableEq I] (policy : List V → I) (read other : I → V)
-    {n : Nat} (h : ∀ i ∈ visited policy read n, other i = read i) :
-    history policy other n = history policy read n := by
+    (n : Nat) :
+    history policy other n = history policy read n ↔
+      ∀ i ∈ visited policy read n, other i = read i := by
   induction n with
-  | zero => rfl
+  | zero => simp [history, visited]
   | succ n ih =>
-      have hprev : ∀ i ∈ visited policy read n, other i = read i := fun i hi =>
-        h i (Finset.mem_insert_of_mem hi)
-      have hcur := h _ (Finset.mem_insert_self _ _)
-      change history policy other n ++ [other (policy (history policy other n))] =
-        history policy read n ++ [read (policy (history policy read n))]
-      rw [ih hprev, hcur]
+      constructor
+      · intro h
+        change history policy other n ++ [other (policy (history policy other n))] =
+          history policy read n ++ [read (policy (history policy read n))] at h
+        have hp := List.append_inj_left' h rfl
+        have hq := List.append_inj_right' h rfl
+        rw [hp] at hq
+        have hlast : other (policy (history policy read n)) = read (policy (history policy read n)) :=
+          (List.cons.inj hq).1
+        intro i hi
+        rcases Finset.mem_insert.mp hi with he | he
+        · rwa [he]
+        · exact ih.mp hp i he
+      · intro h
+        have hprev : ∀ i ∈ visited policy read n, other i = read i := fun i hi =>
+          h i (Finset.mem_insert_of_mem hi)
+        have hcur := h _ (Finset.mem_insert_self _ _)
+        change history policy other n ++ [other (policy (history policy other n))] =
+          history policy read n ++ [read (policy (history policy read n))]
+        rw [ih.mpr hprev, hcur]
 
 /-- The lower bound also applies to deterministic adaptive column queries. -/
 theorem adaptive_character_collision {k : ℕ} (hk : 2 ≤ k)
@@ -338,7 +360,7 @@ theorem adaptive_character_collision {k : ℕ} (hk : 2 ≤ k)
   let S := visited policy read n
   obtain ⟨U,hU,hne,hfix⟩ := StarTurns.character_collision hk S
     ((card_visited _ _ _).trans hn) weight
-  exact ⟨U,hU,hne,history_eq policy read (fun x => U (read x)) hfix⟩
+  exact ⟨U,hU,hne,(history_eq policy read (fun x => U (read x)) n).mpr hfix⟩
 
 end ColumnQueries
 
