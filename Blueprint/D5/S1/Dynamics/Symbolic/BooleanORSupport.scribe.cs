@@ -38,6 +38,6 @@ internal sealed class BooleanORSupportDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Owner + "result"),
                 H("Enlarging support cannot increase entropy under replacement"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Apply the uniform agreement criterion to the two Boolean rules and then the trace bound. This supplies the comparison step in trureturing-research issue 258. Computing the entropy value requires additional arguments."))),
+                Blocks(Paragraph(Text("Apply the uniform agreement criterion to the two Boolean rules and then the trace bound. Adding the midpoint to two offsets preserves the comparison because two midpoint steps have the displacement of one step of each original kind."))),
                 DescribeRole.Theorem))));
 }

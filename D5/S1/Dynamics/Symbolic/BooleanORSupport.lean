@@ -1,5 +1,5 @@
 /- GID: D5/S1/Dynamics/Symbolic/BooleanORSupport
-   generality: G
+   generality: I
    mirror-B: D5/B/S1/Dynamics/Symbolic/BooleanORSupport
    mirror-E: none(waiver:full-shift-support-comparison)
    anchors: []
