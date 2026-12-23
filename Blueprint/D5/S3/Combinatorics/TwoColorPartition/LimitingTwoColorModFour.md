@@ -10,9 +10,7 @@ Lean statement: `D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.c
 
 *Formalization.* `D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.cCoeff` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Koustav Banerjee, Kathrin Bringmann, Mohamed El Bachraoui (2026). *On congruence conjectures of Andrews and Bachraoui*. DOI: [10.48550/arXiv.2604.02239](https://doi.org/10.48550/arXiv.2604.02239). URL: <https://arxiv.org/abs/2604.02239v1>.
+*Citation.* Koustav Banerjee, Kathrin Bringmann, Mohamed El Bachraoui (2026). *On congruence conjectures of Andrews and Bachraoui*. DOI: [10.48550/arXiv.2604.02239](https://doi.org/10.48550/arXiv.2604.02239). URL: <https://arxiv.org/abs/2604.02239v1>.
 
 *Commentary.*
 
@@ -24,13 +22,11 @@ Lean statement: `D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.r
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.result` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Koustav Banerjee, Kathrin Bringmann, Mohamed El Bachraoui (2026). *On congruence conjectures of Andrews and Bachraoui*. DOI: [10.48550/arXiv.2604.02239](https://doi.org/10.48550/arXiv.2604.02239). URL: <https://arxiv.org/abs/2604.02239v1>.
+*Citation.* Koustav Banerjee, Kathrin Bringmann, Mohamed El Bachraoui (2026). *On congruence conjectures of Andrews and Bachraoui*. DOI: [10.48550/arXiv.2604.02239](https://doi.org/10.48550/arXiv.2604.02239). URL: <https://arxiv.org/abs/2604.02239v1>.
 
 *Commentary.*
 
-For every natural number n, cCoeff at 8n+4 is congruent to zero modulo four. A telescoping sum in a truncated series ring isolates the mock theta contribution. Watson’s expansion and the triangular number identity of Gauss reduce the divisibility claim to one for an auxiliary coefficient congruent to twice a count modulo four. The counted terms correspond to odd integer triples with a positive first coordinate a, with a less than d+b and with ad plus the square of b equal to 4(2n+1). A fixed-point-free involution makes the count even.
+For every natural number n, cCoeff at 8n+4 is congruent to zero modulo four. Theorem 1.4 of Banerjee, Bringmann and El Bachraoui gives the congruence. In this formalization a telescoping sum in a truncated series ring isolates the mock theta contribution. Watson’s expansion and the triangular number identity of Gauss reduce the divisibility claim to one for an auxiliary coefficient congruent to twice a count modulo four. The counted terms correspond to odd integer triples with a positive first coordinate a, with a less than d+b and with ad plus the square of b equal to 4(2n+1). A fixed-point-free involution makes the count even.
 
 ## References
 
