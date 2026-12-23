@@ -15,10 +15,11 @@ The single-cell reading is `(1 + ⟪u, v⟫) / 2`: one half plus one half of a G
 `N ≥ 1` cells the tensor reading `(1 + ∏ₐ ⟪xₐ, yₐ⟫) / 2` is the only marginal reading `κ` of this
 shape, that is, with `2 κ - 1` of nonnegative finite Gram forms. It is also the only marginal
 reading whose values at the `2 ^ N` flip configurations have mean at least one half; for every
-marginal reading this mean is at most one half. In the first characterization the Gram forms of
-`κ` itself need not be assumed, since `κ` is the mean of `2 κ - 1` and the constant one. The
-hypothesis `N ≥ 1` is needed: for `N = 0` every constant `κ ≥ 1 / 2` satisfies the first two
-conditions, and the tensor reading is the constant one. -/
+marginal reading this mean is the weight of the empty set, which is at most one half by the
+fair-law condition at any cell. In the first characterization the Gram forms of `κ` itself need
+not be assumed, since `κ` is the mean of `2 κ - 1` and the constant one. The hypothesis `N ≥ 1`
+is needed: for `N = 0` every constant `κ ≥ 1 / 2` satisfies the first two conditions, and the
+tensor reading is the constant one. -/
 
 open scoped InnerProductSpace Quaternion
 

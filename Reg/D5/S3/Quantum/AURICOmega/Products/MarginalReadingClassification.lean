@@ -6,10 +6,11 @@ import Reg.Support.DependentFamily
 unit-quaternion cells.
 
 The audited observations are the Gram form of a product of cell overlaps, as a function of its
-coefficients; the signed sum of the weights at a flip configuration and the recovered weight
-`4 ^ N * c T`, as functions of the weights; the injectivity of the mixture map, as a property of
-the map; and the fair-law condition on the weights of a marginal reading. Each rejected law
-replaces the observation by a constant. The constant one reading of zero cells is a marginal
+coefficients; the signed sum of the weights at a flip configuration and the recovered weights
+`4 ^ N * c T` and `2 ^ N * c T`, as functions of the weights; the injectivity of the mixture map,
+as a property of the map; the marginal-reading property of the mixture of a fair law; and the
+fair-law condition on the weights of a marginal reading. Each rejected law replaces the
+observation by a constant. The constant one reading of zero cells is a marginal
 reading and supplies the counterexample of the classification. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
@@ -551,13 +552,6 @@ def sum_mixture_one_flip_registration :
   continuation := .unknown
   familyRecord := none
   options := #[] }
-
-/-- The constant function `-1` of two configurations is not a marginal reading: its Gram form
-at one point with coefficient one is `-1`. -/
-private theorem not_isMarginalReading_neg_one {N : ℕ} :
-    ¬ IsMarginalReading (N := N) fun _ _ => (-1 : ℝ) := fun hm => by
-  have hg := hm.gram 1 (fun _ => 1) (fun _ => 1)
-  norm_num at hg
 
 /-! The marginal-reading property of the mixture of a fair law, as a function of the weights. -/
 namespace FairMixture

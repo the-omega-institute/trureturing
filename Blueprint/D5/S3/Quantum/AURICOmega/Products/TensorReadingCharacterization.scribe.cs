@@ -54,12 +54,17 @@ internal sealed class TensorReadingCharacterizationDocument : IScribeDocumentDef
                 H("Three equivalent characterizations of the tensor reading"),
                 StatementSource.FromAuthor(Disp(Seq(
                     D(1), Sp, Le, Sp, N, Sp, Implies, Sp,
-                    Open, Kappa, Pair(Seq(F.Id("g"), Sp, X, Sp, F.Id("h")), Seq(F.Id("g"), Sp, Y, Sp, F.Id("h"))),
-                    Sp, Eq, Sp, Kappa, Pair(X, Y), Sp, Land, Sp,
-                    Kappa, Pair(D(1), Update(D(1), F.Id("v"))), Sp, Eq, Sp, Single(D(1), F.Id("v")), Sp, Land, Sp,
+                    Open,
+                    Open, Forall, Sp, F.Id("g"), Comma, Sp, F.Id("h"), Comma, Sp, X, Comma, Sp, Y, Comma, Esc,
+                    Kappa, Pair(Seq(F.Id("g"), Sp, X, Sp, F.Id("h")), Seq(F.Id("g"), Sp, Y, Sp, F.Id("h"))),
+                    Sp, Eq, Sp, Kappa, Pair(X, Y), Close, Sp, Land, Sp,
+                    Open, Forall, Sp, Cell, Comma, Sp, F.Id("v"), Comma, Esc,
+                    Kappa, Pair(D(1), Update(D(1), F.Id("v"))), Sp, Eq, Sp, Single(D(1), F.Id("v")), Close,
+                    Sp, Land, Sp,
+                    Open, Forall, Sp, F.Id("n"), Comma, Sp, F.Id("p"), Comma, Sp, F.Id("c"), Comma, Esc,
                     D(0), Sp, Le, Sp, Subscript(Sum, F.Id("i")), Subscript(Sum, F.Id("j")), Sp,
                     Coefficient(F.Id("i")), Coefficient(F.Id("j")), Sp,
-                    Open, D(2), Kappa, Pair(Point(F.Id("i")), Point(F.Id("j"))), Sp, Minus, Sp, D(1), Close,
+                    Open, D(2), Kappa, Pair(Point(F.Id("i")), Point(F.Id("j"))), Sp, Minus, Sp, D(1), Close, Close,
                     Close, Sp, Iff, Sp,
                     Open, Marginal(Kappa), Sp, Land, Sp,
                     Superscript(D(2), N), Sp, Le, Sp, D(2), Sp,
@@ -89,7 +94,8 @@ internal sealed class TensorReadingCharacterizationDocument : IScribeDocumentDef
                         + "c(empty set). For N >= 1 this mean is at most 1/2 for every marginal reading, "
                         + "because the empty set is one of the sets that miss a given cell, and those "
                         + "carry total weight 1/2; the second condition says that the mean attains this "
-                        + "bound. Nonnegativity of the Gram forms of 2 kappa - 1 at the flip "
+                        + "bound. The bound is argued here and is not a separate formal statement. "
+                        + "Nonnegativity of the Gram forms of 2 kappa - 1 at the flip "
                         + "configurations gives c(empty set) >= 1/2, so the first condition implies the "
                         + "second. When the empty set has weight 1/2, every other set that misses a "
                         + "cell has weight zero. With N >= 1 the only remaining set is the set of all "

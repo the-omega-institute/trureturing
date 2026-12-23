@@ -97,7 +97,11 @@ internal sealed class TwoCellReadingClassificationDocument : IScribeDocumentDefi
                         + "1/4 + (inner(x1, y1) + inner(x2, y2))/4 + inner(x1 x2^(-1), y1 y2^(-1))/4 is "
                         + "invariant under left translation, has nonnegative Gram forms and satisfies "
                         + "both base-point conditions, but it is not invariant under right translation "
-                        + "and is not a joint reading; this example is checked by hand and is not part of "
-                        + "the formal statement."))),
+                        + "and is not a joint reading. Replacing the last term by "
+                        + "inner(x1^(-1) x2, y1^(-1) y2)/4 gives the same failure for left invariance. "
+                        + "The function k(x2, y2) is invariant, has nonnegative Gram forms and reads "
+                        + "(1, 1) against (1, v) as k(1, v), but it reads (1, 1) against (v, 1) as one; "
+                        + "k(x1, y1) fails the other base-point condition in the same way. These "
+                        + "examples are checked by hand and are not part of the formal statement."))),
                 DescribeRole.Theorem))));
 }

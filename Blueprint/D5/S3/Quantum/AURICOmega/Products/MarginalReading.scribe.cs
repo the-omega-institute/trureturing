@@ -85,12 +85,13 @@ internal sealed class MarginalReadingDocument : IScribeDocumentDefinition
                         + "condition gives the same identity for any two configurations that differ in "
                         + "one cell only, as the theorem below states.")),
                     Paragraph(Text(
-                        "Both invariance conditions are needed. For N = 2 the function "
+                        "Invariance on both sides is needed. For N = 2 the function "
                         + "1/4 + (inner(x_1, y_1) + inner(x_2, y_2))/4 + inner(x_1 x_2^(-1), y_1 y_2^(-1))/4 "
                         + "is invariant under left translation, has nonnegative Gram forms and satisfies "
                         + "the base-point condition, but it is not invariant under right translation and "
-                        + "is not one of the classified readings; this example is checked by hand and is "
-                        + "not part of the formal statements."))),
+                        + "is not one of the classified readings. With inner(x_1^(-1) x_2, y_1^(-1) y_2)/4 "
+                        + "as last term the roles of left and right are exchanged. These examples are "
+                        + "checked by hand and are not part of the formal statements."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("marginal-reading-marginal-update"),
                 DeclarationHandle.Create(Prefix + "marginal_update"),

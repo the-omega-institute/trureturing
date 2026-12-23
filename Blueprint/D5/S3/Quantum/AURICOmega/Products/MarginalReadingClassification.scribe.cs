@@ -139,8 +139,9 @@ internal sealed class MarginalReadingClassificationDocument : IScribeDocumentDef
                     "For all weights c and every set A of cells, the mixture evaluated at the "
                     + "configuration 1 and the flip configuration of A is the sum of the weights c(S) "
                     + "with the signs (-1)^|S intersect A|. The overlap of 1 with the value of signFlip(A) "
-                    + "in cell a is -1 if a lies in A and 1 otherwise, so the product over S is the "
-                    + "sign of the number of cells of S that lie in A. No hypothesis on c is needed."))),
+                    + "in cell a is -1 if a lies in A and 1 otherwise, so the product over S is -1 "
+                    + "raised to the number of cells of S that lie in A. No hypothesis on c is "
+                    + "needed."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-weight-recovery"),
                 DeclarationHandle.Create(Prefix + "sum_flip_mixture"),
