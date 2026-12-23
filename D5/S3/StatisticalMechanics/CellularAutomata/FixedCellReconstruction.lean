@@ -12,6 +12,9 @@ import Mathlib.Data.BitVec
 import Mathlib.Data.Fintype.Pi
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FinCases
+import Init.Data.List.MinMaxOn
+import Init.Data.List.FinRange
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Reconstruction of second-order Boolean cells
@@ -311,5 +314,69 @@ theorem nextTarget_fiber_card (phase : Control ≃ Control)
     Equiv.subtypeEquiv (rewriteToControl phase first h) (nextStepGateCondition phase first second h q)
   change Nat.card controls = ∏ axis : Fin 3, gateModeCount n axis (f.getLsbD axis.val)
   exact (Nat.card_congr e₁).trans (force_fiber_card n f)
+
+
+private def intentCandidates (phase : Control ≃ Control) (first second : Frame)
+    (h : Cell) (q : Frame) : List Control :=
+  ((List.finRange 64).map (BitVec.ofFin (w := 6))).filter fun δ =>
+      current (cellStep phase second 0 (cellStep phase first δ h)) == q
+
+private theorem mem_intentCandidates (phase : Control ≃ Control) (first second : Frame)
+    (h : Cell) (q : Frame) (δ : Control) :
+    δ ∈ intentCandidates phase first second h q ↔
+      current (cellStep phase second 0 (cellStep phase first δ h)) = q := by
+  simp [intentCandidates]
+
+/-- One unit of Hamming cost outweighs every six-bit code, so the minimum of this
+key chooses the smallest code in case of an equal Hamming cost. -/
+private def intentKey (δ : Control) : Nat := 64 * δ.cpop.toNat + δ.toNat
+
+/-- Enumerate the actual two-tick feasible commands, minimizing flip count and
+breaking ties in favor of the smaller unsigned command code. -/
+def compileIntent (phase : Control ≃ Control) (first second : Frame)
+    (h : Cell) (q : Frame) : Option Control :=
+  (intentCandidates phase first second h q).minOn? intentKey
+
+private theorem compileIntent_correct (phase : Control ≃ Control) (first second : Frame)
+    (h : Cell) (q : Frame) (δ : Control)
+    (hcompile : compileIntent phase first second h q = some δ) :
+    current (cellStep phase second 0 (cellStep phase first δ h)) = q ∧
+      ∀ v : Control, current (cellStep phase second 0 (cellStep phase first v h)) = q →
+        δ.cpop.toNat ≤ v.cpop.toNat ∧
+          (δ.cpop.toNat = v.cpop.toNat → δ.toNat ≤ v.toNat) := by
+  unfold compileIntent at hcompile
+  refine ⟨(mem_intentCandidates phase first second h q δ).mp (List.minOn?_mem hcompile), ?_⟩
+  intro v hv
+  have hmem := (mem_intentCandidates phase first second h q v).mpr hv
+  have hmin := List.apply_get_minOn?_le_of_mem (f := intentKey) hmem
+  simp only [hcompile, Option.get_some] at hmin
+  have huBound : δ.toNat < 64 := δ.isLt
+  have hvBound : v.toNat < 64 := v.isLt
+  unfold intentKey at hmin
+  omega
+
+/-- Every two-tick target is feasible when the first and second fields are fixed.
+The returned command realizes it at minimum Hamming cost, with smallest-code ties. -/
+theorem compileIntent_spec (phase : Control ≃ Control) (first second : Frame)
+    (h : Cell) (q : Frame) :
+    ∃ δ : Control, compileIntent phase first second h q = some δ ∧
+      current (cellStep phase second 0 (cellStep phase first δ h)) = q ∧
+      ∀ v : Control, current (cellStep phase second 0 (cellStep phase first v h)) = q →
+        δ.cpop.toNat ≤ v.cpop.toNat ∧
+          (δ.cpop.toNat = v.cpop.toNat → δ.toNat ≤ v.toNat) := by
+  have hpos : 0 < Nat.card {v : Control // current (cellStep phase second 0
+      (cellStep phase first v h)) = q} := by
+    rw [nextTarget_fiber_card]
+    exact Finset.prod_pos fun axis _ => by omega
+  have reachable : ∃ v : Control, current (cellStep phase second 0 (cellStep phase first v h)) = q := by
+    by_contra noTarget
+    let : IsEmpty {v : Control // current (cellStep phase second 0 (cellStep phase first v h)) = q} :=
+      ⟨fun v => noTarget ⟨v.val, v.property⟩⟩
+    exact (Nat.ne_of_gt hpos) Nat.card_of_isEmpty
+  obtain ⟨v, hv⟩ := reachable
+  have hs : (compileIntent phase first second h q).isSome :=
+    List.isSome_minOn?_of_mem ((mem_intentCandidates phase first second h q v).mpr hv)
+  obtain ⟨δ, he⟩ := Option.isSome_iff_exists.mp hs
+  exact ⟨δ, he, compileIntent_correct phase first second h q δ he⟩
 
 end FixedCellReconstruction

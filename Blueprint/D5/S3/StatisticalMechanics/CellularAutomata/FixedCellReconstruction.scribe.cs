@@ -106,6 +106,20 @@ internal sealed class FixedCellReconstructionDocument : IScribeDocumentDefinitio
                     + "matches. Multiply the three local counts because the control chunks are "
                     + "independent. Every target is reachable, with multiplicity depending on "
                     + "the mounted frame and target."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("boolean-cell-compile-intent-spec"),
+                DeclarationHandle.Create(Owner + "compileIntent_spec"),
+                H("A minimum-Hamming command for any fixed-field two-step target"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Hold the initial cell, phase equivalence, and both external "
+                    + "fields fixed. Enumerate all 64 commands and retain those that realize the "
+                    + "specified second-step public frame when the second command is zero. The "
+                    + "previous target-fiber formula gives a positive product for every target. "
+                    + "A list minimum thus returns a feasible command. Its key is 64 times "
+                    + "the population count plus the unsigned command code. The code lies in "
+                    + "0 through 63, so the chosen command minimizes Hamming cost and chooses "
+                    + "the smallest code among equal-cost feasible commands."))),
                 DescribeRole.Theorem))));
 
     private static Formula Op(string name, params Formula[] args) =>
