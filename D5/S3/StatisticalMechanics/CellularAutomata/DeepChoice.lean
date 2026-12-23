@@ -76,12 +76,12 @@ private theorem fold_zeros (n : Nat) (a : BitVec 9) :
 private theorem zero_padding (shell environment : BitVec 3) (u : BitVec 9) (n : Nat) :
     choose shell environment (u :: List.replicate n 0) =
       choose shell environment [u, 0] := by
-  unfold choose aggregate
-  simp only [List.foldl_cons, List.foldl_nil]
-  rw [fold_zeros]
-  have hz : ((42 : BitVec 9) ^^^ u) ^^^ (0 : BitVec 9) = 42 ^^^ u :=
-    BitVec.xor_zero
-  rw [hz]
+  by_cases balanced : parity shell = parity environment
+  · simp only [choose, balanced, bne_self_eq_false, Bool.false_eq_true, ite_false,
+      aggregate, List.foldl_cons, List.foldl_nil, fold_zeros]
+    exact congrArg parity (show (42 : BitVec 9) ^^^ u = (42 ^^^ u) ^^^ (0 : BitVec 9)
+      from BitVec.xor_zero.symm)
+  · exact unbalanced_independence shell environment balanced _ _
 
 -- At any positive depth K = n+1, each shell bit and each environment bit
 -- has its own sensitivity witness with the remaining layer words zero.
