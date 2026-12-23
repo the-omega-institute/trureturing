@@ -31,9 +31,9 @@ open D5.S3.Analysis.IntervalStreams.LevelwiseOverlap
 /-- The real number `r` lies in every interval of the rational stream `I`. -/
 def LiesIn (r : ℝ) (I : Stream ℚ) : Prop := ∀ k, (I.lower k : ℝ) ≤ r ∧ r ≤ I.upper k
 
-/-- Rational streams that keep their bounds, indexed by any type, overlap pairwise at every level exactly when one
-real number lies in all intervals of all of them. Taking a stream with itself, pairwise overlap
-includes the order of the endpoints. -/
+/-- Rational streams that keep their bounds, indexed by any type, overlap pairwise at every
+level exactly when one real number lies in all intervals of all of them. Taking a stream with
+itself, pairwise overlap includes the order of the endpoints. -/
 theorem overlap_iff_common_real {ι : Type*} {I : ι → Stream ℚ} (hI : ∀ i, Keeps (· ≤ ·) (I i)) :
     (∀ i j, Overlap (· ≤ ·) (I i) (I j)) ↔ ∃ r : ℝ, ∀ i, LiesIn r (I i) := by
   constructor
