@@ -17,15 +17,17 @@ internal sealed class MonochromaticEmptyTrianglesDocument : IScribeDocumentDefin
             DescribeId.Create("monochromatic-empty-triangles-five-fourths"),
             DeclarationHandle.Create(Module + ".monochromatic_empty_triangles_five_fourths"),
             H("The five-fourths lower bound"),
-            StatementSource.FromAuthor(Disp(Seq(
-                new Formula.Fraction(Seq(F.Id("n"), Caret, Grp(new Formula.Fraction(D(5), D(4)))),
-                    Seq(D(9), D(6))), Sp, Le, Sp,
+            StatementSource.FromAuthor(Disp(Seq(Forall, Sp, F.Id("X"), Comma, F.Id("f"), Comma, Sp,
+                new Formula.FunctionCall(FormulaIdentifier.Create("G"), [F.Id("X"), F.Id("f")]),
+                Sp, Implies, Sp, new Formula.Fraction(
+                    Seq(new Formula.FunctionCall(FormulaIdentifier.Create("card"), [F.Id("X")]),
+                        Caret, Grp(new Formula.Fraction(D(5), D(4)))), Seq(D(9), D(6))), Sp, Le, Sp,
                 new Formula.FunctionCall(FormulaIdentifier.Create("M"), [F.Id("X"), F.Id("f")])))),
-            AssessedProvenance.FromLiterature(Source),
+            AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
-                    "Let X be a set of n at least 65536 points in the real plane with no three "
-                    + "collinear, and let f assign either of two colors to each point. M(X,f) counts "
+                    "The hypothesis G(X,f) says that X is a set of at least 65536 points in the real "
+                    + "plane with no three collinear and that f assigns one of two colors to each point. M(X,f) counts "
                     + "unordered triples in X whose three colors are equal and whose closed convex "
                     + "hull contains exactly those three points of X.")),
                 Paragraph(Text(

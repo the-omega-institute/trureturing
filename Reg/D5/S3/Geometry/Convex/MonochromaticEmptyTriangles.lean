@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Geometry.Convex.MonochromaticEmptyTriangles
 
+/-! The observation is the real-valued triangle count of a point set with a fixed coloring. -/
+
 noncomputable section
 
 open _root_.D5.S3.Geometry.Convex.MonochromaticEmptyTriangles
@@ -116,12 +118,12 @@ def family : Registration arena (type_of% monochromatic_empty_triangles_five_fou
   bridge := Iff.rfl
   variation := ⟨monochromatic_empty_triangles_five_fourths, rejected, rejected_law⟩
   sensitivity := ⟨fun i => ⟨rejected, fun j h => (h (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
-    Empty.elim⟩
+    fun i => nomatch i⟩
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     monochromatic_empty_triangles_five_fourths (Realization signature) Unit Unit where
-  unitName := `D5.S3.Geometry.Convex.MonochromaticEmptyTriangles.monochromatic_empty_triangles_five_fourths.audit
+  unitName := `Reg.D5.S3.Geometry.Convex.MonochromaticEmptyTriangles.unit
   realizationName := `Reg.D5.S3.Geometry.Convex.MonochromaticEmptyTriangles.family
   realizationSource := none
   generated := false

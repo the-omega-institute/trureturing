@@ -2,12 +2,13 @@
 bibkey: aichholzer2008monochromaticemptytriangles
 authors: Oswin Aichholzer, Ruy Fabila-Monroy, David Flores-Peñaloza, Thomas Hackl, Clemens Huemer, Jorge Urrutia
 year: 2008
-title: Monochromatic Empty Triangles
+title: Empty Monochromatic Triangles
 doi: null
 url: https://cccg.ca/proceedings/2008/paper18.pdf
 claim: Every two-colored set of n points in the plane in general position has a constant times n to the five-fourths monochromatic empty triangles.
 strata_touched:
   - D5/S3/Geometry/Convex/MonochromaticEmptyTriangles
+license: citation-only
 triage: anchor
 ---
 
@@ -29,3 +30,19 @@ under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The adaptation
 retains the layer and hull estimates, proves the geometric inputs, makes the
 intermediate declarations private, and gives the explicit constant as part
 of the theorem statement.
+
+The original Lean layer count and the four files `HullLayer.lean`,
+`BlueOnEdges.lean`, `FanDiscrepancy.lean`, and `OrderCounting.lean`
+are adapted in `MonochromaticEmptyTriangles/CountingLayers.lean`.
+The full [CC BY 4.0](../../docs/reports/licenses/monochromatic-empty-triangles/CC-BY-4.0.txt)
+and [Apache 2.0](../../docs/reports/licenses/monochromatic-empty-triangles/Apache-2.0.txt)
+licenses accompany the respective contributions. Replace the adaptations
+when the adopted Mathlib revision contains a verified statement implying
+the same finite point-set bound with the same hypotheses and explicit
+constants, and the topic's exact-target check passes with that replacement.
+
+## Verified locator
+
+https://cccg.ca/proceedings/2008/paper18.pdf
+gives the order and discrepancy lemmas on page 2 and Theorem 4 across
+pages 2–3 of the PDF.
