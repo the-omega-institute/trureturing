@@ -20,7 +20,7 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Fix the coarse margins and a reachable nearest distance D at least the number k of bilateral axes. "
                     + "Let M be the least common multiple of the positive integers through (k+1) factorial. "
-                    + "Set q=2M and K=(3k+4)M+1. Here Q is the convex hull of the feasible signs, "
+                    + "Set q=2M and K=(3k+2)M+1. Here Q is the convex hull of the feasible signs, "
                     + "v minimizes the L1 norm on Q, and Rate(D,k,v)=D-k/2+NormOne(v)/2. "
                     + "At every positive width, N is attained by an admissible whole-block source configuration "
                     + "and is a lower bound on all such full-target ticks.")),

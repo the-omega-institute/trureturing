@@ -388,7 +388,7 @@ private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     let q := 2*M
     ∃ s : ℤ, 0 ≤ s ∧ Even s ∧
       (∀ r, gridLevel A hA r + s ≤ gridLevel A hA (r+q)) ∧
-      (∀ r ≥ (3*k+4)*M, gridLevel A hA (r+q) = gridLevel A hA r + s) := by
+      (∀ r ≥ (3*k+2)*M, gridLevel A hA (r+q) = gridLevel A hA r + s) := by
   classical
   let k := Fintype.card ι
   let M := denominatorBound (k+1)
@@ -499,7 +499,7 @@ private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     linarith
   have hfinrank : Module.finrank ℝ (Option ι → ℝ) = k+1 := by rw [Module.finrank_pi,hcard]
   have hscale : (k : ℝ)*M + (Module.finrank ℝ (Option ι → ℝ) + 1 : ℝ)*q ≤ R := by
-    have hrr : ((3*k+4 : ℕ) : ℝ)*(M : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
+    have hrr : ((3*k+2 : ℕ) : ℝ)*(M : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
     rw [hfinrank]
     push_cast at *
     have hR' : (R : ℝ) = (r : ℝ) + q := by simp [R]
@@ -596,7 +596,7 @@ theorem effective_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
     let k := (bilateralAxes left right).card
     let M := denominatorBound (k+1)
     let q := 2*M
-    let K := (3*k+4)*M+1
+    let K := (3*k+2)*M+1
     0 < q ∧ Even q ∧
     ∃ v ∈ convexHull ℝ (feasibleVectors left right D),
       (∀ u ∈ convexHull ℝ (feasibleVectors left right D), l1Norm v ≤ l1Norm u) ∧
@@ -614,7 +614,7 @@ theorem effective_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
   let k := (bilateralAxes left right).card
   let M := denominatorBound (k+1)
   let q := 2*M
-  let K := (3*k+4)*M
+  let K := (3*k+2)*M
   have hq : 0 < q := Nat.mul_pos (by decide) (denominatorBound_pos _)
   have hqe : Even q := ⟨M, by simp [q,two_mul]⟩
   have hkcount : Fintype.card (Axis left right) = k := by simp [Axis,k]
