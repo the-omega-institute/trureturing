@@ -790,11 +790,12 @@ For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
-Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
-
-```sh
-make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
-```
+Use the exact repository-relative path for a listed project. Omit `TEST_FILTER`
+to run the full project or set it to select cases. The command rejects absolute
+paths and solution files. A missing component, an unsupported project or a
+filter that matches no tests causes the command to fail. It never falls back
+to the Tools bundle. To run the full solution, follow the
+[full solution test instructions](#test-the-full-managed-solution).
 
 For local validation of cross-tree constraints, resolve an explicit base and preview
 the checks selected for your diff.
