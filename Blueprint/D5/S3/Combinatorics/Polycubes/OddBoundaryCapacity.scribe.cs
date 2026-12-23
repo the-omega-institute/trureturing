@@ -21,7 +21,7 @@ internal sealed class OddBoundaryCapacityDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "In a wall-free rectangular box of positive block width w, with k bilateral axes and nearest "
-                            + "coarse source distance D at least k, a whole-source-block configuration fills the target by "
+                            + "coarse source distance D at least k, some admissible whole-source-block configuration fills the target by "
                             + "tick n precisely when each fine probe has a feasible sign direction with total bilateral "
                             + "saving plus n at least wD. A direction is feasible when its selected bilateral margins plus "
                             + "all unilateral capacities total at least D. Its saving on a bilateral axis is the fine "
@@ -48,7 +48,7 @@ internal sealed class OddBoundaryCapacityDocument : IScribeDocumentDefinition
                             + "and w=2h+1. Assume k is at most D. Attainment means some admissible source set first fills "
                             + "the target exactly at the lower threshold wD-kh. For a sign direction, sum the allowed margin on each "
                             + "bilateral axis and the available margin on each other axis. The direction is feasible if that sum is at least D. "
-                            + "A probe has fine coordinates from zero through 2h. The direction covers it if the sum of directional savings "
+                            + "FineGrid(L,w) is the target grid in the ambient dimension of L, with coordinates from zero through w-1. The direction covers it if the sum of directional savings "
                             + "on bilateral axes is at least kh, using t in the positive direction and 2h-t in the negative direction.")),
                     Paragraph(Text(
                         "For necessity, move the probe to the outward endpoints on one-sided axes. A source reaching that point "
@@ -124,7 +124,7 @@ internal sealed class OddBoundaryCapacityDocument : IScribeDocumentDefinition
         return Disp(new Formula.Aligned([
             Seq(Apply("BilateralCount", l, r), Sp, Le, Sp, d, Sp, Rightarrow, Sp, Open,
                 Apply("AttainsOdd", l, r, d, h), Sp, Leftrightarrow, Sp,
-                Forall, Sp, t, Sp, InMacro, Sp, Apply("FineGrid", l, h), Comma, Sp, Exists, Sp, s, Comma, Sp),
+                Forall, Sp, t, Sp, InMacro, Sp, Apply("FineGrid", l, Seq(D(2), h, Sp, Plus, Sp, D(1))), Comma, Sp, Exists, Sp, s, Comma, Sp),
             Seq(Apply("Feasible", l, r, d, s), Sp, Land, Sp, Apply("Covers", l, r, h, s, t), Close),
         ]));
     }

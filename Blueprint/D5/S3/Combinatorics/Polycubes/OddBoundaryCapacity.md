@@ -14,13 +14,13 @@ $$\begin{aligned}0 < w \land \operatorname{BilateralCount}\left(L, R\right) \le 
 
 *Commentary.*
 
-In a wall-free rectangular box of positive block width w, with k bilateral axes and nearest coarse source distance D at least k, a whole-source-block configuration fills the target by tick n precisely when each fine probe has a feasible sign direction with total bilateral saving plus n at least wD. A direction is feasible when its selected bilateral margins plus all unilateral capacities total at least D. Its saving on a bilateral axis is the fine coordinate for a positive sign and w-1 minus that coordinate for a negative sign.
+In a wall-free rectangular box of positive block width w, with k bilateral axes and nearest coarse source distance D at least k, some admissible whole-source-block configuration fills the target by tick n precisely when each fine probe has a feasible sign direction with total bilateral saving plus n at least wD. A direction is feasible when its selected bilateral margins plus all unilateral capacities total at least D. Its saving on a bilateral axis is the fine coordinate for a positive sign and w-1 minus that coordinate for a negative sign.
 
 To prove necessity, take the outward endpoints on all unilateral coordinates and apply the source distance formula to a source reaching the resulting probe. Its sign choices, arbitrarily extended at zero displacement, supply the inequality and a capacity at least D. For sufficiency, the support-constrained allocation in BoundaryCapacity gives a source of distance exactly D active on every bilateral axis with the desired signs. All in-box sources at that distance provide a single nonempty source family that works for every probe. This criterion also yields the optimum when the universal lower bound cannot be attained.
 
 **Theorem 1.2 (Exact finite-probe criterion).**
 
-$$\begin{aligned}\operatorname{BilateralCount}\left(L, R\right) \le D \Rightarrow (\operatorname{AttainsOdd}\left(L, R, D, h\right) \Leftrightarrow \forall t \in \operatorname{FineGrid}\left(L, h\right), \exists s, \\\operatorname{Feasible}\left(L, R, D, s\right) \land \operatorname{Covers}\left(L, R, h, s, t\right))\end{aligned}$$
+$$\begin{aligned}\operatorname{BilateralCount}\left(L, R\right) \le D \Rightarrow (\operatorname{AttainsOdd}\left(L, R, D, h\right) \Leftrightarrow \forall t \in \operatorname{FineGrid}\left(L, 2h + 1\right), \exists s, \\\operatorname{Feasible}\left(L, R, D, s\right) \land \operatorname{Covers}\left(L, R, h, s, t\right))\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/OddBoundaryCapacity.probe_criterion` (`✓ std3`). ∎
 
@@ -28,7 +28,7 @@ $$\begin{aligned}\operatorname{BilateralCount}\left(L, R\right) \le D \Rightarro
 
 *Commentary.*
 
-Use the wall-free rectangular box, full source blocks and synchronous closed face-neighbor propagation. Let L and R be the margins, k the number of bilateral axes, D the nearest coarse source distance, and w=2h+1. Assume k is at most D. Attainment means some admissible source set first fills the target exactly at the lower threshold wD-kh. For a sign direction, sum the allowed margin on each bilateral axis and the available margin on each other axis. The direction is feasible if that sum is at least D. A probe has fine coordinates from zero through 2h. The direction covers it if the sum of directional savings on bilateral axes is at least kh, using t in the positive direction and 2h-t in the negative direction.
+Use the wall-free rectangular box, full source blocks and synchronous closed face-neighbor propagation. Let L and R be the margins, k the number of bilateral axes, D the nearest coarse source distance, and w=2h+1. Assume k is at most D. Attainment means some admissible source set first fills the target exactly at the lower threshold wD-kh. For a sign direction, sum the allowed margin on each bilateral axis and the available margin on each other axis. The direction is feasible if that sum is at least D. FineGrid(L,w) is the target grid in the ambient dimension of L, with coordinates from zero through w-1. The direction covers it if the sum of directional savings on bilateral axes is at least kh, using t in the positive direction and 2h-t in the negative direction.
 
 For necessity, move the probe to the outward endpoints on one-sided axes. A source reaching that point by the threshold has magnitude sum at least D. Extend its signs on inactive axes to obtain a feasible direction whose savings sum is at least kh. For sufficiency, require a unit of source magnitude on each bilateral axis and use the frozen bounded allocation to distribute the remaining D-k units. For each covered probe the corresponding shell source reaches it by the threshold. Use the complete in-box shell at distance D as a single source set for all probes and apply the lower bound.
 
