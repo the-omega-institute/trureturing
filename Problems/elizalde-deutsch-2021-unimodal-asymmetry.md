@@ -4,7 +4,8 @@ bibkey: elizaldedeutsch2021asymmetry
 doi: null
 url: https://arxiv.org/abs/2107.06188v1
 triage: theorem
-motivation_gids: []
+motivation_gids:
+  - D5/S3/Combinatorics/Compositions/ElizaldeDeutsch/Formula.card_unimodalFiber_formula
 ---
 
 # Elizalde–Deutsch Problem 7.1
@@ -37,4 +38,8 @@ $P_{a,b}$ counts bounded pair chains and $M_{a,b}$ counts bounded increasing mid
 
 ## Triage
 
-Tier 1. The two recurrences and the coefficient formula apply to all sizes and degrees. Global publication priority remains unverified.
+Tier 1. The two recurrences and the coefficient formula apply to all sizes and degrees.
+
+## ASSUMED-UNVERIFIED
+
+Global publication priority remains unverified.
