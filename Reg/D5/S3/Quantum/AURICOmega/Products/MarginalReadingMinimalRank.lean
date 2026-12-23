@@ -1,17 +1,16 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
+import D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
 import Reg.Support.DependentFamily
 
-/-! Source-bound audits of the least feature rank of nonnegative marginal readings.
+/-! Source-bound audits of the least feature rank of nonnegative marginal readings of two and
+three cells.
 
 The audited observations are: the least feature rank `∑ S with 0 < c S, 4 ^ |S|`, as a function
 of the weights, in the bound by a set of positive weight and in the two-cell and three-cell
-characterizations; the condition `N = 2 ∨ N = 3`, as a function of `N`, in the equality case of
-the general bound and in the characterization of the cell numbers where the bound is the least
-dimension; the bound `1 + 16 * C(N, 2)`, as a function of `N`, on the dimension of a feature
-map; and the statement that the reading is the tensor reading, respectively the even reading,
-as a function of the reading. Each rejected law replaces the observation by a constant and fails
-on one, two or three cells. -/
+characterizations; and the statement that the reading is the tensor reading, respectively the
+even reading, as a function of the reading. Each rejected law replaces the observation by a
+constant and fails on the product reading of one, two or three cells. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
 
@@ -21,6 +20,9 @@ open _root_.D5.S3.Quantum.AURICOmega.Products.MarginalReadingFeatureRank
 open _root_.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 open _root_.D5.S3.Quantum.AURICOmega.Products.MarginalReading
 open _root_.D5.S3.Quantum.AURICOmega.Products.TensorReadingFeatureRank
+open _root_.D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
+open _root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank (productReading)
+open _root_.D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open scoped Quaternion InnerProductSpace
 
@@ -29,17 +31,22 @@ set_option relaxedAutoImplicit false
 set_option linter.style.longLine false
 noncomputable section
 
-/-- For two or three cells there is a fair law with nonnegative flip values whose least feature
-rank is `1 + 16 * C(N, 2)`. -/
-private theorem exists_law {N : ℕ} (hN : N = 2 ∨ N = 3) :
+/-- The product reading of `N` cells is a nonnegative marginal reading. -/
+private theorem product_facts (N : ℕ) :
+    IsMarginalReading (productReading N) ∧ ∀ x y, 0 ≤ productReading N x y :=
+  ⟨isMarginalReading_productReading N,
+    fun _ _ => Finset.prod_nonneg fun _ _ => quaternionModel.kappa_nonneg _ _⟩
+
+/-- The law of the product reading of `N` cells is a fair law with nonnegative flip values whose
+least feature rank is at least `5 ^ N`. -/
+private theorem product_law (N : ℕ) :
     ∃ c : Finset (Fin N) → ℝ, IsFairLaw c ∧ (∀ A, 0 ≤ mixture c 1 (signFlip A)) ∧
-      ∑ S with 0 < c S, 4 ^ S.card = 1 + 16 * N.choose 2 := by
-  have hN0 : 0 < N := by omega
-  obtain ⟨⟨κ, hκ, h0, φ, hφ⟩, -⟩ := (isLeast_feature_dim_iff hN0).2 hN
-  obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
-  have hf : ∀ A, 0 ≤ mixture c 1 (signFlip A) := fun A => h0 1 (signFlip A)
-  exact ⟨c, hc, hf, le_antisymm ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩)
-    (one_add_sixteen_mul_choose_le hc hN0 hf).1⟩
+      5 ^ N ≤ ∑ S with 0 < c S, 4 ^ S.card := by
+  obtain ⟨hκ, h0⟩ := product_facts N
+  obtain ⟨c, ⟨hc, hm⟩, -⟩ := (isMarginalReading_iff _).mp hκ
+  refine ⟨c, hc, fun A => hm ▸ h0 1 (signFlip A), ?_⟩
+  obtain ⟨φ, hφ⟩ := (least_feature_rank hc.nonneg).1
+  exact (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank N).2 ⟨φ, fun x y => hm ▸ hφ x y⟩
 
 /-- The value of the tensor reading of two cells at the configuration of ones and itself. -/
 private theorem tensorReading_two_one : tensorReading 2 1 1 = 1 := by
@@ -73,7 +80,7 @@ abbrev arena : Arena where
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨c, hc, hf, -⟩ := exists_law (N := 2) (Or.inl rfl)
+  obtain ⟨c, hc, hf, -⟩ := product_law 1
   obtain ⟨T, hcT, hT⟩ := exists_lt_two_mul_card hc (by norm_num) hf
   have h0 := h hc hf (Finset.card_pos.mp (by omega)) hcT
   change _ ≤ 0 at h0
@@ -136,92 +143,6 @@ def add_sixteen_mul_choose_sub_le_registration :
   familyRecord := none
   options := #[] }
 
-/-! The cell numbers allowed by equality in the general bound, as a function of `N`. -/
-namespace EqualityCells
-
-abbrev signature : Signature where
-  Params := Unit
-  State _ := ℕ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ _ := Prop
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-def actual : Realization signature :=
-  realize signature (fun _ _ N => N = 2 ∨ N = 3) (fun e => nomatch e)
-
-def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := signature
-  Law r := ∀ {N : ℕ} {c : Finset (Fin N) → ℝ}, IsFairLaw c → 0 < N →
-    (∀ A, 0 ≤ mixture c 1 (signFlip A)) →
-      1 + 16 * N.choose 2 ≤ ∑ S with 0 < c S, 4 ^ S.card ∧
-        (∑ S with 0 < c S, 4 ^ S.card = 1 + 16 * N.choose 2 → r.readout () () N)
-
-theorem rejected : ¬ arena.Law constant := by
-  intro h
-  obtain ⟨c, hc, hf, hr⟩ := exists_law (N := 2) (Or.inl rfl)
-  exact (h hc (by norm_num) hf).2 hr
-
-theorem dependence : ObservationalDependence signature actual := by
-  intro i
-  cases i
-  refine ⟨(), 2, 1, fun h => ?_⟩
-  have h' : (2 = 2 ∨ 2 = 3) = (1 = 2 ∨ 1 = 3) := h
-  have h1 := cast h' (Or.inl rfl)
-  omega
-
-def source_registration : Registration arena (type_of% @one_add_sixteen_mul_choose_le) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@one_add_sixteen_mul_choose_le, constant, rejected⟩
-  sensitivity := by
-    constructor
-    · intro i
-      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
-    · intro e
-      exact nomatch e
-  dependence := dependence
-
-end EqualityCells
-
-def one_add_sixteen_mul_choose_le_registration :
-    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@one_add_sixteen_mul_choose_le) (Realization EqualityCells.signature) Unit Unit := {
-  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank.one_add_sixteen_mul_choose_le_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank.EqualityCells.source_registration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨EqualityCells.arena⟩
-  objectArena := .source ⟨EqualityCells.arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source EqualityCells.arena ⟨EqualityCells.source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize EqualityCells.signature (fun _ _ N => N = 2 ∨ N = 3) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "body"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[] }
-
 /-! The least feature rank of a law on two cells, as a function of the weights. -/
 namespace RankTwo
 
@@ -239,7 +160,7 @@ def actual : Realization signature :=
   realize signature (fun _ _ c => ∑ S with 0 < c S, 4 ^ S.card) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 17) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -248,10 +169,9 @@ abbrev arena : Arena where
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨c, hc, hf, hr⟩ := exists_law (N := 2) (Or.inl rfl)
-  have h0 := (h hc hf).2 ((rank_eq_seventeen_iff hc hf).1 (hr.trans (by decide)))
-  change 0 = 17 at h0
-  exact absurd h0 (by decide)
+  obtain ⟨c, hc, hf, hr⟩ := product_law 2
+  have h17 := (rank_eq_seventeen_iff hc hf).2 ((h hc hf).1 rfl)
+  omega
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
@@ -327,7 +247,7 @@ def actual : Realization signature :=
   realize signature (fun _ _ c => ∑ S with 0 < c S, 4 ^ S.card) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 49) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -336,10 +256,9 @@ abbrev arena : Arena where
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨c, hc, hf, hr⟩ := exists_law (N := 3) (Or.inr rfl)
-  have h0 := (h hc hf).2 ((rank_eq_fortyNine_iff hc hf).1 (hr.trans (by decide)))
-  change 0 = 49 at h0
-  exact absurd h0 (by decide)
+  obtain ⟨c, hc, hf, hr⟩ := product_law 3
+  have h49 := (rank_eq_fortyNine_iff hc hf).2 ((h hc hf).1 rfl)
+  omega
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
@@ -398,180 +317,6 @@ def rank_eq_fortyNine_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The bound on the dimension of a feature map, as a function of the number of cells. -/
-namespace DimensionBound
-
-abbrev signature : Signature where
-  Params := Unit
-  State _ := ℕ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ _ := ℕ
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-def actual : Realization signature :=
-  realize signature (fun _ _ N => 1 + 16 * N.choose 2) (fun e => nomatch e)
-
-def constant : Realization signature :=
-  realize signature (fun _ _ _ => 18) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := signature
-  Law r := ∀ {N : ℕ}, 0 < N →
-    ∀ {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ}, IsMarginalReading κ →
-      (∀ x y, 0 ≤ κ x y) → ∀ {d : ℕ} {φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin d)},
-        (∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) → r.readout () () N ≤ d
-
-theorem rejected : ¬ arena.Law constant := by
-  intro h
-  obtain ⟨⟨κ, hκ, h0, φ, hφ⟩, -⟩ := (isLeast_feature_dim_iff (N := 2) (by norm_num)).2
-    (Or.inl rfl)
-  have h1 := h (by norm_num) hκ h0 hφ
-  change 18 ≤ 1 + 16 * Nat.choose 2 2 at h1
-  exact absurd h1 (by decide)
-
-theorem dependence : ObservationalDependence signature actual := by
-  intro i
-  cases i
-  exact ⟨(), 1, 2, by decide⟩
-
-def source_registration : Registration arena (type_of% @one_add_sixteen_mul_choose_le_dim) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@one_add_sixteen_mul_choose_le_dim, constant, rejected⟩
-  sensitivity := by
-    constructor
-    · intro i
-      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
-    · intro e
-      exact nomatch e
-  dependence := dependence
-
-end DimensionBound
-
-def one_add_sixteen_mul_choose_le_dim_registration :
-    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@one_add_sixteen_mul_choose_le_dim) (Realization DimensionBound.signature) Unit Unit := {
-  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank.one_add_sixteen_mul_choose_le_dim_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank.DimensionBound.source_registration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨DimensionBound.arena⟩
-  objectArena := .source ⟨DimensionBound.arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source DimensionBound.arena ⟨DimensionBound.source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize DimensionBound.signature (fun _ _ N => 1 + 16 * N.choose 2) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[] }
-
-/-! The cell numbers where the bound is the least dimension, as a function of `N`. -/
-namespace LeastCells
-
-abbrev signature : Signature where
-  Params := Unit
-  State _ := ℕ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ _ := Prop
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-def actual : Realization signature :=
-  realize signature (fun _ _ N => N = 2 ∨ N = 3) (fun e => nomatch e)
-
-def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := signature
-  Law r := ∀ {N : ℕ}, 0 < N →
-    (IsLeast {d : ℕ | ∃ κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ,
-      IsMarginalReading κ ∧ (∀ x y, 0 ≤ κ x y) ∧
-        ∃ φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin d), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ}
-      (1 + 16 * N.choose 2) ↔ r.readout () () N)
-
-theorem rejected : ¬ arena.Law constant := by
-  intro h
-  have h1 := (isLeast_feature_dim_iff (N := 1) (by norm_num)).1
-    ((h (N := 1) (by norm_num)).2 trivial)
-  omega
-
-theorem dependence : ObservationalDependence signature actual := by
-  intro i
-  cases i
-  refine ⟨(), 2, 1, fun h => ?_⟩
-  have h' : (2 = 2 ∨ 2 = 3) = (1 = 2 ∨ 1 = 3) := h
-  have h1 := cast h' (Or.inl rfl)
-  omega
-
-def source_registration : Registration arena (type_of% @isLeast_feature_dim_iff) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@isLeast_feature_dim_iff, constant, rejected⟩
-  sensitivity := by
-    constructor
-    · intro i
-      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
-    · intro e
-      exact nomatch e
-  dependence := dependence
-
-end LeastCells
-
-def isLeast_feature_dim_iff_registration :
-    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@isLeast_feature_dim_iff) (Realization LeastCells.signature) Unit Unit := {
-  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank.isLeast_feature_dim_iff_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank.LeastCells.source_registration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨LeastCells.arena⟩
-  objectArena := .source ⟨LeastCells.arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source LeastCells.arena ⟨LeastCells.source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize LeastCells.signature (fun _ _ N => N = 2 ∨ N = 3) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[] }
-
 /-! The statement that a reading of two cells is the tensor reading, as a function of the
 reading. -/
 namespace TensorTwo
@@ -590,7 +335,7 @@ def actual : Realization signature :=
   realize signature (fun _ _ κ => κ = tensorReading 2) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => True) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -601,9 +346,9 @@ abbrev arena : Arena where
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨⟨κ, hκ, h0, φ, hφ⟩, -⟩ := (isLeast_feature_dim_iff (N := 2) (by norm_num)).2
-    (Or.inl rfl)
-  exact (h hκ h0).1 ⟨φ, hφ⟩
+  obtain ⟨φ, hφ⟩ := (h (product_facts 2).1 (product_facts 2).2).2 trivial
+  have h25 := (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank 2).2 ⟨φ, hφ⟩
+  norm_num at h25
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
@@ -682,7 +427,7 @@ def actual : Realization signature :=
       ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ) / 4) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => True) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -693,9 +438,9 @@ abbrev arena : Arena where
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨⟨κ, hκ, h0, φ, hφ⟩, -⟩ := (isLeast_feature_dim_iff (N := 3) (by norm_num)).2
-    (Or.inr rfl)
-  exact (h hκ h0).1 ⟨φ, hφ⟩
+  obtain ⟨φ, hφ⟩ := (h (product_facts 3).1 (product_facts 3).2).2 trivial
+  have h125 := (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank 3).2 ⟨φ, hφ⟩
+  norm_num at h125
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i

@@ -1,0 +1,171 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Products;
+
+internal sealed class MarginalReadingRankBoundDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Quantum/AURICOmega/Products/MarginalReadingRankBound.";
+
+    private static Formula Subscript(Formula value, Formula index) =>
+        Seq(value, Underscore, Grp(index));
+
+    private static Formula Superscript(Formula value, Formula index) =>
+        Seq(value, Caret, Grp(index));
+
+    private static Formula Pair(Formula first, Formula second) => Seq(Open, first, Comma, second, Close);
+
+    private static Formula Inner(Formula left, Formula right) => Seq(Langle, Sp, left, Comma, Sp, right, Sp, Rangle);
+
+    private static Formula Unit { get; } = Seq(Operatorname, Grp(F.Id("unitary")), Open, Mathbb, Grp(F.Id("H")), Close);
+
+    private static Formula N { get; } = F.Id("N");
+
+    private static Formula FinN { get; } = Seq(Operatorname, Grp(F.Id("Fin")), Sp, N);
+
+    private static Formula Cells { get; } = Seq(FinN, Sp, To, Sp, Unit);
+
+    private static Formula Reals { get; } = Seq(Mathbb, Grp(F.Id("R")));
+
+    private static Formula Naturals { get; } = Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula X { get; } = F.Id("x");
+
+    private static Formula Y { get; } = F.Id("y");
+
+    private static Formula C { get; } = F.Id("c");
+
+    private static Formula S { get; } = F.Id("S");
+
+    private static Formula R { get; } = F.Id("r");
+
+    private static Formula Value(Formula set) => Seq(C, Open, set, Close);
+
+    private static Formula Card(Formula set) => Seq(Lvert, Sp, set, Sp, Rvert);
+
+    private static Formula Flip(Formula set) =>
+        Seq(Operatorname, Grp(F.Id("signFlip")), Open, set, Close);
+
+    private static Formula FlipValue(Formula set) =>
+        Seq(Subscript(Seq(Operatorname, Grp(F.Id("mixture"))), C), Pair(D(1), Flip(set)));
+
+    private static Formula RankFactor { get; } = Seq(Operatorname, Grp(F.Id("rankFactor")), Open, N, Close);
+
+    private static Formula Bound { get; } =
+        Seq(D(1), Sp, Plus, Sp, Superscript(D(2), Seq(N, Sp, Minus, Sp, D(1))), Sp, RankFactor);
+
+    private static Formula Congruent(byte residue) => Seq(N, Sp, Equiv, Sp, D(residue), Sp, Pmod, Grp(D(4)));
+
+    private static Formula Rank { get; } =
+        Seq(Subscript(Sum, Seq(S, Sp, Subseteq, Sp, FinN, Comma, Sp, D(0), Sp, Lt, Sp, Value(S))), Sp,
+            Superscript(D(4), Card(S)));
+
+    private static Formula CellsN { get; } = Seq(Forall, Sp, N, Sp, InMacro, Sp, Naturals, Comma, Sp);
+
+    private static Formula AtLeastOne { get; } = Seq(D(1), Sp, Le, Sp, N, Sp, Implies, Esc);
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A fair law on N >= 1 unit-quaternion cells in which no set is heavier than the empty set and "
+        + "whose flip value at the set of all cells is nonnegative has rank at least "
+        + "1 + 2^(N - 1) rankFactor(N); hence every feature map of a nonnegative marginal reading has at "
+        + "least this dimension.",
+        H("A lower bound on the rank of a fair law"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-factor"),
+                DeclarationHandle.Create(Prefix + "rankFactor"),
+                H("The factor of the rank bound"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    RankFactor, Sp, Eq, Sp,
+                    Begin, Grp(F.Id("cases")),
+                    D(5), Sp, N, Sp, Minus, Sp, D(2), Sp, Amp, Sp, Congruent(0), Comma, RowBreak,
+                    D(5), Sp, N, Sp, Minus, Sp, D(1), Sp, Amp, Sp, Congruent(1), Comma, RowBreak,
+                    D(4), Sp, N, Sp, Amp, Sp, F.Text, Grp(F.Id("otherwise")),
+                    End, Grp(F.Id("cases")), Comma, Quad, Sp, N, Sp, InMacro, Sp, Naturals))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a natural number N the factor is 5 N - 2 when N is divisible by 4, 5 N - 1 "
+                        + "when N leaves remainder 1 on division by 4, and 4 N when it leaves remainder 2 "
+                        + "or 3. The subtraction is the subtraction of natural numbers, truncated at "
+                        + "zero; this matters only for N = 0, where the factor is 0. For N = 1, ..., 8 "
+                        + "the factor is 4, 8, 12, 18, 24, 24, 28 and 38, and the bound "
+                        + "1 + 2^(N - 1) rankFactor(N) of the next theorem takes the values 5, 17, 49, "
+                        + "145, 385, 769, 1793 and 4865."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-law"),
+                DeclarationHandle.Create(Prefix + "rank_lower_bound"),
+                H("The rank of a fair law is at least 1 + 2^(N - 1) rankFactor(N)"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, AtLeastOne,
+                    Forall, Sp, C, Colon, Superscript(D(2), FinN), Sp, To, Sp, Reals, Comma, Esc,
+                    Operatorname, Grp(F.Id("IsFairLaw")), Open, C, Close, Sp, Land, Sp,
+                    Open, Forall, Sp, S, Sp, Subseteq, Sp, FinN, Comma, Sp, Value(S), Sp, Le, Sp,
+                    Value(Emptyset), Close, Sp, Land, Sp, D(0), Sp, Le, Sp, FlipValue(FinN), Sp, Implies, Esc,
+                    Bound, Sp, Le, Sp, Rank))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A marginal reading of N unit-quaternion cells is mixture_c for a unique fair "
+                        + "law c, and for nonnegative weights its least feature rank, the least dimension "
+                        + "of a real Euclidean space carrying a feature map, is the rank of c: the sum of "
+                        + "4^|S| over the sets S of positive weight. For a fair law on N >= 1 cells the "
+                        + "rank is at least 1 + 2^(N - 1) rankFactor(N) as soon as no set carries more "
+                        + "weight than the empty set and the flip value mixture_c(1, signFlip(Fin N)) at "
+                        + "the set of all cells, the sum over S of c(S) (-1)^|S|, is nonnegative. Only "
+                        + "these three facts are used: fairness, which gives total weight one and mean "
+                        + "set size N/2; no set heavier than the empty set; and the nonnegative flip "
+                        + "value at the set of all cells.")),
+                    Paragraph(Text(
+                        "The proof compares 4^k with 2^(N - 1) q(k), where q(k) = s (2 k - N) + "
+                        + "p (-1)^k, with slope s = 5 and parity weight p = 2 or 1 when N leaves remainder "
+                        + "0 or 1 on division by 4, and s = 4, p = 0 otherwise; then "
+                        + "s N - p = rankFactor(N). The comparison 2^N q(k) <= 2 * 4^k holds for all k: "
+                        + "q(k) <= 0 when 2 k < N, and otherwise j = 2 k - N satisfies "
+                        + "s j + p (-1)^k <= 2^(j + 1). Since the ratios c(S)/c(empty set) lie between 0 "
+                        + "and 1, each set of positive weight contributes at least "
+                        + "(c(S)/c(empty set)) 2^(N - 1) q(|S|) to the rank, and the empty set contributes "
+                        + "1, which is that amount plus 1 + 2^(N - 1) rankFactor(N). Summing with the "
+                        + "weights c(S)/c(empty set), the terms s (2 |S| - N) cancel because the mean set "
+                        + "size is N/2, and the terms p (-1)^|S| add up to p times the flip value at the "
+                        + "set of all cells divided by c(empty set), which is nonnegative.")),
+                    Paragraph(Text(
+                        "The last two hypotheses cannot both be dropped; this example is checked by hand "
+                        + "and not part of the formal statement. The fair law on two cells with weight 1/2 "
+                        + "on each single cell has rank 4 + 4 = 8 < 17; the single cells are heavier than "
+                        + "the empty set, and the flip value at the set of both cells is -1.")),
+                    Paragraph(Text(
+                        "Checked by hand and not part of the formal statement: the bound is attained for "
+                        + "N = 1, ..., 8, by uniform laws on linear binary codes, of ranks 5, 17, 49, "
+                        + "145, 385, 769, 1793 and 4865. "
+                        + "Since rankFactor(N) >= 4 N, the bound is at least 1 + N 2^(N + 1), and it is at "
+                        + "least 1 + 16 C(N, 2), where C(N, 2) = N (N - 1)/2 is the number of pairs of "
+                        + "cells."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-dimension"),
+                DeclarationHandle.Create(Prefix + "rank_lower_bound_dim"),
+                H("Every feature map has dimension at least 1 + 2^(N - 1) rankFactor(N)"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, AtLeastOne,
+                    Forall, Sp, Kappa, Colon, Open, Cells, Close, Sp, To, Sp, Open, Cells, Close, Sp, To, Sp,
+                    Reals, Comma, Esc,
+                    Operatorname, Grp(F.Id("IsMarginalReading")), Open, Kappa, Close, Sp, Land, Sp,
+                    Open, Forall, Sp, X, Comma, Sp, Y, Comma, Sp, D(0), Sp, Le, Sp, Kappa, Pair(X, Y), Close, Sp,
+                    Implies, Esc,
+                    Forall, Sp, R, Sp, InMacro, Sp, Naturals, Comma, Sp,
+                    Forall, Sp, Varphi, Colon, Open, Cells, Close, Sp, To, Sp, Superscript(Reals, R), Comma, Esc,
+                    Open, Forall, Sp, X, Comma, Sp, Y, Comma, Sp, Kappa, Pair(X, Y), Sp, Eq, Sp,
+                    Inner(Seq(Varphi, Open, X, Close), Seq(Varphi, Open, Y, Close)), Close, Sp, Implies, Sp,
+                    Bound, Sp, Le, Sp, R))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Every feature map of a nonnegative marginal reading of N >= 1 unit-quaternion "
+                        + "cells into a real Euclidean space has dimension at least "
+                        + "1 + 2^(N - 1) rankFactor(N). The reading is mixture_c for a fair law c. Its "
+                        + "flip values are its values at the configurations 1 and signFlip(A), hence "
+                        + "nonnegative, so no set is heavier than the empty set by the weight bounds, and "
+                        + "the flip value at the set of all cells is nonnegative. The dimension is at "
+                        + "least the rank of c, which is at least the bound by the previous theorem."))),
+                DescribeRole.Theorem))));
+}
