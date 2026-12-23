@@ -81,10 +81,10 @@ private theorem lt_congr {x x' y y' : Nat} (hx : Eq x x') (hy : Eq y y') (l : Na
   Eq.subst (motive := fun z => Nat.lt z y) hx.symm
     (Eq.subst (motive := Nat.lt x') hy.symm l)
 
-private theorem pow_pos {c : Nat} (hc : Nat.lt Nat.zero c) (k : Nat) :
+private theorem power_pos {c : Nat} (hc : Nat.lt Nat.zero c) (k : Nat) :
     Nat.lt Nat.zero (c.pow k) :=
   Nat.rec (motive := fun k => Nat.lt Nat.zero (c.pow k)) Nat.zero_lt_one
-    (fun _ ih => mul_pos ih hc) k
+    (fun _ ih => Omega.Arithmetic.mul_pos ih hc) k
 
 end Linear
 
@@ -286,7 +286,7 @@ private theorem below_even (n : Nat) : NormBelow D a b c (Nat.zero.succ.succ.mul
 
 omit h in
 private theorem width_pos {b c : Nat} (hb : Nat.lt Nat.zero b) (hc : Nat.lt Nat.zero c) (k : Nat) :
-    Nat.lt Nat.zero (b.mul (c.pow k)) := mul_pos hb (pow_pos hc k)
+    Nat.lt Nat.zero (b.mul (c.pow k)) := Omega.Arithmetic.mul_pos hb (power_pos hc k)
 
 /-- The second coefficient is positive as soon as the residue `c` is. -/
 private theorem second_pos (hc : Nat.lt Nat.zero c) : Nat.lt Nat.zero b :=
@@ -300,7 +300,7 @@ omit h in
 private theorem denominator_pos (ha : Nat.lt Nat.zero a) (hb : Nat.lt Nat.zero b) (k : Nat) :
     Nat.lt Nat.zero (q D a b k) :=
   Nat.rec (motive := fun k => Nat.lt Nat.zero (q D a b k)) hb
-    (fun k ih => Nat.le_trans (mul_pos ha ih)
+    (fun k ih => Nat.le_trans (Omega.Arithmetic.mul_pos ha ih)
       (Nat.le_add_left (a.mul (q D a b k)) (b.mul (p D a b k)))) k
 
 private theorem rising_two_steps (ha : Nat.lt Nat.zero a) (k : Nat)
@@ -351,8 +351,8 @@ private theorem stage_of_pos (ha : Nat.lt Nat.zero a) (hc : Nat.lt Nat.zero c) (
         (And.intro
           (lt_of_add_eq (cross_determinant_alternates D a b c h n.succ).left (width_pos hb hc _))
           (falling_two_steps D a b c h ha e.succ (width_pos hb hc _) cross.right)))
-      (And.intro (lt_of_add_eq norm.left (pow_pos hc _))
-        (lt_of_add_eq norm.right (pow_pos hc _))))
+      (And.intro (lt_of_add_eq norm.left (power_pos hc _))
+        (lt_of_add_eq norm.right (power_pos hc _))))
 
 omit h in
 /-- The first move is upward only if `a > 0` and `a² < D b²`: the cross products
@@ -486,7 +486,7 @@ private theorem bound_lt (ha : Nat.lt Nat.zero a) (hc : Nat.lt Nat.zero c) (k : 
   have hs : Nat.lt Nat.zero s := Nat.le_trans ha (Nat.le_add_right a a)
   have ratio : Nat.lt (s.mul (q D a b k.succ)) (q D a b k.succ.succ) :=
     lt_of_add_eq (denominator_recurrence D a b c h k).symm
-      (mul_pos hc (denominator_pos D a b ha hb k))
+      (Omega.Arithmetic.mul_pos hc (denominator_pos D a b ha hb k))
   have gain : Nat.lt ((rate a c).mul (q D a b k.succ)) (q D a b k.succ.succ.succ) :=
     lt_congr (rate_mul a c (q D a b k.succ)) (denominator_recurrence D a b c h k.succ)
       (mediant_lt (c.mul (q D a b k.succ)) hs ratio)
@@ -616,7 +616,7 @@ private theorem product_lt_upper (ha : Nat.lt Nat.zero a) (hc : Nat.lt Nat.zero 
      lt_congr first ((upper_step a b c Nat.zero).trans
           (congrArg (fun x : Nat => x.mul (upperRate a c)) (upper_zero D a b c).symm))
         (Nat.mul_lt_mul_of_pos_left larger
-          (mul_pos (denominator_pos D a b ha hb Nat.zero)
+          (Omega.Arithmetic.mul_pos (denominator_pos D a b ha hb Nat.zero)
             (denominator_pos D a b ha hb Nat.zero.succ))))
     (fun k ih => Eq.subst (motive := Nat.lt (product D a b k.succ.succ))
       (upper_step a b c k.succ).symm
