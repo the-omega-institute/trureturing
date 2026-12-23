@@ -71,7 +71,7 @@ private theorem pair_exists (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
 
 /-- A prescribed two-entry fiber has the cardinality of permutations of the
 complement of the two inputs. -/
-private theorem two_entry_fiber_card (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
+theorem two_entry_fiber_card (i j a b : I) (hij : i ≠ j) (hab : a ≠ b) :
     (Finset.univ.filter (fun p : Equiv.Perm I => p i = a ∧ p j = b)).card =
       (Fintype.card I - 2).factorial := by
   obtain ⟨p₀,hi,hj⟩ := pair_exists i j a b hij hab
@@ -92,7 +92,7 @@ private theorem two_entry_fiber_card (i j a b : I) (hij : i ≠ j) (hab : a ≠ 
 
 /-- One specified entry has a factorial-sized fiber. A distinct companion
 input permits the partition into two-entry fibers. -/
-private theorem one_entry_fiber_card (i j a : I) (hij : i ≠ j) :
+theorem one_entry_fiber_card (i j a : I) (hij : i ≠ j) :
     (Finset.univ.filter (fun p : Equiv.Perm I => p i = a)).card =
       (Fintype.card I - 1).factorial := by
   let P := Finset.univ.filter (fun p : Equiv.Perm I => p i = a)
