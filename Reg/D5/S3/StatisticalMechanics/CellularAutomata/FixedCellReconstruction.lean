@@ -18,7 +18,7 @@ private theorem cells_distinct : zeroCell ≠ differentCell := by
 
 namespace CellReadout
 
-private abbrev Parameters := (Control ≃ Control) × Frame × Control
+private abbrev Parameters := Σ _phase : Control ≃ Control, Σ _field : Frame, Control
 
 private abbrev signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Parameters (fun _ => Cell) (fun _ => Cell)
@@ -32,7 +32,7 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (phase : Control ≃ Control) (e : Frame) (δ : Control) (h : Cell),
-    let forward := R.readout () (phase, e, δ)
+    let forward := R.readout () ⟨phase, e, δ⟩
     cellUndo phase e δ (forward h) = h ∧ forward (cellUndo phase e δ h) = h
 
 private theorem erased_fails : ¬ arena.Law erased := by
@@ -49,7 +49,7 @@ def family : Registration arena (type_of% cell_roundtrip) where
   dependence := by
     intro role
     cases role
-    refine ⟨(Equiv.refl _, 0, 0), zeroCell, differentCell, ?_⟩
+    refine ⟨⟨Equiv.refl _, 0, 0⟩, zeroCell, differentCell, ?_⟩
     intro same
     have first := (cell_roundtrip (Equiv.refl _) 0 0 zeroCell).1
     have second := (cell_roundtrip (Equiv.refl _) 0 0 differentCell).1
@@ -93,7 +93,7 @@ end CellReadout
 
 namespace ChildReadout
 
-private abbrev Parameters := (Control ≃ Control) × Frame
+private abbrev Parameters := Σ _phase : Control ≃ Control, Frame
 
 private abbrev signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Parameters
@@ -108,7 +108,7 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (phase : Control ≃ Control) (e : Frame) (h : Cell × Cell),
-    let forward := R.readout () (phase, e)
+    let forward := R.readout () ⟨phase, e⟩
     childUndo phase e (forward h) = h ∧ forward (childUndo phase e h) = h
 
 private theorem erased_fails : ¬ arena.Law erased := by
@@ -125,7 +125,7 @@ def family : Registration arena (type_of% child_roundtrip) where
   dependence := by
     intro role
     cases role
-    refine ⟨(Equiv.refl _, 0), (zeroCell, zeroCell), (differentCell, zeroCell), ?_⟩
+    refine ⟨⟨Equiv.refl _, 0⟩, (zeroCell, zeroCell), (differentCell, zeroCell), ?_⟩
     intro same
     have first := (child_roundtrip (Equiv.refl _) 0 (zeroCell, zeroCell)).1
     have second := (child_roundtrip (Equiv.refl _) 0 (differentCell, zeroCell)).1
@@ -170,7 +170,7 @@ end ChildReadout
 namespace WorldReadout
 
 private abbrev Parameters :=
-  Σ ι : Type, (Control ≃ Control) × ((ι → Frame) → ι → Frame) × (ι → Control)
+  Σ ι : Type, Σ _phase : Control ≃ Control, Σ _mix : (ι → Frame) → ι → Frame, ι → Control
 
 private abbrev signature : Signature where
   Params := Parameters

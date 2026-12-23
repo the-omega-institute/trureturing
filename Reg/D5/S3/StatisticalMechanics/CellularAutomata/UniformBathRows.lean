@@ -9,7 +9,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 private abbrev signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (Gates × State)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _law : Gates, State)
     (fun _ => Nat) (fun _ => State)
 
 private def zeroLaw : Gates := fun _ => 0
@@ -29,7 +29,7 @@ private abbrev arena : Arena where
   Law R := ∀ (law : Gates) (st : State) (bath : BitVec 3)
     (_hBath : ∀ i : Fin 16, chunk st.ring i.val = bath)
     (n : Nat) (_hn : n ≤ 16) (a : Axis) (j : BitVec 2),
-    bitAt ((R.readout () (law, st) n).g a) j =
+    bitAt ((R.readout () ⟨law, st⟩ n).g a) j =
       if Visited st.e n a j then bitAt (law a) j ^^^ lane bath a
       else bitAt (st.g a) j
 
@@ -50,7 +50,7 @@ def family : Registration arena (type_of% uniformBath_row) where
   dependence := by
     intro role
     cases role
-    refine ⟨(zeroLaw, zeroState), 0, 1, ?_⟩
+    refine ⟨⟨zeroLaw, zeroState⟩, 0, 1, ?_⟩
     intro equal
     have incompatible : (0 : BitVec 3) = 3 := congrArg State.e equal
     exact (by decide : (0 : BitVec 3) ≠ 3) incompatible
