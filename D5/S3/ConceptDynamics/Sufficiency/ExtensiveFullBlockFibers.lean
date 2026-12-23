@@ -213,11 +213,12 @@ private theorem diversity_eq [Fintype X] [Fintype I] [DecidableEq X] [DecidableE
   rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card, Nat.card_congr (Equiv.subtypeEquivProp h)]
   exact attained_card b hb J hJ t r
 
-/-- The all-false full-block record attains the greatest fine-output diversity. -/
-theorem worst_diversity [Fintype X] [Fintype I] [DecidableEq X] [DecidableEq I]
+private theorem worst_diversity_reflexive [Fintype X] [Fintype I] [DecidableEq X] [DecidableEq I]
     (b : X → I) (hb : Surjective b)
     (J : I → I → Prop) (hJ : ∀ i, J i i) (t : ℕ) :
     worstFiberDiversity (fullBits b) ((rule b J)^[t]) =
+      (∏ i, (2 ^ Nat.card {p : X // b p = i} - 1)) ∧
+    fiberTargetDiversity (fullBits b) ((rule b J)^[t]) (fun _ => false) =
       ∏ i, (2 ^ Nat.card {p : X // b p = i} - 1) := by
   classical
   let zero : I → Bool := fun _ => false
@@ -225,7 +226,11 @@ theorem worst_diversity [Fintype X] [Fintype I] [DecidableEq X] [DecidableEq I]
     funext i
     apply Bool.eq_false_iff.mpr
     simp [coarseStep_true, zero]
-  apply le_antisymm
+  have hmax : fiberTargetDiversity (fullBits b) ((rule b J)^[t]) zero =
+      ∏ i, (2 ^ Nat.card {p : X // b p = i} - 1) := by
+    rw [diversity_eq b hb J hJ, iterate_fixed hzero]
+    rfl
+  refine ⟨le_antisymm ?_ ?_, hmax⟩
   · apply Finset.sup_le
     intro r _
     rw [diversity_eq b hb J hJ]
@@ -240,20 +245,56 @@ theorem worst_diversity [Fintype X] [Fintype I] [DecidableEq X] [DecidableEq I]
     split <;> omega
   · have hm := Finset.le_sup (f := fiberTargetDiversity (fullBits b) ((rule b J)^[t]))
       (Finset.mem_univ zero)
-    rw [diversity_eq b hb J hJ, iterate_fixed hzero] at hm
-    simpa [zero, worstFiberDiversity] using hm
+    rwa [hmax] at hm
+
+-- The fine rule does not test self-participation in its update formula.
+private theorem rule_add_diagonal (b : X → I) (J : I → I → Prop) :
+    rule b (fun i j => J i j ∨ i = j) = rule b J := by
+  classical
+  funext x p
+  apply Bool.eq_iff_iff.mpr
+  have empty_iff : EmptyParticipant b (fun i j => J i j ∨ i = j) (b p) ↔
+      EmptyParticipant b J (b p) := by
+    constructor
+    · rintro ⟨j, hj | hj, hnone⟩
+      · exact ⟨j, hj, hnone⟩
+      · exact (hnone p hj).elim
+    · rintro ⟨j, hj, hnone⟩
+      exact ⟨j, Or.inl hj, hnone⟩
+  simp only [rule, decide_eq_true_eq, empty_iff]
+  constructor
+  · rintro (h | h | ⟨j, hj | heq, hne, hf⟩)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr ⟨j, hj, hne, hf⟩)
+    · exact (hne heq.symm).elim
+  · rintro (h | h | ⟨j, hj, hne, hf⟩)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr ⟨j, Or.inl hj, hne, hf⟩)
+
+/-- The all-false full-block record attains the greatest fine-output diversity. -/
+theorem worst_diversity [Fintype X] [Fintype I] [DecidableEq X] [DecidableEq I]
+    (b : X → I) (hb : Surjective b) (J : I → I → Prop) (t : ℕ) :
+    worstFiberDiversity (fullBits b) ((rule b J)^[t]) =
+      (∏ i, (2 ^ Nat.card {p : X // b p = i} - 1)) ∧
+    fiberTargetDiversity (fullBits b) ((rule b J)^[t]) (fun _ => false) =
+      ∏ i, (2 ^ Nat.card {p : X // b p = i} - 1) := by
+  have h := worst_diversity_reflexive b hb (fun i j => J i j ∨ i = j) (fun _ => Or.inr rfl) t
+  rw [rule_add_diagonal b J] at h
+  exact h
 
 /-- An auxiliary alphabet of size `m` suffices to answer every point query
 at time `t` from the initial full-block record exactly at the stated threshold. -/
 theorem point_decoder_iff [Finite X] [Fintype I] (b : X → I) (hb : Surjective b)
-    (J : I → I → Prop) (hJ : ∀ i, J i i) (t m : ℕ) :
+    (J : I → I → Prop) (t m : ℕ) :
     (∃ (encode : (X → Bool) → Fin m) (decode : (I → Bool) → Fin m → X → Bool),
       ∀ (x : X → Bool) (p : X), decode (fullBits b x) (encode x) p = (rule b J)^[t] x p) ↔
       (∏ i, (2 ^ Nat.card {p : X // b p = i} - 1)) ≤ m := by
   classical
   let _ := Fintype.ofFinite X
   let target := (rule b J)^[t]
-  have hdiv := worst_diversity b hb J hJ t
+  have hdiv := (worst_diversity b hb J t).1
   obtain ⟨⟨optimal, hoptimal⟩, hlower⟩ := minimal_appeal_label_count (fullBits b) target
   constructor
   · rintro ⟨encode, decode, hdecode⟩
