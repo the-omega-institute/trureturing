@@ -59,8 +59,10 @@ private theorem xor_twice_pair {w : Nat} (a b c : BitVec w) :
 
 /-- A known field and rewrite give two-sided reconstruction of all three slots. -/
 theorem cell_roundtrip (phase : Control ≃ Control) (e : Frame) (δ : Control) (h : Cell) :
-    cellUndo phase e δ (cellStep phase e δ h) = h ∧
-    cellStep phase e δ (cellUndo phase e δ h) = h := by
+    let forward := cellStep phase e δ
+    cellUndo phase e δ (forward h) = h ∧
+    forward (cellUndo phase e δ h) = h := by
+  dsimp only
   rcases h with ⟨p,n,u⟩
   constructor <;>
     simp only [cellUndo, cellStep, current, control, past, Equiv.symm_apply_apply,
@@ -83,8 +85,10 @@ def worldUndo {ι : Type} (phase : Control ≃ Control)
 /-- The stored old currents recover the entire field in the inverse direction. -/
 theorem world_roundtrip {ι : Type} (phase : Control ≃ Control)
     (mix : (ι → Frame) → ι → Frame) (δ : ι → Control) (w : World ι) :
-    worldUndo phase mix δ (worldStep phase mix δ w) = w ∧
-    worldStep phase mix δ (worldUndo phase mix δ w) = w := by
+    let forward := worldStep phase mix δ
+    worldUndo phase mix δ (forward w) = w ∧
+    forward (worldUndo phase mix δ w) = w := by
+  dsimp only
   constructor
   · funext i
     exact (cell_roundtrip phase (mix (fun j => current (w j)) i) (δ i) (w i)).1
@@ -106,8 +110,10 @@ def childUndo (phase : Control ≃ Control) (e : Frame) (s : Cell × Cell) : Cel
 
 /-- Both directions restore the two cells using only the new parent and child states. -/
 theorem child_roundtrip (phase : Control ≃ Control) (e : Frame) (s : Cell × Cell) :
-    childUndo phase e (childStep phase e s) = s ∧
-    childStep phase e (childUndo phase e s) = s := by
+    let forward := childStep phase e
+    childUndo phase e (forward s) = s ∧
+    forward (childUndo phase e s) = s := by
+  dsimp only
   rcases s with ⟨m,c⟩
   constructor
   · simp only [childUndo, childStep, archive_step, (cell_roundtrip _ _ _ _).1]

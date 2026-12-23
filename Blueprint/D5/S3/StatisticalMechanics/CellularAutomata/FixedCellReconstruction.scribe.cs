@@ -64,7 +64,8 @@ internal sealed class FixedCellReconstructionDocument : IScribeDocumentDefinitio
                 DescribeRole.Theorem))));
 
     private static Formula Op(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+        args.Length == 0 ? Seq(Operatorname, Grp(F.Id(name))) :
+            new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 
     private static Formula Par(Formula value) => Seq(Open, value, Close);
 

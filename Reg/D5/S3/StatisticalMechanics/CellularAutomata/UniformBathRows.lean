@@ -27,8 +27,8 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (law : Gates) (st : State) (bath : BitVec 3)
-    (hBath : ∀ i : Fin 16, chunk st.ring i.val = bath)
-    (n : Nat) (hn : n ≤ 16) (a : Axis) (j : BitVec 2),
+    (_hBath : ∀ i : Fin 16, chunk st.ring i.val = bath)
+    (n : Nat) (_hn : n ≤ 16) (a : Axis) (j : BitVec 2),
     bitAt ((R.readout () (law, st) n).g a) j =
       if Visited st.e n a j then bitAt (law a) j ^^^ lane bath a
       else bitAt (st.g a) j
@@ -91,5 +91,84 @@ noncomputable def audit :
 
 #print axioms family
 #print axioms audit
+
+
+namespace InverseReadout
+
+private abbrev signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Gates (fun _ => State) (fun _ => State)
+
+private def actual : Realization signature :=
+  realize signature (fun _ law => step law) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => zeroState) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (law : Gates) (st : State),
+    let forward := R.readout () law
+    undo law (forward st) = st ∧ forward (undo law st) = st
+
+private theorem states_distinct : zeroState ≠ oneGateState := by
+  intro equality
+  have same : (0 : BitVec 4) = 15 :=
+    congrArg (fun st : State => st.g 0) equality
+  exact (by decide : (0 : BitVec 4) ≠ 15) same
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
+  have first := (law zeroLaw zeroState).1
+  have second := (law zeroLaw oneGateState).1
+  exact states_distinct (first.symm.trans second)
+
+def family : Registration arena (type_of% reversible_step) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨reversible_step, erased, erased_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased erased_fails
+  dependence := by
+    intro role
+    cases role
+    refine ⟨zeroLaw, zeroState, oneGateState, ?_⟩
+    intro same
+    have first := (reversible_step zeroLaw zeroState).1
+    have second := (reversible_step zeroLaw oneGateState).1
+    exact states_distinct (first.symm.trans ((congrArg (undo zeroLaw) same).trans second))
+
+noncomputable def audit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      reversible_step (Realization signature) Unit Unit where
+  unitName := `UniformBathRows.reversible_step.__information_unit
+  realizationName := `Reg.D5.S3.StatisticalMechanics.CellularAutomata.UniformBathRows.InverseReadout.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ law => step law) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.StatisticalMechanics.CellularAutomata.UniformBathRows
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end InverseReadout
 
 end Reg.D5.S3.StatisticalMechanics.CellularAutomata.UniformBathRows

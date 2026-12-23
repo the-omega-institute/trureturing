@@ -249,7 +249,8 @@ private theorem visited_succ (e : BitVec 3) (n : Nat) (a : Axis) (j : BitVec 2) 
 
 /-- Both directions preserve the complete cellular state for a fixed law. -/
 theorem reversible_step (law : Gates) (st : State) :
-    undo law (step law st) = st ∧ step law (undo law st) = st :=
+    let forward := step law
+    undo law (forward st) = st ∧ forward (undo law st) = st :=
   ⟨undo_step law st, step_undo law st⟩
 
 theorem uniformBath_row (law : Gates) (st : State) (bath : BitVec 3)
