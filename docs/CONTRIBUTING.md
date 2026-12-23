@@ -24,26 +24,8 @@ check the component release, source revision and asset digests there. Test the
 host command before and after rolling back that component. Agent scripts use
 the [agent scripts release](../Meta/agent-scripts/mise.toml).
 
-### Historical Tools bundle
-
-The following pairing procedure applies only to revisions that still pin
-`Meta/tools-release.json`.
-
-To adopt an open tools PR, prepare its head against the current consumer `dev` pin, pass tools CI at that head, and publish the `pr/NUMBER` preview from tools `dev`. Use `tools/consumer/pin.py` from the tools checkout to record its tag, SHA-256 and full source commit in this checkout. Submit the resulting lock to consumer `dev`. The tools workflow picks up the merged consumer PR and merges the exact tools PR head after its normal checks.
-
-Every changed lock records the Git blob ID of the current consumer `dev` lock as `previous_pin`. Use `git rev-parse origin/dev:Meta/tools-release.json` after fetching `dev`. This also applies to stable releases and rollbacks. CI compares the field with the first parent's lock in the tested merge. The `-merge` attribute in `.gitattributes` makes competing changes to that file conflict as a whole.
-
-If a concurrent consumer PR changes the pin, integrate that pin's tools source into the original tools PR, prepare the new head, pass tools CI, and publish a new preview. Then update the consumer lock against current `dev` and rerun consumer checks. Consumer branches can inherit historical pins from their parents when they merge `dev`. Each new pin introduced within the PR must be its baseline or its proposed lock. Rebase or condense intermediate pin edits when they leave an obsolete lock in that history. A consumer merge that leaves the pin unchanged keeps the preview eligible.
-
-Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
-
-On macOS arm64 and Linux x86_64, the historical `make install-tools` also
-installs the independent chrono-pr release. Current checkouts can select
-chrono-pr directly with `mise exec -- chrono-pr` using
-`.config/mise/conf.d/chrono-pr.toml`. The legacy installer's `--cache-revision`
-reads the bundle pin at the selected Git revision.
-
-Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
+On macOS arm64 and Linux x86_64, run `mise exec http:chrono-pr -- chrono-pr --help`
+to see the PR commands provided by the [pinned release](../.config/mise/conf.d/chrono-pr.toml).
 
 ## Choose a starting point
 
@@ -619,37 +601,6 @@ git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
   make -C tools dotnet
 ```
 
-### Replaying a historical tools release
-
-Use `make formalization-setup` for the current Lean runtime and Reg interface.
-The instructions below apply to a checkout with a historical Tools pin.
-
-The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
-Run `make install-tools` before using `make -C tools`, a script under `tools/`,
-or Lake directly in `Reg/`. For an offline checkout, install a copy of the
-same release asset with `python3 .github/scripts/install-tools.py --archive /path/to/trureturing-tools.tar.gz`.
-The installer verifies the pinned SHA-256 in both cases. It moves extra tool
-source files to the reported location under `build/tools-releases/previous-*`
-and keeps the current release’s .NET and Lean build outputs.
-
-To build a revision that tracked `tools/`, use a fresh worktree so the historical
-compiler sees exactly that revision’s sources. From the main checkout, set
-`historical_commit` to its full local commit OID and use an unused directory.
-Trust this repository’s mise configuration, then install the pinned worktree tool
-for macOS arm64 or Linux x86-64.
-
-```sh
-mise trust
-mise install http:chrono-worktree
-make worktree-historical COMMIT="$historical_commit" DEST=../trureturing-historical
-cd ../trureturing-historical
-make -C tools help
-```
-
-For a single-entry rollback or a platform without a published Chrono binary, run
-`git worktree add --detach ../trureturing-historical "$historical_commit"` from
-the main checkout with an unused destination.
-
 ## Your first change
 
 Fork [the repository](https://github.com/the-omega-institute/trureturing/fork).
@@ -681,8 +632,7 @@ make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../truretur
 cd ../trureturing-SESSION-ID
 ```
 
-This creates `lane/governance/first-docs` and restores the locked .NET dependencies
-when the selected checkout contains `Meta/tools-release.json`.
+This creates `lane/governance/first-docs`.
 The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
 With `DEST`, selection is limited to that path. Without `DEST`, a compatible
 registered worktree can be selected elsewhere. A matching task branch can
@@ -691,6 +641,11 @@ tree and the HEAD-age or stale-marker condition from §6.1. Set
 `WORKTREE_ALLOCATOR=legacy` on the same Make command to use the contributor
 routes. When no route accepts the request, the pinned Chrono allocator handles
 it with the same destination, base and disk policy.
+
+To inspect a fixed local revision in a separate worktree, run
+`make worktree-historical COMMIT=<full-commit-id> DEST=<unused-directory>`.
+On platforms without a published Chrono binary, use
+`git worktree add --detach <unused-directory> <full-commit-id>`.
 
 Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
 commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
