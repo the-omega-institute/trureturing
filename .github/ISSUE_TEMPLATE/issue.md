@@ -5,7 +5,8 @@ about: Report a reproducible problem, propose a change or ask a focused question
 
 <!-- Write a title in the form `bug(scope): symptom`, `proposal(scope): outcome`, or `question(scope): question`.
 Search existing Issues and PRs and continue a matching active Issue.
-File tools implementation in trureturing-tools, consumer changes here, and theory intake or coverage in trureturing-source-theories.
+File tool implementation issues in the repository that publishes the component.
+File host integration and pin changes here and theory intake or coverage in trureturing-source-theories.
 For `Preregister: <exact target>` or `Research unit: <exact target>`, use the relevant research workflow's fields.
 See https://github.com/the-omega-institute/trureturing/blob/dev/docs/CONTRIBUTING.md#issues for the repository links and research workflow.
 Remove sections that do not apply. -->

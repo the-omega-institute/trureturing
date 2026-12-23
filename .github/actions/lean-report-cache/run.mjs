@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {createReadStream, createWriteStream, existsSync} from 'node:fs';
+import {createReadStream, createWriteStream} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {execFileSync, spawn} from 'node:child_process';
@@ -540,15 +540,12 @@ function publisherFacts(helpers, env, op) {
   bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
-  delete env.TRURETURING_REPORT_TARGETS;
+  env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
+    'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
   delete env.TRURETURING_REPORT_SCRIBE;
-  if (!existsSync(join(env.GITHUB_WORKSPACE, 'Meta/tools-release.json'))) {
-    env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
-      'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
-    if (op === 'backfill') {
-      env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
-        'trureturing-scribe', 'http:trureturing-scribe-lean-inputs');
-    }
+  if (op === 'backfill') {
+    env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
+      'trureturing-scribe', 'http:trureturing-scribe-lean-inputs');
   }
 }
 

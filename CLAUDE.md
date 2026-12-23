@@ -94,7 +94,7 @@ test -f "$worktree/Meta/operator-transfer/mise.toml" && \
 
 在仓库根目录运行；`<…>` 换成实际值。完整参数以 宿主的 `make help`、工具源码仓的命令参考 `make tools-help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
 
-**工具依赖**：根 Makefile 按目标使用 `Meta/` 或 `.config/mise/conf.d/` 中的组件发行。用 `make formalization-setup` 准备 Lean 构建运行时和 Reg 接口。Agent 脚本按上方「Agent 脚本」使用独立发行。仅在带有 `Meta/tools-release.json` 的历史检出中使用 `make install-tools`。
+**工具依赖**：根 Makefile 按目标使用 `Meta/` 或 `.config/mise/conf.d/` 中的组件发行。用 `make formalization-setup` 准备 Lean 构建运行时和 Reg 接口。Agent 脚本按上方「Agent 脚本」使用独立发行。
 
 **Python 版本**：仓库脚本及构建、测试、gate 使用 **Python 3.12 或更新版本**。执行前用 `python3 -c 'import sys; assert sys.version_info >= (3, 12), sys.version; import tomllib; print(sys.executable, sys.version)'` 核对实际解释器。版本不符时，先选择已安装的合规 Python，将其 `python3` 所在目录放在本次命令的 `PATH` 最前，并让 Make、Shell、Lean 子进程继承该环境；macOS 可使用 Homebrew 安装或升级的 Python。本条为 agent 执行约定，自动版本检查以现役脚本为准。
 

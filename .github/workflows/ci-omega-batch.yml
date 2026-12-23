@@ -43,9 +43,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.plan }}
