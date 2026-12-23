@@ -85,12 +85,12 @@ def registration : LeanInformationAudit.Contract.Registration.{0, 0, 0, 0, 0, 0,
       path := #["body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }, {
       path := #["body", "body", "body", "arg", "body", "arg"]
       stateBinder := 1
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
