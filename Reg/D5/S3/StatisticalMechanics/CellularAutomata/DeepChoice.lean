@@ -187,64 +187,53 @@ set_option relaxedAutoImplicit false
 
 private abbrev boundarySignature : Signature where
   Params := Nat
-  State _ := BitVec 3
-  Role := Fin 4
+  State _ := Fin 3
+  Role := Bool
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Bool
+  Output _ _ := BitVec 3
   Anchor := Empty
   finiteAnchor := inferInstance
 
 private def actual : Realization boundarySignature :=
-  realize boundarySignature (fun role n word => match role.val with
-    | 0 | 1 => choose word 5 (42 :: List.replicate n 0)
-    | _ => choose 5 word (43 :: List.replicate n 0)) (fun e => nomatch e)
+  realize boundarySignature (fun _ _ i => 5 ^^^ ((1 : BitVec 3) <<< i.val)) (fun e => nomatch e)
 
-private def negated (role : Fin 4) : Realization boundarySignature :=
-  realize boundarySignature (fun r n word =>
-    if r = role then !(actual.readout r n word) else actual.readout r n word) (fun e => nomatch e)
+private def erased (role : Bool) : Realization boundarySignature :=
+  realize boundarySignature (fun r n i =>
+    if r = role then 5 else actual.readout r n i) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := boundarySignature
   Law O := ∀ n : Nat,
-    (∀ i : Fin 3, O.readout 0 n (5 ^^^ ((1 : BitVec 3) <<< i.val)) ≠ O.readout 1 n 5) ∧
-      (∀ i : Fin 3, O.readout 2 n (5 ^^^ ((1 : BitVec 3) <<< i.val)) ≠ O.readout 3 n 5)
+    (∀ i : Fin 3, choose (O.readout false n i) 5 (42 :: List.replicate n 0) ≠
+      choose 5 5 (42 :: List.replicate n 0)) ∧
+    (∀ i : Fin 3, choose 5 (O.readout true n i) (43 :: List.replicate n 0) ≠
+      choose 5 5 (43 :: List.replicate n 0))
 
-private theorem negated_fails (role : Fin 4) : ¬ arena.Law (negated role) := by
+private theorem erased_fails (role : Bool) : ¬ arena.Law (erased role) := by
   intro law
-  have positions : role = 0 ∨ role = 1 ∨ role = 2 ∨ role = 3 := by omega
-  rcases positions with rfl | rfl | rfl | rfl
-  · exact (law 0).1 0 (by decide +kernel)
-  · exact (law 0).1 0 (by decide +kernel)
-  · exact (law 0).2 0 (by decide +kernel)
-  · exact (law 0).2 0 (by decide +kernel)
+  cases role
+  · exact (law 0).1 0 rfl
+  · exact (law 0).2 0 rfl
 
 private theorem actual_dependence : ObservationalDependence boundarySignature actual := by
-  intro role
-  refine ⟨0, 5 ^^^ ((1 : BitVec 3) <<< 0), 5, ?_⟩
-  change Fin 4 at role
-  have positions : role = 0 ∨ role = 1 ∨ role = 2 ∨ role = 3 := by omega
-  rcases positions with rfl | rfl | rfl | rfl
-  · exact (every_positive_depth_boundary_sensitivity 0).1 0
-  · exact (every_positive_depth_boundary_sensitivity 0).1 0
-  · exact (every_positive_depth_boundary_sensitivity 0).2 0
-  · exact (every_positive_depth_boundary_sensitivity 0).2 0
-
-private theorem reconstructed : (type_of% every_positive_depth_boundary_sensitivity) ↔ arena.Law actual := by
-  simp only [actual, realize]
-  rfl
+  intro _
+  refine ⟨0, 0, 1, ?_⟩
+  change (5 : BitVec 3) ^^^ ((1 : BitVec 3) <<< 0) ≠
+    (5 : BitVec 3) ^^^ ((1 : BitVec 3) <<< 1)
+  decide +kernel
 
 def family : Registration arena (type_of% every_positive_depth_boundary_sensitivity) where
   actual := actual
-  bridge := reconstructed
-  variation := ⟨reconstructed.mp every_positive_depth_boundary_sensitivity, negated 0, negated_fails 0⟩
+  bridge := Iff.rfl
+  variation := ⟨every_positive_depth_boundary_sensitivity, erased false, erased_fails false⟩
   sensitivity := by
     constructor
     · intro role
-      refine ⟨negated role, ?_, rfl, negated_fails role⟩
+      refine ⟨erased role, ?_, rfl, erased_fails role⟩
       intro other different
-      funext n word
-      simp [negated, realize, different]
+      funext n i
+      simp [erased, realize, different]
     · intro e
       exact nomatch e
   dependence := actual_dependence
@@ -272,25 +261,16 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[
-      { path := #["body", "fn", "arg", "body", "fn", "arg"]
-        stateBinder := 0
+      -- The compiled Fintype Bool lists the environment role before the shell role.
+      { path := #["body", "arg", "body", "fn", "arg", "fn", "arg"]
+        stateBinder := 1
         functionOperand := false
-        stateOperand := some #["fn", "fn", "arg"]
+        stateOperand := none
         booleanPredicate := false },
-      { path := #["body", "fn", "arg", "body", "arg"]
-        stateBinder := 0
+      { path := #["body", "fn", "arg", "body", "fn", "arg", "fn", "fn", "arg"]
+        stateBinder := 1
         functionOperand := false
-        stateOperand := some #["fn", "fn", "arg"]
-        booleanPredicate := false },
-      { path := #["body", "arg", "body", "fn", "arg"]
-        stateBinder := 0
-        functionOperand := false
-        stateOperand := some #["fn", "arg"]
-        booleanPredicate := false },
-      { path := #["body", "arg", "body", "arg"]
-        stateBinder := 0
-        functionOperand := false
-        stateOperand := some #["fn", "arg"]
+        stateOperand := none
         booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
