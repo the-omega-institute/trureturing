@@ -149,10 +149,7 @@ internal sealed class NearHadamardBellDocument : IScribeDocumentDefinition
                 "to all VisibleWeight and PairReadouts fields remains open. Zhang reported exact replays of 40,401 rational Heron inputs and " +
                 "1,215 determinant panels eligible for nonzero shear, including zero-shear controls. The historical replay coordinates and code " +
                 "are unavailable in the original four files. General physical common-C3 input supply, all-sector complement positivity, " +
-                "and frame extraction for arbitrary physical MUB data remain open, as does unrestricted MUB6. " +
-                "The prior transient exact Lean check at `5370dd96` covered all eleven original #42074 theorem signatures and fourteen " +
-                "definitions with the standard three axioms. Under §3.2 the bind-only applications are preserved in the exposition below, " +
-                "with zero new Lean declarations, Reg registrations or freeze entries.")),
+                "and frame extraction for arbitrary physical MUB data remain open, as does unrestricted MUB6.")),
             Paragraph(Text("The existing #45640 Reg disclosure remains open for sharp_Heron, visible_dot_lt, paired_heron_abs_lt, nonkernel_weight, " +
                 "normalized_shear, bell_shears, proxy_dot_bound, shared_pair_adapter, robust_kernel_chart, modeGram_twoModeCap and " +
                 "near_hadamard_readout_obstruction, and for the related actual_kernel_equations and rotate_Heron. " +
