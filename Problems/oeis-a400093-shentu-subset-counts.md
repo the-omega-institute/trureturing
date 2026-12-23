@@ -41,7 +41,7 @@ below works directly with the distribution of all subset sums.
 
 ## Route
 
-For the first j weights, write S for their sum, p(t) for the number of
+For a prefix of j ≥ 16 weights, write S for their sum, p(t) for the number of
 subsets of sum t, and C(t) for the sum of p(i) over i strictly below t.
 After adjoining w, each new row is the sum of the old row and a copy
 translated by w. This also holds for C, with zero below the shift.

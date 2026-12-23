@@ -53,7 +53,7 @@ private lemma massAdd (f : ℕ → ℕ) (w t : ℕ) :
     next h => rw [show t+1-w=0 by omega, show t-w=0 by omega]; omega
 
 /- j weights have total s. The middle bound gives the desired lower estimate.
-The cumulative bound (gap) keeps the next weight below a third of s. A shift
+The cumulative estimates bound the next weight by at most a third of s. A shift
 by w can lose up to nine at a small degree. The term 9 min(j,t) pays for that
 loss, since a shift reaching t satisfies j+1 < w ≤ t. Beyond s the translated
 row instead contributes at least 9(s-w), enough for the increase 18w. -/
