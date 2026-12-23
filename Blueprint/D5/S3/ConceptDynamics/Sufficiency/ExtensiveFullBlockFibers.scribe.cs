@@ -11,7 +11,7 @@ internal sealed class ExtensiveFullBlockFibersDocument : IScribeDocumentDefiniti
         H("Fine-State Fibers of Extensive Full-Block Evolution"),
         Blocks(
             Paragraph(Text("A map b assigns each point of X to a block indexed by I. The participation relation J selects the source blocks for each target block. "
-                + "Use the existing canonical extensive rule T and fullness predicate. For the fiber and alphabet formulas the block map is surjective, so every indexed block is nonempty. The induced coarse evolution uses reflexive participation.")),
+                + "Use the existing canonical extensive rule T and fullness predicate. For the fiber and alphabet formulas the block map is surjective, so every indexed block is nonempty. The induced coarse evolution uses reflexive participation. The cardinality, diversity, and alphabet formulas use finite point and block types.")),
             Entry("extensive-full-fiber-bits", "fullBits", "Full-block observation",
                 "For a Boolean fine state, the bit at index i is true exactly when every point in block i is true."),
             Entry("extensive-full-fiber-coarse", "coarseStep", "Induced coarse step",
