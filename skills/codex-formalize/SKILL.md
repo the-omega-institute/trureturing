@@ -259,10 +259,10 @@ If any checklist item cannot be evidenced, end the task as `open` with no deposi
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP in the message. A checkpoint certifies saved bytes only; it does not certify tests passed, publication or merge. Use no heartbeat or empty commits. Local WIP checkpoints may precede producer completion; the complete publication boundary below applies before publishing the unit.
 
-If the pinned worktree program cannot run on the host, check the current
-`Makefile` for `WORKTREE_PROTOCOL=legacy`. Where available, use that route
-for `make worktree-checkpoint` and `make worktree-publish`. Both routes use
-mise. Verify the local commit, clean status and published branch SHA.
+On macOS arm64 and Linux x86_64, the default and legacy worktree protocols
+use the same pinned binary. On other platforms, pass `WORKTREE_PROTOCOL=legacy`
+to `make worktree-checkpoint` and `make worktree-publish` to build the pinned
+source through mise. Verify the local commit, clean status and published branch SHA.
 
 Only after Step 6 and an independent pre-freeze review pass, freeze through deposit. The
 pre-freeze review is a read-only seat that did not produce the module; it checks the mirror, source
