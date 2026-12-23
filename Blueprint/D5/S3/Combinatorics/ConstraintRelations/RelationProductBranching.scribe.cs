@@ -15,18 +15,14 @@ internal sealed class RelationProductBranchingDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("A row branches when it relates its input to two distinct outputs."))),
                 DescribeRole.Definition),
-            Theorem("relation-product-permutation-factors", "two_branches_or_permutation_factors",
-                "Two branching rows or permutation factors",
-                "Suppose R then S contains the graph of a permutation p. Either R then S has two distinct branching rows, or R and S contain permutation graphs whose successive composition is p.",
-                "Choose an intermediate point for every edge of p. A collision gives both inputs access to both distinct outputs. In the absence of a collision the intermediate assignment is bijective by finiteness, and the second permutation is obtained by composing its inverse with p."),
-            Theorem("relation-product-reverse-branching", "branching_of_noninjective_reverse",
-                "Branching forced by a noninjective reverse selection",
-                "If R then S contains a permutation graph and S then R contains the graph of a total noninjective function, R then S has a branching row. Either it has two distinct branching rows, or S then R has a branching row as well.",
-                "If the forward product lacks two branching rows, choose the included permutation factors. The given function differs from the reverse composition of these factors at some input. A path for that different output uses an extra edge of one factor. Combining this edge with the included permutation of the other factor produces branching in both products."),
-            Theorem("relation-product-exact-permutation-factors", "permutation_factors_of_exact_product",
-                "Exact permutation graphs force exact factors",
-                "If R then S is the graph of a permutation p, both R and S are themselves permutation graphs whose successive composition is p. Their reverse product is therefore a permutation graph as well.",
-                "The exact forward product forbids branching and hence admits the permutation factors. An extra edge in either factor would create a forward branching row, so the two factors equal their included permutation graphs."))));
+            Theorem("relation-product-permutation-factors", "shared_middle_or_permutation_factors",
+                "A shared intermediate or permutation factors",
+                "Suppose R then S contains the graph of a permutation p. Either the paths from two distinct inputs to their outputs under p can use a common intermediate point, or R and S contain permutation graphs whose successive composition is p.",
+                "Choose an intermediate point for each edge of p. A collision yields the common intermediate point, so both inputs can reach both distinct outputs. If the assignment is injective, finiteness makes it a permutation. The second permutation is obtained by composing its inverse with p."),
+            Theorem("relation-product-reverse-branching", "branching_of_nonpermutation_reverse",
+                "Branching forced by a reverse product without an exact permutation graph",
+                "Suppose R then S contains a permutation graph and S then R is unequal to every permutation graph. Then R followed by S has a branching row. Either it has two distinct branching rows, or S followed by R has a branching row as well.",
+                "A shared intermediate creates two branching rows in the forward product. In the factorization alternative, the reverse product contains the reverse composition of the two permutations. Its failure to equal that graph supplies an additional edge of one factor on some path. Extending that edge with the included permutation of the other factor produces branching in both products."))));
 
     private static DocumentBlock Theorem(string id, string name, string title, string statement, string proof) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
