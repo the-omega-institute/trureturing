@@ -39,6 +39,13 @@ internal sealed class RationalExtensionDocument : IScribeDocumentDefinition
                         + "at both ends gives precisely that unit. Composing it with the old units "
                         + "then gives every matrix unit.")),
                     Paragraph(Text(
+                        "A written support argument gives the converse for this choice of turn. "
+                        + "If the chosen vector has a constant factor on an axis, the signed swap "
+                        + "acts only on Walsh coordinates with zero support on that axis. The "
+                        + "subspace spanned by vectors with nonzero support on that axis is fixed "
+                        + "by the swap and preserved by all original generators. The enlarged "
+                        + "algebra preserves this proper nonzero subspace.")),
+                    Paragraph(Text(
                         "The generation statement uses rational linear combinations and matrix "
                         + "products in the fixed representation."))),
                 DescribeRole.Theorem))));
