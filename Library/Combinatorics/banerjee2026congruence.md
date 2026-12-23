@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2604.02239
 url: https://arxiv.org/abs/2604.02239v1
 claim: "The coefficient c(8n+4) of the limiting two-color partition series is divisible by four for every nonnegative integer n."
 strata_touched:
+  - D5/S3/Combinatorics/TwoColorPartition/OmegaOddModFour
   - D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour
 license: citation-only
 triage: anchor

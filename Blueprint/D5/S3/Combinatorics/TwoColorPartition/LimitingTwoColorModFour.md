@@ -32,4 +32,4 @@ For every natural number n, cCoeff at 8n+4 is congruent to zero modulo four. The
 
 - Truth anchor: `D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.cCoeff`
 - Truth anchor: `D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.result`
-- Dependency: [D5/S3/Combinatorics/TwoColorPartition/AndrewsElBachraouiFiveReduction](AndrewsElBachraouiFiveReduction.md)
+- Dependency: [D5/S3/Combinatorics/TwoColorPartition/OmegaOddModFour](OmegaOddModFour.md)
