@@ -55,7 +55,7 @@ internal sealed class UniformBathRowsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem))));
 
     private static Formula Op(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), args);
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 
     private static Formula Reversible()
     {
@@ -79,9 +79,9 @@ internal sealed class UniformBathRowsDocument : IScribeDocumentDefinition
             n, Colon, Sp, F.Id("Nat"), Comma, Sp,
             a, Colon, Sp, Op("Fin", D(3)), Comma, Sp,
             j, Colon, Sp, Op("BitVec", D(2)), Comma, RowBreak, Grp(),
-            Open, Forall, Sp, i, Colon, Sp, Op("Fin", D(16)), Comma, Sp,
+            Open, Forall, Sp, i, Colon, Sp, Op("Fin", D(1, 6)), Comma, Sp,
             Op("chunk", Op("ring", s), Op("val", i)), Sp, Eq, Sp, b, Close,
-            Sp, Land, Sp, n, Sp, Leq, Sp, D(16), Sp, Rightarrow, RowBreak, Grp(),
+            Sp, Land, Sp, n, Sp, Leq, Sp, D(1, 6), Sp, Rightarrow, RowBreak, Grp(),
             Op("bitAt", Op("g", Op("run", l, s, n), a), j), Sp, Eq, Sp,
             Open, F.Text, Grp(F.Id("if"), Sp), visited,
             F.Text, Grp(Sp, F.Id("then"), Sp), Op("xor", lawRow, Op("lane", b, a)),
