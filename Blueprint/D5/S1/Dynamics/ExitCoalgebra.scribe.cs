@@ -34,6 +34,38 @@ internal sealed class ExitCoalgebraDocument : IScribeDocumentDefinition
                     + "continues to itself."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("exit-structure-bijective"),
+                DeclarationHandle.Create(Gid + ".out_bijective"),
+                H("The final carrier splits into exit labels and continuation states"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The M-type destructor is invertible. Transport that bijection from "
+                    + "the polynomial presentation to the sum of the exit alphabet and "
+                    + "the continuation carrier."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("spine-inspect"),
+                DeclarationHandle.Create(Gid + ".spine_inspect"),
+                H("Every finite inspection of the spine continues without an exit"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "At each inspection step the spine returns to itself. Induction on "
+                    + "the fuel shows that no finite fuel exposes an exit label."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("countdown-inspect"),
+                DeclarationHandle.Create(Gid + ".countdown_inspect"),
+                H("A countdown exits within a given inspection budget exactly at its threshold"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The inspection returns the stored exit label precisely when the number "
+                    + "of remaining steps is strictly less than the available fuel. Otherwise "
+                    + "it exhausts the fuel without exposing a label."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("countdown-missing-singleton-morphism"),
                 DeclarationHandle.Create(Gid + ".countdown_missing_singleton_morphism"),
                 H("The bijective countdown lacks the map from the singleton loop"),

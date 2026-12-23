@@ -41,13 +41,4 @@ theorem fiber_card (q k r : Nat) (c : Fin k → Fin q) :
   rw [Nat.card_congr f, Nat.card_eq_fintype_card]
   simp
 
-/-- A full six-bit-shell readout and a raw bit readout have different fiber exponents. -/
-theorem complete_shell_and_bit_fibers (k r : Nat) (shells : Fin k → Fin 64)
-    (bits : Fin k → Fin 2) :
-    Nat.card {s : Fin (k + r) → Fin 64 // readPrefix s = shells} = 2 ^ (6 * r) ∧
-      Nat.card {s : Fin (k + r) → Fin 2 // readPrefix s = bits} = 2 ^ r := by
-  refine ⟨?_, fiber_card 2 k r bits⟩
-  rw [fiber_card, pow_mul]
-  rfl
-
 end D5.S1.Words.PrefixWindowFibers
