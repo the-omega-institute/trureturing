@@ -103,4 +103,132 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[{ name := `autoImplicit, value := .bool false },
     { name := `relaxedAutoImplicit, value := .bool false }]
 
+
+private theorem sensitivity_of_rejection (law : Realization signature.{u,v} → Prop)
+    (rejected : Realization signature.{u,v}) (h : ¬ law rejected) :
+    Sensitivity ⟨signature.{u,v}, law⟩ actual.{u,v} := by
+  constructor
+  · intro i
+    refine ⟨rejected, ?_, ?_, h⟩
+    · intro j hne
+      exact (hne (Subsingleton.elim j i)).elim
+    · funext e
+      exact nomatch e
+  · intro e
+    exact nomatch e
+
+private abbrev phaseArena : Arena where
+  signature := signature.{u,v}
+  Law R := ∀ {S : Type u} {O : Type v} (advance : S → S) (observe : S → O)
+    (period : Nat) (start : S) (_returns : (advance^[period]) start = start) (phase : Nat),
+    R.readout () ⟨S, O, advance, observe, period⟩ ((advance^[phase]) start) =
+      ensemble advance observe period start
+
+private theorem phase_erasure_rejected : ¬ phaseArena.{u,v}.Law erased := by
+  intro bad
+  have h := bad id observeBool 1 ⟨false⟩ rfl 0
+  change (0 : Multiset (ULift.{v} Bool)) = {⟨false⟩} at h
+  have hCard := congrArg Multiset.card h
+  simp at hCard
+
+def phaseFamily : Registration phaseArena.{u,v} (type_of% @ensemble_at_iterate.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@ensemble_at_iterate.{u,v}, erased, phase_erasure_rejected⟩
+  sensitivity := sensitivity_of_rejection phaseArena.Law erased phase_erasure_rejected
+  dependence := actual_dependence
+
+def phaseAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@ensemble_at_iterate.{u,v}) (Realization signature.{u,v}) Unit Unit where
+  unitName := `D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout.ensemble_at_iterate.audit
+  realizationName := `Reg.D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout.phaseFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨phaseArena⟩
+  objectArena := .source ⟨phaseArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source phaseArena ⟨phaseFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout
+    definition := none
+    coordinates := #[0, 1, 2, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[{ name := `autoImplicit, value := .bool false },
+    { name := `relaxedAutoImplicit, value := .bool false }]
+
+private def pointwise : Realization signature.{u,v} :=
+  realize signature (fun _ p start => {p.2.2.2.1 start}) (fun e => nomatch e)
+
+private abbrev tickArena : Arena where
+  signature := signature.{u,v}
+  Law R := ∀ {S : Type u} {O : Type v} [DecidableEq O] (advance : S → S) (observe : S → O)
+    (period : Nat) (start : S) (_returns : (advance^[period]) start = start) (width : Nat),
+    ((orbitTrace advance (R.readout () ⟨S, O, advance, observe, period⟩) width start).destutter
+      (· ≠ ·)).length - 1 = 0
+
+private theorem pointwise_tick_rejected : ¬ tickArena.{u,v}.Law pointwise := by
+  intro bad
+  let toggle : ULift.{u} Bool → ULift.{u} Bool := fun x => ⟨!x.down⟩
+  have h := bad toggle observeBool 2 ⟨false⟩ rfl 2
+  change (([{⟨false⟩}, {⟨true⟩}] : List (Multiset (ULift.{v} Bool))).destutter
+    (· ≠ ·)).length - 1 = 0 at h
+  revert h
+  decide +kernel
+
+def tickFamily : Registration tickArena.{u,v} (type_of% @ensemble_tick_count_zero.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@ensemble_tick_count_zero.{u,v}, pointwise, pointwise_tick_rejected⟩
+  sensitivity := sensitivity_of_rejection tickArena.Law pointwise pointwise_tick_rejected
+  dependence := actual_dependence
+
+def tickAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@ensemble_tick_count_zero.{u,v}) (Realization signature.{u,v}) Unit Unit where
+  unitName := `D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout.ensemble_tick_count_zero.audit
+  realizationName := `Reg.D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout.tickFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨tickArena⟩
+  objectArena := .source ⟨tickArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source tickArena ⟨tickFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout
+    definition := none
+    coordinates := #[0, 1, 3, 4, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg", "arg", "arg", "fn", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[{ name := `autoImplicit, value := .bool false },
+    { name := `relaxedAutoImplicit, value := .bool false }]
+
 end Reg.D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout
