@@ -8,7 +8,7 @@ The streams here have rational endpoints. As in the module on levelwise overlap,
 
 **Theorem 1.1 (Overlap means a common real number).**
 
-$${\forall I, J, \left(\left(\operatorname{nested}\left(I\right) \land \operatorname{ordered}\left(I\right)\right) \land \left(\operatorname{nested}\left(J\right) \land \operatorname{ordered}\left(J\right)\right)\right) \Rightarrow \left(\operatorname{overlap}\left(I, J\right) \Leftrightarrow {\exists r, \operatorname{liesIn}\left(r, I\right) \land \operatorname{liesIn}\left(r, J\right)}\right)}$$
+$${(\forall a, \operatorname{nested}\left(\operatorname{I}\left(a\right)\right))} \Rightarrow \left({(\forall a, b, \operatorname{overlap}\left(\operatorname{I}\left(a\right), \operatorname{I}\left(b\right)\right))} \Leftrightarrow {(\exists r, {(\forall a, \operatorname{liesIn}\left(r, \operatorname{I}\left(a\right)\right))})}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analysis/IntervalStreams/CommonReal.overlap_iff_common_real` (`✓ std3`). ∎
 
@@ -16,11 +16,13 @@ $${\forall I, J, \left(\left(\operatorname{nested}\left(I\right) \land \operator
 
 *Commentary.*
 
-At each level take the larger of the two lower endpoints and the smaller of the two upper endpoints. These are the intersections of the two intervals; they are nonempty by overlap and nested, so the supremum of their lower endpoints lies in all of them by completeness. A common real number conversely lies in both intervals at each level. The widths play no role: each stream closes in on a point or on a real interval, and overlap records that these two limits meet. When both streams determine a single real number, overlap is equality of those numbers.
+Here I(a) is a stream for each index a, and the indices form an arbitrary type. Overlap of a stream with itself says that its endpoints are ordered, so this need not be assumed separately.
+
+By nesting and overlap, every lower endpoint of every stream is at most every upper endpoint of every stream. The supremum of all lower endpoints therefore lies in all intervals. Conversely, a common real number separates each lower endpoint from each upper endpoint. The widths play no role: each stream closes in on a point or on a real interval, and overlap records that these limits share a point. When each stream determines a single real number, overlap is equality of those numbers.
 
 **Theorem 1.2 (Vanishing width, one real number, transitivity).**
 
-$${\forall J, \left(\operatorname{nested}\left(J\right) \land \operatorname{ordered}\left(J\right)\right) \Rightarrow \left({{\forall e, 0 < e \Rightarrow {\exists m, \operatorname{upper}\left(J, m\right) - \operatorname{lower}\left(J, m\right) < e}} \Leftrightarrow {\exists! r, \operatorname{liesIn}\left(r, J\right)}} \land {{\exists! r, \operatorname{liesIn}\left(r, J\right)} \Leftrightarrow {\forall I, K, \left(\left(\operatorname{nested}\left(I\right) \land \operatorname{ordered}\left(I\right)\right) \land \left(\operatorname{nested}\left(K\right) \land \operatorname{ordered}\left(K\right)\right)\right) \Rightarrow \left(\left(\operatorname{overlap}\left(I, J\right) \land \operatorname{overlap}\left(J, K\right)\right) \Rightarrow \operatorname{overlap}\left(I, K\right)\right)}}\right)}$$
+$${(\forall J, \left(\operatorname{nested}\left(J\right) \land \operatorname{ordered}\left(J\right)\right) \Rightarrow \left(\left({(\forall e, 0 < e \Rightarrow {(\exists m, \operatorname{upper}\left(J, m\right) - \operatorname{lower}\left(J, m\right) < e)})} \Leftrightarrow {(\exists! r, \operatorname{liesIn}\left(r, J\right))}\right) \land \left({(\exists! r, \operatorname{liesIn}\left(r, J\right))} \Leftrightarrow {(\forall I, K, \left(\left(\operatorname{nested}\left(I\right) \land \operatorname{ordered}\left(I\right)\right) \land \left(\operatorname{nested}\left(K\right) \land \operatorname{ordered}\left(K\right)\right)\right) \Rightarrow \left(\left(\operatorname{overlap}\left(I, J\right) \land \operatorname{overlap}\left(J, K\right)\right) \Rightarrow \operatorname{overlap}\left(I, K\right)\right))}\right)\right))}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analysis/IntervalStreams/CommonReal.shrinking_tfae` (`✓ std3`). ∎
 
