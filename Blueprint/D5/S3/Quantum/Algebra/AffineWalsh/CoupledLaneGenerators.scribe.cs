@@ -38,7 +38,7 @@ internal sealed class CoupledLaneGeneratorsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("card-shear-closure"),
                 DeclarationHandle.Create(Gid + ".card_shear_closure"),
-                H("A single shear generates every upper triangular affine pair"),
+                H("Adjoining one shear generates the upper triangular affine family"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(

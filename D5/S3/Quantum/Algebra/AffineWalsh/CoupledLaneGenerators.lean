@@ -359,12 +359,8 @@ private def shearEquiv : State ι K ≃ State ι K where
 
 private def conjugation (e : State ι K ≃ State ι K) :
     Function.End (State ι K) ≃* Function.End (State ι K) where
-  toFun f := fun x => e (f (e.symm x))
-  invFun f := fun x => e.symm (f (e x))
-  left_inv f := by funext x; simp
-  right_inv f := by funext x; simp
-  map_mul' f g := by funext x; change e (f (g (e.symm x))) = e (f (e.symm (e (g (e.symm x))))); simp
-
+  toEquiv := e.conj
+  map_mul' f g := e.conj_comp f g
 def shearConjugate : Submonoid (Function.End (State ι K)) :=
   diagonalMonoid.map (conjugation shearEquiv).toMonoidHom
 
