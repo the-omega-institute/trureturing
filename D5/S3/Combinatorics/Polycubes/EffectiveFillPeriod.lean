@@ -182,9 +182,9 @@ private theorem exists_large_optimal_weight {ι : Type*} (s : Finset ι)
     (ha : ∀ i ∈ s, 0 ≤ a i) (hsum : ∑ i ∈ s, a i = r)
     (hmax : ∀ i ∈ s, score i ≤ δ)
     (hgap : ∀ i ∈ s, score i ≠ δ → 1 ≤ M * (δ - score i))
-    (hM : 0 < M) (hq : 0 < q) (hr : 0 < r)
+    (hM : 0 < M) (hmass : k * M < r)
     (herror : r * δ - ∑ i ∈ s, a i * score i ≤ k)
-    (hscale : k * M + s.card * q ≤ r) :
+    (hscale : k * M + (s.filter (fun i => score i = δ)).card * q ≤ r) :
     ∃ i ∈ s, score i = δ ∧ q ≤ a i := by
   classical
   let opt := s.filter (fun i => score i = δ)
@@ -214,30 +214,23 @@ private theorem exists_large_optimal_weight {ι : Type*} (s : Finset ι)
   have hoptnonempty : opt.Nonempty := by
     by_contra hn
     rw [Finset.not_nonempty_iff_eq_empty.mp hn, Finset.sum_empty, zero_add] at hsplit
-    have hspos : 0 < s.card := by
-      by_contra hc
-      have hs0 : s = ∅ := Finset.card_eq_zero.mp (by omega)
-      rw [hs0, Finset.sum_empty] at hsum
-      linarith
-    have hprod : 0 < (s.card : ℝ) * q := mul_pos (by exact_mod_cast hspos) hq
     linarith
   have hlt : ∑ i ∈ opt, a i < ∑ _i ∈ opt, q := by
     exact Finset.sum_lt_sum_of_nonempty hoptnonempty
       (fun i hi => let ⟨his, hie⟩ := Finset.mem_filter.mp hi; h i his hie)
   rw [Finset.sum_const, nsmul_eq_mul] at hlt
-  have hc : (opt.card : ℝ) ≤ s.card := by
-    exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
-  linarith [mul_le_mul_of_nonneg_right hc hq.le]
+  change k * M + (opt.card : ℝ) * q ≤ r at hscale
+  linarith
 
 universe u
 
 private theorem extract_optimal_vertex {V : Type u} [AddCommGroup V] [Module ℝ V]
-    [Module.Finite ℝ V] {C : Set V} (score : V →ₗ[ℝ] ℝ)
+    [Module.Finite ℝ V] {C : Set V} (score : V →ₗ[ℝ] ℝ) (hscore : score ≠ 0)
     (δ M k q r : ℝ) (hM : 0 < M) (hq : 0 < q) (hr : 0 < r)
     (hC : ∀ v ∈ C, score v ≤ δ)
     (hgrid : ∀ v ∈ C, ∃ z : ℤ, M * score v = z)
     (hδ : ∃ z : ℤ, M * δ = z)
-    (hscale : k * M + (Module.finrank ℝ V + 1 : ℝ) * q ≤ r)
+    (hscale : k * M + (Module.finrank ℝ V : ℝ) * q ≤ r)
     {x : V} (hx : x ∈ convexHull ℝ C) (herror : r * (δ - score x) ≤ k) :
     ∃ (ι : Type u) (_ : Fintype ι) (vertex : ι → V) (weights : ι → ℝ) (j : ι),
       (∀ i, vertex i ∈ C) ∧
@@ -264,21 +257,42 @@ private theorem extract_optimal_vertex {V : Type u} [AddCommGroup V] [Module ℝ
     have hzmax : z < zmax := by exact_mod_cast hlt
     rw [mul_sub, hmaxint, hz, ← Int.cast_sub]
     exact_mod_cast (show (1 : ℤ) ≤ zmax - z by omega)
-  have hc : (Fintype.card ι : ℝ) ≤ (Module.finrank ℝ V : ℝ) + 1 := by
-    exact_mod_cast
-      (hind.card_le_finrank_succ.trans (Nat.add_le_add_right (Submodule.finrank_le _) 1))
+  let opt := (Finset.univ : Finset ι).filter fun i => score (v i) = δ
+  let optVertex (i : opt) : V := v i.val
+  have hopt i : score (optVertex i) = δ := (Finset.mem_filter.mp i.property).2
+  have hindOpt : AffineIndependent ℝ optVertex :=
+    hind.comp_embedding (Function.Embedding.subtype _)
+  have hspan : vectorSpan ℝ (Set.range optVertex) ≤ score.ker := by
+    rw [vectorSpan_def, Submodule.span_le]
+    rintro _ ⟨_, ⟨i, rfl⟩, _, ⟨j, rfl⟩, rfl⟩
+    apply LinearMap.mem_ker.mpr
+    change score (optVertex i - optVertex j) = 0
+    rw [map_sub, hopt i, hopt j, sub_self]
+  have hker : Module.finrank ℝ score.ker < Module.finrank ℝ V := by
+    have hlt : score.ker < ⊤ := lt_top_iff_ne_top.mpr (LinearMap.ker_eq_top.not.mpr hscore)
+    simpa only [finrank_top] using Submodule.finrank_lt_finrank_of_lt hlt
+  have hc : opt.card ≤ Module.finrank ℝ V := by
+    have hdim := Submodule.finrank_mono hspan
+    have hcard := hindOpt.card_le_finrank_succ
+    rw [Fintype.card_coe] at hcard
+    omega
   have herror' : r * δ - ∑ i, weights i * score (v i) ≤ k := by
     have h := congrArg score hvsum
     simp only [map_sum, map_smul, smul_eq_mul] at h
     rw [h, ← mul_sub]
     exact herror
-  have hscale' : k * M + ((Finset.univ : Finset ι).card : ℝ) * q ≤ r := by
-    simpa only [Finset.card_univ] using
-      (add_le_add (le_refl (k * M)) (mul_le_mul_of_nonneg_right hc hq.le)).trans hscale
-  obtain ⟨j, _, hopt, hweight⟩ := exists_large_optimal_weight (Finset.univ : Finset ι)
+  have hcR : (opt.card : ℝ) ≤ (Module.finrank ℝ V : ℝ) := by exact_mod_cast hc
+  have hscale' : k * M + (opt.card : ℝ) * q ≤ r :=
+    (add_le_add (le_refl (k * M)) (mul_le_mul_of_nonneg_right hcR hq.le)).trans hscale
+  have hdimpos : 0 < (Module.finrank ℝ V : ℝ) := by
+    exact_mod_cast (Nat.zero_le _ |>.trans_lt hker)
+  have hmass : k * M < r :=
+    (lt_add_of_pos_right _ (mul_pos hdimpos hq)).trans_le hscale
+  obtain ⟨j, _, hoptj, hweight⟩ := exists_large_optimal_weight (Finset.univ : Finset ι)
     weights (score ∘ v) δ M k q r (fun i _ => ha i) hs (fun i _ => hC _ (hvC i))
-    (fun i _ => hgap i) hM hq hr herror' hscale'
-  exact ⟨ι, hι, v, weights, j, hvC, ha, hs, hvsum, hopt, hweight⟩
+    (fun i _ => hgap i) hM hmass herror' hscale'
+  exact ⟨ι, hι, v, weights, j, hvC, ha, hs, hvsum, hoptj, hweight⟩
+
 private theorem scaled_halfspace_subtract_vertex {ι V J : Type*}
     [AddCommGroup V] [Module ℝ V]
     (s : Finset ι) (weights : ι → ℝ) (v : ι → V)
@@ -388,7 +402,7 @@ private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     let q := 2*M
     ∃ s : ℤ, 0 ≤ s ∧ Even s ∧
       (∀ r, gridLevel A hA r + s ≤ gridLevel A hA (r+q)) ∧
-      (∀ r ≥ (3*k+2)*M, gridLevel A hA (r+q) = gridLevel A hA r + s) := by
+      (∀ r ≥ 3*k*M, gridLevel A hA (r+q) = gridLevel A hA r + s) := by
   classical
   let k := Fintype.card ι
   let M := denominatorBound (k+1)
@@ -498,16 +512,20 @@ private theorem uniform_grid_period {ι : Type*} [Fintype ι] [DecidableEq ι]
     rw [mul_sub, mul_div_cancel₀ _ hRR.ne']
     linarith
   have hfinrank : Module.finrank ℝ (Option ι → ℝ) = k+1 := by rw [Module.finrank_pi,hcard]
-  have hscale : (k : ℝ)*M + (Module.finrank ℝ (Option ι → ℝ) + 1 : ℝ)*q ≤ R := by
-    have hrr : ((3*k+2 : ℕ) : ℝ)*(M : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
+  have hscale : (k : ℝ)*M + (Module.finrank ℝ (Option ι → ℝ) : ℝ)*q ≤ R := by
+    have hrr : ((3*k*M : ℕ) : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
     rw [hfinrank]
     push_cast at *
     have hR' : (R : ℝ) = (r : ℝ) + q := by simp [R]
     rw [hR',hqR]
     nlinarith only [hrr]
   have hdeltaInt : ∃ z : ℤ, (M : ℝ)*δ = z := ⟨z none,hz none⟩
+  have hscore : score ≠ 0 := by
+    intro he
+    have hone := congrArg (fun f : (Option ι → ℝ) →ₗ[ℝ] ℝ => f (fun _ => 1)) he
+    simp [score] at hone
   obtain ⟨κ,hκ,V,a,j,hVC,ha,hasum,hVsum,hjopt,hjweight⟩ :=
-    extract_optimal_vertex score δ M k q R hMR (by positivity) hRR
+    extract_optimal_vertex score hscore δ M k q R hMR (by positivity) hRR
       (fun v hv => hopt v (extremePoints_subset hv))
       (fun v hv => let ⟨z,hz⟩ := hvertex_grid v hv; ⟨z none,hz none⟩)
       hdeltaInt hscale (hvertices.symm ▸ hp) herror
@@ -596,7 +614,7 @@ theorem effective_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
     let k := (bilateralAxes left right).card
     let M := denominatorBound (k+1)
     let q := 2*M
-    let K := (3*k+2)*M+1
+    let K := 3*k*M+1
     0 < q ∧ Even q ∧
     ∃ v ∈ convexHull ℝ (feasibleVectors left right D),
       (∀ u ∈ convexHull ℝ (feasibleVectors left right D), l1Norm v ≤ l1Norm u) ∧
@@ -614,7 +632,7 @@ theorem effective_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
   let k := (bilateralAxes left right).card
   let M := denominatorBound (k+1)
   let q := 2*M
-  let K := (3*k+2)*M
+  let K := 3*k*M
   have hq : 0 < q := Nat.mul_pos (by decide) (denominatorBound_pos _)
   have hqe : Even q := ⟨M, by simp [q,two_mul]⟩
   have hkcount : Fintype.card (Axis left right) = k := by simp [Axis,k]

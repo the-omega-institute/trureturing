@@ -20,7 +20,7 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Fix the coarse margins and a reachable nearest distance D at least the number k of bilateral axes. "
                     + "Let M be the least common multiple of the positive integers through (k+1) factorial. "
-                    + "Set q=2M and K=(3k+2)M+1. Here Q is the convex hull of the feasible signs, "
+                    + "Set q=2M and K=3kM+1. Here Q is the convex hull of the feasible signs, "
                     + "v minimizes the L1 norm on Q, and Rate(D,k,v)=D-k/2+NormOne(v)/2. "
                     + "At every positive width, N is attained by an admissible whole-block source configuration "
                     + "and is a lower bound on all such full-target ticks.")),
@@ -31,9 +31,10 @@ internal sealed class EffectiveFillPeriodDocument : IScribeDocumentDefinition
                     + "The score gap of every nonmaximizing vertex is at least 1/M.")),
                 Paragraph(Text(
                     "For the step from width w to w+q, start with an optimal lattice probe at radius w-1+q. "
-                    + "Its score deficit is at most k. A scaled convex combination of at most k+2 vertices "
+                    + "Its score deficit is at most k. A scaled convex combination of affinely independent vertices "
                     + "represents the probe with total weight w-1+q and at most kM weight on nonmaximizing vertices. "
-                    + "At w≥K, the weight on maximizing vertices is at least (k+2)q, so one has weight at least q. "
+                    + "At most k+1 of the vertices maximize the score because they lie in a k-dimensional hyperplane. "
+                    + "At w≥K, their total weight is at least (k+1)q, so one has weight at least q. "
                     + "Subtract its q-fold vector. The remaining combination satisfies the constraints at radius "
                     + "w-1, and each subtracted coordinate is an even integer. "
                     + "The forward translation and this predecessor give equality in the score recurrence. "

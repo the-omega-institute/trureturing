@@ -34,7 +34,7 @@ private abbrev effectivePeriodArena : Arena where
       let k := (bilateralAxes left right).card
       let M := denominatorBound (k + 1)
       let q := 2 * M
-      let K := (3 * k + 2) * M + 1
+      let K := 3 * k * M + 1
       0 < q ∧ Even q ∧
       ∃ v ∈ convexHull ℝ (feasibleVectors left right D),
         (∀ u ∈ convexHull ℝ (feasibleVectors left right D), l1Norm v ≤ l1Norm u) ∧
