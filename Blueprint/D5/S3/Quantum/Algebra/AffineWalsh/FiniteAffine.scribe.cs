@@ -84,5 +84,11 @@ internal sealed class FiniteAffineDocument : IScribeDocumentDefinition
                 + "multiplier is nonzero on all three axes."),
             Theorem("idempotent_iff", "Coordinatewise criterion for affine idempotents",
                 "An affine map squares to itself exactly when, on each axis, its scale "
-                + "is zero or its scale is one and its shift is zero."))));
+                + "is zero or its scale is one and its shift is zero."),
+            Theorem("idempotents_card", "The three-axis action has 125 idempotents",
+                "Each axis can be reset to any of its four digits or left unchanged. "
+                + "The three choices are independent."),
+            Theorem("idempotents_by_rank", "Affine idempotents by rank",
+                "Choose the axes left unchanged. Every other axis has four possible constants. "
+                + "The counts for ranks zero through three are 64, 48, 12 and 1."))));
 }

@@ -426,6 +426,55 @@ theorem idempotent_iff (f : Affine) :
 
 
 
+
+private def digitPairEquiv : Affine ≃ ((Fin 4 × Fin 4) × (Fin 4 × Fin 4) × (Fin 4 × Fin 4)) where
+  toFun f := ((f.scale.1, f.shift.1), (f.scale.2.1, f.shift.2.1), (f.scale.2.2, f.shift.2.2))
+  invFun p := ⟨(p.1.1,p.2.1.1,p.2.2.1), (p.1.2,p.2.1.2,p.2.2.2)⟩
+  left_inv := fun ⟨⟨_, _, _⟩, ⟨_, _, _⟩⟩ => rfl
+  right_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩, ⟨_, _⟩⟩ => rfl
+
+private abbrev IdemDigit := {p : Fin 4 × Fin 4 // p.1 = 0 ∨ (p.1 = 1 ∧ p.2 = 0)}
+
+private def idemProduct : {f : Affine // comp f f = f} ≃ (IdemDigit × IdemDigit × IdemDigit) where
+  toFun f :=
+    (⟨(digitPairEquiv f.val).1, (idempotent_iff f.val).mp f.property 0⟩,
+     ⟨(digitPairEquiv f.val).2.1, (idempotent_iff f.val).mp f.property 1⟩,
+     ⟨(digitPairEquiv f.val).2.2, (idempotent_iff f.val).mp f.property 2⟩)
+  invFun p := ⟨digitPairEquiv.symm (p.1.val,p.2.1.val,p.2.2.val), by
+    apply (idempotent_iff _).mpr
+    intro i
+    fin_cases i
+    · exact p.1.property
+    · exact p.2.1.property
+    · exact p.2.2.property⟩
+  left_inv := fun ⟨⟨⟨_, _, _⟩, ⟨_, _, _⟩⟩, _⟩ => Subtype.ext rfl
+  right_inv := fun ⟨⟨⟨_, _⟩, _⟩, ⟨⟨_, _⟩, _⟩, ⟨⟨_, _⟩, _⟩⟩ => rfl
+
+/-- On each axis, an idempotent has four constant choices and one identity choice. -/
+theorem idempotents_card : Fintype.card {f : Affine // comp f f = f} = 125 := by
+  have digitCount : Fintype.card IdemDigit = 5 := by decide +kernel
+  rw [Fintype.card_congr idemProduct, Fintype.card_prod, Fintype.card_prod, digitCount]
+
+private def axesActive (p : IdemDigit × IdemDigit × IdemDigit) : Nat :=
+  (if p.1.val.1 = 0 then 0 else 1) + (if p.2.1.val.1 = 0 then 0 else 1) +
+    (if p.2.2.val.1 = 0 then 0 else 1)
+
+private theorem rank_equiv (f : {f : Affine // comp f f = f}) : rank f.val = axesActive (idemProduct f) := by
+  simp [rank, support, Finset.card_filter, Fin.sum_univ_three, axesActive, idemProduct, digitPairEquiv]
+  rfl
+
+/-- The ranks of the 125 idempotents are distributed as 64, 48, 12 and 1. -/
+theorem idempotents_by_rank (r : Fin 4) :
+    Fintype.card {f : {f : Affine // comp f f = f} // rank f.val = r.val} =
+      Nat.choose 3 r.val * 4 ^ (3 - r.val) := by
+  let e : {f : {f : Affine // comp f f = f} // rank f.val = r.val} ≃
+      {p : IdemDigit × IdemDigit × IdemDigit // axesActive p = r.val} :=
+    idemProduct.subtypeEquiv fun f => by rw [rank_equiv f]
+  rw [Fintype.card_congr e]
+  exact (by decide +kernel : ∀ i : Fin 4,
+    Fintype.card {p : IdemDigit × IdemDigit × IdemDigit // axesActive p = i.val} =
+      Nat.choose 3 i.val * 4 ^ (3 - i.val)) r
+
 /-- A local arrow uses the same 12 bits with the target above the source. -/
 structure Arrow where
   source : Cell
