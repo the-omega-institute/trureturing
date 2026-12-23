@@ -105,7 +105,7 @@ def registration_simulation_iff : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0
   sourceSelection := some {
     owner := `D5.S1.Dynamics.Symbolic.BooleanORSupport
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
@@ -202,10 +202,37 @@ def registration_entropy_of_tail : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,
   familyRecord := none
   options := #[]
 
+end Entropy
+
+namespace SupportEntropy
+
+abbrev signature : Signature where
+  Params := Σ G : Type, AddCancelCommMonoid G
+  State P := (P.1 → Bool) → (P.1 → Bool)
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := EReal
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ F => coverEntropy F univ) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => ⊤) (fun e => nomatch e)
+
+private theorem actual_dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨⟨Fin 2 → ℤ, inferInstance⟩, orCA, rule, ?_⟩
+  change coverEntropy (orCA : Config → Config) univ ≠ coverEntropy rule univ
+  rw [or_entropy_zero, exact_entropy rule (fun _ _ => rfl)]
+  exact (EReal.coe_pos.mpr (mul_pos (by norm_num) (Real.log_pos (by norm_num)))).ne
+
 def resultArena : Arena where
   signature := signature
-  Law R := ∀ {G : Type} [AddCancelCommMonoid G] [DecidableEq G] (S T : Finset G),
-    S ⊆ T → Replacements S T → R.readout () G (step T) ≤ coverEntropy (step S) univ
+  Law R := ∀ {G : Type} [m : AddCancelCommMonoid G] [DecidableEq G] (S T : Finset G),
+    S ⊆ T → Replacements S T → R.readout () ⟨G, m⟩ (step T) ≤ coverEntropy (step S) univ
 
 private theorem result_rejected : ¬ resultArena.Law rejected := by
   intro h
@@ -236,7 +263,7 @@ def resultFamily : Registration resultArena (type_of% (@result)) where
 def registration_result : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@result) (Realization signature) Unit Unit where
   unitName := `D5.S1.Dynamics.Symbolic.BooleanORSupport.result.__information_unit
-  realizationName := `Reg.D5.S1.Dynamics.Symbolic.BooleanORSupport.Entropy.resultFamily
+  realizationName := `Reg.D5.S1.Dynamics.Symbolic.BooleanORSupport.SupportEntropy.resultFamily
   realizationSource := none
   generated := false
   arena := .source ⟨resultArena⟩
@@ -265,6 +292,6 @@ def registration_result : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-end Entropy
+end SupportEntropy
 
 end Reg.D5.S1.Dynamics.Symbolic.BooleanORSupport
