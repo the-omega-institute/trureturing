@@ -20,7 +20,7 @@ internal sealed class OptimalFillShiftCertificateDocument : IScribeDocumentDefin
                 "Let N be a natural-valued sequence with a positive shift q and constant gain c from width K. "
                 + "Subtract c times the width from q times the value and extend one period from K to a cyclic word. "
                 + "The least positive preserving shift p can be found among 1 through q. Let B be one more than "
-                + "the last positive prefix width where the corrected value disagrees with the periodic extension. "
+                + "the last positive prefix width where the corrected value disagrees with the periodic extension, or one when they agree. "
                 + "For any positive step r and starting width b, an affine recurrence with natural gain a "
                 + "holds exactly when r is a multiple of p, b is at least B, and q a equals c r."))),
             DescribeRole.Theorem),
@@ -70,15 +70,15 @@ internal sealed class OptimalFillShiftCertificateDocument : IScribeDocumentDefin
             Seq(D(0), Sp, Lt, Sp, q, Sp, Land, Sp, Open, Forall, Sp, w, Comma, Sp,
                 k, Sp, Le, Sp, w, Sp, Rightarrow, Sp, new Formula.Apply(n, [Seq(w, Plus, q)]),
                 Eq, new Formula.Apply(n, [w]), Plus, c, Close, Sp, Rightarrow),
-            Seq(D(0), Sp, Lt, Sp, p, Sp, Land, Sp, Apply("Divides", p, q)),
-            Seq(Forall, Sp, r, Comma, Sp, Apply("Divides", p, r), Sp, Rightarrow, Sp,
-                Apply("Divides", q, Seq(c, r))),
-            Seq(Forall, Sp, r, Comma, Sp, b, Comma, Sp, a, Comma, Sp,
+            Seq(Open, D(0), Sp, Lt, Sp, p, Sp, Land, Sp, Apply("Divides", p, q)),
+            Seq(Land, Sp, Open, Forall, Sp, r, Comma, Sp, Apply("Divides", p, r), Sp, Rightarrow, Sp,
+                Apply("Divides", q, Seq(c, r)), Close),
+            Seq(Land, Sp, Open, Forall, Sp, r, Comma, Sp, b, Comma, Sp, a, Comma, Sp,
                 D(0), Sp, Lt, Sp, r, Sp, Land, Sp, D(0), Sp, Lt, Sp, b, Sp, Rightarrow),
-            Seq(Open, Forall, Sp, w, Comma, Sp, b, Sp, Le, Sp, w, Sp, Rightarrow, Sp,
+            Seq(Open, Open, Forall, Sp, w, Comma, Sp, b, Sp, Le, Sp, w, Sp, Rightarrow, Sp,
                 new Formula.Apply(n, [Seq(w, Plus, r)]), Eq, new Formula.Apply(n, [w]), Plus, a, Close,
                 Sp, Leftrightarrow, Sp, Apply("Divides", p, r), Sp, Land, Sp, onset, Sp, Le, Sp, b,
-                Sp, Land, Sp, q, a, Eq, c, r),
+                Sp, Land, Sp, q, a, Eq, c, r, Close, Close, Close),
         ]));
     }
 
@@ -99,16 +99,16 @@ internal sealed class OptimalFillShiftCertificateDocument : IScribeDocumentDefin
         var onset = F.Id("B");
         return Disp(new Formula.Aligned([
             Seq(k, Sp, Le, Sp, d, Sp, Land, Sp, Apply("FeasibleNonempty", l, rMargin, d), Sp, Rightarrow),
-            Seq(Exists, Sp, n, Comma, Sp, Apply("LeastFeasibleTicks", l, rMargin, d, n), Sp, Land,
+            Seq(Exists, Sp, n, Comma, Sp, Open, Apply("LeastFeasibleTicks", l, rMargin, d, n), Sp, Land,
                 Sp, D(0), Sp, Lt, Sp, p, Sp, Land, Sp, Apply("Divides", p, q)),
-            Seq(Forall, Sp, r, Comma, Sp, Apply("Divides", p, r), Sp, Rightarrow, Sp,
-                Apply("Divides", q, Seq(c, r))),
-            Seq(Forall, Sp, r, Comma, Sp, b, Comma, Sp, a, Comma, Sp,
+            Seq(Land, Sp, Open, Forall, Sp, r, Comma, Sp, Apply("Divides", p, r), Sp, Rightarrow, Sp,
+                Apply("Divides", q, Seq(c, r)), Close),
+            Seq(Land, Sp, Open, Forall, Sp, r, Comma, Sp, b, Comma, Sp, a, Comma, Sp,
                 D(0), Sp, Lt, Sp, r, Sp, Land, Sp, D(0), Sp, Lt, Sp, b, Sp, Rightarrow),
-            Seq(Open, Forall, Sp, w, Comma, Sp, b, Sp, Le, Sp, w, Sp, Rightarrow, Sp,
+            Seq(Open, Open, Forall, Sp, w, Comma, Sp, b, Sp, Le, Sp, w, Sp, Rightarrow, Sp,
                 new Formula.Apply(n, [Seq(w, Plus, r)]), Eq, new Formula.Apply(n, [w]), Plus, a, Close,
                 Sp, Leftrightarrow, Sp, Apply("Divides", p, r), Sp, Land, Sp, onset, Sp, Le, Sp, b,
-                Sp, Land, Sp, q, a, Eq, c, r),
+                Sp, Land, Sp, q, a, Eq, c, r, Close, Close, Close),
         ]));
     }
 }
