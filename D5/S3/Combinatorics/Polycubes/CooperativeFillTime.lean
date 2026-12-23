@@ -63,7 +63,7 @@ private theorem saving_le {w : ℕ} (a : ℤ) (t : Fin w) :
       omega
     · simp
 
-private theorem source_sum (s : Offset d) (t : Point d w) :
+theorem source_sum (s : Offset d) (t : Point d w) :
     sourceDist s t + (∑ k : Fin d, saving (s k) (t k)) = w * coarseDist s := by
   unfold sourceDist coarseDist
   rw [← Finset.sum_add_distrib, Finset.mul_sum]
@@ -448,7 +448,7 @@ private theorem physical_inside (left right : Fin d → ℕ) (s : Offset d)
   rw [mul_comm (w : ℤ) (s k)]
   omega
 
-private theorem fullAfter_iff_fillBy (hw : 0 < w) (left right : Fin d → ℕ)
+theorem fullAfter_iff_fillBy (hw : 0 < w) (left right : Fin d → ℕ)
     (S : Set (Offset d)) (hS : ∀ s ∈ S, coarseBox left right s) (n : ℕ) :
     FullAfter left right w S n ↔ FillBy S n w := by
   constructor
