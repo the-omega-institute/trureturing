@@ -48,8 +48,27 @@ Lean statement: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.result`
 
 For every natural n at least eight, a(n) exceeds n. For a prefix of total weight S, count subsets by sum. Near the middle each coefficient exceeds the distance to the nearer end of the support. A second estimate compares each coefficient with the cumulative count below it. Together the estimates put the next weight above its index and at most S/3. Adding its translate preserves both estimates. The induction starts after sixteen weights, which are recomputed from the defining recurrence.
 
+**Theorem 1.4 (Growth beyond every fixed positive power).**
+
+Lean statement: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial` (`✓ std3`). ∎
+
+*Resolves.* `Problems/oeis-a400093-superpolynomial` (proved) by `D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a400093-superpolynomial","declaration_gid":"D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial","resolution_kind":"proved"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Buyun Shentu (2026). *OEIS A400093, counting subsets of earlier indices with prescribed sum*. URL: <https://oeis.org/A400093>.
+
+*Commentary.*
+
+For each positive real d and each real B, the count exceeds B times the index raised to d at every sufficiently large index. A weighted generating function bounds the total weight of a short prefix. From each pair after the first sixteen positions in that prefix, reserve the heavier one for completing sums. Every subset of the remaining free positions extends to a sum equal to the index, giving the required growth.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.result`
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.shentu`
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.subsetPrefix`
+- Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial`
