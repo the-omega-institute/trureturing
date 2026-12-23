@@ -1,20 +1,16 @@
-/- GID: D5/S3/Calculus/DividedPowerJets
+/- GID: D5/S3/Algebra/CommutativeAlgebra/DividedPowerJets
    generality: G
-   mirror-B: D5/B/S3/Calculus/DividedPowerJets
+   mirror-B: D5/B/S3/Algebra/CommutativeAlgebra/DividedPowerJets
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Finite jets read Hasse derivatives and their chain rule; units of truncated polynomials. -/
+   digest: Finite jets read Hasse derivatives and their chain rule. -/
 
 import Mathlib.Algebra.Polynomial.Taylor
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.Nilpotent.Basic
-import Mathlib.RingTheory.Polynomial.Ideal
-import Mathlib.SetTheory.Cardinal.Finite
 
 /-! Truncated jets of arbitrary order over commutative semirings, without division. -/
 
-namespace D5.S3.Calculus.DividedPowerJets
+namespace D5.S3.Algebra.CommutativeAlgebra.DividedPowerJets
 
 open Polynomial Finset
 
@@ -49,8 +45,6 @@ def increment : Jet R n := ⟨fun i => if (i : ℕ) = 1 then 1 else 0⟩
 end Jet
 
 open Jet
-
-section Semiring
 
 variable {R : Type*} [CommSemiring R] {n : ℕ}
 
@@ -199,129 +193,4 @@ theorem hasseDeriv_comp_eq_sum (P Q : R[X]) (k : ℕ) :
   rw [← map_pow, aeval_increment, hasseDeriv_map, eval_map]
   rfl
 
-end Semiring
-
-section Ring
-
-variable {R : Type*} [CommRing R] {n : ℕ}
-
-instance : Neg (Jet R n) := ⟨fun a => ⟨fun i => -a.coeff i⟩⟩
-instance : Sub (Jet R n) := ⟨fun a b => ⟨fun i => a.coeff i - b.coeff i⟩⟩
-
-noncomputable instance : CommRing (Jet R n) where
-  sub_eq_add_neg _ _ := Jet.ext <| funext fun _ => sub_eq_add_neg _ _
-  zsmul := zsmulRec
-  neg_add_cancel _ := Jet.ext <| funext fun _ => neg_add_cancel _
-
-/-- Jets of order `n` are the truncated polynomial ring `R[X] / (X ^ (n + 1))`: a jet corresponds
-to the class of the polynomial with its entries, and a class to the lowest coefficients of any
-representative. -/
-theorem jet_presentation (R : Type*) [CommRing R] (n : ℕ) :
-    ∃ e : Jet R n ≃ₐ[R] R[X] ⧸ Ideal.span {(X : R[X]) ^ (n + 1)},
-      (∀ a : Jet R n, e a = Ideal.Quotient.mk _ (∑ i, C (a.coeff i) * X ^ (i : ℕ))) ∧
-      ∀ (P : R[X]) (i : Fin (n + 1)), (e.symm (Ideal.Quotient.mk _ P)).coeff i = P.coeff i := by
-  have hs : Function.Surjective (aeval (increment : Jet R n) : R[X] →ₐ[R] Jet R n) := by
-    rw [aeval_increment_eq_truncate]; exact truncate_surjective
-  have hk : Ideal.span {(X : R[X]) ^ (n + 1)} =
-      RingHom.ker (aeval (increment : Jet R n) : R[X] →ₐ[R] Jet R n) := by
-    ext P
-    rw [Ideal.mem_span_singleton, X_pow_dvd_iff, RingHom.mem_ker, Jet.ext_iff, funext_iff,
-      Fin.forall_iff]
-    exact forall₂_congr fun i hi => by rw [aeval_increment]; rfl
-  let e := (Ideal.quotientEquivAlgOfEq R hk).trans (Ideal.quotientKerAlgEquivOfSurjective hs)
-  have he (P : R[X]) (i : Fin (n + 1)) : (e (Ideal.Quotient.mk _ P)).coeff i = P.coeff i :=
-    aeval_increment P i
-  refine ⟨e.symm, fun a => ?_, he⟩
-  rw [AlgEquiv.symm_apply_eq]
-  refine Jet.ext <| funext fun i => ?_
-  rw [he]
-  simp [finsetSum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_inj]
-
-/-- Let `s` be a set-theoretic section of a ring homomorphism `f`. The map
-`u ↦ (f u, u - s (f u))` is a bijection from the units of the source onto pairs of a unit of the
-target and an element of the kernel exactly when `f` reflects units. -/
-theorem exists_units_equiv_prod_ker_iff {S T : Type*} [Ring S] [Ring T] (f : S →+* T) (s : T → S)
-    (hs : Function.RightInverse s f) :
-    (∃ e : Sˣ ≃ Tˣ × RingHom.ker f, ∀ u : Sˣ,
-      ((e u).1 : T) = f u ∧ ((e u).2 : S) = u - s (f u)) ↔ IsLocalHom f := by
-  have hker (a : S) : a - s (f a) ∈ RingHom.ker f := by
-    rw [RingHom.mem_ker, map_sub, hs, sub_self]
-  constructor
-  · rintro ⟨e, he⟩
-    refine ⟨fun a ha => ?_⟩
-    obtain ⟨u, hu⟩ := e.surjective (ha.unit, ⟨a - s (f a), hker a⟩)
-    have h := he u
-    rw [hu] at h
-    have h1 : f a = f u := h.1
-    have h2 : a - s (f a) = u - s (f u) := h.2
-    rw [h1, sub_left_inj] at h2
-    exact h2 ▸ u.isUnit
-  · intro _
-    refine ⟨Equiv.ofBijective (fun u => (Units.map f.toMonoidHom u, ⟨u - s (f u), hker u⟩))
-      ⟨fun u v h => ?_, fun ⟨t, x⟩ => ?_⟩, fun _ => ⟨rfl, rfl⟩⟩
-    · have h1 : f u = f v := congrArg (fun p => (p.1 : T)) h
-      have h2 : (u : S) - s (f u) = v - s (f v) := congrArg (fun p => (p.2 : S)) h
-      rw [h1, sub_left_inj] at h2
-      exact Units.ext h2
-    · have hf : f (s t + x) = t := by rw [map_add, hs, RingHom.mem_ker.mp x.2, add_zero]
-      have hu : IsUnit (s t + x) := IsUnit.of_map f _ (by rw [hf]; exact t.isUnit)
-      refine ⟨hu.unit, Prod.ext (Units.ext hf) (Subtype.ext ?_)⟩
-      change s t + x - s (f (s t + x)) = x
-      rw [hf, add_sub_cancel_left]
-
-/-- The constant term, as a ring homomorphism. -/
-private noncomputable def constHom : Jet R n →+* R where
-  toFun a := a.coeff 0
-  map_one' := rfl
-  map_mul' a b := by
-    change ∑ i : Fin (0 + 1), a.coeff ⟨i, _⟩ * b.coeff ⟨0 - i, _⟩ = _
-    simp
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
-/-- The units of the jet ring are the jets with a unit constant term and arbitrary coefficients in
-degrees `1, …, n`. -/
-theorem jet_units_equiv (R : Type*) [CommRing R] (n : ℕ) :
-    ∃ e : (Jet R n)ˣ ≃ Rˣ × (Fin n → R), ∀ u : (Jet R n)ˣ,
-      ((e u).1 : R) = (u : Jet R n).coeff 0 ∧
-        ∀ i : Fin n, (e u).2 i = (u : Jet R n).coeff i.succ := by
-  have hs : Function.RightInverse (algebraMap R (Jet R n)) constHom := fun r => rfl
-  have hl : IsLocalHom (constHom : Jet R n →+* R) := ⟨fun a ha => by
-    have hd : IsNilpotent (a - algebraMap R (Jet R n) (a.coeff 0)) :=
-      ⟨n + 1, Jet.ext <| funext fun k => pow_coeff_eq_zero (sub_self (a.coeff 0)) _ k k.isLt⟩
-    have h := hd.isUnit_add_left_of_commute (ha.map (algebraMap R (Jet R n))) (Commute.all _ _)
-    change IsUnit (algebraMap R (Jet R n) (a.coeff 0) + _) at h
-    rwa [add_sub_cancel] at h⟩
-  obtain ⟨e, he⟩ := (exists_units_equiv_prod_ker_iff (constHom : Jet R n →+* R) _ hs).mpr hl
-  let g : RingHom.ker (constHom : Jet R n →+* R) ≃ (Fin n → R) :=
-    { toFun := fun d i => (d : Jet R n).coeff i.succ
-      invFun := fun t => ⟨⟨Fin.cons 0 t⟩, rfl⟩
-      left_inv := fun d => Subtype.ext <| Jet.ext <| funext fun i =>
-        Fin.cases (RingHom.mem_ker.mp d.2).symm (fun _ => rfl) i
-      right_inv := fun t => rfl }
-  refine ⟨e.trans (Equiv.prodCongr (Equiv.refl _) g), fun u => ⟨(he u).1, fun i => ?_⟩⟩
-  change ((e u).2 : Jet R n).coeff i.succ = _
-  rw [(he u).2]
-  exact sub_zero _
-
-/-- The units of `R[X] / (X ^ (n + 1))`, over every commutative ring, in the coefficients of any
-representative; hence their number. For infinite `R` and positive `n` both cardinalities are
-zero. -/
-theorem truncated_polynomial_units (R : Type*) [CommRing R] (n : ℕ) :
-    (∃ e : (R[X] ⧸ Ideal.span {(X : R[X]) ^ (n + 1)})ˣ ≃ Rˣ × (Fin n → R),
-      ∀ (u : (R[X] ⧸ Ideal.span {(X : R[X]) ^ (n + 1)})ˣ) (P : R[X]),
-        Ideal.Quotient.mk _ P = (u : R[X] ⧸ Ideal.span {(X : R[X]) ^ (n + 1)}) →
-          ((e u).1 : R) = P.coeff 0 ∧ ∀ i : Fin n, (e u).2 i = P.coeff (i + 1)) ∧
-    Nat.card (R[X] ⧸ Ideal.span {(X : R[X]) ^ (n + 1)})ˣ = Nat.card Rˣ * Nat.card R ^ n := by
-  obtain ⟨φ, -, hφ⟩ := jet_presentation R n
-  obtain ⟨e, he⟩ := jet_units_equiv R n
-  let g := (Units.mapEquiv φ.symm.toMulEquiv).toEquiv.trans e
-  refine ⟨⟨g, fun u P hP => ?_⟩, ?_⟩
-  · have h (i : Fin (n + 1)) : (φ.symm u).coeff i = P.coeff i := by rw [← hP, hφ]
-    have hu := he (Units.mapEquiv φ.symm.toMulEquiv u)
-    exact ⟨hu.1.trans (h 0), fun i => (hu.2 i).trans (h i.succ)⟩
-  · rw [Nat.card_congr g, Nat.card_prod, Nat.card_fun, Nat.card_fin]
-
-end Ring
-
-end D5.S3.Calculus.DividedPowerJets
+end D5.S3.Algebra.CommutativeAlgebra.DividedPowerJets
