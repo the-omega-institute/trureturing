@@ -15,9 +15,10 @@ license: citation-only
 triage: anchor
 ---
 
-## Source
+## Verified locator
 
-Emily Barranca and Michael D. Barrus, arXiv:2506.06934v1, page 10, Section 4.
+[arXiv:2506.06934v1, page 10](https://arxiv.org/pdf/2506.06934v1#page=10), Section 4, conclusion.
+
 The closing conjecture asks whether the double star with four leaves at
 one centre and more than two at the other always has multiple
 nonisomorphic cospectral mates. The convention for the double-star
