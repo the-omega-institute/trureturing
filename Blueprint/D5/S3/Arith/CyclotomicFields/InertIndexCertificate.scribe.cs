@@ -31,7 +31,7 @@ internal sealed class InertIndexCertificateDocument : IScribeDocumentDefinition
 
     private static DocumentBlock FiniteModel() => new DocumentBlock.Section(H("Written proof of the finite collision model"), Blocks(
         Paragraph(Text(
-            "The tree construction, logarithmic law and conditional common-index argument are written mathematics by Wenlin Zhang (AlyciaBHZ). The displayed Lean theorems supply arithmetic bounds under their stated hypotheses. "
+            "The finite certificate, sharpness example and conditional common-index application are due to Wenlin Zhang (AlyciaBHZ). The arguments below are written proofs. The displayed Lean theorems supply arithmetic bounds under their stated hypotheses. "
             + "[Original Scribe](https://github.com/the-omega-institute/trureturing/blob/65d6943d79d0839f4b5c78f6676a190cc074278f/Blueprint/D5/S3/Arith/CyclotomicFields/InertIndexCertificate.scribe.cs) · "
             + "[Original Lean](https://github.com/the-omega-institute/trureturing/blob/65d6943d79d0839f4b5c78f6676a190cc074278f/D5/S3/Arith/CyclotomicFields/InertIndexCertificate.lean) · "
             + "[Arithmetic lemmas](https://github.com/the-omega-institute/trureturing/blob/49b80db273600c5489cb65a855de868e655ef5e2/D5/S3/Arith/CyclotomicFields/InertIndexCertificate.lean)")),
