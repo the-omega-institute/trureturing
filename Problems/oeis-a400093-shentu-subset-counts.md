@@ -89,7 +89,7 @@ propagates the full invariant used by `largeRows` and `result`.
 | The lower bound is unconditional. | Proved in `result`. | Every n ≥ 8, including both endpoints of the finite check. |
 | The next weight is at most one third of S. | Proved in `Good.next`. | Every row satisfying the stated invariant. |
 | Strict growth is unnecessary for this argument. | Proved by the hypotheses of `Good.step`. | No comparison of adjacent weights occurs in the induction. |
-| Strict growth from 15, the successive ratio bound and superpolynomial growth | Open in this work. | None follows here from the strict lower bound alone. |
+| Strict growth from 15 and the successive ratio bound | Outside this proof. | See the [separate growth argument](oeis-a400093-superpolynomial.md) for the limit question. |
 
 ## ASSUMED-UNVERIFIED
 

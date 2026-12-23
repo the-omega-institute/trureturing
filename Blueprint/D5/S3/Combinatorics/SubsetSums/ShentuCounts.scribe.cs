@@ -42,5 +42,18 @@ internal sealed class ShentuCountsDocument : IScribeDocumentDefinition
                     + "sixteen weights, which are recomputed from the defining recurrence."))),
                 DescribeRole.Theorem, new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("oeis-a400093-shentu-subset-counts"),
+                    ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("oeis-a400093-superpolynomial"),
+                DeclarationHandle.Create(Prefix + "superpolynomial"),
+                H("Growth beyond every fixed positive power"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For each positive real d and each real B, the count exceeds "
+                    + "B times the index raised to d at every sufficiently large index. "
+                    + "A weighted generating function bounds the total weight of a short prefix. "
+                    + "From each pair after the first sixteen positions in that prefix, reserve "
+                    + "the heavier one for completing sums. Every subset of the remaining free "
+                    + "positions extends to a sum equal to the index, giving the required growth."))),
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a400093-superpolynomial"),
                     ResolutionKind.Proved))), []));
 }
