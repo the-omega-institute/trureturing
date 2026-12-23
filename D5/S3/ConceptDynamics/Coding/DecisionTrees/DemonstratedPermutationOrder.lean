@@ -61,7 +61,7 @@ private def four [DecidableEq I] (d e x : I) : Protocol I :=
     .query (e != j, x) fun u => .query (e == j, u) fun _ => .stop
 
 /-- The adaptive four-query protocol attains the bound on every legal input. -/
-private theorem adaptive_upper [DecidableEq I] (d e x : I) :
+theorem adaptive_upper [DecidableEq I] (d e x : I) :
     ∃ (tree : Protocol I) (decode : List (Σ _ : Key I, I) → I),
       (fun w : World d e x => selected d e x w.val) = decode ∘ observe tree ∧
       ∀ w : World d e x, (observe tree w).length = 4 := by
@@ -95,7 +95,7 @@ private theorem fresh [Fintype I] {s : Finset I} (h : s.card < Fintype.card I) :
 
 variable [Fintype I] [DecidableEq I]
 
-private theorem adaptive_witnesses (n : 6 ≤ Fintype.card I) (d e x : I)
+private theorem adaptive_witnesses_distinct (n : 6 ≤ Fintype.card I) (d e x : I)
     (hde : d ≠ e) (hdx : d ≠ x) (hex : e ≠ x) :
     ∃ (w : World d e x) (v : Fin 4 → World d e x) (tag : Key I → Fin 4),
       (∀ j, selected d e x w.val ≠ selected d e x (v j).val) ∧
@@ -142,13 +142,79 @@ private theorem adaptive_witnesses (n : 6 ≤ Fintype.card I) (d e x : I)
       rw [hs₀] at hmem
       grind
 
+-- If the demonstration answer coincides with an input, a different six-point
+-- pattern supplies four disjoint blocks on which the answer is sensitive.
+private theorem adaptive_witnesses_overlap (n : 6 ≤ Fintype.card I) (d e x : I)
+    (hdx : d ≠ x) (he : e = d ∨ e = x) :
+    ∃ (w : World d e x) (v : Fin 4 → World d e x) (tag : Key I → Fin 4),
+      (∀ j, selected d e x w.val ≠ selected d e x (v j).val) ∧
+      ∀ j k, tag k ≠ j → answer w.val k = answer (v j).val k := by
+  obtain ⟨m, hm⟩ := fresh (s := ({d, x} : Finset I))
+    (lt_of_le_of_lt Finset.card_le_two (by omega))
+  obtain ⟨r, hr⟩ := fresh (s := ({d, x, m} : Finset I))
+    (lt_of_le_of_lt Finset.card_le_three (by omega))
+  obtain ⟨s, hs⟩ := fresh (s := ({d, x, m, r} : Finset I))
+    (lt_of_le_of_lt Finset.card_le_four (by omega))
+  obtain ⟨t, ht⟩ := fresh (s := ({d, x, m, r, s} : Finset I))
+    (lt_of_le_of_lt Finset.card_le_five (by omega))
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm hr hs ht
+  obtain ⟨hmd, hmx⟩ := hm
+  obtain ⟨hrd, hrx, hrm⟩ := hr
+  obtain ⟨hsd, hsx, hsm, hsr⟩ := hs
+  obtain ⟨htd, htx, htm, htr, hts⟩ := ht
+  let changeAnswer : Equiv.Perm I := if e = d then Equiv.swap d x else Equiv.refl I
+  let A := (((Equiv.swap d m).trans (Equiv.swap t s)).trans (Equiv.swap x t)).trans changeAnswer
+  let B := (((Equiv.swap d r).trans (Equiv.swap t m)).trans (Equiv.swap x t)).trans changeAnswer
+  let A₀ := ((Equiv.swap r s).trans (Equiv.swap d r)).trans A
+  let B₀ := ((Equiv.swap s m).trans (Equiv.swap d s)).trans B
+  let A₁ := (Equiv.swap x t).trans A
+  let B₁ := (Equiv.swap t r).trans B
+  let edit : Fin 4 → Input I := fun j =>
+    if j = 0 then (A₀, B) else if j = 1 then (A, B₀) else if j = 2 then (A₁, B) else (A, B₁)
+  let tag : Key I → Fin 4 := fun k =>
+    if k.1 then (if k.2 ∈ ({d, m, s} : Finset I) then 1 else 3)
+    else if k.2 ∈ ({d, r, s} : Finset I) then 0 else 2
+  have hvalid : Admissible d e x (A, B) := by
+    rcases he with rfl | rfl <;>
+      simp [Admissible, target, A, B, changeAnswer, Equiv.trans_apply] <;> grind
+  have hvalid' (j : Fin 4) : Admissible d e x (edit j) := by
+    fin_cases j <;> rcases he with rfl | rfl <;>
+      norm_num [edit, Admissible, target, A, B, A₀, B₀, A₁, B₁,
+        changeAnswer, Equiv.trans_apply, hdx] <;> grind
+  refine ⟨⟨(A, B), hvalid⟩, fun j => ⟨edit j, hvalid' j⟩, tag, ?_, ?_⟩
+  · intro j
+    fin_cases j <;> rcases he with rfl | rfl <;>
+      norm_num [edit, selected, target, A, B, A₀, B₀, A₁, B₁,
+        changeAnswer, Equiv.trans_apply, hdx] <;> grind
+  · intro j k hk
+    rcases k with ⟨b, k⟩
+    by_cases ha : k ∈ ({d, r, s} : Finset I)
+    all_goals
+      by_cases hb : k ∈ ({d, m, s} : Finset I)
+    all_goals
+      fin_cases j <;> cases b <;>
+        norm_num [tag, ha, hb] at hk <;>
+        norm_num [edit, answer, Equiv.trans_apply, A₀, B₀, A₁, B₁]
+    all_goals
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+      grind
+
+private theorem adaptive_witnesses (n : 6 ≤ Fintype.card I) (d e x : I) (hdx : d ≠ x) :
+    ∃ (w : World d e x) (v : Fin 4 → World d e x) (tag : Key I → Fin 4),
+      (∀ j, selected d e x w.val ≠ selected d e x (v j).val) ∧
+      ∀ j k, tag k ≠ j → answer w.val k = answer (v j).val k := by
+  by_cases he : e = d ∨ e = x
+  · exact adaptive_witnesses_overlap n d e x hdx he
+  · exact adaptive_witnesses_distinct n d e x (fun h => he (Or.inl h.symm)) hdx
+      (fun h => he (Or.inr h))
+
 /-- Every correct adaptive protocol has a legal execution of length at least four. -/
 private theorem adaptive_lower (n : 6 ≤ Fintype.card I) (d e x : I)
-    (hde : d ≠ e) (hdx : d ≠ x) (hex : e ≠ x)
+    (hdx : d ≠ x)
     (tree : Protocol I)
     (h : ∃ decode, (fun w : World d e x => selected d e x w.val) = decode ∘ observe tree) :
     ∃ w : World d e x, 4 ≤ (observe tree w).length := by
-  obtain ⟨w, v, tag, hchange, hkeep⟩ := adaptive_witnesses n d e x hde hdx hex
+  obtain ⟨w, v, tag, hchange, hkeep⟩ := adaptive_witnesses n d e x hdx
   let _ : Nonempty (World d e x) := ⟨w⟩
   have sound := (target_recovery_criterion (observe tree)
     (fun w : World d e x => selected d e x w.val)).1.mp h
@@ -168,19 +234,26 @@ private theorem adaptive_lower (n : 6 ≤ Fintype.card I) (d e x : I)
   simpa [tags] using (Finset.card_le_card cover).trans (List.toFinset_card_le tags)
 
 /-- A deterministic adaptive protocol with uniform query budget `budget` exists
-exactly when that budget is at least four. -/
+exactly when the demonstration and query inputs coincide or that budget is at least four. -/
 theorem adaptive_budget_iff (n : 6 ≤ Fintype.card I) (d e x : I)
-    (hde : d ≠ e) (hdx : d ≠ x) (hex : e ≠ x) (budget : ℕ) :
+    (budget : ℕ) :
     (∃ (tree : Protocol I) (decode : List (Σ _ : Key I, I) → I),
       (fun w : World d e x => selected d e x w.val) = decode ∘ observe tree ∧
-      ∀ w : World d e x, (observe tree w).length ≤ budget) ↔ 4 ≤ budget := by
+      ∀ w : World d e x, (observe tree w).length ≤ budget) ↔ d = x ∨ 4 ≤ budget := by
   constructor
   · rintro ⟨tree, decode, hdecode, hbudget⟩
-    obtain ⟨w, hw⟩ := adaptive_lower n d e x hde hdx hex tree ⟨decode, hdecode⟩
-    exact hw.trans (hbudget w)
-  · intro h
-    obtain ⟨tree, decode, hdecode, hlength⟩ := adaptive_upper d e x
-    exact ⟨tree, decode, hdecode, fun w => hlength w ▸ h⟩
+    by_cases hdx : d = x
+    · exact Or.inl hdx
+    · obtain ⟨w, hw⟩ := adaptive_lower n d e x hdx tree ⟨decode, hdecode⟩
+      exact Or.inr (hw.trans (hbudget w))
+  · rintro (hdx | h)
+    · refine ⟨.stop, fun _ => x, ?_, ?_⟩
+      · funext w
+        exact False.elim (w.property.1 (congrArg (fun a => target a w.val) hdx))
+      · intro w
+        exact False.elim (w.property.1 (congrArg (fun a => target a w.val) hdx))
+    · obtain ⟨tree, decode, hdecode, hlength⟩ := adaptive_upper d e x
+      exact ⟨tree, decode, hdecode, fun w => hlength w ▸ h⟩
 
 private theorem perm_avoids_with_prescribed {J : Type*} [Fintype J]
     (f g : J ↪ I) (D F : Finset I)
@@ -384,11 +457,16 @@ private theorem perm_eq_of_agree_except (p q : Equiv.Perm I) (x : I)
     exact False.elim (hxy (p.injective (hp.trans hy)))
 
 /-- A fixed-address protocol succeeds on the entire promise class exactly when
-it leaves at most one entry unread in each table. -/
-theorem fixed_recoverable_iff (n : 8 ≤ Fintype.card I) (d e x : I) (hdx : d ≠ x)
+the promise is empty because `d = x`, or at most one entry per table is unread. -/
+theorem fixed_recoverable_iff (n : 8 ≤ Fintype.card I) (d e x : I)
     (keys : Finset (Key I)) :
     (∃ decode, (fun w : World d e x => selected d e x w.val) = decode ∘ fixedRead keys) ↔
-      ∀ (b : Bool) (i j : I), (b, i) ∉ keys → (b, j) ∉ keys → i = j := by
+      d = x ∨ ∀ (b : Bool) (i j : I), (b, i) ∉ keys → (b, j) ∉ keys → i = j := by
+  by_cases hdx : d = x
+  · refine iff_of_true ⟨fun _ => x, ?_⟩ (Or.inl hdx)
+    funext w
+    exact False.elim (w.property.1 (congrArg (fun a => target a w.val) hdx))
+  rw [or_iff_right hdx]
   obtain ⟨w, _, _, _⟩ := omitted_first_table n d e x d x hdx hdx
   let _ : Nonempty (World d e x) := ⟨w⟩
   refine (target_recovery_criterion (fixedRead keys) (fun w : World d e x => selected d e x w.val)).1.trans ?_
@@ -431,7 +509,7 @@ private theorem fixed_lower (n : 8 ≤ Fintype.card I) (d e x : I) (hdx : d ≠ 
     (keys : Finset (Key I))
     (h : ∃ decode, (fun w : World d e x => selected d e x w.val) = decode ∘ fixedRead keys) :
     2 * (Fintype.card I - 1) ≤ keys.card := by
-  have missed := (fixed_recoverable_iff n d e x hdx keys).mp h
+  have missed := ((fixed_recoverable_iff n d e x keys).mp h).resolve_left hdx
   have bound : keysᶜ.card ≤ (Finset.univ : Finset Bool).card := by
     apply Finset.card_le_card_of_injOn Prod.fst
     · intro a _; exact Finset.mem_univ _
@@ -444,7 +522,7 @@ private theorem fixed_lower (n : 8 ≤ Fintype.card I) (d e x : I) (hdx : d ≠ 
   omega
 
 /-- Omitting one specified address in each table attains the fixed-address bound. -/
-private theorem fixed_upper (n : 8 ≤ Fintype.card I) (d e x omitKey : I) (hdx : d ≠ x) :
+private theorem fixed_upper (n : 8 ≤ Fintype.card I) (d e x omitKey : I) :
     ∃ keys : Finset (Key I), keys.card = 2 * (Fintype.card I - 1) ∧
       ∃ decode, (fun w : World d e x => selected d e x w.val) = decode ∘ fixedRead keys := by
   let omitted : Finset (Key I) := {(false, omitKey), (true, omitKey)}
@@ -453,23 +531,29 @@ private theorem fixed_upper (n : 8 ≤ Fintype.card I) (d e x omitKey : I) (hdx 
     have h : omitted.card = 2 := Finset.card_pair (by intro h; cases congrArg Prod.fst h)
     simp only [Fintype.card_prod, Fintype.card_bool, h]
     omega
-  · apply (fixed_recoverable_iff n d e x hdx _).mpr
+  · apply (fixed_recoverable_iff n d e x _).mpr
+    apply Or.inr
     intro b i j hi hj
     simp only [Finset.mem_compl, not_not, omitted, Finset.mem_insert, Finset.mem_singleton] at hi hj
     grind
 
 /-- A fixed set of addresses with budget `budget` suffices exactly when the
-budget is at least twice the table size minus two. -/
-theorem fixed_budget_iff (n : 8 ≤ Fintype.card I) (d e x : I) (hdx : d ≠ x)
+demonstration and query inputs coincide or the budget is at least twice the table size minus two. -/
+theorem fixed_budget_iff (n : 8 ≤ Fintype.card I) (d e x : I)
     (budget : ℕ) :
     (∃ (keys : Finset (Key I)) (decode : (keys → I) → I), keys.card ≤ budget ∧
       (fun w : World d e x => selected d e x w.val) = decode ∘ fixedRead keys) ↔
-      2 * (Fintype.card I - 1) ≤ budget := by
+      d = x ∨ 2 * (Fintype.card I - 1) ≤ budget := by
   constructor
   · rintro ⟨keys, decode, hbudget, hdecode⟩
-    exact (fixed_lower n d e x hdx keys ⟨decode, hdecode⟩).trans hbudget
-  · intro h
-    obtain ⟨keys, hcard, decode, hdecode⟩ := fixed_upper n d e x x hdx
-    exact ⟨keys, decode, hcard.symm ▸ h, hdecode⟩
+    by_cases hdx : d = x
+    · exact Or.inl hdx
+    · exact Or.inr ((fixed_lower n d e x hdx keys ⟨decode, hdecode⟩).trans hbudget)
+  · rintro (hdx | h)
+    · refine ⟨∅, fun _ => x, Nat.zero_le _, ?_⟩
+      funext w
+      exact False.elim (w.property.1 (congrArg (fun a => target a w.val) hdx))
+    · obtain ⟨keys, hcard, decode, hdecode⟩ := fixed_upper n d e x x
+      exact ⟨keys, decode, hcard.symm ▸ h, hdecode⟩
 
 end D5.S3.ConceptDynamics.Coding.DecisionTrees.DemonstratedPermutationOrder
