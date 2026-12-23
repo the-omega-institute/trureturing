@@ -7,12 +7,12 @@ internal sealed class UniformPermutationQuerySuccessDocument : IScribeDocumentDe
     private const string Owner = "D5/S3/ConceptDynamics/Coding/DecisionTrees/UniformPermutationQuerySuccess.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Exact success counts for the composition of two independent uniform permutations using two deterministic entry queries.",
+        "The finite carrier I has size n ≥ 3. The tables A and B are independent uniform permutations, and x is the target input. Count correct composition predictions from two deterministic entry queries.",
         H("Uniform Two-Query Permutation Composition"),
         Blocks(
             Definition("uniform-permutation-branch-maximum", "branchMaximum", "Optimal branch count",
                 "For a carrier of size n, write m for the factorial of n minus one, l for the factorial of n minus two, and P for the factorial of n. " +
-                "After a prescribed first answer, the branch maximum is m squared for querying one table twice, mP for the composition order, " +
+                "After a prescribed first answer, the branch maximum is m squared for querying one table twice, mP for A(x) followed by B at the first answer, " +
                 "2m squared for reading B then A at the target input, and Pl for the remaining mixed orders."),
             Definition("uniform-permutation-success-count", "successCount", "Success count",
                 "Count the ordered permutation pairs on which the chosen decoder of the two answers returns the composition at the target input. The two permutations are independent, and equal permutations are included."),

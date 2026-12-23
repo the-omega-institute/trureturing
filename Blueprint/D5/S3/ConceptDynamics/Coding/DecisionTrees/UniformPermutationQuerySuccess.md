@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Exact success counts for the composition of two independent uniform permutations using two deterministic entry queries.
+The finite carrier I has size n ≥ 3. The tables A and B are independent uniform permutations, and x is the target input. Count correct composition predictions from two deterministic entry queries.
 
 **Definition 1.1 (Optimal branch count).**
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/UniformPermutationQu
 
 *Commentary.*
 
-For a carrier of size n, write m for the factorial of n minus one, l for the factorial of n minus two, and P for the factorial of n. After a prescribed first answer, the branch maximum is m squared for querying one table twice, mP for the composition order, 2m squared for reading B then A at the target input, and Pl for the remaining mixed orders.
+For a carrier of size n, write m for the factorial of n minus one, l for the factorial of n minus two, and P for the factorial of n. After a prescribed first answer, the branch maximum is m squared for querying one table twice, mP for A(x) followed by B at the first answer, 2m squared for reading B then A at the target input, and Pl for the remaining mixed orders.
 
 **Definition 1.2 (Success count).**
 
