@@ -18,7 +18,7 @@ internal sealed class AuxiliaryInertSharpDigitsDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text("For q≥2, even M and radix M+q, the scan carries the prefix parity and decides the local feasibility conditions on the supplied digit list. The singleton case uses the separate marked-root condition. Constructing a finite tree from the local choices requires a further argument."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-inert-digit-trap"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/AuxiliaryInertSharpDigits.trap_sum"),
                 H("Every unmarked fixed parent pays for an incompatible level"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For even M and each bin with even occupancy k and nonnegative child-collision cost c, assume c=0 implies k≤M. The summed integer excess is then at least twice the number of bins."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For even M and each bin with even occupancy k and nonnegative child-collision cost c, assume c=0 implies k≤M. The summed doubled collision excess `twiceTotalTrap M bins` is then at least twice the number of bins. Equivalently, the actual collision excess is at least the number of bins."))), DescribeRole.Theorem),
             DigitConditions(), GlobalRealization(), ExactTrap(), AcceptedSizes())));
 
     private static DocumentBlock DigitConditions() => new DocumentBlock.Section(H("Written proof of literal digits and local child allocations"), Blocks(

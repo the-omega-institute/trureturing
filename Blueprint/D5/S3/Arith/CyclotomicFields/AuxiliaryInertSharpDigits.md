@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/AuxiliaryInertSharpDigits.trap_sum
 
 *Commentary.*
 
-For even M and each bin with even occupancy k and nonnegative child-collision cost c, assume c=0 implies k≤M. The summed integer excess is then at least twice the number of bins.
+For even M and each bin with even occupancy k and nonnegative child-collision cost c, assume c=0 implies k≤M. The summed doubled collision excess `twiceTotalTrap M bins` is then at least twice the number of bins. Equivalently, the actual collision excess is at least the number of bins.
 
 ## Written proof of literal digits and local child allocations
 

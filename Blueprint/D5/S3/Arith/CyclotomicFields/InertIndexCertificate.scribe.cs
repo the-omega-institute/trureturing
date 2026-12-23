@@ -21,7 +21,7 @@ internal sealed class InertIndexCertificateDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/InertIndexCertificate.one_level_budget"),
                 H("Adding the one rational point retains a uniform variance bound"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Propagation under arity at least four bounds paired occupancies by eight thirds from the mean. The one rational point gives one linear term and one constant in the centered square sum; the halved variance is bounded by thirty-two ninths per bin plus nineteen sixths per level."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("On a finite set of Q bins, let the real deviations f sum to zero and satisfy `|f(w)|≤8/3` at every bin w. Adding one point at any selected bin and subtracting `1/Q` from every updated deviation to recenter gives half the centered square sum at most `(32/9)Q+19/6`."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-inert-index-seven-budget"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/InertIndexCertificate.across_levels_sandwich"),
                 H("The excess over the summed collision baseline is at most seven times the degree"),
@@ -119,8 +119,8 @@ internal sealed class InertIndexCertificateDocument : IScribeDocumentDefinition
             "Suppose p>5 is prime, n≥1 and N=pⁿ. Take a genuine dihedral Galois extension L/ℚ of order 2N with quadratic subfield F=ℚ(√5) and reflection subgroup H of order two. "
             + "Use the field K=Lᴴ of degree N. Let q≠p be a rational prime inert in F (q≡2 or 3 mod 5, including 2 and 3) and unramified in L/ℚ. "
             + "For golden anti-ray layers of conductor supported at p over F, q≠p and q≠5 ensure the unramified condition. In the conditional golden conductor ladder the layer range is "
-            + "`1≤n≤v_p(F_{p−(5/p)})−1`, with F_m the Fibonacci number and (5/p) the Legendre symbol. The argument uses the existing field and the stated ramification hypotheses. "
-            + "[Golden conductor ladder](https://github.com/the-omega-institute/trureturing/blob/9f511e0693aa3d31bd83d9e80a206a1b9a385645/Blueprint/D5/S3/Arith/CyclotomicFields/GoldenDiscriminantLadder.scribe.cs)")),
+            + "`1≤n≤v_p(F_{p−(5/p)})−1`, with F_m the Fibonacci number and (5/p) the Legendre symbol, as stated in the [written class-field assembly in #42019](https://github.com/the-omega-institute/trureturing/pull/42019). "
+            + "The argument uses the existing field and the stated ramification hypotheses. The finite arithmetic endpoints are documented in the [pinned GoldenDiscriminantLadder Scribe](https://github.com/the-omega-institute/trureturing/blob/9f511e0693aa3d31bd83d9e80a206a1b9a385645/Blueprint/D5/S3/Arith/CyclotomicFields/GoldenDiscriminantLadder.scribe.cs).")),
         Paragraph(Text(
             "The Frobenius at q acts nontrivially on F, so it is outside the rotations in Gal(L/ℚ) and is a reflection of order two. On the cosets of H, identified with ℤ/Nℤ, its action is t↦a−t for some a. "
             + "Since N is odd, 2t=a gives exactly one fixed point and the other embeddings are paired. At an unramified prime the Frobenius orbit lengths are the residue degrees. "
