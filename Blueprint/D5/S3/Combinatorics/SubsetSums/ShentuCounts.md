@@ -66,9 +66,43 @@ Lean statement: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial`
 
 For each positive real d and each real B, the count exceeds B times the index raised to d at every sufficiently large index. A weighted generating function bounds the total weight of a short prefix. From each pair after the first sixteen positions in that prefix, reserve the heavier one for completing sums. Every subset of the remaining free positions extends to a sum equal to the index, giving the required growth.
 
+**Theorem 1.5 (The optimal ratio from index 78).**
+
+Lean statement: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.sharpBound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SubsetSums/ShentuCounts.sharpBound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Buyun Shentu (2026). *OEIS A400093, counting subsets of earlier indices with prescribed sum*. URL: <https://oeis.org/A400093>.
+
+*Commentary.*
+
+From index 78 the maximum ratio of consecutive counts is 2455/2342. The counts at indices 82 and 83 are 2342 and 2455. A signed coefficient inequality gives the upper bound for every index in the stated range.
+
+**Theorem 1.6 (A uniform bound on successive terms).**
+
+Lean statement: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.ratioResult`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SubsetSums/ShentuCounts.ratioResult` (`✓ std3`). ∎
+
+*Resolves.* `Problems/oeis-a400093-successive-ratio` (proved) by `D5/S3/Combinatorics/SubsetSums/ShentuCounts.ratioResult`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a400093-successive-ratio","declaration_gid":"D5/S3/Combinatorics/SubsetSums/ShentuCounts.ratioResult","resolution_kind":"proved"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Buyun Shentu (2026). *OEIS A400093, counting subsets of earlier indices with prescribed sum*. URL: <https://oeis.org/A400093>.
+
+*Commentary.*
+
+From index 78 the eighth power of each next count is at most three halves of the eighth power of the current count. Apply the sharp bound above and compare the eighth powers of the two integers. The proof controls a signed difference of adjacent coefficients. A margin in the middle of each row absorbs the translated deficits from small degrees. The induction starts with a checked row of thirty weights.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.ratioResult`
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.result`
+- Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.sharpBound`
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.shentu`
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.subsetPrefix`
 - Truth anchor: `D5/S3/Combinatorics/SubsetSums/ShentuCounts.superpolynomial`
