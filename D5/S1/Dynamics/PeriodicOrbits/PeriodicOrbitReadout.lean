@@ -6,7 +6,7 @@
    utility: none
    digest: The multiset of observations over a full return period is phase-invariant and its stutter-reduced trace has zero ticks. -/
 
-import Mathlib.Data.List.Destutter
+import D5.S1.Words.RunLength.DestutterAdjacentCount
 import Mathlib.Data.Multiset.Basic
 import Mathlib.Logic.Function.Iterate
 
@@ -68,15 +68,6 @@ theorem ensemble_trace_constant (advance : State → State) (observe : State →
   rw [List.map_const, List.length_range]
   rfl
 
-private theorem destutter_replicate_nonempty [DecidableEq Observation] (a : Observation)
-    (width : Nat) : (List.replicate (width + 1) a).destutter (· ≠ ·) = [a] := by
-  induction width with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.replicate_succ, List.replicate_succ, List.destutter_cons_cons]
-    simp only [ne_self_iff_false, ite_false]
-    rwa [← List.destutter_cons', ← List.replicate_succ]
-
 /-- When the total ensemble is read at each phase, the stutter-reduced trace has no
 change after the first observation. This includes the empty observation window. -/
 theorem ensemble_tick_count_zero [DecidableEq Observation]
@@ -84,9 +75,8 @@ theorem ensemble_tick_count_zero [DecidableEq Observation]
     (returns : (advance^[period]) start = start) (width : Nat) :
     ((orbitTrace advance (ensemble advance observe period) width start).destutter (· ≠ ·)).length - 1 = 0 := by
   rw [ensemble_trace_constant _ _ _ _ returns]
-  cases width with
-  | zero => rfl
-  | succ n => rw [destutter_replicate_nonempty]; rfl
+  rw [D5.S1.Words.RunLength.DestutterAdjacentCount.length_destutter_eq_countP_adjacent_ne]
+  cases width <;> simp [List.tail_replicate, List.zip_replicate, List.countP_replicate]
 
 
 end D5.S1.Dynamics.PeriodicOrbits.PeriodicOrbitReadout
