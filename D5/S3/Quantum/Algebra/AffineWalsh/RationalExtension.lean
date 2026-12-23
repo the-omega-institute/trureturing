@@ -22,13 +22,13 @@ open scoped BigOperators Kronecker Matrix
 
 private abbrev Axis := Fin 4
 
-private def fieldAdd : Matrix Axis Axis Axis :=
+def fieldAdd : Matrix Axis Axis Axis :=
   !![0, 1, 2, 3;
      1, 0, 3, 2;
      2, 3, 0, 1;
      3, 2, 1, 0]
 
-private def fieldMul : Matrix Axis Axis Axis :=
+def fieldMul : Matrix Axis Axis Axis :=
   !![0, 0, 0, 0;
      0, 1, 2, 3;
      0, 2, 3, 1;
@@ -36,7 +36,7 @@ private def fieldMul : Matrix Axis Axis Axis :=
 
 private def fieldInv : Axis → Axis := ![0, 1, 3, 2]
 
-private def affineAxis (a b : Axis) : Matrix Axis Axis ℚ :=
+def affineAxis (a b : Axis) : Matrix Axis Axis ℚ :=
   Matrix.of fun x y => if x = fieldAdd (fieldMul a y) b then 1 else 0
 
 private def axisWalsh : Matrix Axis Axis ℚ :=
@@ -283,7 +283,7 @@ def forwardAffine (a b : Cell) : CellMatrix :=
             fieldAdd (fieldMul a.2.1 y.2.1) b.2.1,
             fieldAdd (fieldMul a.2.2 y.2.2) b.2.2) then 1 else 0
 
-private theorem forwardAffine_eq_tensor (a b : Cell) :
+theorem forwardAffine_eq_tensor (a b : Cell) :
     forwardAffine a b =
       affineAxis a.1 b.1 ⊗ₖ (affineAxis a.2.1 b.2.1 ⊗ₖ affineAxis a.2.2 b.2.2) := by
   ext ⟨x₁, x₂, x₃⟩ ⟨y₁, y₂, y₃⟩
