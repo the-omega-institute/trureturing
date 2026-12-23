@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.TwoColorPartition;
 internal sealed class LimitingTwoColorModFourDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/TwoColorPartition/LimitingTwoColorModFour.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/banerjee2026congruence");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/banerjee2026congruence");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The coefficient of degree 8n+4 in the limiting two-color partition series is divisible by four for every natural number n.",
