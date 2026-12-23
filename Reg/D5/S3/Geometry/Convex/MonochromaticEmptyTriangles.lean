@@ -38,9 +38,9 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ X : Finset Point, 65536 ≤ X.card →
+  Law R := ∀ (f : Coloring) (X : Finset Point), 65536 ≤ X.card →
     (∀ T : Finset Point, T ⊆ X → T.card = 3 → ¬ Collinear ℝ (T : Set Point)) →
-    ∀ f : Coloring, (1 / 96 : ℝ) * (X.card : ℝ) ^ (5 / 4 : ℝ) ≤ R.readout () f X
+    (1 / 96 : ℝ) * (X.card : ℝ) ^ (5 / 4 : ℝ) ≤ R.readout () f X
 
 private def parabola (n : ℕ) : Point := (n, (n : ℝ)^2)
 
@@ -86,7 +86,7 @@ private theorem sample_bound_pos : 0 < (1 / 96 : ℝ) * (sample.card : ℝ) ^ (5
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hb := h sample sample_card.ge sample_general (fun _ => false)
+  have hb := h (fun _ => false) sample sample_card.ge sample_general
   change (1 / 96 : ℝ) * (sample.card : ℝ) ^ (5 / 4 : ℝ) ≤ 0 at hb
   exact sample_bound_pos.not_ge hb
 
@@ -107,8 +107,8 @@ private theorem dependence : ObservationalDependence signature actual := by
     unfold triangleCount
     rw [empty_set, Set.ncard_empty, Nat.cast_zero]
   rw [h0] at heq
-  have hb := monochromatic_empty_triangles_five_fourths sample sample_card.ge sample_general
-    (fun _ => false)
+  have hb := monochromatic_empty_triangles_five_fourths (fun _ => false)
+    sample sample_card.ge sample_general
   change (1 / 96 : ℝ) * (sample.card : ℝ) ^ (5 / 4 : ℝ) ≤
     triangleCount sample (fun _ => false) at hb
   exact sample_bound_pos.not_ge (heq ▸ hb)
@@ -142,10 +142,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.Convex.MonochromaticEmptyTriangles
     definition := none
-    coordinates := #[3]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

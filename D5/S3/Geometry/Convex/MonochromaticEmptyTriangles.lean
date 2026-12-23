@@ -272,14 +272,14 @@ end Layers
 namespace D5.S3.Geometry.Convex.MonochromaticEmptyTriangles
 
 public theorem monochromatic_empty_triangles_five_fourths :
-    ∀ X : Finset (ℝ × ℝ), 65536 ≤ X.card →
+    ∀ (color : (ℝ × ℝ) → Bool) (X : Finset (ℝ × ℝ)), 65536 ≤ X.card →
     (∀ T : Finset (ℝ × ℝ), T ⊆ X → T.card = 3 → ¬ Collinear ℝ (T : Set (ℝ × ℝ))) →
-    ∀ color : (ℝ × ℝ) → Bool,
-      let triangles := {T : Finset (ℝ × ℝ) | T ⊆ X ∧ T.card = 3 ∧
+      (1 / 96 : ℝ) * (X.card : ℝ) ^ (5 / 4 : ℝ) ≤
+        (({T : Finset (ℝ × ℝ) | T ⊆ X ∧ T.card = 3 ∧
         (∃ b : Bool, ∀ x ∈ T, color x = b) ∧
         (X : Set (ℝ × ℝ)) ∩ convexHull ℝ (T : Set (ℝ × ℝ)) = (T : Set (ℝ × ℝ))}
-      (1 / 96 : ℝ) * (X.card : ℝ) ^ (5 / 4 : ℝ) ≤ (triangles.ncard : ℝ) := by
-  intro X hX hg f
+          : Set (Finset (ℝ × ℝ))).ncard : ℝ) := by
+  intro f X hX hg
   have hN : (65536 : ℝ) ≤ X.card := by exact_mod_cast hX
   have hp : 0 < (X.card : ℝ) := by linarith
   let t := (X.card : ℝ) ^ (1/4 : ℝ)

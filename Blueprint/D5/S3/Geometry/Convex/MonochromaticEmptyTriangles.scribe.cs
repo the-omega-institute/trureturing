@@ -26,7 +26,7 @@ internal sealed class MonochromaticEmptyTrianglesDocument : IScribeDocumentDefin
             AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
-                    "The hypothesis G(X,f) says that X is a set of at least 65536 points in the real "
+                    "The hypothesis G(X,f) says that X is a finite set of at least 65536 points in the real "
                     + "plane with no three collinear and that f assigns one of two colors to each point. M(X,f) counts "
                     + "unordered triples in X whose three colors are equal and whose closed convex "
                     + "hull contains exactly those three points of X.")),
@@ -41,6 +41,8 @@ internal sealed class MonochromaticEmptyTrianglesDocument : IScribeDocumentDefin
                 Paragraph(Text(
                     "An opposite-color point can block at most one triangle in each anchored fan. "
                     + "Combine the resulting discrepancy estimate with the triangles that meet an "
-                    + "extreme vertex at each convex peeling step. This yields the uniform bound."))),
+                    + "extreme vertex at each convex peeling step. The bound here keeps the explicit "
+                    + "constants from the credited Lean layer-counting reduction. Theorem 4 of the "
+                    + "paper states the asymptotic lower bound."))),
             DescribeRole.Theorem))));
 }
