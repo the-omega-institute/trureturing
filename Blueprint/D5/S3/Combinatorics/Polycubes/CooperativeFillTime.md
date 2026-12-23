@@ -48,8 +48,34 @@ For positive dimension d and width w, let k be min(d,D). For D>0 use k active ax
 
 With d=2, both magnitudes one and w=2, the four corner sources of the three-by-three block grid fill the central target after two fine ticks while wD equals four. The admitted geometry is a wall-free rectangle, and the attaining construction requires the stated room.
 
+**Theorem 1.4 (Coordinate saving identity).**
+
+$$\operatorname{SourceDist}\left(s, t\right) + \operatorname{SumSaving}\left(s, t\right) = w\operatorname{CoarseDist}\left(s\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.source_sum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For source displacement s and target fine coordinate t at width w, the distance to the source block adds to the sum of coordinate savings to equal w times its coarse Manhattan distance. Each coordinate saving is t on a positive displacement, w-1-t on a negative displacement, and zero for zero displacement. Each saving is bounded by the corresponding coarse-axis estimate, so the natural-number subtraction in the distance is exact.
+
+**Theorem 1.5 (Fullness and source distance in the actual box).**
+
+$$\operatorname{FullAfter}\left(S, n\right) \Leftrightarrow \operatorname{FillBy}\left(S, n, w\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.fullAfter_iff_fillBy` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take positive block width w and a finite wall-free rectangle containing the target and every source displacement in S. Initially exactly the entire blocks in S are lit. The target is full after n closed face-neighbor ticks if and only if every target voxel has a source block whose distance from that voxel is at most n. The statement also allows an empty source set. Shortest coordinatewise paths stay in the box, and clamping to source intervals attains the coordinate distance.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.actual_bounds`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.actual_sharp`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.fullAfter_iff_fillBy`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.reflected_fill_iff`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/CooperativeFillTime.source_sum`
