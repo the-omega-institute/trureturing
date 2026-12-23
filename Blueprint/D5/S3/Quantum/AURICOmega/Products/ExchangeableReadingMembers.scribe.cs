@@ -27,8 +27,6 @@ internal sealed class ExchangeableReadingMembersDocument : IScribeDocumentDefini
 
     private static Formula Q { get; } = F.Id("q");
 
-    private static Formula S { get; } = F.Id("S");
-
     private static Formula X { get; } = F.Id("x");
 
     private static Formula Y { get; } = F.Id("y");

@@ -33,10 +33,6 @@ internal sealed class MarginalReadingWeightBoundsDocument : IScribeDocumentDefin
 
     private static Formula A { get; } = F.Id("A");
 
-    private static Formula T { get; } = F.Id("T");
-
-    private static Formula R { get; } = F.Id("r");
-
     private static Formula Cell { get; } = F.Id("a");
 
     private static Formula Other { get; } = F.Id("b");
