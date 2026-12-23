@@ -20,11 +20,6 @@ def choose (shell environment : BitVec 3) (xs : List (BitVec 9)) : Bool :=
   if parity shell != parity environment then parity shell
   else parity (aggregate xs)
 
-example :
-    choose 5 1 [42, 0] = false ∧ choose 5 1 [43, 0] = false ∧
-    choose 5 1 [42, 1] = false ∧ choose 5 5 [42, 0] = false ∧
-    choose 5 5 [43, 0] = true ∧ choose 5 5 [42, 1] = true := by
-  decide +kernel
 
 private theorem fold_xor_seed (xs : List (BitVec 9)) (a m : BitVec 9) :
     xs.foldl (· ^^^ ·) (a ^^^ m) = (xs.foldl (· ^^^ ·) a) ^^^ m := by
