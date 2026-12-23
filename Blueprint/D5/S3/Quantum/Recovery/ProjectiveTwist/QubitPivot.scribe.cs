@@ -20,9 +20,9 @@ internal sealed class QubitPivotDocument : IScribeDocumentDefinition
                     + "[Original registration](https://github.com/the-omega-institute/trureturing/issues/39256#issuecomment-7542726168) "
                     + "· [Original Lean statements and proofs](https://github.com/the-omega-institute/trureturing/blob/158ca74f171db7c585d44b574c6a4ba1512d1db0/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.lean) "
                     + "· [Original freeze record](https://github.com/the-omega-institute/trureturing/blob/158ca74f171db7c585d44b574c6a4ba1512d1db0/Golden/Frozen/state/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.lean.json) "
-                    + "· [Source PR](https://github.com/the-omega-institute/trureturing/pull/42051) "
+                    + "· [Original blueprint](https://github.com/the-omega-institute/trureturing/blob/158ca74f171db7c585d44b574c6a4ba1512d1db0/Blueprint/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.md) "
                     + "· [Receiver Lean](https://github.com/the-omega-institute/trureturing/blob/b1443078850cd19130983d512897bae6600ced75/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.lean) "
-                    + "· [Prior Pauli formulas](https://github.com/the-omega-institute/trureturing/pull/31337) "
+                    + "· [Prior Pauli formulas](https://github.com/the-omega-institute/trureturing/blob/c0409c9ddbca5eb6c083cf5f1c1eaaa317bac6f9/D5/S3/Quantum/Information/GroupInvariantPsi/ShortestGateHolonomy.lean#L274-L310) "
                     + "· [Li–Wagner–Zhang](https://arxiv.org/abs/2507.14878) · [Chien–Waldron](https://arxiv.org/abs/1312.5393)")),
                 new DocumentBlock.Section(H("Real cycles at arbitrary mass"), Blocks(
                     Paragraph(Text(
@@ -51,7 +51,7 @@ internal sealed class QubitPivotDocument : IScribeDocumentDefinition
                         "Take the literal spinors `s₁=(1,0)`, `s₂=(1,1)`, `s₃=(1,i)`, `s₄=(0,1)` and their unit representatives `u_j=s_j/√m(s_j)`, with masses (1,2,2,1). "
                         + "The raw Hermitian Gram G has these diagonal entries and upper entries `G₁₂=1`, `G₁₃=1`, `G₁₄=0`, `G₂₃=1+i`, `G₂₄=1`, `G₃₄=−i`. "
                         + "Form G′ by changing G₃₄ to i and G₄₃ to −i. Normalize both tables by dividing entry jk by √(m(s_j)m(s_k)). "
-                        + "All pair magnitudes agree before and after the flip. In both normalized tables the squared overlaps of distinct labels are 1/2 except for the orthogonal pair 14, with squared overlap zero. "
+                        + "All pair magnitudes agree before and after the flip. In both normalized tables the squared entry magnitudes for distinct labels are 1/2 except for the orthogonal pair 14, whose entry has magnitude zero. "
                         + "The normalized physical Bloch vectors in label order are (0,0,1), (1,0,0), (0,1,0), (0,0,−1). Their principal Bloch determinants for 123, 124, 134, 234 are respectively 1, 0, 0, 1. "
                         + "Repeated labels give zero, and permuting a panel leaves its principal determinant unchanged. Thus 123 is an actual maximal pivot, tied with 234, and the unchanged complex pivot cycle is (1+i)/4. "
                         + "The raw cycle at 234 changes from 1−i to −1+i, hence the normalized cycle changes from (1−i)/4 to (−1+i)/4.")),
@@ -66,8 +66,9 @@ internal sealed class QubitPivotDocument : IScribeDocumentDefinition
                         + "Equal real Bloch Grams define an isometry of the real spans. In dimension three the matched nonzero signed volume gives determinant +1. In dimension at most two the isometry can be extended to a proper rotation by choosing the action on the orthogonal complement. "
                         + "The written lift uses the SU(2) action covering these SO(3) rotations on the Bloch sphere, giving one common unitary U and unit phases λ_j with `v_j = λ_j U u_j`, hence the Gram diagonal gauge `g(v_j,v_k) = conj(λ_j)λ_k g(u_j,u_k)`. "
                         + "The rotation-to-unitary and projective gauge conclusion remains open as a Lean endpoint of QubitPivot. "
-                        + "The separate anchored phase fit of #41904 is captured by `AnchorPhaseGauge.anchor_triangle_iff_gauge` and `unnormalized_anchor_iff_gauge` under their Hermitian, diagonal normalization, matching magnitude and nonzero anchor-row hypotheses. "
-                        + "[Written scope](https://github.com/the-omega-institute/trureturing/pull/42051) · [Raw-table gauge test](https://github.com/the-omega-institute/trureturing/pull/41904) "
+                        + "The separate anchored phase fit of #41904 is captured by `RTAnchorGauge.anchor_triangle_iff_gauge` and `RTAnchorGauge.unnormalized_anchor_iff_gauge` under their Hermitian, diagonal normalization, matching magnitude and nonzero anchor-row hypotheses. "
+                        + "[Original physical pivot scope](https://github.com/the-omega-institute/trureturing/blob/158ca74f171db7c585d44b574c6a4ba1512d1db0/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.lean#L196-L209) "
+                        + "· [Raw-table gauge test](https://github.com/the-omega-institute/trureturing/blob/efef3878eee1e01a6584219caf4f4bb842255153/D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.lean#L106-L123) "
                         + "· [Receiver gauge statements](https://github.com/the-omega-institute/trureturing/blob/b1443078850cd19130983d512897bae6600ced75/D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.lean)")),
                     Paragraph(Text(
                         "Raw tables require an independent physical guard, namely positive semidefiniteness and rank at most two (rank two for a spanning qubit family). The original PR describes the independent Schur guard as a written argument. "
