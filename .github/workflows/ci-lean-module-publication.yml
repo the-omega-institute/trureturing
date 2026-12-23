@@ -46,9 +46,6 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/

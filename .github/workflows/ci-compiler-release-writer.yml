@@ -100,9 +100,6 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
@@ -151,9 +148,6 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /Meta/module-plan/mise.toml
@@ -224,9 +218,6 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /Meta/module-plan/mise.toml
