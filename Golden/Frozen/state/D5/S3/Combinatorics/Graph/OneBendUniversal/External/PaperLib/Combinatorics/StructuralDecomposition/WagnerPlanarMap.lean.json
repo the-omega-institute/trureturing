@@ -1,0 +1,1 @@
+{"statement_id":"sha256:6e6c8ee23205a90432eb752b7ed0105e5a0ad049e19b9003387057bb31f87b82","declarations":[{"declaration_name_key":"ns(ns(ns(n0,11:SimpleGraph),9:PlanarMap),21:exists_faceCycle_enum)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

@@ -18,15 +18,6 @@ runs:
       run: |
         set -euo pipefail
         controller="$(cd "$GITHUB_ACTION_PATH/../../../.." && pwd)"
-        if [[ -f Meta/tools-release.json ]]; then
-          if [[ -f "$controller/Meta/tools-release.json" ]]; then
-            bash "$controller/.github/scripts/install-report-tools.sh"
-            bash "$controller/.github/scripts/install-release-tools.sh" --transport-only
-          else
-            bash "$controller/.github/scripts/install-report-tools.sh" --source-only
-          fi
-          exit 0
-        fi
         selector="$controller/Meta/source-tool-route"
         profile=Meta/report-worker-managed-lean
         export MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml
