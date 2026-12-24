@@ -6,14 +6,15 @@ import Reg.Support.DependentFamily
 unit-quaternion cells.
 
 The audited observations are the Gram form of a product of cell overlaps, as a function of its
-coefficients; the signed sum of the weights at a flip configuration and the recovered weights
-`4 ^ N * c T` and `2 ^ N * c T`, as functions of the weights; the injectivity of the mixture map,
-as a property of the map; the marginal-reading property of the mixture of a fair law; the
-fair-law condition on the weights of a marginal reading; the value of the mixture at two
-configurations, as a function of the weights; the nonnegativity of all weights, as a property of
-the weights; and the emptiness of a flipped set, as a property of the set. Each rejected law
-replaces the observation by a constant. The constant one reading of zero cells is a marginal
-reading and supplies the counterexample of the classification. -/
+coefficients; the signed sum of the weights at a flip configuration, as a function of the
+flipped set, and the recovered weights `4 ^ N * c T` and `2 ^ N * c T`, as functions of the set
+`T`; the mixture, as a function of the weights, in its injectivity, in the statement that the
+mixture of a fair law is a marginal reading and in the classification of the marginal readings;
+the value of the mixture at two configurations, as a function of the second one; the weight
+required to be nonnegative, as a function of the set; and the flip configuration, as a function
+of the flipped set. Each rejected law replaces the observation by a constant. The constant one
+reading of zero cells is a marginal reading and supplies the counterexample of the
+classification. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 
@@ -36,6 +37,11 @@ private theorem isMarginalReading_one :
     rw [← Finset.sum_mul_sum]
     exact mul_self_nonneg _
   marginal a := a.elim0
+
+/-- For zero cells the mixture is the weight of the empty set. -/
+private theorem mixture_zero (c : Finset (Fin 0) → ℝ) (x y : Fin 0 → unitary ℍ[ℝ]) :
+    mixture c x y = c ∅ := by
+  rw [mixture, Fintype.sum_subsingleton _ ∅, Finset.prod_empty, mul_one]
 
 /-! The Gram form of a product of cell overlaps, as a function of its coefficients. -/
 namespace ProductGram
@@ -126,15 +132,12 @@ def gram_prod_inner_nonneg_registration :
   familyRecord := none
   options := #[] }
 
-/-! The value at a flip configuration, as a function of the weights. -/
+/-! The signed sum of the weights at a flip configuration, as a function of the flipped set. -/
 namespace FlipValue
 
-/-- The number of cells and the flipped set. -/
-abbrev Params := Σ N : ℕ, Finset (Fin N)
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, (Finset (Fin N) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -143,7 +146,7 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => ∑ S, c S * (-1) ^ (S ∩ p.2).card) (fun e => nomatch e)
+  realize signature (fun _ p A => ∑ S, p.2 S * (-1) ^ (S ∩ A).card) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -151,7 +154,7 @@ def constant : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) (A : Finset (Fin N)),
-    mixture c 1 (signFlip A) = r.readout () ⟨N, A⟩ c
+    mixture c 1 (signFlip A) = r.readout () ⟨N, c⟩ A
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -161,9 +164,10 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, ∅⟩, fun _ => 0, fun _ => 1, fun h => ?_⟩
-  simp only [actual, realize] at h
-  simp at h
+  refine ⟨⟨1, fun S => if S = {0} then 1 else 0⟩, ∅, {0}, ?_⟩
+  change ∑ S : Finset (Fin 1), (if S = {0} then (1 : ℝ) else 0) * (-1) ^ (S ∩ ∅).card ≠
+    ∑ S : Finset (Fin 1), (if S = {0} then (1 : ℝ) else 0) * (-1) ^ (S ∩ {0}).card
+  norm_num
 
 def source_registration : Registration arena (type_of% @mixture_one_flip) where
   actual := actual
@@ -193,7 +197,7 @@ def mixture_one_flip_registration :
   realization := .source FlipValue.arena ⟨FlipValue.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FlipValue.signature (fun _ p c => ∑ S, c S * (-1) ^ (S ∩ p.2).card) (fun e => nomatch e))
+  readout := some (realize FlipValue.signature (fun _ p A => ∑ S, p.2 S * (-1) ^ (S ∩ A).card) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -201,10 +205,10 @@ def mixture_one_flip_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -212,15 +216,13 @@ def mixture_one_flip_registration :
   familyRecord := none
   options := #[] }
 
-/-! The weight recovered by the signed double sum, as a function of the weights. -/
+
+/-! The weight recovered by the signed double sum, as a function of the set. -/
 namespace Recovery
 
-/-- The number of cells and the recovered set. -/
-abbrev Params := Σ N : ℕ, Finset (Fin N)
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, (Finset (Fin N) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -229,7 +231,7 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => 4 ^ p.1 * c p.2) (fun e => nomatch e)
+  realize signature (fun _ p T => 4 ^ p.1 * p.2 T) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -239,7 +241,7 @@ abbrev arena : Arena where
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) (T : Finset (Fin N)),
     ∑ A : Finset (Fin N), ∑ B : Finset (Fin N),
         (-1) ^ (T ∩ A).card * (-1) ^ (T ∩ B).card * mixture c (signFlip A) (signFlip B) =
-      r.readout () ⟨N, T⟩ c
+      r.readout () ⟨N, c⟩ T
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -249,9 +251,10 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, ∅⟩, fun _ => 0, fun _ => 1, fun h => ?_⟩
-  have h' : (4 : ℝ) ^ 0 * 0 = 4 ^ 0 * 1 := h
-  norm_num at h'
+  refine ⟨⟨1, fun S => if S = ∅ then 1 else 0⟩, ∅, {0}, ?_⟩
+  change (4 : ℝ) ^ 1 * (if (∅ : Finset (Fin 1)) = ∅ then 1 else 0) ≠
+    4 ^ 1 * if ({0} : Finset (Fin 1)) = ∅ then 1 else 0
+  norm_num
 
 def source_registration : Registration arena (type_of% @sum_flip_mixture) where
   actual := actual
@@ -281,7 +284,7 @@ def sum_flip_mixture_registration :
   realization := .source Recovery.arena ⟨Recovery.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Recovery.signature (fun _ p c => 4 ^ p.1 * c p.2) (fun e => nomatch e))
+  readout := some (realize Recovery.signature (fun _ p T => 4 ^ p.1 * p.2 T) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -289,10 +292,10 @@ def sum_flip_mixture_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -300,40 +303,43 @@ def sum_flip_mixture_registration :
   familyRecord := none
   options := #[] }
 
-/-! The injectivity of the mixture map, as a property of the map. -/
+
+/-! The mixture map whose injectivity is stated, as a function of the weights. -/
 namespace Injectivity
 
 abbrev signature : Signature where
   Params := ℕ
-  State N := (Finset (Fin N) → ℝ) → (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
+  State N := Finset (Fin N) → ℝ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ f => Function.Injective f) (fun e => nomatch e)
+  realize signature (fun _ _ c => mixture c) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ {N : ℕ}, r.readout () N (mixture (N := N))
+  Law r := ∀ {N : ℕ}, Function.Injective (r.readout () N)
 
-theorem rejected : ¬ arena.Law constant := fun h => h (N := 0)
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 := congrFun (h (N := 0) (a₁ := fun _ => 0) (a₂ := fun _ => 1) rfl) ∅
+  norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨0, mixture, fun _ _ _ => 0, fun h => ?_⟩
-  have h' : Function.Injective (mixture (N := 0)) =
-      Function.Injective fun (_ : Finset (Fin 0) → ℝ) (_ _ : Fin 0 → unitary ℍ[ℝ]) => (0 : ℝ) := h
-  have hz := cast h' mixture_injective (a₁ := fun _ => 0) (a₂ := fun _ => 1) rfl
-  have h01 := congrFun hz ∅
-  norm_num at h01
+  refine ⟨0, fun _ => 0, fun _ => 1, fun h => ?_⟩
+  have h' := congrFun (congrFun h 1) 1
+  change mixture (N := 0) (fun _ => 0) 1 1 = mixture (N := 0) (fun _ => 1) 1 1 at h'
+  rw [mixture_zero, mixture_zero] at h'
+  norm_num at h'
 
 def source_registration : Registration arena (type_of% @mixture_injective) where
   actual := actual
@@ -363,7 +369,7 @@ def mixture_injective_registration :
   realization := .source Injectivity.arena ⟨Injectivity.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Injectivity.signature (fun _ _ f => Function.Injective f) (fun e => nomatch e))
+  readout := some (realize Injectivity.signature (fun _ _ c => mixture c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -373,16 +379,17 @@ def mixture_injective_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body"]
+      path := #["body", "arg"]
       stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
 
-/-! The fair-law condition on the weights of a marginal reading. -/
+
+/-! The mixture that a marginal reading equals, as a function of the weights. -/
 namespace FairLaw
 
 abbrev signature : Signature where
@@ -391,35 +398,35 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ c => IsFairLaw c) (fun e => nomatch e)
+  realize signature (fun _ _ c => mixture c) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ),
-    IsMarginalReading κ ↔ ∃! c : Finset (Fin N) → ℝ, r.readout () N c ∧ κ = mixture c
+    IsMarginalReading κ ↔ ∃! c : Finset (Fin N) → ℝ, IsFairLaw c ∧ κ = r.readout () N c
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨c, ⟨hc, _⟩, _⟩ := (h (N := 0) fun _ _ => 1).1 isMarginalReading_one
-  exact hc
+  obtain ⟨c, ⟨-, hc⟩, -⟩ := (h (N := 0) fun _ _ => 1).1 isMarginalReading_one
+  have h0 : (1 : ℝ) = -1 := congrFun (congrFun hc 1) 1
+  norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨0, fun _ => 0, fun _ => -1, fun h => ?_⟩
-  have h' : IsFairLaw (fun _ : Finset (Fin 0) => (0 : ℝ)) =
-      IsFairLaw (fun _ : Finset (Fin 0) => (-1 : ℝ)) := h
-  have hf := cast h' ⟨fun _ => le_rfl, fun a => a.elim0, fun a => a.elim0⟩
-  have h0 := hf.nonneg ∅
-  norm_num at h0
+  refine ⟨0, fun _ => 0, fun _ => 1, fun h => ?_⟩
+  have h' := congrFun (congrFun h 1) 1
+  change mixture (N := 0) (fun _ => 0) 1 1 = mixture (N := 0) (fun _ => 1) 1 1 at h'
+  rw [mixture_zero, mixture_zero] at h'
+  norm_num at h'
 
 def source_registration : Registration arena (type_of% @isMarginalReading_iff) where
   actual := actual
@@ -449,7 +456,7 @@ def isMarginalReading_iff_registration :
   realization := .source FairLaw.arena ⟨FairLaw.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FairLaw.signature (fun _ _ c => IsFairLaw c) (fun e => nomatch e))
+  readout := some (realize FairLaw.signature (fun _ _ c => mixture c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -459,7 +466,7 @@ def isMarginalReading_iff_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "arg", "arg", "body", "fn", "arg"]
+      path := #["body", "body", "arg", "arg", "body", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
@@ -468,15 +475,13 @@ def isMarginalReading_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The weight recovered by the signed sum of the flip values, as a function of the weights. -/
+
+/-! The weight recovered by the signed sum of the flip values, as a function of the set. -/
 namespace SingleRecovery
 
-/-- The number of cells and the recovered set. -/
-abbrev Params := Σ N : ℕ, Finset (Fin N)
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, (Finset (Fin N) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -485,7 +490,7 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => 2 ^ p.1 * c p.2) (fun e => nomatch e)
+  realize signature (fun _ p T => 2 ^ p.1 * p.2 T) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -494,7 +499,7 @@ abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) (T : Finset (Fin N)),
     ∑ A : Finset (Fin N), (-1) ^ (T ∩ A).card * mixture c 1 (signFlip A) =
-      r.readout () ⟨N, T⟩ c
+      r.readout () ⟨N, c⟩ T
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -504,9 +509,10 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, ∅⟩, fun _ => 0, fun _ => 1, fun h => ?_⟩
-  have h' : (2 : ℝ) ^ 0 * 0 = 2 ^ 0 * 1 := h
-  norm_num at h'
+  refine ⟨⟨1, fun S => if S = ∅ then 1 else 0⟩, ∅, {0}, ?_⟩
+  change (2 : ℝ) ^ 1 * (if (∅ : Finset (Fin 1)) = ∅ then 1 else 0) ≠
+    2 ^ 1 * if ({0} : Finset (Fin 1)) = ∅ then 1 else 0
+  norm_num
 
 def source_registration : Registration arena (type_of% @sum_mixture_one_flip) where
   actual := actual
@@ -536,7 +542,7 @@ def sum_mixture_one_flip_registration :
   realization := .source SingleRecovery.arena ⟨SingleRecovery.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize SingleRecovery.signature (fun _ p c => 2 ^ p.1 * c p.2) (fun e => nomatch e))
+  readout := some (realize SingleRecovery.signature (fun _ p T => 2 ^ p.1 * p.2 T) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -544,10 +550,10 @@ def sum_mixture_one_flip_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -555,7 +561,8 @@ def sum_mixture_one_flip_registration :
   familyRecord := none
   options := #[] }
 
-/-! The marginal-reading property of the mixture of a fair law, as a function of the weights. -/
+
+/-! The mixture of a fair law, as a function of the weights. -/
 namespace FairMixture
 
 abbrev signature : Signature where
@@ -564,45 +571,36 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ c => IsMarginalReading (mixture c)) (fun e => nomatch e)
+  realize signature (fun _ _ c => mixture c) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ {N : ℕ} {c : Finset (Fin N) → ℝ}, IsFairLaw c → r.readout () N c
+  Law r := ∀ {N : ℕ} {c : Finset (Fin N) → ℝ}, IsFairLaw c → IsMarginalReading (r.readout () N c)
 
-theorem rejected : ¬ arena.Law constant := fun h =>
-  h (N := 0) (c := fun _ => 0) ⟨fun _ => le_rfl, fun a => a.elim0, fun a => a.elim0⟩
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have hg := (h (N := 0) (c := fun _ => 0) ⟨fun _ => le_rfl, fun a => a.elim0, fun a => a.elim0⟩).gram 1
+    (fun _ => 1) (fun _ => 1)
+  norm_num [constant, realize] at hg
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨0, fun _ => 0, fun _ => -1, fun h => ?_⟩
-  have h' : IsMarginalReading (mixture (N := 0) fun _ => 0) =
-      IsMarginalReading (mixture (N := 0) fun _ => -1) := h
-  have hm := cast h' (IsFairLaw.isMarginalReading_mixture
-    ⟨fun _ => le_rfl, fun a => a.elim0, fun a => a.elim0⟩)
-  have hg := hm.gram 1 (fun _ => 1) (fun _ => 1)
-  have hv : mixture (N := 0) (fun _ => -1) 1 1 = -1 := by
-    have := mixture_one_flip (N := 0) (fun _ => -1) ∅
-    simp only [Finset.inter_empty, Finset.card_empty, pow_zero, mul_one,
-      Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin] at this
-    have hf : signFlip (N := 0) ∅ = 1 := funext fun a => a.elim0
-    rw [hf] at this
-    rw [this]
-    norm_num
-  simp only [hv] at hg
-  norm_num at hg
+  refine ⟨0, fun _ => 0, fun _ => 1, fun h => ?_⟩
+  have h' := congrFun (congrFun h 1) 1
+  change mixture (N := 0) (fun _ => 0) 1 1 = mixture (N := 0) (fun _ => 1) 1 1 at h'
+  rw [mixture_zero, mixture_zero] at h'
+  norm_num at h'
 
-def source_registration :
-    Registration arena (type_of% @IsFairLaw.isMarginalReading_mixture) where
+def source_registration : Registration arena (type_of% @IsFairLaw.isMarginalReading_mixture) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@IsFairLaw.isMarginalReading_mixture, constant, rejected⟩
@@ -630,7 +628,7 @@ def IsFairLaw.isMarginalReading_mixture_registration :
   realization := .source FairMixture.arena ⟨FairMixture.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FairMixture.signature (fun _ _ c => IsMarginalReading (mixture c)) (fun e => nomatch e))
+  readout := some (realize FairMixture.signature (fun _ _ c => mixture c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -640,7 +638,7 @@ def IsFairLaw.isMarginalReading_mixture_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body"]
+      path := #["body", "body", "body", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -649,26 +647,14 @@ def IsFairLaw.isMarginalReading_mixture_registration :
   familyRecord := none
   options := #[] }
 
-/-- Every mixture of zero cells is the weight of the empty set. -/
-private theorem mixture_zero (c : Finset (Fin 0) → ℝ) (x y : Fin 0 → unitary ℍ[ℝ]) :
-    mixture c x y = c ∅ := by
-  have hx : x = 1 := funext fun a => a.elim0
-  have hy : y = signFlip ∅ := funext fun a => a.elim0
-  rw [hx, hy, mixture_one_flip]
-  simp only [Finset.inter_empty, Finset.card_empty, pow_zero, mul_one]
-  exact Fintype.sum_eq_single ∅ fun S hS => (hS (Subsingleton.elim S ∅)).elim
 
-/-! The value of the mixture at two configurations, as a function of the weights. -/
+/-! The value of the mixture at two configurations, as a function of the second one. -/
 namespace Translate
 
-/-- The number of cells, the two translating configurations and the two configurations. -/
-abbrev Params :=
-  Σ N : ℕ, Σ _ : Fin N → unitary ℍ[ℝ], Σ _ : Fin N → unitary ℍ[ℝ], Σ _ : Fin N → unitary ℍ[ℝ],
-    Fin N → unitary ℍ[ℝ]
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, Σ _ : Finset (Fin N) → ℝ, Σ _ : Fin N → unitary ℍ[ℝ],
+    Σ _ : Fin N → unitary ℍ[ℝ], Fin N → unitary ℍ[ℝ]
+  State p := Fin p.1 → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -677,7 +663,7 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => mixture c p.2.2.2.1 p.2.2.2.2) (fun e => nomatch e)
+  realize signature (fun _ p y => mixture p.2.1 p.2.2.2.2 y) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -685,7 +671,7 @@ def constant : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) (g h x y : Fin N → unitary ℍ[ℝ]),
-    mixture c (g * x * h) (g * y * h) = r.readout () ⟨N, g, h, x, y⟩ c
+    mixture c (g * x * h) (g * y * h) = r.readout () ⟨N, c, g, h, x⟩ y
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -696,9 +682,9 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, 1, 1, 1, 1⟩, fun _ => 0, fun _ => 1, fun h => ?_⟩
-  have h' : mixture (N := 0) (fun _ => 0) 1 1 = mixture (N := 0) (fun _ => 1) 1 1 := h
-  rw [mixture_zero, mixture_zero] at h'
+  refine ⟨⟨1, fun S => if S = {0} then 1 else 0, 1, 1, 1⟩, signFlip ∅, signFlip {0}, fun h => ?_⟩
+  have h' : mixture (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip ∅) = mixture (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip {0}) := h
+  rw [mixture_one_flip, mixture_one_flip] at h'
   norm_num at h'
 
 def source_registration : Registration arena (type_of% @mixture_translate) where
@@ -729,7 +715,7 @@ def mixture_translate_registration :
   realization := .source Translate.arena ⟨Translate.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Translate.signature (fun _ p c => mixture c p.2.2.2.1 p.2.2.2.2) (fun e => nomatch e))
+  readout := some (realize Translate.signature (fun _ p y => mixture p.2.1 p.2.2.2.2 y) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -737,10 +723,10 @@ def mixture_translate_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
     definition := none
-    coordinates := #[0, 2, 3, 4, 5]
+    coordinates := #[0, 1, 2, 3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -748,43 +734,44 @@ def mixture_translate_registration :
   familyRecord := none
   options := #[] }
 
-/-! The nonnegativity of all weights, as a property of the weights. -/
+
+/-! The weight required to be nonnegative, as a function of the set. -/
 namespace MixtureGram
 
 abbrev signature : Signature where
-  Params := ℕ
-  State N := Finset (Fin N) → ℝ
+  Params := Σ N : ℕ, (Finset (Fin N) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ c => ∀ S, 0 ≤ c S) (fun e => nomatch e)
+  realize signature (fun _ p S => p.2 S) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ),
     (∀ (n : ℕ) (p : Fin n → Fin N → unitary ℍ[ℝ]) (c' : Fin n → ℝ),
-      0 ≤ ∑ i, ∑ j, c' i * c' j * mixture c (p i) (p j)) ↔ r.readout () N c
+      0 ≤ ∑ i, ∑ j, c' i * c' j * mixture c (p i) (p j)) ↔ ∀ S, 0 ≤ r.readout () ⟨N, c⟩ S
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  refine (h (N := 0) fun _ => 0).1 fun n p c' => ?_
-  simp only [mixture_zero, mul_zero, Finset.sum_const_zero, le_refl]
+  have h0 : (0 : ℝ) ≤ -1 := (h (N := 0) fun _ => 0).1 (fun n p c' => by
+    simp only [mixture_zero, mul_zero, Finset.sum_const_zero, le_refl]) ∅
+  norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨0, fun _ => 0, fun _ => -1, fun h => ?_⟩
-  have h' : (∀ S : Finset (Fin 0), (0 : ℝ) ≤ 0) = (∀ S : Finset (Fin 0), (0 : ℝ) ≤ -1) := h
-  have h0 := cast h' (fun _ => le_rfl) ∅
-  norm_num at h0
+  refine ⟨⟨1, fun S => if S = ∅ then 1 else 0⟩, ∅, {0}, ?_⟩
+  change (if (∅ : Finset (Fin 1)) = ∅ then (1 : ℝ) else 0) ≠ if ({0} : Finset (Fin 1)) = ∅ then 1 else 0
+  simp
 
 def source_registration : Registration arena (type_of% @gram_nonneg_mixture_iff) where
   actual := actual
@@ -814,7 +801,7 @@ def gram_nonneg_mixture_iff_registration :
   realization := .source MixtureGram.arena ⟨MixtureGram.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize MixtureGram.signature (fun _ _ c => ∀ S, 0 ≤ c S) (fun e => nomatch e))
+  readout := some (realize MixtureGram.signature (fun _ p S => p.2 S) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -822,10 +809,10 @@ def gram_nonneg_mixture_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "arg"]
-      stateBinder := 1
+      path := #["body", "body", "arg", "body", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -833,7 +820,8 @@ def gram_nonneg_mixture_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The emptiness of the flipped set, as a property of the set. -/
+
+/-! The flip configuration, as a function of the flipped set. -/
 namespace FlipOne
 
 abbrev signature : Signature where
@@ -842,29 +830,30 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ N := Fin N → unitary ℍ[ℝ]
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ A => A = ∅) (fun e => nomatch e)
+  realize signature (fun _ _ A => signFlip A) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ {N : ℕ} (A : Finset (Fin N)), signFlip A = 1 ↔ r.readout () N A
+  Law r := ∀ {N : ℕ} (A : Finset (Fin N)), r.readout () N A = 1 ↔ A = ∅
 
-theorem rejected : ¬ arena.Law constant := fun h =>
-  (h (N := 1) ∅).1 (funext fun a => by simp [signFlip])
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  exact absurd ((h (N := 1) {0}).1 rfl) (by decide)
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨1, ∅, Finset.univ, fun h => ?_⟩
-  have h' : ((∅ : Finset (Fin 1)) = ∅) = ((Finset.univ : Finset (Fin 1)) = ∅) := h
-  exact Finset.univ_nonempty.ne_empty (cast h' rfl)
+  refine ⟨1, ∅, {0}, fun h => ?_⟩
+  exact absurd ((signFlip_eq_one_iff _).1 (h.symm.trans ((signFlip_eq_one_iff (N := 1) ∅).2 rfl)))
+    (by decide)
 
 def source_registration : Registration arena (type_of% @signFlip_eq_one_iff) where
   actual := actual
@@ -894,7 +883,7 @@ def signFlip_eq_one_iff_registration :
   realization := .source FlipOne.arena ⟨FlipOne.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FlipOne.signature (fun _ _ A => A = ∅) (fun e => nomatch e))
+  readout := some (realize FlipOne.signature (fun _ _ A => signFlip A) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -904,7 +893,7 @@ def signFlip_eq_one_iff_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "arg"]
+      path := #["body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -912,6 +901,7 @@ def signFlip_eq_one_iff_registration :
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 end
 

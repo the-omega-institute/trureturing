@@ -4,12 +4,14 @@ import Reg.Support.DependentFamily
 
 /-! Source-bound audits of the selection principles for marginal readings.
 
-The audited observations are the marginal-reading property, as a property of the reading it is
-applied to; the statement `κ = productReading N` in the zero-inheritance theorem, as a function
-of `κ`; the reading of a configuration against the same configuration with one cell flipped, as
-a function of the reading; and the statement `κ = tensorReading N` in the zero-partner theorem, as
-a function of `κ`. Each rejected law replaces the observation by a constant. The product reading
-of one cell and the tensor and product readings of two cells supply the counterexamples. -/
+The audited observations are the product reading, as a function of the first configuration, in
+the statement that it is a marginal reading; the flip value that is required to vanish at sets
+of at least two cells in the zero-inheritance theorem, as a function of the flipped set; the
+reading of a configuration against the same configuration with one cell flipped, as a function
+of the cell; and the reading of two flips of single cells in the zero-partner theorem, as a
+function of the second cell. Each rejected law replaces the observation by a constant. The
+product reading of one cell and the tensor and product readings of two cells supply the
+counterexamples. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
 
@@ -34,48 +36,43 @@ private theorem kappa_neg_one_one : quaternionModel.kappa (-1) 1 = 0 := by
     norm_one]
   norm_num
 
-/-- The product reading of one cell is one at the configuration of ones and itself. -/
-private theorem productReading_one_one : productReading 1 1 1 = 1 := by
-  simp only [productReading, Pi.one_apply, quaternionModel.kappa_self, Finset.prod_const_one]
-
-/-! The marginal-reading property of the product reading, as a property of the reading. -/
+/-! The product reading, as a function of the first configuration. -/
 namespace ProductMarginal
 
 abbrev signature : Signature where
   Params := ℕ
-  State N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
+  State N := Fin N → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ N := (Fin N → unitary ℍ[ℝ]) → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ κ => IsMarginalReading κ) (fun e => nomatch e)
+  realize signature (fun _ N x => productReading N x) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ N : ℕ, r.readout () N (productReading N)
+  Law r := ∀ N : ℕ, IsMarginalReading (r.readout () N)
 
-theorem rejected : ¬ arena.Law constant := fun h => h 0
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 : (0 : ℝ) = quaternionModel.kappa 1 1 := (h 1).marginal 0 1
+  rw [quaternionModel.kappa_self] at h0
+  norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨1, productReading 1, fun _ _ => 0, fun h => ?_⟩
-  have h' : IsMarginalReading (productReading 1) =
-      IsMarginalReading (N := 1) (fun _ _ => (0 : ℝ)) := h
-  have hm := cast h' (isMarginalReading_productReading 1)
-  have h0 := hm.marginal 0 1
-  rw [quaternionModel.kappa_self] at h0
-  norm_num at h0
+  refine ⟨1, 1, fun _ => -1, fun h => ?_⟩
+  have h' : productReading 1 1 1 = productReading 1 (fun _ => -1) 1 := congrFun h 1
+  simp [productReading, quaternionModel.kappa_self, kappa_neg_one_one] at h'
 
-def source_registration :
-    Registration arena (type_of% @isMarginalReading_productReading) where
+def source_registration : Registration arena (type_of% @isMarginalReading_productReading) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@isMarginalReading_productReading, constant, rejected⟩
@@ -103,7 +100,7 @@ def isMarginalReading_productReading_registration :
   realization := .source ProductMarginal.arena ⟨ProductMarginal.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize ProductMarginal.signature (fun _ _ κ => IsMarginalReading κ) (fun e => nomatch e))
+  readout := some (realize ProductMarginal.signature (fun _ N x => productReading N x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -113,7 +110,7 @@ def isMarginalReading_productReading_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "fn"]
+      path := #["body", "arg"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -122,24 +119,25 @@ def isMarginalReading_productReading_registration :
   familyRecord := none
   options := #[] }
 
-/-! The statement that a marginal reading is the product reading, as a function of the reading. -/
+
+/-! The flip value required to vanish, as a function of the flipped set. -/
 namespace ZeroInheritance
 
 abbrev signature : Signature where
-  Params := ℕ
-  State N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
+  Params := Σ N : ℕ, ((Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N κ => κ = productReading N) (fun e => nomatch e)
+  realize signature (fun _ p A => p.2 1 (signFlip A)) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -148,8 +146,8 @@ abbrev arena : Arena where
     List.TFAE [
       ∀ (a : Fin N) (x y : Fin N → unitary ℍ[ℝ]),
         quaternionModel.kappa (x a) (y a) = 0 → κ x y = 0,
-      ∀ A : Finset (Fin N), 2 ≤ A.card → κ 1 (signFlip A) = 0,
-      r.readout () N κ]
+      ∀ A : Finset (Fin N), 2 ≤ A.card → r.readout () ⟨N, κ⟩ A = 0,
+      κ = productReading N]
 
 /-- The tensor reading of two cells reads one at the flip of both cells. -/
 private theorem tensorReading_two_flip_univ :
@@ -162,22 +160,29 @@ private theorem tensorReading_two_flip_univ :
 theorem rejected : ¬ arena.Law constant := by
   intro h
   have h12 : 1 ≤ 2 := by norm_num
-  have ht := (tfae_tensorReading h12 (tensorReading 2)).out 3 2
-  have hm : IsMarginalReading (tensorReading 2) := (ht.1 rfl).1
-  have hl := (h h12 hm).out 3 2
-  have h2 := hl.1 trivial Finset.univ (by simp)
+  have hm : IsMarginalReading (tensorReading 2) :=
+    have e : IsMarginalReading (tensorReading 2) ∧ _ ↔ tensorReading 2 = tensorReading 2 :=
+      (tfae_tensorReading h12 (tensorReading 2)).out 2 3
+    (e.2 rfl).1
+  have h1 : tensorReading 2 = productReading 2 :=
+    ((h h12 hm).out 2 3 (a := ∀ A : Finset (Fin 2), 2 ≤ A.card → (0 : ℝ) = 0)).1 fun _ _ => rfl
+  have e : tensorReading 2 = productReading 2 ↔
+      ∀ A : Finset (Fin 2), 2 ≤ A.card → tensorReading 2 1 (signFlip A) = 0 :=
+    (tfae_zeroInheritance h12 hm).out 3 2
+  have h2 := e.1 h1 Finset.univ (by simp)
   rw [tensorReading_two_flip_univ] at h2
   norm_num at h2
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨1, productReading 1, fun _ _ => 0, fun h => ?_⟩
-  have h' : (productReading 1 = productReading 1) =
-      ((fun _ _ => (0 : ℝ)) = productReading 1) := h
-  have h0 := congrFun (congrFun (cast h' rfl) 1) 1
-  rw [productReading_one_one] at h0
-  norm_num at h0
+  refine ⟨⟨1, fun _ y => ((y 0 : ℍ[ℝ])).re⟩, ∅, {0}, fun h => ?_⟩
+  have h' : ((signFlip (∅ : Finset (Fin 1)) 0 : unitary ℍ[ℝ]) : ℍ[ℝ]).re =
+      ((signFlip ({0} : Finset (Fin 1)) 0 : unitary ℍ[ℝ]) : ℍ[ℝ]).re := h
+  simp only [signFlip, Finset.notMem_empty, Finset.mem_singleton,
+    ite_true, ite_false, Unitary.coe_neg, OneMemClass.coe_one,
+    Quaternion.re_neg, Quaternion.re_one] at h'
+  norm_num at h'
 
 def source_registration : Registration arena (type_of% @tfae_zeroInheritance) where
   actual := actual
@@ -207,7 +212,7 @@ def tfae_zeroInheritance_registration :
   realization := .source ZeroInheritance.arena ⟨ZeroInheritance.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize ZeroInheritance.signature (fun _ N κ => κ = productReading N) (fun e => nomatch e))
+  readout := some (realize ZeroInheritance.signature (fun _ p A => p.2 1 (signFlip A)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -215,10 +220,10 @@ def tfae_zeroInheritance_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 2
+      path := #["body", "body", "body", "body", "arg", "arg", "fn", "arg", "body", "body", "fn", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -226,16 +231,14 @@ def tfae_zeroInheritance_registration :
   familyRecord := none
   options := #[] }
 
+
 /-! The reading of a configuration against the same configuration with one cell flipped, as a
-function of the reading. -/
+function of the cell. -/
 namespace ZeroPartnerValue
 
-/-- The number of cells, the configuration and the flipped cell. -/
-abbrev Params := Σ N : ℕ, Σ _ : Fin N → unitary ℍ[ℝ], Fin N
-
 abbrev signature : Signature where
-  Params := Params
-  State p := (Fin p.1 → unitary ℍ[ℝ]) → (Fin p.1 → unitary ℍ[ℝ]) → ℝ
+  Params := Σ N : ℕ, Σ _ : ((Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ), Fin N → unitary ℍ[ℝ]
+  State p := Fin p.1
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -244,7 +247,7 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p κ => κ p.2.1 (p.2.1 * signFlip {p.2.2})) (fun e => nomatch e)
+  realize signature (fun _ p a => p.2.1 p.2.2 (p.2.2 * signFlip {a})) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
@@ -253,7 +256,7 @@ abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ},
     IsMarginalReading κ → ∀ (x : Fin N → unitary ℍ[ℝ]) (a : Fin N),
-      r.readout () ⟨N, x, a⟩ κ = 0
+      r.readout () ⟨N, κ, x⟩ a = 0
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -263,13 +266,15 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨1, 1, 0⟩, productReading 1, fun _ _ => 1, fun h => ?_⟩
-  have h' : productReading 1 1 (1 * signFlip {0}) = 1 := h
-  rw [eq_zero_mul_signFlip_singleton (isMarginalReading_productReading 1)] at h'
+  refine ⟨⟨2, fun _ y => ((y 0 : ℍ[ℝ])).re, 1⟩, 0, 1, fun h => ?_⟩
+  have h' : ((1 * signFlip ({0} : Finset (Fin 2)) 0 : unitary ℍ[ℝ]) : ℍ[ℝ]).re =
+      ((1 * signFlip ({1} : Finset (Fin 2)) 0 : unitary ℍ[ℝ]) : ℍ[ℝ]).re := h
+  simp only [signFlip, Finset.mem_singleton, zero_ne_one, one_mul,
+    ite_true, ite_false, Unitary.coe_neg, OneMemClass.coe_one,
+    Quaternion.re_neg, Quaternion.re_one] at h'
   norm_num at h'
 
-def source_registration :
-    Registration arena (type_of% @eq_zero_mul_signFlip_singleton) where
+def source_registration : Registration arena (type_of% @eq_zero_mul_signFlip_singleton) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@eq_zero_mul_signFlip_singleton, constant, rejected⟩
@@ -297,7 +302,7 @@ def eq_zero_mul_signFlip_singleton_registration :
   realization := .source ZeroPartnerValue.arena ⟨ZeroPartnerValue.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize ZeroPartnerValue.signature (fun _ p κ => κ p.2.1 (p.2.1 * signFlip {p.2.2})) (fun e => nomatch e))
+  readout := some (realize ZeroPartnerValue.signature (fun _ p a => p.2.1 p.2.2 (p.2.2 * signFlip {a})) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -305,10 +310,10 @@ def eq_zero_mul_signFlip_singleton_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
     definition := none
-    coordinates := #[0, 3, 4]
+    coordinates := #[0, 1, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 1
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -316,24 +321,25 @@ def eq_zero_mul_signFlip_singleton_registration :
   familyRecord := none
   options := #[] }
 
-/-! The statement that a marginal reading is the tensor reading, as a function of the reading. -/
+
+/-! The reading of two flips of single cells, as a function of the second cell. -/
 namespace ZeroPartner
 
 abbrev signature : Signature where
-  Params := ℕ
-  State N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
+  Params := Σ N : ℕ, Σ _ : ((Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ), Fin N
+  State p := Fin p.1
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N κ => κ = tensorReading N) (fun e => nomatch e)
+  realize signature (fun _ p b => p.2.1 (signFlip {p.2.2}) (signFlip {b})) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -342,8 +348,8 @@ abbrev arena : Arena where
     List.TFAE [
       ∀ x y y' : Fin N → unitary ℍ[ℝ], κ x y = 0 → κ x y' = 0 → κ y y' = 1,
       ∀ y y' : Fin N → unitary ℍ[ℝ], κ 1 y = 0 → κ 1 y' = 0 → κ y y' = 1,
-      ∃ a : Fin N, ∀ b : Fin N, κ (signFlip {a}) (signFlip {b}) = 1,
-      r.readout () N κ]
+      ∃ a : Fin N, ∀ b : Fin N, r.readout () ⟨N, κ, a⟩ b = 1,
+      κ = tensorReading N]
 
 /-- Under the product reading of two cells, the flip of one cell reads zero against the flip of
 the other cell. -/
@@ -356,21 +362,26 @@ private theorem productReading_two_flip (a : Fin 2) :
 theorem rejected : ¬ arena.Law constant := by
   intro h
   have h12 : 1 ≤ 2 := by norm_num
-  have hl := (h h12 (isMarginalReading_productReading 2)).out 4 3
-  obtain ⟨a, ha⟩ := hl.1 trivial
-  have h1 := ha (a + 1)
-  rw [productReading_two_flip] at h1
-  norm_num at h1
+  have hm := isMarginalReading_productReading 2
+  have h1 : productReading 2 = tensorReading 2 :=
+    ((h h12 hm).out 3 4 (a := ∃ _ : Fin 2, ∀ _ : Fin 2, (1 : ℝ) = 1)).1 ⟨0, fun _ => rfl⟩
+  have h2 : ∃ a : Fin 2, ∀ b : Fin 2, productReading 2 (signFlip {a}) (signFlip {b}) = 1 :=
+    ((tfae_zeroPartner h12 hm).out 3 4).2 h1
+  obtain ⟨a, ha⟩ := h2
+  have h3 := ha (a + 1)
+  rw [productReading_two_flip] at h3
+  norm_num at h3
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨1, tensorReading 1, fun _ _ => 0, fun h => ?_⟩
-  have h' : (tensorReading 1 = tensorReading 1) = ((fun _ _ => (0 : ℝ)) = tensorReading 1) := h
-  have h0 := congrFun (congrFun (cast h' rfl) 1) 1
-  simp only [tensorReading, Pi.one_apply, OneMemClass.coe_one, real_inner_self_eq_norm_sq,
-    norm_one, Finset.prod_const, one_pow] at h0
-  norm_num at h0
+  refine ⟨⟨2, fun _ y => ((y 0 : ℍ[ℝ])).re, 0⟩, 0, 1, fun h => ?_⟩
+  have h' : ((signFlip ({0} : Finset (Fin 2)) 0 : unitary ℍ[ℝ]) : ℍ[ℝ]).re =
+      ((signFlip ({1} : Finset (Fin 2)) 0 : unitary ℍ[ℝ]) : ℍ[ℝ]).re := h
+  simp only [signFlip, Finset.mem_singleton, zero_ne_one,
+    ite_true, ite_false, Unitary.coe_neg, OneMemClass.coe_one,
+    Quaternion.re_neg, Quaternion.re_one] at h'
+  norm_num at h'
 
 def source_registration : Registration arena (type_of% @tfae_zeroPartner) where
   actual := actual
@@ -400,7 +411,7 @@ def tfae_zeroPartner_registration :
   realization := .source ZeroPartner.arena ⟨ZeroPartner.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize ZeroPartner.signature (fun _ N κ => κ = tensorReading N) (fun e => nomatch e))
+  readout := some (realize ZeroPartner.signature (fun _ p b => p.2.1 (signFlip {p.2.2}) (signFlip {b})) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -408,16 +419,17 @@ def tfae_zeroPartner_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingSelection
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 2, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 2
+      path := #["body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg", "arg", "body", "body", "fn", "arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 end
 

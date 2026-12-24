@@ -5,12 +5,12 @@ import Reg.Support.DependentFamily
 /-! Source-bound audits of the bounds on the weights of a law with nonnegative flip values.
 
 The audited observations are: the weight of the empty set, as a function of the weights, in the
-bound `c S ≤ c ∅` and in its equality case; the condition that all weights equal `2 ^ (-N)`, as a
-function of the weights; the total weight of a fair law, as a function of the weights; the
-value `N / 2` of the weighted size, as a function of `N`; the right side of the flip value of a
-pair, as a function of the weights; and the threshold `N` that some set of positive weight
-exceeds in twice its size. Each rejected law replaces the observation by a constant and fails on
-zero, one or two cells. -/
+bound `c S ≤ c ∅`, in its equality case, in the statement `0 < c ∅` and in the condition
+`2 ^ N * c ∅ = 1` that characterizes uniform weights; the total weight of a fair law, as a
+function of the weights; the value `N / 2` of the weighted size, as a function of `N`; the
+right side of the flip value of a pair, as a function of the second cell; and the threshold `N` that
+some set of positive weight exceeds in twice its size. Each rejected law replaces the observation
+by a constant and fails on zero, one or two cells. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
 
@@ -221,7 +221,8 @@ def eq_empty_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The condition that every weight is `2 ^ (-N)`, as a function of the weights. -/
+/-! The weight of the empty set in the equality case `2 ^ N * c ∅ = 1`, as a function of the
+weights. -/
 namespace Uniform
 
 abbrev signature : Signature where
@@ -230,36 +231,34 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N c => ∀ S, c S = 1 / 2 ^ N) (fun e => nomatch e)
+  realize signature (fun _ _ c => c ∅) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {c : Finset (Fin N) → ℝ}, ∑ S, c S = 1 →
     (∀ A, 0 ≤ mixture c 1 (signFlip A)) →
-      1 ≤ 2 ^ N * c ∅ ∧ (2 ^ N * c ∅ = 1 ↔ r.readout () N c)
+      1 ≤ 2 ^ N * c ∅ ∧ (2 ^ N * r.readout () N c = 1 ↔ ∀ S, c S = 1 / 2 ^ N)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 := ((h (N := 0) (c := fun _ => 1) (by rw [Fintype.sum_subsingleton _ ∅])
-    (fun A => by rw [mixture_zero]; norm_num)).2).1 (by norm_num)
-  exact h0
+  have h0 := (h (N := 0) (c := fun _ => 1) (by rw [Fintype.sum_subsingleton _ ∅])
+    (fun A => by rw [mixture_zero]; norm_num)).2.2 fun _ => by norm_num
+  norm_num [constant, realize] at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨0, fun _ => 1, fun _ => 0, fun h => ?_⟩
-  have h' : (∀ S : Finset (Fin 0), (1 : ℝ) = 1 / 2 ^ 0) =
-      (∀ S : Finset (Fin 0), (0 : ℝ) = 1 / 2 ^ 0) := h
-  have h0 := cast h' (fun _ => by norm_num) ∅
-  norm_num at h0
+  refine ⟨0, fun _ => 1, fun _ => 0, ?_⟩
+  change (1 : ℝ) ≠ 0
+  norm_num
 
 def source_registration : Registration arena (type_of% @one_le_two_pow_mul_empty) where
   actual := actual
@@ -289,7 +288,7 @@ def one_le_two_pow_mul_empty_registration :
   realization := .source Uniform.arena ⟨Uniform.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Uniform.signature (fun _ N c => ∀ S, c S = 1 / 2 ^ N) (fun e => nomatch e))
+  readout := some (realize Uniform.signature (fun _ _ c => c ∅) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -299,7 +298,7 @@ def one_le_two_pow_mul_empty_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "arg"]
+      path := #["body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -391,15 +390,12 @@ def sum_mul_card_registration :
   familyRecord := none
   options := #[] }
 
-/-! The right side of the flip value of a pair, as a function of the weights. -/
+/-! The right side of the flip value of a pair, as a function of the second cell. -/
 namespace PairFlip
 
-/-- The number of cells and the two cells. -/
-abbrev Params := Σ N : ℕ, Fin N × Fin N
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, Σ _ : Finset (Fin N) → ℝ, Fin N
+  State p := Fin p.1
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -408,8 +404,8 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => ∑ S, c S - 2 * ∑ S with p.2.1 ∈ S, c S -
-    2 * ∑ S with p.2.2 ∈ S, c S + 4 * ∑ S with p.2.1 ∈ S ∧ p.2.2 ∈ S, c S) (fun e => nomatch e)
+  realize signature (fun _ p b => ∑ S, p.2.1 S - 2 * ∑ S with p.2.2 ∈ S, p.2.1 S -
+    2 * ∑ S with b ∈ S, p.2.1 S + 4 * ∑ S with p.2.2 ∈ S ∧ b ∈ S, p.2.1 S) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -417,7 +413,7 @@ def constant : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) {a b : Fin N}, a ≠ b →
-    mixture c 1 (signFlip {a, b}) = r.readout () ⟨N, a, b⟩ c
+    mixture c 1 (signFlip {a, b}) = r.readout () ⟨N, c, a⟩ b
 
 /-- The weight one on the empty set has the value one everywhere. -/
 private theorem mixture_empty (x y : Fin 2 → unitary ℍ[ℝ]) :
@@ -434,15 +430,16 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨2, 0, 1⟩, fun S => if S = ∅ then 1 else 0, fun _ => 0, fun h => ?_⟩
-  have hab : (0 : Fin 2) ≠ 1 := by decide
-  have h1 := mixture_one_flip_pair (fun S : Finset (Fin 2) => if S = ∅ then (1 : ℝ) else 0) hab
-  have h2 := mixture_one_flip_pair (fun _ : Finset (Fin 2) => (0 : ℝ)) hab
-  rw [mixture_empty] at h1
-  have h3 : mixture (fun _ : Finset (Fin 2) => (0 : ℝ)) 1 (signFlip {0, 1}) = 0 := by
-    simp [mixture]
-  have h4 : (1 : ℝ) = 0 := h1.trans (h.trans (h2.symm.trans h3))
-  norm_num at h4
+  refine ⟨⟨2, fun S => if S = {1} then 1 else 0, 0⟩, 0, 1, fun h => ?_⟩
+  change ∑ S : Finset (Fin 2), (if S = {1} then (1 : ℝ) else 0) -
+      2 * ∑ S : Finset (Fin 2) with 0 ∈ S, (if S = {1} then (1 : ℝ) else 0) -
+      2 * ∑ S : Finset (Fin 2) with 0 ∈ S, (if S = {1} then (1 : ℝ) else 0) +
+      4 * ∑ S : Finset (Fin 2) with 0 ∈ S ∧ 0 ∈ S, (if S = {1} then (1 : ℝ) else 0) =
+    ∑ S : Finset (Fin 2), (if S = {1} then (1 : ℝ) else 0) -
+      2 * ∑ S : Finset (Fin 2) with 0 ∈ S, (if S = {1} then (1 : ℝ) else 0) -
+      2 * ∑ S : Finset (Fin 2) with 1 ∈ S, (if S = {1} then (1 : ℝ) else 0) +
+      4 * ∑ S : Finset (Fin 2) with 0 ∈ S ∧ 1 ∈ S, (if S = {1} then (1 : ℝ) else 0) at h
+  norm_num [Finset.sum_ite_eq'] at h
 
 def source_registration : Registration arena (type_of% @mixture_one_flip_pair) where
   actual := actual
@@ -472,8 +469,8 @@ def mixture_one_flip_pair_registration :
   realization := .source PairFlip.arena ⟨PairFlip.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize PairFlip.signature (fun _ p c => ∑ S, c S - 2 * ∑ S with p.2.1 ∈ S, c S -
-    2 * ∑ S with p.2.2 ∈ S, c S + 4 * ∑ S with p.2.1 ∈ S ∧ p.2.2 ∈ S, c S) (fun e => nomatch e))
+  readout := some (realize PairFlip.signature (fun _ p b => ∑ S, p.2.1 S - 2 * ∑ S with p.2.2 ∈ S, p.2.1 S -
+    2 * ∑ S with b ∈ S, p.2.1 S + 4 * ∑ S with p.2.2 ∈ S ∧ b ∈ S, p.2.1 S) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -481,10 +478,10 @@ def mixture_one_flip_pair_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
     definition := none
-    coordinates := #[0,2,3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -650,6 +647,89 @@ def sum_eq_one_registration :
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The positive weight of the empty set, as a function of the weights. -/
+namespace EmptyPositive
+
+abbrev signature : Signature where
+  Params := ℕ
+  State N := Finset (Fin N) → ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ c => c ∅) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ} {c : Finset (Fin N) → ℝ}, ∑ S, c S = 1 →
+    (∀ A, 0 ≤ mixture c 1 (signFlip A)) → 0 < r.readout () N c
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 : (0 : ℝ) < 0 := h (sum_eq_one fair_half 0) flip_half_nonneg
+  exact lt_irrefl _ h0
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨0, fun _ => 1, fun _ => 0, ?_⟩
+  change (1 : ℝ) ≠ 0
+  norm_num
+
+def source_registration : Registration arena (type_of% @empty_pos) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@empty_pos, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end EmptyPositive
+
+def empty_pos_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@empty_pos) (Realization EmptyPositive.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds.empty_pos_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds.EmptyPositive.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨EmptyPositive.arena⟩
+  objectArena := .source ⟨EmptyPositive.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source EmptyPositive.arena ⟨EmptyPositive.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize EmptyPositive.signature (fun _ _ c => c ∅) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

@@ -6,11 +6,11 @@ import Reg.Support.DependentFamily
 mixtures of independent-cell readings.
 
 The audited observations are the least feature dimension
-`if μ (-1, 1) = 0 then 1 + 4 ^ N else 5 ^ N`; the condition `N ≤ 1 ∨ μ (-1, 1) = 0` for the
-tensor reading; the condition `N ≤ 1 ∨ ∀ᵐ q ∂μ, q = 0` for the product reading; the condition
-`ε ≤ 1` for the two-point law to be carried by `[-1, 1]`; and the parameter `ε` of the iterated
-two-cell rule given by the two-point law. Each rejected law replaces the observation by a
-constant. -/
+`if μ (-1, 1) = 0 then 1 + 4 ^ N else 5 ^ N`; the mass `μ (-1, 1)` in the condition for the
+tensor reading, as a function of the measure; the reading that is compared with the product
+reading, as a function of the measure; the two-point law, as a function of its parameter, in the
+condition to be carried by `[-1, 1]`; and the parameter `ε` of the iterated two-cell rule given
+by the two-point law. Each rejected law replaces the observation by a constant. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingMembers
 
@@ -137,49 +137,49 @@ def exchangeableReading_least_feature_rank_registration :
   familyRecord := none
   options := #[] }
 
-/-! The condition for the tensor reading. -/
+/-! The mass of the open interval in the condition for the tensor reading, as a function of the
+measure. -/
 namespace Tensor
 
 abbrev signature : Signature where
-  Params := ℕ
+  Params := Unit
   State _ := Measure ℝ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ENNReal
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N μ => N ≤ 1 ∨ μ (Set.Ioo (-1) 1) = 0) (fun e => nomatch e)
+  realize signature (fun _ _ μ => μ (Set.Ioo (-1) 1)) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {μ : Measure ℝ} [IsProbabilityMeasure μ], (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) →
-    ∫ q, q ∂μ = 0 → (exchangeableReading μ N = tensorReading N ↔ r.readout () N μ)
+    ∫ q, q ∂μ = 0 → (exchangeableReading μ N = tensorReading N ↔ N ≤ 1 ∨ r.readout () () μ = 0)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
   have hs : ∀ᵐ q ∂Measure.dirac (0 : ℝ), q ∈ Set.Icc (-1 : ℝ) 1 :=
     (ae_dirac_iff measurableSet_Icc).2 (by norm_num)
   have hm : ∫ q, q ∂Measure.dirac (0 : ℝ) = 0 := by simp [integral_dirac]
-  have h0 := (exchangeableReading_eq_tensorReading_iff (N := 2) hs hm).1 ((h hs hm).2 trivial)
+  have h0 := (exchangeableReading_eq_tensorReading_iff (N := 2) hs hm).1
+    ((h hs hm).2 (Or.inr rfl))
   rw [Measure.dirac_apply_of_mem (by norm_num)] at h0
   norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨2, Measure.dirac 0, Measure.dirac 1, fun h => ?_⟩
-  have h' : (2 ≤ 1 ∨ Measure.dirac (0 : ℝ) (Set.Ioo (-1) 1) = 0) =
-      (2 ≤ 1 ∨ Measure.dirac (1 : ℝ) (Set.Ioo (-1) 1) = 0) := h
+  refine ⟨(), Measure.dirac 0, Measure.dirac 1, ?_⟩
+  change Measure.dirac (0 : ℝ) (Set.Ioo (-1) 1) ≠ Measure.dirac (1 : ℝ) (Set.Ioo (-1) 1)
   rw [Measure.dirac_apply_of_mem (by norm_num),
-    Measure.dirac_apply' _ measurableSet_Ioo, Set.indicator_of_notMem (by norm_num)] at h'
-  have h1 := cast h'.symm (Or.inr rfl)
-  norm_num at h1
+    Measure.dirac_apply' _ measurableSet_Ioo, Set.indicator_of_notMem (by norm_num)]
+  exact one_ne_zero
 
 def source_registration : Registration arena (type_of% @exchangeableReading_eq_tensorReading_iff) where
   actual := actual
@@ -209,7 +209,7 @@ def exchangeableReading_eq_tensorReading_iff_registration :
   realization := .source Tensor.arena ⟨Tensor.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Tensor.signature (fun _ N μ => N ≤ 1 ∨ μ (Set.Ioo (-1) 1) = 0) (fun e => nomatch e))
+  readout := some (realize Tensor.signature (fun _ _ μ => μ (Set.Ioo (-1) 1)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -217,9 +217,9 @@ def exchangeableReading_eq_tensorReading_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingMembers
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "arg", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -228,7 +228,8 @@ def exchangeableReading_eq_tensorReading_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The condition for the product reading. -/
+
+/-! The reading that is compared with the product reading, as a function of the measure. -/
 namespace Product
 
 abbrev signature : Signature where
@@ -237,40 +238,36 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ N := (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N μ => N ≤ 1 ∨ ∀ᵐ q ∂μ, q = 0) (fun e => nomatch e)
+  realize signature (fun _ N μ => exchangeableReading μ N) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {μ : Measure ℝ} [IsProbabilityMeasure μ], (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) →
-    ∫ q, q ∂μ = 0 → (exchangeableReading μ N = productReading N ↔ r.readout () N μ)
+    ∫ q, q ∂μ = 0 → (r.readout () N μ = productReading N ↔ N ≤ 1 ∨ ∀ᵐ q ∂μ, q = 0)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
   have hs := (ae_mem_Icc_twoPointLaw_iff 1).2 le_rfl
-  have hm := integral_id_twoPointLaw 1
-  have h0 := (exchangeableReading_eq_productReading_iff (N := 2) hs hm).1 ((h hs hm).2 trivial)
-  have hne : (1 / (1 + 1) : ℝ≥0) ≠ 0 := by norm_num
-  rw [twoPointLaw, ae_add_measure_iff, Measure.ae_smul_measure_iff hne,
-    ae_dirac_iff (p := fun q : ℝ => q = 0) measurableSet_eq] at h0
-  norm_num at h0
+  have h0 := (h (N := 0) hs (integral_id_twoPointLaw 1)).2 (Or.inl zero_le_one)
+  have h1 : (0 : ℝ) = productReading 0 1 1 := congrFun (congrFun h0 1) 1
+  simp [productReading] at h1
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨2, Measure.dirac 0, Measure.dirac 1, fun h => ?_⟩
-  have h' : (2 ≤ 1 ∨ ∀ᵐ q ∂Measure.dirac (0 : ℝ), q = 0) =
-      (2 ≤ 1 ∨ ∀ᵐ q ∂Measure.dirac (1 : ℝ), q = 0) := h
-  have h1 := cast h' (Or.inr ((ae_dirac_iff (p := fun q : ℝ => q = 0) measurableSet_eq).2 rfl))
-  rw [ae_dirac_iff (p := fun q : ℝ => q = 0) measurableSet_eq] at h1
-  norm_num at h1
+  refine ⟨1, Measure.dirac 0, Measure.dirac 1, fun h => ?_⟩
+  have h' : exchangeableReading (Measure.dirac 0) 1 1 (signFlip {0}) =
+      exchangeableReading (Measure.dirac 1) 1 1 (signFlip {0}) := congrFun (congrFun h 1) _
+  rw [exchangeableReading_one_signFlip, exchangeableReading_one_signFlip] at h'
+  simp [integral_dirac] at h'
 
 def source_registration : Registration arena (type_of% @exchangeableReading_eq_productReading_iff) where
   actual := actual
@@ -300,7 +297,7 @@ def exchangeableReading_eq_productReading_iff_registration :
   realization := .source Product.arena ⟨Product.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Product.signature (fun _ N μ => N ≤ 1 ∨ ∀ᵐ q ∂μ, q = 0) (fun e => nomatch e))
+  readout := some (realize Product.signature (fun _ N μ => exchangeableReading μ N) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -310,7 +307,7 @@ def exchangeableReading_eq_productReading_iff_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -319,7 +316,8 @@ def exchangeableReading_eq_productReading_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The condition for the two-point law to be carried by `[-1, 1]`. -/
+
+/-! The two-point law, as a function of its parameter. -/
 namespace Support
 
 abbrev signature : Signature where
@@ -328,32 +326,32 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := Measure ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ ε => ε ≤ 1) (fun e => nomatch e)
+  realize signature (fun _ _ ε => twoPointLaw ε) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ ε : ℝ≥0, (∀ᵐ q ∂twoPointLaw ε, q ∈ Set.Icc (-1 : ℝ) 1) ↔ r.readout () () ε
+  Law r := ∀ ε : ℝ≥0, (∀ᵐ q ∂(r.readout () () ε), q ∈ Set.Icc (-1 : ℝ) 1) ↔ ε ≤ 1
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 := (ae_mem_Icc_twoPointLaw_iff 2).1 ((h 2).2 trivial)
+  have h0 : (2 : ℝ≥0) ≤ 1 := (h 2).1 (by simp [constant, realize])
   norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
   refine ⟨(), 0, 2, fun h => ?_⟩
-  have h' : ((0 : ℝ≥0) ≤ 1) = ((2 : ℝ≥0) ≤ 1) := h
-  have h1 := cast h' zero_le_one
-  norm_num at h1
+  have h' : twoPointLaw 0 = twoPointLaw 2 := h
+  have h0 := (ae_mem_Icc_twoPointLaw_iff 2).1 (h' ▸ (ae_mem_Icc_twoPointLaw_iff 0).2 zero_le_one)
+  norm_num at h0
 
 def source_registration : Registration arena (type_of% @ae_mem_Icc_twoPointLaw_iff) where
   actual := actual
@@ -383,7 +381,7 @@ def ae_mem_Icc_twoPointLaw_iff_registration :
   realization := .source Support.arena ⟨Support.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Support.signature (fun _ _ ε => ε ≤ 1) (fun e => nomatch e))
+  readout := some (realize Support.signature (fun _ _ ε => twoPointLaw ε) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -393,7 +391,7 @@ def ae_mem_Icc_twoPointLaw_iff_registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "arg"]
+      path := #["body", "fn", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
@@ -401,6 +399,7 @@ def ae_mem_Icc_twoPointLaw_iff_registration :
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 /-! The parameter of the iterated two-cell rule given by the two-point law. -/
 namespace TwoPoint
