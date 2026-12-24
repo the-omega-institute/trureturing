@@ -50,12 +50,12 @@ private theorem probe_update {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d �
   rw [Function.comp_update, weighted_update]
   rfl
 
-private def thresholdSigns {d : ℕ} (w : Fin d → ℤ) (D : ℤ) : Finset (Fin d → ℤ) :=
+def thresholdSigns {d : ℕ} (w : Fin d → ℤ) (D : ℤ) : Finset (Fin d → ℤ) :=
   (Finset.univ.filter fun s : Fin d → Bool =>
     D ≤ weighted w (fun i => if s i then (1 : ℤ) else -1)).image
     (fun s i => if s i then (1 : ℤ) else -1)
 
-private theorem mem_thresholdSigns {d : ℕ} (w : Fin d → ℤ) (D : ℤ) (s : Fin d → ℤ) :
+theorem mem_thresholdSigns {d : ℕ} (w : Fin d → ℤ) (D : ℤ) (s : Fin d → ℤ) :
     s ∈ thresholdSigns w D ↔ (∀ i, s i = 1 ∨ s i = -1) ∧ D ≤ weighted w s := by
   classical
   constructor
@@ -261,7 +261,7 @@ private theorem centered_alignIndex (i : Axis left right) (a : Fin (r+1)) :
 private def alignedSigns (e : Fin k ≃ Axis left right) (s : Axis left right → ℤ) :
     Fin k → ℤ := fun j => orientationFactor (e j) * s (e j)
 
-private def baseCapacity (left right : Fin d → ℕ) : ℤ :=
+def baseCapacity (left right : Fin d → ℕ) : ℤ :=
   ∑ i, if i ∈ bilateralAxes left right then (left i : ℤ) + right i
        else 2 * (max (left i) (right i) : ℕ)
 
@@ -303,7 +303,7 @@ private theorem aligned_capacity (e : Fin k ≃ Axis left right) (σ : Fin d →
   · cases hσ : σ i <;> simp [orientedCapacity, hi, hσ, term] <;> ring
   · simp [orientedCapacity, hi]
 
-private theorem alignedSigns_mem (e : Fin k ≃ Axis left right) {D : ℕ}
+theorem alignedSigns_mem (e : Fin k ≃ Axis left right) {D : ℕ}
     {s : Axis left right → ℤ} (hs : s ∈ signFamily left right D) :
     alignedSigns e s ∈ thresholdSigns (marginGap left right ∘ e)
       (2 * (D : ℤ) - baseCapacity left right) := by
@@ -341,7 +341,7 @@ private theorem exists_originalSign (e : Fin k ≃ Axis left right) {D : ℕ}
     omega
   exact_mod_cast hD
 
-private def alignProbe (e : Fin k ≃ Axis left right)
+def alignProbe (e : Fin k ≃ Axis left right)
     (t : Axis left right → Fin (r+1)) : Fin k → Fin (r+1) :=
   fun j => alignIndex (e j) (t (e j))
 
@@ -356,7 +356,7 @@ private theorem dot_aligned (e : Fin k ≃ Axis left right)
   unfold orientationFactor
   split <;> ring
 
-private theorem min_aligned (e : Fin k ≃ Axis left right) (D : ℕ)
+theorem min_aligned (e : Fin k ≃ Axis left right) (D : ℕ)
     (hA : (signFamily left right D).Nonempty)
     (hB : (thresholdSigns (marginGap left right ∘ e) (2 * (D : ℤ) - baseCapacity left right)).Nonempty)
     (t : Axis left right → Fin (r+1)) :

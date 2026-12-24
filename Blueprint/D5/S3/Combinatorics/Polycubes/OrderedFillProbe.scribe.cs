@@ -43,7 +43,7 @@ internal sealed class OrderedFillProbeDocument : IScribeDocumentDefinition
                     + "there, replacing that entry by a positive one preserves feasibility and matches the "
                     + "reflected score. For the other sign the score increases. When two probe coordinates "
                     + "are out of order, exchanging them uses the same comparison. An adversarial sign "
-                    + "that loses from the exchange can put its positive entry on the larger gap and stay "
+                    + "that loses from the exchange can move its positive entry to the later axis, whose gap is at least as large, and stay "
                     + "feasible. Among score maximizers choose one maximizing the sum of coordinates with "
                     + "strictly increasing positive position weights. Any negative entry or inversion would "
                     + "raise that sum at the same optimal score. The resulting probe therefore suffices in "
