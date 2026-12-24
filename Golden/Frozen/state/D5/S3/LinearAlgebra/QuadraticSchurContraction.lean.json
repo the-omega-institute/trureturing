@@ -1,0 +1,1 @@
+{"statement_id":"sha256:13b7a9029996a8f4b56f5845d1f3a6178daca27aedbf3d9b298dc9dbd626ec43","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:LinearAlgebra),25:QuadraticSchurContraction),27:quadratic_schur_det_eq_zero)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

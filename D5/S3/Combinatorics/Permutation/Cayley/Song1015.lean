@@ -430,7 +430,7 @@ private def pointingGaps (p t : ℕ) :
   (sortedPointing p t).trans (sumOfPointings p t)
 
 /-- In zero-based ranks the unique larger letter is at index `m`. -/
-public def peakPattern (m l : ℕ) (i : Fin (m+l+1)) : Fin 2 :=
+@[expose] public def peakPattern (m l : ℕ) (i : Fin (m+l+1)) : Fin 2 :=
   if i.val = m then 1 else 0
 private def peak (m l : ℕ) : Fin (m+l+1) := ⟨m, by omega⟩
 private theorem at_peak (m l : ℕ) : peakPattern m l (peak m l) = 1 := by
@@ -718,7 +718,7 @@ private theorem assemble_avoids_iff {m l p s k : ℕ} (hr : 0 < m+l)
     · exact hv (occurrence_off_min mask v f hf a ha he hb hr)
 
 /-- Ranked Cayley avoiders at a fixed degree and exact alphabet size. -/
-public def Avoider (m l n k : ℕ) : Type :=
+@[expose] public def Avoider (m l n k : ℕ) : Type :=
   {w : RankedWord n k // ¬ Contains (peakPattern m l) w.val}
 @[expose] public def minimumPositions {n k : ℕ} (w : Fin n → Fin (k+1)) : Finset (Fin n) :=
   Finset.univ.filter fun i => w i = 0
@@ -756,7 +756,7 @@ public theorem readKept_assemble {p s k : ℕ}
   rw [assemble_kept]
   simp
 
-private abbrev MinimumFiber (m l n k s : ℕ) :=
+public abbrev MinimumFiber (m l n k s : ℕ) :=
   {w : Avoider m l n (k+1) // (minimumPositions w.val.val).card = s}
 private noncomputable def fiberMaskEquiv {m l p s k : ℕ}
     (hr : 0 < m+l) (hs : 0 < s) :
@@ -802,7 +802,7 @@ private noncomputable def fiberMaskEquiv {m l p s k : ℕ}
       apply Subtype.ext
       exact minimumPositions_assemble _ _
 
-private noncomputable def fiberEquiv {m l n p s k : ℕ} (hr : 0 < m+l)
+public noncomputable def fiberEquiv {m l n p s k : ℕ} (hr : 0 < m+l)
     (hs : 0 < s) (hlen : p+s=n) :
     MinimumFiber m l n k s ≃
       Avoider m l p k × (Σ j : Fin (min s (m+l-1)+1), Pointing (Fin p) j.val) := by

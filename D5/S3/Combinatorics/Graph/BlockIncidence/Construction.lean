@@ -1,0 +1,478 @@
+/- GID: D5/S3/Combinatorics/Graph/BlockIncidence/Construction
+   generality: I
+   mirror-B: none(waiver:formal-unit-only)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
+   anchors: []
+   utility: none
+   digest: Induced blocks and existence of the block incidence tree. -/
+
+import D5.S3.Combinatorics.Graph.Brooks.Cuts
+import D5.S3.Combinatorics.Graph.UnicyclicMinimization.BridgeLocalization
+import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Combinatorics.SimpleGraph.Star
+
+/-! # Induced blocks and existence of the block incidence tree -/
+
+open SimpleGraph
+open D5.S3.Combinatorics.Graph.UnicyclicMinimization
+  (BridgeSplit OnePoint connectedSetCount connectedSetsCard rootedCount)
+
+namespace D5.S3.Combinatorics.Graph
+
+universe u
+variable {V : Type u}
+
+namespace Implementation
+
+def inducedOnePoint {A B : Set V} {x : V} (hxA : x ∈ A) (hxB : x ∈ B)
+    (cover : ∀ v, v ∈ A ∨ v ∈ B)
+    (onlyRoot : ∀ ⦃v⦄, v ∈ A → v ∈ B → v = x) : OnePoint A B V where
+  left := ⟨Subtype.val, Subtype.val_injective⟩
+  right := ⟨Subtype.val, Subtype.val_injective⟩
+  a := ⟨x, hxA⟩
+  b := ⟨x, hxB⟩
+  identify := by
+    intro a b
+    change a.val = b.val ↔ _
+    constructor
+    · intro h
+      have hv : a.val = x := onlyRoot a.property (h.symm ▸ b.property)
+      exact ⟨Subtype.ext hv, Subtype.ext (h.symm.trans hv)⟩
+    · rintro ⟨rfl, rfl⟩
+      rfl
+  cover := by
+    intro v
+    rcases cover v with h | h
+    · exact Or.inl ⟨⟨v, h⟩, rfl⟩
+    · exact Or.inr ⟨⟨v, h⟩, rfl⟩
+
+theorem inducedOnePoint_graph {G : SimpleGraph V} {A B : Set V} {x : V}
+    (hxA : x ∈ A) (hxB : x ∈ B) (cover : ∀ v, v ∈ A ∨ v ∈ B)
+    (onlyRoot : ∀ ⦃v⦄, v ∈ A → v ∈ B → v = x)
+    (edgeCover : ∀ ⦃v w⦄, G.Adj v w → (v ∈ A ∧ w ∈ A) ∨ (v ∈ B ∧ w ∈ B)) :
+    G = (inducedOnePoint hxA hxB cover onlyRoot).graph (G.induce A) (G.induce B) := by
+  ext v w
+  change G.Adj v w ↔ ((G.induce A).map _).Adj v w ∨ ((G.induce B).map _).Adj v w
+  constructor
+  · intro h
+    rcases edgeCover h with ⟨hv, hw⟩ | ⟨hv, hw⟩
+    · exact Or.inl ((map_adj _ _ _ _).mpr ⟨⟨v, hv⟩, ⟨w, hw⟩, h, rfl, rfl⟩)
+    · exact Or.inr ((map_adj _ _ _ _).mpr ⟨⟨v, hv⟩, ⟨w, hw⟩, h, rfl, rfl⟩)
+  · rintro (h | h)
+    · obtain ⟨a, b, hab, rfl, rfl⟩ := (map_adj _ _ _ _).mp h
+      exact hab
+    · obtain ⟨a, b, hab, rfl, rfl⟩ := (map_adj _ _ _ _).mp h
+      exact hab
+
+end Implementation
+
+open Implementation
+
+/-- A cut of a finite connected nontrivial graph splits it into two strictly
+smaller connected induced graphs, each still nontrivial. -/
+theorem exists_cutSplit [Finite V] [Nontrivial V] {G : SimpleGraph V}
+    (hG : G.Connected) {x : V} (hx : ¬ (G.induce ({x}ᶜ : Set V)).Connected) :
+    ∃ (A B : Set V) (p : OnePoint A B V),
+      p.left p.a = x ∧ G = p.graph (G.induce A) (G.induce B) ∧
+      (G.induce A).Connected ∧ (G.induce B).Connected ∧
+      2 ≤ Nat.card A ∧ 2 ≤ Nat.card B ∧ Nat.card A < Nat.card V ∧
+      Nat.card B < Nat.card V := by
+  classical
+  let := Fintype.ofFinite V
+  obtain ⟨w, hw⟩ := exists_ne x
+  obtain ⟨d, e, hd, he, hsep⟩ := BrooksSubcubic.exists_unreachable_of_cutVertex G x w hw hx
+  obtain ⟨L, R, hL, hR, hxL, hxR, hdisj, hcover, hcross, hconnL, hconnR⟩ :=
+    BrooksSubcubic.cut_partition_of_unreachable G hG x d e hd he hsep
+  let A : Set V := (↑(insert x L) : Set V)
+  let B : Set V := (↑(insert x R) : Set V)
+  have cover (v : V) : v ∈ A ∨ v ∈ B := by
+    have hv : v ∈ insert x (L ∪ R) := by rw [hcover]; exact Finset.mem_univ _
+    simp only [Finset.mem_insert, Finset.mem_union] at hv
+    change v ∈ insert x L ∨ v ∈ insert x R
+    simp only [Finset.mem_insert]
+    tauto
+  have onlyRoot {v : V} (ha : v ∈ A) (hb : v ∈ B) : v = x := by
+    change v ∈ insert x L at ha
+    change v ∈ insert x R at hb
+    rcases Finset.mem_insert.mp ha with h | h
+    · exact h
+    rcases Finset.mem_insert.mp hb with k | k
+    · exact k
+    exact (Finset.disjoint_left.mp hdisj h k).elim
+  let p : OnePoint A B V :=
+    inducedOnePoint (x := x) (by simp [A]) (by simp [B]) cover (fun {_} => onlyRoot)
+  obtain ⟨l, hl⟩ := hL
+  obtain ⟨r, hr⟩ := hR
+  have leftOnly : l ∈ A ∧ l ∉ B := by
+    refine ⟨by simp [A, hl], fun h => ?_⟩
+    exact hxL ((onlyRoot (by simp [A, hl]) h) ▸ hl)
+  have rightOnly : r ∈ B ∧ r ∉ A := by
+    refine ⟨by simp [B, hr], fun h => ?_⟩
+    exact hxR ((onlyRoot h (by simp [B, hr])) ▸ hr)
+  have hAc : 2 ≤ Nat.card A := by
+    change 1 < Nat.card A
+    rw [Nat.card_eq_fintype_card, Fintype.one_lt_card_iff]
+    exact ⟨⟨l, leftOnly.1⟩, p.a, fun h => hxL ((show l = x from congrArg Subtype.val h) ▸ hl)⟩
+  have hBc : 2 ≤ Nat.card B := by
+    change 1 < Nat.card B
+    rw [Nat.card_eq_fintype_card, Fintype.one_lt_card_iff]
+    exact ⟨⟨r, rightOnly.1⟩, p.b, fun h => hxR ((show r = x from congrArg Subtype.val h) ▸ hr)⟩
+  refine ⟨A, B, p, rfl, ?_, hconnL, hconnR, hAc, hBc, ?_, ?_⟩
+  · apply inducedOnePoint_graph
+    have cross {v w : V} (hv : v ∈ A) (hw : w ∈ B) (h : G.Adj v w) :
+        (v ∈ A ∧ w ∈ A) ∨ (v ∈ B ∧ w ∈ B) := by
+      by_cases hvB : v ∈ B
+      · exact Or.inr ⟨hvB, hw⟩
+      by_cases hwA : w ∈ A
+      · exact Or.inl ⟨hv, hwA⟩
+      have hvx : v ≠ x := fun he => hvB (he.symm ▸ p.b.property)
+      have hwx : w ≠ x := fun he => hwA (he.symm ▸ p.a.property)
+      exact (hcross v (Finset.mem_insert.mp hv |>.resolve_left hvx)
+        w (Finset.mem_insert.mp hw |>.resolve_left hwx) h).elim
+    intro v w h
+    rcases cover v with hv | hv <;> rcases cover w with hw | hw
+    · exact Or.inl ⟨hv, hw⟩
+    · exact cross hv hw h
+    · exact (cross hw hv h.symm).imp And.symm And.symm
+    · exact Or.inr ⟨hv, hw⟩
+  · simp only [Nat.card_eq_fintype_card]
+    exact Fintype.card_subtype_lt rightOnly.2
+  · simp only [Nat.card_eq_fintype_card]
+    exact Fintype.card_subtype_lt leftOnly.2
+
+
+/-- The incidence graph has a node for each vertex and a node for each bag,
+with edges given by membership. -/
+def incidenceGraph {V I : Type*} (bag : I → Set V) : SimpleGraph (V ⊕ I) where
+  Adj x y := match x, y with
+    | .inl v, .inr i => v ∈ bag i
+    | .inr i, .inl v => v ∈ bag i
+    | _, _ => False
+  symm := ⟨by rintro (v | i) (w | j) <;> exact id⟩
+  loopless := ⟨by rintro (v | i) <;> exact id⟩
+
+/-- A vertex belongs to at least two distinct indexed bags. -/
+def InTwoBags {V I : Type*} (bag : I → Set V) (v : V) : Prop :=
+  ∃ i j, i ≠ j ∧ v ∈ bag i ∧ v ∈ bag j
+
+/-- An induced block is connected, has at least two vertices, and remains connected
+after deleting any of its vertices. -/
+structure IsInducedBlock {V : Type*} (G : SimpleGraph V) (S : Set V) : Prop where
+  card : 2 ≤ Nat.card S
+  connected : (G.induce S).Connected
+  delete_connected : ∀ v : S, ((G.induce S).induce ({v}ᶜ : Set S)).Connected
+
+/-- Induced blocks whose membership graph is a tree and recognizes cuts. -/
+structure BlockIncidence (G : SimpleGraph V) where
+  Index : Type u
+  finiteIndex : Finite Index
+  bag : Index → Set V
+  block : ∀ i, IsInducedBlock G (bag i)
+  cover_edge : ∀ ⦃v w⦄, G.Adj v w → ∃ i, v ∈ bag i ∧ w ∈ bag i
+  isTree : (incidenceGraph bag).IsTree
+  cut_iff : ∀ v, (¬ (G.induce ({v}ᶜ : Set V)).Connected) ↔ InTwoBags bag v
+
+private theorem IsInducedBlock.image {A X : Type*} {H : SimpleGraph A} {G : SimpleGraph X}
+    (f : H ↪g G) {S : Set A} (h : IsInducedBlock H S) :
+    IsInducedBlock G (f '' S) := by
+  let e : H.induce S ≃g G.induce (f '' S) :=
+    { toEquiv := Equiv.Set.image f S f.injective
+      map_rel_iff' := by
+        intro a b
+        change G.Adj (f a.val) (f b.val) ↔ H.Adj a.val b.val
+        exact f.map_rel_iff }
+  refine ⟨?_, e.connected_iff.mp h.connected, ?_⟩
+  · rw [← Nat.card_congr e.toEquiv]
+    exact h.card
+  · intro v
+    obtain ⟨x, rfl⟩ := e.surjective v
+    have hb : Set.BijOn e ({x}ᶜ : Set S) ({e x}ᶜ : Set (f '' S)) := by
+      convert e.toEquiv.bijective.bijOn_preimage (t := ({e x}ᶜ : Set (f '' S))) using 1
+      ext y
+      simp [e.injective.eq_iff]
+    exact (e.induce hb).connected_iff.mp (h.delete_connected x)
+
+private def leftGraphEmbedding {A B X : Type*} (p : OnePoint A B X)
+    (H : SimpleGraph A) (K : SimpleGraph B) : H ↪g p.graph H K where
+  toEmbedding := p.left
+  map_rel_iff' := by
+    intro a b
+    change (H.map p.left).Adj (p.left a) (p.left b) ∨
+      (K.map p.right).Adj (p.left a) (p.left b) ↔ H.Adj a b
+    rw [map_adj_apply, or_iff_left_iff_imp]
+    intro h
+    obtain ⟨x, y, hxy, hx, hy⟩ := (map_adj _ _ _ _).mp h
+    exact (hxy.ne (((p.identify _ _).mp hx.symm).2.trans
+      ((p.identify _ _).mp hy.symm).2.symm)).elim
+
+namespace Implementation
+
+theorem onePoint_card {A B X : Type*} [Finite A] [Finite B] [Finite X]
+    (p : OnePoint A B X) : Nat.card X + 1 = Nat.card A + Nat.card B := by
+  have hu : Set.range p.left ∪ Set.range p.right = Set.univ := by
+    exact Set.eq_univ_of_forall p.cover
+  have hi : Set.range p.left ∩ Set.range p.right = {p.left p.a} := by
+    ext x
+    constructor
+    · rintro ⟨⟨a, rfl⟩, ⟨b, hb⟩⟩
+      exact congrArg p.left ((p.identify a b).mp hb.symm).1
+    · intro hx
+      rw [Set.mem_singleton_iff] at hx
+      subst x
+      exact ⟨⟨p.a, rfl⟩, ⟨p.b, p.root_eq.symm⟩⟩
+  simpa [hu, hi, Set.ncard_range_of_injective p.left.injective,
+    Set.ncard_range_of_injective p.right.injective] using
+    Set.ncard_union_add_ncard_inter (Set.range p.left) (Set.range p.right)
+
+end Implementation
+
+private theorem onePoint_isTree {A B X : Type*} [Finite A] [Finite B] [Finite X]
+    (p : OnePoint A B X) {H : SimpleGraph A} {K : SimpleGraph B}
+    (hH : H.IsTree) (hK : K.IsTree) : (p.graph H K).IsTree := by
+  have hl := (isTree_iff_connected_and_card.mp hH).2
+  have hr := (isTree_iff_connected_and_card.mp hK).2
+  have hv := onePoint_card p
+  refine isTree_iff_connected_and_card.mpr ⟨p.connected H K hH.connected hK.connected, ?_⟩
+  rw [p.edge_card]
+  omega
+
+private def incidenceOnePoint {A B X I J : Type*} (p : OnePoint A B X) :
+    OnePoint (A ⊕ I) (B ⊕ J) (X ⊕ (I ⊕ J)) where
+  left := p.left.sumMap Function.Embedding.inl
+  right := p.right.sumMap Function.Embedding.inr
+  a := .inl p.a
+  b := .inl p.b
+  identify := by
+    rintro (a | i) (b | j) <;>
+      simp [Function.Embedding.sumMap, Function.Embedding.inl, Function.Embedding.inr, p.identify]
+  cover := by
+    rintro (x | i | j)
+    · rcases p.cover x with ⟨a, rfl⟩ | ⟨b, rfl⟩
+      · exact Or.inl ⟨.inl a, rfl⟩
+      · exact Or.inr ⟨.inl b, rfl⟩
+    · exact Or.inl ⟨.inr i, rfl⟩
+    · exact Or.inr ⟨.inr j, rfl⟩
+
+private def gluedBags {A B X I J : Type*} (p : OnePoint A B X)
+    (L : I → Set A) (R : J → Set B) : I ⊕ J → Set X
+  | .inl i => p.left '' L i
+  | .inr j => p.right '' R j
+
+private theorem map_incidenceGraph {A X I J : Type*} (f : A ↪ X) (g : I ↪ J)
+    (L : I → Set A) (x : X) (j : J) :
+    ((incidenceGraph L).map (f.sumMap g)).Adj (.inl x) (.inr j) ↔
+      ∃ i, g i = j ∧ x ∈ f '' L i := by
+  rw [map_adj]
+  constructor
+  · rintro ⟨a | i, b | k, hab, ha, hb⟩
+    · cases hb
+    · exact ⟨k, Sum.inr.inj hb, a, hab, Sum.inl.inj ha⟩
+    · cases ha
+    · cases ha
+  · rintro ⟨i, rfl, a, ha, rfl⟩
+    exact ⟨.inl a, .inr i, ha, rfl, rfl⟩
+
+private theorem map_incidenceGraph_not_adj_same_side {A X I J : Type*}
+    (f : A ↪ X) (g : I ↪ J) (L : I → Set A) {x y : X ⊕ J}
+    (hxy : x.isLeft = y.isLeft) : ¬ ((incidenceGraph L).map (f.sumMap g)).Adj x y := by
+  intro h
+  obtain ⟨a, b, hab, rfl, rfl⟩ := (map_adj _ _ _ _).mp h
+  cases a <;> cases b <;> first | exact hab | cases hxy
+
+private theorem incidenceGraph_gluedBags {A B X I J : Type*} (p : OnePoint A B X)
+    (L : I → Set A) (R : J → Set B) :
+    incidenceGraph (gluedBags p L R) =
+      (incidenceOnePoint p).graph (incidenceGraph L) (incidenceGraph R) := by
+  have cross (x : X) (k : I ⊕ J) :
+      (incidenceGraph (gluedBags p L R)).Adj (.inl x) (.inr k) ↔
+        ((incidenceOnePoint p).graph (incidenceGraph L) (incidenceGraph R)).Adj
+          (.inl x) (.inr k) := by
+    change x ∈ gluedBags p L R k ↔
+      ((incidenceGraph L).map (p.left.sumMap Function.Embedding.inl)).Adj _ _ ∨
+      ((incidenceGraph R).map (p.right.sumMap Function.Embedding.inr)).Adj _ _
+    rw [map_incidenceGraph, map_incidenceGraph]
+    cases k <;> simp [gluedBags]
+  have nonadj {x y : X ⊕ (I ⊕ J)} (hxy : x.isLeft = y.isLeft) :
+      ¬ ((incidenceOnePoint p).graph (incidenceGraph L) (incidenceGraph R)).Adj x y := by
+    intro h
+    rcases h with h | h
+    · exact map_incidenceGraph_not_adj_same_side p.left Function.Embedding.inl L hxy h
+    · exact map_incidenceGraph_not_adj_same_side p.right Function.Embedding.inr R hxy h
+  ext (x | i) (y | j)
+  · exact iff_of_false (fun h => h) (nonadj rfl)
+  · exact cross x j
+  · exact (cross y i).trans (adj_comm _ _ _)
+  · exact iff_of_false (fun h => h) (nonadj rfl)
+
+private theorem twoBags_glue_left {A B X I J : Type*} (p : OnePoint A B X)
+    (L : I → Set A) (R : J → Set B) {a : A} (ha : a ≠ p.a) :
+    InTwoBags (gluedBags p L R) (p.left a) ↔ InTwoBags L a := by
+  have noRight (j : J) : p.left a ∉ p.right '' R j := by
+    rintro ⟨b, _, hb⟩
+    exact ha ((p.identify a b).mp hb.symm).1
+  constructor
+  · rintro ⟨i | i, j | j, hij, hi, hj⟩
+    · exact ⟨i, j, fun h => hij (congrArg Sum.inl h),
+        p.left.injective.mem_set_image.mp hi, p.left.injective.mem_set_image.mp hj⟩
+    · exact (noRight j hj).elim
+    · exact (noRight i hi).elim
+    · exact (noRight i hi).elim
+  · rintro ⟨i, j, hij, hi, hj⟩
+    exact ⟨.inl i, .inl j, fun h => hij (Sum.inl.inj h),
+      Set.mem_image_of_mem _ hi, Set.mem_image_of_mem _ hj⟩
+
+private theorem twoBags_glue_right {A B X I J : Type*} (p : OnePoint A B X)
+    (L : I → Set A) (R : J → Set B) {b : B} (hb : b ≠ p.b) :
+    InTwoBags (gluedBags p L R) (p.right b) ↔ InTwoBags R b := by
+  have noLeft (i : I) : p.right b ∉ p.left '' L i := by
+    rintro ⟨a, _, ha⟩
+    exact hb ((p.identify a b).mp ha).2
+  constructor
+  · rintro ⟨i | i, j | j, hij, hi, hj⟩
+    · exact (noLeft i hi).elim
+    · exact (noLeft i hi).elim
+    · exact (noLeft j hj).elim
+    · exact ⟨i, j, fun h => hij (congrArg Sum.inr h),
+        p.right.injective.mem_set_image.mp hi, p.right.injective.mem_set_image.mp hj⟩
+  · rintro ⟨i, j, hij, hi, hj⟩
+    exact ⟨.inr i, .inr j, fun h => hij (Sum.inr.inj h),
+      Set.mem_image_of_mem _ hi, Set.mem_image_of_mem _ hj⟩
+
+namespace BlockIncidence
+
+theorem vertex_mem_bag {G : SimpleGraph V} [Nontrivial V]
+    (D : BlockIncidence G) (hG : G.Connected) (v : V) : ∃ i, v ∈ D.bag i := by
+  obtain ⟨w, hw⟩ := exists_ne v
+  obtain ⟨z, hz⟩ := (hG v w).nonempty_neighborSet_left hw.symm
+  obtain ⟨i, hi, _⟩ := D.cover_edge hz
+  exact ⟨i, hi⟩
+
+private def glue {A B : Type u} [Finite A] [Finite B] [Finite V]
+    [Nontrivial A] [Nontrivial B] (p : OnePoint A B V)
+    {H : SimpleGraph A} {K : SimpleGraph B} (hH : H.Connected) (hK : K.Connected)
+    (L : BlockIncidence H) (R : BlockIncidence K) : BlockIncidence (p.graph H K) := by
+  letI := Fintype.ofFinite V
+  letI := Fintype.ofFinite A
+  letI := Fintype.ofFinite B
+  letI : Fintype L.Index := @Fintype.ofFinite _ L.finiteIndex
+  letI : Fintype R.Index := @Fintype.ofFinite _ R.finiteIndex
+  refine
+    { Index := L.Index ⊕ R.Index
+      finiteIndex := inferInstance
+      bag := gluedBags p L.bag R.bag
+      block := ?_
+      cover_edge := ?_
+      isTree := ?_
+      cut_iff := ?_ }
+  · rintro (i | j)
+    · exact (L.block i).image (leftGraphEmbedding p H K)
+    · have hb := (R.block j).image (leftGraphEmbedding p.swap K H)
+      change IsInducedBlock (p.swap.graph K H) (p.right '' R.bag j) at hb
+      exact p.swap_graph H K ▸ hb
+  · intro v w h
+    change (H.map p.left).Adj v w ∨ (K.map p.right).Adj v w at h
+    rcases h with h | h
+    · obtain ⟨a, b, hab, rfl, rfl⟩ := (map_adj _ _ _ _).mp h
+      obtain ⟨i, ha, hb⟩ := L.cover_edge hab
+      exact ⟨.inl i, Set.mem_image_of_mem _ ha, Set.mem_image_of_mem _ hb⟩
+    · obtain ⟨a, b, hab, rfl, rfl⟩ := (map_adj _ _ _ _).mp h
+      obtain ⟨j, ha, hb⟩ := R.cover_edge hab
+      exact ⟨.inr j, Set.mem_image_of_mem _ ha, Set.mem_image_of_mem _ hb⟩
+  · rw [incidenceGraph_gluedBags]
+    exact onePoint_isTree (incidenceOnePoint p) L.isTree R.isTree
+  · intro v
+    have root : InTwoBags (gluedBags p L.bag R.bag) (p.left p.a) := by
+      obtain ⟨i, hi⟩ := L.vertex_mem_bag hH p.a
+      obtain ⟨j, hj⟩ := R.vertex_mem_bag hK p.b
+      exact ⟨.inl i, .inr j, Sum.inl_ne_inr, Set.mem_image_of_mem _ hi,
+        p.root_eq.symm ▸ Set.mem_image_of_mem _ hj⟩
+    rcases p.cover v with ⟨a, rfl⟩ | ⟨b, rfl⟩
+    · by_cases ha : a = p.a
+      · subst a
+        exact iff_of_true (p.not_connected_delete_root H K) root
+      · exact (not_congr (p.connected_delete_left_iff H K hK ha)).trans
+          ((L.cut_iff a).trans (twoBags_glue_left p L.bag R.bag ha).symm)
+    · by_cases hb : b = p.b
+      · subst b
+        rw [← p.root_eq]
+        exact iff_of_true (p.not_connected_delete_root H K) root
+      · have hc := p.swap.connected_delete_left_iff K H hH hb
+        rw [p.swap_graph] at hc
+        exact (not_congr hc).trans
+          ((R.cut_iff b).trans (twoBags_glue_right p L.bag R.bag hb).symm)
+
+private def single {G : SimpleGraph V} (hG : G.Connected) (hV : 2 ≤ Nat.card V)
+    (h : ∀ v, (G.induce ({v}ᶜ : Set V)).Connected) : BlockIncidence G := by
+  let bag : PUnit.{u+1} → Set V := fun _ => Set.univ
+  refine
+    { Index := PUnit.{u+1}
+      finiteIndex := inferInstance
+      bag := bag
+      block := fun _ => ⟨?_, G.induceUnivIso.connected_iff.mpr hG, ?_⟩
+      cover_edge := fun {_ _} _ => ⟨PUnit.unit, Set.mem_univ _, Set.mem_univ _⟩
+      isTree := ?_
+      cut_iff := ?_ }
+  · exact (Nat.card_congr (Equiv.Set.univ V)).symm ▸ hV
+  · intro v
+    have hb : Set.BijOn G.induceUnivIso ({v}ᶜ : Set (Set.univ : Set V))
+        ({v.val}ᶜ : Set V) := by
+      convert G.induceUnivIso.toEquiv.bijective.bijOn_preimage (t := ({v.val}ᶜ : Set V)) using 1
+      ext x
+      simp [Subtype.ext_iff]
+    exact (G.induceUnivIso.induce hb).connected_iff.mpr (h v.val)
+  · have he : incidenceGraph bag = starGraph (.inr PUnit.unit) := by
+      ext (v | i) (w | j) <;> simp [incidenceGraph, starGraph_adj, bag]
+    exact he.symm ▸ isTree_starGraph _
+  · intro v
+    constructor
+    · exact fun hv => (hv (h v)).elim
+    · rintro ⟨i, j, hij, _, _⟩ hv
+      exact hij (Subsingleton.elim i j)
+
+theorem nontrivial_of_two_le [Finite V] (h : 2 ≤ Nat.card V) : Nontrivial V := by
+  letI := Fintype.ofFinite V
+  apply Fintype.one_lt_card_iff_nontrivial.mp
+  rw [← Nat.card_eq_fintype_card]
+  exact h
+
+/-- A connected finite graph with at least two vertices admits an induced block
+decomposition with a tree as its vertex–block incidence graph. -/
+theorem exists_blockIncidence [Finite V] {G : SimpleGraph V}
+    (hG : G.Connected) (hV : 2 ≤ Nat.card V) : Nonempty (BlockIncidence G) := by
+  classical
+  suffices ∀ n, ∀ (W : Type u) [Finite W] (F : SimpleGraph W),
+      Nat.card W = n → 2 ≤ Nat.card W → F.Connected → Nonempty (BlockIncidence F) from
+    this _ V G rfl hV hG
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro W inst F hn hw hF
+    by_cases ha : ∀ v, (F.induce ({v}ᶜ : Set W)).Connected
+    · exact ⟨single hF hw ha⟩
+    · push Not at ha
+      obtain ⟨v, hv⟩ := ha
+      let := nontrivial_of_two_le hw
+      obtain ⟨A, B, p, _, he, hA, hB, hAc, hBc, hAlt, hBlt⟩ := exists_cutSplit hF hv
+      obtain ⟨L⟩ := ih (Nat.card A) (hn ▸ hAlt) A (F.induce A) rfl hAc hA
+      obtain ⟨R⟩ := ih (Nat.card B) (hn ▸ hBlt) B (F.induce B) rfl hBc hB
+      let := nontrivial_of_two_le hAc
+      let := nontrivial_of_two_le hBc
+      exact ⟨he.symm ▸ glue p hA hB L R⟩
+
+/-- Distinct vertices cannot belong together to two different blocks. -/
+theorem eq_index_of_mem_pair {G : SimpleGraph V} (D : BlockIncidence G)
+    {v w : V} (hvw : v ≠ w) {i j : D.Index}
+    (hvi : v ∈ D.bag i) (hwi : w ∈ D.bag i)
+    (hvj : v ∈ D.bag j) (hwj : w ∈ D.bag j) : i = j := by
+  let via (k : D.Index) (hv : v ∈ D.bag k) (hw : w ∈ D.bag k) :
+      (incidenceGraph D.bag).Path (.inl v) (.inl w) := by
+    have hvk : (incidenceGraph D.bag).Adj (.inl v) (.inr k) := hv
+    have hkw : (incidenceGraph D.bag).Adj (.inr k) (.inl w) := hw
+    exact ⟨.cons hvk hkw.toWalk, hkw.isPath_toWalk.cons (by simp [Adj.toWalk, hvw])⟩
+  have he := (D.isTree.isAcyclic.subsingleton_path (.inl v) (.inl w)).elim
+    (via i hvi hwi) (via j hvj hwj)
+  exact Sum.inr.inj (congrArg (fun p => p.val.getVert 1) he)
+
+end BlockIncidence
+
+end D5.S3.Combinatorics.Graph

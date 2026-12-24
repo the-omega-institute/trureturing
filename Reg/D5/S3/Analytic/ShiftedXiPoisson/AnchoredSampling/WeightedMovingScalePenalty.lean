@@ -24,15 +24,15 @@ open WeightedTransitionQuadratic (interiorDesign interiorDesign_mem)
 open Asymptotics Filter LeanInformationAudit Set
 open scoped Asymptotics Topology
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ × ℝ)
     (fun _ => ℝ × ℝ) (fun _ => ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ w z => weightedCost w.1 w.2.1 (w.1 - w.2.2.2) w.2.2.1 z.1 z.2)
     (fun e => nomatch e)
 
-private def zeroReadout : Realization signature :=
+def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private def penaltyArena : Arena where
@@ -96,7 +96,7 @@ private theorem zero_readout_rejected : ¬ penaltyArena.Law zeroReadout := by
   have hle := le_of_mul_le_mul_right ht₁ hsq
   linarith
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro _
   have ht : (1 / 2 : ℝ) ∈ Ioc 0 (1 / 2 : ℝ) := by norm_num
   have h := (weighted_outer_early_scale (α := 1) (β := 1) (γ := 0)

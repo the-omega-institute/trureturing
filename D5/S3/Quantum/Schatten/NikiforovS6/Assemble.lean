@@ -16,10 +16,9 @@ namespace D5.S3.Quantum.Schatten.NikiforovS6
 
 open Matrix D5.S3.QuadraticForms.ActualSignature
 
-/-- A checked catalog covering every normalized core by relabeling excludes
-every real symmetric sign matrix with precisely six equal nonzero singular values. -/
-theorem refute_from_catalog (rows : List CatalogRow)
-    (hrows : rows.all CatalogRow.check = true)
+/-- Each effective row certificate and full orbit coverage suffice to exclude the spectral claim. -/
+theorem refute_from_evidence (rows : List CatalogRow)
+    (hrows : rows.all (fun r => r.evidence.check r.code) = true)
     (hcover : ∀ c < 32768, (codeMask (orbitCodes (rows.map CatalogRow.code))).testBit c = true) :
     ¬ claim := by
   rintro ⟨n, A, hA, hSign, hrank, s, hs, hf⟩
@@ -67,11 +66,21 @@ theorem refute_from_catalog (rows : List CatalogRow)
   have hs' := (principal_core_signature hX g hd' hSchur').symm.trans hsig
   rw [hB] at hd' hs'
   obtain ⟨D, es, hcheck⟩ := core_evidence_sound row.code row.evidence
-    (Bool.and_eq_true_iff.mp (List.all_eq_true.mp hrows row hrow)).2 hd' hs'
+    (List.all_eq_true.mp hrows row hrow) hd' hs'
   have hparts := Bool.and_eq_true_iff.mp hcheck
   have hD := (Bool.and_eq_true_iff.mp hparts.1).1
   obtain ⟨W⟩ := weight_model_from_matrix hn hX hxSign hxt hxj hs hsval hxflat g hg
     row.code hB hSchur' D hD
   exact check_core_sound row.code D es hcheck W
+
+/-- A catalog checked for both canonical representatives and effective row certificates refutes the claim. -/
+theorem refute_from_catalog (rows : List CatalogRow)
+    (hrows : rows.all CatalogRow.check = true)
+    (hcover : ∀ c < 32768, (codeMask (orbitCodes (rows.map CatalogRow.code))).testBit c = true) :
+    ¬ claim := by
+  apply refute_from_evidence rows _ hcover
+  apply List.all_eq_true.mpr
+  intro row hrow
+  exact (Bool.and_eq_true_iff.mp (List.all_eq_true.mp hrows row hrow)).2
 
 end D5.S3.Quantum.Schatten.NikiforovS6

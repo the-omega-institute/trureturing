@@ -80,7 +80,7 @@ private theorem innerPartial_analytic {f : Param → ℝ} {p : Param}
   exact (hc.fderiv (show ContDiffAt ℝ ω pr p by dsimp only [pr]; fun_prop) (by simp)).clm_apply
     (g := fun _ => (1 : ℝ)) contDiffAt_const
 
-private theorem scaleOneInnerCost_analytic {α β x : ℝ} (hx : 0 < x) (hx₁ : x < 1) :
+theorem scaleOneInnerCost_analytic {α β x : ℝ} (hx : 0 < x) (hx₁ : x < 1) :
     ContDiffAt ℝ ω (scaleOneInnerCost α β) x := by
   have hs : ContDiffAt ℝ ω (fun z : ℝ => Real.sqrt (1 - z)) x :=
     (Real.contDiffAt_sqrt (sub_pos.mpr hx₁).ne').comp x (by fun_prop)
@@ -257,13 +257,11 @@ private theorem reduced_coefficient_derivatives {α x a : ℝ} {A : ℝ → ℝ}
     field_simp [hs]
     ring
 
-private theorem correction_base {α β x : ℝ} (hx : 0 < x) (hx₁ : x < 1)
+/-- The inner first-order condition at the weighted threshold. -/
+theorem inner_cost_first_order_at_threshold {α β x : ℝ} (hx : 0 < x) (hx₁ : x < 1)
     (hstat : innerEquation α β (0, (x, 0)) = 0) :
-    let D := 4 * scaleOneInnerCost α β x + α * (2 - x)
-    innerPartial (correctionU α β) (0, (x, 0)) = 3 * D / (2 * (1 - x) ^ 3) ∧
-    innerPartial correctionV (0, (x, 0)) = 3 / (1 - x) ^ 2 := by
+    (1 - x) * deriv (scaleOneInnerCost α β) x = -scaleOneInnerCost α β x - α / 4 := by
   let A := scaleOneInnerCost α β
-  let D := fun y => 4 * A y + α * (2 - y)
   let a := deriv A x
   have hdA : HasDerivAt A a x :=
     ((scaleOneInnerCost_analytic (α := α) (β := β) hx hx₁).differentiableAt (by simp)).hasDerivAt
@@ -281,7 +279,20 @@ private theorem correction_base {α β x : ℝ} (hx : 0 < x) (hx₁ : x < 1)
   rw [hbase.deriv_eq, he.deriv] at hstat
   have hs := (sub_pos.mpr hx₁).ne'
   field_simp [hs] at hstat
-  have hAstat : (1 - x) * a = -A x - α / 4 := by linarith only [hstat]
+  exact by linarith only [hstat]
+
+private theorem correction_base {α β x : ℝ} (hx : 0 < x) (hx₁ : x < 1)
+    (hstat : innerEquation α β (0, (x, 0)) = 0) :
+    let D := 4 * scaleOneInnerCost α β x + α * (2 - x)
+    innerPartial (correctionU α β) (0, (x, 0)) = 3 * D / (2 * (1 - x) ^ 3) ∧
+    innerPartial correctionV (0, (x, 0)) = 3 / (1 - x) ^ 2 := by
+  let A := scaleOneInnerCost α β
+  let D := fun y => 4 * A y + α * (2 - y)
+  let a := deriv A x
+  have hdA : HasDerivAt A a x :=
+    ((scaleOneInnerCost_analytic (α := α) (β := β) hx hx₁).differentiableAt (by simp)).hasDerivAt
+  have hAstat : (1 - x) * a = -A x - α / 4 :=
+    inner_cost_first_order_at_threshold hx hx₁ hstat
   obtain ⟨hU, hV⟩ := reduced_coefficient_derivatives hx₁ hdA hAstat
   have hUeq : (fun y => correctionU α β (0, (y, 0))) =ᶠ[𝓝 x]
       fun y => (8 - 2 * y) * D y / (4 * (1 - y) ^ 2) := by

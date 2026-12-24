@@ -9,6 +9,7 @@ claim: "The paper proves lower bounds on the skewness of distributions bounded o
 strata_touched:
   - D5/S3/Analytic/MomentMinors/BoundedFifthMomentLimit
   - D5/S3/Analytic/MomentMinors/BoundedKurtosisLimitRefutation
+  - D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingComposition
 license: citation-only
 triage: anchor
 ---

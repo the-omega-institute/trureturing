@@ -43,13 +43,18 @@ def gh_read(*args):
             for line in lines[1:]:
                 name, _, value = line.partition(":")
                 headers[name.lower()] = value.strip()
-        if not result.returncode:
+        graphql_limit = False
+        if args[:2] == ("api", "graphql") and status == "200":
+            errors = json.loads(body).get("errors", [])
+            graphql_limit = any(error.get("type") == "RATE_LIMITED"
+                                or "rate limit" in error.get("message", "").lower() for error in errors)
+        if not result.returncode and not graphql_limit:
             return body, headers
-        message = result.stderr.decode(errors="replace").strip()
+        message = result.stderr.decode(errors="replace").strip() or "GitHub GraphQL rate limit exceeded"
         if status is None:
             match = re.search(r"HTTP (\d{3})", message)
             status = match[1] if match else None
-        limited = status == "429" or (status == "403" and (
+        limited = graphql_limit or status == "429" or (status == "403" and (
             "rate limit" in message.lower() or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"))
         if not limited or attempt == 3:
             raise RuntimeError(message)

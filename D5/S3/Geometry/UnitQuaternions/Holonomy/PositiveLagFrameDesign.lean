@@ -793,4 +793,149 @@ theorem one_or_two_singular (n : ℕ) (small : n = 1 ∨ n = 2) (w : ℕ → ℝ
     rw [rootClock_reads_floor 2 (by decide) w mass]
     norm_num [singular_gain]
 
+/-- An equally timed clock retains one sign at the origin and weights every
+positive delay by its corresponding cosine. -/
+noncomputable def commonLiftScore (n : ℕ) (a : ℕ → ℝ) (θ : ℝ) : ℝ :=
+  a 0 + polynomial n (fun k => a (k+1)) θ
+
+/-- Nonnegativity of an equally timed score forces the sharp origin weight. -/
+theorem common_lift_origin_floor (n : ℕ) (a : ℕ → ℝ)
+    (mass : ∑ k ∈ Finset.range (n+1), a k = 1)
+    (stable : ∀ θ, 0 ≤ commonLiftScore n a θ) :
+    1/((n:ℝ)+1) ≤ a 0 := by
+  have mass' : a 0+(∑ k ∈ Finset.range n, a (k+1))=1 := by
+    rw [Finset.sum_range_succ'] at mass
+    linarith
+  have sumNonnegative : 0 ≤ ∑ j ∈ Finset.range n, commonLiftScore n a ((j+1:ℕ)*seed n) :=
+    Finset.sum_nonneg fun j _ => stable _
+  have sumTail :
+      (∑ j ∈ Finset.range n, polynomial n (fun k => a (k+1)) ((j+1:ℕ)*seed n)) =
+        -(∑ k ∈ Finset.range n, a (k+1)) := by
+    simp only [polynomial]
+    rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [← Finset.mul_sum]
+    have kn := Finset.mem_range.mp hk
+    have nn : (n:ℝ) ≠ 0 := by exact_mod_cast (show n≠0 by omega)
+    have mean := nonidentity_root_mean n (k+1) (by omega) (by omega)
+    have total :
+        ∑ j ∈ Finset.range n, Real.cos ((k+1:ℕ)*((j+1:ℕ)*seed n)) = -1 := by
+      apply (div_left_inj' nn).1
+      simpa [neg_div] using mean
+    rw [total, mul_neg, mul_one]
+  simp only [commonLiftScore, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
+    nsmul_eq_mul, sumTail] at sumNonnegative
+  apply (div_le_iff₀ (by positivity : 0 < (n:ℝ)+1)).2
+  linarith
+
+/-- Only the normalized Fejér weights attain the sharp origin floor, and
+the corresponding score is nonnegative at every phase. -/
+theorem common_lift_origin_equality (n : ℕ) (hn : 0 < n) (a : ℕ → ℝ)
+    (mass : ∑ k ∈ Finset.range (n+1), a k = 1)
+    (origin : a 0=1/((n:ℝ)+1)) :
+    (∀ θ, 0 ≤ commonLiftScore n a θ) ↔
+      ∀ k : ℕ, 1 ≤ k → k ≤ n → a k = 2*((n:ℝ)+1-k)/((n:ℝ)+1)^2 := by
+  have np : (0:ℝ)<n := by exact_mod_cast hn
+  have np1 : 0 < (n:ℝ)+1 := by positivity
+  let scale := ((n:ℝ)+1)/n
+  have sc : 0 < scale := div_pos np1 np
+  let w (k : ℕ) := scale * a (k+1)
+  have normal : ∑ k ∈ Finset.range n, w k=1 := by
+    have sums : (∑ k ∈ Finset.range n, a (k+1))=1-a 0 := by
+      rw [Finset.sum_range_succ'] at mass
+      linarith
+    simp only [w, ← Finset.mul_sum, sums, origin, scale]
+    field_simp [np.ne',np1.ne']
+    ring
+  have constant : scale*a 0=1/(n:ℝ) := by
+    rw [origin]
+    dsimp [scale]
+    field_simp [np.ne',np1.ne']
+  have scaled (θ : ℝ) : scale*commonLiftScore n a θ=1/(n:ℝ)+polynomial n w θ := by
+    rw [commonLiftScore,mul_add, constant]
+    unfold polynomial
+    rw [Finset.mul_sum]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro k hk
+    change scale * (a (k + 1) * _) = (scale * a (k + 1)) * _
+    ring
+  have triangleFloor (θ : ℝ) : 0 ≤ 1/(n:ℝ)+polynomial n (triangle n) θ := by
+    rw [polynomial, triangle_positive_square hn]
+    exact div_nonneg (Complex.normSq_nonneg _) (by positivity)
+  constructor
+  · intro stable k kp kn
+    have floorW (θ : ℝ) : 0 ≤ 1/(n:ℝ)+polynomial n w θ := by
+      rw [← scaled]
+      exact mul_nonneg sc.le (stable θ)
+    have r := unique_floor_weights n w (triangle n) normal (triangle_normalized hn) floorW triangleFloor (k-1) (by omega)
+    change scale * a (k-1+1) = triangle n (k-1) at r
+    rw [show k-1+1=k by omega] at r
+    unfold triangle at r
+    push_cast [Nat.cast_sub kp] at r
+    dsimp [scale] at r
+    field_simp [np.ne', np1.ne'] at r ⊢
+    nlinarith
+  · intro coeff θ
+    have wEq (j : ℕ) (hj : j<n) : w j=triangle n j := by
+      change scale * a (j+1)=triangle n j
+      rw [coeff (j+1) (by omega) (by omega),triangle]
+      dsimp [scale]
+      push_cast
+      field_simp [np.ne',np1.ne']
+      ring
+    have floor : 0 ≤ scale*commonLiftScore n a θ := by
+      rw [scaled]
+      have pEq : polynomial n w θ=polynomial n (triangle n) θ := by
+        unfold polynomial
+        apply Finset.sum_congr rfl
+        intro j hj
+        rw [wEq j (Finset.mem_range.mp hj)]
+      rw [pEq]
+      exact triangleFloor θ
+    exact nonneg_of_mul_nonneg_right floor sc
+
+/-- Each of the 64 ordered pairs of trigram labels schedules one exposure
+at the ordinary absolute difference of its two labels. -/
+theorem eight_exposure_address_counts (d : Fin 8) :
+    (Finset.univ.filter fun p : Fin 8 × Fin 8 =>
+      p.1.val-p.2.val+(p.2.val-p.1.val)=d.val).card =
+      (![8,14,12,10,8,6,4,2] : Fin 8 → ℕ) d := by
+  fin_cases d <;> decide
+
+/-- Normalized exposure weights for the ordinary difference of two trigram labels. -/
+noncomputable def eightExposureWeight (k : ℕ) : ℝ :=
+  ((Finset.univ.filter fun p : Fin 8 × Fin 8 =>
+    p.1.val-p.2.val+(p.2.val-p.1.val)=k).card : ℝ) / 64
+
+/-- The equally spaced eight-exposure schedule from all ordered addresses is normalized,
+has nonnegative cosine score at every phase, and attains the sharp origin share. -/
+theorem eight_exposure_schedule_attains :
+    (∑ k ∈ Finset.range (7+1), eightExposureWeight k) = 1 ∧
+      (∀ θ, 0 ≤ commonLiftScore 7 eightExposureWeight θ) ∧
+      eightExposureWeight 0 = 1/8 := by
+  have counts (d : Fin 8) :
+      eightExposureWeight d.val = ((![8,14,12,10,8,6,4,2] : Fin 8 → ℕ) d : ℝ) / 64 := by
+    unfold eightExposureWeight
+    rw [eight_exposure_address_counts d]
+  have weights (k : ℕ) (hk : k < 8) :
+      eightExposureWeight k = ((![8,14,12,10,8,6,4,2] : Fin 8 → ℕ) ⟨k,hk⟩ : ℝ) / 64 :=
+    counts ⟨k,hk⟩
+  have w0 : eightExposureWeight 0 = 8/64 := by simpa using weights 0 (by decide)
+  have w1 : eightExposureWeight 1 = 14/64 := by simpa using weights 1 (by decide)
+  have w2 : eightExposureWeight 2 = 12/64 := by simpa using weights 2 (by decide)
+  have w3 : eightExposureWeight 3 = 10/64 := by simpa using weights 3 (by decide)
+  have w4 : eightExposureWeight 4 = 8/64 := by simpa using weights 4 (by decide)
+  have w5 : eightExposureWeight 5 = 6/64 := by simpa using weights 5 (by decide)
+  have w6 : eightExposureWeight 6 = 4/64 := by simpa using weights 6 (by decide)
+  have w7 : eightExposureWeight 7 = 2/64 := by simpa using weights 7 (by decide)
+  have mass : (∑ k ∈ Finset.range (7+1), eightExposureWeight k) = 1 := by
+    norm_num [Finset.sum_range_succ, w0, w1, w2, w3, w4, w5, w6, w7]
+  have origin : eightExposureWeight 0 = 1/8 := by rw [w0]; norm_num
+  refine ⟨mass, ?_, origin⟩
+  apply (common_lift_origin_equality 7 (by decide) eightExposureWeight mass (by norm_num; exact origin)).mpr
+  intro k lower upper
+  interval_cases k <;> norm_num [w1, w2, w3, w4, w5, w6, w7]
+
 end D5.S3.Geometry.UnitQuaternions.Holonomy.PositiveLagFrameDesign

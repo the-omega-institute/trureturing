@@ -66,7 +66,8 @@ private theorem trace_pauli_word (a b c : PauliLabel 2) :
       contradiction
     simp [h₀, h₁, h]
 
-private def processTable (Λ : QubitMap 2) : JointTable :=
+/-- The joint Pauli table from the diagonal of the process matrix. -/
+def processTable (Λ : QubitMap 2) : JointTable :=
   fun i j => realTwirlWeight Λ ((finTwoArrowEquiv (Fin 4)).symm (i, j))
 
 private theorem process_table_probability (Λ : QubitMap 2)
@@ -333,6 +334,34 @@ private theorem coefficient_col (m : JointTable) (a : Fin 4) :
     show ∀ i, sign 0 i = 1 from fun i => by simp [sign], one_mul, Finset.sum_mul]
   exact Finset.sum_comm
 
+/-- The diagonal of the process matrix supplies a single joint table for both local
+laws, every signed axis pair, and the uniform Bell difference law. -/
+theorem operational_pauli_process_table
+    (channel : QuantumChannel (QubitIndex 2) (QubitIndex 2)) :
+    let Λ := matrixOfChannel channel
+    let q := bellDifferenceLaw Λ
+    let m := processTable Λ
+    HasMarginals (tomographicLaw (fun a => signedReadout Λ a 0))
+      (tomographicLaw (signedReadout Λ 0)) m ∧
+    (∑ i, ∑ j, m i j) = 1 ∧
+    (∀ a b, signedReadout Λ a b = coefficient m (a, b)) ∧
+    q = xorWeight m := by
+  let Λ := matrixOfChannel channel
+  have hprob := process_table_probability Λ (matrixOfChannel_cp channel) (matrixOfChannel_tp channel)
+  have hread (a b : Fin 4) : signedReadout Λ a b = coefficient (processTable Λ) (a, b) := by
+    rw [signed_readout_eq_transfer, diagonal_transfer_eq_coefficient]
+    rfl
+  refine ⟨⟨hprob.1, ?_, ?_⟩, hprob.2, hread,
+    bell_xor_law_eq_process_table Λ⟩
+  · intro i
+    change (∑ j, processTable Λ i j) = tomographicLaw (fun a => signedReadout Λ a 0) i
+    simpa only [hread, coefficient_row] using
+      (tomographicLaw_inverse (fun i => ∑ j, processTable Λ i j) i).symm
+  · intro j
+    change (∑ i, processTable Λ i j) = tomographicLaw (fun a => signedReadout Λ 0 a) j
+    simpa only [hread, coefficient_col] using
+      (tomographicLaw_inverse (fun j => ∑ i, processTable Λ i j) j).symm
+
 /-- One normalized Pauli table gives both local laws, all signed axis pairs, and the Bell
 difference law of the same fixed two-qubit channel. -/
 theorem universal_pauli_calibration (channel : QuantumChannel (QubitIndex 2) (QubitIndex 2)) :
@@ -344,20 +373,6 @@ theorem universal_pauli_calibration (channel : QuantumChannel (QubitIndex 2) (Qu
       (∑ i, ∑ j, m i j) = 1 ∧
       (∀ a b, signedReadout Λ a b = coefficient m (a, b)) ∧
       q = xorWeight m := by
-  let Λ := matrixOfChannel channel
-  have hprob := process_table_probability Λ (matrixOfChannel_cp channel) (matrixOfChannel_tp channel)
-  have hread (a b : Fin 4) : signedReadout Λ a b = coefficient (processTable Λ) (a, b) := by
-    rw [signed_readout_eq_transfer, diagonal_transfer_eq_coefficient]
-    rfl
-  refine ⟨processTable Λ, ⟨hprob.1, ?_, ?_⟩, hprob.2, hread,
-    bell_xor_law_eq_process_table Λ⟩
-  · intro i
-    change (∑ j, processTable Λ i j) = tomographicLaw (fun a => signedReadout Λ a 0) i
-    simpa only [hread, coefficient_row] using
-      (tomographicLaw_inverse (fun i => ∑ j, processTable Λ i j) i).symm
-  · intro j
-    change (∑ i, processTable Λ i j) = tomographicLaw (fun a => signedReadout Λ 0 a) j
-    simpa only [hread, coefficient_col] using
-      (tomographicLaw_inverse (fun j => ∑ i, processTable Λ i j) j).symm
+  exact ⟨_, operational_pauli_process_table channel⟩
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell

@@ -6,7 +6,7 @@
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Certificate.check15_orderFour; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Size5Second8.check15_4_size5_second8
    digest: Length-fifteen checker rejection at order 4, first-group size 5 and second offset 8. -/
 
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 /-! The length-fifteen certificate for size 5 and second offset 8 at order four. -/
 
@@ -18,17 +18,17 @@ set_option Elab.async false
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 open OrderFour
 
-private def groups : List Split := firstGroups 5 8
+private def groups : List Split := known_first_groups 5, 8
 private def check : Split → Bool := checkGroupBits
 
 private theorem slice1 : checkSlice groups check 4 0 = false := by
-  decide +kernel
+  check_order_four_slice
 
 private theorem slice2 : checkSlice groups check 4 1 = false := by
-  decide +kernel
+  check_order_four_slice
 
 private theorem slice3 : checkSlice groups check 4 2 = false := by
-  decide +kernel
+  check_order_four_slice
 
 private theorem allGroups : groups.any check = false := by
   apply reject_slices groups check (width := 4) (count := 3) (by decide) (by decide +kernel)

@@ -273,4 +273,65 @@ def signedTransferRegistration :
   familyRecord := none
   options := #[] }
 
+
+abbrev tableArena : Arena where
+  signature := bellSignature
+  Law model := ∀ channel : Channel,
+    let Λ := matrixOfChannel channel
+    let q := model.readout () () channel
+    let m := processTable Λ
+    HasMarginals (tomographicLaw (fun a => signedReadout Λ a 0))
+      (tomographicLaw (signedReadout Λ 0)) m ∧
+    (∑ i, ∑ j, m i j) = 1 ∧
+    (∀ a b, signedReadout Λ a b = coefficient m (a, b)) ∧
+    q = xorWeight m
+
+private theorem tableRejectedLaw : ¬ tableArena.Law bellRejected := by
+  intro h
+  apply rejectedLaw
+  intro channel
+  exact ⟨_, h channel⟩
+
+def tableSource : Registration tableArena (type_of% @operational_pauli_process_table) where
+  actual := bellActual
+  bridge := Iff.rfl
+  variation := ⟨@operational_pauli_process_table, bellRejected, tableRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity tableArena.Law
+    bellActual bellRejected tableRejectedLaw
+  dependence := dependence
+
+def tableRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@operational_pauli_process_table) (Realization bellSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell.tableUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell.tableSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨tableArena⟩
+  objectArena := .source ⟨tableArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source tableArena ⟨tableSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize bellSignature
+    (fun _ _ channel => bellDifferenceLaw (matrixOfChannel channel)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell

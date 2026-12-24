@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
+/-! # Cubical integration and continuous correlation -/
+
 open Filter MeasureTheory Set
 open scoped BigOperators ENNReal Topology
 
@@ -151,6 +153,15 @@ private theorem integrableOn_gridCell (n : ℕ) (h : (ι → Fin (n + 1)) → �
   exact (integrableOn_const (C := h u) hfin).congr_fun
     (gridIndex_eq_on_cell n h u).symm (measurableSet_gridCell n u)
 
+private theorem integrableOn_gridIndex (n : ℕ) (h : (ι → Fin (n + 1)) → ℝ) :
+    IntegrableOn (fun z : ι → ℝ => h (fun i => gridIndex n (z i))) unitCube := by
+  classical
+  rw [cube_eq_iUnion_gridCell n]
+  have heq : (⋃ u, gridCell n u : Set (ι → ℝ)) =
+      ⋃ u ∈ (Finset.univ : Finset (ι → Fin (n + 1))), gridCell n u := by simp
+  rw [heq]
+  exact integrableOn_finset_iUnion.2 fun u _ => integrableOn_gridCell n h u
+
 /-- Integrating a function constant on each half-open cubical cell amounts to a
 uniform finite sum, including when the coordinate set is empty. -/
 theorem integral_gridIndex [DecidableEq ι] (n : ℕ) (h : (ι → Fin (n + 1)) → ℝ) :
@@ -219,6 +230,85 @@ private theorem ae_coord_ne (i : ι) (t : ℝ) :
   rw [volume_pi]
   exact Measure.ae_eval_ne (fun _ : ι => (volume : Measure ℝ)) i t
 
+omit [Fintype ι] in
+private theorem measurableSet_unitCube [Countable ι] : MeasurableSet (unitCube : Set (ι → ℝ)) :=
+  MeasurableSet.pi countable_univ fun _ _ => measurableSet_Ico
+
+private theorem finiteMeasure_unitCube :
+    IsFiniteMeasure (volume.restrict (unitCube : Set (ι → ℝ))) := by
+  apply isFiniteMeasure_restrict.2
+  unfold unitCube
+  rw [Real.volume_pi_Ico]
+  exact ENNReal.prod_ne_top fun _ _ => ENNReal.ofReal_ne_top
+
+omit [Fintype ι] in
+private theorem gridTuple_mem_box (n : ℕ) (u : ι → Fin (n + 1)) :
+    (fun i => gridPoint n (u i)) ∈ Icc (0 : ι → ℝ) 1 :=
+  ⟨fun i => (gridPoint_mem n (u i)).1, fun i => (gridPoint_mem n (u i)).2.le⟩
+
+open scoped Classical in
+private theorem tendsto_integral_gridPoint {f : (ι → ℝ) → ℝ}
+    (hf : ContinuousOn f (Icc 0 1)) :
+    Tendsto (fun n : ℕ => (1 / (n + 1 : ℝ)) ^ Fintype.card ι *
+      ∑ u : ι → Fin (n + 1), f (fun i => gridPoint n (u i))) atTop
+        (𝓝 (∫ z in Icc 0 1, f z)) := by
+  classical
+  let μ := volume.restrict (unitCube : Set (ι → ℝ))
+  let : IsFiniteMeasure μ := finiteMeasure_unitCube
+  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).bddAbove_image hf.norm
+  have hae : (unitCube : Set (ι → ℝ)) =ᵐ[volume] Icc 0 1 := by
+    rw [volume_pi]
+    exact Measure.univ_pi_Ico_ae_eq_Icc
+  rw [← Measure.restrict_congr_set hae]
+  simp_rw [← integral_gridIndex]
+  refine tendsto_integral_of_dominated_convergence (μ := μ) (fun _ => C)
+    (fun n => (integrableOn_gridIndex n (fun u =>
+      f (fun i => gridPoint n (u i)))).aestronglyMeasurable)
+    (integrable_const C) (fun n => ?_) ?_
+  · exact Eventually.of_forall fun _ => hC ⟨_, gridTuple_mem_box n _, rfl⟩
+  · filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_unitCube (ι := ι))]
+      with z hz
+    have hz' : z ∈ Icc (0 : ι → ℝ) 1 :=
+      ⟨fun i => (hz i (mem_univ _)).1, fun i => (hz i (mem_univ _)).2.le⟩
+    refine (hf z hz').tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
+    · exact tendsto_pi_nhds.2 fun i => tendsto_gridPoint (Ico_subset_Icc_self (hz i (mem_univ _)))
+    · exact Eventually.of_forall fun n => gridTuple_mem_box n _
+
+/-- Finite FKG passes to Lebesgue integrals on a closed unit cube for
+continuous weights and observables. Compactness supplies the common bounds. -/
+theorem integral_unitCube_fkg {w f g : (ι → ℝ) → ℝ}
+    (hw : ContinuousOn w (Icc 0 1)) (hf : ContinuousOn f (Icc 0 1))
+    (hg : ContinuousOn g (Icc 0 1))
+    (hw₀ : ∀ x ∈ Icc 0 1, 0 ≤ w x) (hf₀ : ∀ x ∈ Icc 0 1, 0 ≤ f x)
+    (hg₀ : ∀ x ∈ Icc 0 1, 0 ≤ g x) (hfm : MonotoneOn f (Icc 0 1))
+    (hgm : MonotoneOn g (Icc 0 1))
+    (hwlat : ∀ x ∈ Icc 0 1, ∀ y ∈ Icc 0 1, w x * w y ≤ w (x ⊓ y) * w (x ⊔ y)) :
+    (∫ x in Icc 0 1, w x * f x) * (∫ x in Icc 0 1, w x * g x) ≤
+      (∫ x in Icc 0 1, w x) * (∫ x in Icc 0 1, w x * (f x * g x)) := by
+  classical
+  refine le_of_tendsto_of_tendsto
+    ((tendsto_integral_gridPoint (hw.mul hf)).mul (tendsto_integral_gridPoint (hw.mul hg)))
+    ((tendsto_integral_gridPoint hw).mul (tendsto_integral_gridPoint (hw.mul (hf.mul hg)))) ?_
+  refine Eventually.of_forall fun n => ?_
+  let p (u : ι → Fin (n + 1)) (i : ι) := gridPoint n (u i)
+  have hp (u : ι → Fin (n + 1)) := gridTuple_mem_box n u
+  have hpmono : Monotone p := fun _ _ huv i => (gridPoint_strictMono n).monotone (huv i)
+  have hinf (u v) : p (u ⊓ v) = p u ⊓ p v := by
+    funext i
+    exact (gridPoint_strictMono n).monotone.map_min
+  have hsup (u v) : p (u ⊔ v) = p u ⊔ p v := by
+    funext i
+    exact (gridPoint_strictMono n).monotone.map_max
+  have hgrid := fkg (f ∘ p) (g ∘ p) (w ∘ p)
+    (fun u => hw₀ _ (hp u)) (fun u => hf₀ _ (hp u)) (fun u => hg₀ _ (hp u))
+    (fun u v huv => hfm (hp u) (hp v) (hpmono huv))
+    (fun u v huv => hgm (hp u) (hp v) (hpmono huv))
+    (fun u v => by simpa only [Function.comp_apply, hinf, hsup] using hwlat _ (hp u) _ (hp v))
+  let scale : ℝ := (1 / (n + 1 : ℝ)) ^ Fintype.card ι
+  change (scale * _) * (scale * _) ≤ (scale * _) * (scale * _)
+  simp only [mul_mul_mul_comm scale]
+  exact mul_le_mul_of_nonneg_left hgrid (mul_self_nonneg scale)
+
 section Ordered
 
 variable [Preorder ι]
@@ -258,17 +348,6 @@ private theorem eventually_gridSlice_iff (below above : Set ι)
   · exact forall_congr' fun i => (hembed _ _).trans (hzc i)
 
 
-omit [Preorder ι] in
-private theorem measurableSet_unitCube : MeasurableSet (unitCube : Set (ι → ℝ)) :=
-  MeasurableSet.pi countable_univ fun _ _ => measurableSet_Ico
-
-omit [Preorder ι] in
-private theorem finiteMeasure_unitCube : IsFiniteMeasure (volume.restrict (unitCube : Set (ι → ℝ))) := by
-  apply isFiniteMeasure_restrict.2
-  unfold unitCube
-  rw [Real.volume_pi_Ico]
-  exact ENNReal.prod_ne_top fun _ _ => ENNReal.ofReal_ne_top
-
 private noncomputable def gridSliceObservable (below above : Set ι) (mark cap : ℝ)
     (f : (ι → ℝ) → ℝ) (n : ℕ) (u : ι → Fin (n + 1)) : ℝ :=
   open Classical in
@@ -290,13 +369,7 @@ private theorem tendsto_integral_gridSlice [DecidableEq ι] (below above : Set �
   simp_rw [← integral_gridIndex]
   refine tendsto_integral_of_dominated_convergence (μ := μ) (fun _ => C)
     (fun n => ?_) (integrable_const C) (fun n => ?_) ?_
-  · apply Integrable.aestronglyMeasurable
-    change IntegrableOn (fun z : ι → ℝ => step n (fun i => gridIndex n (z i))) unitCube
-    rw [cube_eq_iUnion_gridCell n]
-    have heq : (⋃ u, gridCell n u : Set (ι → ℝ)) =
-        ⋃ u ∈ (Finset.univ : Finset (ι → Fin (n + 1))), gridCell n u := by simp
-    rw [heq]
-    exact integrableOn_finset_iUnion.2 fun u _ => integrableOn_gridCell n (step n) u
+  · exact (integrableOn_gridIndex n (step n)).aestronglyMeasurable
   · refine Eventually.of_forall fun z => ?_
     change ‖step n (fun i => gridIndex n (z i))‖ ≤ C
     dsimp only [step, gridSliceObservable]

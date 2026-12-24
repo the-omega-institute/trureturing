@@ -1,9 +1,8 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
-import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -29,18 +28,29 @@ const shardedAdoption = process.env['INPUT_SHARDED-ADOPTION'] === 'true';
 const actionPath = dirname(fileURLToPath(import.meta.url));
 const targetArgs = targetsFile ? ['--targets-file', targetsFile] : targets.flatMap(target => ['--target', target]);
 const pythonTool = 'tools/scripts/worktree/lean_actions_shards.py';
-const preparationTool = 'tools/scripts/worktree/lean_pr_cache.py';
 const cacheWriteDenied = /cache write denied:|your cache is now read[ -]only/i;
+const cacheReadDenied = /cache read denied:/i;
+const cacheReadDiagnosticPrefix = /^(?:Failed to restore: )?(?:Failed to GetCacheEntryDownloadURL: )?(?:(?:Received non-retryable error|Failed to make request after \d+ attempts): )?/i;
+const cacheReadAuthResponse = /^(?:(?:HTTP(?:\/[\d.]+)? |Cache service responded with |Failed request: \()40[13]\b|401 Unauthorized\b|403 Forbidden\b)/i;
 
-function preparationCommand(command, args) {
-  execFileSync('python3', ['-B', preparationTool, command, '--repository', workspace, ...args], { stdio: 'inherit' });
+function installedPreparation(operation, args) {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', operation, workspace, ...args], { stdio: 'inherit' });
 }
 
-function python(command, extra = []) {
-  const output = execFileSync('python3', ['-B', pythonTool, command, '--state', state, ...extra], {
-    encoding: 'utf8',
-    maxBuffer: 40 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'inherit'],
+function shardIdentity() {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    'trureturing-compiler-cache', 'actions-shard-identity', workspace, state], { encoding: 'utf8' });
+  return JSON.parse(output);
+}
+
+function restoreCommand(command, extra) {
+  const profile = join(workspace, 'Meta/actions-shard-restore');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-cache', 'actions-shard-' + command, workspace, state, ...extra], {
+    encoding: 'utf8', maxBuffer: 40 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'],
   }).trimEnd().split('\n');
   for (const line of output.slice(0, -1)) console.log(line);
   return JSON.parse(output.at(-1));
@@ -217,7 +227,7 @@ async function visibleMaterial(prefixes, index, cacheVersion) {
 
 async function restorePayloads(cache, cacheVersion, prefixes, index, preparation) {
   const started = performance.now();
-  const needed = python('restore-plan', ['--index', index, ...targetArgs]);
+  const needed = restoreCommand('restore-plan', ['--index', index, ...targetArgs]);
   const digests = [...new Set(Object.values(needed))];
   const bundled = new Set(preparation
     ? await readdir(join(preparation, 'shards')).catch(error => {
@@ -267,7 +277,7 @@ async function restorePayloads(cache, cacheVersion, prefixes, index, preparation
     const installArgs = ['--index', index, ...targetArgs];
     if (preparation) installArgs.push('--preparation', preparation);
     if (requireComplete || preparation) installArgs.push('--require-complete');
-    const result = python('install', installArgs);
+    const result = restoreCommand('install', installArgs);
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({
       operation, requested: digests.length, remote: remote.length, downloaded: downloaded.size,
       restored: result.available, missing: result.missing.length,
@@ -287,7 +297,7 @@ async function restore(cache, cacheVersion, identity) {
   }
   const prefix = identity.legacy_prefix && matched.startsWith(identity.legacy_prefix) ? identity.legacy_prefix : identity.prefix;
   if (operation === 'lookup') {
-    const entries = python('restore-plan', ['--index', indexPath]);
+    const entries = restoreCommand('restore-plan', ['--index', indexPath]);
     const digests = [...new Set(Object.values(entries))];
     const present = digests.filter(await visibleMaterial([prefix], indexPath, cacheVersion)).length;
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({ operation, requested: digests.length, visible: present }));
@@ -326,16 +336,16 @@ function matches(entries, key, version) {
 
 async function packPreparation(directory) {
   if (!anchor) throw new Error('sharded preparation requires a pinned history anchor');
-  const args = ['--directory', directory, '--anchor', anchor];
+  const args = ['--anchor', anchor];
   try {
     const { cache, cacheVersion } = await loadCacheClient();
-    if (await fetchIndex(cache, cacheVersion, python('identity'), true)) {
+    if (await fetchIndex(cache, cacheVersion, shardIdentity(), true)) {
       args.push('--previous-index', indexPath);
     }
   } catch (error) {
     console.log('LEAN_ACTIONS_SHARDS prior layout unavailable: ' + error.message);
   }
-  preparationCommand('pack', args);
+  installedPreparation('pack-preparation', [directory, ...args]);
 }
 
 async function digestFile(path) {
@@ -447,22 +457,39 @@ async function moduleCacheEntry(key, digest, file) {
 // The SDK logs throttling and returns the same sentinel as a cache miss or
 // a lost reservation. Respect the reported reset before retrying the operation.
 async function checkpointRequest(core, request, succeeded,
-    { verifyReservation = false, preserveFailedReceipt = false, retryBudget = 75000 } = {}) {
+    { verifyReservation = false, preserveFailedReceipt = false, retryBudget = 75000, catalogRestore } = {}) {
   const { warning, error } = core;
   const deadline = performance.now() + retryBudget;
+  const emptyRestoreDiagnostic = 'Failed to restore: ';
   let attempts = 0;
+  let retriedEmptyRestore = false;
   for (;;) {
     let retrySeconds;
     let failure;
-    const diagnose = detail => {
+    let terminalFailure;
+    let readDenial;
+    let emptyRestoreLogs = 0;
+    const diagnose = (detail, message = detail, statusCode) => {
+      if (catalogRestore) {
+        // The SDK may log a permission denial and return the miss sentinel.
+        const authStatus = statusCode === 401 || statusCode === 403;
+        if (authStatus || cacheReadDenied.test(message) ||
+            cacheReadAuthResponse.test(message.replace(cacheReadDiagnosticPrefix, ''))) {
+          readDenial ??= authStatus ? `HTTP ${statusCode}: ${message}` : message;
+          return;
+        }
+      }
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
       else if (/The server is busy|\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
+      else terminalFailure = detail;
       failure = detail;
     };
     const capture = log => (message, ...args) => {
-      diagnose(String(message));
+      const detail = String(message);
+      if (catalogRestore && detail === emptyRestoreDiagnostic) emptyRestoreLogs++;
+      else diagnose(detail);
       log(message, ...args);
     };
     core.warning = capture(warning);
@@ -473,13 +500,31 @@ async function checkpointRequest(core, request, succeeded,
       result = await request();
     } catch (error) {
       rejected = true;
-      diagnose([error?.statusCode, error?.code, error?.message ?? error].join(' '));
-      if (retrySeconds === undefined) throw error;
+      const message = String(error?.message ?? error);
+      diagnose([error?.statusCode, error?.code, message].join(' '), message, error?.statusCode);
+      if (readDenial === undefined && retrySeconds === undefined && !emptyRestoreLogs && !retriedEmptyRestore) throw error;
     } finally {
       core.warning = warning;
       core.error = error;
     }
+    if (readDenial !== undefined) throw new Error(catalogRestore + ': ' + readDenial);
+    if (emptyRestoreLogs > 0) {
+      // The SDK can swallow a restore exception with an empty message.
+      const ms = 250 + Math.random() * 250;
+      if (!retriedEmptyRestore && emptyRestoreLogs === 1 && failure === undefined &&
+          !rejected && result === undefined && performance.now() + ms < deadline) {
+        retriedEmptyRestore = true;
+        console.log('Retrying ' + catalogRestore + ' after an empty Actions Cache restore diagnostic');
+        await delay(ms);
+        continue;
+      }
+      throw new Error(catalogRestore + ': ' + (terminalFailure ?? failure ?? emptyRestoreDiagnostic));
+    }
     if (succeeded(result)) return result;
+    if (retriedEmptyRestore && (terminalFailure !== undefined ||
+        (result === undefined && retrySeconds === undefined))) {
+      throw new Error(catalogRestore + ': ' + (terminalFailure ?? 'cache miss after an empty restore diagnostic'));
+    }
     const canRestore = preserveFailedReceipt && !rejected;
     if (retrySeconds === undefined) {
       const reservationRace = verifyReservation && /already exists|another job may be (?:creating|finalizing)|already reserv/i.test(failure);
@@ -499,7 +544,8 @@ async function checkpointRequest(core, request, succeeded,
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key, waitForPublication = false, recoverCompiler = false) {
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false,
+    { recoverCompiler = false, catalogRestore } = {}) {
   const prefix = key + '-retry-';
   const restoreKeys = recoverCompiler ? [prefix] : [];
   const matchesKey = candidate => candidate === key || (recoverCompiler && typeof candidate === 'string' &&
@@ -507,7 +553,10 @@ async function restoreCheckpoint(cache, core, path, key, waitForPublication = fa
   // A successful upload or competing reservation can take time to become readable.
   for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
     if (ms) await delay(ms);
-    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, restoreKeys), matchesKey);
+    const matched = await checkpointRequest(core, async () => {
+      if (catalogRestore) await rm(path, { force: true });
+      return cache.restoreCache([path], key, restoreKeys);
+    }, matchesKey, { catalogRestore });
     if (matchesKey(matched)) return true;
     if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
   }
@@ -620,18 +669,22 @@ async function compilerCheckpoint(kind, ...args) {
     }
   };
   const core = createRequire(packageFile)('@actions/core');
+  const put = operation === 'compiler-cache-put';
+  const catalogRestore = kind === 'catalog'
+    ? (put ? 'compiler-cache-put catalog readback' : 'compiler-cache-get catalog restore')
+    : undefined;
   // Concurrent operations in a single runner must not extract over one another.
   const temporary = await mkdtemp(join(process.env.RUNNER_TEMP, 'compiler-checkpoint-'));
   try {
     process.env.GITHUB_WORKSPACE = temporary;
     process.chdir(temporary);
     await mkdir(dirname(path), { recursive: true });
-    if (operation === 'compiler-cache-put') {
+    if (put) {
       await copyFile(file, path);
       await verify(path);
       if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, { verifyReservation: true }) > 0) return;
       await rm(path, { force: true });
-      if (await restoreCheckpoint(cache, core, path, key, true, true)) {
+      if (await restoreCheckpoint(cache, core, path, key, true, { recoverCompiler: true, catalogRestore })) {
         await verify(path);
         return;
       }
@@ -643,13 +696,13 @@ async function compilerCheckpoint(kind, ...args) {
       console.log('Retrying compiler checkpoint under ' + retryKey);
       await checkpointRequest(core, () => cache.saveCache([path], retryKey), id => id > 0, { verifyReservation: true });
       await rm(path, { force: true });
-      if (await restoreCheckpoint(cache, core, path, retryKey, true)) {
+      if (await restoreCheckpoint(cache, core, path, retryKey, true, { catalogRestore })) {
         await verify(path);
         return;
       }
       throw new Error('Actions Cache did not publish compiler checkpoint ' + key);
     }
-    if (!await restoreCheckpoint(cache, core, path, key, false, true)) {
+    if (!await restoreCheckpoint(cache, core, path, key, false, { recoverCompiler: true, catalogRestore })) {
       process.exitCode = 4;
       throw new Error('Actions compiler checkpoint unavailable: ' + key);
     }
@@ -662,49 +715,26 @@ async function compilerCheckpoint(kind, ...args) {
   }
 }
 
-// Select this runner's verified inputs from the parent dispatch. Shared prerequisite
-// rows occur once in the bundle even when many parallel jobs need the same module.
+// Actions owns transport. The compiler publisher selects the local job and its receipts.
 async function matrixAssignment(env, planPath, receiptPath) {
-  const jobs = JSON.parse(env.COMPILER_ASSIGNMENT);
-  const id = Number(env.COMPILER_BATCH);
-  if (!Array.isArray(jobs) || !jobs.length || jobs.length > 256 ||
-      !jobs.every(job => job && Number.isSafeInteger(job.batch) && job.batch > 0 &&
-        ['units', 'shards'].includes(job.phase)) ||
-      String(id) !== env.COMPILER_BATCH || !env.COMPILER_BUNDLE || env.COMPILER_RECEIPTS || env.COMPILER_RECEIPT_DIGEST) {
-    throw new Error('invalid compiler matrix dispatch');
-  }
-  const ids = jobs.map(job => job.batch);
-  const job = jobs.find(entry => entry.batch === id);
-  if (new Set(ids).size !== ids.length || !job || job.phase !== env.COMPILER_BATCH_PHASE) {
-    throw new Error('invalid compiler matrix dispatch');
-  }
-  let data;
+  const bundlePath = join(env.RUNNER_TEMP, 'compiler-bundle.json');
+  if (!env.COMPILER_BUNDLE) throw new Error('missing compiler matrix bundle');
   if (env.COMPILER_BUNDLE.startsWith('sha256:')) {
-    const bundlePath = join(env.RUNNER_TEMP, 'compiler-bundle.json');
     await generationIndex(env.COMPILER_BUNDLE.slice(7), bundlePath);
-    data = await readFile(bundlePath);
   } else {
-    data = gunzipSync(Buffer.from(env.COMPILER_BUNDLE, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
+    const data = gunzipSync(Buffer.from(env.COMPILER_BUNDLE, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
+    await writeFile(bundlePath, data);
   }
-  const { batches, receipts } = JSON.parse(data);
-  if (!batches || !receipts || typeof receipts !== 'object' || Array.isArray(receipts) ||
-      Object.keys(batches).length !== ids.length || !ids.every(n => Object.hasOwn(batches, n))) {
-    throw new Error('compiler bundle does not match dispatched batches');
-  }
-  const { phase, assignment, receipts: required } = batches[id];
-  if (!Array.isArray(required) || !required.every(key => typeof key === 'string' &&
-      /^[0-9a-f]{64}$/.test(key) && Object.hasOwn(receipts, key)) || new Set(required).size !== required.length) {
-    throw new Error('invalid matrix prerequisite receipts');
-  }
-  const plan = JSON.parse(await readFile(planPath));
-  if (phase !== job.phase || plan.source !== env.COMPILER_SOURCE || plan.kind !== 'compiler' ||
-      !Array.isArray(assignment) || !assignment.every(value => phase === 'units'
-        ? typeof value === 'string' && Object.hasOwn(plan.compiler_dag.units, value)
-        : Number.isSafeInteger(value) && value >= 0 && value < plan.lanes.length)) {
-    throw new Error('compiler matrix assignment differs from pinned plan');
-  }
-  await writeFile(receiptPath, JSON.stringify(Object.fromEntries(required.map(key => [key, receipts[key]]))));
-  return { phase, assignment };
+  const root = process.cwd();
+  const profile = join(root, 'Meta/compiler-matrix');
+  const selected = execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'select-compiler-matrix',
+    planPath, bundlePath, receiptPath], {
+    env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+      MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+    stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 64 * 1024 * 1024,
+  });
+  return JSON.parse(selected);
 }
 
 async function runCompilerDispatch() {
@@ -713,7 +743,6 @@ async function runCompilerDispatch() {
   const temp = process.env.RUNNER_TEMP;
   const plan = join(temp, 'module-plan.json');
   const resume = join(temp, 'compiler-resume');
-  const tool = 'tools/scripts/worktree/lean_module_cache.py';
   const env = { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' };
   const run = (script, ...args) => execFileSync('python3', ['-B', script, ...args], { env, stdio: 'inherit' });
   if (!assigned) {
@@ -761,23 +790,65 @@ async function runCompilerDispatch() {
     const decoded = gunzipSync(Buffer.from(env.COMPILER_RECEIPTS, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
     await writeFile(receipts, decoded);
   } else if (!matrix) {
-    run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
+    const root = process.cwd();
+    const profile = join(root, 'Meta/module-plan');
+    const data = execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'compiler-receipts', plan], {
+      env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+        MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+      stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 64 * 1024 * 1024,
+    });
+    await writeFile(receipts, data);
   }
+  const assignment = join(temp, 'compiler-assignment.json');
+  await writeFile(assignment, JSON.stringify(assignments));
   if (units) {
     env.LEAN_COMPILER_UNIT_LOOKUP = await compilerLookupInDev() ? '1' : '0';
-    const assignment = join(temp, 'compiler-assignment.json');
-    await writeFile(assignment, JSON.stringify(assignments));
     const root = process.cwd();
     execFileSync('mise', ['-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
       '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root,
       'compiler-units', plan, assignment, receipts, result], { env, stdio: 'inherit' });
   } else {
-    for (const lane of assignments) {
-      run(tool, 'worker', '--plan', plan, '--lane', String(lane), '--receipts', receipts,
-        '--output', join(temp, 'compiler-shards-' + lane));
-    }
-    await writeFile(result, JSON.stringify({ lanes: assignments }));
+    const root = process.cwd();
+    const profile = join(root, 'Meta/compiler-shard-worker');
+    execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication',
+      'run-compiler-shard-batch', plan, assignment, receipts, result], {
+      env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+        MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+      stdio: 'inherit',
+    });
   }
+}
+
+function planPublisher(kind) {
+  const profile = join(workspace, 'release-workflow/Meta', kind === 'report' ? 'module-report-plan' : 'module-plan');
+  const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
+    'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
+    encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
+  }).trim();
+  if (!isAbsolute(tool)) throw new Error('missing controller publication planner');
+  return tool;
+}
+
+async function replayCompilerPlan(tool, plan) {
+  let data;
+  try {
+    data = execFileSync(tool, ['replay-compiler-plan'], {
+      env: { ...process.env, INPUT_KIND: 'compiler' },
+      stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 128 * 1024 * 1024,
+    });
+  } catch (error) {
+    if (error.status === 3) return false;
+    throw error;
+  }
+  const saved = JSON.parse(data);
+  let end = data.length;
+  while (end && (data[end - 1] === 10 || data[end - 1] === 13)) end--;
+  await writeFile(plan + '.partial', Buffer.concat([data.subarray(0, end), Buffer.from('\n')]));
+  await rename(plan + '.partial', plan);
+  console.log(JSON.stringify({ shards: Object.keys(saved.shards).length, lanes: saved.lanes.length }));
+  return true;
 }
 
 async function runModuleCache() {
@@ -800,66 +871,74 @@ async function runModuleCache() {
         && (!process.env.INPUT_VERSION || (job === 'omega-batch' && !kind)) && process.env.INPUT_STAGED !== 'true') {
       args.push('--lake-seed');
     }
+    if (job === 'omega-batch' && !kind && targetsFile && process.env.INPUT_VERSION
+        && process.env.INPUT_STAGED !== 'true') {
+      // Both report selection and compiler keys read the Inspector workspace before restoration.
+      const issuer = await lstat(join(workspace, 'Meta/tools-release.json')).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+      if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
+      const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
+      if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
+      execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
+        '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
+        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
+          MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
+        stdio: 'inherit',
+      });
+      const profile = join(workspace, 'Meta/omega-published-restore');
+      const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
+      if (args.includes('--lake-seed')) restore.push('--lake-seed');
+      return execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+        'http:trureturing-compiled-judge-runtime', '--', '/usr/bin/env', '-C', workspace,
+        'trureturing-compiler-publication', ...restore, '--reports', 'trureturing-compiled-judge-runtime'], {
+        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+          MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+        stdio: 'inherit',
+      });
+    }
     if (targetsFile) args.push('--targets-file', targetsFile);
     else if (targets.length) args.push('--targets', ...targets);
   } else if (operation === 'module-plan') {
-    requirePublisher(kind || 'compiler');
-    const capacity = Number(process.env.SHARD_MIB || 256);
-    if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity >= 2048) {
-      throw new Error('shard_mib must be between 1 and 2047');
+    const publisher = planPublisher(kind);
+    if (kind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
+      return execFileSync(publisher, ['plan-report-checkout'], {
+        stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+      });
     }
-    const publicationKind = kind || 'compiler';
-    args = ['plan', '--kind', publicationKind, '--capacity', String(capacity * 1024 ** 2),
-      '--output', plan, '--prepare-release'];
-    if (publicationKind === 'compiler') {
-      const workers = Number(process.env.LEAN_COMPILER_WORKERS || 500);
-      if (!Number.isSafeInteger(workers) || workers < 1) {
-        throw new Error('LEAN_COMPILER_WORKERS must be a positive safe integer');
+    const request = execFileSync(publisher, ['module-request', operation], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    const planned = JSON.parse(request);
+    args = planned.args;
+    if (!Array.isArray(args) || args[0] !== 'plan') throw new Error('invalid module plan request');
+    if (kind !== 'report') {
+      if (await replayCompilerPlan(publisher, plan)) return;
+      if (planned.checkout === true) {
+        return execFileSync(publisher, ['plan-compiler-checkout'], {
+          stdio: 'inherit', env: { ...process.env, INPUT_KIND: 'compiler', LEAN_MODULE_ACTIONS_CACHE: '1' },
+        });
       }
-      args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
     }
   } else {
     requirePublisher(kind || 'compiler');
-    if (operation === 'module-worker') {
-      const lane = process.env.MODULE_LANE;
-      if (!/^(0|[1-9][0-9]*)$/.test(lane)) throw new Error('invalid module lane');
-      args = ['worker', '--plan', plan, '--lane', lane, '--output', join(temp, 'module-worker')];
-    } else if (operation === 'module-stage') {
-      args = ['finish', '--stage-only', '--plan', plan, '--output', join(temp, 'module-index.json')];
-    } else {
-      args = ['promote', '--kind', kind, '--version', process.env.INPUT_VERSION];
+    const profile = resolve(actionPath, '../../../Meta/module-stage');
+    const output = join(temp, 'module-index.json');
+    const pending = await open(output + '.partial', 'w');
+    try {
+      execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache',
+        '--', '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', 'stage-module-index', plan], {
+        stdio: ['ignore', pending.fd, 'inherit'], env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+      });
+    } finally {
+      await pending.close();
     }
+    return rename(output + '.partial', output);
   }
   try {
-    const reportPromotion = operation === 'module-promote' && kind === 'compiler';
-    const output = execFileSync('python3', ['-B', tool, ...args], {
-      stdio: reportPromotion ? ['inherit', 'pipe', 'inherit'] : 'inherit',
-      env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+    execFileSync('python3', ['-B', tool, ...args], {
+      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
     });
-    if (reportPromotion) {
-      process.stdout.write(output);
-      let result;
-      try {
-        result = JSON.parse(output.toString().trim().split('\n').at(-1));
-      } catch {
-        console.warn('No compiler promotion status was reported.');
-        return;
-      }
-      if (result?.version !== process.env.INPUT_VERSION || !['published', 'superseded'].includes(result.status)) {
-        console.warn('Unrecognized compiler promotion status.');
-        return;
-      }
-      const message = result.status === 'published' ? 'Compiler cache release published and verified (100%).'
-        : 'A newer compiler cache release superseded this version.';
-      console.log(message);
-      if (process.env.GITHUB_STEP_SUMMARY) {
-        try {
-          await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
-        } catch (error) {
-          console.warn('Could not write the compiler cache job summary:', error.message);
-        }
-      }
-    }
   } catch (error) {
     if (operation !== 'restore-published' || error.status !== 3 || process.env.INPUT_VERSION) throw error;
     console.log('No published module cache yet. Continuing with the local Lean build.');
@@ -1077,32 +1156,27 @@ async function main() {
     return;
   }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
-  if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
+  if (operation === 'module-promote') {
+    const profile = resolve(actionPath, '../../../Meta/module-promotion');
+    const publisher = ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+      '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication'];
+    const compiler = process.env.INPUT_KIND === 'compiler';
+    const result = execFileSync('mise', [...publisher, 'promote-module-index',
+      process.env.INPUT_KIND, process.env.INPUT_VERSION], { stdio: compiler ? ['inherit', 'pipe', 'inherit'] : 'inherit' });
+    if (compiler) {
+      execFileSync('mise', [...publisher, 'module-result', operation, '0'], {
+        input: result, stdio: ['pipe', 'inherit', 'inherit'],
+      });
+    }
+    return;
+  }
+  if (['module-plan', 'module-stage', 'restore-published'].includes(operation)) return runModuleCache();
   if (['compiler-cache-list', 'compiler-cache-lookup', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
     return compilerCheckpoint(...process.argv.slice(3));
   }
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));
   if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
     return generationIndex(process.argv[3], process.argv[4]);
-  }
-  if (['latest-seed', 'restore-seed', 'migrate-seed'].includes(operation)) {
-    const io = { ...await loadCacheClient(), visibleEntries, restoreIndex, payloadPath, indexPath, digestFile, paced };
-    const directory = join(process.env.RUNNER_TEMP, 'lean-generation-base');
-    if (operation === 'migrate-seed') return migrateSeed(io, directory);
-    if (operation === 'latest-seed') requirePublisher();
-    const seed = await latestSeed(io, directory, operation === 'latest-seed');
-    if (!seed) {
-      if (operation === 'latest-seed') throw new Error('no complete protected dev seed found');
-      console.log('LEAN_GENERATION_SEED no complete seed available');
-      return;
-    }
-    if (operation === 'latest-seed') {
-      await setOutputs({ key: seed.key, producer: seed.commit });
-      return;
-    }
-    const selected = join(directory, 'selected.json');
-    if (selectSeed(join(directory, 'index.json'), selected)) await restorePayloads(io.cache, io.cacheVersion, [seed.prefix], selected);
-    return;
   }
   if (operation === 'save') requirePublisher();
   if (operation === 'save-continuation' && state === 'resume') return saveContinuation();
@@ -1115,7 +1189,7 @@ async function main() {
   if (operation === 'adopt-preparation') {
     const args = shardedAdoption ? ['--cache-action', process.execPath, fileURLToPath(import.meta.url)] : [];
     if (process.env['INPUT_REQUIRE-PR-OPT-IN'] === 'true') args.push('--require-pr-opt-in');
-    preparationCommand('adopt', args);
+    installedPreparation('adopt-preparation', args);
     return;
   }
   if (operation === 'pack-preparation') {
@@ -1125,7 +1199,7 @@ async function main() {
   if (operation === 'restore-preparation') {
     const directory = process.argv[3];
     const { cache, cacheVersion } = await loadCacheClient();
-    const identity = python('identity');
+    const identity = shardIdentity();
     const prefixes = [identity.prefix, identity.legacy_prefix].filter(Boolean);
     const result = await restorePayloads(cache, cacheVersion, prefixes, join(directory, 'project.json'), directory);
     if (!result.complete) process.exitCode = 3;
@@ -1136,7 +1210,7 @@ async function main() {
   }
   if (operation === 'save' && !anchor) throw new Error('Actions cache writes require a pinned history anchor');
   const { cache, cacheVersion, packageFile } = await loadCacheClient();
-  const identity = python('identity');
+  const identity = shardIdentity();
   await mkdir(stage, { recursive: true });
   if (operation === 'save') await save(cache, cacheVersion, identity, packageFile);
   else await restore(cache, cacheVersion, identity);
