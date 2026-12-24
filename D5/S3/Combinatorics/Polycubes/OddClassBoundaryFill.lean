@@ -180,7 +180,8 @@ private theorem odd_two_minimal_nonnegative (F : Set (Finset ι)) (A B : Finset 
 
 end
 
-private def coalSign {k : ℕ} (S : Finset (Fin k)) (i : Fin k) : ℤ :=
+/-- The sign vector assigning positive signs to the given coalition. -/
+def coalSign {k : ℕ} (S : Finset (Fin k)) (i : Fin k) : ℤ :=
   if i ∈ S then 1 else -1
 
 private theorem sign_score {k : ℕ} (S : Finset (Fin k)) (v : Fin k → ℤ) :
@@ -196,7 +197,8 @@ private theorem sign_score {k : ℕ} (S : Finset (Fin k)) (v : Fin k → ℤ) :
   rw [← sum_filter]
   simp only [filter_mem_eq_inter, univ_inter, mul_sum]
 
-private theorem every_coalSign {k : ℕ} (w : Fin k → ℤ) (H : ℤ)
+/-- A feasible sign vector is the representative of a coalition. -/
+theorem every_coalSign {k : ℕ} (w : Fin k → ℤ) (H : ℤ)
     {s : Fin k → ℤ} (hs : s ∈ thresholdSigns w H) : ∃ S, coalSign S = s := by
   classical
   let S := univ.filter (fun i => s i = 1)
@@ -222,7 +224,8 @@ private theorem odd_coord_label {h : ℕ} (j : Fin ((2*h+1)+1))
   change 1 + 2 * ((j.val - (h+1) : ℕ) : ℤ) = 2 * (j.val : ℤ) - ((2*h+1 : ℕ) : ℤ)
   omega
 
-private theorem coalSign_threshold {k : ℕ} (w : Fin k → ℤ) (H : ℤ) (S : Finset (Fin k)) :
+/-- A coalition is feasible exactly at the threshold on its signed weight. -/
+theorem coalSign_threshold {k : ℕ} (w : Fin k → ℤ) (H : ℤ) (S : Finset (Fin k)) :
     coalSign S ∈ thresholdSigns w H ↔ H ≤ 2 * (∑ i ∈ S, w i) - ∑ i, w i := by
   rw [mem_thresholdSigns]
   have hsign : ∀ i, coalSign S i = 1 ∨ coalSign S i = -1 := by
@@ -602,7 +605,9 @@ variable {ι : Type*} [DecidableEq ι]
 
 private def weight (w : ι → ℤ) (X : Finset ι) : ℤ := ∑ i ∈ X, w i
 
-private theorem exchange_weight (w : ι → ℤ) (Q : ℤ)
+/-- Replacing one member of a feasible coalition by an outsider to make it
+infeasible requires a strictly smaller weight. -/
+theorem exchange_weight (w : ι → ℤ) (Q : ℤ)
     (X : Finset ι) {i j : ι} (hi : i ∈ X) (hj : j ∉ X)
     (hwin : Q ≤ weight w X) (hlose : weight w (insert j (X.erase i)) < Q) :
     w j < w i := by
