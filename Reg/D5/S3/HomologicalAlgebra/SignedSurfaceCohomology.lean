@@ -34,24 +34,20 @@ private abbrev Params := Σ E : Type u, Σ F : Type v, Σ G : Type w, Σ _ : Add
     OrientableComponent left right σ S → F → ℤˣ
 
 private abbrev sig := signature Params.{u, v, w} (fun p => p.2.1 → p.2.2.1)
-  (fun p => letI := p.2.2.2.1
-    (OrientableComponent p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.1 →
-        p.2.2.1) ×
-      (NonorientableComponent p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.1 →
-        p.2.2.1 ⧸ (nsmulAddMonoidHom 2 : p.2.2.1 →+ p.2.2.1).range))
+  (fun p => OrientableComponent p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.1 →
+    p.2.2.1)
 
 open Classical in
 private def actual : Realization sig.{u, v, w} := realize sig
   (fun _ p x => letI := p.2.2.2.1; letI := p.2.2.2.2.2.2.2.1
-    (fun q => ∑ f with Quotient.mk (linked p.2.2.2.2.1 p.2.2.2.2.2.1) f = q.1,
-        p.2.2.2.2.2.2.2.2.2 q f • x f,
-     fun q => QuotientAddGroup.mk
-       (∑ f with Quotient.mk (linked p.2.2.2.2.1 p.2.2.2.2.2.1) f = q.1, x f)))
+    fun q => ∑ f with Quotient.mk (linked p.2.2.2.2.1 p.2.2.2.2.2.1) f = q.1,
+      p.2.2.2.2.2.2.2.2.2 q f • x f)
   (fun e => nomatch e)
 
 private def erased : Realization sig.{u, v, w} := realize sig
-  (fun _ p _ => letI := p.2.2.2.1; 0) (fun e => nomatch e)
+  (fun _ p _ => letI := p.2.2.2.1; fun _ => 0) (fun e => nomatch e)
 
+open Classical in
 private abbrev arena : Arena where
   signature := sig.{u, v, w}
   Law Obs := ∀ {E : Type u} {F : Type v} {G : Type w} [AddCommGroup G] (left right : E → F)
@@ -62,7 +58,9 @@ private abbrev arena : Arena where
         (OrientableComponent left right σ S → G) ×
           (NonorientableComponent left right σ S → G ⧸ (nsmulAddMonoidHom 2 : G →+ G).range),
       ∀ v : F → G, φ (QuotientAddGroup.mk fun f => v f) =
-        Obs.readout () ⟨E, F, G, inferInstance, left, right, σ, inferInstance, S, ε⟩ v
+        (Obs.readout () ⟨E, F, G, inferInstance, left, right, σ, inferInstance, S, ε⟩ v,
+         fun q => QuotientAddGroup.mk
+          (∑ f with Quotient.mk (linked left right) f = q.1, v f))
 
 private abbrev E₀ := ULift.{u} Empty
 private abbrev F₀ := ULift.{v} Unit
@@ -74,11 +72,16 @@ private theorem not_curl : (fun _ => 1 : {f : F₀.{v} // f ∉ (∅ : Set F₀.
   have h1 : (0 : Z₂.{w}) = 1 := (congrFun hc ⟨⟨()⟩, id⟩)
   exact one_ne h1.symm
 
+private theorem no_nonorientable {P : NonorientableComponent (l₀.{u, v}) l₀ 1 ∅ → Prop}
+    (q : NonorientableComponent (l₀.{u, v}) l₀ 1 ∅) : P q :=
+  (q.2.2 ⟨1, fun e => e.down.elim⟩).elim
+
 private theorem erased_rejected : ¬ arena.{u, v, w}.Law erased := by
   intro h
   obtain ⟨φ, hφ⟩ := h (G := Z₂.{w}) (l₀.{u, v}) l₀ 1 ∅ (fun _ => 1) fun _ e => e.down.elim
-  have h1 := (map_eq_zero_iff φ φ.injective).mp (hφ fun _ => 1)
-  exact not_curl ((QuotientAddGroup.eq_zero_iff _).mp h1)
+  have h1 : φ (QuotientAddGroup.mk fun _ => 1) = 0 :=
+    (hφ fun _ => 1).trans (Prod.ext rfl (funext no_nonorientable))
+  exact not_curl ((QuotientAddGroup.eq_zero_iff _).mp ((map_eq_zero_iff φ φ.injective).mp h1))
 
 private theorem dependence : ObservationalDependence sig.{u, v, w} actual := by
   intro _
@@ -86,7 +89,8 @@ private theorem dependence : ObservationalDependence sig.{u, v, w} actual := by
     (fun _ => 1 : F₀.{v} → Z₂.{w}), (0 : F₀.{v} → Z₂.{w}), fun h => ?_⟩
   obtain ⟨φ, hφ⟩ := second_cohomology (G := Z₂.{w}) (l₀.{u, v}) l₀ 1 ∅ (fun _ => 1)
     fun _ e => e.down.elim
-  have h1 := φ.injective ((hφ fun _ => 1).trans (Eq.trans h (hφ 0).symm))
+  have h1 := φ.injective ((hφ fun _ => 1).trans
+    ((Prod.ext h (funext no_nonorientable)).trans (hφ 0).symm))
   exact not_curl ((QuotientAddGroup.eq_zero_iff _).mp h1)
 
 def source : Registration arena.{u, v, w} (type_of% @second_cohomology.{u, v, w}) where
@@ -112,10 +116,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   bundleNonempty := .absent
   readout := some (realize sig
     (fun _ p x => letI := p.2.2.2.1; letI := p.2.2.2.2.2.2.2.1
-      (fun q => ∑ f with Quotient.mk (linked p.2.2.2.2.1 p.2.2.2.2.2.1) f = q.1,
-          p.2.2.2.2.2.2.2.2.2 q f • x f,
-       fun q => QuotientAddGroup.mk
-         (∑ f with Quotient.mk (linked p.2.2.2.2.1 p.2.2.2.2.2.1) f = q.1, x f)))
+      fun q => ∑ f with Quotient.mk (linked p.2.2.2.2.1 p.2.2.2.2.2.1) f = q.1,
+        p.2.2.2.2.2.2.2.2.2 q f • x f)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -127,7 +129,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 1, 2, 4, 5, 6, 10, 11]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "arg", "body", "body", "arg"]
+        "body", "body", "body", "arg", "body", "body", "arg", "fn", "arg"]
       stateBinder := 14
       functionOperand := false
       stateOperand := none
@@ -140,30 +142,27 @@ end Totals
 
 namespace GradientCurl
 
-private abbrev Params := Σ E : Type u, Σ F : Type v, Σ V : Type w, Σ G : Type z,
-  Σ _ : AddCommGroup G, Σ _ : Fintype E, Σ _ : DecidableEq F, Σ _ : E → F, Σ _ : E → F,
-    Σ _ : E → ℤˣ, Σ _ : E → V, Σ _ : E → V, Set F
+private abbrev Params := Σ E : Type u, Σ F : Type v, Σ G : Type z, Σ _ : AddCommGroup G,
+  Σ _ : E → F, Σ _ : E → F, Σ _ : E → ℤˣ, Σ _ : Fintype E, Σ _ : DecidableEq F, Set F
 
-private abbrev sig := signature Params.{u, v, w, z} (fun p => p.2.2.1 → p.2.2.2.1)
-  (fun p => {f // f ∉ p.2.2.2.2.2.2.2.2.2.2.2.2} → p.2.2.2.1)
+private abbrev sig := signature Params.{u, v, z} (fun p => p.1 → p.2.2.1)
+  (fun p => {f // f ∉ p.2.2.2.2.2.2.2.2.2} → p.2.2.1)
 
-private def actual : Realization sig.{u, v, w, z} := realize sig
-  (fun _ p x => letI := p.2.2.2.2.1; letI := p.2.2.2.2.2.1; letI := p.2.2.2.2.2.2.1
-    curlOff p.2.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2.1
-      p.2.2.2.2.2.2.2.2.2.2.2.2
-      (gradient p.2.2.2.2.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2.2.2.1 x))
+private def actual : Realization sig.{u, v, z} := realize sig
+  (fun _ p x => letI := p.2.2.2.1; letI := p.2.2.2.2.2.2.2.1; letI := p.2.2.2.2.2.2.2.2.1
+    curlOff p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2 x)
   (fun e => nomatch e)
 
-private def erased : Realization sig.{u, v, w, z} := realize sig
-  (fun _ p _ => letI := p.2.2.2.2.1; fun _ => 0) (fun e => nomatch e)
+private def erased : Realization sig.{u, v, z} := realize sig
+  (fun _ p _ => letI := p.2.2.2.1; fun _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
-  signature := sig.{u, v, w, z}
+  signature := sig.{u, v, z}
   Law Obs := ∀ {E : Type u} {F : Type v} {V : Type w} {G : Type z} [AddCommGroup G]
     (left right : E → F) (σ : E → ℤˣ) [Fintype E] [DecidableEq F] [Finite F] [Finite V]
     [Finite G] (tail head : E → V) (S : Set F),
-    (∀ g : V → G, Obs.readout () ⟨E, F, V, G, inferInstance, inferInstance, inferInstance,
-      left, right, σ, tail, head, S⟩ g = 0) ↔
+    (∀ g : V → G, Obs.readout () ⟨E, F, G, inferInstance, left, right, σ,
+      inferInstance, inferInstance, S⟩ (gradient tail head g) = 0) ↔
       Nat.card ((curlOff left right σ S : (E → G) →+ _).ker ⧸
           (gradient tail head : (V → G) →+ (E → G)).range.addSubgroupOf
             (curlOff left right σ S).ker) *
@@ -193,13 +192,12 @@ private theorem erased_rejected : ¬ arena.{u, v, w, z}.Law erased := by
   have h1 := (h (G := Z₂.{z}) (a₀.{u, v}) b₀ 1 (a₀.{u, w}) b₀ ∅).mp fun _ => rfl
   exact not_closed ((card_first_cohomology _ _ _ _ _ _).mpr h1 bump)
 
-private theorem dependence : ObservationalDependence sig.{u, v, w, z} actual := by
+private theorem dependence : ObservationalDependence sig.{u, v, z} actual := by
   intro _
-  refine ⟨⟨E₀, Ends, Ends, Z₂, inferInstance, inferInstance, inferInstance, a₀, b₀, 1, a₀, b₀, ∅⟩,
-    bump, (0 : Ends.{w} → Z₂.{z}), fun h => ?_⟩
-  refine not_closed.{u, v, w, z} (Eq.trans h ?_)
-  change curlOff (a₀.{u, v}) b₀ 1 ∅ (gradient (a₀.{u, w}) b₀ 0) = 0
-  rw [map_zero, map_zero]
+  refine ⟨⟨E₀, Ends, Z₂, inferInstance, a₀, b₀, 1, inferInstance, inferInstance, ∅⟩,
+    gradient (a₀.{u, 0}) b₀ bump.{0, z}, (0 : E₀.{u} → Z₂.{z}), fun h => ?_⟩
+  exact not_closed.{u, v, 0, z}
+    (Eq.trans h (map_zero (curlOff (a₀.{u, v}) b₀ 1 ∅ : (E₀.{u} → Z₂.{z}) →+ _)))
 
 def source : Registration arena.{u, v, w, z}
     (type_of% @card_first_cohomology.{u, v, w, z}) where
@@ -210,7 +208,7 @@ def source : Registration arena.{u, v, w, z}
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@card_first_cohomology.{u, v, w, z}) (Realization sig.{u, v, w, z}) Unit Unit where
+    (@card_first_cohomology.{u, v, w, z}) (Realization sig.{u, v, z}) Unit Unit where
   unitName := .str ``card_first_cohomology "audit"
   realizationName := ``source
   realizationSource := none
@@ -223,10 +221,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize sig
-    (fun _ p x => letI := p.2.2.2.2.1; letI := p.2.2.2.2.2.1; letI := p.2.2.2.2.2.2.1
-      curlOff p.2.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2.1
-        p.2.2.2.2.2.2.2.2.2.2.2.2
-        (gradient p.2.2.2.2.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2.2.2.1 x))
+    (fun _ p x => letI := p.2.2.2.1; letI := p.2.2.2.2.2.2.2.1; letI := p.2.2.2.2.2.2.2.2.1
+      curlOff p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2 x)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -235,13 +231,13 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.HomologicalAlgebra.SignedSurfaceCohomology
     definition := none
-    coordinates := #[0, 1, 2, 3, 5, 6, 7, 13, 14, 15]
+    coordinates := #[0, 1, 3, 5, 6, 7, 15]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "fn", "arg", "body", "fn", "arg"]
-      stateBinder := 16
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
