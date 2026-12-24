@@ -217,11 +217,11 @@ private theorem aligned_formula (e : Fin k ≃ Axis left right)
     alignedCoordinate t (e i) = 2*((alignProbe e t i).val : ℤ) - r :=
   (centered_alignIndex (e i) (t (e i))).symm
 
-private def unalign (e : Fin k ≃ Axis left right)
+def unalign (e : Fin k ≃ Axis left right)
     (u : Fin k → Fin (r+1)) (i : Axis left right) : Fin (r+1) :=
   alignIndex i (u (e.symm i))
 
-private theorem align_unalign (e : Fin k ≃ Axis left right)
+theorem align_unalign (e : Fin k ≃ Axis left right)
     (u : Fin k → Fin (r+1)) : alignProbe e (unalign e u) = u := by
   funext i
   simp only [alignProbe, unalign, e.symm_apply_apply, alignIndex_twice]
