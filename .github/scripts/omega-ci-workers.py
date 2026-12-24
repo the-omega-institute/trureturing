@@ -19,6 +19,7 @@ compiler = importlib.import_module("compiler-release-coordinator")
 # Actions accepts at most 256 matrix jobs in a single workflow job.
 MATRIX_LIMIT = 256
 MIN_BATCH_SIZE = 8
+READY_PROFILE = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
 
 
 def dump(path, value):
@@ -266,13 +267,14 @@ def complete(plan, assignments, parts, expected):
         receipt = compiler.read(folder / "receipt.json")
         producing_attempt = receipt.get("attempt")
         claim = dict(origin, attempt=producing_attempt, batch=batch, result=hashlib.sha256(result_file.read_bytes()).hexdigest())
-        if (type(producing_attempt) is not int or not origin["plan_attempt"] <= producing_attempt <= current_attempt
+        if (not isinstance(result, dict) or type(producing_attempt) is not int
+                or not origin["plan_attempt"] <= producing_attempt <= current_attempt
                 or receipt != claim or set(result) != set(assignments[batch]["keys"])):
             raise ValueError(f"Omega result does not match run, plan, or assignment {batch}")
-        compiler.validate_receipts(data, result)
         if result.keys() & receipts.keys():
             raise ValueError("duplicate Omega worker receipt")
         receipts.update(result)
+    compiler.validate_receipts(data, receipts, READY_PROFILE)
     return receipts
 
 
@@ -346,15 +348,9 @@ def prepare(plan, batch, parts, destination, *, usage):
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
-    needed = schedule.dependency_receipts(item["keys"])
-    ordered = []
-    while schedule.waiting:
-        ready = schedule.take_units(8, slots=1)
-        if not ready:
-            raise ValueError(f"Omega batch {batch} lacks prerequisite receipts")
-        ordered.extend(ready)
-        # The worker executes these units serially and checks each actual receipt.
-        schedule.receipts.update(dict.fromkeys(ready))
+    needed, = schedule.receipt_groups(READY_PROFILE, [("units", item["keys"])], data)
+    groups = schedule.batches(READY_PROFILE, "omega", {}, unit_size=8, shard_size=1, slots=1, limit=1)
+    ordered = [key for phase, keys in groups if phase == "units" for key in keys]
     if len(ordered) != len(item["keys"]) or set(ordered) != set(item["keys"]):
         raise ValueError("Omega assignment differs from its scheduled units")
     destination.mkdir(parents=True)

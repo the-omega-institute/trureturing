@@ -49,6 +49,13 @@ Adjacent: Conjecture 6.5 clause (v) of the same authors' arXiv:2404.08194 is ref
 repository by `a = 47`, `m = 15`; Conjecture 5.2 of Fiebig, Mbirika and Spilker, reference [7]
 of the present paper, is proved in `D5/S1/Recurrence/LucasEvenDescent`.
 
+Section 5, Conjecture 5.2 and Table 8 claim that the `(1, 2)` order cell for the `(a,-1)`
+recurrence gives order `2` at a least common multiple. The instance `a = 4`, `m = 2` and
+`n = 3` has least periods `2`, `6` and `6` at `m`, `n` and `lcm(m,n)`, with zero counts
+`1`, `2` and `1`. The declaration
+`D5/S3/Arith/Pisano/BenfieldLippardTable8Refutation.result` verifies the counterexample
+to the unrestricted reading. The parity hypotheses in Theorem 4.27 exclude this example.
+
 ## Verified locator
 
 Preprint: https://arxiv.org/abs/2407.20048v2, version 2 of 30 January 2025. The conjecture is

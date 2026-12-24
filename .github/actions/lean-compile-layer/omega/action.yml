@@ -1,0 +1,19 @@
+name: Prepare pinned Omega dependencies for compiler layers
+description: Install the pinned OmegaMath release and resolve its package facets before verification.
+runs:
+  using: composite
+  steps:
+    - name: Install the pinned OmegaMath verifier and release transport
+      if: hashFiles('Meta/omegamath-release.json') != ''
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        cache: false
+        working_directory: Meta/omegamath-verifier
+        install_args: http:trureturing-omega-release http:chrono-distribution
+    - name: Prepare pinned Omega package facets for compiler verification
+      if: hashFiles('Meta/omegamath-release.json') != ''
+      shell: bash
+      run: |
+        trureturing-omega-release --install-only
+        lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}

@@ -185,7 +185,7 @@ noncomputable def R (a b : ℂ) (n k : ℕ) : ℂ := (newton a b n).coeff k
 /-- Power-to-Newton coefficients. -/
 noncomputable def T (a b : ℂ) (n k : ℕ) : ℂ := S 0 b a n k
 
-private theorem newton_zero_zero (n : ℕ) : newton 0 0 n = X ^ n := by
+theorem newton_zero_zero (n : ℕ) : newton 0 0 n = X ^ n := by
   induction n with
   | zero => simp [newton]
   | succ n ih => simp [newton, ih, pow_succ]

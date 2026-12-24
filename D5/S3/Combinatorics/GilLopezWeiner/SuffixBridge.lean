@@ -14,6 +14,7 @@ set_option relaxedAutoImplicit false
 namespace GilLopezWeiner
 
 open MarkedSuffix
+open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213)
 
 private theorem has1324_iff {w : List ℕ} : Has1324 w ↔ ¬ Avoids1324 w := by
   constructor

@@ -1,0 +1,22 @@
+name: 报告缺陷
+description: 现有行为与预期不符。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "[English](?template=bug.en.yml)"
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际发生了什么？
+      description: 给出版本、可重复的步骤和实际结果。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果与验收项
+      description: '在方框后写出按复现步骤应观察到的结果，每项单独一行。例如 `- [ ] 输入不存在的文件路径时，命令返回非零退出码`。'
+      value: '- [ ] '
+    validations:
+      required: true

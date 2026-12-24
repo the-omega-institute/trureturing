@@ -26,7 +26,7 @@ open scoped ComplexConjugate InnerProductSpace
 namespace D5.S3.Analytic.Fourier.ExponentialWindowComparison
 
 /-- The exponential density of rate `r` on the positive half-line. -/
-private def density (r t : ℝ) : ℝ := r * Real.exp (-r * t)
+def density (r t : ℝ) : ℝ := r * Real.exp (-r * t)
 
 /-- The spectral energy measured with an exponential density. -/
 private def energy (r : ℝ) (g : ℝ → ℝ) : ℝ :=
@@ -179,7 +179,7 @@ private theorem sup_energy_strict_lower {ι : Type*} [Nonempty ι] {r s : ℝ}
 
 private def causalDensity (r : ℝ) : ℝ → ℝ := (Ioi 0).indicator (density r)
 
-private theorem causalDensity_integrable {r : ℝ} (hr : 0 < r) :
+theorem causalDensity_integrable {r : ℝ} (hr : 0 < r) :
     Integrable (causalDensity r) := (integrable_indicator_iff measurableSet_Ioi).mpr
       (density_integrable hr 0)
 
@@ -195,9 +195,12 @@ private theorem energy_eq_whole (r : ℝ) (g : ℝ → ℝ) :
   ext t
   by_cases ht : t ∈ Ioi (0 : ℝ) <;> simp [causalDensity, ht]
 
-private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
-    (∫ v, causalDensity r v * causalDensity s (t - v)) =
-      (r * causalDensity s t - s * causalDensity r t) / (r - s) := by
+/-- The convolution of two causal exponential densities with distinct positive rates. -/
+theorem causalDensity_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
+    let ρ (q : ℝ) := (Ioi 0).indicator (density q)
+    (∫ v, ρ r v * ρ s (t - v)) = (r * ρ s t - s * ρ r t) / (r - s) := by
+  change (∫ v, causalDensity r v * causalDensity s (t - v)) =
+    (r * causalDensity s t - s * causalDensity r t) / (r - s)
   have hr := hs.trans hrs
   have hd := sub_pos.mpr hrs
   by_cases ht : 0 < t
@@ -241,6 +244,12 @@ private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : 
       · simp [causalDensity, hv]
     simp_rw [hzero]
     simp [causalDensity, ht]
+
+-- Retain the protected private declaration identity in the frozen module.
+private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
+    (∫ v, causalDensity r v * causalDensity s (t - v)) =
+      (r * causalDensity s t - s * causalDensity r t) / (r - s) :=
+  causalDensity_convolution hs hrs t
 
 private def forwardAverage (r : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ v, causalDensity r v * g (v + t)
@@ -305,7 +314,11 @@ private theorem energy_mix {r s : ℝ} (hs : 0 < s) (hrs : s < r)
         volume t]
       simp [mul_comm]
     dsimp only [f]
-    rw [integral_mul_const, hswap, density_convolution hs hrs]
+    have hconvolution :
+        (∫ v, causalDensity r v * causalDensity s (t - v)) =
+          (r * causalDensity s t - s * causalDensity r t) / (r - s) :=
+      causalDensity_convolution hs hrs t
+    rw [integral_mul_const, hswap, hconvolution]
     ring
   simp_rw [energy_eq_whole] at *
   simp_rw [hright]
@@ -406,7 +419,7 @@ private theorem sup_energy_strict_upper {ι : Type*} [Nonempty ι] {r s C : ℝ}
 
 /-- The normalized Cauchy kernel on the unit interval is the Fourier integral of the
 one-sided exponential density with reciprocal width rate. -/
-private theorem kernel_eq_exponential {A : ℝ} (hA : 0 < A) (x y : ℝ) :
+theorem kernel_eq_exponential {A : ℝ} (hA : 0 < A) (x y : ℝ) :
     (1 - Complex.I * ((A * (x - y) / 2 : ℝ) : ℂ))⁻¹ =
       ∫ t in Ioi (0 : ℝ), (density (2 / A) t : ℂ) *
         Complex.exp (((t * (x - y) : ℝ) : ℂ) * Complex.I) := by
@@ -457,12 +470,12 @@ instance : IsProbabilityMeasure windowMeasure := ⟨by
 /-- The complex Hilbert space of the normalized unit window. -/
 abbrev WindowL2 := Lp ℂ 2 windowMeasure
 
-private def phase (t x : ℝ) : ℂ := Complex.exp ((↑(-(t * x)) : ℂ) * Complex.I)
+def phase (t x : ℝ) : ℂ := Complex.exp ((↑(-(t * x)) : ℂ) * Complex.I)
 
-private theorem phase_norm (t x : ℝ) : ‖phase t x‖ = 1 :=
+theorem phase_norm (t x : ℝ) : ‖phase t x‖ = 1 :=
   Complex.norm_exp_ofReal_mul_I _
 
-private theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u x := by
+theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u x := by
   unfold phase
   rw [← Complex.exp_add]
   congr 1
@@ -787,7 +800,7 @@ theorem windowOperator_apply (A : ℝ) (f : WindowL2) :
       (fun x => ∫ y, windowKernel A x y * f y ∂windowMeasure) :=
   (kernelApply_memLp A f).coeFn_toLp
 
-private theorem phase_pair (t x y : ℝ) :
+theorem phase_pair (t x y : ℝ) :
     Complex.exp (((t * (x - y) : ℝ) : ℂ) * Complex.I) =
       conj (phase t x) * phase t y := by
   rw [phase, phase, ← Complex.exp_conj, ← Complex.exp_add]

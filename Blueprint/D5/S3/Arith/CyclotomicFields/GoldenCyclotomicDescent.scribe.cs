@@ -1,0 +1,47 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.CyclotomicFields;
+internal sealed class GoldenCyclotomicDescentDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Golden cyclotomic Kummer descent",
+        H("Golden cyclotomic Kummer descent"), Blocks(
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-cyclic-norm-mul"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.cyclicNorm_mul"),
+                H("Multiplicative cyclic norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The recursive cyclic norm preserves products."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-cyclic-norm-div"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.cyclicNorm_div"),
+                H("Quotients of cyclic norms"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The same norm preserves quotients."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-cyclic-norm-pow"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.cyclicNorm_pow"),
+                H("Powers in cyclic norms"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The norm commutes with natural powers."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-cyclic-norm-commute"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.cyclicNorm_commute"),
+                H("Norm commutes with the generator"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This identifies the norm of a transformed element with its transformed norm."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-cyclic-norm-ratio"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.cyclicNorm_ratio"),
+                H("Coboundary telescoping"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The norm of a generator quotient is the endpoint quotient."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-cyclic-norm-fixed"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.cyclicNorm_fixed"),
+                H("Fixed cyclic norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If the action closes at the specified period, its norm is fixed by the generator."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-ratio-norm-one"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.ratio_norm_one"),
+                H("Correcting cocycle has norm one"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If fixed torsion is trivial, a Kummer correcting cocycle has norm one."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-invariant-class-descends"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.invariant_class_descends"),
+                H("Invariant class descends"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Under the explicit cyclic Hilbert 90 hypothesis, every invariant power class has a fixed representative."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-tame-fixed-torsion"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.tame_fixed_torsion"),
+                H("Tame exponent eliminates fixed torsion"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("An explicit Bezout identity for the tame exponent gives trivial fixed torsion."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-tame-torsion-correction"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.tame_torsion_correction"),
+                H("Explicit tame torsion correction"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A Bezout exponent supplies the inverse cocycle correction inside torsion."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-fixed-root-descends"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.fixed_root_descends"),
+                H("Fixed root descends"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The correction produces a root fixed by the generator, proving injectivity of the restriction on power classes."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-tame-invariant-class-descends"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.tame_invariant_class_descends"),
+                H("Tame invariant Kummer descent"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The descent combines the tame exponent obstruction with cyclic Hilbert 90 as an explicit hypothesis."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-cyclotomic-commuting-tame-forces-radical-fixed"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenCyclotomicDescent.commuting_tame_forces_radical_fixed"),
+                H("Abelian radical obstruction"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two commuting automorphisms that fix a power cannot move its root under the stated tame and torsion-fixing hypotheses. This is a local algebraic core, not a formal number-field class-field theorem."))), DescribeRole.Theorem))));
+}

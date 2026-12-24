@@ -14,7 +14,7 @@ The finite evaluator, positive digits and complete prefix enumeration follow #22
 Freeman's Lemmas 3.1–3.2 and section-7 block substitution supply the matrix method.
 The integer MobiusInt interface is I-level and lacks the rational evaluator bridge.
 The G-level proof uses Matrix (Fin 2) (Fin 2) ℚ and frozen word powers.
-The only public theorem is result. Its escape audit is unfinished: https://github.com/the-omega-institute/trureturing/issues/27283.
+The public refutation theorem is result. Its escape audit is unfinished: https://github.com/the-omega-institute/trureturing/issues/27283.
 Utility is none; no basis=refutes exemption is asserted.
 
 Declaration classification (same-delivery helpers are inlined for classification).
@@ -103,7 +103,9 @@ WG: D5/S1/Words/Powers/WordPower.wordPower_getElem?
 -/
 
 import Mathlib.Algebra.ContinuedFractions.Basic
+import Mathlib.Data.List.Palindrome
 import Mathlib.Data.Nat.Nth
+import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.Real.GoldenRatio
 import D5.S1.Words.Complexity.MorseHedlund
 
@@ -584,5 +586,301 @@ theorem result : ¬ claim := by
     simpa only [one_div] using inv_lt_one_of_one_lt₀ Real.one_lt_goldenRatio
   linarith
 
+
+private abbrev RatMatrix := Matrix (Fin 2) (Fin 2) ℚ
+
+private def blockMatrix (m t : ℕ) : RatMatrix := smat (m * t) * smat t
+
+private def blockProduct (m : ℕ) (w : List ℕ) : RatMatrix := (w.map (blockMatrix m)).prod
+
+private theorem blockProduct_cons (m t : ℕ) (w : List ℕ) :
+    blockProduct m (t :: w) = blockMatrix m t * blockProduct m w := rfl
+
+private theorem blockProduct_append (m : ℕ) (u v : List ℕ) :
+    blockProduct m (u ++ v) = blockProduct m u * blockProduct m v := by
+  simp only [blockProduct, List.map_append, List.prod_append]
+
+private theorem theta_blockProduct {m : ℕ} (hm : 0 < m) (w : List ℕ) :
+    theta m (blockProduct m w) = blockProduct m w.reverse := by
+  induction w with
+  | nil =>
+      have hmQ : (m : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hm)
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [blockProduct, theta, hmQ]
+  | cons t w ih =>
+      rw [blockProduct_cons, theta_qmul hm, ih, List.reverse_cons, blockProduct_append]
+      have hsingle : blockProduct m [t] = blockMatrix m t := by simp [blockProduct]
+      rw [hsingle]
+      exact congrArg (blockProduct m w.reverse * ·) (theta_block hm t)
+
+private theorem theta_fixed_iff {m : ℕ} (hm : 0 < m) (X : RatMatrix) :
+    theta m X = X ↔ X 0 1 = (m : ℚ) * X 1 0 := by
+  have hmQ : (m : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hm)
+  constructor
+  · intro h
+    have h01 := congrArg (fun M : RatMatrix => M 0 1) h
+    simpa [theta, mul_comm] using h01.symm
+  · intro h
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [theta, h, mul_comm, hmQ]
+
+private def rowSumZero (X : RatMatrix) : ℚ := X 0 0 + X 0 1
+private def rowSumOne (X : RatMatrix) : ℚ := X 1 0 + X 1 1
+
+/-- The projective action of a two-by-two matrix at `1`. -/
+private def projectiveAtOne (X : RatMatrix) : ℚ := rowSumZero X / rowSumOne X
+
+private theorem projectiveAtOne_qmatList_nil : projectiveAtOne (qmatList []) = 1 := by
+  norm_num [projectiveAtOne, qmatList, rowSumZero, rowSumOne, Matrix.one_apply]
+
+private theorem rowSums_qmatList_pos (w : List ℕ) (hpos : ∀ a ∈ w, 0 < a) :
+    0 < rowSumZero (qmatList w) ∧ 0 < rowSumOne (qmatList w) := by
+  by_cases hw : w = []
+  · subst w
+    norm_num [qmatList, rowSumZero, rowSumOne, Matrix.one_apply]
+  · obtain ⟨hp, hq, hu⟩ := qmatList_pos w hw hpos
+    have hv := (qmatList_nonneg w).2.2.2
+    exact ⟨add_pos hp hq, add_pos_of_pos_of_nonneg hu hv⟩
+
+private theorem projectiveAtOne_qmatList_cons (a : ℕ) (w : List ℕ)
+    (hpos : ∀ b ∈ w, 0 < b) :
+    projectiveAtOne (qmatList (a :: w)) = (a : ℚ) + 1 / projectiveAtOne (qmatList w) := by
+  have hTop : rowSumZero (smat a * qmatList w) =
+      (a : ℚ) * rowSumZero (qmatList w) + rowSumOne (qmatList w) := by
+    simp [rowSumZero, rowSumOne, smat, Matrix.mul_apply, Fin.sum_univ_two]
+    ring
+  have hBottom : rowSumOne (smat a * qmatList w) = rowSumZero (qmatList w) := by
+    simp [rowSumZero, rowSumOne, smat, Matrix.mul_apply, Fin.sum_univ_two]
+  obtain ⟨hp, hq⟩ := rowSums_qmatList_pos w hpos
+  rw [qmatList_cons, projectiveAtOne, hTop, hBottom, projectiveAtOne]
+  field_simp [ne_of_gt hp, ne_of_gt hq]
+
+private theorem one_le_projectiveAtOne_qmatList (w : List ℕ) (hpos : ∀ a ∈ w, 0 < a) :
+    1 ≤ projectiveAtOne (qmatList w) := by
+  cases w with
+  | nil => rw [projectiveAtOne_qmatList_nil]
+  | cons a w =>
+      have hw : ∀ b ∈ w, 0 < b := fun b hb => hpos b (List.mem_cons_of_mem a hb)
+      have ha : (1 : ℚ) ≤ a := by exact_mod_cast (show 1 ≤ a from hpos a (by simp))
+      obtain ⟨hp, hq⟩ := rowSums_qmatList_pos w hw
+      rw [projectiveAtOne_qmatList_cons a w hw]
+      exact ha.trans (le_add_of_nonneg_right (by
+        unfold projectiveAtOne
+        positivity))
+
+private theorem projectiveAtOne_qmatList_range (a : ℕ) (w : List ℕ) (hw : ∀ b ∈ w, 0 < b) :
+    (a : ℚ) < projectiveAtOne (qmatList (a :: w)) ∧
+      projectiveAtOne (qmatList (a :: w)) ≤ (a : ℚ) + 1 := by
+  have hOne := one_le_projectiveAtOne_qmatList w hw
+  have hPos := (show (0 : ℚ) < 1 by norm_num).trans_le hOne
+  have hUpper : (1 : ℚ) / projectiveAtOne (qmatList w) ≤ 1 := by
+    simpa only [div_one] using one_div_le_one_div_of_le (by norm_num : (0 : ℚ) < 1) hOne
+  rw [projectiveAtOne_qmatList_cons a w hw]
+  exact ⟨lt_add_of_pos_right _ (one_div_pos.mpr hPos), add_le_add_right hUpper _⟩
+
+/-- Evaluation at one determines a list of positive digits, including a final one. -/
+private theorem projectiveAtOne_qmatList_injective {u v : List ℕ}
+    (hu : ∀ a ∈ u, 0 < a) (hv : ∀ a ∈ v, 0 < a)
+    (h : projectiveAtOne (qmatList u) = projectiveAtOne (qmatList v)) : u = v := by
+  have tail_pos {a : ℕ} {w : List ℕ} (hw : ∀ b ∈ a :: w, 0 < b) :
+      ∀ b ∈ w, 0 < b := fun b hb => hw b (List.mem_cons_of_mem a hb)
+  have one_lt_cons {a : ℕ} {w : List ℕ} (hw : ∀ b ∈ a :: w, 0 < b) :
+      1 < projectiveAtOne (qmatList (a :: w)) := by
+    have ha : (1 : ℚ) ≤ a := by exact_mod_cast (show 1 ≤ a from hw a (by simp))
+    exact ha.trans_lt (projectiveAtOne_qmatList_range a w (tail_pos hw)).1
+  have heads_le {a b : ℕ} {p : ℚ} (ha : (a : ℚ) < p) (hb : p ≤ (b : ℚ) + 1) : a ≤ b := by
+    by_contra! hab
+    have hstep : (b : ℚ) + 1 ≤ a := by exact_mod_cast (Nat.succ_le_of_lt hab)
+    exact (not_lt_of_ge (hb.trans hstep)) ha
+  induction u generalizing v with
+  | nil =>
+      cases v with
+      | nil => rfl
+      | cons b v =>
+          have hlt := one_lt_cons hv
+          rw [← h, projectiveAtOne_qmatList_nil] at hlt
+          exact (lt_irrefl _ hlt).elim
+  | cons a u ih =>
+      cases v with
+      | nil =>
+          have hlt := one_lt_cons hu
+          rw [h, projectiveAtOne_qmatList_nil] at hlt
+          exact (lt_irrefl _ hlt).elim
+      | cons b v =>
+          have hU := tail_pos hu
+          have hV := tail_pos hv
+          have ha := projectiveAtOne_qmatList_range a u hU
+          have hb := projectiveAtOne_qmatList_range b v hV
+          have hab : a = b := le_antisymm (heads_le ha.1 (h.trans_le hb.2))
+            (heads_le hb.1 (h.symm.trans_le ha.2))
+          subst b
+          rw [projectiveAtOne_qmatList_cons a u hU, projectiveAtOne_qmatList_cons a v hV] at h
+          have hTail := add_left_cancel h
+          simp only [one_div, inv_inj] at hTail
+          exact congrArg (List.cons a) (ih hU hV hTail)
+
+private theorem qmatList_injective {u v : List ℕ}
+    (hu : ∀ a ∈ u, 0 < a) (hv : ∀ a ∈ v, 0 < a)
+    (h : qmatList u = qmatList v) : u = v :=
+  projectiveAtOne_qmatList_injective hu hv (congrArg projectiveAtOne h)
+
+/-- Encode each block digit `t` as the pair `[m * t, t]`. -/
+def encodeBlocks (m : ℕ) (w : List ℕ) : List ℕ := w.flatMap fun t => [m * t, t]
+
+private theorem encodeBlocks_injective (m : ℕ) : Function.Injective (encodeBlocks m) := by
+  intro u v h
+  induction u generalizing v with
+  | nil =>
+      cases v with
+      | nil => rfl
+      | cons b v =>
+          change ([] : List ℕ) = (m * b) :: b :: encodeBlocks m v at h
+          cases h
+  | cons a u ih =>
+      cases v with
+      | nil =>
+          change (m * a) :: a :: encodeBlocks m u = [] at h
+          cases h
+      | cons b v =>
+          change (m * a) :: a :: encodeBlocks m u = (m * b) :: b :: encodeBlocks m v at h
+          obtain ⟨hab, hTail⟩ := List.cons.inj (List.cons.inj h).2
+          subst b
+          exact congrArg (List.cons a) (ih hTail)
+
+private theorem encodeBlocks_pos {m : ℕ} (hm : 0 < m) {w : List ℕ}
+    (hpos : ∀ t ∈ w, 0 < t) : ∀ a ∈ encodeBlocks m w, 0 < a := by
+  intro a ha
+  change a ∈ w.flatMap (fun t => [m * t, t]) at ha
+  obtain ⟨t, ht, hat⟩ := List.mem_flatMap.mp ha
+  have ha' : a = m * t ∨ a = t := by simpa using hat
+  rcases ha' with h | h
+  · exact h.symm ▸ Nat.mul_pos hm (hpos t ht)
+  · exact h.symm ▸ hpos t ht
+
+private theorem qmatList_encodeBlocks (m : ℕ) (w : List ℕ) :
+    qmatList (encodeBlocks m w) = blockProduct m w := by
+  induction w with
+  | nil => rfl
+  | cons t w ih =>
+      change qmatList ([m * t, t] ++ encodeBlocks m w) = blockMatrix m t * blockProduct m w
+      simp only [qmatList_append, qmatList_pair, ih, blockMatrix]
+
+/-- A nonempty word of positive block digits encodes a finite `m`-palindrome exactly when
+the block word is a palindrome. -/
+theorem isFiniteMPalindrome_encodeBlocks_iff {m : ℕ} (hm : 0 < m) {w : List ℕ}
+    (hw : w ≠ []) (hpos : ∀ t ∈ w, 0 < t) :
+    IsFiniteMPalindrome m (encodeBlocks m w) ↔ List.Palindrome w := by
+  have hne : encodeBlocks m w ≠ [] := by
+    cases w with
+    | nil => contradiction
+    | cons t w => simp [encodeBlocks]
+  have hEncoded := encodeBlocks_pos hm hpos
+  rw [IsFiniteMPalindrome, finiteCF_mul_reverse_iff m _ hne hEncoded,
+    qmatList_encodeBlocks, ← theta_fixed_iff hm, theta_blockProduct hm]
+  constructor
+  · rintro ⟨_, _, h⟩
+    have hReverse : ∀ t ∈ w.reverse, 0 < t := by simpa using hpos
+    have hMatrix : qmatList (encodeBlocks m w.reverse) = qmatList (encodeBlocks m w) := by
+      simpa only [qmatList_encodeBlocks] using h
+    exact List.Palindrome.of_reverse_eq (encodeBlocks_injective m
+      (qmatList_injective (encodeBlocks_pos hm hReverse) hEncoded hMatrix))
+  · intro h
+    exact ⟨hne, hEncoded, congrArg (blockProduct m) h.reverse_eq⟩
+
+
+private def digitCompanion (R : Type*) [Semiring R] (t : ℕ) :
+    Matrix (Fin 2) (Fin 2) R := !![(t : R), 1; 1, 0]
+
+private def companionProduct (R : Type*) [Semiring R] (w : List ℕ) :
+    Matrix (Fin 2) (Fin 2) R := (w.map (digitCompanion R)).prod
+
+private theorem companionProduct_append (R : Type*) [Semiring R] (w v : List ℕ) :
+    companionProduct R (w ++ v) = companionProduct R w * companionProduct R v := by
+  simp only [companionProduct, List.map_append, List.prod_append]
+
+private theorem companionProduct_cast (R : Type*) [Semiring R] (w : List ℕ) :
+    (companionProduct ℕ w).map (Nat.castRingHom R) = companionProduct R w := by
+  have hDigit (a : ℕ) :
+      (digitCompanion ℕ a).map (Nat.castRingHom R) = digitCompanion R a := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [digitCompanion, Matrix.map_apply]
+  induction w with
+  | nil =>
+      change (1 : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.castRingHom R) = 1
+      exact Matrix.map_one _ (map_zero (Nat.castRingHom R)) (map_one (Nat.castRingHom R))
+  | cons a tail ih =>
+      change (digitCompanion ℕ a * companionProduct ℕ tail).map (Nat.castRingHom R) =
+        digitCompanion R a * companionProduct R tail
+      rw [Matrix.map_mul (f := Nat.castRingHom R), hDigit, ih]
+
+private theorem blockCompanion_topRow (m t : ℕ) :
+    let block := digitCompanion (ZMod m) (m * t) * digitCompanion (ZMod m) t
+    block 0 0 = 1 ∧ block 0 1 = 0 := by
+  simp [digitCompanion, Matrix.mul_apply, Fin.sum_univ_two, Nat.cast_mul]
+
+private theorem encodedCompanion_topRow (m : ℕ) (w : List ℕ) :
+    let product := companionProduct (ZMod m) (encodeBlocks m w)
+    product 0 0 = 1 ∧ product 0 1 = 0 := by
+  induction w with
+  | nil => simp [encodeBlocks, companionProduct]
+  | cons t w ih =>
+      change (companionProduct (ZMod m) ([m * t, t] ++ encodeBlocks m w)) 0 0 = 1 ∧
+        (companionProduct (ZMod m) ([m * t, t] ++ encodeBlocks m w)) 0 1 = 0
+      rw [companionProduct_append]
+      have hPair : companionProduct (ZMod m) [m * t, t] =
+          digitCompanion (ZMod m) (m * t) * digitCompanion (ZMod m) t := by
+        simp [companionProduct]
+      rw [hPair]
+      let block := digitCompanion (ZMod m) (m * t) * digitCompanion (ZMod m) t
+      let tail := companionProduct (ZMod m) (encodeBlocks m w)
+      have hRow : block 0 0 = 1 ∧ block 0 1 = 0 := blockCompanion_topRow m t
+      have hEntry (j : Fin 2) : (block * tail) 0 j = tail 0 j := by
+        rw [Matrix.mul_apply, Fin.sum_univ_two, hRow.1, hRow.2, one_mul, zero_mul, add_zero]
+      change (block * tail) 0 0 = 1 ∧ (block * tail) 0 1 = 0
+      exact ⟨(hEntry 0).trans ih.1, (hEntry 1).trans ih.2⟩
+
+private theorem oddCompanion_topRight (m t : ℕ) (w : List ℕ) :
+    companionProduct (ZMod m) (encodeBlocks m w ++ [m * t]) 0 1 = 1 := by
+  rw [companionProduct_append]
+  have hSingle : companionProduct (ZMod m) [m * t] = digitCompanion (ZMod m) (m * t) := by
+    simp [companionProduct]
+  rw [hSingle]
+  simp [Matrix.mul_apply, Fin.sum_univ_two, digitCompanion, (encodedCompanion_topRow m w).1]
+
+/-- For `m > 1`, appending the first digit of another block prevents qualification. -/
+theorem not_isFiniteMPalindrome_encodeBlocks_append {m : ℕ} (hm : 1 < m)
+    (blocks : List ℕ) (t : ℕ) :
+    ¬ IsFiniteMPalindrome m (encodeBlocks m blocks ++ [m * t]) := by
+  rintro ⟨hne, hpos, hcf⟩
+  let w := encodeBlocks m blocks ++ [m * t]
+  have hq := (finiteCF_mul_reverse_iff m w hne hpos).mp hcf
+  have hRat (i j : Fin 2) :
+      ((companionProduct ℕ w i j : ℕ) : ℚ) = qmatList w i j :=
+    congrArg (fun M : RatMatrix => M i j) (companionProduct_cast ℚ w)
+  rw [← hRat 0 1, ← hRat 1 0] at hq
+  have hNat : companionProduct ℕ w 0 1 = m * companionProduct ℕ w 1 0 := by
+    exact_mod_cast hq
+  have hMod (i j : Fin 2) :
+      ((companionProduct ℕ w i j : ℕ) : ZMod m) = companionProduct (ZMod m) w i j :=
+    congrArg (fun M : Matrix (Fin 2) (Fin 2) (ZMod m) => M i j)
+      (companionProduct_cast (ZMod m) w)
+  have hz : companionProduct (ZMod m) w 0 1 = 0 := by
+    rw [← hMod 0 1, hNat, Nat.cast_mul, ZMod.natCast_self, zero_mul]
+  let : Fact (1 < m) := ⟨hm⟩
+  exact one_ne_zero ((oddCompanion_topRight m t blocks).symm.trans hz)
+
+theorem isFiniteOnePalindrome_iff {w : List ℕ} (hw : w ≠ []) (hpos : ∀ a ∈ w, 0 < a) :
+    IsFiniteMPalindrome 1 w ↔ List.Palindrome w := by
+  constructor
+  · rintro ⟨_, _, h⟩
+    have hEntry := (finiteCF_mul_reverse_iff 1 w hw hpos).mp h
+    have hOff : (qmatList w) 0 1 = (qmatList w) 1 0 := by simpa using hEntry
+    have hSym : qmatList w.reverse = qmatList w := by
+      rw [qmatList_reverse]
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply, hOff]
+    exact List.Palindrome.of_reverse_eq (qmatList_injective (by simpa using hpos) hpos hSym)
+  · intro h
+    exact ⟨hw, hpos, by simp [h.reverse_eq]⟩
 
 end D5.S1.Depth.ContinuedFractions.FreemanPalindromicDensityRefutation

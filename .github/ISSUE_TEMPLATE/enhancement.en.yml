@@ -1,0 +1,22 @@
+name: Request an enhancement
+description: Propose a feature, engineering task or cross-repository roadmap.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "[简体中文](?template=enhancement.yml)"
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs this change?
+      description: Describe the user, their task and the problem they encounter.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Acceptance criteria
+      description: 'List one observable outcome per checkbox. For example, `- [ ] The issue form in a new repository shows acceptance criteria`.'
+      value: '- [ ] '
+    validations:
+      required: true

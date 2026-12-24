@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "target_branch": "dev",
+  "feature_prefix": "lane/",
+  "integration_prefix": "integration-",
+  "staleness": {
+    "max_behind_commits": 3,
+    "max_age_hours": 24,
+    "combine": "any-exceeded"
+  },
+  "stability": [],
+  "semantic_changes_require_integration": true,
+  "mixed_change": {
+    "level": "warning",
+    "code": "W_MIXED_JUDGE_PRODUCT",
+    "requires_acknowledgement": false
+  },
+  "integration": {
+    "tests": [
+      "host-installation"
+    ],
+    "bind": [
+      "base",
+      "candidate_tree",
+      "registry_digest",
+      "executables",
+      "tools",
+      "environment",
+      "effective_inputs",
+      "required_tests",
+      "results_digest"
+    ],
+    "evidence": ".chrono-harness/state/integration.json"
+  },
+  "retirements": [],
+  "migrations": [
+    {
+      "from_version": 4,
+      "mappings": [],
+      "reason": "Keep tool locations and feature requirements. Observe the selected programs during execution.",
+      "to_version": 5
+    },
+    {
+      "from_version": 1,
+      "mappings": [],
+      "reason": "Keep judge identifiers and commands. Verify each executed image from the current run.",
+      "to_version": 2
+    }
+  ],
+  "historical_profiles": []
+}

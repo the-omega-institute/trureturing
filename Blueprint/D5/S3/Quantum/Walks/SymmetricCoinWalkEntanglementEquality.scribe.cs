@@ -21,6 +21,9 @@ internal sealed class SymmetricCoinWalkEntanglementEqualityDocument : IScribeDoc
             Item("coinZX", "Measured Bloch coordinates",
                 "For a unit coin the two coordinates are Z = |c₀|²−|c₁|² and X = 2 Re(conj(c₀)c₁).",
                 DescribeRole.Definition),
+            Item("response_difference", "Probability difference across a mirror pair",
+                "The difference between the mode-zero probability at x and the mode-one probability at −x is the response row applied to the initial coin's (Z,X) coordinates.",
+                DescribeRole.Theorem),
             Item("equality_iff", "Exact equality and mirror balance",
                 "For every positive cycle size, time and unit coin, equality with the circular coin holds exactly when every mirror pair has equal probabilities. "
                 + "Equivalently each response row annihilates (Z,X). The fixed pair masses follow from reflection and coin normalization in the original walk. "
