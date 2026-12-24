@@ -6,7 +6,7 @@
    utility: none
    digest: Weights with nonnegative flip values: deficits c empty - c S add up along a code span. -/
 
-import D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
+import D5.S3.Quantum.AURICOmega.Products.MarginalReadingCodeLaws
 
 /-! Deficits of weights with nonnegative flip values along the span of a family of sets.
 
@@ -29,18 +29,9 @@ namespace D5.S3.Quantum.AURICOmega.Products.MarginalReadingDeficit
 open D5.S3.Quantum.AURICOmega.Products.MarginalReading
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
+open D5.S3.Quantum.AURICOmega.Products.MarginalReadingCodeLaws
 
 variable {N : ℕ} {c : Finset (Fin N) → ℝ}
-
-/-- The sign `(-1) ^ |(S ∆ T) ∩ A|` is the product of the signs `(-1) ^ |S ∩ A|` and
-`(-1) ^ |T ∩ A|`. -/
-private theorem neg_one_pow_symmDiff (S T A : Finset (Fin N)) :
-    (-1 : ℝ) ^ ((S ∆ T) ∩ A).card = (-1) ^ (S ∩ A).card * (-1) ^ (T ∩ A).card := by
-  have h : ∀ S : Finset (Fin N), (-1 : ℝ) ^ (S ∩ A).card = ∏ a ∈ A, if a ∈ S then -1 else 1 :=
-    fun S => by rw [Finset.prod_ite_mem, Finset.prod_const, Finset.inter_comm]
-  simp only [h, ← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun a _ => ?_
-  by_cases hS : a ∈ S <;> by_cases hT : a ∈ T <;> simp [Finset.mem_symmDiff, hS, hT]
 
 /-- The pair inequality. If all flip values `∑ S, c S * (-1) ^ |S ∩ A|` are nonnegative, the
 weights of two sets add up to at most the weight of the empty set plus the weight of their

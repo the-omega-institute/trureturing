@@ -4,11 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Counting in linear binary codes and the exact excess of the rank of a fair law. -/
+   digest: Counting in linear binary codes and a budget for the excess of the rank of a fair law. -/
 
 import D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 
-/-! Counting in linear binary codes and the exact excess of the rank of a fair law.
+/-! Counting in linear binary codes and a budget for the excess of the rank of a fair law.
 
 A family `K` of sets of cells that is closed under symmetric difference is a linear binary code.
 For every set `A` either no member or exactly half of the members meet `A` in an odd number of
@@ -17,16 +17,17 @@ cells. For `A` a single cell this gives the sum of the sizes of the members: twi
 no member or exactly half of the members have odd size. A nonempty such family has a power of
 two members.
 
-For a fair law `c` of `N ≥ 1` cells the rank `∑ S with 0 < c S, 4 ^ |S|`, multiplied by `c ∅`,
-equals `c ∅ * (1 + 2 ^ (N - 1) * rankFactor N)` plus a multiple of the flip value at the set of
-all cells plus the excesses `4 ^ |S| * c ∅ - dualWeight N |S| * c S` of the nonempty sets of
-positive weight. Here `dualWeight N k` is an explicit integer that is at most `4 ^ k`. If no set
-carries more weight than the empty set, every excess is nonnegative, so a law whose rank exceeds
-the bound by at most `β` has total excess at most `β * c ∅`. The sizes with
-`dualWeight N k = 4 ^ k` are `N / 2 + 1`, for `N ≡ 0 (mod 4)` also `N / 2`, and for
-`N ≡ 1 (mod 4)` also `N / 2 + 2`. At every other size above `N / 2` the gap is at least
-`4 ^ (N / 2 + 1)`, and at every size below `N / 2` the number `dualWeight N k` is at most
-`-4 ^ (N / 2 + 1)`. -/
+The comparison weight `dualWeight N k` is `2 ^ (N - 1)` times the comparison polynomial
+`dualPoly N k` of the rank bound. It is at most `4 ^ k`. The sizes with `dualWeight N k = 4 ^ k`
+are `N / 2 + 1`, for `N ≡ 0 (mod 4)` also `N / 2`, and for `N ≡ 1 (mod 4)` also `N / 2 + 2`. At
+every other size above `N / 2` the gap is at least `4 ^ (N / 2 + 1)`, and at every size below
+`N / 2` the number `dualWeight N k` is at most `-4 ^ (N / 2 + 1)`.
+
+For a fair law `c` of `N ≥ 1` cells the excess of a nonempty set `S` of positive weight is
+`4 ^ |S| * c ∅ - dualWeight N |S| * c S`. If no set carries more weight than the empty set, every
+excess is nonnegative. By `MarginalReadingRankBound.empty_mul_rank_eq` a law whose rank
+`∑ S with 0 < c S, 4 ^ |S|` exceeds `1 + 2 ^ (N - 1) * rankFactor N` by at most `β`, and whose
+flip value at the set of all cells is nonnegative, has total excess at most `β * c ∅`. -/
 
 noncomputable section
 
@@ -37,47 +38,34 @@ namespace D5.S3.Quantum.AURICOmega.Products.MarginalReadingCodeCounting
 open D5.S3.Quantum.AURICOmega.Products.MarginalReading
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
+open D5.S3.Quantum.AURICOmega.Products.MarginalReadingCodeLaws
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 
 variable {N : ℕ}
 
 /-! ### Counting in linear binary codes -/
 
-/-- A symmetric difference meets `A` in an odd number of cells exactly when one of the two sets
-meets `A` in an odd number of cells and the other does not. -/
-private theorem odd_symmDiff_inter (S T A : Finset (Fin N)) :
-    Odd ((S ∆ T) ∩ A).card ↔ (Odd (S ∩ A).card ↔ ¬ Odd (T ∩ A).card) := by
-  have h1 : ((S ∆ T) ∩ A).card = ((S ∩ A) \ (T ∩ A)).card + ((T ∩ A) \ (S ∩ A)).card := by
-    rw [← Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
-    congr 1
-    ext a
-    simp only [Finset.mem_inter, Finset.mem_symmDiff, Finset.mem_union, Finset.mem_sdiff]
-    tauto
-  have h2 := Finset.card_sdiff_add_card_inter (S ∩ A) (T ∩ A)
-  have h3 := Finset.card_sdiff_add_card_inter (T ∩ A) (S ∩ A)
-  rw [Finset.inter_comm (T ∩ A)] at h3
-  simp only [Nat.odd_iff]
-  omega
-
 /-- In a family `K` of sets of cells closed under symmetric difference, either no member or
 exactly half of the members meet a given set `A` in an odd number of cells. -/
 theorem two_mul_card_odd_inter {K : Finset (Finset (Fin N))}
     (hK : ∀ S ∈ K, ∀ T ∈ K, S ∆ T ∈ K) (A : Finset (Fin N)) :
     2 * #{S ∈ K | Odd (S ∩ A).card} = if ∃ S ∈ K, Odd (S ∩ A).card then #K else 0 := by
-  split_ifs with h
-  · obtain ⟨S₀, hS₀, h₀⟩ := h
-    have hswap : #{S ∈ K | Odd (S ∩ A).card} = #{S ∈ K | ¬ Odd (S ∩ A).card} := by
-      refine Finset.card_nbij' (· ∆ S₀) (· ∆ S₀) (fun S hS => ?_) (fun S hS => ?_)
-        (fun S _ => symmDiff_symmDiff_cancel_right _ _)
-        (fun S _ => symmDiff_symmDiff_cancel_right _ _) <;>
-      · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hS ⊢
-        exact ⟨hK S hS.1 S₀ hS₀, by rw [odd_symmDiff_inter]; tauto⟩
-    rw [two_mul]
-    nth_rw 2 [hswap]
-    exact Finset.card_filter_add_card_filter_not _
-  · push Not at h
-    rw [Finset.filter_false_of_mem h]
-    simp
+  have h1 : ∑ S ∈ K, (-1 : ℝ) ^ #(S ∩ A) = #K - 2 * #{S ∈ K | Odd #(S ∩ A)} := by
+    rw [Finset.natCast_card_filter, Finset.cast_card, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun S _ => ?_
+    split_ifs with h
+    · rw [h.neg_one_pow]
+      norm_num
+    · rw [(Nat.not_odd_iff_even.mp h).neg_one_pow]
+      norm_num
+  rw [sum_sign hK A] at h1
+  have h2 : (2 * #{S ∈ K | Odd #(S ∩ A)} : ℝ) = if ∃ S ∈ K, Odd #(S ∩ A) then (#K : ℝ) else 0 := by
+    have h3 : (∃ S ∈ K, Odd #(S ∩ A)) ↔ ¬ ∀ S ∈ K, Even #(S ∩ A) := by
+      push Not
+      simp only [Nat.not_even_iff_odd]
+    simp only [h3, ite_not]
+    split_ifs at h1 ⊢ <;> linarith
+  exact_mod_cast h2
 
 /-- In a family `K` of sets of cells closed under symmetric difference, either no member or
 exactly half of the members contain a given cell. -/
@@ -108,20 +96,6 @@ theorem two_mul_card_odd {K : Finset (Finset (Fin N))}
     2 * #{S ∈ K | Odd #S} = if ∃ S ∈ K, Odd #S then #K else 0 := by
   simpa only [Finset.inter_univ] using two_mul_card_odd_inter hK Finset.univ
 
-/-- In a family `K` of sets of cells closed under symmetric difference, either all members or
-exactly half of the members have even size. -/
-theorem two_mul_card_even {K : Finset (Finset (Fin N))}
-    (hK : ∀ S ∈ K, ∀ T ∈ K, S ∆ T ∈ K) :
-    2 * #{S ∈ K | Even #S} = if ∀ S ∈ K, Even #S then 2 * #K else #K := by
-  have h1 := two_mul_card_odd hK
-  have h2 := Finset.card_filter_add_card_filter_not (s := K) (fun S => Odd #S)
-  simp only [Nat.not_odd_iff_even] at h2
-  split_ifs with h
-  · rw [Finset.filter_true_of_mem h]
-  · simp only [not_forall, Nat.not_even_iff_odd, exists_prop] at h
-    rw [ite_eq_left h] at h1
-    omega
-
 /-- The members of even size of a family closed under symmetric difference form a family closed
 under symmetric difference. -/
 theorem symmDiff_mem_filter_even {K : Finset (Finset (Fin N))}
@@ -130,9 +104,9 @@ theorem symmDiff_mem_filter_even {K : Finset (Finset (Fin N))}
       S ∆ T ∈ ({S ∈ K | Even #S} : Finset _) := by
   intro S hS T hT
   rw [Finset.mem_filter] at hS hT ⊢
-  have h := odd_symmDiff_inter S T Finset.univ
-  simp only [Finset.inter_univ, ← Nat.not_even_iff_odd, hS.2, hT.2] at h
-  exact ⟨hK S hS.1 T hT.1, by tauto⟩
+  have h := neg_one_pow_symmDiff S T Finset.univ
+  simp only [Finset.inter_univ, hS.2.neg_one_pow, hT.2.neg_one_pow, mul_one] at h
+  exact ⟨hK S hS.1 T hT.1, (neg_one_pow_eq_one_iff_even (by norm_num)).mp h⟩
 
 /-- A nonempty family of sets of cells closed under symmetric difference has a power of two
 members. -/
@@ -173,28 +147,13 @@ theorem exists_card_eq_two_pow {K : Finset (Finset (Fin N))} (hne : K.Nonempty)
 
 /-! ### The comparison weights -/
 
-/-- The parity coefficient of the comparison weights: `2` if `N ≡ 0 (mod 4)`, `1` if
-`N ≡ 1 (mod 4)` and `0` otherwise. -/
-def dualParity (N : ℕ) : ℤ := if N % 4 = 0 then 2 else if N % 4 = 1 then 1 else 0
-
-/-- The comparison weight of the sets of size `k`:
-`2 ^ (N - 1) * (s * (2 k - N) + dualParity N * (-1) ^ k)` with slope `s = 5` if
-`N ≡ 0, 1 (mod 4)` and `s = 4` otherwise. -/
-def dualWeight (N k : ℕ) : ℤ :=
-  2 ^ (N - 1) * ((if N % 4 = 0 ∨ N % 4 = 1 then 5 else 4) * (2 * (k : ℤ) - N) +
-    dualParity N * (-1) ^ k)
-
-/-- The parity coefficient is nonnegative. -/
-theorem dualParity_nonneg (N : ℕ) : 0 ≤ dualParity N := by
-  unfold dualParity
-  split_ifs <;> norm_num
+/-- The comparison weight of the sets of size `k`: the comparison polynomial scaled by
+`2 ^ (N - 1)`. -/
+def dualWeight (N k : ℕ) : ℤ := 2 ^ (N - 1) * dualPoly N k
 
 /-- The comparison weight of the empty set is `-2 ^ (N - 1) * rankFactor N`. -/
 theorem dualWeight_zero (hN : 1 ≤ N) : dualWeight N 0 = -(2 ^ (N - 1) * (rankFactor N : ℤ)) := by
-  rw [dualWeight, ← mul_neg]
-  congr 1
-  unfold rankFactor dualParity
-  split_ifs <;> omega
+  rw [dualWeight, dualPoly_zero hN, mul_neg]
 
 /-- The powers of four in terms of the excess `j = 2 k - N`. -/
 private theorem four_pow_eq (hN : 1 ≤ N) {k j : ℕ} (h : 2 * k = N + j) :
@@ -214,9 +173,9 @@ private theorem four_pow_half (hN : 1 ≤ N) :
 
 /-- At a size below `N / 2` the comparison weight is at most `-4 ^ (N / 2 + 1)`. -/
 theorem dualWeight_le_neg {k : ℕ} (hk : 2 * k < N) : dualWeight N k ≤ -4 ^ (N / 2 + 1) := by
-  rw [four_pow_half (by omega), dualWeight, ← mul_neg]
+  rw [four_pow_half (by omega), dualWeight, dualPoly, ← mul_neg]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  unfold dualParity
+  unfold slope parityWeight
   rcases Nat.even_or_odd k with h | h <;> rw [h.neg_one_pow] <;> obtain ⟨r, hr⟩ := h <;>
     split_ifs <;> omega
 
@@ -235,10 +194,10 @@ private theorem dualWeight_high (hN : 1 ≤ N) {k : ℕ} (hk : N < 2 * k) :
       else dualWeight N k + 4 ^ (N / 2 + 1) ≤ 4 ^ k := by
   obtain ⟨j, hj⟩ : ∃ j, 2 * k = N + j := ⟨2 * k - N, by omega⟩
   have hjz : 2 * (k : ℤ) - N = j := by omega
-  rw [four_pow_eq hN hj, four_pow_half hN, dualWeight, hjz, ← mul_add]
+  rw [four_pow_eq hN hj, four_pow_half hN, dualWeight, dualPoly, hjz, ← mul_add]
   have hP : 4 ≤ j → 5 * (j : ℤ) + 10 ≤ 2 ^ (j + 1) := fun h => by
     exact_mod_cast five_mul_add_ten_le j h
-  unfold dualParity
+  unfold slope parityWeight
   by_cases hc : k = N / 2 + 1 ∨ N % 4 = 1 ∧ k = N / 2 + 2
   · rw [ite_eq_left hc]
     congr 1
@@ -259,7 +218,7 @@ private theorem dualWeight_high (hN : 1 ≤ N) {k : ℕ} (hk : N < 2 * k) :
 private theorem dualWeight_mid (hN : 1 ≤ N) {k : ℕ} (hk : 2 * k = N) :
     dualWeight N k = if N % 4 = 0 then 4 ^ k else 0 := by
   have hkz : 2 * (k : ℤ) - N = 0 := by omega
-  rw [four_pow_eq hN (j := 0) (by omega), dualWeight, hkz, dualParity]
+  rw [four_pow_eq hN (j := 0) (by omega), dualWeight, dualPoly, hkz, parityWeight]
   split_ifs with h1 h2 <;> try omega
   · rw [Even.neg_one_pow ⟨k / 2, by omega⟩]
     norm_num
@@ -302,54 +261,13 @@ theorem dualWeight_add_le (hN : 1 ≤ N) {k : ℕ} (hk : N < 2 * k) (hne : dualW
   · exact absurd this hne
   · exact this
 
-/-! ### The excess of the rank -/
+/-- Above `N / 2` the comparison weight is nonnegative. -/
+theorem dualWeight_nonneg {k : ℕ} (hk : N < 2 * k) : 0 ≤ dualWeight N k := by
+  refine mul_nonneg (by positivity) ?_
+  unfold dualPoly slope parityWeight
+  rcases neg_one_pow_eq_or ℤ k with h | h <;> rw [h] <;> split_ifs <;> omega
 
-/-- The exact excess of the rank. For a fair law `c` on `N ≥ 1` cells, `c ∅` times the rank
-`∑ S with 0 < c S, 4 ^ |S|` is `c ∅ * (1 + 2 ^ (N - 1) * rankFactor N)` plus
-`2 ^ (N - 1) * dualParity N` times the flip value at the set of all cells plus the sum of the
-excesses `4 ^ |S| * c ∅ - dualWeight N |S| * c S` over the nonempty sets of positive weight. -/
-theorem empty_mul_rank_eq (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c) :
-    c ∅ * ((∑ S with 0 < c S, 4 ^ #S : ℕ) : ℝ) =
-      c ∅ * ((1 + 2 ^ (N - 1) * rankFactor N : ℕ) : ℝ) +
-        2 ^ (N - 1) * dualParity N * mixture c 1 (signFlip Finset.univ) +
-        ∑ S with 0 < c S ∧ S ≠ ∅, (4 ^ #S * c ∅ - dualWeight N #S * c S) := by
-  have hpt : ∀ S, c ∅ * (if 0 < c S then (4 : ℝ) ^ #S else 0) =
-      ((if S = ∅ then c ∅ * (1 + 2 ^ (N - 1) * (rankFactor N : ℝ)) else 0) +
-        dualWeight N #S * c S) +
-        if 0 < c S ∧ S ≠ ∅ then 4 ^ #S * c ∅ - dualWeight N #S * c S else 0 := by
-    intro S
-    have h0 : (dualWeight N 0 : ℝ) = -(2 ^ (N - 1) * (rankFactor N : ℝ)) := by
-      exact_mod_cast dualWeight_zero hN
-    rcases (hc.nonneg S).eq_or_lt with h | h
-    · by_cases hS : S = ∅
-      · subst hS
-        simp [← h]
-      · simp [← h, hS]
-    · by_cases hS : S = ∅
-      · subst hS
-        simp only [h, Finset.card_empty, h0, ne_eq, not_true_eq_false, and_false, ↓reduceIte]
-        ring
-      · simp only [h, hS, ne_eq, not_false_eq_true, and_true, ↓reduceIte]
-        ring
-  have hw : ∑ S, (dualWeight N #S : ℝ) * c S =
-      2 ^ (N - 1) * dualParity N * mixture c 1 (signFlip Finset.univ) := by
-    have hexp : ∀ S : Finset (Fin N), (dualWeight N #S : ℝ) * c S =
-        2 ^ (N - 1) * (if N % 4 = 0 ∨ N % 4 = 1 then 5 else 4) *
-          (2 * (c S * (#S : ℝ)) - N * c S) +
-          2 ^ (N - 1) * dualParity N * (c S * (-1) ^ #S) := by
-      intro S
-      rw [dualWeight]
-      push_cast
-      ring
-    rw [Finset.sum_congr rfl fun S _ => hexp S, Finset.sum_add_distrib, ← Finset.mul_sum,
-      ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-      sum_mul_card hc.sum_mem, sum_eq_one hc ⟨0, hN⟩, mixture_one_flip]
-    simp only [Finset.inter_univ]
-    ring
-  push_cast
-  rw [Finset.sum_filter, Finset.sum_filter, Finset.mul_sum, Finset.sum_congr rfl fun S _ => hpt S,
-    Finset.sum_add_distrib, Finset.sum_add_distrib, hw, Finset.sum_ite_eq' Finset.univ ∅]
-  simp
+/-! ### The excess of the rank -/
 
 /-- The excess of a set of cells is nonnegative when its weight lies between zero and the weight
 of the empty set. -/
@@ -362,18 +280,23 @@ theorem excess_nonneg (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} {S : Finset (F
 
 /-- The budget. Let `c` be a fair law on `N ≥ 1` cells in which no set carries more weight than
 the empty set and whose rank exceeds `1 + 2 ^ (N - 1) * rankFactor N` by at most `β`. Then
-`2 ^ (N - 1) * dualParity N` times the flip value at the set of all cells plus the total excess
+`2 ^ (N - 1) * parityWeight N` times the flip value at the set of all cells plus the total excess
 of any family `F` of nonempty sets of positive weight is at most `β * c ∅`. -/
 theorem parity_add_sum_excess_le (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c)
     (hle : ∀ S, c S ≤ c ∅) {β : ℕ}
     (hβ : ∑ S with 0 < c S, 4 ^ #S ≤ 1 + 2 ^ (N - 1) * rankFactor N + β)
     {F : Finset (Finset (Fin N))} (hF : ∀ S ∈ F, 0 < c S ∧ S ≠ ∅) :
-    2 ^ (N - 1) * dualParity N * mixture c 1 (signFlip Finset.univ) +
+    2 ^ (N - 1) * parityWeight N * mixture c 1 (signFlip Finset.univ) +
       ∑ S ∈ F, (4 ^ #S * c ∅ - dualWeight N #S * c S) ≤ β * c ∅ := by
   have h1 : ((∑ S with 0 < c S, 4 ^ #S : ℕ) : ℝ) ≤
       ((1 + 2 ^ (N - 1) * rankFactor N : ℕ) : ℝ) + β := by exact_mod_cast hβ
   have h2 := mul_le_mul_of_nonneg_left h1 (hc.nonneg ∅)
+  have hw : ∀ k, (dualWeight N k : ℝ) = 2 ^ (N - 1) * dualPoly N k := fun k => by
+    rw [dualWeight]
+    push_cast
+    rfl
   rw [empty_mul_rank_eq hN hc] at h2
+  simp only [← hw] at h2
   have h3 := Finset.sum_le_sum_of_subset_of_nonneg
     (f := fun S => 4 ^ #S * c ∅ - dualWeight N #S * c S)
     (fun S hS => by simpa using hF S hS :
@@ -388,7 +311,7 @@ theorem sum_excess_le (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
     (hβ : ∑ S with 0 < c S, 4 ^ #S ≤ 1 + 2 ^ (N - 1) * rankFactor N + β)
     {F : Finset (Finset (Fin N))} (hF : ∀ S ∈ F, 0 < c S ∧ S ≠ ∅) :
     ∑ S ∈ F, (4 ^ #S * c ∅ - dualWeight N #S * c S) ≤ β * c ∅ := by
-  have h1 : (0 : ℝ) ≤ dualParity N := by exact_mod_cast dualParity_nonneg N
+  have h1 : (0 : ℝ) ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
   have h2 := mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ 2 ^ (N - 1)) h1) hpar
   linarith [parity_add_sum_excess_le hN hc hle hβ hF]
 
