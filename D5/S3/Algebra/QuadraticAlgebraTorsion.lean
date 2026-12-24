@@ -158,7 +158,7 @@ theorem isOfFinOrder_iff_of_trace_norm {z : QuadraticAlgebra R a b} {t n : ℤ}
     · push_cast at hsq
       exact ⟨6, by norm_num, by linear_combination (z ^ 3 - 1) * (z + 1) * hsq⟩
 
-/-- The converse direction gives exact orders. -/
+/-- Norm and trace determine the exact order in the four nonscalar cases. -/
 private theorem orderOf_of_trace_norm [Nontrivial R] {z : QuadraticAlgebra R a b} :
     (norm z = -1 ∧ trace z = 0 → orderOf z = 2) ∧
     (norm z = 1 ∧ trace z = -1 → orderOf z = 3) ∧
@@ -286,7 +286,7 @@ variable {K : Type*} [Field K] [IsIntegrallyClosedIn ℤ K] {a b : K}
 private theorem charZero (K : Type*) [Field K] [IsIntegrallyClosedIn ℤ K] : CharZero K :=
   charZero_of_injective_algebraMap (IsIntegralClosure.algebraMap_injective ℤ ℤ K)
 
-/-- Square roots of integers in the base field are integers. -/
+/-- An integer that is not a square of an integer is not a square in the base field. -/
 private theorem sq_ne_intCast {c : ℤ} (hc : ∀ m : ℤ, m ^ 2 ≠ c) (x : K) : x ^ 2 ≠ c := by
   have := charZero K
   intro h
@@ -440,6 +440,48 @@ theorem isOfFinOrder_iff_of_sq_eq_neg_three_mul_discr {s : K} (hs : s ≠ 0)
     have ht2 : trace z ^ 2 = 1 := by rcases ht with ht | ht <;> rw [ht] <;> norm_num
     refine .inr ⟨by linear_combination (hd - h2 + ht2) / 4, ?_⟩
     tauto
+
+/-- When `discr a b` is a nonzero square `s²`, so that the algebra splits, the elements of finite
+order are `±1` and `±(2ω - b) / s`. -/
+theorem isOfFinOrder_iff_of_sq_eq_discr {s : K} (hs : s ≠ 0) (hsq : s ^ 2 = discr a b)
+    (z : QuadraticAlgebra K a b) :
+    IsOfFinOrder z ↔ z = 1 ∨ z = -1 ∨ z = ⟨-b / s, 2 / s⟩ ∨ z = -⟨-b / s, 2 / s⟩ := by
+  have := charZero K
+  have hd := im_sq_mul_discr z
+  have hneg (c : ℤ) (hc : c < 0) : (s * z.im) ^ 2 ≠ c :=
+    sq_ne_intCast (fun m => by nlinarith [sq_nonneg m]) _
+  rw [isOfFinOrder_iff]
+  refine or_congr_right (or_congr_right ⟨?_, ?_⟩)
+  · rintro (⟨hn, ht⟩ | ⟨hn, ht | ht | ht⟩) <;> rw [hn, ht] at hd
+    · have h : (s * z.im - 2) * (s * z.im + 2) = 0 := by
+        linear_combination z.im ^ 2 * hsq + hd
+      rw [trace_def] at ht
+      rcases mul_eq_zero.mp h with h | h
+      · have hi : z.im = 2 / s := by field_simp; linear_combination h
+        refine .inl (QuadraticAlgebra.ext ?_ hi)
+        rw [hi] at ht
+        field_simp at ht ⊢
+        linear_combination ht / 2
+      · have hi : z.im = -(2 / s) := by field_simp; linear_combination h
+        refine .inr (QuadraticAlgebra.ext ?_ hi)
+        rw [hi] at ht
+        simp only [re_neg]
+        field_simp at ht ⊢
+        linear_combination ht / 2
+    · exact (hneg (-3) (by norm_num) (by push_cast; linear_combination z.im ^ 2 * hsq + hd)).elim
+    · exact (hneg (-4) (by norm_num) (by push_cast; linear_combination z.im ^ 2 * hsq + hd)).elim
+    · exact (hneg (-3) (by norm_num) (by push_cast; linear_combination z.im ^ 2 * hsq + hd)).elim
+  · have hn : norm (⟨-b / s, 2 / s⟩ : QuadraticAlgebra K a b) = -1 := by
+      rw [discr_def] at hsq
+      rw [norm_def]
+      field_simp
+      linear_combination hsq
+    have ht : trace (⟨-b / s, 2 / s⟩ : QuadraticAlgebra K a b) = 0 := by
+      rw [trace_def]
+      ring
+    rintro (rfl | rfl)
+    · exact .inl ⟨hn, ht⟩
+    · exact .inl ⟨by rw [norm_neg, hn], by rw [map_neg, ht, neg_zero]⟩
 
 end Field
 
