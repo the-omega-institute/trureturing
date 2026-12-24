@@ -10,7 +10,7 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
     private const string Module = Directory + "FourRowParityFill.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Four covering rows admit a common parity rounding with loss at most two, attained by a rectangular threshold.",
+        "Up to four covering rows admit a common parity rounding with loss at most two, attained by a rectangular threshold.",
         H("Parity Rounding for Four Rows"),
         Blocks(
             Describe.Lean(
@@ -21,12 +21,13 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let I be a finite coordinate set and J a set of four rows. Each row has a real offset "
+                    "Let I be a finite coordinate set and J a nonempty set of at most four rows. Each row has a real offset "
                         + "and a coefficient of minus one or one on every coordinate. The integer endpoints of each interval "
                         + "are ordered and have matching parity. Box(x,t) requires x in the real box and t at most every row score. "
                         + "Parity(z) requires each z coordinate to be an integer in its interval and congruent to its lower endpoint. "
-                        + "The common loss allowance E is the smaller of two and the number of coordinates. "
-                        + "Optimal(t) means t is at least every feasible objective in this box.")),
+                        + "The common loss allowance E is the minimum of the number of intervals with distinct endpoints "
+                        + "and the row-count bound. The latter is zero for one row, one for two or three rows, and two for four rows. "
+                        + "Vertex(x,t) means (x,t) is an extreme point of Box. Optimal(t) means t is at least every feasible objective.")),
                     Paragraph(Text(
                         "At an extreme optimum, at most three coordinates are strictly inside their intervals. "
                         + "Nearest rounding is enough when the sum of its errors is at most two. Otherwise three errors are positive "
@@ -46,10 +47,11 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                         "Take a wall-free rectangle with whole source blocks, prescribed nearest distance D "
                         + "at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. "
                         + "Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains "
-                        + "a set of M. There are four members of M. Group axes by their memberships in M. "
+                        + "a set of M. The family M has at least one member and at most four. Group axes by their memberships in M. "
                         + "Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary "
                         + "over their real intervals. Box(x,t) requires these intervals and t at most every row score. "
-                        + "Optimal(t) means t is at least every feasible objective.")),
+                        + "Optimal(t) means t is at least every feasible objective. The loss allowance E is zero at radii zero "
+                        + "and one, and otherwise the smaller of the row-count bound and the number b of occupied mixed groups.")),
                     Paragraph(Text(
                         "Reachable(L,R,D) means the original feasible sign family is nonempty. "
                         + "Any member of the cover gives an aligned feasible sign that transports to an original sign. "
@@ -85,7 +87,7 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
         return Disp(new Formula.Aligned([
             Seq(Apply("FourRowBox", F.Id("I"), F.Id("J"), F.Id("l"), F.Id("u"), F.Id("a"), F.Id("c")),
                 Sp, Rightarrow),
-            Seq(Exists, Sp, x, Comma, Sp, t, Comma, Sp, Apply("Box", x, t), Sp, Land, Sp,
+            Seq(Exists, Sp, x, Comma, Sp, t, Comma, Sp, Apply("Vertex", x, t), Sp, Land, Sp,
                 Apply("Optimal", t)),
             Seq(Land, Sp, Open, Exists, Sp, z, Comma, Sp, Apply("Parity", z), Sp, Land, Sp,
                 Open, Forall, Sp, j, Comma, Sp, t, Minus, F.Id("E"), Sp, Le, Sp,
@@ -101,10 +103,10 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
         return Disp(new Formula.Aligned([
             Seq(Apply("Rectangle", F.Id("L"), F.Id("R"), F.Id("D"), F.Id("r"), F.Id("e")),
                 Sp, Land, Sp, Apply("Cover", F.Id("M"), F.Id("F")), Sp, Land, Sp,
-                Apply("Card", F.Id("M")), Eq, Num(4), Sp, Rightarrow),
+                Num(1), Le, Apply("Card", F.Id("M")), Le, Num(4), Sp, Rightarrow),
             Seq(Apply("Reachable", F.Id("L"), F.Id("R"), F.Id("D")), Sp, Land, Sp, Exists, Sp, x, Comma, Sp,
                 t, Comma, Sp, Apply("Box", x, t), Sp, Land, Sp, Apply("Optimal", t)),
-            Seq(Land, Sp, p, Sp, Le, Sp, t, Sp, Le, Sp, p, Plus, Apply("min", F.Id("b"), Num(2)))
+            Seq(Land, Sp, p, Sp, Le, Sp, t, Sp, Le, Sp, p, Plus, F.Id("E"))
         ]));
     }
 }

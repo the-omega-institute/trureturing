@@ -33,12 +33,14 @@ private def offsetDecrease : Realization offsetSignature :=
 
 private abbrev scoreArena : Arena where
   signature := offsetSignature
-  Law T := ∀ {ι : Type u} {κ : Type v} [Fintype ι] [Fintype κ]
+  Law T := ∀ {ι : Type u} {κ : Type v} [Fintype ι] [Fintype κ] [Nonempty κ]
     (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
-    (_ : Fintype.card κ = 4) (_ : ∀ i, l i ≤ u i)
+    (_ : Fintype.card κ ≤ 4) (_ : ∀ i, l i ≤ u i)
     (_ : ∀ i, (u i - l i) % 2 = 0) (_ : ∀ j i, a j i = 1 ∨ a j i = -1),
-    let loss := min (Fintype.card ι) 2
-    ∃ x ∈ boundedScore (fun i => l i) (fun i => u i) a c,
+    let m := Fintype.card κ
+    let cap := if m = 4 then 2 else if m = 3 then 1 else m - 1
+    let loss := min (univ.filter (fun i => l i < u i)).card cap
+    ∃ x ∈ (boundedScore (fun i => l i) (fun i => u i) a c).extremePoints ℝ,
       (∀ y ∈ boundedScore (fun i => l i) (fun i => u i) a c, y none ≤ x none) ∧
       ∃ z : ι → ℤ, (∀ i, parityOK (l i) (u i) (z i)) ∧
         ∀ j, x none - (loss : ℝ) ≤ T.readout () () (c j) + ∑ i, a j i * (z i : ℝ)
@@ -47,7 +49,7 @@ private theorem decreased_offset_fails : ¬ scoreArena.{u,v}.Law offsetDecrease 
   intro h
   let lo : ULift.{u} (Fin 0) → ℤ := isEmptyElim
   let a : ULift.{v} (Fin 4) → ULift.{u} (Fin 0) → ℝ := fun _ => isEmptyElim
-  have hκ : Fintype.card (ULift.{v} (Fin 4)) = 4 := by simp
+  have hκ : Fintype.card (ULift.{v} (Fin 4)) ≤ 4 := by simp
   obtain ⟨x, _, hmax, z, _, hrows⟩ :=
     h lo lo a (fun _ => 0) hκ (fun i => isEmptyElim i) (fun i => isEmptyElim i)
       (fun _ i => isEmptyElim i)
@@ -90,8 +92,8 @@ def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "body",
         "arg", "body", "arg"]
       stateBinder := 0
       functionOperand := false
@@ -119,19 +121,20 @@ private abbrev rectangleArena : Arena where
   signature := castSignature
   Law T := ∀ {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     (e : Fin k ≃ Axis L R)
-    (_ : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k))) (_ : M.card = 4),
+    (_ : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k))) (_ : M.Nonempty) (_ : M.card ≤ 4),
     let signs := thresholdSigns (marginGap L R ∘ e) (2 * (D : ℤ) - baseCapacity L R)
     let F := signs.image posSet
     M ⊆ F → (∀ S ∈ F, ∃ U ∈ M, U ⊆ S) →
     let a (S : M) (W : mixed M) : ℝ := coefficient S.val W.val
     let offset (S : M) : ℝ := (∑ W ∈ groups M \ mixed M, coefficient S.val W * fixedValue M r W : ℤ)
+    let cap := if M.card = 4 then 2 else if M.card = 3 then 1 else M.card - 1
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     ∃ hS : (signFamily L R D).Nonempty,
       ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
-          min (mixed M).card 2
+          (if r < 2 then 0 else min (mixed M).card cap : ℕ)
 
 private def margins : Fin 2 → ℕ := fun _ => 1
 
@@ -150,14 +153,12 @@ private theorem decreased_grid_fails : ¬ rectangleArena.Law decreasedGrid := by
   intro h
   have hexact : cover = feasibleSets := by decide
   have hcover : ∀ S ∈ feasibleSets, ∃ U ∈ cover, U ⊆ S := by decide
-  have hcard : cover.card = 4 := by decide
+  have hcard : cover.card ≤ 4 := by decide
   obtain ⟨_, x, _, _, hlo, hhi⟩ :=
-    h margins margins 2 0 axes (by decide) cover hcard
+    h margins margins 2 0 axes (by decide) cover (by decide) hcard
       (hexact ▸ Finset.Subset.rfl) hcover
-  have hb : min (mixed cover).card 2 ≤ 2 := min_le_right _ _
-  simp only [decreasedGrid, castSignature, realize] at hhi
-  have hcast : ((min (mixed cover).card 2 : ℕ) : ℝ) ≤ 2 := by exact_mod_cast hb
-  linarith only [hlo, hhi, hcast]
+  norm_num [decreasedGrid, castSignature, realize] at hhi
+  linarith only [hlo, hhi]
 
 def rectangleFamily : Registration rectangleArena (type_of% @four_group_rounding) where
   actual := castActual
@@ -190,7 +191,7 @@ def rectangleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body",
         "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

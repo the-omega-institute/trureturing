@@ -70,12 +70,13 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- One common choice of the neighboring parity points controls all four rows. -/
 private theorem round_vertex (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
-    (hκ : Fintype.card κ = 4)
-    (hp : ∀ i, (u i-l i) % 2 = 0) (ha : ∀ j i, a j i = 1 ∨ a j i = -1)
+    (hκ : Fintype.card κ ≤ 4)
+    (hp : ∀ i, (u i - l i) % 2 = 0) (ha : ∀ j i, a j i = 1 ∨ a j i = -1)
     (x : Option ι → ℝ)
     (hx : x ∈ (boundedScore (fun i => l i) (fun i => u i) a c).extremePoints ℝ) :
     ∃ z : ι → ℤ, (∀ i, parityOK (l i) (u i) (z i)) ∧
-      ∀ j, x none - 2 ≤ c j + ∑ i, a j i * (z i : ℝ) := by
+      ∀ j, x none - ((min (univ.filter (fun i => l i < u i)).card 2 : ℕ) : ℝ) ≤
+        c j + ∑ i, a j i * (z i : ℝ) := by
   classical
   obtain ⟨hbox,hscore⟩ := (mem_extremePoints_iff_left.mp hx).1
   choose z d e hd he he' hzlo hzhi hzpar hn hf using
@@ -112,6 +113,18 @@ private theorem round_vertex (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ 
   have hsum (g : ι → ℝ) (hg : ∀ i, i ∉ I → g i = 0) :
       ∑ i, g i = ∑ i ∈ I, g i := by
     exact (sum_subset (subset_univ I) (fun i _ hi => hg i hi)).symm
+  have hActive : I ⊆ univ.filter (fun i => l i < u i) := by
+    intro i hi
+    have hpos : 0 < e i := (mem_filter.mp hi).2
+    obtain ⟨hl, hu, _, _⟩ := hf i hpos
+    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
+    have hzlo' := hzlo i
+    have hzhi' := hzhi i
+    rcases hd i with h | h <;> rw [h] at hl hu <;> omega
+  have hsumActive : ∑ i ∈ I, e i ≤ ((univ.filter (fun i => l i < u i)).card : ℝ) := by
+    calc
+      _ ≤ (I.card : ℝ) := by simpa using (sum_le_sum (s := I) (fun i _ => he' i))
+      _ ≤ _ := by exact_mod_cast (Finset.card_le_card hActive)
   by_cases hnear : ∑ i ∈ I, e i ≤ 2
   · refine ⟨z, fun i => ⟨hzlo i,hzhi i,hzpar i⟩, fun j => ?_⟩
     have hchange : -(∑ i ∈ I, e i) ≤
@@ -122,7 +135,16 @@ private theorem round_vertex (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ 
       rw [hrow j i _ _ (hn i)]
       split <;> linarith [he i]
     rw [sum_sub_distrib] at hchange
-    linarith only [hchange,hnear,hscore j]
+    have hbound : ∑ i ∈ I, e i ≤ ((min (univ.filter (fun i => l i < u i)).card 2 : ℕ) : ℝ) := by
+      push_cast
+      exact le_min hsumActive hnear
+    linarith only [hchange,hbound,hscore j]
+  have hLoss : min (univ.filter (fun i => l i < u i)).card 2 = 2 := by
+    apply min_eq_right
+    have hTwo : (2 : ℝ) ≤ ((univ.filter (fun i => l i < u i)).card : ℝ) :=
+      (lt_of_not_ge hnear).le.trans hsumActive
+    exact_mod_cast hTwo
+  rw [hLoss, Nat.cast_ofNat]
   have ht : I.card = 3 := by
     have hb : ∑ i ∈ I, e i ≤ (I.card : ℝ) := by
       simpa using (sum_le_sum (s := I) (fun i _ => he' i))
@@ -135,7 +157,7 @@ private theorem round_vertex (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ 
   rw [hthree] at hnear
   let row (j : κ) := (sign j i₁, sign j i₂, sign j i₃)
   let rows := Finset.univ.image row
-  have hRows : rows.card ≤ 4 := card_image_le.trans (by simp [hκ])
+  have hRows : rows.card ≤ 4 := card_image_le.trans (by simpa using hκ)
   obtain ⟨flip,hflip⟩ := large_error_corner rows hRows (e i₁) (e i₂) (e i₃)
     (he' i₁) (he' i₂) (he' i₃) (lt_of_not_ge hnear)
   let pick (i : ι) := if i = i₁ then flip.1 else if i = i₂ then flip.2.1
@@ -170,59 +192,74 @@ private theorem round_vertex (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ 
   rw [sum_sub_distrib] at hchange
   linarith only [hchange,hscore j]
 
-/-- With four signed affine rows the loss from an attained real optimum to one
-common parity vector is at most the smaller of two and the coordinate count. -/
-theorem four_row_parity_approximation (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
-    (hκ : Fintype.card κ = 4)
-    (hlu : ∀ i, l i ≤ u i) (hp : ∀ i, (u i-l i) % 2 = 0)
+/-- At an extreme optimum of up to four signed affine rows, the common parity
+rounding loses at most two for four rows, one for two or three rows, and zero
+for one row. The number of nondegenerate intervals also bounds the loss. -/
+theorem four_row_parity_approximation [Nonempty κ]
+    (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
+    (hκ : Fintype.card κ ≤ 4)
+    (hlu : ∀ i, l i ≤ u i) (hp : ∀ i, (u i - l i) % 2 = 0)
     (ha : ∀ j i, a j i = 1 ∨ a j i = -1) :
-    let loss := min (Fintype.card ι) 2
-    ∃ x ∈ boundedScore (fun i => l i) (fun i => u i) a c,
+    let m := Fintype.card κ
+    let cap := if m = 4 then 2 else if m = 3 then 1 else m - 1
+    let loss := min (univ.filter (fun i => l i < u i)).card cap
+    ∃ x ∈ (boundedScore (fun i => l i) (fun i => u i) a c).extremePoints ℝ,
       (∀ y ∈ boundedScore (fun i => l i) (fun i => u i) a c, y none ≤ x none) ∧
       ∃ z : ι → ℤ, (∀ i, parityOK (l i) (u i) (z i)) ∧
         ∀ j, x none - (loss : ℝ) ≤ c j + ∑ i, a j i * (z i : ℝ) := by
   classical
-  intro loss
-  have hpos : 0 < Fintype.card κ := by omega
-  let _ : Nonempty κ := Fintype.card_pos_iff.mp hpos
-  obtain ⟨y,hy,hopt,z,hz,hrows⟩ := signed_parity_approximation l u a c hlu hp ha
-  by_cases hdim : 2 ≤ Fintype.card ι
-  · obtain ⟨x,hx,hmax⟩ := best_score_vertex _ _ a c ⟨y,hy⟩
-    have hloss : loss = 2 := min_eq_right hdim
-    rw [hloss, Nat.cast_ofNat]
-    exact ⟨x,(mem_extremePoints_iff_left.mp hx).1,hmax,round_vertex l u a c hκ hp ha x hx⟩
-  · have he : loss = min (Fintype.card ι) (if Fintype.card κ = 3 then 1 else Fintype.card κ - 1) := by
-      dsimp [loss]
-      rw [hκ]
-      norm_num
-      omega
-    rw [he]
-    exact ⟨y,hy,hopt,z,hz,hrows⟩
+  intro m cap loss
+  obtain ⟨y,hy,hopt,w,hw,hrows⟩ := signed_parity_approximation l u a c hlu hp ha
+  obtain ⟨x,hx,hmax⟩ := best_score_vertex _ _ a c ⟨y,hy⟩
+  refine ⟨x,hx,hmax,?_⟩
+  let n := (univ.filter (fun i => l i < u i)).card
+  obtain ⟨z,hz,hzrows⟩ := round_vertex l u a c hκ hp ha x hx
+  by_cases hcap : min n 2 ≤ loss
+  · refine ⟨z,hz,fun j => ?_⟩
+    have hcast : ((min n 2 : ℕ) : ℝ) ≤ (loss : ℝ) := by exact_mod_cast hcap
+    linarith [hzrows j]
+  · have hfour : m ≠ 4 := by
+      intro h
+      exact hcap (by simp [loss,n,cap,h])
+    have hn : cap ≤ n := by
+      by_contra! h
+      exact hcap (by simp [loss,n,min_eq_left h.le])
+    have hLoss : loss = (if m = 3 then 1 else m - 1) := by simp [loss,cap,hfour,min_eq_right hn,n]
+    have hle : min (Fintype.card ι) (if m = 3 then 1 else m - 1) ≤ loss :=
+      (min_le_right _ _).trans hLoss.ge
+    have hcast : ((min (Fintype.card ι) (if m = 3 then 1 else m - 1) : ℕ) : ℝ) ≤
+        (loss : ℝ) := by exact_mod_cast hle
+    have heq : x none = y none := le_antisymm (hopt x (mem_extremePoints_iff_left.mp hx).1) (hmax y hy)
+    refine ⟨w,hw,fun j => ?_⟩
+    rw [heq]
+    linarith [hrows j]
 
 open D5.S3.Combinatorics.Polycubes.CooperativeFillTime
 open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 
-/-- A four-set cover gives reachability and bounds the loss of the attained
-continuous optimum by the smaller of two and the mixed-group count. -/
+/-- A nonempty cover of at most four sets gives reachability and bounds the
+relaxation loss by two and by the mixed-group count. For radii below two the loss is zero. -/
 theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     (e : Fin k ≃ Axis L R)
-    (hk : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k))) (hm : M.card = 4) :
+    (hk : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k)))
+    (hM : M.Nonempty) (hm : M.card ≤ 4) :
     let T := thresholdSigns (marginGap L R ∘ e) (2 * (D : ℤ) - baseCapacity L R)
     let F := T.image posSet
     M ⊆ F → (∀ S ∈ F, ∃ U ∈ M, U ⊆ S) →
     let a (S : M) (W : mixed M) : ℝ := coefficient S.val W.val
     let offset (S : M) : ℝ := (∑ W ∈ groups M \ mixed M, coefficient S.val W * fixedValue M r W : ℤ)
+    let cap := if M.card = 4 then 2 else if M.card = 3 then 1 else M.card - 1
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     ∃ hS : (signFamily L R D).Nonempty,
       ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
-        x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + min (mixed M).card 2 := by
+        x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) +
+          (if r < 2 then 0 else min (mixed M).card cap : ℕ) := by
   classical
-  intro T F hMF hgen a offset K
-  have hM : M.Nonempty := card_pos.mp (by omega)
+  intro T F hMF hgen a offset cap K
   have hS : (signFamily L R D).Nonempty := by
     obtain ⟨s,hs,_⟩ := mem_image.mp (hMF hM.choose_spec)
     obtain ⟨q,hq,_⟩ := exists_originalSign e hs
@@ -241,7 +278,7 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
   obtain ⟨x, hx, hmax, z, hz, hrows⟩ := four_row_parity_approximation
     (fun i : mixed M => low M r i.val) (fun i : mixed M => high M r i.val)
     a offset (by simpa using hm) hLow hParity hCoeff
-  refine ⟨hS, x, hx, hmax, ?_, ?_⟩
+  refine ⟨hS, x, (mem_extremePoints_iff_left.mp hx).1, hmax, ?_, ?_⟩
   · obtain ⟨y,hy,hbest,hgrid,_⟩ :=
       rectangle_signed_group_rounding L R D r e hS hk M hMF hgen
     exact hgrid.trans (hmax y hy)
@@ -255,7 +292,6 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     obtain ⟨S,hSm,hSscore⟩ := mem_image.mp (min'_mem scores hscores)
     change (∑ W ∈ groups M, coefficient S W * y W) = p at hSscore
     have hbound := hrows ⟨S,hSm⟩
-    simp only [Fintype.card_coe] at hbound
     have hread : (p : ℝ) = offset ⟨S,hSm⟩ + ∑ i, a ⟨S,hSm⟩ i * (z i : ℝ) := by
       rw [← hSscore, hsum S, add_comm]
       dsimp [offset, a]
@@ -263,6 +299,20 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
       rfl
     rw [← hread] at hbound
     have hcast : (p : ℝ) ≤ (gridLevel (signFamily L R D) hS r : ℝ) := by exact_mod_cast hle
-    linarith only [hbound,hcast]
+    simp only [Fintype.card_coe] at hbound
+    have hcap : min (univ.filter (fun i : mixed M => low M r i.val < high M r i.val)).card cap ≤
+        (if r < 2 then 0 else min (mixed M).card cap : ℕ) := by
+      split_ifs with hr
+      · have hd : r / 2 = 0 := by omega
+        have he (i : mixed M) : high M r i.val = low M r i.val := by simp [hSpan i, hd]
+        simp [he]
+      · apply min_le_min_right
+        simpa only [Finset.card_univ, Fintype.card_coe] using
+          Finset.card_filter_le (Finset.univ : Finset (mixed M))
+            (fun i : mixed M => low M r i.val < high M r i.val)
+    have hlim :
+        ((min (univ.filter (fun i : mixed M => low M r i.val < high M r i.val)).card cap : ℕ) : ℝ) ≤
+          ((if r < 2 then 0 else min (mixed M).card cap : ℕ) : ℝ) := by exact_mod_cast hcap
+    linarith only [hbound,hcast,hlim]
 
 end D5.S3.Combinatorics.Polycubes.FourRowParityFill
