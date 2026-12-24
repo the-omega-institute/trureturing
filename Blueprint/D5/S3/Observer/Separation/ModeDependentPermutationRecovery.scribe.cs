@@ -1,0 +1,31 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Observer.Separation;
+
+internal sealed class ModeDependentPermutationRecoveryDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/Observer/Separation/ModeDependentPermutationRecovery.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Two permuted coefficient rows determine a permutation composite under an exact condition on ties and modes.",
+        H("Recovery from Mode-Dependent Permuted Rows"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("mode-dependent-row-order"),
+                DeclarationHandle.Create(Owner + "SameWeakOrder"), H("Mode-independent comparisons"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For one family of rows, every pair of positions has the same weak comparison in every mode. In particular, ties persist across modes."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mode-dependent-permuted-rows"),
+                DeclarationHandle.Create(Owner + "readout"), H("The two permuted rows"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Fix a position x and take two independent permutations A and B of the same finite type. The mode is m = A(x). The readout consists of the row a(m) reindexed by the inverse of A and the row b(m) reindexed by the inverse of B. The two row families may have different linearly ordered value types."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mode-dependent-permutation-recovery"),
+                DeclarationHandle.Create(Owner + "recovery_iff"), H("Exact criterion for recovery"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Suppose each row family has mode-independent comparisons. A single decoder returns B(A(x)) for every pair of permutations exactly when all second rows are injective and at least one of two conditions holds. The first row distinguishes x from all other positions, or the pair of rows distinguishes all modes.")),
+                    Paragraph(Text("Equal readouts give equal coefficient multisets in each family. Sorting both rows in the order of the first row compares two monotone rearrangements, so the original rows agree pointwise. Injectivity of the second row recovers B. A singleton first-row fiber at x forces equality of the modes, as does injectivity of the paired rows.")),
+                    Paragraph(Text("For necessity, a tie in a second row persists at the mode given by one of the tied positions. Swapping those two inputs of the second permutation keeps the readout and changes the target. When two modes share both rows and x has a first-row tie, choose the first permutation to send the two tied positions to the two modes. Swapping its inputs changes the mode and keeps the readout, with the second permutation fixed."))),
+                DescribeRole.Theorem))));
+}
