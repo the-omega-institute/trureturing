@@ -16,23 +16,23 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("four-row-parity-approximation"),
                 DeclarationHandle.Create(Module + "four_row_parity_approximation"),
-                H("Common parity rounding of four affine rows"),
+                H("Common parity rounding of affine rows"),
                 StatementSource.FromAuthor(Rounding()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                    "Let I be a finite coordinate set and J a nonempty set of at most four rows. Each row has a real offset "
-                        + "and, when there is more than one row, a coefficient of minus one or one on each nondegenerate interval. "
+                    "Let I be a finite coordinate set and J a nonempty finite row set. Each row has a real offset "
+                        + "and coefficients of absolute value at most one on the nondegenerate intervals when there is more than one row. With three or four rows each such coefficient is minus one or one. "
                         + "With one row all coefficients may be arbitrary. A fixed coordinate "
                         + "contributes to the row offset. The integer endpoints of each interval "
                         + "are ordered and have matching parity. Box(x,t) requires x in the real box and t at most every row score. "
                         + "Parity(z) requires each z coordinate to be an integer in its interval and congruent to its lower endpoint. "
                         + "The common loss allowance E is the minimum of the number of intervals with distinct endpoints "
-                        + "and the row-count bound. The latter is zero for one row, one for two or three rows, and two for four rows. "
+                        + "and the row-count bound. The latter is zero for one row, one for two or three rows, two for four rows, and the row count minus one for five or more rows. "
                         + "Vertex(x,t) means (x,t) is an extreme point of Box. Optimal(t) means t is at least every feasible objective. "
                         + "ExactIfSingle(x,z) requires z to agree with x in every coordinate in the one-row case.")),
                     Paragraph(Text(
-                        "At an extreme optimum, at most three coordinates are strictly inside their intervals. "
+                        "The number of interior coordinates at an extreme optimum is at most the row count minus one. For two and for five or more rows, nearest legal rounding gives unit loss per interior coordinate. With four rows at most three coordinates are interior. "
                         + "For one row every coordinate is an endpoint, so the optimum itself supplies the parity vector. "
                         + "Nearest rounding is enough when the sum of its errors is at most two. Otherwise three errors are positive "
                         + "and each coordinate has two legal neighbors. Reorient the signs toward the closest neighbor. "
@@ -49,25 +49,25 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Take a wall-free rectangle with whole source blocks, prescribed nearest distance D "
-                        + "at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. "
+                        + "and natural radius r and any numbering of the bilateral axes. "
                         + "Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains "
                         + "a set of M. The family M has at least one member and at most four. Group axes by their memberships in M. "
                         + "Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary "
                         + "over their real intervals. Box(x,t) requires these intervals and t at most every row score. "
                         + "Vertex(x,t) means (x,t) is an extreme point of Box. Optimal(t) means t is at least every feasible objective. "
-                        + "The loss allowance E is zero at radii zero and one, at even radii with two rows, and when a member of M "
+                        + "The loss allowance E is zero at radii zero and one, at even radii if two cover members are never both positive on a mixed group, and when a member of M "
                         + "has no positive mixed coordinate. The last condition includes zero or one occupied mixed group. Otherwise "
                         + "E is the smaller of b and the row-count bound, with the four-row bound reduced to one when two distinct "
                         + "members are comparable by inclusion.")),
                     Paragraph(Text(
                         "Reachable(L,R,D) means the original feasible sign family is nonempty. "
-                        + "Any member of the cover gives an aligned feasible sign that transports to an original sign. "
+                        + "Any member of the cover gives an aligned feasible sign that transports to an original sign. If D is below the number of bilateral axes, every orientation is feasible at both distances. The two sign families therefore agree, and the score calculation uses the same box and grid. "
                         + "The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate "
                         + "on the mixed groups, and extend the common vector by the unanimous endpoints. "
                         + "Exact score compression lifts the resulting vector to the original grid. If one row is negative "
                         + "on every mixed group, it has the smallest score throughout the box. The common lower endpoints "
-                        + "maximize it and lift exactly to the original grid. For two rows the mixed coefficients cancel. At even "
-                        + "radius the zero mixed vector attains the common offset. If one cover member contains another, its row "
+                        + "maximize it and lift exactly to the original grid. If two rows are never both positive on a mixed group, their mean "
+                        + "score is at most the common offset. At even radius the zero mixed vector attains it on all rows. If one cover member contains another, its row "
                         + "inequality is redundant by nonnegativity and the common offset. Removing that inequality preserves the "
                         + "entire real box and its extreme points. Use the smaller-row estimate on the original groups.")),
                     Paragraph(Text(
@@ -97,7 +97,7 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
         var z = F.Id("z");
         var j = F.Id("j");
         return Disp(new Formula.Aligned([
-            Seq(Apply("FourRowBox", F.Id("I"), F.Id("J"), F.Id("l"), F.Id("u"), F.Id("a"), F.Id("c")),
+            Seq(Apply("AffineBox", F.Id("I"), F.Id("J"), F.Id("l"), F.Id("u"), F.Id("a"), F.Id("c")),
                 Sp, Rightarrow),
             Seq(Exists, Sp, x, Comma, Sp, t, Comma, Sp, Apply("Vertex", x, t), Sp, Land, Sp,
                 Apply("Optimal", t)),
