@@ -21,12 +21,12 @@ open LatticeGardenOfEden (localMap)
 open SymbolicDynamics.FullShift (shift shift_apply)
 open scoped ENNReal Topology Uniformity SetRel
 
-private abbrev Lattice (D : ℕ) := Fin D → ℤ
+abbrev Lattice (D : ℕ) := Fin D → ℤ
 
-private def windowRel {I A : Type*} (W : Finset I) : SetRel (I → A) (I → A) :=
+def windowRel {I A : Type*} (W : Finset I) : SetRel (I → A) (I → A) :=
   {p | ∀ z ∈ W, p.1 z = p.2 z}
 
-private theorem window_basis (I A : Type*) [UniformSpace A] [DiscreteUniformity A] :
+theorem window_basis (I A : Type*) [UniformSpace A] [DiscreteUniformity A] :
     (𝓤 (I → A)).HasBasis (fun _ : Finset I => True) (windowRel (A := A)) := by
   classical
   rw [Pi.uniformity]
@@ -42,14 +42,14 @@ private theorem window_basis (I A : Type*) [UniformSpace A] [DiscreteUniformity 
     intro p hp
     simpa [windowRel, SetRel.id] using hp
 
-private def box (D r : ℕ) : Finset (Lattice D) :=
+def box (D r : ℕ) : Finset (Lattice D) :=
   Fintype.piFinset fun _ => Finset.Icc (-(r : ℤ)) (r : ℤ)
 
-private theorem mem_box {D r : ℕ} {z : Lattice D} :
+theorem mem_box {D r : ℕ} {z : Lattice D} :
     z ∈ box D r ↔ ∀ i, -(r : ℤ) ≤ z i ∧ z i ≤ (r : ℤ) := by
   simp [box, Fintype.mem_piFinset]
 
-private theorem window_subset_box {D : ℕ} (W : Finset (Lattice D)) :
+theorem window_subset_box {D : ℕ} (W : Finset (Lattice D)) :
     ∃ r, W ⊆ box D r := by
   let radius (z : Lattice D) := Finset.univ.sup fun i => (z i).natAbs
   refine ⟨W.sup radius, fun z hz => mem_box.mpr fun i => ?_⟩
@@ -124,7 +124,7 @@ def claim : Prop :=
       (UniformEquicontinuous (fun k : ℕ => (F : _ → _)^[k]) ∧ coverEntropy F univ = 0) ∨
       (sensitive F ∧ coverEntropy F univ = ⊤)
 
-private theorem localMap_continuous {D : ℕ} {A : Type*} [TopologicalSpace A] [DiscreteTopology A]
+theorem localMap_continuous {D : ℕ} {A : Type*} [TopologicalSpace A] [DiscreteTopology A]
     (W : Finset (Lattice D)) (rule : (W → A) → A) :
     Continuous (localMap W rule) := by
   apply continuous_pi
@@ -132,20 +132,20 @@ private theorem localMap_continuous {D : ℕ} {A : Type*} [TopologicalSpace A] [
   exact (continuous_of_discreteTopology : Continuous rule).comp
     (continuous_pi fun s : W => continuous_apply (z + s.val))
 
-private theorem localMap_shift {D : ℕ} {A : Type*} (W : Finset (Lattice D)) (rule : (W → A) → A)
+theorem localMap_shift {D : ℕ} {A : Type*} (W : Finset (Lattice D)) (rule : (W → A) → A)
     (u : Lattice D) (x : Lattice D → A) :
     localMap W rule (shift u x) = shift u (localMap W rule x) := by
   funext z
   simp only [shift_apply, localMap, add_assoc]
 
-private local instance orMonoid : Monoid Bool where
+local instance orMonoid : Monoid Bool where
   one := false
   mul := (· || ·)
   one_mul := Bool.false_or
   mul_one := Bool.or_false
   mul_assoc := Bool.or_assoc
 
-private abbrev Config := Lattice 2 → Bool
+abbrev Config := Lattice 2 → Bool
 
 private def east : Lattice 2 := Pi.single 0 1
 private def north : Lattice 2 := Pi.single 1 1
@@ -158,7 +158,7 @@ private theorem local_or_apply (x : Config) (z : Lattice 2) :
     localMap offsets orRule x z = (x z || x (z + east) || x (z + north)) := by
   simp [localMap, orRule]
 
-private def orCA : Config →* Config where
+def orCA : Config →* Config where
   toFun := localMap offsets orRule
   map_one' := by
     ext z
@@ -246,7 +246,7 @@ private theorem or_not_equicontinuous :
   rw [or_iterate_constant, east_propagates (seed u) (r + 1) 0 (by simp [u, seed])] at hbad
   exact Bool.false_ne_true hbad
 
-private def trace {I A : Type*} (F : (I → A) → (I → A))
+def trace {I A : Type*} (F : (I → A) → (I → A))
     (W : Finset I) (n : ℕ) (x : I → A) : Fin n × W → A :=
   fun p => F^[p.1.val] x p.2.val
 
@@ -258,7 +258,7 @@ private theorem trace_eq_iff {I A : Type*} (F : (I → A) → (I → A))
     fun h => funext fun p => h p.1.val p.1.isLt p.2.val p.2.property⟩
 
 /-- Every realized trace supplies a center, and a center covers exactly one trace class. -/
-private theorem coverMincard_eq_traceCount {I A : Type*} [Finite A] (F : (I → A) → (I → A))
+theorem coverMincard_eq_traceCount {I A : Type*} [Finite A] (F : (I → A) → (I → A))
     (W : Finset I) (n : ℕ) :
     coverMincard F univ (windowRel W) n = (Nat.card (range (trace F W n)) : ℕ∞) := by
   classical
@@ -350,7 +350,7 @@ private theorem polynomial_growth_zero (m : ℕ) :
   rw [ENNReal.log_pos_real (by positivity) (by simp), ENNReal.toReal_natCast, EReal.coe_div,
     EReal.coe_natCast]
 
-private theorem or_entropy_zero : coverEntropy (orCA : Config → Config) univ = 0 := by
+theorem or_entropy_zero : coverEntropy (orCA : Config → Config) univ = 0 := by
   apply le_antisymm _ (coverEntropy_nonneg _ univ_nonempty)
   rw [coverEntropy_eq_iSup_basis (box_basis 2 Bool)]
   refine iSup₂_le fun r _ => ?_
