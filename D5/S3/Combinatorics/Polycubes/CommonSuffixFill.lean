@@ -945,18 +945,7 @@ open D5.S3.Combinatorics.Polycubes.MultiGapFill
 private theorem capacity_iff_signed {n : ℕ} (m g p : Fin n → ℕ) (H : ℤ) :
     ((∀ j, p j ≤ m j) ∧ requiredCapacity m g H ≤ ∑ j, g j * p j) ↔
       countFeasible m (fun j => (g j : ℤ)) H p := by
-  unfold countFeasible
-  apply and_congr_right
-  intro _
-  rw [requiredCapacity, Int.toNat_le, Nat.cast_sum]
-  push_cast
-  have hform :
-      (∑ j, (g j : ℤ)*(2*(p j : ℤ)-m j)) =
-        2*(∑ j, (g j : ℤ)*p j) - ∑ j, (g j : ℤ)*m j := by
-    rw [mul_sum, ← sum_sub_distrib]
-    exact sum_congr rfl (fun j _ => by ring)
-  rw [hform]
-  omega
+  exact and_congr_right fun _ => count_threshold m g H p
 
 private theorem feasible_minima {n : ℕ} (m g : Fin n → ℕ) (H : ℤ)
     (h : ∃ p : Fin n → ℕ, (∀ j, p j ≤ m j) ∧ requiredCapacity m g H ≤ ∑ j, g j*p j) :
@@ -1070,7 +1059,5 @@ theorem common_suffix_fill {d k : ℕ} {L R : Fin d → ℕ} (e : Fin k ≃ Axis
     obtain ⟨hP, t, ht, hopt⟩ := hres
     refine ⟨hP, ⟨t,ht,hopt.trans hP⟩, fun tick => ?_⟩
     rw [exact_timing_inequality L R D r tick hk hA, hP]
-
-
 
 end D5.S3.Combinatorics.Polycubes.CommonSuffixFill

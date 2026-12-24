@@ -9,7 +9,7 @@ internal sealed class CommonSuffixFillDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Combinatorics/Polycubes/CommonSuffixFill.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Common suffix minima identify an exact ordered probe with one class boundary.",
+        "A common feasible suffix-minimum vector gives an exact ordered probe with at most one jump.",
         H("Common Suffix Minima for Rectangular Fill"),
         Blocks(
             Describe.Lean(
@@ -22,31 +22,42 @@ internal sealed class CommonSuffixFillDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Fix natural left and right margins in the wall-free rectangular whole-source "
                         + "model. The sign family at nearest distance D is nonempty. D is at least "
-                        + "the number K of bilateral axes, and a bijection enumerates those axes by "
-                        + "nondecreasing absolute margin gaps. There is an ordered partition into n "
-                        + "nonempty equal-gap classes of sizes m with strictly increasing gaps g. "
-                        + "Write H for twice D less the baseline capacity, with one-sided capacities "
-                        + "retained, and T for the required positive gap sum.")),
+                        + "the number K of bilateral axes, and the input bijection e : Fin K ≃ Axis "
+                        + "lists those axes in nondecreasing absolute margin-gap order. A separate "
+                        + "bijection beta : Σ j : Fin n, Fin (m j) ≃ Fin K groups the same ordered "
+                        + "axes into nonempty equal-gap classes, with strictly increasing gaps g and "
+                        + "marginGap(e(beta(j,i))) = g(j). The construction keeps the given order within "
+                        + "each class. The baseline C sums both margins on bilateral axes and twice "
+                        + "the larger margin on the other axes. Set H = 2D − C and "
+                        + "T = max(0, ceil((H + sum_j g(j)m(j))/2)).")),
                     Paragraph(Text(
                         "Feasible(p) says that each positive count is at most its class size and "
-                        + "the weighted sum of the positive counts reaches T. Let u(j) be the attained "
+                        + "the weighted sum of the positive counts reaches T. A positive sign selects "
+                        + "the larger margin, taking the right orientation on a tie. Let u(j) be the attained "
                         + "minimum of the positive suffix count from j onward. Minima(u) states both "
                         + "attainment and the lower bound for every j from zero through n. Top(j,c) "
-                        + "takes all earlier axes and up to c of the heaviest suffix axes. The candidate "
-                        + "p has entries u(j) minus u(j+1). Fits(p star) gives its class size bounds. "
-                        + "Common is the existence of a feasible vector that attains all the u values.")),
+                        + "takes all earlier axes and min(c, suffix-size) of the heaviest suffix axes, "
+                        + "then tests the same capacity condition. The candidate p star has entries "
+                        + "u(j) minus u(j+1). Fits(p star) gives its class size bounds. Common is "
+                        + "the existence of a feasible vector that attains all the u values, and the "
+                        + "one-boundary conclusion is conditional on Feasible(p star).")),
                     Paragraph(Text(
                         "Put S(j) equal to twice u(j) minus the number of axes in its suffix. "
                         + "Largest(a) means that a is a boundary from zero through n maximizing S. "
-                        + "At radius r let b be the parity remainder modulo two. The value V(r,a) "
-                        + "is b times S(0) plus (r minus b) times S(a). The full-grid score is P(r). "
+                        + "The same boundary works for every natural radius r. Let b be the parity "
+                        + "remainder of r modulo two. The value V(r,a) is b times S(0) plus "
+                        + "(r minus b) times S(a). The score P(r) maximizes the minimum sign dot "
+                        + "product over all fine probes, taking the minimum over feasible signs. "
                         + "Attains(r,a,V) means that an actual fine probe attains V with aligned "
-                        + "coordinates b in the classes before a and r in the others. Fill(r,t) "
-                        + "is the original fill-by-tick condition at width r plus one.")),
+                        + "coordinates b in the classes before a and r in the others. If R is at "
+                        + "least L, an aligned coordinate y gives fine index (r−y)/2. Otherwise "
+                        + "the index is (r+y)/2. Fill(r,t) means that a whole-source family "
+                        + "with the prescribed margins and exact nearest distance D fills the "
+                        + "target of width r+1 by the natural tick t.")),
                     Paragraph(Text(
                         "Each independent suffix minimum can be found by the heaviest-axis test. "
-                        + "Among feasible count vectors constrained to at most c selected axes on "
-                        + "the given suffix, filling the prefix and taking the heaviest suffix axes "
+                        + "Among count vectors satisfying the class bounds and the cap of c axes on "
+                        + "the given suffix, filling the prefix and taking the min(c, suffix-size) heaviest suffix axes "
                         + "maximizes the weight by cumulative-count comparison. In comparing adjacent "
                         + "minima, an attaining vector at either cut bounds the change by the size "
                         + "of the intervening class. Taking differences therefore gives the only "
@@ -83,11 +94,13 @@ internal sealed class CommonSuffixFillDocument : IScribeDocumentDefinition
         var n = F.Id("n");
         var d = F.Id("D");
         var k = F.Id("K");
-        var p = F.Id("p");
+        var p = F.Id("pstar");
+        var beta = F.Id("beta");
         var value = Apply("V", r, a);
         return Disp(new Formula.Aligned([
             Seq(Exists, Sp, n, Comma, Sp, F.Id("m"), Comma, Sp, F.Id("g"), Comma, Sp,
-                F.Id("e"), Comma, Sp, u, Comma, Sp, Apply("Classes", n, F.Id("m"), F.Id("g"), F.Id("e")),
+                beta, Comma, Sp, u, Comma, Sp,
+                Apply("Classes", n, F.Id("m"), F.Id("g"), F.Id("e"), beta),
                 Sp, Land, Sp, Apply("Minima", u)),
             Seq(Land, Sp, Open, Forall, Sp, j, Sp, Le, Sp, n, Comma, Sp, Forall, Sp, c, Comma, Sp,
                 Apply("u", j), Sp, Le, Sp, c, Sp, Leftrightarrow, Sp,
@@ -96,11 +109,11 @@ internal sealed class CommonSuffixFillDocument : IScribeDocumentDefinition
                 Leftrightarrow, Sp, Apply("Feasible", p), Close),
             Seq(Land, Sp, Open, Apply("Feasible", p), Sp, Rightarrow, Sp,
                 Exists, Sp, a, Sp, Le, Sp, n, Comma, Sp, Apply("Largest", a), Sp,
-                Land, Sp, Forall, Sp, r, Comma, Sp, Apply("P", r), Sp, Eq, Sp, value,
+                Land, Sp, Open, Forall, Sp, r, Comma, Sp, Apply("P", r), Sp, Eq, Sp, value,
                 Sp, Land, Sp, Apply("Attains", r, a, value)),
             Seq(Sp, Land, Sp, Open, Forall, Sp, t, Comma, Sp, Apply("Fill", r, t), Sp,
                 Leftrightarrow, Sp, D(2), Open, r, Plus, D(1), Close, d, Plus, value, Sp, Le, Sp,
-                D(2), t, Plus, k, r, Close, Close)
+                D(2), t, Plus, k, r, Close, Close, Close)
         ]));
     }
 }

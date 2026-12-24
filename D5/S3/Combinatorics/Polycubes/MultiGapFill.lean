@@ -123,7 +123,7 @@ private def signedWeight (w : J → ℤ) (s : (j : J) → Fin (m j) → ℤ) : �
 private def classCosts (low : J → ℕ) (a : J → ℤ) (p : J → ℕ) : ℤ :=
   ∑ j, classCost (a j) (m j) (low j) (p j)
 
-private def classWeights (w : J → ℤ) (p : J → ℕ) : ℤ :=
+def classWeights (w : J → ℤ) (p : J → ℕ) : ℤ :=
   ∑ j, w j*(2*(p j : ℤ)-m j)
 
 private theorem class_weights (w : J → ℤ) (s : (j : J) → Fin (m j) → ℤ)
@@ -575,7 +575,7 @@ def requiredCapacity (m g : Fin n → ℕ) (H : ℤ) : ℕ :=
 def profiles (m g : Fin n → ℕ) (a : Fin n → ℤ) (low : Fin n → ℕ) (j : Fin n) : GapClass :=
   ⟨g j, m j, low j, a j⟩
 
-private theorem count_threshold (m g : Fin n → ℕ) (H : ℤ) (p : Fin n → ℕ) :
+theorem count_threshold (m g : Fin n → ℕ) (H : ℤ) (p : Fin n → ℕ) :
     requiredCapacity m g H ≤ ∑ j, g j * p j ↔
       H ≤ classWeights (m := m) (fun j => (g j : ℤ)) p := by
   rw [requiredCapacity, Int.toNat_le, Nat.cast_sum]
