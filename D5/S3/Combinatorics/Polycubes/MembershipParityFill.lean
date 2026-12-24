@@ -270,7 +270,7 @@ private theorem positiveGridLabel {r : ℕ} (j : Fin (r+1)) (h : 0 ≤ centered 
     2 * (j.val : ℤ) - r
   omega
 
-/-- An original full-grid score exceeds a given lower bound exactly when the
+/-- The original full-grid optimum meets a given lower bound exactly when the
 occupied patterns admit one common family of parity aggregates satisfying all
 generator rows. -/
 theorem compressed_rectangle_scores {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
@@ -360,11 +360,6 @@ def fixedValue (M : Finset (Finset ι)) (r : ℕ) (W : Finset (Finset ι)) : ℤ
   if W = M then high M r W else low M r W
 
 private lemma mixed_subset (M : Finset (Finset ι)) : mixed M ⊆ groups M := filter_subset _ _
-
-private lemma groups_subset (M : Finset (Finset ι)) {W : Finset (Finset ι)} (hW : W ∈ groups M) :
-    W ⊆ M := by
-  obtain ⟨i, _, rfl⟩ := mem_image.mp hW
-  exact filter_subset _ _
 
 private lemma fixed_mono (M : Finset (Finset ι)) (r : ℕ) (S : Finset ι) (hS : S ∈ M)
     (y : Finset (Finset ι) → ℤ)
