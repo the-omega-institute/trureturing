@@ -5,9 +5,10 @@ year: 2026
 title: "Linear Recurrences from Counting Schreier-Type Multisets"
 doi: 10.5281/zenodo.19949535
 url: https://math.colgate.edu/~integers/aa53/aa53.pdf
-claim: "Section 5 conjectures the recurrence for the cardinalities of A^(2)_(1,2,n)."
+claim: "Section 5 conjectures five recurrences for Schreier-type multiset counts and asks for the recurrence for every fixed positive triple (s,p,q)."
 strata_touched:
   - D5/S1/Recurrence/ChuSchreierMultisetRecurrenceQTwo
+  - D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo
 license: citation-only
 triage: anchor
 ---
@@ -36,8 +37,26 @@ condition is \(2\min F \ge |F|\). Since the paper does not state a starting
 index for the recurrence, the formal statement starts at \(n=4\), the least
 index for which all four displayed sequence indices are at least one.
 
-The other four recurrences on printed pages 19-20 and the preceding double-sum
-formula are not asserted by this formalization.
+## Problem 2 and items 2–5
+
+Problem 2 on printed page 20 asks for the recurrence of the same counting
+sequence for every fixed positive triple \((s,p,q)\). The four other items
+use the following lag coefficients.
+
+| Item | Printed page | \((s,p,q)\) | Lag coefficients |
+| --- | --- | --- | --- |
+| 2 | 19 | \((2,1,3)\) | \(3,-3,4,-2,1\) |
+| 3 | 19 | \((2,1,4)\) | \(3,-3,3,2,1\) |
+| 4 | 20 | \((2,1,5)\) | \(5,-10,10,0,-4,1,1\) |
+| 5 | 20 | \((2,3,2)\) | \(1,0,0,2,1,1,1\) |
+
+In each row a coefficient in position \(i\) multiplies \(a_{n-i}\).
+The paper starts the sequence at one, so an equation with last displayed lag
+\(k\) applies at \(n\ge k+1\). The fixed-multiplicity family is also stated
+as a direction for further work in the August preprint.
+[Journal §5](https://math.colgate.edu/~integers/aa53/aa53.pdf#page=20) ·
+[Preprint v1 §5](https://arxiv.org/html/2509.05158v1#S5) ·
+[August restatement](https://arxiv.org/html/2608.18874v1#S7)
 
 ## Verified locator
 

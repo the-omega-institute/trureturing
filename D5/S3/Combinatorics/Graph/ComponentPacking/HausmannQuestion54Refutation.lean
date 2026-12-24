@@ -38,12 +38,12 @@ def claim : Prop := ∀ (V : Type) [Fintype V] [DecidableEq V]
 private def edges : Finset (Fin 14 × Fin 14) :=
   {(0,1), (0,6), (0,7), (1,2), (1,8), (2,3), (2,9), (3,4), (3,10), (4,5), (4,11), (5,6), (5,12), (6,13), (7,9), (7,12), (8,10), (8,13), (9,11), (10,12), (11,13)}
 
-private def counterGraph : SimpleGraph (Fin 14) where
+def counterGraph : SimpleGraph (Fin 14) where
   Adj i j := (i,j) ∈ edges ∨ (j,i) ∈ edges
   symm := ⟨fun _ _ h => h.symm⟩
   loopless := ⟨by intro i h; fin_cases i <;> simp [edges] at h⟩
 
-private instance : DecidableRel counterGraph.Adj :=
+instance : DecidableRel counterGraph.Adj :=
   inferInstanceAs (DecidableRel (fun i j => (i,j) ∈ edges ∨ (j,i) ∈ edges))
 
 /-- The exhaustive independent-set split produces four distinct residual vertices
@@ -182,7 +182,7 @@ private theorem residual_large (L R : Set (Fin 14))
   have := small C
   omega
 
-private theorem legal :
+theorem legal :
     (∀ v, counterGraph.degree v ≤ 3) ∧ OddGirthFive counterGraph := by
   have deg : ∀ v, counterGraph.degree v ≤ 3 := by
     intro v

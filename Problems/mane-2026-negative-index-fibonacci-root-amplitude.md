@@ -182,10 +182,12 @@ $x\,a_k(k)$. Hence $\mathcal F_{-k,k}=-x$, whose only complex root is zero.
 The nonzero-root amplitude set is empty and $\zeta_{-k,k}=0$. This is not
 a delivered general Lean theorem and is not the settling witness.
 
-**Open — the upper-bound inequality in general.**
-$\zeta_{n,k}\le\lfloor|n|/k\rfloor$ remains open for general $k\ge3,n<0$.
+**Proved in Lean — the upper-bound inequality in general.**
+The separate proof establishes $\zeta_{n,k}\le\lfloor|n|/k\rfloor$ for
+$k\ge3,n<0$. Its scoped Lean build passed.
 It holds at the witness because the module proves the stronger
 $\zeta_{-15,3}<5=\lfloor15/3\rfloor$.
+[Separate proof of the general upper bound](mane-2026-negative-index-fibonacci-upper-bound.md)
 
 **Proved on paper and computed — the failure mechanism.**
 The coefficient identity at $s=k+2$ contains the extra nonzero term
@@ -194,11 +196,11 @@ a root at $t=-(k+2)$. The Rouché/IVT argument places every root strictly
 inside $|t|<s$. The boundary observations $4.918241$, $5.990341$, $6.999099$
 for $k=3,4,5$ lie increasingly close to $s$ from below. Convergence as
 $k\to\infty$ is open here; these three values alone do not prove it.
-The upper-bound clause, Conjectures 6.4 and 6.5 and the branch-slope claims
-are separate questions. Any inference using universal attainment as a
+Conjectures 6.4 and 6.5 and the branch-slope claims are separate questions.
+Any inference using universal attainment as a
 premise loses that premise; none of those separate statements is refuted
-by the settling theorem. The surviving restricted range and the general
-upper bound require their own settlement evidence.
+by the settling theorem. The surviving restricted range requires its own
+settlement evidence.
 
 ### Reproducible computation
 
@@ -241,5 +243,4 @@ The finite literature search does not establish exhaustive absence of a
 prior settlement. Numerical roots are not interval-certified. The family
 and degenerate-case arguments above have not been formalized in this module.
 The uniform attainment characterization outside the tested finite scope,
-the large-$k$ convergence claim and the general upper-bound inequality
-are open here.
+and the large-$k$ convergence claim are open here.

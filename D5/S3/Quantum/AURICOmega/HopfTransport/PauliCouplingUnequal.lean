@@ -182,12 +182,12 @@ private theorem trace_minimum (p r : Fin 4 → ℝ) (hpn : ∀ i, 0 ≤ p i)
       fun i => le_antisymm (le_of_not_gt fun h => hPositive ⟨i, h⟩) (hm.1 i i)
     simp [hZero]
 
-private def xorEquiv (k : Fin 4) : Fin 4 ≃ Fin 4 :=
+def xorEquiv (k : Fin 4) : Fin 4 ≃ Fin 4 :=
   Function.Involutive.toPerm (fun i => i ^^^ k) (by
     intro i
     fin_cases i <;> fin_cases k <;> decide)
 
-private theorem shift_columns {p r : Fin 4 → ℝ} {m : JointTable}
+theorem shift_columns {p r : Fin 4 → ℝ} {m : JointTable}
     (h : HasMarginals p r m) (k : Fin 4) :
     HasMarginals p (fun j => r (j ^^^ k)) (fun i j => m i (j ^^^ k)) := by
   refine ⟨fun i j => h.1 i (j ^^^ k), ?_, fun j => h.2.2 (j ^^^ k)⟩

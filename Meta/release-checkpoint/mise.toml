@@ -1,17 +1,17 @@
-# Lean compiler cache source f9223577ecc0941b45ffb6d494a97b1e278775a0
+# Lean compiler cache source 7fe07783ce9f22246f7786b31020f8c7f87c91b9
 [tools."http:trureturing-compiler-cache"]
-version = "0.1.0-alpha.15.pr.206"
+version = "0.1.0-alpha.142.pr.760"
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-compiler-cache".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.15.pr.206/trureturing-compiler-cache-linux-aarch64.tar.gz"
-checksum = "sha256:22a8d7eddb4782f32e34b91d15266069e5947d9d5271c7c37a86ed70a8f4b0da"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.142.pr.760/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:392586303488d4b9f6057ea0395bcbd917174c901b8ae31a6cdd5fe6b4af43be"
 
 [tools."http:trureturing-compiler-cache".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.15.pr.206/trureturing-compiler-cache-linux-x86_64.tar.gz"
-checksum = "sha256:5d21b450ba9a7211f734b7263abce68fed8e7d86bc330e0d9d61d8d4ecfe6e47"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.142.pr.760/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:c2bd5f9c0c01133a7be98464e55781d08725c22651f69f8599fb3e02b1534527"
 
 [tools."http:trureturing-compiler-cache".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.15.pr.206/trureturing-compiler-cache-macos-aarch64.tar.gz"
-checksum = "sha256:57cf83ee5ac5654732e73dc6397134fe5e21c2654fd94899b0efd48d5307e795"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.142.pr.760/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:fbb55216df5c8b20bb45382b6aeae96357615397764497b6081ac948e79b3a36"

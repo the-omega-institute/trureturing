@@ -22,11 +22,79 @@
 
 纯 Mathlib 模块直接导入所需的 Mathlib 模块，省略 Omega 导入和后端指令。使用 Omega 数学接口的模块还需要完整的 Mathlib 接口时，导入 `OmegaBuild.Commands`，在全部 import 后、首个数学声明前写 `compile_only_with_mathlib`。之后可直接使用 Mathlib 的类型、定理、实例和 tactics，以及官方端的 OmegaMath 成果。直接或间接导入这个模块的文件自动继承选择，其余入选模块照常双编。[消费示例与上游文档](src/README.md#选择编译后端)
 
+### 在派发证明任务前检查固定 Mathlib 能否闭合定理
+
+把 `worktree` 设为研究工作树的绝对路径，把 `statement` 设为只含 `theorem` 陈述、未附证明的文件的绝对路径。从任意目录运行下列命令。
+
+```sh
+test -f "$worktree/Meta/bindonly-probe/mise.toml" &&
+  probe=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/bindonly-probe" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) &&
+  MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$worktree/.config/mise" \
+    mise -C "$worktree/.config/mise/conf.d" exec http:trureturing-interface-inventory -- \
+      /bin/sh -c '[ "$#" -ge 2 ] || { printf "%s\n" "Usage: $0 DIRECTORY COMMAND [ARG ...]" >&2; exit 125; }; CDPATH= cd -P -- "$1" || exit 125; shift; exec /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS "$@"' env-in-directory "$worktree" \
+      "$probe" --host-root "$worktree" bindonly-probe "$statement"
+```
+
+可在文件名后追加 flight 标识和搜索秒数。省略时使用进程专属标识和 600 秒。命令先在该树准备 Mathlib，再用 `exact?` 尝试闭合。读取输出的 `BINDONLY_PROBE`。退出 3 表示已闭合，退出 0 表示这次搜索未闭合或已超时，退出 2 表示应根据 `reason` 检查输入或环境。探针、准备日志和搜索输出保存在该树的 `.lake/bindonly-probe/`。
+
+### 顺序构建高内存 Lean 模块
+
+把 `worktree` 设为研究工作树的绝对路径。从任意目录运行下列命令。
+
+```sh
+test -f "$worktree/Meta/lean-oom-guard/mise.toml" && \
+  guard=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/lean-oom-guard" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) && \
+  "$guard" --host-root "$worktree" oom-guard
+```
+
+命令调用工作树的 `make lean`，先构建 `ExponentialImplicitParityPeriodThree`，再构建 `VersionBOddCountUnderdetermines`。只构建存在的模块，每次只指定一个文件。退出 0 表示完成，退出 1 表示构建失败并停止，退出 2 表示工作树目录无效。
+
+### Agent 脚本
+
+从主仓工作树执行以下命令，使用 [Agent 脚本仓库](https://github.com/the-omega-institute/trureturing-agent-scripts) 的固定发行。成功后在同一终端以 `"$TRURETURING_AGENT_SCRIPTS_ROOT/tools/scripts/agent/"` 为脚本目录。各命令的输入和示例见组件说明。指针缺失或校验失败时停止。
+
+```sh
+worktree=$(git rev-parse --show-toplevel) &&
+  test -f "$worktree/Meta/agent-scripts/mise.toml" &&
+  agent_root=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/agent-scripts" exec http:trureturing-agent-scripts -- \
+      mise where http:trureturing-agent-scripts) &&
+  test -f "$agent_root/tools/scripts/agent/openproblem/standing-check.py" &&
+  export TRURETURING_AGENT_HOST_ROOT="$worktree" TRURETURING_AGENT_SCRIPTS_ROOT="$agent_root" &&
+  python3 "$agent_root/tools/scripts/agent/openproblem/standing-check.py" --selftest
+```
+
+### 与 Lean 构建机传送单个文件
+
+先把 `worktree` 设为本地工作树的绝对路径，配置好 `nyxid`、`timeout` 或 `gtimeout`，并按已授权的构建机设置并导出 `OP_SSH_SERVICE` 和 `OP_SSH_PRINCIPAL`。在同一终端执行下面的定位命令，成功后按需选择一个方向。
+
+```sh
+test -f "$worktree/Meta/operator-transfer/mise.toml" && \
+  transfer=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/operator-transfer" exec http:trureturing-operator-transfer -- /usr/bin/which trureturing-operator-transfer)
+```
+
+上送简报。把 `brief` 设为本地源文件路径，`remote_brief` 设为构建机上的目标文件绝对路径。
+
+```sh
+"$transfer" push "$brief" "$remote_brief"
+```
+
+取回 Git 包。把 `remote_bundle` 设为构建机上源文件的绝对路径，`bundle` 设为本地目标路径。
+
+```sh
+"$transfer" pull "$remote_bundle" "$bundle"
+```
+
+成功时覆盖目标文件，输出 `PUSH_OK` 或 `PULL_OK` 和 SHA-256。遇到传输错误先核对目标文件摘要，再决定是否重传。
+
 ## 常用命令速查
 
-在仓库根目录运行；`<…>` 换成实际值。完整参数以 `make help`、`make -C tools help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
+在仓库根目录运行；`<…>` 换成实际值。完整参数以 宿主的 `make help`、工具源码仓的命令参考 `make tools-help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
 
-**工具依赖**：主仓在 `Meta/tools-release.json` 钉住工具 release 及 SHA-256。根 Makefile 自动安装。直接运行 `tools/` 中的命令或进入 `Reg/` 调用 Lake 前先运行 `make install-tools`。工具与测试源码在 [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) 维护。
+**工具依赖**：根 Makefile 按目标使用 `Meta/` 或 `.config/mise/conf.d/` 中的组件发行。用 `make formalization-setup` 准备 Lean 构建运行时和 Reg 接口。Agent 脚本按上方「Agent 脚本」使用独立发行。
 
 **Python 版本**：仓库脚本及构建、测试、gate 使用 **Python 3.12 或更新版本**。执行前用 `python3 -c 'import sys; assert sys.version_info >= (3, 12), sys.version; import tomllib; print(sys.executable, sys.version)'` 核对实际解释器。版本不符时，先选择已安装的合规 Python，将其 `python3` 所在目录放在本次命令的 `PATH` 最前，并让 Make、Shell、Lean 子进程继承该环境；macOS 可使用 Homebrew 安装或升级的 Python。本条为 agent 执行约定，自动版本检查以现役脚本为准。
 
@@ -36,9 +104,9 @@
 
 Git 性能与跨机器初始化遵守第 6.1.1 条；本机 Git 配置、缓存与监视进程不随 clone 同步。
 
-常用独立脚本速查见 SPEC §11.28（CLAUDE.md 常用独立脚本）；其中 `bash tools/scripts/agent/…` 均在仓库根运行。
+常用独立脚本速查见 SPEC §11.28（CLAUDE.md 常用独立脚本）。运行 Agent 脚本前按上方「Agent 脚本」定位固定发行，工作目录和参数见组件说明。
 
-工具源码和工具自身的测试在 [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) 提交，默认分支为 `dev`。配对开发时，工具 PR 以主仓 `dev` 当前的 tools pin 为基准，通过工具 CI 后发布预览。主仓 PR 锁定该预览的 tag、SHA-256 与完整工具提交，通过主仓检查并先合入 `dev`，再合入对应的工具 PR。若另一主仓 PR 先改了 pin，在原工具 PR 纳入新基准、重跑 CI 并重新发布，再更新主仓 PR 的 pin。普通 feature、`dev` 预览及从工具仓 `main` 发布的稳定版本也可按需使用。命令见[贡献指南](docs/CONTRIBUTING.md#adopting-a-tools-release)。
+工具源码和测试在负责该能力的组件仓库维护。更新工具时，按目标的 mise 配置核对发行来源、版本和资产摘要，验证主仓入口及单组件回退。组件采用步骤见[贡献指南](docs/CONTRIBUTING.md#adopting-a-tools-release)。
 
 ## 1. 权威、本体与不可逆真值 DAG
 
@@ -248,7 +316,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 - **第一档·新近小猜想**:论文末尾 conjecture/question(多为 2024–2026,较早年份而文献核对仍无人跟进者同属本档,年份不是界)、OEIS 评注、Kourovka 未加星问题等,开放因无人看而非难;预登记须写来源年份与归档理由。实施前联网核对文献无证明,写入预登记评注;按小时级两阶段管线:探针一席 → Stage A → 镜像核对 → Stage B → 三席评审。
 - **第二档·计算前沿**:下一未知情形是未做过或认证过的有限计算;有限归约+穷举/SAT+内核验证须真正推进已知范围。以周级研究线推进。
 - **第三档·核心问题**:有文献地位的核心未决问题。LLM 席不能可靠地产生深刻新想法,主要用于验证/移植/穷举。机器可自主开第三档研究线,开线预登记须写明逐字出处、文献核对读数、证明或反驳路线(关键想法、已核步骤、未决步骤)及成功/推翻/停止判据;GPT PRO deep research 给文献地图/障碍,codex 将已知引理及路径障碍形式化。成果至少是形式化地形图,突破机会来自暴露的空白。
-**搜题深浅两轨混合**:开放问题搜题分深度轨与速度轨,两轨并行,共用排重与候选输出字段。**深度轨**的 brief 只附仓库地址 `https://github.com/the-omega-institute/trureturing`,由席位结合仓库已有的冻结 Lean 结果、`Library/` 文献注、理论卷与 `Problems/` 卷宗,自选适合本仓库结算的已发表开放问题及搜法;不指定档案、领域、时间窗、预计结算时长或难度。深度轨 brief 请席位按深度排序候选:问题有多位作者陈述、引用或依赖,跨论文长期未决,结算需要证明或附机理与整族推广的反例;单个小情形的求值属浅层,预期为真与预期为假的问题同等欢迎。**速度轨**的 brief 指定一个近期 arXiv 月份窗口,数学物理优先、其他领域同样接受,另收 OEIS 猜想行与长期无人跟进的论文问题;只收本仓库能经小时级管线结算的候选,且候选须带席位已亲手核对的精确小反例或可逐步写出的短证明,策略草图不算;典型形状为在限制下已证而作者相信限制可去、数值发现的精确常数、只经数值检验的充分条件、少数规模下观察到的结构性质与收尾问题清单中有有限答案者;名题、悬赏题、专家社区正在攻的问题与需要研究线的候选不进速度轨,归深度轨。两轨 brief 都指向仓库发布的已收录问题页并附 open 预登记 issue 标题作排重,候选输出字段为逐字出处、重要性、既有尝试、仓库适配依据、结算路线、结算类型(小情形/族/证明)、文献核对读数与档位。结算类型为族或证明、路线尚未完整的候选按本条研究线推进,不压进小时级管线。席位分配:GPT Pro 搜题席两轨轮流,codex 搜题席分属两轨。模板为 `tools/scripts/agent/openproblem/templates/search-brief.md`(深度轨)与 `search-brief-quick.md`(速度轨),由同目录 `render-search-brief.sh` 生成。
+**搜题深浅两轨混合**:开放问题搜题分深度轨与速度轨,两轨并行,共用排重与候选输出字段。**深度轨**的 brief 只附仓库地址 `https://github.com/the-omega-institute/trureturing`,由席位结合仓库已有的冻结 Lean 结果、`Library/` 文献注、理论卷与 `Problems/` 卷宗,自选适合本仓库结算的已发表开放问题及搜法;不指定档案、领域、时间窗、预计结算时长或难度。深度轨 brief 请席位按深度排序候选:问题有多位作者陈述、引用或依赖,跨论文长期未决,结算需要证明或附机理与整族推广的反例;单个小情形的求值属浅层,预期为真与预期为假的问题同等欢迎。**速度轨**的 brief 指定一个近期 arXiv 月份窗口,数学物理优先、其他领域同样接受,另收 OEIS 猜想行与长期无人跟进的论文问题;只收本仓库能经小时级管线结算的候选,且候选须带席位已亲手核对的精确小反例或可逐步写出的短证明,策略草图不算;典型形状为在限制下已证而作者相信限制可去、数值发现的精确常数、只经数值检验的充分条件、少数规模下观察到的结构性质与收尾问题清单中有有限答案者;名题、悬赏题、专家社区正在攻的问题与需要研究线的候选不进速度轨,归深度轨。两轨 brief 都指向仓库发布的已收录问题页并附 open 预登记 issue 标题作排重,候选输出字段为逐字出处、重要性、既有尝试、仓库适配依据、结算路线、结算类型(小情形/族/证明)、文献核对读数与档位。结算类型为族或证明、路线尚未完整的候选按本条研究线推进,不压进小时级管线。席位分配:GPT Pro 搜题席两轨轮流,codex 搜题席分属两轨。在仓库根目录生成 GPT Pro 简报时，运行 `mise exec http:trureturing-search-brief -- trureturing-search-brief SEAT_ID OUT [deep|quick] [WINDOW]`。生成 Codex 只读搜题简报时，运行 `mise exec http:trureturing-search-brief http:trureturing-scribe-search-brief -- trureturing-scribe codex-search LETTER ROUND [deep|quick] [WINDOW]`。Codex 读取本次会话的 `OP_SCRATCH`、`OP_SEARCH_WORKTREE`、`OP_SEARCH_OUTPUT_DIR`，深度轨另读 `OP_CODEX_EXCLUSIONS`；文件写入 `$OP_SCRATCH/briefs/codex-search-LETTER-rROUND.md`。
 **研究线(第二、三档)**:长期研究复用所属 session 的 worktree(第 6.1 条),一份障碍登记(失败处及必要读数,第 5.10 条),一张已证/在证/阻塞的子引理 DAG;GPT PRO 做地图文献、codex 多席并行子引理。开线预登记成功/推翻/停止判据:多久无边际改进即换 Γ/目标,连续两周无边际改进即触底(第 2.7 条);到期五态端化,不得以进行中拖延。每个子引理 deposit 仍走两阶段管线;不得拿第一档小时节奏让长期线几小时无果即换题。登记只保留可复用结论与边界(第 2.10 条)。
 **硬规则**:①先答文献有无该陈述;已有只 `make cover`,或在第一/二档靶的真实消费者内用 `FromLiterature` 前置,不绕第 3.2 条独立首次冻结禁令、不单派探针/实施席。②搜题候选与预登记须写档位及核对结果(查 X 无证明/计算未见于 Y),缺则评审打回;档位是对候选的标注,不是搜题范围。③按解决何已发表问题/推进何已知范围报进展,不用模块/席位/行数;有限证书只有排除此前未排除情形才可称部分进展。④同 lane 第三次因非数学缺陷重做即停(第 7.11 条);卷内事实错误单独勘注,不为证书做第四次 deposit。⑤外部具名开放问题的结算按第 3.2 条「开放问题结算依据」准入:证明步骤为 bind-only 不构成拒绝理由,但该款 (a)–(d) 四项条件缺一即打回。
 **结算之后继续推理**:结算一个猜想不止于判定成立或不成立,还要推理结算揭示的新信息。反驳时,分析反例揭示的机理——猜想在哪一步、因缺少哪条假设或结构而失效;补上什么条件或改弱什么结论后可能成立;哪些较弱形式、特殊情形或相邻陈述仍然成立。证明时,分析证明揭示的结构——起决定作用的机制、不变量或恒等式;结论能推广到哪里,放宽哪条假设仍成立,界是否紧;同一方法还能解决哪些相邻问题。两种情形都要写明原文依赖该猜想的其他结论与后续问题因此如何变化。分析结果写入该问题卷宗的 `## Triage` 节(卷宗章节集合封闭,不另立 `##` 节),每条陈述标明已证、已算或未决。其中值得证明的新命题作为新候选,按第 3.2 条判形与准入、第 3.3 条用途规则与第 3.7 条文献尽调另行立项,不并入结算模块,也不借原猜想的开放问题结算依据取得准入。
@@ -284,7 +352,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 登记在 Reg 所有者内声明，编译类型为 `Registration`、`TemplateEnrollment`、`RootCatalog` 或 `Seal`，数学字段由 Lean 编译器检查。判官读取编译后的构造器树或常量引用；需要计算才能取得的值具名报「无法解码」。判官不检查登记的源码写法，Reg 与实现包的依赖禁令由 `REG-IMPLEMENTATION` 执行。选中登记缺任一逃逸槽为 `DTR-Undeclared`,证据不成立为 `DTR-Evidence`,新增公开定理无至少一条完整有效登记为 `DTR-Unregistered`,完整验证为 `DTR-Declared`(含 `escape_from`/`escape_continues`/`bridge_kind`);四者均为 Observe(告警)。这四名封闭。报告复用由编译依赖 trace、utility 输入与报告格式标识决定，复用验证器只查结构与工件自身完整性，不以重算当前文件摘要判 `DTR-Evidence`；提取语义或报告格式变化按第 10.4 条更新报告格式标识。新旧公开定理只按同路径 base 字节中的同名公开 `theorem`/`lemma` 判定,只读数据、不执行 base。`private`、internal-detail、`def`、具名 `instance`、`example` 和机器伴随名豁免;源文件显式写出的伴随后缀定理不借后缀豁免。已知边界:匿名命题值 instance 在报告中与 theorem 不可区分,本门不修复该报告限制。
 **声明工程与依赖方向**(τ=0 owner 裁决):逃逸声明是关于数学的元数据,不与定理混放。D5 包只放数学与内容层的舞台、模板、记录类型,只依赖 Mathlib,不 import 判官,也不 import 声明;判官是两个各有 manifest 的 Lake 包——接口包(契约类型、Sort 值索引族及其 D5 数学依赖)与实现包(E1–E8、各 gate、评定与证据),实现依赖接口;声明住在第三个包 `Reg`(自有 lakefile 与 manifest),只依赖 D5 包与判官接口包。判官实现与 `Reg` 均依赖接口；实现测试与分析消费者住在独立下游宿主包，依赖 `Reg` 与实现。D5 不依赖接口、实现或 `Reg`。`D5/<路径>.lean` 的定理,其声明写在 `Reg/D5/<同一路径>.lean`;目录根、seal、共享 enroll 是 import 这些叶子的 `Reg` 模块。`Reg` 契约可携带与原始舞台、目标、实现、束及目录索引绑定的数学义务；Lean 内核在 Reg 编译期检查这些义务的类型、闭合性与证明项。有限 variation、逐槽 sensitivity、source 族义务及 seal lowering/triviality、closure membership、catalog 冗余性和 kernel collision 的数学义务由契约承载，判官消费编译后的字段，不在报告期新造证明或复核这些数学命题。缺证、未知、缺项与不支持的证据保留为可编译的提交状态，不取得数学有效性。报告期对编译字段执行完整结构评定，包括模板 E1–E8、证据、各 gate、join、独立快照与 seal 目录及完整有序向量；伴随名仅是报告数据视图，不安装声明。纯计算可比较编译项并展开有限投影，不执行输入代码，也不取得内核证明权威。契约输入本身须能从构造器树与常量引用解码，认不出的输入以所在模块、声明名与原因具名失败。全 Reg 包(含包内任意 lean_lib/lean_exe)的传递 import 闭包不得含实现包，package require/defaultTargets 同受结构门约束。判官在报告期通过 Discovery/Decoder 按精确类型发现编译后的条目，不读取 recorder 环境扩展或执行登记代码。`Reg/Catalogs/**/RootCatalog.lean` 恰有一个 RootCatalog、无 Seal；同树的 `SealedCatalog.lean` 恰有一个 RootCatalog 和一个 Seal，根 ID 为所在模块，其余模块不得含这两种结构条目。根清单先由 Reg import 闭包和路径确定，expected 只取自 RootCatalog。判官实现改动不使任何 Reg/D5 `.olean` 失效；整份有效报告复用，只有新增或改动的登记交给新实现评定；契约接口变更须同一次交付迁移全部用法、删除旧路径，由编译依赖自动重评，不做历史兼容；不设模块名清单;可复用现役通用缓存中的编译产物与报告工件,复用条件服从第 10.4 条;不得加登记专用缓存或新鲜度机制。delta 判官仍只判改动、只告警,选择域含改动的 `Reg` 模块,新公开定理按路径到镜像 `Reg` 模块里找声明;`Reg` 模块进报告模块清单,报告复用遵守第 10.4 条的编译依赖 trace 与报告格式标识。冻结的 D5 模块可为迁出声明而编辑或搬迁,数学陈述与证明不变,pin 由 canonical writer 重钉。SL-001 禁止新增 D5→判官/`Reg` 依赖边；基线存在债务时，候选边集须是基线边集的子集，改动带债模块须严格减债；基线无债务时，同一规则执行全树禁令。sidecar 命令及跨模块 overlay 读取没有现役路径。
 
-`reportInspector` 与 `compiledJudgeTests` 的传递 Lean import 闭包不含 D5、Reg 或 Mathlib。原生程序只静态导入无数学依赖的契约基础类型；数学契约头使用全限定常量名，运行期由现有 RawArtifacts 读取接口、登记与数学的编译产物。判官测试从实现的编译表达式枚举契约常量名，逐个核对接口编译产物，并检查两个程序的实际导入闭包。根 `make compiled-judge-test` 只委托 `tools/scripts/compiled-judge-test.sh`，脚本经 `make lean` 构建测试库与两个程序，再运行判官测试。测试库目录闭包包含 `LeanInformationAuditRegTests/Fixtures/CompiledInputs.lean`，其 imports 是运行期被检 Reg 输入的构建登记处；fixture 产物及其依赖由 Lake 构建，入口不手抄 Reg 模块表。被检数据不成为程序的原生链接依赖。缺失产物、未知常量或不符结构保持具名失败。
+`reportInspector` 与 `compiledJudgeTests` 的传递 Lean import 闭包不含 D5、Reg 或 Mathlib。原生程序只静态导入无数学依赖的契约基础类型；数学契约头使用全限定常量名，运行期由现有 RawArtifacts 读取接口、登记与数学的编译产物。判官测试从实现的编译表达式枚举契约常量名，逐个核对接口编译产物，并检查两个程序的实际导入闭包。根 `make compiled-judge-test` 通过 `Meta/compiled-judge-test/mise.toml` 和 `.config/mise/conf.d/compiled-judge.toml` 固定独立判官运行时与驱动，经 `make lean` 构建测试库与程序，再运行判官和 typed-capacity 测试。缺任一配置时停止。测试库目录闭包包含 `LeanInformationAuditRegTests/Fixtures/CompiledInputs.lean`，其 imports 是运行期被检 Reg 输入的构建登记处；fixture 产物及其依赖由 Lake 构建，入口不手抄 Reg 模块表。被检数据不成为程序的原生链接依赖。缺失产物、未知常量或不符结构保持具名失败。
 
 `Reg` 包准入规范见 [仓库规范 A5.6](docs/develop/spec/golden-ledger-repo-spec.md):声明 Lean 文件进入报告与 kernel/axiom 检查,不承担数学 GID、Scribe、header、deposit 或 SL-031 utility 义务。包配置属 judge 面,声明源码属 content 面。
 **现役报告读取边界**：生产报告的所有模块均由 `RawArtifacts.Store` 读取编译部件，不建 Environment、不初始化扩展、不调用 elaborator、Meta、类型检查器或内核。判官只对编译产物中的声明、常量引用和契约构造器树做有界计算；需要求值的契约值、缺件、未知格式和读失败按具名 `contract.decode_failed` 或原始读取错误失败，不回退旧路径。契约中的数学义务在 Reg 编译期由内核检查，报告期不新造或复核证明。seal 保留非退化、bundle 非空、逐登记 lowering/triviality 与 closure membership、catalog 冗余性和 kernel collision 的数学义务，由 Reg 编译期内核检查；判官核对 seal 的 arena、catalog 与完整有序 unit vector 恰好对应导入闭包内的登记，不输出计数、状态划分、primitive 或角色桶统计。utility 关系逐字核对 claim 类型为 `Prop`、result 类型为 `Not claim`，不展开定义、化简或使用 Reg 证书。
@@ -489,7 +557,7 @@ Initialization uses ordinary Git registration and native errors. Creation uses `
 
 **worktree 的位置与清理**：worktree 用 `make worktree … DEST=<主检出父目录>/trureturing-<session-id>` 建立，不得放在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 下。任务完成后及时提交并运行 `make worktree-stale`；该入口只写 OID 绑定的 native branch config，不要求 PR、远端、merge、join、clean 或 branch switch。省略 DEST 时按 HEAD `%ct` 严格年龄和 stale marker 选择；HEAD 年龄大于 6 小时的注册树可进入维护清理。新维护工作程序、`make worktree-clean` 与 `make worktree-remove` 均保留已有分支 ref、脏工作树、活动租约与未完成的 Git 操作，并在删除前保全声明目录内的忽略文件。已安装的旧维护服务通过重新安装切换；创建入口只发送事件，不等待清理。主检出始终受保护，源/身份/base/pin 检查继续生效。`make worktree-remove NAMES="<目录名>"` 仍用于显式删除。低磁盘按下款通知维护并复测，空间不足时拒绝创建。
 
-**清理维护独占且异步**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make worktree-maintenance-install` 安装，`make worktree-maintenance-notify` 发事件，`make worktree-maintenance-status` 读取状态，`make worktree-maintenance-run` 同步执行一轮，`make worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。安装服务时按主检出已提交的发行摘要核验工作程序，并将其放入 Git common directory；可用 `make worktree-maintenance-install WORKTREE_CLEANUP=legacy` 恢复原工作程序。
+**清理维护独占且异步**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make worktree-maintenance-install` 安装，`make worktree-maintenance-notify` 发事件，`make worktree-maintenance-status` 读取状态，`make worktree-maintenance-run` 同步执行一轮，`make worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。安装服务时按主检出已提交的发行摘要核验工作程序，并将其放入 Git common directory；可用 `make worktree-maintenance-install` 重新安装受保护的 Chrono 程序。
 
 **只用主克隆的 linked worktree**：lane、席位、交付与研究树都由主检出所在的克隆经 `make worktree` 建立，不另建 git 克隆（含浅克隆、本地路径克隆与“独立 dev 根”）。缓存的自动 donor 只在本克隆内寻找（linked worktree 显式全量播种时克隆其所在克隆主检出的 `.lake`）；未用 `STRATALINT_LEAN_CACHE_DONOR_REPOSITORY` 显式指定 donor 时，额外克隆的主检出会另取一份独立的 `.lake`（Release 恢复或重新构建），与主克隆不共享 clonefile 块；`clean-lanes` 与 `clean-all` 只回收本克隆登记的 worktree，额外克隆及其 worktree 不在回收范围内。需要隔离时，在主克隆上另开 linked worktree，并用 `StrataLint worktree with` 校验注册身份后运行命令。
 
@@ -665,14 +733,14 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 ### 8.1 分层 make 入口与器谱
 
-**一器一门,门随层设**:构建/发射/校验/开工走所属层唯一 make 入口。根 `Makefile` 管内容(`make test` 增量数学门,`make help` 活器谱);`tools/Makefile` 管工具(`make -C tools test` 及 build/selftest 目标,器谱 `make -C tools help`)。层内只委托 canonical 实现,跨层零配方复制,哪层坏修哪层。
+**一器一门,门随层设**:构建/发射/校验/开工走所属层唯一 make 入口。根 `Makefile` 管内容(`make test` 增量数学门,`make help` 活器谱);固定源码包的 `tools/Makefile` 管工具([完整解决方案测试](docs/CONTRIBUTING.md#test-the-full-managed-solution)及 build/selftest 目标,在主仓用 `make tools-help` 查看固定命令参考)。层内只委托 canonical 实现,跨层零配方复制,哪层坏修哪层。
 **有 make 目标就走目标,不现搓配方**:`make lean LEAN_TARGETS=…`/`make lean-report-scoped LEAN_TARGETS=…`、`make check-fast`(快速结构测试)、`gate`、`test`、`worktree KIND=x NAME=y DEST=<主检出父目录>/trureturing-<session-id>`、`worktree-clean`、`pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]`、`lean-cache-ensure`、`lean-cache-{to,from}-github-without-mathlib`、`emit/ingest/deposit/cover`。pr 与 pr-open 同义,以消息首行为标题,建 PR、隔离 App token、默认 arm auto-merge 并同步等 required CI;`AUTO_MERGE=0` 关闭自动合并,`DRAFT=1` 创建草稿后直接返回、不 arm、不等 CI;不外套轮询。canonical 器的前置/失败/收据契约受测试约束;需重复三遍先铸器并接 make,不留 scratchpad。〔守护:**软+硬投影**·sleep 可搜而原语可用性不可 lint;完成依赖等待须给原语名或哨兵退出码,不认等了多久〕
 
 ### 8.2 本地早反馈与远端 CI 并行
 
 **本地 Lean 核验默认定向，全量须显式确认。** 需要 Lean 核验时，用非空 `LEAN_TARGETS` 的 `make lean` 或 `make lean-report-scoped`，覆盖受影响的目标及其必要依赖。全量编译及其间接入口仅用于用户明确要求的整库核验或定向检查无法覆盖的具体集成义务。确需全量时，先说明所需范围及原因，再在每条入口命令中显式传入 `FULL_BUILD=1`：`make lean FULL_BUILD=1`、`make lean-cache-prepare FULL_BUILD=1`、`make warm-donor FULL_BUILD=1`；`build`、缓存生产及其他间接入口同样适用。`make gate` / `ci-unit` 先用 `make gate-plan` 判断范围，若选择会触发全量编译的检查，调用时也须显式传入 `FULL_BUILD=1`。直接脚本调用将 `FULL_BUILD=1` 写在该条命令的环境赋值中，不能用空目标、裸 `lake build` 或默认导出变量规避确认。缓存缺失、报告失败、重试和“最终检查”均不自动构成全量理由。Make 全量入口及其直接脚本入口在缺少 `FULL_BUILD=1` 时拒绝执行；CI required checks 保持原有范围，全量 CI 作业须在调用处明确确认，不要求再跑一遍本地全量。〔守护：**硬+软**·入口强制确认参数，必要性由指令与评审核对〕
 
-本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 经 `ci_checks.py` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests` 或 `StrataLint.Engineering.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。其他项目沿用 `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，绝对路径和解决方案也沿用 `make -C tools test`。
+本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 或 `StrataLint.Lean.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。在主仓根目录使用完整的仓库相对项目路径。定向测试不接受绝对路径或解决方案路径，失败时不回退到 Tools 整包。无参数的完整解决方案从主仓根目录按[全量测试步骤](docs/CONTRIBUTING.md#test-the-full-managed-solution)运行。
 
 本地结果是早反馈,远端 required checks 仍是合并权威。Local WIP checkpoints may remain unpublished; publication requires a complete, currently checked source/projection unit. 本地保存遵守 §6.1 的时点；发布边界完成后及时推送，必要的其余本地核验与 CI 并行，不以完整本地验证作为推送前置。源文件或投影输入变更后，发布前重跑受影响的生产者及检查；连续 WIP checkpoint 以明确的 publication base、publication tip 与两者间的累计 diff 标识同一完整评审单元，不要求压成一个提交，不重写已发布历史。本地绿不替代远端结果,改 CI 自身仍按 §8.12 核验真实事件。
 
@@ -708,16 +776,63 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 **例外**:脚本内部并发 `&` 后 wait 收拢合法,但 **& 与 wait 必须在同一条命令**,启动器返回前等完全部子进程,不能事后补 wait。写命令时核“返回时真实任务结束了吗”;对象是程序实际行为,非对 detach 的印象。`seat.sh dispatch` 等席位全生命周期才返回。无宿主完成信号易衍生 sleep 轮询,第 8.7、8.8 条仍适用。
 **进程终止归属**:只终止本任务自己创建、并持有其 pid 或进程组句柄的进程,如自己的子进程、`start_new_session` 创建的组或宿主作业句柄所指进程。
 禁止按命令名、参数或路径模式跨进程终止,包括 `pkill -f`、`killall`、按 `ps | grep` 结果批量 `kill`;同机多个驱动者与席位共享 runner 名、`codex exec` 参数、`claude` 参数及 `<主检出父目录>/trureturing-*` 路径前缀,按模式匹配会终止其他会话的工作。
-本树 cwd 只用于列出遗留进程候选,不单独构成终止依据;终止须凭本任务自己创建并持有的 pid/进程组句柄或宿主作业句柄确认归属,无法证明就不动,只报告。操作要求见 `tools/scripts/agent/implementation-brief-note.txt`。
-〔守护:**软+硬投影**·shell 文本可搜,意图不可 lint;进程终止归属为软约束,靠评审;完成须给真实哨兵退出码。转录自审须同时判①尾随 & 且同命令无 wait;②已知长任务在前台且无后台选项。已知类含 `seat.sh dispatch`、`mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask`、`make {lean,lean-report,本地检查,gate,worktree,pr-open,cover,cover-batch,deposit,emit,ingest,test}`、`dotnet test`。只查①会漏②,运行输出/判词绿也不能证明未违规。匹配限定命令位置(行首、`;`、`&&`、`|`、`$(` 后),先剥 heredoc 体,不整命令豁免,避免散文/源码假阳与体外漏检。`tools/scripts/agent/selfaudit.sh` 可数违规/合法形及按用户指令行号分窗的挂钟,并查第 8.3 条裸 lake;每次反思必跑,只留有用结果不存转录副本(第 2.10 条)〕
+本树 cwd 只用于列出遗留进程候选,不单独构成终止依据;终止须凭本任务自己创建并持有的 pid/进程组句柄或宿主作业句柄确认归属,无法证明就不动,只报告。操作要求见 [`docs/implementation-brief.md`](docs/implementation-brief.md)。
+〔守护:**软+硬投影**·shell 文本可搜,意图不可 lint;进程终止归属为软约束,靠评审;完成须给真实哨兵退出码。转录自审须同时判①尾随 & 且同命令无 wait;②已知长任务在前台且无后台选项。已知类含 `seat.sh dispatch`、`mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask`、`make {lean,lean-report,本地检查,gate,worktree,pr-open,cover,cover-batch,deposit,emit,ingest,test}`、`dotnet test`。只查①会漏②,运行输出/判词绿也不能证明未违规。匹配限定命令位置(行首、`;`、`&&`、`|`、`$(` 后),先剥 heredoc 体,不整命令豁免,避免散文/源码假阳与体外漏检。`mise --quiet exec http:trureturing-transcript-selfaudit -- trureturing-transcript-selfaudit` 统计 Bash 调用与阻塞式任务读取，输出违规和合法计数。按用户指令行号分窗的挂钟与第 8.3 条裸 lake 另据转录核对;每次反思必跑,只留有用结果不存转录副本(第 2.10 条)〕
 
 ### 8.7 原生同步等待与外部轮询边界
+
+同一研究线的编排者可从主仓根目录查看探针、实现及架构、质量、测试三个评审席的最新判词。导出派发时的 `LANE_FLIGHT_PREFIX`，若当时指定过运行目录，也导出同一 `LANE_RUNS_ROOT`。将 `lane` 设为派发时的研究线名称，然后运行：
+
+```sh
+mise --quiet -C Meta/research-seat-attempt exec http:trureturing-seat-attempt -- trureturing-seat-attempt --lane-verdicts "$lane"
+```
+
+每行给出席位、尝试目录和判词。没有结果文件的席位显示 `none -`。
+
+派发同一研究线的一个席位时，导出本次会话唯一的 `LANE_FLIGHT_PREFIX`，设置研究线名称 `lane`、席位 `role`（`probe`、`build`、`arch`、`qual` 或 `tests`）、简报绝对路径 `brief` 和该席独占的工作树绝对路径 `worktree`。从主仓根目录解析派发脚本的安装位置并运行以下命令。
+
+```sh
+mise --quiet -C Meta/agent-scripts install http:trureturing-agent-scripts &&
+agent_root=$(mise --quiet -C Meta/agent-scripts where http:trureturing-agent-scripts) &&
+mise --quiet -C Meta/research-seat-attempt run dispatch-lane-seat -- "$agent_root" "$lane" "$role" "$brief" "$worktree"
+```
+
+重试延续该席的尝试编号。找不到简报或工作树时返回 2。派发器或 runner 失败时返回 3。
 
 **等待 PR required checks。** 跨仓操作优先使用目标仓库的 `pr-open`、`pr-watch` 入口。目标仓库没有专用入口时，从当前 PR head 的检查链接取得各条必需 Actions 运行的 run ID，用 `gh run watch <run-id> --interval 300 --exit-status` 等到结束，合并前核对该 head 的全部必需检查。本仓已提供原生入口，按第 8.11 条执行。 同一 PR 的当前 head 只用一个仓库原生 watcher。禁止用 `gh pr checks --watch`、`gh run watch`、API 或自写循环等待这组检查。watcher 不可用时，该 head 的检查结论记为未验证。
 
 **等待单次 GitHub Actions 运行。** 检查 push CI 时，先用 `gh run list --event push --branch <分支> --commit <完整提交 SHA>` 确认此次推送触发的目标 workflow 和 run ID，再在宿主后台作业中执行 `gh run watch <run-id> --interval 300 --exit-status`，每五分钟刷新一次，直至运行结束。其他事件触发的 Release 发布或缓存重建，确认对应 run ID 后执行 `gh run watch <run-id> --exit-status`。同一 run 复用这个 watcher，收到完成通知后读取退出结果。不要在 watcher 外反复调用宿主的 `wait`、`gh run view` 或另起等待循环。
 
 **其他等待有原生同步阻塞原语时就使用它。** 用一个宿主后台作业运行对应原语，如子进程 `wait` 或 make。
+
+**Make 作业。** 将 `make` 作为宿主作业的前台命令，保留作业句柄。作业完成时读取真实退出码。交接使用历史日志时，读取最后一行以 `EXIT=` 开头的记录。例如 `EXIT=2` 表示 Make 失败。日志尚无该行时，通过原作业的完成通知接续，退出值仍待确认。
+
+**sshx 研究席。** 派发时保存载体的作业句柄、flight ID、attempt 和启动回执。收到对应作业的完成通知后，按回执读取这一尝试的状态、结果与 completion sentinel。恢复时可用同一版 `run-codex-worker.sh --project-paths --flight-id <id> --attempt <n>` 还原路径。读取 `status.json` 的 `reason_code` 并核对运行器退出码。缺少 sentinel 时保留运行器的失败结果。
+
+收到终态通知后，负责研究线的编排者可用下列命令一次收集该次尝试的报告。从已安装组件的主仓根目录运行，把 `worktree` 设为受检工作树的绝对路径，`flight` 和 `attempt` 取自启动回执，首次尝试为 1。命令从启动时的临时目录读取 status、结果和完成哨兵，报告工作树的改动、合并结果及匹配的 PR。
+
+```sh
+mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- trureturing-research-deposit --collect-lane "$flight" "$worktree" "$attempt"
+```
+
+`COLLECT_OK` 表示报告已收集。研究线的处置依据是报告中的席位退出状态、工作树和 PR 状态。缺参数、缺状态文件和无效工作树分别返回 64、65、66。
+
+从主仓根目录查看进行中的研究线时，将 `lane` 设为派发时的名称。若当时指定过 `LANE_WORKTREE` 或 `LANE_BRANCH`，也导出相同的值。
+
+```sh
+mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- trureturing-research-deposit --lane-status "$PWD" "$lane"
+```
+
+报告列出本地提交和工作树状态、远端分支提交，以及开放 PR 的草稿状态和检查结果。工作树已回收时仍可读取远端和 PR。
+
+交接时只有未完成 Make 日志、或只有旧席位的 flight 与 attempt，可以在宿主作业里启动一次对应命令。它订阅文件系统通知，在目标记录出现或到达 `AWAIT_DEADLINE` 时返回。
+
+```sh
+mise -C Meta/operator-completion exec http:trureturing-operator-await -- trureturing-operator-await make "$logfile"
+mise -C Meta/operator-completion exec http:trureturing-operator-await -- trureturing-operator-await seat "$flight" "$attempt"
+```
+
+命令返回 0 表示已读到记录，124 表示截止时仍缺记录。收到宿主的完成通知后，按上文读取实际工作结果。
 
 **其他确无原生等待原语的外部状态才可有界轮询。** 间隔对齐实际事件节奏，每轮给时间戳和关键读数，开跑前固定判据。临时读数供判断，按第 2.10 条处理。
 
@@ -733,7 +848,7 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 **Python 依赖缺失必须安装后再继续。** 若实际使用的 Python 解释器报告 `ModuleNotFoundError` 或 `ImportError`,用同一解释器的 `python -m pip` 将缺失包安装到该解释器的全局 site-packages;系统 site 不可写时使用该解释器的 user site。标准库在目标版本缺失时安装对应版本的官方 backport/兼容包。安装后立即用同一解释器验证 import,再重跑原失败入口;不得用临时 `PYTHONPATH`、仓内临时 shim、切换到另一解释器或跳过测试掩盖缺库。记录实际解释器、包名和版本,并保持脚本的声明依赖与安装方式可复现。
 **可移植性须按实际范围验证。** 交付时在不同工作目录、包含空格的路径及不加载个人 shell 配置的环境中验证适用入口;未验证的平台或条件须明确说明,本机跑通不等于跨环境验证。宿主能力配置的例外不豁免脚本通用性。〔守护:**软**·通用性与验证范围靠实施及评审,本条不宣称已有全脚本可移植性机器门〕
 
-**器住本仓,不住宿主。** 跨会话复用的自审/落地/巡检器必须 tracked:agent 器在 `tools/scripts/agent/`(已有 FILEMAP 面),harness 走 tools 正门;`agents/` 宪章封闭面由 SL-000 拒脚本。禁放 `~/.claude`、scratchpad 或其他宿主目录,以便多机共享、PR 验证、判例修复积累。
+**可复用工具由所属仓库跟踪。** 跨会话复用的自审、落地和巡检工具须纳入版本控制。Agent 脚本在 [trureturing-agent-scripts](https://github.com/the-omega-institute/trureturing-agent-scripts) 维护，主仓通过 `Meta/agent-scripts/mise.toml` 指向固定发行。工程工具在相应组件仓维护。`agents/` 宪章封闭面由 SL-000 拒脚本。禁放 `~/.claude`、scratchpad 或其他宿主目录，以便多机共享、PR 验证和积累修复用例。
 仅本会话一次性探针/搬运胶水可例外存放仓外,不豁免上述通用性要求,判据为第二次是否还用;被 CLAUDE.md/记忆/skill 引用即跨会话,必须入仓,仓外引用按第 9.2 条悬空。胶水入仓不因此欠单测债(第 9.1 条)。*成熟锚*:monorepo tooling、vendoring、IaC、可移植性。〔守护:**软+硬投影**·归属靠评审;CLAUDE.md/skill 工具路径须仓内 tracked,指向 ~/或 scratchpad 即红〕
 
 ### 8.10 语言服务器与语义读数
@@ -753,6 +868,10 @@ Lean LSP 内置 `lean --server`,无需另装;C# 由官方 `csharp-lsp`(`lspServe
 **make 门只保真绿/不绿**:配方失败统一返回 make 2。`1` 红、`4` CLOSED 未合、`69` 查询不可用、`124` 超时只在直调已固定的 `chrono-pr pr-watch` 可辨;经 make 判原因读 stdout 末行 `PR_WATCH_RESULT ... outcome=`。
 
 ### 8.12 CI 分类、持续集成与真实事件验证
+
+**外部交互契约冻结**。凡本地无法完整复现的外部交互，修复并通过真实环境验证后，按实测行为冻结。在所属议题或现有说明中记录调用方、服务端、触发条件与权限、输入输出、外部写入、重试及失败语义和验证记录。包括 GitHub Actions 与运行器、缓存键与分片、产物与发行、Report 回填、Truth 镜像和部署。未验证的行为须标明，不能把故障或推测认作契约。
+
+未经用户对具体行为变更的明确授权，禁止直接修改冻结契约，也禁止通过上游、依赖升级、配置、默认值或回退路径间接改变它。一般性的迁移、重构、合并或继续工作授权不包含改变契约的许可。保持外部行为的实现替换、故障修复和验证照常推进。确需改变契约时，保留原行为，说明变更范围、影响和回退方式，仅搁置依赖该授权的改动，继续其余工作。获授权后用真实环境复核并更新契约。
 
 **改 CI 三类验证,本条唯一主责**:管 `.github/workflows/**`、其脚本、权限/job 拓扑、required check 名/判据。①**最小 hotfix**仅恢复既有行为,普通 PR 直达 dev,无 integration 或稳定条数前置,全部 required checks/相关回归/真实触发仍须验。②**feature**全部功能覆盖且连续稳定合入 **≥4** 集成 PR。③**重构**全部受影响行为覆盖且 **≥8**。后两类无论单/多层,先在 `integration-ci-<主题>-tests` 按需逐项集成,覆盖/性能/条数齐备才可将 dev PR 转 Ready 或合 dev,可先建下述 Draft;禁改名 hotfix 规避。
 **无稳定时长门槛,不要求追平 dev tip或开 Draft 前追平**:只按覆盖、性能、适用 PR 条数、真实事件判词验收;旧 GoalArtifact/PR/流程中的小时/天数观察期不再适用。性能耗时测量、运行超时、首个真实 run 核验仍有效;第 8.14 条/spec 的同步、稳定资格与交付依本条,不另加条件。
@@ -805,7 +924,7 @@ CI/权限/门控改动的独立 PR 开前评审归位;交付 PR 开出前完成�
 
 ### 8.16 CI 与判官的显式白名单权威
 
-CI 选工的唯一权威是 `Meta/ci-units.json` 的 `CI_UNITS` 与单元执行声明，本地 gate 和远程 `detect` 共享消费:每个单元一段,段名为其作业 id,`[*]` 段适用于全部单元;`*` 跨 `/`,`?` 匹配一个字符,`!` 排除。`ci_detect.py` 校验完整改动路径列表,不设路径数量截断,一次判定全部单元并输出命中表;单元作业以 `if:` 读取命中表,未命中即跳过。`required` 作业由 `chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 核对检测成功、白名单段与单元作业一一对应、命中者成功、未命中者跳过；另直接核对仅属于已选 current 的 source 前置 phase。该 phase 不增 CI_UNITS 项，未选 current 时跳过；确定性源码拒绝阻止所守护的后继，bootstrap/input 失败与 blocked 保留原分类及有效 fallback，执行和累计预算依 SPEC A22。增删或改名单元须同时改白名单段、作业与 `required` 的 needs,不一致时 `required` 红。白名单不从工程登记、FILEMAP 或调用关系推导;工程依赖或测试读取的文件改变时,同一 PR 修改对应单元的白名单。
+CI 选工的唯一权威是 `Meta/ci-units.json` 的 `CI_UNITS` 与单元执行声明，本地 gate 和远程 `detect` 共享消费:每个单元一段,段名为其作业 id,`[*]` 段适用于全部单元;`*` 跨 `/`,`?` 匹配一个字符,`!` 排除。`detect` 作业用钉版的 `trureturing-ci-detect` 校验完整改动路径列表,不设路径数量截断,一次判定全部单元并输出命中表;单元作业以 `if:` 读取命中表,未命中即跳过。`required` 作业由 `chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 核对检测成功、白名单段与单元作业一一对应、命中者成功、未命中者跳过；另直接核对仅属于已选 current 的 source 前置 phase。该 phase 不增 CI_UNITS 项，未选 current 时跳过；确定性源码拒绝阻止所守护的后继，bootstrap/input 失败与 blocked 保留原分类及有效 fallback，执行和累计预算依 SPEC A22。增删或改名单元须同时改白名单段、作业与 `required` 的 needs,不一致时 `required` 红。白名单不从工程登记、FILEMAP 或调用关系推导;工程依赖或测试读取的文件改变时,同一 PR 修改对应单元的白名单。
 
 FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。工程登记管程序集、项目引用与测试归属;Lean/Lake 按原生依赖执行增量。SL-003/SL-015 的检查材料仍在 `Meta/ci-checks.json` 显式声明。不得重建跨 workflow 的分析、阶段计划、公共执行证据或 transport 体系。
 
@@ -852,7 +971,7 @@ FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。�
 
 **功能/架构判词只依被测输入与注入时间,不依挂钟/机器性能**:时间只能是显式输入、fake clock/virtual time或钉住生产常量;真实等待仅 infrastructure-hang-guard,不承判词。性能实验分离,禁以 elapsed/重试次数/N 秒完成/宿主负载判红绿。
 **符号硬门**:三个 xUnit 判词项目以 `BannedSymbols.Determinism.txt` 的 RS0030 精确禁 DateTime.Now/UtcNow、DateTimeOffset.Now/UtcNow、Environment.TickCount/TickCount64、System.Random、Thread.Sleep(Int32|TimeSpan)、Task.Delay(Int32)、Task.Delay(Int32,CancellationToken)、Task.Delay(TimeSpan)、Task.Delay(TimeSpan,CancellationToken)、Task.Delay(TimeSpan,TimeProvider)、Task.Delay(TimeSpan,TimeProvider,CancellationToken)、System.Diagnostics.Stopwatch;编译失败证明逐 marker 对齐 RS0030。
-**hang guard/TRX**:`TestProcessRunner`/watchdog 行为测试把已路由子进程 guard 钉为 SkipException;`make -C tools test` 构建只引用 Engine 的 `StrataLint.TestEvidence`,经其 `TestResultEvidence.Load` 读 TRX,reason 以 `infrastructure-hang-guard expired` 开头即独立 INFRASTRUCTURE_UNRESOLVED、非零退。`list-test-owner-assemblies`、`verify-trx` 与 `compile-proof` 的实现均由该工具持有,CLI 通过项目引用转发这些命令。
+**hang guard/TRX**:`TestProcessRunner`/watchdog 行为测试把已路由子进程 guard 钉为 SkipException;[完整解决方案测试](docs/CONTRIBUTING.md#test-the-full-managed-solution)在隔离检出的工具源码目录运行 `make test`，构建只引用 Engine 的 `StrataLint.TestEvidence`,经其 `TestResultEvidence.Load` 读 TRX,reason 以 `infrastructure-hang-guard expired` 开头即独立 INFRASTRUCTURE_UNRESOLVED、非零退。`list-test-owner-assemblies`、`verify-trx` 与 `compile-proof` 的实现均由该工具持有,CLI 通过项目引用转发这些命令。
 **能力桥与时长**:`TestScratchRoot.cs` 只放一个具名 TestEnvironmentBridge,架构测试按路径/每能力各一次钉住;是否滥用为性能判词靠评审。tracked tools/tests/**/*.cs 时长集中唯一 TestBudgets.cs,成员各标 pinned-production-constant 或 infrastructure-hang-guard,这是**全软约定**,本地检查 绿不证明来源完备。
 **不造时长语义门**:字面扫描可被别名/静态导入/构造/派生绕过;严格 AST spine 既有 false-known(含 selector 夹带额外读取),又把既有合法多 Where/tuple/Sum 管线从 admit 翻成 unknown,违保守扩展。当前无 D 机器,verify-conservative/base-candidate 对/证书已退役;收紧翻旧真、放宽漏判是当前词汇盲核,撤机器判据,不继续补 matcher。
 **两维反例**:①别名、静态导入、显式/目标类型构造、常量派生、default(TimeSpan)、DateTime 相减、外部 helper、dynamic/反射、source generator、P/Invoke、shell/Make/Python 时间源、未列 timed-wait API,以及具名 budget 被用于性能判词。②pragma disable RS0030、NoWarn/editorconfig、条件假 PackageReference/AdditionalFiles、MSBuild 排除源码/不编 architecture、CI/plan 不执行、未接线新项目。符号门不完备,接线也须审计,不可 lint 不豁免。
@@ -997,3 +1116,230 @@ Release 名为 `lean-cache-v2-<resolved-mathlib>-<platform>-report-<format>-env-
 > **发现尽可能多的真相,把真相连接成网;逻辑只有对错;账,必须平;而美,是幸存下来的形状。**
 >
 > 仓库可以无人值守,诚实不能。账,平——每次构建平一次。
+
+## 基础指令
+
+规则选择在 `.chrono-harness/rules.json`。可在下方生成块外追加本仓说明。规则来源和许可见 [来源说明](docs/licenses/methodology-attribution.zh-CN.md) 和 [Apache-2.0](docs/licenses/trureturing-Apache-2.0.txt)。
+
+
+<!-- chrono-instructions:begin -->
+本文件由登记规则生成。请修改登记源后重新生成，不要单独编辑本文件。生成成功不代表规则已被遵守或检查已执行。
+
+<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->
+
+## goal.deliverable
+
+先说清需求。行动前，核对用户的目标、范围、限制、谁会实际使用成果，以及怎样才算通过验收，并与当前 SPEC 对照。按“需求→审计→重构→开发”推进；确认成果被正确使用后，再核对 SPEC。先考虑受影响的各方关系，再选择足以解决问题的最小改动。
+
+把只规定当前任务执行方式的要求用于该任务。涉及持久变更时，开 Issue 或改文件前按现行 SPEC、登记的组件职责和实际使用方确认负责仓。当前检出用于提供上下文。归属缺证时保留未知。
+
+逐项追问为什么。对功能、字段、输入、依赖、测试、脚本、判官、CI 任务、缓存、报告、文档和生成副本，连续问“谁正在使用、解决什么问题、删去会使哪个当前结果失败、该结果又由谁使用”，直到落到已接入的用户行为、生产／发布／外部接口义务，或明确需求绑定的可观察目标（含在研功能的正确性、完整性、安全和恢复结果）。每一跳记录问题、生产者、使用方、输入、输出用途、替代方案和验收证据；共享对象沿各个使用分支分别核实。登记、引用、仅有专属测试、无需求绑定的未来使用、方便审计、保持一致或一次 CI 通过，不能自证必要。到达身份固定、可观察验收的已接入终点或明确在研目标即可停止。
+
+退役要证明不再需要。删除前核对原始需求、当前 SPEC、引入 PR 和在研／接入工作；已有明确需求、具体使用方和可观察验收的在研功能仍有当前目标。本宿主尚未调用、尚未发布、只有专属测试或接入证据缺失，单独都不能证明没有需求，也不能把 unknown 判成冗余。有证据确认无当前需求（含需求已取消或过期），或替代方案覆盖原接口与行为合同且现役使用方已迁移并验收，再退役；不能先删改 SPEC 目标，再用改后的 SPEC 为删除作证。保留有需求的目标，按证据简化其中的重复实现。
+
+缺证就保留未知。使用方身份、版本、入口或证据不可取得时保持 unknown；没有必要性终点的对象不得新增、激活、加入构建／CI／缓存／报告保留或成为新依赖。已有对象在保护未完工作和真实失败原件后补证或迁移，只有满足退役判据才能删除；只阻断依赖该缺口的工作，独立工作继续。需求、使用方或终点变化时重新核对，不增加人工审批关卡。
+
+按用途采信外部事实。先说清使用方要作什么决定、需要哪项事实。来源未确认时可作线索。确认来源后，可认定该来源作过这项陈述。来源有权说明该事实，且对象、版本或时点与用途相符时，使用方可直接采信。下游可沿用原件及其适用条件。每个推导都须沿无环的依据链回到负责来源，并满足该推导的全部前提。省去一项验证前，从依据链中移除它和仅由它提供的事实，逐个确认每个使用方的目标仍有一组完整、有效的依据。新增回查、校验或测试前，说明缺哪项事实，哪种结果会改变决定。现有依据充分就省去该项工作。例如发布清单给出预期摘要，安装者要核对收到的文件字节。若同一不可变文件已按该清单核对，下游可沿用结果。来源冲突或前提失效时，仅对受影响的决定补证或保留未知。
+
+复杂任务先用最小反例说明问题。写出使用方的决定、可选行动、不可豁免的结果和验收原件。按需求、审计、设计、实现、验收推进。跨仓工作在入口建或复用路线图，由负责仓登记可独立验收的子事项。父子表示范围，阻塞只表示必需前提。按现有授权并行推进独立分支。逐项核对实际落地和采用，再关闭已完成事项。一次样例不能代替整体验收。
+
+处理下游任务时，默认只能修复已证实的上游缺陷。改动上游模板、工具或库前，对照受影响版本的既有约定，用原始失败或最小反例说明预期、实际结果及上游原因。缺证时保留未知，不改上游。只做恢复约定行为所需的最小修复。新增上游功能须有用户对该功能的显式授权。下游需求、写权限或 hotfix 名义都不能代替授权。
+
+上游只依赖通用约定。上游的接口、实现、文档和测试都不应知道具体下游的名称、目录、配置或业务规则。把原始失败化为可独立复现的最小用例，在上游验证通用行为。下游负责把自身需求映射到接口，并用修复版本复验原操作。如果下游只改名或移动内部文件就得改上游，说明仍有细节越界。
+
+把声明、观察、验证与实际采用分开。对每个命题核对来源、版本、用途和有效期。一条依据链必须具备全部前提，多条替代链分别判断。撤销后只重算受影响的结论。反例后来读不到，不能据此解除冲突。只有有权来源针对同一对象明确更正了该反例，才按新依据重判。局部证明须指向生产实现并列明外部假设。
+
+## action.autonomy
+
+在授权内自主完成。相信用户、协作者和 AI 没有恶意，同时承认各方都可能出错。持续完成实现、修复、迁移、验证和交付；发现规则或工具有错，也在授权内修正。处理下游任务时，默认只对已证实的上游缺陷做最小修复。只有用户显式授权新增某项上游功能，才可在授权范围内实施。上游接口、实现、文档和测试只依赖通用约定，不得识别特定下游或假定其内部结构。专属概念、配置和适配由下游负责。不要新增人工审核、签字或逐步确认的关卡。
+
+独立工作继续推进。某项依赖失败时，保留原始失败和恢复条件，只暂停沿已登记依赖关系受阻的工作，继续无关且已授权的任务。不得跳过必需验收或谎报通过。只使用现有权限，不新增或申请额外权限。依赖特殊权限、又没有必要的实际使用方的功能应当删除，不另建激活替代层；普通必要流程继续使用其已有权限。
+
+## communication.plain-language
+
+日常对话和工程工作都默认这样思考。从理解需求、设计、实现到验收，每次作判断或采取行动前，先检验自己的理解，追问支撑选择的前提。
+
+学费曼，用对方熟悉的例子或比喻把事情想明白。照你的解释，换个条件会发生什么？拿事实核对，遇到反例就修正解释和行动。比喻帮你提出猜想，不能充当证据。
+
+学尼采，持续追问那些看似理所当然的判断，包括自己的。谁定了这个标准？它鼓励什么，谁受益，谁付代价？哪些事实会让你改主意？追到能分辨选择的依据。证据不足就说明未知。继续追问已不影响选择或必要验收时就停。
+
+日常对话、进度更新和交付说明都用平常话。先直接回答，简单问题答清楚就停。涉及判断时，用具体例子讲清关键依据、前提和取舍。不要把追问逐个抛给对方，也不用每次都打比方或提人名。少用行话，必要的术语第一次出现时就解释。对方没听懂，先检查自己是否真懂，再换个例子或说法。
+
+解释复杂问题时，先给结论，再用详细的 ASCII 关系图画出事情的来龙去脉。标明各方职责，用箭头写清谁把什么交给谁。遇到分支，标出触发条件，沿每条路径画到读者能核实的结果。
+
+写给第一次接手的人时，先说谁做了什么、读者现在能做什么。用短句和具体的文件、动作或数字。给抽象结论配一个读者能核实的例子。例如写“8 个测试过了 7 个。断网用例预期退出 2，实际退出 0”，并附上原始结果。用比喻时说清哪项行为相同、怎样检验、比喻到哪里就失效。例如文件锁像一把共用钥匙，第二个遵守协议的写者要等第一个释放锁。绕过锁的写者仍能修改文件。
+
+## candidate.isolation
+
+保护已有工作，在已授权的隔离区域实施。dev 流程从最新 dev 创建工作分支，按实际影响选择。可独立验收和交付的单项功能、修复或文档默认用 feature/，跨仓任务中能独立交付的部分也一样。涉及稳定性、规则或门控改动，或多项变更必须一起验证时，先在新建的 integration/ 分支验证。仓名或例行检查本身不能决定分支。范围变化时重新判断，若新增集成要求，将相关改动转到新建的 integration/ 分支验证。两类分支都要完成必需检查。固定基线和净改动，不能把持续变化的主检出读数当成固定证据。执行已授权删除前，立即重新核对目标身份、锁和声明的删除条件。
+
+主检出留在登记远端 HEAD 指向的默认分支，开发用独立工作树。宿主在任务开始和收尾时触发同步，确认推送或合并已落到默认分支后也可立即触发。每次都向登记远端核实默认分支和提交。只有主检出干净、空闲，且默认分支未被其他工作树占用时，才可按需切回并快进到该提交。随后回读主检出的分支和提交，核对两者是否与远端一致。遇到本地改动、独有提交可能丢失、历史分叉、占用或证据不足时，保留现场并说明原因。同步时不得强制切换、重置、自动暂存或自动藏起改动，也不得改写任务工作树。
+
+## reuse.search
+
+先审查已有能力，再扩展。采用成熟、经过验证的软件工程方法，按 KISS、YAGNI、DRY 在现有负责位置简化、按需开发和复用。对照需求、当前 SPEC、实际使用方、已有能力和保留证据，核对职责归属、已登记依赖的影响，以及验证、CI 和存储成本。
+
+依次查本仓、固定版本的直接依赖和允许使用的外部来源，包括私有定义和仍有效的失败结论；核对接口、假设和适用范围。审查和测试限于实际风险与明确依赖；看不见不等于没有，考虑全局也不意味着每次都审查或测试全仓。
+
+提出新工具、脚本、定时任务或验收项之前，先问“维持现状，谁的哪项明确需求会落空？”按实际配置核对平台已有行为。说不出具体缺口就停止这项提议，已开始的重复工作也应撤回。系统已自动滚动、过期或淘汰产物时，交由系统处理，无需额外轮换缓存键、安排清理或逐项追踪删除。只有明确需求超出现有能力，或实际故障影响使用方时，才处理具体缺口。
+
+## dependency.upgrade
+
+处理依赖升级时，维护 Agent 优先处理影响实际使用方的安全修复。逐项核对来源、当前和目标版本、锁文件变化、生态兼容规则与调用方。例子是 Cargo 默认的 `0.20` 要求不接受 `0.21`。只有宿主明确允许、整组更新均已确认兼容、受影响行为有验证且固定候选通过必需检查，才可自动合并。
+
+有不兼容、证据不足或检查失败时，由维护 Agent 接手。核对发行说明和原始失败，检查工具链或工作流更新对运行环境和权限的影响，完成必要迁移并复验受影响行为。保留必需检查，不新增人工审批。先用受影响版本的既有约定和失败证据确认上游缺陷，缺证时不改上游。按已有权限做最小修复并验证、提 PR，无法提交时在上游报告。新增上游功能须经用户显式授权。上游修复、测试和报告只使用通用约定和可独立复现的最小用例。下游负责专属概念、配置和适配，用修复版本复验原操作。外部阻塞时在本仓关联 Issue 记录证据、影响、责任方与恢复条件，条件满足后继续验证。合并后核对实际落地提交和适用验收，发现回归及时修复或按宿主流程回退。
+
+## registry.explicit
+
+用明确登记连接工作。在宿主 `.chrono-harness/` 的 FILEMAP 或登记表中，逐文件列出负责方、输入、使用方、依赖、成本和操作；成本未知就写未知，AI 可以自主维护。执行器只读取声明，不根据目录、语言、名称、扫描、反射、调用图或 IO 分析猜测要选哪些测试。漏登、歧义或缺输入时，报告具体错误并修正登记；不要改跑全测、猜依赖或谎报无工作。
+
+从要做的决定出发，沿登记把产品意图、条款、文档、规则、实现、测试、运行输入、回执与交付物连起来。每一跳说明关系类型、方向和依据。反查不新增依赖，说明可以互引。按版本、阶段和实例区分节点，分别检查真实等待与采信推导无环。已发布的工具可以检查下一版候选。若双方都等对方尚未产生的输出，即使跨阶段也要指出环路，解开等待，必要时把共享契约拆成独立库。
+
+## evidence.failure
+
+先看实际失败。遇到失败、超时或没有结果时，先读取授权范围内已有的错误、输入、输出、退出状态和必要日志，再判断原因、选择修法。同时核对实际收到的输入是否符合派发任务的本意。没有输出、保持静默、CPU 使用率低或超时，都不能单独证明任务没在工作、已经卡死或很困难。证据不足时，就保留“尚未验证”的结论，不猜原因。
+
+解释每个问题时，从用户或上层调用方预期的结果和实际看到的结果出发。沿这一次操作的输入、判断和调用逐层追问为什么，直到找出触发现象的具体条件。用原始证据说明这个条件怎样一步步产生顶层结果。例如，发布显示“冲突”时，查明是哪次运行、哪个步骤因什么失败或按条件跳过，以及发布方据此作了什么决定。相同提示可能来自不同原因，分别说明证据覆盖哪些实例。若根因仍未知，指出已证实到哪一步、缺哪项事实，以及什么证据能区分余下的解释。
+
+## recovery.bounded
+
+在已有权限和预算内自行处置异常。保留原始输入、错误和退出状态。先查操作是否结束、是否已经写入。上传超时时，按请求标识查服务端记录，再核对内容摘要。目标已达成就继续。同一请求若有仍然有效的原子去重保证，可以用原键和原输入重放。否则，先确认旧请求已结束且没有生效。一时查无记录仍可能是在排队。结果仍未知就保留原句柄，等完成通知。有证据表明错误是暂时的、同一输入能安全重放，且剩余次数、时间和资源允许时，才重试受影响的操作。例如连接中断后重新读取同一版本的文件。每次重试都计入原预算。
+
+同一错误再现或已知能稳定复现时，带着首次失败的输入到负责处修复。编译错误看首个诊断，测试断言失败用原用例验证修法。写盘报空间不足时，核对目标卷，在已登记、可回收的目录释放空间。进程被系统终止时，先核实内存和同时运行的任务，再按实测容量调整并发。恢复后重做受影响的检查，读回实际结果。预算用尽或副作用无法核对时，交代原错、已做的事和恢复条件，继续能独立完成的工作。
+
+把本次恢复与长期处置分开。偶发读取故障在原预算内安全恢复并核对结果后，本次追查即可停止。按同一操作和可比窗口衡量复发、累计延迟和受影响的使用方。反复失败或超出已声明的容忍范围就追到责任方。完整性损失或不可逆风险第一次出现就应处理。
+
+## cost.measure
+
+按价值和实测成本取舍。结合实际使用方、可观察的产品价值、交付时间，以及实现、构建、验证、CI、存储、维护和复杂度的全生命周期成本，选择最简单且足够的方案。现有工具或不改动就已满足需求时，直接采用。核对输入规模和依赖范围，报告方法、单位、测量窗口及可比较的统计口径；收益或成本未知就写未知，不能据此扩大范围。
+
+先去掉无用工作和输出、错误或重复的表示、重复依赖，再测量改进并验证真实宿主使用情况。压缩必须有实际留存需求和实测总成本收益，不能代替删除或保留政策。不要靠提高预算、反复运行、删除必要测试或降低目标换取成功。关注性能：只保留必要使用方、IO 和进程，验证规模与 DELTA 明确影响相称；成本比较保持相同输入、单位和测量窗口，不因权限失败增加传输层或控制层。
+
+明确这次取舍（trade-off）的时间窗口和分辨率。比较剩余未知的各种可能组合。若都导向同一允许行动且不改变优先选择和必需验收，停止细化，留下适用范围和重开条件。否则先取最便宜且能区分行动的事实。例如两项延迟单独都不会超时，合起来却可能超时。范围不全或预算用尽时保留未知，只暂停依赖缺口的决定。记录所选行动、放弃的替代、代价和会改变决定的新证据。
+
+## owner.canonical
+
+在真正负责的位置重构。定义、状态、输出和操作各自应有唯一权威来源和实际产生者。审查证实职责归属或耦合有问题时，先在那里重构，移除已经确认的冗余，再扩展；没有问题就不强制重构。局部改动应只需了解自身输入、接口和明确依赖。链接与别名要登记并指向真正来源。历史交给版本库；叙述和来源说明不能反过来决定程序依赖，也不能成为运行时权威。
+
+采用共享 AI 指令时，同一跨仓规则在相应指令库按 ID 维护。模板分发由所选规则生成的首读指南，宿主声明选择、工具、登记入口和独有约束。宿主启用了规则同步时，按该宿主登记的入口刷新指令，再读取生效的根指南。
+
+## core.small-projects
+
+保持项目小而独立。无需一起构建的生产项目独立构建，各有专属测试项目，通过明确依赖验证真实实现；测试项目不再递归配置测试项目。独立脚本和测试可以单独登记，不创建空编译项目、总工程或只有外壳的拆分项目。
+
+## method.development-languages
+
+默认只用 Rust 开发，用 Verus 对 Rust 代码进行形式化验证，脚本只用 `sh` 编写。测试、辅助工具和临时脚本也遵循这一约定。默认不使用 Python 等其他语言。
+
+为每个 Rust 生产函数写明可核对的行为后置条件，用严格 Verus 验证实际调用的实现。仅把必要的外部操作留在可信边界，说明理由、绑定当前源码摘要并保留行为测试。判断和控制流仍须证明。首次接入和登记变更核对全量清单，日常按变更两端的影响选择。合并检查须拒绝缺失或空洞的契约、漏调度、证明失败和缺失的原始证据。生成指南不会执行这些检查。
+
+## method.host-tools
+
+只开发确实缺少的能力。以当前规范为准，无需兼容历史版本、格式、接口或执行路径。变更时同步迁移当前使用方和登记，移除仅为历史兼容保留的分支、适配器和测试。已有能力不足时，先明确实际使用方和验收标准，再开发；不要制造空调用、重复平台或为未来预建扩展层。
+
+新增依赖、原生工具链要求、自研机制或框架、防御机制或验证路径，必须对应当前需求和使用方，并说明成熟方案或现有能力为何不够。不要为另一个无必要机制或假想未来需求再加机制。产品共性与宿主政策分开：脚本、插件、判官和配置由宿主在 `.chrono-harness/` 中明确登记，允许替换和演进，不写死宿主实例，也不改全局配置。
+
+## method.entry
+
+每项活动只保留一个当前登记入口。受治理的构建、生成、检查和交付，都走当前规范指定的路径。定制先在登记中选定，日常指令只给出该路径，不并列多套做法。写明参数、前置条件、输入、环境、输出和退出码。改方法时先更新登记，完成适用验证，并保留一个正式入口。内部调用已有实现，不复制配方；在哪一层实际产生错误，就修哪一层。
+
+## judge.register
+
+活动开始前登记判法。适用且能够由机器检查的默认要求和项目约束，应交给明确登记、可配置的判官执行。开始前登记处理方法、判定规则和必要输入，运行指定的判官二进制；偏离登记方法或规则时必须报错。
+
+## policy.evolution
+
+规则可以自主修正。先尝试现有规则；确实需要修改判官或政策时，说明原因、影响和验证成本，完成适用验证与迁移。影响越广，验证范围也越广。自检或评审不能证明绝对正确。
+
+## policy.mixed-warning
+
+同时修改政策和产品时，要明确提示。分别列出两组改动、前后影响和验证成本，给出可见警告，并完成全部适用验证。警告不是人工审核关卡，不强制拆分改动，不豁免失败，也不能让候选自审变成独立保证。
+
+## delta.selection
+
+只检查 DELTA 影响的范围。根据变更和前后两端登记的依赖关系，选出受影响的检查；删除、改名和登记边变化也要计入。失败要追溯到具体变更与依赖。漏项就补登记，不以全仓重判兜底。完整输入和局部判定是前提；登记的依赖已全部展开，不代表语义已经完整。
+
+## delta.candidate-judge
+
+执行候选判官，基线只当数据。固定候选和允许使用的基线身份，只运行正在接受验证的候选判官。其他修订只能按声明用途读取固定数据，不运行历史判官，也不在判定时读取会漂移的 latest。不可变 OID 只能固定字节，不能赋予输入使用资格或证明语义。
+
+## delta.local-ci
+
+本地和 CI 用同一命令，并核对输入。使用同一登记命令；只有实际输入、范围、政策、执行程序、工具链和环境相同，且求值确定，才可声称判定相同。本地早期反馈、浅层检查或静态形状检查，不能代替尚未测试的远端行为。诊断两端差异，不凭本地通过就断定远端失败原因。
+
+## test.behavior
+
+验证实际行为。解析、判断、状态维护等关键程序，应先独立定义成功、失败和边界预期，尽可能先观察修改前的预期失败，再实现并跑通；必要时用变异验证检测是否有效。可逆文字和纯转发不增加重复的形状测试，脚本中的关键逻辑也不能免检。
+
+## test.external-commands
+
+涉及具体外部可执行文件的测试一律使用 mock。在命令执行边界模拟外部程序，核对参数、标准输入、标准输出／错误、退出状态，以及必要的失败和超时行为；测试不得真正调用 Git、Cargo、curl、gh、编译器、安装器等外部依赖，也不得以集成测试或真实消费者测试为名例外执行。真实构建、生成、检查和交付仍走各自登记的生产入口；mock 通过只证明被测调用逻辑，不证明外部程序的实际行为。
+
+## test.same-language
+
+用实现语言写测试。每个独立单元的测试、断言、驱动和测试子进程，都使用该单元的实现语言。例如，用 Rust 测试 Rust 代码，用 `sh` 测试 `sh` 脚本。不得用内嵌脚本、解释器参数或薄包装隐藏另一种语言的测试逻辑。真实外部接口的测试数据单独成文件，并明确登记。混合语言宿主要逐单元登记语言配对，不能猜语言、目录或依赖。
+
+## evidence.program-state
+
+让程序报告自己的状态。程序负责的成功、失败和业务状态，应由当前实际运行的程序产生，不能手填成功。没有执行的检查不提供保证；浅层校验、包装程序退出成功或工作流步骤完成，都不能证明它们没有验证过的结果。
+
+## job.wait
+
+等待任务，并核对原始结果。每项任务优先使用一个实际可用的宿主完成通知，或原生、真正阻塞的等待通道。完成后一次收取并核对原 stdout、stderr、退出码或 signal，以及任务身份。产生结果的程序必须等待自己的子孙进程和后台工作结束，才发布最终状态；调用方也须等待自己另行启动的任务。
+
+禁止短周期反复查询状态、进程或产物，也不能用反复空写会话、sleep 后查询，或改名为 wait/watch 的短周期循环代替等待。允许在授权内对原任务作长周期核实，不另开同时运行的完成通道，也不新增确认关卡。真正阻塞的原生工具可以内部查询，但名称、默认间隔或包装程序退出为零，都不能证明符合等待要求或任务成功。
+
+等待超时、暂缺通知、通道丢失或无法取得结果时，保留原句柄、已有结果和保护，状态保持未知，不重复启动。继续独立且已授权的工作，说明缺少的能力，不另造轮询器或伪造完成。
+
+## collaboration.github-agent-identity
+
+受保护的 agent 使用 v5 签名。principal 是接收方登记的稳定身份。每个 principal 和 machine 组合有独立的 Ed25519 密钥，同一机器上的会话使用各自的 session UUID。agent 表示运行时路径。按 (principal, machine, session) 关联已验证会话，按 task 关联协作。parent 和模型是签名者报告的字段，授权委派须另查父方记录。
+
+发布方先取得原 GitHub 对象，再用 chrono-instructions event-format --sign-key KEY --source OBJECT.json 签发正文并更新同一对象。接收方从 github.com API 直接取得完整原对象，将其送入 event-read --trust BINDINGS.json。公钥绑定取自接收方独立受控的配置。只有退出 0 且 authentication=verified 才能采用输出的 principal 和 machine。工具缺失、旧记录、未知密钥或校验失败时，受保护身份均为未知。撤销绑定后重新验证。保持私钥隔离，泄露的私钥可以冒用对应身份。
+
+原对象的 GitHub user.id 和 author_association 描述原作者账号和仓库关系。正文可由他人编辑。涉及权限时，独立核验当前操作主体和权限。多个账号或 bot 可以服务同一身份。动作权限按目标仓、当时的 GitHub 凭据和宿主授权判断。签名本身不授予权限。按 (principal, event) 去重，相同已签内容只处理一次，冲突保留为未知。签名者对结果的报告仍须同原检查或执行结果核对。[v5 输入、密钥登记与验证示例](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)
+
+每个新会话开始时，在发起机运行 `chrono-instructions machine`，在首次回复中向用户显示一次输出的公开机器名。工具缺失或读取失败时说明原因，保留未知，切勿自行填写主机名、IP、域名或系统标识。普通 v6 本机事件交给 event-format，省略 machine。两个命令都优先读取 ~/.chrono-harness/machine 中的一行公开别名，如 build-a。文件不存在时，用系统主机名的 SHA-256 摘要从固定词表取四个词，以连字符连接。同名主机得到相同结果，主机改名会改变结果。需要区分同名设备或长期固定时设置不同别名。代发或重送时沿用原值，子 agent 在另一台机器上发起的新事件使用自己的 machine。名称匹配 [a-z0-9][a-z0-9._-]{0,99}。普通事件由发送方自报，需要验证身份时使用上面的 v5 签名流程。
+
+在 GitHub 的 Issue、PR、评论和评审中记录实际动作或结果。先写给人看的正文，空一行，再在末尾追加以下三行。GitHub 页面显示中间的摘要，API 原文保留两个 HTML 注释及其中的关联 ID。事件也可单独成文。每行从第 1 列开始，字段顺序与空格固定，首尾使用同一个随机 event。
+
+~~~text
+<!-- chrono-agent:v6 event=<event> parent=<parent> task=<task> -->
+**Agent** `<agent>` · **session** `<session>` · **model** `<model>` · **action** `<action>` · **state** `<state>` · **target** `<target>` · **machine** `<machine>`
+<!-- /chrono-agent:v6 event=<event> -->
+~~~
+
+agent 写实际运行时和任务路径，至少两段，每段符合 [a-z0-9][a-z0-9_-]*。session 原样使用运行时提供的原生会话 ID，例如 Codex 的 CODEX_THREAD_ID，恢复会话时沿用。只有运行时未提供时才为该会话生成一次 UUIDv4。子会话使用自己的 ID，parent 写直接父会话 ID，根写 parent=-。会话 ID 匹配 [A-Za-z0-9_][A-Za-z0-9_./:+-]*。task 是同一实际任务沿用的公开随机 UUIDv4，父子共同工作时传递它。一个 task 可包含多个 session 和模型，同一 session 也可在事件之间切换模型。在可见摘要中写完整的 session ID 和本次事件实际使用的模型 ID 或别名。model 符合 [A-Za-z0-9][A-Za-z0-9._/@:+-]*；运行时未提供实际型号时写 unknown。另行委派的独立任务新建 task，其委派事件可用 target=task/<新任务 UUID>。event 每个新动作或状态变化生成独立的公开随机 UUIDv4；传输重送复用原事件和相同字段。task 和 event 必须为小写标准形式、版本 4、变体 8/9/a/b。session、parent、task 和 event 的 ID 两两不同。只写会话标识，不写登录凭据。
+
+action 取 task、delegate、issue、pr、review、push、ci.wait、check、build、test、release 之一。state 取 started、waiting、progress、blocked、succeeded、failed、cancelled 之一。target 取 self（本条正文所在的 GitHub 对象，适合编号未分配时）、task/<UUIDv4>、owner/repo#正整数、owner/repo@完整小写 Git OID（40 或 64 位）、owner/repo/run/正整数（可接 /attempt/正整数）或 owner/repo/tag/ASCII标签。开始、等待、解除阻塞、进展和结束时记录真实发生的转换，沿用同一 task、以不同 event 区分。等待完成通知时只发一次 waiting。成功/失败/取消结束该动作；新试验用新的事件陈述重试。保留乱序到达的每条观察，按 GitHub 原对象及创建时间组织，不以最后到达推断状态。相同 event 及内容只计一次，相同 event 内容冲突记为未知。
+
+chrono-instructions event-format 写出 v6。省略 model 时写 unknown。event-read 从 GitHub 原始正文读取含 machine 的十字段 JSON。event-regex 输出 Python、PCRE2 和 JavaScript 可直接使用的三行正则，捕获组 1 到 10 依次为 event、parent、task、agent、session、model、action、state、target、machine，末行反向引用第 1 组。读取器核对顶层 Markdown、唯一的末尾记录、ID 独立性及首尾一致，接受 LF 或 CRLF 和一个可选末尾换行。引用、围栏及 HTML 示例中的内容按 Markdown 处理。缺失、无效、截断和歧义均记为未知。GitHub 提供作者账号，事件记录自报信息。复制整个记录能通过语法校验，身份和执行结果须分别核实。
+
+## collaboration.github-contribution
+
+Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。正文不记操作流水账，禁止粘贴代码、大段日志或大量数据。需要佐证时链接到对应的文件、差异、检查或附件。每个 agent 开始处理某个 Issue 时，立即在该 Issue 下用一两句话留言，说明自己接手的具体工作。多个 agent 参与时各自写明分工。新功能、路线图、工程任务和缺陷修复等研发 Issue 正文必须将每个验收结果写成单独的 `- [ ]` 任务项，至少一项，验证后逐项勾选。负责交付的 agent 在报告完工前逐个核对本次工作的相关 Issue。某项 Issue 的全部验收条件满足后，立即附上证据并确认 GitHub 已将该 Issue 关闭。仍开放就以“已完成”关闭并回读状态。仍有待验项的 Issue 保持开放，写明剩余条件和下一步。研发 Issue 默认用详细的 ASCII 关系图说明要解决的问题。给节点写明参与者或组件及其职责，用有向箭头标出双方交接的数据、动作或依赖。沿实际路径画到可观察的验收结果。条件会改变结果时，在分支上写清触发条件和各自的去向。让第一次接手的人能沿图指出谁把什么交给谁、结果在哪里验证。只有一句话就能说清且没有关系需要解释的事项可用文字。Issue 分类、工作分支命名、PR 标题、关联与关闭时机遵循本规则的完整说明。先读取负责仓登记的目标分支、标签、检查和交付要求。宿主可按本规则 ID 独立选择；工作事件另由 collaboration.github-agent-identity 定义。
+
+从下游向上游提交修复前，用受影响版本的既有约定和失败证据确认上游缺陷。缺证时不改上游。有提交权限时，只做恢复约定行为的最小修复，验证后提 PR。写权限不代表可以新增功能。新增上游功能须经用户显式授权。上游 Issue 和 PR 用受影响版本、通用约定、最小输入、预期和实际结果说明问题，让维护者无需下游仓库就能复现。下游专属名称、路径、配置和业务规则只留在下游，在那里用修复版本复验原操作。如果缺少提交修复的权限，就在上游新建或复用报告同一问题的 Issue，并在发现问题的本仓新建或复用跟踪 Issue。用本仓 Issue 链接上游 Issue，写明本仓受影响的行为，以及如何验证恢复。
+
+[GitHub 贡献约定](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
+
+## candidate.landing
+
+小步完成交付，并确认实际落地。限制同时进行的工作，及时解决阻碍、合并符合验收的变更，不积压未交付 PR。按实际合并、发布和已验收范围报告进度。合并或发布后，要核对实际状态、落地 SHA、产物和必要的后续检查；提交、创建 PR、检查通过或状态为 CLOSED，都不能单独证明已交付。受验候选与落地树不同时，说明差异并核对受影响范围。生命周期由调用方负责时，要明确交接边界，不能把阶段完成说成已经交付。
+
+宿主默认并行验收、按依赖合并。独立 PR 不按编号或创建顺序排队，也不因目标分支单纯前移而强制追平、重建或重跑全部检查。GitHub 默认关闭 strict（要求分支追平），保留必需的汇总检查；PR 各作业检查同一个固定合并提交，以第一父提交为基线，并核对第二父提交是事件 head。目标分支 push 按完整 before／after 检查实际落地变化，不取消彼此独立的落地运行。真实冲突、有效输入或明确依赖变化时补验受影响范围；检查后并发合入产生的新树由落地检查检测并及时修复。这个默认方案不保证检查时与落地时严格同树；有此要求的发布或不可逆操作须另有明确、已验证的合并执行方案，不能把串行追平当成默认。
+
+只在执行 PR 操作时处理工具随结果给出的相关提醒，按需跟进或交接。不要为查看提醒单独运行命令。
+
+## artifact.results
+
+只保留有用成果。代码、当前规范、必要实验程序与数据、来源、许可，以及程序维护所需状态，各放在对应位置。保留的运行结果和证据必须有明确使用方或用途、负责方、有限保留期限或容量，以及清理条件；有用不等于永久保留。能支持搜索、枚举、反例或边界验证的实验就有用途，不能仅因正文没引用或未进入主构建就删除。失败应留下可复用的判据或回归用例。
+
+禁止向 Git 仓库提交编译生成的二进制产物。无扩展名的可执行文件、目标文件、静态库和动态库都在此列，改名、打包或编码后也不得提交。提交前核对变更文件的内容和来源。可执行的源码脚本和非编译资源不受这条禁令限制。需要这些工具时，从源码构建，或下载固定版本的发行件并校验摘要。将产物放在 Git 不跟踪的位置，排除本地输出目录。对已跟踪的产物，先迁移使用方，在干净检出中验证原有入口可用，再移除仓库副本。
+
+## artifact.cleanup
+
+及时清理，并保全工作。按宿主登记的生命周期入口保护正在使用的对象，等待全部自有任务和后台任务，核对完成与落地情况，并做好交接。已经采用且验证的自动恢复或清理路径，应在保留条件满足、使用方结束后，及时回收可重建临时产物，包括会话中断后的产物；不能只靠记得执行 finish，回收缓存也不代表工作完成。
+
+删除前，核对实际归属、是否仍在使用、必要使用方和保留条件，保护源码、尚未保全的独有工作与提交，以及仍需保留的证据。失败原件保留到调试和验收义务完成，不默认永久留存。明确删除资格并检查活跃使用后，可以采用普通 TTL 保留策略；年龄、目录名或空闲本身，都不能证明任意文件可删。具体操作、兼容部署和恢复边界，由宿主上下文及生命周期负责方维护。
+<!-- chrono-instructions:end -->

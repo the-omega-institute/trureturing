@@ -15,14 +15,15 @@
    Direct frozen dependencies: D5/S3/Weil/InterpolationJets/QuantitativeEvenSeed.quantitativeSeedRadius
    statement_id: sha256:1c9baa1bbb7514e6b83a1900f41ba68377377811de8b0564887bb6f26dcfd9c6.
    Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/20656
-   The claim keeps the literal finite sum; private proofs apply geom_sum_mul.
+   The claim keeps the literal finite sum. The proofs of boundary_defect and G_ne_zero apply geom_sum_mul.
    P and Q use Polynomial.dickson; the coefficient mass uses the existing coeffL1.
-   boundary_coordinates: proof_shape: bind-only; consumers: boundary_power, boundary_defect, boundary_bound, point_coordinates.
-   power_recurrence: proof_shape: bind-only; consumers: boundary_power.
+   boundary_coordinates: proof_shape: bind-only; consumers: boundary_power, boundary_defect, boundary_bound, point_coordinates,
+     AltizioStrongDiskBound.boundary_coordinates_sub_one.
+   power_recurrence: proof_shape: bind-only; consumers: boundary_power, AltizioStrongDiskBound.mul_evalQ_eq_power_defect.
    boundary_power: proof_shape: content; consumers: boundary_defect.
    boundary_defect: proof_shape: content; consumers: boundary_bound, excluded_witness.
    unit_intersection: proof_shape: bind-only; consumers: G_ne_zero.
-   G_ne_zero: proof_shape: bind-only; consumers: disk_bound.
+   G_ne_zero: proof_shape: bind-only; consumers: disk_bound, AltizioStrongDiskBound.exists_boundary_sum_norm_le.
    positive_D: proof_shape: bind-only; consumers: boundary_bound.
    boundary_bound: proof_shape: content; consumers: disk_bound.
    disk_bound: proof_shape: content; consumers: result.
@@ -85,9 +86,9 @@ private def P (n : ℕ) (u : ℝ) : ℝ :=
 
 private def D (n : ℕ) (u : ℝ) : ℝ := u ^ n + 1 - P n u - (n : ℝ)^2 * u * (u - 1) / 2
 
-private def G (n : ℕ) (z : ℂ) : ℂ := ∑ k ∈ Finset.range n, z ^ k
+def G (n : ℕ) (z : ℂ) : ℂ := ∑ k ∈ Finset.range n, z ^ k
 
-private lemma boundary_coordinates (z : ℂ) (hz : ‖z - 2‖ = 1) :
+lemma boundary_coordinates (z : ℂ) (hz : ‖z - 2‖ = 1) :
     1 ≤ ‖z‖^2 ∧ z.re = (‖z‖^2 + 3) / 4 ∧ ‖z - 1‖^2 = (‖z‖^2 - 1) / 2 := by
   have h := congrArg (fun r : ℝ => r ^ 2) hz
   simp only [Complex.sq_norm, Complex.normSq_apply, sub_re, sub_im] at h
@@ -108,7 +109,7 @@ private lemma boundary_coordinates (z : ℂ) (hz : ‖z - 2‖ = 1) :
     sub_zero]
   nlinarith
 
-private lemma power_recurrence (z : ℂ) (n : ℕ) :
+lemma power_recurrence (z : ℂ) (n : ℕ) :
     2 * (z ^ (n + 2)).re =
       2 * z.re * (2 * (z ^ (n + 1)).re) - ‖z‖^2 * (2 * (z ^ n).re) := by
   rw [show n + 2 = (n + 1) + 1 by omega, pow_succ, pow_succ]
@@ -153,7 +154,7 @@ private lemma unit_intersection (z : ℂ) (hz : ‖z - 2‖ ≤ 1) (hn : ‖z‖
       norm_num)
   linear_combination (norm := ring_nf) he / 2
 
-private lemma G_ne_zero (n : ℕ) (hn : 0 < n) (z : ℂ) (hz : ‖z - 2‖ ≤ 1) : G n z ≠ 0 := by
+lemma G_ne_zero (n : ℕ) (hn : 0 < n) (z : ℂ) (hz : ‖z - 2‖ ≤ 1) : G n z ≠ 0 := by
   intro hg
   have hp := geom_sum_mul z n
   change G n z * (z - 1) = z^n - 1 at hp

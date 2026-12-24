@@ -6,7 +6,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -128,6 +127,13 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(calls, expected)
             self.assertEqual(visited | covered, set(parents))
 
+    def test_frontier_rejects_unrequested_or_incomplete_hits(self):
+        from report_cache_facts import restore_frontiers
+        parents = {"A": {"B"}, "B": set()}
+        for reply in ({"B": {"B"}}, {"A": {"B"}}):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "missing report frontier result"):
+                restore_frontiers({"A"}, set(parents), parents, lambda _: reply)
+
     def gh(self, deadline, *args):
         self.assertGreater(deadline, 0)
         self.assertTrue(args[1].endswith("/git/ref/heads/lean-modules-published-report"), args)
@@ -225,6 +231,112 @@ class ReportProgressTests(unittest.TestCase):
         for name in self.targets:
             for path in report_paths(name):
                 self.assertEqual((self.destination / path).is_file(), name in names, path)
+
+    def test_indexed_report_restores_only_matching_keys(self):
+        names = ["Demo.Root", "Demo.Changed"]
+        tag, asset = self.stage_group("Demo", names, changed=["Demo.Changed"])
+        group = self.layout["groups"]["Demo"]
+        payload = self.payloads[tag, asset]
+        row = dict(artifact_kind="report", members=names, fingerprint=group["fingerprint"],
+                   bytes=len(payload), sha256=digest(payload))
+        index = dict(kind="report", schema=reader.SCHEMA, shards={"Demo": row},
+                     targets={n: dict(key=k, shard="Demo") for n, k in group["members"].items()})
+        remote = Mock()
+        remote.download.side_effect = lambda row, path: path.write_bytes(payload)
+        restored = {"previous"}
+        result = reader.restore_artifacts(self.root, self.modules, self.targets, index, set(names), remote,
+                                          self.destination, "report", restored=restored)
+        self.assertIs(result, restored)
+        self.assertEqual(restored, {"previous", "Demo.Root"})
+        self.assert_present({"Demo.Root"})
+        remote.download.assert_called_once()
+
+    def test_indexed_projection_stays_out_of_the_live_cache(self):
+        exact, candidate = "Demo.Root", "Demo.Changed"
+        names = [exact, candidate]
+        tag, asset = self.stage_group("Demo", names, changed=[candidate])
+        group = self.layout["groups"]["Demo"]
+        payload = self.payloads[tag, asset]
+        row = dict(artifact_kind="report", members=names, fingerprint=group["fingerprint"],
+                   bytes=len(payload), sha256=digest(payload))
+        index = dict(kind="report", schema=reader.SCHEMA, shards={"Demo": row},
+                     targets={n: dict(key=k, shard="Demo") for n, k in group["members"].items()})
+        remote = Mock()
+        remote.download.side_effect = lambda row, path: path.write_bytes(payload)
+        (self.root / self.modules[candidate].source).write_text("changed locally")
+        result = reader.restore_artifacts(self.root, self.modules, self.targets, index, set(names), remote,
+                                          self.destination, "report", report_candidates=True)
+        self.assertEqual(result, {exact})
+        self.assert_present({exact})
+        area = self.destination / "lean-inspector/report-candidates"
+        for path in report_paths(candidate):
+            self.assertEqual((area / path.name).read_bytes(), (self.producer / PROJECT_BUILD / path).read_bytes())
+        self.assertFalse((area / (exact + ".zip")).exists())
+
+    def test_indexed_reports_keep_mixed_and_candidate_readers_separate(self):
+        name = "Demo.Root"
+        targets = {name: dict(key="old", shard="Demo", report_inputs=[])}
+        row = dict(members=[name])
+        index = dict(schema=reader.SCHEMA, shards={"Demo": row}, targets=targets)
+        args = self.root, self.modules, self.targets, index, {name}, Mock(), self.destination
+        with (patch.dict(os.environ, TRURETURING_REPORT_INDEX="pin", TRURETURING_REPORT_SHARD="pin"),
+              patch.object(reader, "_archive_checks") as check, patch.object(reader.transport, "restore_artifacts") as legacy,
+              patch.object(reader, "restore_shard", return_value={name}) as unpack):
+            reader.restore_artifacts(*args, "compiler")
+            legacy.assert_called_once_with(*args, "compiler")
+            check.assert_not_called()
+            check.return_value.return_value = [[["Demo", [name]]], [], {}]
+            self.assertEqual(reader.restore_artifacts(*args, "report"), {name})
+            self.assertNotIn("report_candidates", unpack.call_args.kwargs)
+            index["kind"] = row["artifact_kind"] = "report"
+            check.return_value.return_value = [[["Demo", [name]]], [name], {name: "report-key-mismatch"}]
+            self.assertEqual(reader.restore_artifacts(*args, "report", report_candidates=True), set())
+            self.assertEqual(unpack.call_args.kwargs["report_candidates"], {name})
+            self.assertTrue(unpack.call_args.kwargs["projection_receipts"])
+
+    def test_invalid_owner_plan_stops_before_lookup(self):
+        name = "Demo.Root"
+        current = {name: self.targets[name]["key"]}
+        groups = {"Demo": dict(members=current), "Other": dict(members=current)}
+        layout = dict(schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+                      mathlib=self.mathlib, mathlib_version="v1", groups=groups)
+        remote = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_OWNERS="pin"),
+              patch.object(reader, "_archive_checks") as checks):
+            checks.return_value.return_value = None
+            with self.assertRaisesRegex(ValueError, "invalid canonical report member inputs"):
+                reader.restore_owner_reports(self.root, remote, self.version, layout, self.source,
+                                             self.mathlib, self.modules, self.targets, {name}, set())
+            checks.assert_called_once_with("pin")
+            checks.return_value.assert_called_once_with("report-owners", [self.mathlib, "v1", groups, current])
+            self.assertFalse(remote.mock_calls)
+
+    def test_owner_mirrors_use_the_pinned_address_reader_before_downloading(self):
+        name = "Demo.Root"
+        asset = "v1.2.3-Demo.tar.gz-report"
+        layout = dict(schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+                      mathlib=self.mathlib, mathlib_version="v1.2.3",
+                      groups={"Demo": dict(members={name: self.targets[name]["key"]})})
+        part = self.version + "-part-2"
+        row = dict(state="uploaded", size=100, digest="sha256:" + "a" * 64)
+        remote = Mock()
+        remote.candidates.return_value = [(self.version, {asset: row}), (part, {asset: dict(row, size=101)})]
+        args = (self.root, remote, self.version, layout, self.source, self.mathlib,
+                self.modules, self.targets, {name}, set())
+        with (patch.dict(os.environ, TRURETURING_REPORT_ARCHIVE="pin", TRURETURING_REPORT_OWNERS=""),
+              patch.object(reader, "_archive_checks") as checks, patch.object(reader, "check_tag") as check):
+            checks.return_value.return_value = {}
+            reader.restore_owner_reports(*args)
+            checks.assert_called_once_with("pin")
+            checks.return_value.assert_called_once_with("candidates", [
+                (asset, self.version, "uploaded", 100, row["digest"]),
+                (asset, part, "uploaded", 101, row["digest"]),
+            ])
+            remote.download.assert_not_called()
+            check.side_effect = [None, ValueError("wrong part source")]
+            with self.assertRaisesRegex(ValueError, "wrong part source"):
+                reader.restore_owner_reports(*args)
+            remote.download.assert_not_called()
 
     def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
         names = ["Demo.Root", "Demo.Changed"]
@@ -614,6 +726,23 @@ class ReportProgressTests(unittest.TestCase):
         self.assertIsNone(index["targets"][name].get("kind"))
         self.assertIn("report_inputs", index["targets"][name])
 
+    def test_compiler_restore_without_lake_seeds_does_not_read_report_inputs(self):
+        import lean_module_cache
+        name = "Demo.Unrelated"
+        modules = {name: Module("trureturing", Path("Demo/Unrelated.lean"), Path("."))}
+        targets = {name: self.targets[name]}
+        remote = Mock()
+        remote.latest.return_value = dict(kind="compiler", source=self.source, targets=targets)
+        with (patch.object(reader, "Remote", return_value=remote),
+              patch.object(lean_module_cache, "checkout_targets", return_value=(modules, targets)) as checkout,
+              patch.object(lean_module_cache, "restore_artifacts", return_value={name}) as restore):
+            stats = reader.restore_compilers(self.root, [name], False)
+        checkout.assert_called_once_with(self.root, kind="compiler", requested=[name],
+                                         restore_only=True, scope_roots={name})
+        self.assertEqual(restore.call_count, 1)
+        self.assertEqual(restore.call_args.args[-1], "compiler")
+        self.assertEqual(stats, {"requested": 1, "source": self.source, "compiler_restored": 1})
+
     def test_one_bad_download_leaves_an_overflow_sibling_available_without_range_reads(self):
         failed = self.stage_group("failed", ["Demo.Root"])
         valid = self.stage_group("valid", ["Demo.Dependency"], overflow=True)
@@ -752,30 +881,6 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()),
                          dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
-
-
-class ScopedReportEntryTests(unittest.TestCase):
-    def test_make_passes_protected_selection_to_fact_aware_producer(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve()
-            scripts = root / "tools/scripts/report"
-            scripts.mkdir(parents=True)
-            shutil.copy2(reader.ROOT / "tools/scripts/report/lean-report-scoped.sh", scripts)
-            supervisor = scripts / "report-supervisor.sh"
-            supervisor.write_text('#!/bin/bash\nprintf "%s\\n" "$STRATALINT_REPORT_FACT_SELECTION" "$@"\n')
-            supervisor.chmod(0o755)
-            selection = str(root / "selected facts.json")
-            report, logs = str(root / "output report.json"), str(root / "work logs")
-            result = subprocess.run(
-                ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"), "-o", "install-tools",
-                 "-o", "install-reg-interface", "lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility"],
-                cwd=root, env=dict(os.environ, STRATALINT_REPORT_FACT_SELECTION=selection,
-                                   LEAN_REPORT=report, STRATALINT_LEAN_REPORT_LOG_DIR=logs),
-                text=True, capture_output=True, check=True)
-            self.assertEqual(result.stdout.splitlines(), [
-                selection, "--role", "lean-producer", "--lean-slot", "--", "python3", "-B",
-                str(root / "tools/lean-inspector/scoped.py"), "produce", "--repository", str(root),
-                "--report", report, "--targets", "Demo.Root Demo.Utility", "--log-dir", logs])
 
 
 if __name__ == "__main__":

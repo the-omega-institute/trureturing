@@ -1,0 +1,17 @@
+# Source 4d335783c462834247f9664358ec16fc3c0dca9a
+[tools."http:trureturing-compiler-cache"]
+version = "0.1.0-alpha.123.pr.594"
+strip_components = 1
+bin_path = "bin"
+
+[tools."http:trureturing-compiler-cache".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.123.pr.594/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:00eb3a57b9fb8127d1e963cc663a757381bc4a4d4d5e691d2061cf56650ca4b6"
+
+[tools."http:trureturing-compiler-cache".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.123.pr.594/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:8b42cef1df12add116fb76b6a7a12f1db17c50e6e6afe25e73c663fe0430e96f"
+
+[tools."http:trureturing-compiler-cache".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.123.pr.594/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:5f54901b6ecf6770e02aadbdad9d83c3536f0d4452c024015e4344d457efa14e"

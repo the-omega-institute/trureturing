@@ -7,7 +7,7 @@ internal sealed class CompositionInversionDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Words/BlockPalindromes/CompositionInversion.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Words/gabricshallit2023blockpalindromes");
+        LibraryNoteRef.Create("D5/L/WordFactorizations/gabricshallit2023blockpalindromes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Stable A274190 diagonals and inversion of the unbordered-word series.",

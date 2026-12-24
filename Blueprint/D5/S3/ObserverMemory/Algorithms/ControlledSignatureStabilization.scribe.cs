@@ -11,6 +11,20 @@ internal sealed class ControlledSignatureStabilizationDocument : IScribeDocument
         H("Controlled Signature Stabilization"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("controlled-signature-correct-at-depth"),
+                DeclarationHandle.Create(
+                    "D5/S3/ObserverMemory/Algorithms/ControlledSignatureStabilization."
+                        + "signature_correct_at_depth"),
+                H("The bounded signature criterion"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For arbitrary state, action and output types, equality of two depth-d controlled signatures "
+                    + "is equivalent to equal final readouts after every action word of length at most d. "
+                    + "At depth zero the signature is the current readout. At positive depth the head action "
+                    + "selects the corresponding smaller-depth signature, giving the induction step."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("controlled-signature-algorithm-correctness"),
                 DeclarationHandle.Create(
                     "D5/S3/ObserverMemory/Algorithms/ControlledSignatureStabilization."

@@ -7,6 +7,7 @@ doi: 10.5802/jtnb.1025
 url: https://jtnb.centre-mersenne.org/item/10.5802/jtnb.1025/
 claim: "For a nondegenerate Lucas sequence and a prime p at least five that divides the discriminant and is coprime to the constant coefficient, the first p-divisible term is at index p and has valuation one."
 strata_touched:
+  - D5/S3/Arith/CyclotomicFields/CayleyGapSpectrum
   - D5/S3/Arith/Recurrence/ChhabraGarciaLucasRankRefutation
 license: citation-only
 triage: anchor

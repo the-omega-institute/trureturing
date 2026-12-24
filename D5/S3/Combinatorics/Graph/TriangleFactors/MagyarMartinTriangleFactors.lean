@@ -8,7 +8,7 @@
 
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import D5.S3.Combinatorics.Graph.TriangleFactors.Basic
 public import Mathlib.Data.Set.Card
 
 /-!
@@ -22,15 +22,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors
 
 open Finset
-
-/-- A partition of the entire vertex set into three-vertex cliques. -/
-public def HasTriangleFactor {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ F : Finset (Finset V), (∀ T ∈ F, G.IsNClique 3 T) ∧
-    (∀ v : V, ∃! T, T ∈ F ∧ v ∈ T)
-
-/-- An edge joins two clones exactly when their original vertices are adjacent. -/
-public def blowUp {V : Type*} (G : SimpleGraph V) (t : ℕ) : SimpleGraph (V × Fin t) :=
-  G.comap Prod.fst
 
 /-- Conjecture 5.1, over finite simple graphs relabelled on `Fin n`. -/
 public def claim : Prop :=

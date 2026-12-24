@@ -141,7 +141,7 @@ open AnchoredSamplingIntermediateGapComparison
   (Row chainCheck chain_append check lowerRows_verified middleRows_verified)
 
 -- Keep the strict endpoint inequality needed for uniqueness of the within-cell derivative.
-private theorem chain_covers {first last : ℕ} {rows : List Row}
+theorem chain_covers {first last : ℕ} {rows : List Row}
     (hc : chainCheck last first rows = true) {t : ℝ}
     (ht : t ∈ Ico ((first : ℝ) / 102400) ((last : ℝ) / 102400)) :
     ∃ row ∈ rows, check row = true ∧ row.tLo < row.tHi ∧ row.scales.Holds t := by
@@ -196,9 +196,9 @@ private theorem middle_cell_derivative {c : Row} (hc : check c = true)
       AnchoredSamplingIntermediateGapComparison.slope_sign hc hfloor (horiginal hu) huA huB (Cell.scale_mem hv hu).1 hm)
     ha hb ht ⟨hfloor_le, htc.2⟩
 
-private def gridPoint (n : ℕ) : ℝ := (AnchoredSamplingWideGapComparison.endpoint n : ℝ)
+def gridPoint (n : ℕ) : ℝ := (AnchoredSamplingWideGapComparison.endpoint n : ℝ)
 
-private theorem grid_covers {t : ℝ} {n : ℕ} (ht : t ∈ Ico (gridPoint 0) (gridPoint n)) :
+theorem grid_covers {t : ℝ} {n : ℕ} (ht : t ∈ Ico (gridPoint 0) (gridPoint n)) :
     ∃ i < n, t ∈ Icc (gridPoint i) (gridPoint (i + 1)) := by
   induction n with
   | zero => exact False.elim (not_lt_of_ge ht.1 ht.2)

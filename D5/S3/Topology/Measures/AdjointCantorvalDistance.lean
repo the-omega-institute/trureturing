@@ -1,0 +1,586 @@
+/- GID: D5/S3/Topology/Measures/AdjointCantorvalDistance
+   generality: G
+   mirror-B: D5/B/S3/Topology/Measures/AdjointCantorvalDistance
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The upper distance band of a geometric adjoint Cantorval is governed by odd-gap sums. -/
+
+module
+
+public import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Topology.Algebra.Group.Pointwise
+import Mathlib.Tactic
+
+/-! In the normalized geometric construction, odd-order gaps are filled and
+even-order open gaps are removed. The upper distance band reduces to sums of
+points in odd-order gaps. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Set
+
+namespace D5.S3.Topology.Measures.AdjointCantorvalDistance
+
+/-- Open gaps removed at order n+1, in the hull [0,1]. -/
+public def gaps (q : ℝ) : ℕ → Set ℝ
+  | 0 => Ioo q (1 - q)
+  | n + 1 => (fun x => q * x) '' gaps q n ∪ (fun x => 1 - q + q * x) '' gaps q n
+
+/-- Union of the open gaps removed at odd orders. -/
+public def oddGaps (q : ℝ) : Set ℝ := ⋃ n : ℕ, gaps q (2 * n)
+
+/-- Union of the open gaps removed at positive even orders. -/
+public def evenGaps (q : ℝ) : Set ℝ := ⋃ n : ℕ, gaps q (2 * n + 1)
+
+/-- The normalized adjoint includes all segment endpoints. -/
+public def adjoint (q : ℝ) : Set ℝ := Icc 0 1 \ evenGaps q
+
+/-- The center of distances on the real line. -/
+public def distanceCenter (A : Set ℝ) : Set ℝ :=
+  {d | 0 ≤ d ∧ ∀ x ∈ A, ∃ y ∈ A, |x - y| = d}
+
+/-- Sums of two points in odd-order open gaps, with no closure taken. -/
+public def oddGapSums (q : ℝ) : Set ℝ :=
+  {s | ∃ u ∈ oddGaps q, ∃ v ∈ oddGaps q, u + v = s}
+
+private theorem gaps_bounds {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) :
+    ∀ n : ℕ, gaps q n ⊆ Ioo (0 : ℝ) 1 := by
+  intro n
+  induction n with
+  | zero =>
+    intro x hx
+    change q < x ∧ x < 1 - q at hx
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  | succ n ih =>
+    rintro x (⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩)
+    · have h := ih hu
+      exact ⟨mul_pos hq h.1, by nlinarith [mul_lt_mul_of_pos_left h.2 hq]⟩
+    · have h := ih hu
+      exact ⟨by nlinarith [mul_pos hq h.1], by nlinarith [mul_lt_mul_of_pos_left h.2 hq]⟩
+
+private theorem odd_bounds {q u : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (hu : u ∈ oddGaps q) : u ∈ Ioo (0 : ℝ) 1 := by
+  obtain ⟨n, hn⟩ := mem_iUnion.mp hu
+  exact gaps_bounds hq hq' _ hn
+
+private theorem gaps_reflect (q : ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ gaps q n) :
+    1 - x ∈ gaps q n := by
+  induction n generalizing x with
+  | zero =>
+    change q < x ∧ x < 1 - q at hx
+    change q < 1 - x ∧ 1 - x < 1 - q
+    exact ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  | succ n ih =>
+    rcases hx with ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩
+    · exact Or.inr ⟨1 - u, ih hu, by ring⟩
+    · exact Or.inl ⟨1 - u, ih hu, by ring⟩
+
+private theorem odd_reflect {q x : ℝ} (hx : x ∈ oddGaps q) : 1 - x ∈ oddGaps q := by
+  obtain ⟨n, hn⟩ := mem_iUnion.mp hx
+  exact mem_iUnion.mpr ⟨n, gaps_reflect q _ hn⟩
+
+private theorem even_mem {q x : ℝ} :
+    x ∈ evenGaps q ↔
+      (∃ u ∈ oddGaps q, q * u = x) ∨
+      (∃ u ∈ oddGaps q, 1 - q + q * u = x) := by
+  constructor
+  · intro hx
+    obtain ⟨n, hn⟩ := mem_iUnion.mp hx
+    rcases hn with ⟨u, hu, he⟩ | ⟨u, hu, he⟩
+    · exact Or.inl ⟨u, mem_iUnion.mpr ⟨n, hu⟩, he⟩
+    · exact Or.inr ⟨u, mem_iUnion.mpr ⟨n, hu⟩, he⟩
+  · rintro (⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩)
+    · obtain ⟨n, hn⟩ := mem_iUnion.mp hu
+      exact mem_iUnion.mpr ⟨n, Or.inl ⟨u, hn, rfl⟩⟩
+    · obtain ⟨n, hn⟩ := mem_iUnion.mp hu
+      exact mem_iUnion.mpr ⟨n, Or.inr ⟨u, hn, rfl⟩⟩
+
+private theorem middle_mem {q x : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (hx : x ∈ Icc q (1 - q)) : x ∈ adjoint q := by
+  refine ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, ?_⟩
+  intro h
+  rcases even_mem.mp h with ⟨u, hu, he⟩ | ⟨u, hu, he⟩
+  · have hb := odd_bounds hq hq' hu
+    have hm := mul_lt_mul_of_pos_left hb.2 hq
+    linarith [hx.1]
+  · have hb := odd_bounds hq hq' hu
+    have hm := mul_pos hq hb.1
+    linarith [hx.2]
+
+private theorem distance_mem {A : Set ℝ} {d : ℝ} (hd : 0 ≤ d) :
+    d ∈ distanceCenter A ↔ ∀ x ∈ A, x - d ∈ A ∨ x + d ∈ A := by
+  constructor
+  · intro h x hx
+    obtain ⟨y, hy, he⟩ := h.2 x hx
+    rcases le_total y x with hle | hle
+    · rw [abs_of_nonneg (sub_nonneg.mpr hle)] at he
+      exact Or.inl (show x - d ∈ A by rwa [show x - d = y by linarith])
+    · rw [abs_of_nonpos (sub_nonpos.mpr hle)] at he
+      exact Or.inr (show x + d ∈ A by rwa [show x + d = y by linarith])
+  · intro h
+    refine ⟨hd, fun x hx => ?_⟩
+    rcases h x hx with hl | hr
+    · exact ⟨x - d, hl, by rw [show x - (x - d) = d by ring, abs_of_nonneg hd]⟩
+    · exact ⟨x + d, hr, by rw [show x - (x + d) = -d by ring, abs_neg, abs_of_nonneg hd]⟩
+
+/-- Every distance in the upper band works exactly when the corresponding
+    normalized displacement avoids the sum of two odd-order open gaps. -/
+private theorem upper_band_iff {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd₁ : 1 / 2 - q ≤ d) (hd₂ : d ≤ (1 - q) / 2) :
+    d ∈ distanceCenter (adjoint q) ↔ 2 * (d - (1 / 2 - q)) / q ∉ oddGapSums q := by
+  have hqhalf : q < 1 / 2 := by linarith
+  have hd : 0 ≤ d := by linarith
+  rw [distance_mem hd]
+  constructor
+  · intro h hsum
+    obtain ⟨u, hu, v, hv, he⟩ := hsum
+    have hu' := odd_bounds hq hqhalf hu
+    have hv' := odd_bounds hq hqhalf hv
+    have he' := (eq_div_iff hq.ne').mp he
+    let x := q + d - q * u
+    have hxu : x - d = q * (1 - u) := by dsimp [x]; ring
+    have hxv : x + d = 1 - q + q * v := by dsimp [x]; nlinarith
+    have hx : x ∈ adjoint q := middle_mem hq hqhalf ⟨by
+      dsimp [x]; nlinarith [mul_lt_mul_of_pos_left hu'.2 hq], by
+      dsimp [x]; nlinarith [mul_pos hq hu'.1]⟩
+    rcases h x hx with hl | hr
+    · exact hl.2 (even_mem.mpr (Or.inl ⟨1 - u, odd_reflect hu, hxu.symm⟩))
+    · exact hr.2 (even_mem.mpr (Or.inr ⟨v, hv, hxv.symm⟩))
+  · intro h x hx
+    have hx0 := hx.1.1
+    have hx1 := hx.1.2
+    by_cases hl : x ≤ q
+    · exact Or.inr (middle_mem hq hqhalf ⟨by linarith, by linarith⟩)
+    by_cases hr : 1 - q ≤ x
+    · exact Or.inl (middle_mem hq hqhalf ⟨by linarith, by linarith⟩)
+    by_cases hleft : q ≤ x - d
+    · exact Or.inl (middle_mem hq hqhalf ⟨hleft, by linarith⟩)
+    by_cases hright : x + d ≤ 1 - q
+    · exact Or.inr (middle_mem hq hqhalf ⟨by linarith, hright⟩)
+    by_contra hfail
+    push Not at hfail
+    have hevenL : x - d ∈ evenGaps q := by
+      by_contra hn
+      exact hfail.1 ⟨⟨by linarith, by linarith⟩, hn⟩
+    have hevenR : x + d ∈ evenGaps q := by
+      by_contra hn
+      exact hfail.2 ⟨⟨by linarith, by linarith⟩, hn⟩
+    rcases even_mem.mp hevenL with ⟨u, hu, heu⟩ | ⟨u, hu, heu⟩
+    · rcases even_mem.mp hevenR with ⟨v, hv, hev⟩ | ⟨v, hv, hev⟩
+      · have hv' := odd_bounds hq hqhalf hv
+        have hm := mul_lt_mul_of_pos_left hv'.2 hq
+        linarith
+      · apply h
+        refine ⟨1 - u, odd_reflect hu, v, hv, (eq_div_iff hq.ne').mpr ?_⟩
+        nlinarith
+    · have hu' := odd_bounds hq hqhalf hu
+      have hm := mul_pos hq hu'.1
+      linarith
+
+
+/-- The missing odd-gap sums in the unit interval. -/
+public def missingSums (q : ℝ) : Set ℝ := Icc 0 1 \ oddGapSums q
+
+/-- The three contracting affine maps, together with their connecting interval. -/
+public def compactStep (q : ℝ) (K : Set ℝ) : Set ℝ :=
+  (fun x => q ^ 2 * x) '' K ∪ (fun x => 2 * q ^ 2 - q ^ 2 * x) '' K ∪
+    Icc (2 * q ^ 2) (q - q ^ 2) ∪ (fun x => q - q ^ 2 + q ^ 2 * x) '' K
+
+private theorem odd_mem {q x : ℝ} :
+    x ∈ oddGaps q ↔
+      x ∈ Ioo q (1 - q) ∨
+      (∃ u ∈ oddGaps q, q ^ 2 * u = x) ∨
+      (∃ u ∈ oddGaps q, q - q ^ 2 + q ^ 2 * u = x) ∨
+      (∃ u ∈ oddGaps q, 1 - q + q ^ 2 * u = x) ∨
+      (∃ u ∈ oddGaps q, 1 - q ^ 2 + q ^ 2 * u = x) := by
+  constructor
+  · intro hx
+    obtain ⟨n, hn⟩ := mem_iUnion.mp hx
+    cases n with
+    | zero => exact Or.inl hn
+    | succ n =>
+      rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega] at hn
+      rcases hn with ⟨w, (⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩), rfl⟩ |
+        ⟨w, (⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩), rfl⟩
+      · exact Or.inr (Or.inl ⟨u, mem_iUnion.mpr ⟨n, hu⟩, by ring⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨u, mem_iUnion.mpr ⟨n, hu⟩, by ring⟩))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨u, mem_iUnion.mpr ⟨n, hu⟩, by ring⟩)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨u, mem_iUnion.mpr ⟨n, hu⟩, by ring⟩)))
+  · rintro (h | ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩)
+    · exact mem_iUnion.mpr ⟨0, h⟩
+    all_goals
+      obtain ⟨n, hn⟩ := mem_iUnion.mp hu
+      apply mem_iUnion.mpr
+      refine ⟨n + 1, ?_⟩
+      rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega]
+    · exact Or.inl ⟨q * u, Or.inl ⟨u, hn, rfl⟩, by ring⟩
+    · exact Or.inl ⟨1 - q + q * u, Or.inr ⟨u, hn, rfl⟩, by ring⟩
+    · exact Or.inr ⟨q * u, Or.inl ⟨u, hn, rfl⟩, by ring⟩
+    · exact Or.inr ⟨1 - q + q * u, Or.inr ⟨u, hn, rfl⟩, by ring⟩
+
+private theorem odd_small {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hx : x ∈ oddGaps q) (h : x ≤ q) :
+    (∃ u ∈ oddGaps q, q ^ 2 * u = x) ∨
+      (∃ u ∈ oddGaps q, q - q ^ 2 + q ^ 2 * u = x) := by
+  rcases odd_mem.mp hx with H | H | H | ⟨u, hu, he⟩ | ⟨u, hu, he⟩
+  · exact (not_lt_of_ge h H.1).elim
+  · exact Or.inl H
+  · exact Or.inr H
+  · have hp := mul_pos (pow_pos hq 2) (odd_bounds hq (by linarith) hu).1
+    linarith
+  · have hp := mul_pos (pow_pos hq 2) (odd_bounds hq (by linarith) hu).1
+    have hqq : q ^ 2 ≤ q := by nlinarith [mul_nonneg hq.le (show 0 ≤ 1-q by linarith)]
+    linarith
+
+private theorem sums_bounds {q s : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hs : s ∈ oddGapSums q) : s ∈ Ioo (0 : ℝ) 2 := by
+  obtain ⟨u, hu, v, hv, rfl⟩ := hs
+  have hu' := odd_bounds hq (by linarith) hu
+  have hv' := odd_bounds hq (by linarith) hv
+  exact ⟨by linarith [hu'.1, hv'.1], by linarith [hu'.2, hv'.2]⟩
+
+private theorem sums_reflect (q s : ℝ) :
+    s ∈ oddGapSums q ↔ 2 - s ∈ oddGapSums q := by
+  constructor
+  · rintro ⟨u, hu, v, hv, rfl⟩
+    exact ⟨1 - u, odd_reflect hu, 1 - v, odd_reflect hv, by ring⟩
+  · rintro ⟨u, hu, v, hv, he⟩
+    exact ⟨1 - u, odd_reflect hu, 1 - v, odd_reflect hv, by linarith⟩
+
+private theorem sums_small {q s : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hs : s ≤ q) :
+    s ∈ oddGapSums q ↔
+      (∃ t ∈ oddGapSums q, q ^ 2 * t = s) ∨
+      (∃ t ∈ oddGapSums q, q - q ^ 2 + q ^ 2 * t = s) := by
+  constructor
+  · rintro ⟨x, hx, y, hy, rfl⟩
+    have hx' := odd_bounds hq (by linarith) hx
+    have hy' := odd_bounds hq (by linarith) hy
+    rcases odd_small hq hq' hx (by linarith [hy'.1]) with ⟨u, hu, he⟩ | ⟨u, hu, he⟩ <;>
+      rcases odd_small hq hq' hy (by linarith [hx'.1]) with ⟨v, hv, hf⟩ | ⟨v, hv, hf⟩
+    · exact Or.inl ⟨u + v, ⟨u, hu, v, hv, rfl⟩, by linarith [mul_add (q ^ 2) u v]⟩
+    · exact Or.inr ⟨u + v, ⟨u, hu, v, hv, rfl⟩, by linarith [mul_add (q ^ 2) u v]⟩
+    · exact Or.inr ⟨u + v, ⟨u, hu, v, hv, rfl⟩, by linarith [mul_add (q ^ 2) u v]⟩
+    · have hp := mul_pos (pow_pos hq 2) (odd_bounds hq (by linarith) hu).1
+      have hp' := mul_pos (pow_pos hq 2) (odd_bounds hq (by linarith) hv).1
+      have hqq := mul_nonneg hq.le (show 0 ≤ 1 / 2 - q by linarith)
+      nlinarith
+  · rintro (⟨t, ⟨u, hu, v, hv, rfl⟩, rfl⟩ | ⟨t, ⟨u, hu, v, hv, rfl⟩, rfl⟩)
+    · exact ⟨q ^ 2 * u, odd_mem.mpr (Or.inr (Or.inl ⟨u, hu, rfl⟩)),
+        q ^ 2 * v, odd_mem.mpr (Or.inr (Or.inl ⟨v, hv, rfl⟩)), by ring⟩
+    · exact ⟨q ^ 2 * u, odd_mem.mpr (Or.inr (Or.inl ⟨u, hu, rfl⟩)),
+        q - q ^ 2 + q ^ 2 * v, odd_mem.mpr (Or.inr (Or.inr (Or.inl ⟨v, hv, rfl⟩))),
+        by ring⟩
+
+private theorem small_odd_point {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) (ε : ℝ)
+    (hε : 0 < ε) : ∃ u ∈ oddGaps q, u < ε := by
+  have H (n : ℕ) : (q ^ 2) ^ n / 2 ∈ oddGaps q := by
+    induction n with
+    | zero => exact odd_mem.mpr (Or.inl ⟨by simp; linarith, by simp; linarith⟩)
+    | succ n =>
+      exact odd_mem.mpr (Or.inr (Or.inl ⟨_, ‹(q ^ 2) ^ n / 2 ∈ oddGaps q›, by rw [pow_succ]; ring⟩))
+  have hlt : q ^ 2 < 1 := by nlinarith [mul_nonneg hq.le (show 0 ≤ 1 - q by linarith)]
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show 0 < 2 * ε by linarith) hlt
+  exact ⟨_, H n, by linarith⟩
+
+private theorem sums_large {q s : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hs : q < s) (hs' : s ≤ 1) : s ∈ oddGapSums q := by
+  by_cases h : s ≤ 1 - q
+  · obtain ⟨u, hu, hu'⟩ := small_odd_point hq hq' (s - q) (by linarith)
+    have hb := odd_bounds hq (by linarith) hu
+    exact ⟨u, hu, s - u, odd_mem.mpr (Or.inl ⟨by linarith, by linarith [hb.1]⟩), by ring⟩
+  · have hm : s / 2 ∈ oddGaps q :=
+      odd_mem.mpr (Or.inl ⟨by linarith, by linarith⟩)
+    exact ⟨s / 2, hm, s / 2, hm, by ring⟩
+
+private theorem gaps_open (q : ℝ) (hq : 0 < q) (n : ℕ) : IsOpen (gaps q n) := by
+  induction n with
+  | zero => exact isOpen_Ioo
+  | succ n ih =>
+    change IsOpen ((fun x : ℝ => q * x) '' gaps q n ∪ (fun x : ℝ => 1 - q + q * x) '' gaps q n)
+    have hmul := (Homeomorph.mulLeft₀ q hq.ne').isOpenMap _ ih
+    exact hmul.union (by
+      rw [show (fun x : ℝ => 1 - q + q * x) =
+        (fun x : ℝ => 1 - q + x) ∘ (fun x : ℝ => q * x) by rfl,
+        Set.image_comp]
+      exact (isOpenMap_add_left (1 - q)) _ hmul)
+
+private theorem sums_open (q : ℝ) (hq : 0 < q) : IsOpen (oddGapSums q) := by
+  have hodd : IsOpen (oddGaps q) := isOpen_iUnion (fun n => gaps_open q hq (2 * n))
+  have he : oddGapSums q = ⋃ u : oddGaps q, (fun v : ℝ => u.val + v) '' oddGaps q := by
+    ext s
+    constructor
+    · rintro ⟨u, hu, v, hv, rfl⟩
+      exact mem_iUnion.mpr ⟨⟨u, hu⟩, v, hv, rfl⟩
+    · intro hs
+      obtain ⟨u, v, hv, rfl⟩ := mem_iUnion.mp hs
+      exact ⟨u, u.property, v, hv, rfl⟩
+  rw [he]
+  exact isOpen_iUnion fun u => (isOpenMap_add_left u.val) _ hodd
+
+private theorem missing_compact {q : ℝ} (hq : 0 < q) : IsCompact (missingSums q) :=
+  isCompact_Icc.diff (sums_open q hq)
+
+private theorem missing_zero {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    0 ∈ missingSums q := by
+  refine ⟨⟨le_rfl, by norm_num⟩, ?_⟩
+  intro hs
+  exact (lt_irrefl (0 : ℝ)) (sums_bounds hq hq' hs).1
+
+private theorem missing_subset {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    missingSums q ⊆ Icc 0 q := by
+  intro x hx
+  exact ⟨hx.1.1, le_of_not_gt fun h => hx.2 (sums_large hq hq' h hx.1.2)⟩
+
+
+private theorem missing_step {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    missingSums q = compactStep q (missingSums q) := by
+  have hr : 0 < q ^ 2 := pow_pos hq 2
+  have hsep : 2 * q ^ 2 < q - q ^ 2 := by
+    nlinarith [mul_pos hq (show 0 < 1 - 3*q by linarith)]
+  ext x
+  constructor
+  · intro hx
+    have hb := missing_subset hq hq' hx
+    by_cases hsmall : x ≤ 2 * q ^ 2
+    · let t := x / q ^ 2
+      have he : q ^ 2 * t = x := by dsimp [t]; field_simp
+      have ht0 : 0 ≤ t := div_nonneg hb.1 hr.le
+      have ht2 : t ≤ 2 := (div_le_iff₀ hr).mpr (by linarith)
+      have hn : t ∉ oddGapSums q := fun h =>
+        hx.2 ((sums_small hq hq' hb.2).mpr (Or.inl ⟨t, h, he⟩))
+      by_cases ht1 : t ≤ 1
+      · exact Or.inl (Or.inl (Or.inl ⟨t, ⟨⟨ht0, ht1⟩, hn⟩, he⟩))
+      · have hm : 2 - t ∈ missingSums q :=
+          ⟨⟨by linarith, by linarith⟩, fun h => hn ((sums_reflect q t).mpr h)⟩
+        exact Or.inl (Or.inl (Or.inr ⟨2 - t, hm, by nlinarith⟩))
+    · by_cases hmid : x ≤ q - q ^ 2
+      · exact Or.inl (Or.inr ⟨le_of_not_ge hsmall, hmid⟩)
+      · let t := (x - (q - q ^ 2)) / q ^ 2
+        have he : q - q ^ 2 + q ^ 2 * t = x := by dsimp [t]; field_simp; ring
+        have ht0 : 0 ≤ t := div_nonneg (by linarith) hr.le
+        have ht1 : t ≤ 1 := (div_le_iff₀ hr).mpr (by linarith [hb.2])
+        have hn : t ∉ oddGapSums q := fun h =>
+          hx.2 ((sums_small hq hq' hb.2).mpr (Or.inr ⟨t, h, he⟩))
+        exact Or.inr ⟨t, ⟨⟨ht0, ht1⟩, hn⟩, he⟩
+  · intro hx
+    have hleft (t : ℝ) (ht0 : 0 ≤ t) (ht2 : t ≤ 2) (hn : t ∉ oddGapSums q) :
+        q ^ 2 * t ∈ missingSums q := by
+      have hmul0 := mul_nonneg hr.le ht0
+      have hmul2 := mul_le_mul_of_nonneg_left ht2 hr.le
+      have hb : q ^ 2 * t ≤ q := by linarith
+      refine ⟨⟨hmul0, by linarith⟩, ?_⟩
+      intro hs
+      rcases (sums_small hq hq' hb).mp hs with ⟨z, hz, he⟩ | ⟨z, hz, he⟩
+      · exact hn (by rwa [mul_left_cancel₀ hr.ne' he] at hz)
+      · have hp := mul_pos hr (sums_bounds hq hq' hz).1
+        linarith
+    rcases hx with ((⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ht) | ⟨t, ht, rfl⟩
+    · exact hleft t ht.1.1 (by linarith [ht.1.2]) ht.2
+    · convert hleft (2 - t) (by linarith [ht.1.2]) (by linarith [ht.1.1])
+        (fun h => ht.2 ((sums_reflect q t).mpr h)) using 1
+      ring
+    · have hb : x ≤ q := by linarith [ht.2]
+      refine ⟨⟨by linarith [ht.1], by linarith⟩, ?_⟩
+      intro hs
+      rcases (sums_small hq hq' hb).mp hs with ⟨z, hz, he⟩ | ⟨z, hz, he⟩
+      · have hp := mul_lt_mul_of_pos_left (sums_bounds hq hq' hz).2 hr
+        linarith [ht.1]
+      · have hp := mul_pos hr (sums_bounds hq hq' hz).1
+        linarith [ht.2]
+    · have hp := mul_nonneg hr.le ht.1.1
+      have hp' := mul_le_mul_of_nonneg_left ht.1.2 hr.le
+      have hb : q - q ^ 2 + q ^ 2 * t ≤ q := by linarith
+      refine ⟨⟨by linarith, by linarith⟩, ?_⟩
+      intro hs
+      rcases (sums_small hq hq' hb).mp hs with ⟨z, hz, he⟩ | ⟨z, hz, he⟩
+      · have hp'' := mul_lt_mul_of_pos_left (sums_bounds hq hq' hz).2 hr
+        linarith
+      · have he' : z = t := mul_left_cancel₀ hr.ne' (by linarith)
+        exact ht.2 (he' ▸ hz)
+
+private theorem missing_max {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    IsGreatest (missingSums q) ((q - q ^ 2) / (1 - q ^ 2)) := by
+  obtain ⟨m, hm⟩ := (missing_compact hq).exists_isGreatest ⟨0, missing_zero hq hq'⟩
+  have hr : 0 < q ^ 2 := pow_pos hq 2
+  have hsep : 2 * q ^ 2 < q - q ^ 2 := by
+    nlinarith [mul_pos hq (show 0 < 1 - 3*q by linarith)]
+  have hden : 0 < 1 - q ^ 2 := by linarith
+  have hm0 := (hm.1 : m ∈ missingSums q).1.1
+  have hbase : q - q ^ 2 + q ^ 2 * m ∈ missingSums q := by
+    rw [missing_step hq hq']
+    exact Or.inr ⟨m, hm.1, rfl⟩
+  have hge := hm.2 hbase
+  have hle : m ≤ q - q ^ 2 + q ^ 2 * m := by
+    have h := hm.1
+    rw [missing_step hq hq'] at h
+    rcases h with ((⟨t, ht, he⟩ | ⟨t, ht, he⟩) | ht) | ⟨t, ht, he⟩
+    · have hmul := mul_le_mul_of_nonneg_left (hm.2 ht) hr.le
+      linarith
+    · have hp := mul_nonneg hr.le ht.1.1
+      have hp' := mul_nonneg hr.le hm0
+      linarith
+    · have hp := mul_nonneg hr.le hm0
+      linarith [ht.2]
+    · have hmul := mul_le_mul_of_nonneg_left (hm.2 ht) hr.le
+      linarith
+  have he : m = (q - q ^ 2) / (1 - q ^ 2) := (eq_div_iff hden.ne').mpr (by linarith)
+  exact he ▸ hm
+
+private theorem fixed_subset {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    {K L : Set ℝ} (hK : K ⊆ Icc 0 1) (hL : L ⊆ Icc 0 1)
+    (hLc : IsClosed L) (hLn : L.Nonempty)
+    (hKf : K = compactStep q K) (hLf : L = compactStep q L) : K ⊆ L := by
+  have hr : 0 < q ^ 2 := pow_pos hq 2
+  have hlt : q ^ 2 < 1 := by nlinarith [mul_nonneg hq.le (show 0 ≤ 1 - q by linarith)]
+  have near (n : ℕ) : ∀ x ∈ K, ∃ y ∈ L, dist x y ≤ (q ^ 2) ^ n := by
+    induction n with
+    | zero =>
+      intro x hx
+      obtain ⟨y, hy⟩ := hLn
+      have hx' := hK hx
+      have hy' := hL hy
+      refine ⟨y, hy, ?_⟩
+      rw [pow_zero, Real.dist_eq, abs_le]
+      exact ⟨by linarith [hx'.1, hy'.2], by linarith [hx'.2, hy'.1]⟩
+    | succ n ih =>
+      intro x hx
+      rw [hKf] at hx
+      rcases hx with ((⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ht) | ⟨t, ht, rfl⟩
+      · obtain ⟨y, hy, hd⟩ := ih t ht
+        refine ⟨q ^ 2 * y, ?_, ?_⟩
+        · rw [hLf]
+          exact Or.inl (Or.inl (Or.inl ⟨y, hy, rfl⟩))
+        · rw [Real.dist_eq, show q ^ 2 * t - q ^ 2 * y = q ^ 2 * (t - y) by ring,
+            abs_mul, abs_of_pos hr, pow_succ' (q ^ 2) n]
+          exact mul_le_mul_of_nonneg_left (by simpa [Real.dist_eq] using hd) hr.le
+      · obtain ⟨y, hy, hd⟩ := ih t ht
+        refine ⟨2 * q ^ 2 - q ^ 2 * y, ?_, ?_⟩
+        · rw [hLf]
+          exact Or.inl (Or.inl (Or.inr ⟨y, hy, rfl⟩))
+        · rw [Real.dist_eq, show 2 * q ^ 2 - q ^ 2 * t - (2 * q ^ 2 - q ^ 2 * y) =
+              -(q ^ 2 * (t - y)) by ring, abs_neg, abs_mul, abs_of_pos hr,
+            pow_succ' (q ^ 2) n]
+          exact mul_le_mul_of_nonneg_left (by simpa [Real.dist_eq] using hd) hr.le
+      · refine ⟨x, ?_, by rw [dist_self]; positivity⟩
+        rw [hLf]
+        exact Or.inl (Or.inr ht)
+      · obtain ⟨y, hy, hd⟩ := ih t ht
+        refine ⟨q - q ^ 2 + q ^ 2 * y, ?_, ?_⟩
+        · rw [hLf]
+          exact Or.inr ⟨y, hy, rfl⟩
+        · rw [Real.dist_eq, show q - q ^ 2 + q ^ 2 * t - (q - q ^ 2 + q ^ 2 * y) =
+              q ^ 2 * (t - y) by ring, abs_mul, abs_of_pos hr,
+            pow_succ' (q ^ 2) n]
+          exact mul_le_mul_of_nonneg_left (by simpa [Real.dist_eq] using hd) hr.le
+  intro x hx
+  rw [← hLc.closure_eq]
+  apply Metric.mem_closure_iff.mpr
+  intro ε hε
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε hlt
+  obtain ⟨y, hy, hd⟩ := near n x hx
+  exact ⟨y, hy, lt_of_le_of_lt (by simpa [dist_comm] using hd) hn⟩
+
+private theorem fixed_unique {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    {L : Set ℝ} (hL : L ⊆ Icc 0 1) (hLc : IsCompact L)
+    (hLn : L.Nonempty) (hLf : L = compactStep q L) : L = missingSums q := by
+  have hK : missingSums q ⊆ Icc 0 1 := fun _ hx => hx.1
+  have hc := missing_compact hq
+  have hn : (missingSums q).Nonempty := ⟨0, missing_zero hq hq'⟩
+  exact Subset.antisymm
+    (fixed_subset hq hq' hL hK hc.isClosed hn hLf (missing_step hq hq'))
+    (fixed_subset hq hq' hK hL hLc.isClosed hLn (missing_step hq hq') hLf)
+
+private theorem upper_exclusion {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd : (1 - q) / 2 < d) : d ∉ distanceCenter (adjoint q) := by
+  have hqhalf : q < 1 / 2 := by linarith
+  rw [distance_mem (by linarith)]
+  intro H
+  by_cases hd' : d ≤ 1 / 2
+  · obtain ⟨u, hu, hu'⟩ := small_odd_point hq hq' ((2*d - (1-q))/q)
+      (div_pos (by linarith) hq)
+    have hb := odd_bounds hq hqhalf hu
+    have hmul := (lt_div_iff₀ hq).mp hu'
+    have hqu := mul_pos hq hb.1
+    let x := 1 - q + q*u - d
+    have hx : x ∈ adjoint q := middle_mem hq hqhalf ⟨by dsimp [x]; linarith,
+      by dsimp [x]; nlinarith [mul_lt_mul_of_pos_left hb.2 hq]⟩
+    rcases H x hx with hl | hr
+    · have h := hl.1.1
+      dsimp [x] at h
+      nlinarith
+    · exact hr.2 (even_mem.mpr (Or.inr ⟨u, hu, by dsimp [x]; ring⟩))
+  · have hx : (1 / 2 : ℝ) ∈ adjoint q := middle_mem hq hqhalf ⟨by linarith, by linarith⟩
+    rcases H _ hx with hl | hr
+    · linarith [hl.1.1]
+    · linarith [hr.1.2]
+
+/-- The exact upper band, compact three-map recursion and its greatest
+    displacement, for all ratios through one quarter. -/
+private theorem band_formula (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    IsCompact (missingSums q) ∧ (missingSums q).Nonempty ∧
+    missingSums q = compactStep q (missingSums q) ∧
+    IsGreatest (missingSums q) ((q - q ^ 2) / (1 - q ^ 2)) ∧
+    distanceCenter (adjoint q) ∩ Icc (1 / 2 - q) ((1 - q) / 2) =
+      (fun t => 1 / 2 - q + q / 2 * t) '' missingSums q := by
+  refine ⟨missing_compact hq, ⟨0, missing_zero hq hq'⟩, missing_step hq hq',
+    missing_max hq hq', ?_⟩
+  ext d
+  constructor
+  · rintro ⟨hd, hd'⟩
+    refine ⟨2 * (d - (1 / 2 - q)) / q, ⟨⟨div_nonneg (by linarith [hd'.1]) hq.le,
+      (div_le_iff₀ hq).mpr (by linarith [hd'.2])⟩,
+        (upper_band_iff hq hq' hd'.1 hd'.2).mp hd⟩, ?_⟩
+    field_simp; ring
+  · rintro ⟨t, ht, rfl⟩
+    have h0 := mul_nonneg (show 0 ≤ q / 2 by positivity) ht.1.1
+    have h1 := mul_le_mul_of_nonneg_left ht.1.2 (show 0 ≤ q / 2 by positivity)
+    have hl : 1 / 2 - q ≤ 1 / 2 - q + q / 2 * t := by linarith
+    have hu : 1 / 2 - q + q / 2 * t ≤ (1 - q) / 2 := by linarith
+    refine ⟨(upper_band_iff hq hq' hl hu).mpr ?_, ⟨hl, hu⟩⟩
+    rw [show 2 * (1 / 2 - q + q / 2 * t - (1 / 2 - q)) / q = t by
+      apply (div_eq_iff hq.ne').mpr
+      ring]
+    exact ht.2
+
+/-- The independent nonempty compact fixed point determines the upper band,
+    including the greatest distance of the entire normalized center. -/
+public theorem upper_band_formula (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    ∃ K : Set ℝ, K ⊆ Icc 0 1 ∧ IsCompact K ∧ K.Nonempty ∧
+      K = compactStep q K ∧
+      (∀ L : Set ℝ, L ⊆ Icc 0 1 → IsCompact L → L.Nonempty →
+        L = compactStep q L → L = K) ∧
+      K = missingSums q ∧
+      IsGreatest K ((q - q ^ 2) / (1 - q ^ 2)) ∧
+      distanceCenter (adjoint q) ∩ Icc (1 / 2 - q) ((1 - q) / 2) =
+        (fun t => 1 / 2 - q + q / 2 * t) '' K ∧
+      IsGreatest (distanceCenter (adjoint q)) (1 / 2 - q + q ^ 2 / (2 * (1 + q))) := by
+  obtain ⟨hc, hn, hf, hm, hb⟩ := band_formula q hq hq'
+  refine ⟨missingSums q, fun _ hx => hx.1, hc, hn, hf,
+    fun L hL hLc hLn hLf => fixed_unique hq hq' hL hLc hLn hLf, rfl, hm, hb, ?_⟩
+  have he : 1 / 2 - q + q / 2 * ((q - q ^ 2) / (1 - q ^ 2)) =
+      1 / 2 - q + q ^ 2 / (2 * (1 + q)) := by
+    have h1 : 1 - q ^ 2 ≠ 0 := ne_of_gt (by nlinarith [mul_nonneg hq.le (show 0 ≤ 1-q by linarith)])
+    have h2 : 1 + q ≠ 0 := by positivity
+    field_simp
+    ring
+  have hd : 1 / 2 - q + q ^ 2 / (2 * (1 + q)) ∈
+      distanceCenter (adjoint q) ∩ Icc (1 / 2 - q) ((1 - q) / 2) := by
+    rw [hb]
+    exact ⟨_, hm.1, he⟩
+  refine ⟨hd.1, ?_⟩
+  intro d hd'
+  by_cases hl : d < 1 / 2 - q
+  · exact le_trans hl.le hd.2.1
+  · have hu : d ≤ (1 - q) / 2 := le_of_not_gt fun h => upper_exclusion hq hq' h hd'
+    have hmem : d ∈ distanceCenter (adjoint q) ∩ Icc (1 / 2 - q) ((1 - q) / 2) :=
+      ⟨hd', le_of_not_gt hl, hu⟩
+    rw [hb] at hmem
+    obtain ⟨t, ht, rfl⟩ := hmem
+    have hmul := mul_le_mul_of_nonneg_left (hm.2 ht) (show 0 ≤ q / 2 by positivity)
+    linarith
+
+end D5.S3.Topology.Measures.AdjointCantorvalDistance

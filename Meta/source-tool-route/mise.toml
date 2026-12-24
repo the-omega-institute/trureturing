@@ -1,16 +1,16 @@
 # Chrono CI source c6bf57356130dcfd935d6934c7b334e507d0e574
 [tools."http:chrono-ci"]
-version = "0.1.12-alpha.22"
+version = "0.2.2"
 bin = "chrono-ci"
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.22/chrono-ci-linux-aarch64"
-checksum = "sha256:0b87e7afe7fa916923cdd4eec8ff2f0b456d96d5b68a88437082a20825cb153b"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-aarch64"
+checksum = "sha256:b0763988b76a73e6261515b46b9f0dd3185329ccbf9b2fcb3fc18225511d5695"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.22/chrono-ci-linux-x86_64"
-checksum = "sha256:3d589403a203901ef84db7b80d0ee8f596658d40bcdf1b951f6e4db002f470af"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-x86_64"
+checksum = "sha256:86aa22e81608b8b8d367694951310e1b79fcca3f15ee50dfcf1e349077ba5544"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.22/chrono-ci-macos-aarch64"
-checksum = "sha256:4aa1d62eaaf32b18cfc92a1f009452a9ef1838a20c0fe326435199f253b2a2fa"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-macos-aarch64"
+checksum = "sha256:485d0e56a2d849f3f1d76aaadb36eed75dbe8e52c070673485649a45e5cea8b9"

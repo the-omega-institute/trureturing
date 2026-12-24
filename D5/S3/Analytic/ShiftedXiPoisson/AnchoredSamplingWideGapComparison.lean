@@ -36,32 +36,32 @@ namespace RationalBox
 def Holds (p : RationalBox) (x : ℝ) : Prop := (p.lo : ℝ) ≤ x ∧ x ≤ (p.hi : ℝ)
 
 def point (q : ℚ) : RationalBox := ⟨q,q⟩
-private def add (p q : RationalBox) : RationalBox := ⟨p.lo+q.lo,p.hi+q.hi⟩
-private def neg (p : RationalBox) : RationalBox := ⟨-p.hi,-p.lo⟩
-private def sub (p q : RationalBox) : RationalBox := add p (neg q)
-private def mul (p q : RationalBox) : RationalBox :=
+def add (p q : RationalBox) : RationalBox := ⟨p.lo+q.lo,p.hi+q.hi⟩
+def neg (p : RationalBox) : RationalBox := ⟨-p.hi,-p.lo⟩
+def sub (p q : RationalBox) : RationalBox := add p (neg q)
+def mul (p q : RationalBox) : RationalBox :=
   ⟨min (min (p.lo*q.lo) (p.lo*q.hi)) (min (p.hi*q.lo) (p.hi*q.hi)),
    max (max (p.lo*q.lo) (p.lo*q.hi)) (max (p.hi*q.lo) (p.hi*q.hi))⟩
 private def recip (p : RationalBox) : RationalBox := ⟨1/p.hi,1/p.lo⟩
-private def div (p q : RationalBox) : RationalBox := mul p (recip q)
-private def pow (p : RationalBox) (n : ℕ) : RationalBox := ⟨p.lo^n,p.hi^n⟩
+def div (p q : RationalBox) : RationalBox := mul p (recip q)
+def pow (p : RationalBox) (n : ℕ) : RationalBox := ⟨p.lo^n,p.hi^n⟩
 
 theorem holds_point (q : ℚ) : (point q).Holds q := ⟨le_rfl,le_rfl⟩
 
-private theorem holds_add {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
+theorem holds_add {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
     (p.add q).Holds (x+y) := by
   simpa only [Holds,add,Rat.cast_add] using
     And.intro (add_le_add hx.1 hy.1) (add_le_add hx.2 hy.2)
 
-private theorem holds_neg {p : RationalBox} {x : ℝ} (hx : p.Holds x) : p.neg.Holds (-x) := by
+theorem holds_neg {p : RationalBox} {x : ℝ} (hx : p.Holds x) : p.neg.Holds (-x) := by
   simpa only [Holds,neg,Rat.cast_neg] using
     And.intro (neg_le_neg hx.2) (neg_le_neg hx.1)
 
-private theorem holds_sub {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
+theorem holds_sub {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
     (p.sub q).Holds (x-y) := by
   simpa only [sub,sub_eq_add_neg] using holds_add hx (holds_neg hy)
 
-private theorem holds_mul {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
+theorem holds_mul {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
     (p.mul q).Holds (x*y) := by
   unfold Holds mul
   push_cast
@@ -74,11 +74,11 @@ private theorem holds_recip {p : RationalBox} {x : ℝ} (hx : p.Holds x) (hp : 0
     And.intro (one_div_le_one_div_of_le (h.trans_le hx.1) hx.2)
       (one_div_le_one_div_of_le h hx.1)
 
-private theorem holds_div {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y)
+theorem holds_div {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y)
     (hq : 0<q.lo) : (p.div q).Holds (x/y) := by
   simpa only [div,div_eq_mul_inv,one_mul] using holds_mul hx (holds_recip hy hq)
 
-private theorem holds_pow {p : RationalBox} {x : ℝ} (hx : p.Holds x) (hp : 0≤p.lo) (n : ℕ) :
+theorem holds_pow {p : RationalBox} {x : ℝ} (hx : p.Holds x) (hp : 0≤p.lo) (n : ℕ) :
     (p.pow n).Holds (x^n) := by
   have h : (0:ℝ) ≤ p.lo := by exact_mod_cast hp
   simpa only [Holds,pow,Rat.cast_pow] using
@@ -129,11 +129,11 @@ private def sqrtGrid (q : ℚ) : ℕ :=
 private def sqrtCandidate (p : RationalBox) : RationalBox :=
   ⟨(sqrtGrid p.lo : ℚ) / 10^9, ((sqrtGrid p.hi + 1 : ℕ) : ℚ) / 10^9⟩
 
-private def sqrtEnclosure (p : RationalBox) : Option RationalBox :=
+def sqrtEnclosure (p : RationalBox) : Option RationalBox :=
   let q := sqrtCandidate p
   if 0 ≤ q.lo ∧ 0 ≤ q.hi ∧ q.lo^2 ≤ p.lo ∧ p.hi ≤ q.hi^2 then some q else none
 
-private theorem sqrtEnclosure_sound {p q : RationalBox} {x : ℝ} (hx : p.Holds x)
+theorem sqrtEnclosure_sound {p q : RationalBox} {x : ℝ} (hx : p.Holds x)
     (h : sqrtEnclosure p = some q) : q.Holds (Real.sqrt x) := by
   dsimp only [sqrtEnclosure] at h
   split at h
@@ -158,7 +158,7 @@ private def enclosure (boxes : Nat → RationalBox) : ProfileExpr → Option Rat
     if 0 ≤ A.lo then some (A.pow n) else none
   | .sqrt a => do sqrtEnclosure (← enclosure boxes a)
 
-private theorem enclosure_binary {u v : Option RationalBox} {b : RationalBox}
+theorem enclosure_binary {u v : Option RationalBox} {b : RationalBox}
     {op : RationalBox → RationalBox → RationalBox}
     (h : (do return op (← u) (← v)) = some b) :
     ∃ U V, u = some U ∧ v = some V ∧ b = op U V := by
