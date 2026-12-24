@@ -254,7 +254,7 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     ∃ hS : (signFamily L R D).Nonempty,
-      ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
+      ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) +
           (if r < 2 then 0 else min (mixed M).card cap : ℕ) := by
@@ -278,7 +278,7 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
   obtain ⟨x, hx, hmax, z, hz, hrows⟩ := four_row_parity_approximation
     (fun i : mixed M => low M r i.val) (fun i : mixed M => high M r i.val)
     a offset (by simpa using hm) hLow hParity hCoeff
-  refine ⟨hS, x, (mem_extremePoints_iff_left.mp hx).1, hmax, ?_, ?_⟩
+  refine ⟨hS, x, hx, hmax, ?_, ?_⟩
   · obtain ⟨y,hy,hbest,hgrid,_⟩ :=
       rectangle_signed_group_rounding L R D r e hS hk M hMF hgen
     exact hgrid.trans (hmax y hy)

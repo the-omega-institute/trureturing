@@ -131,7 +131,7 @@ private abbrev rectangleArena : Arena where
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     ∃ hS : (signFamily L R D).Nonempty,
-      ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
+      ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
           (if r < 2 then 0 else min (mixed M).card cap : ℕ)

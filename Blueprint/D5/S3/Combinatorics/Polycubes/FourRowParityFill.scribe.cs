@@ -50,7 +50,8 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                         + "a set of M. The family M has at least one member and at most four. Group axes by their memberships in M. "
                         + "Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary "
                         + "over their real intervals. Box(x,t) requires these intervals and t at most every row score. "
-                        + "Optimal(t) means t is at least every feasible objective. The loss allowance E is zero at radii zero "
+                        + "Vertex(x,t) means (x,t) is an extreme point of Box. Optimal(t) means t is at least every feasible objective. "
+                        + "The loss allowance E is zero at radii zero "
                         + "and one, and otherwise the smaller of the row-count bound and the number b of occupied mixed groups.")),
                     Paragraph(Text(
                         "Reachable(L,R,D) means the original feasible sign family is nonempty. "
@@ -105,7 +106,7 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                 Sp, Land, Sp, Apply("Cover", F.Id("M"), F.Id("F")), Sp, Land, Sp,
                 Num(1), Le, Apply("Card", F.Id("M")), Le, Num(4), Sp, Rightarrow),
             Seq(Apply("Reachable", F.Id("L"), F.Id("R"), F.Id("D")), Sp, Land, Sp, Exists, Sp, x, Comma, Sp,
-                t, Comma, Sp, Apply("Box", x, t), Sp, Land, Sp, Apply("Optimal", t)),
+                t, Comma, Sp, Apply("Vertex", x, t), Sp, Land, Sp, Apply("Optimal", t)),
             Seq(Land, Sp, p, Sp, Le, Sp, t, Sp, Le, Sp, p, Plus, F.Id("E"))
         ]));
     }

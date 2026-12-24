@@ -20,7 +20,7 @@ At an extreme optimum, at most three coordinates are strictly inside their inter
 
 **Theorem 1.2 (Two-unit bound on the original rectangular grid).**
 
-$$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \operatorname{Cover}\left(M, F\right) \land 1\le\operatorname{Card}\left(M\right)\le4 \Rightarrow\\\operatorname{Reachable}\left(L, R, D\right) \land \exists x, t, \operatorname{Box}\left(x, t\right) \land \operatorname{Optimal}\left(t\right)\\\land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+E\end{aligned}$$
+$$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \operatorname{Cover}\left(M, F\right) \land 1\le\operatorname{Card}\left(M\right)\le4 \Rightarrow\\\operatorname{Reachable}\left(L, R, D\right) \land \exists x, t, \operatorname{Vertex}\left(x, t\right) \land \operatorname{Optimal}\left(t\right)\\\land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+E\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/FourRowParityFill.four_group_rounding` (`✓ std3`). ∎
 
@@ -28,7 +28,7 @@ $$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \opera
 
 *Commentary.*
 
-Take a wall-free rectangle with whole source blocks, prescribed nearest distance D at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains a set of M. The family M has at least one member and at most four. Group axes by their memberships in M. Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary over their real intervals. Box(x,t) requires these intervals and t at most every row score. Optimal(t) means t is at least every feasible objective. The loss allowance E is zero at radii zero and one, and otherwise the smaller of the row-count bound and the number b of occupied mixed groups.
+Take a wall-free rectangle with whole source blocks, prescribed nearest distance D at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains a set of M. The family M has at least one member and at most four. Group axes by their memberships in M. Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary over their real intervals. Box(x,t) requires these intervals and t at most every row score. Vertex(x,t) means (x,t) is an extreme point of Box. Optimal(t) means t is at least every feasible objective. The loss allowance E is zero at radii zero and one, and otherwise the smaller of the row-count bound and the number b of occupied mixed groups.
 
 Reachable(L,R,D) means the original feasible sign family is nonempty. Any member of the cover gives an aligned feasible sign that transports to an original sign. The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate on the mixed groups, and extend the common vector by the unanimous endpoints. Exact score compression lifts the resulting vector to the original grid.
 
