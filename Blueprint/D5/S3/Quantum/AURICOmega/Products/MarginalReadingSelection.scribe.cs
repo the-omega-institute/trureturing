@@ -185,8 +185,9 @@ internal sealed class MarginalReadingSelectionDocument : IScribeDocumentDefiniti
                     Paragraph(Text(
                         "The bound N >= 1 is needed. For N = 0 every nonnegative constant is a marginal "
                         + "reading; a positive constant such as 2 never vanishes, so it satisfies the "
-                        + "first two conditions vacuously, and the third holds vacuously because there is "
-                        + "no cell, while the tensor reading of zero cells is the constant 1. For one "
+                        + "first two conditions vacuously. The third condition fails because there is no "
+                        + "cell a to choose, and the fourth fails because the tensor reading of zero cells "
+                        + "is the constant 1. For one "
                         + "cell the tensor reading equals the product reading k(x_0, y_0). For N >= 2 the "
                         + "product reading is not the tensor reading: two different single-cell flips "
                         + "read zero against each other under P_N."))),
