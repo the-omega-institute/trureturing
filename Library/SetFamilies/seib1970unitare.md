@@ -11,7 +11,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/FiniteGeometry/seib1970unitare -->
+<!-- GID: D5/L/SetFamilies/seib1970unitare -->
 # The upper bound for absolute points in square order
 
 Manfred Seib, *Unitäre Polaritäten endlicher projektiver Ebenen*, Archiv der

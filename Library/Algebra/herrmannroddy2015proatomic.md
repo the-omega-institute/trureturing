@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/FiniteGeometry/herrmannroddy2015proatomic -->
+<!-- GID: D5/L/Algebra/herrmannroddy2015proatomic -->
 # Finite modular ortholattices
 
 Christian Herrmann and Michael S. Roddy, *Proatomic modular ortholattices:

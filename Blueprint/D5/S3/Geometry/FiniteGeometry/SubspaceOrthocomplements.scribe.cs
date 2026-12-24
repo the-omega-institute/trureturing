@@ -10,7 +10,7 @@ internal sealed class SubspaceOrthocomplementsDocument : IScribeDocumentDefiniti
 
     private static readonly LibraryNoteRef
         Dembowski = LibraryNoteRef.Create("D5/L/Geometry/dembowski1968finitegeometries"),
-        HerrmannRoddy = LibraryNoteRef.Create("D5/L/FiniteGeometry/herrmannroddy2015proatomic");
+        HerrmannRoddy = LibraryNoteRef.Create("D5/L/Algebra/herrmannroddy2015proatomic");
 
     private static readonly Formula K = F.Id("K"), V = F.Id("V"), U = F.Id("U"),
         Sub = Call("Sub", F.Id("K"), F.Id("V"));

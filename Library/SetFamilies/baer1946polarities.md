@@ -11,7 +11,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/FiniteGeometry/baer1946polarities -->
+<!-- GID: D5/L/SetFamilies/baer1946polarities -->
 # Absolute points of polarities
 
 Reinhold Baer, *Polarities in finite projective planes*, Bulletin of the
