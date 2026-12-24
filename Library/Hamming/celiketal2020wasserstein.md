@@ -26,6 +26,8 @@ normalizing the common total to one.
 
 DOI: https://doi.org/10.48550/arXiv.2003.06725
 
-Source: https://arxiv.org/pdf/2003.06725v2#page=8
+Source: https://arxiv.org/abs/2003.06725
+
+Text: https://arxiv.org/pdf/2003.06725v2#page=8
 
 Equation (2.3) and Example 3, using the unit-ball inequalities.

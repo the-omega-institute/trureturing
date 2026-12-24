@@ -24,6 +24,8 @@ construction for integer counts on the four-cycle of ordered Boolean masks.
 
 DOI: https://doi.org/10.48550/arXiv.0906.5499
 
-Source: https://arxiv.org/pdf/0906.5499v3#page=5
+Source: https://arxiv.org/abs/0906.5499
+
+Text: https://arxiv.org/pdf/0906.5499v3#page=5
 
 Section 2.2.3, equations (11)–(13).
