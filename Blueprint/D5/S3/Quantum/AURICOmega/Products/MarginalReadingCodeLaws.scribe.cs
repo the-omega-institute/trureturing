@@ -235,7 +235,7 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
                         + "over A of (-1)^|T cap A| times the flip value at A, the weights of the symmetric "
                         + "difference and of T agree.")),
                     Paragraph(Text(
-                        "The flip values are needed; this example is checked by hand and not part of the "
+                        "The hypothesis on the flip values is needed; this example is checked by hand and not part of the "
                         + "formal statement. On two cells the weights 1, 1, 0, 1 on the empty set, {0}, {1} "
                         + "and {0, 1} give c({0}) = c(empty set) but c({0, 1}) = 1 and c({1}) = 0; their flip "
                         + "value at {0} is -1."))),
