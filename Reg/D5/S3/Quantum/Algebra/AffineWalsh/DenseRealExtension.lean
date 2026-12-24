@@ -610,4 +610,70 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 end PlaneCircleContinuity
 
 end
+namespace SeedEndpoints
+
+private abbrev observationSignature : Signature :=
+  signature Unit (fun _ => Cell) (fun _ => Cell → Prop)
+
+private def actual : Realization observationSignature :=
+  realize observationSignature (fun _ _ x y => x ≠ y) (fun e => nomatch e)
+
+private def erased : Realization observationSignature :=
+  realize observationSignature (fun _ _ _ _ => False) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := observationSignature
+  Law O := O.readout () () cellZero cellOne
+
+private theorem erased_fails : ¬ arena.Law erased := fun h => h
+
+private theorem actual_dependence : ObservationalDependence observationSignature actual := by
+  rintro ⟨⟩
+  refine ⟨(), cellZero, cellOne, ?_⟩
+  intro readout_eq
+  have endpoint_eq := congrFun readout_eq cellOne
+  change (cellZero ≠ cellOne) = (cellOne ≠ cellOne) at endpoint_eq
+  exact (endpoint_eq.mp cellZero_ne_cellOne) rfl
+
+def family : Registration arena (type_of% cellZero_ne_cellOne) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨cellZero_ne_cellOne, erased, erased_fails⟩
+  sensitivity := sensitivity arena.Law actual erased erased_fails
+  dependence := actual_dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    cellZero_ne_cellOne (Realization observationSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.cellZero_ne_cellOne.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.DenseRealExtension.SeedEndpoints.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize observationSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.DenseRealExtension
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[{ name := `autoImplicit, value := .bool false }]
+
+end SeedEndpoints
+
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.DenseRealExtension
