@@ -536,9 +536,9 @@ macOS selects the Xcode Python without `tomllib`, put Python 3.12 or newer
 on `PATH` and set `MISE_PYTHON_VERSION=3.12.16` for nested mise commands.
 
 ```sh
-source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.7.pr.907/tools-213.pack
-source_sha256=71f4fcce5124e6e87d847d22d3745ebd85e8845496e6cc0dd578440861fd4e39
-tools_revision=684c96c0c0670c7a393f12fc8491456b1793e5b6
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.8.pr.915/tools-213.pack
+source_sha256=c1e004a41de6de59e1a6f835359b460f4ef5dd2b2fa06727dda8898ef7bc82cf
+tools_revision=1f15b5e0ea79822d37f45d67c7374513f420974b
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
   git clone --quiet --local --no-checkout . "$solution_checkout" &&
