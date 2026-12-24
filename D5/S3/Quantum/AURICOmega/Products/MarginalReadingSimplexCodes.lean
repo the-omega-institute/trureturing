@@ -56,7 +56,7 @@ private theorem odd_card_symmDiff {α : Type*} [DecidableEq α] (s t : Finset α
 private def meet (u v : Finset (Fin d)) : ℕ := if Odd (u ∩ v).card then 1 else 0
 
 /-- The code word of `u`: the cells whose column meets `u` in an odd number of points. -/
-private def word (f : Fin N → Finset (Fin d)) (u : Finset (Fin d)) : Finset (Fin N) :=
+def word (f : Fin N → Finset (Fin d)) (u : Finset (Fin d)) : Finset (Fin N) :=
   Finset.univ.filter fun a => Odd (u ∩ f a).card
 
 /-- Code words add: the word of `u ∆ w` is the symmetric difference of the words. -/
@@ -70,7 +70,7 @@ private theorem word_symmDiff (f : Fin N → Finset (Fin d)) (u w : Finset (Fin 
 
 /-- For `u ≠ ∅` exactly `2 ^ (d - 1)` subsets `v` of `Fin d` meet `u` in an odd number of
 points. -/
-private theorem card_odd_meet {u : Finset (Fin d)} (hu : u ≠ ∅) :
+theorem card_odd_meet {u : Finset (Fin d)} (hu : u ≠ ∅) :
     (Finset.univ.filter fun v => Odd (u ∩ v).card).card = 2 ^ (d - 1) := by
   obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hu
   have hd : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr fun h => (h ▸ i).elim0
@@ -106,7 +106,7 @@ private theorem card_odd_meet {u : Finset (Fin d)} (hu : u ≠ ∅) :
 code covering every cell; if every code word of `u ≠ ∅` has size `A` or `B` according to the
 parity of `|u ∩ v₀|` for a fixed `v₀ ≠ ∅`, the sum of `4 ^ |S|` over the code is
 `1 + 2 ^ (d - 1) * 4 ^ A + (2 ^ (d - 1) - 1) * 4 ^ B`. -/
-private theorem exists_code_of_column (f : Fin N → Finset (Fin d)) (hf : ∀ a, f a ≠ ∅)
+theorem exists_code_of_column (f : Fin N → Finset (Fin d)) (hf : ∀ a, f a ≠ ∅)
     (hs : ∀ i, ∃ a, f a = {i}) {v₀ : Finset (Fin d)} (hv₀ : v₀ ≠ ∅) (A B : ℕ)
     (hsize : ∀ u, u ≠ ∅ → (word f u).card = if Odd (u ∩ v₀).card then A else B) :
     ∃ K : Finset (Finset (Fin N)), ∅ ∈ K ∧ (∀ S ∈ K, ∀ T ∈ K, S ∆ T ∈ K) ∧
