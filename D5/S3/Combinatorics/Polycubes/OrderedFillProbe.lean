@@ -27,7 +27,7 @@ private theorem centered_reflected {r : ℕ} (t : Fin (r+1)) :
   rw [Nat.cast_sub (by omega : t.val ≤ r)]
   ring
 
-private def weighted {d : ℕ} (w s : Fin d → ℤ) : ℤ := ∑ i, w i * s i
+def weighted {d : ℕ} (w s : Fin d → ℤ) : ℤ := ∑ i, w i * s i
 
 theorem weighted_update {d : ℕ} (w s : Fin d → ℤ) (i : Fin d) (v : ℤ) :
     weighted w (update s i v) = weighted w s + w i * (v - s i) := by
@@ -258,7 +258,7 @@ theorem centered_alignIndex (i : Axis left right) (a : Fin (r+1)) :
   by_cases h : left i.val ≤ right i.val <;>
     simp [alignIndex, orientationFactor, h, centered_reflected]
 
-private def alignedSigns (e : Fin k ≃ Axis left right) (s : Axis left right → ℤ) :
+def alignedSigns (e : Fin k ≃ Axis left right) (s : Axis left right → ℤ) :
     Fin k → ℤ := fun j => orientationFactor (e j) * s (e j)
 
 def baseCapacity (left right : Fin d → ℕ) : ℤ :=
@@ -317,7 +317,7 @@ theorem alignedSigns_mem (e : Fin k ≃ Axis left right) {D : ℕ}
       exact_mod_cast hσ
     omega
 
-private theorem exists_originalSign (e : Fin k ≃ Axis left right) {D : ℕ}
+theorem exists_originalSign (e : Fin k ≃ Axis left right) {D : ℕ}
     {s : Fin k → ℤ} (hs : s ∈ thresholdSigns (marginGap left right ∘ e)
       (2 * (D : ℤ) - baseCapacity left right)) :
     ∃ q ∈ signFamily left right D, alignedSigns e q = s := by
