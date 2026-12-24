@@ -304,19 +304,22 @@ theorem sum_le_of_card_lt {c : Finset (Fin N) → ℝ} (hc : ∀ S, 0 ≤ c S)
       field_simp
     linarith
 
-/-- The mass bound for the weights relative to the empty set. Under a fair law of `N ≥ 1` cells
-with nonnegative flip values, let `Bl` be a family of nonempty sets of cells with
+/-- The mass bound for the weights relative to the empty set. Let `c` be nonnegative
+weights with nonnegative flip values and `Bl` a family of nonempty sets of cells with
 `|Bl| + 1 < 2 * 2 ^ p`. The sum of `c S / c ∅` over `Bl` is at most `2 ^ p - 1` plus
 `2 ^ p / (2 * 2 ^ p - 1 - |Bl|)` times the same sum over the other nonempty sets of positive
 weight. -/
-theorem sum_div_le_of_card_lt (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c)
+theorem sum_div_le_of_card_lt {c : Finset (Fin N) → ℝ} (hc : ∀ S, 0 ≤ c S)
     (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) {Bl : Finset (Finset (Fin N))} (hBl : ∅ ∉ Bl)
     {p : ℕ} (hp : #Bl + 1 < 2 * 2 ^ p) :
     ∑ S ∈ Bl, c S / c ∅ ≤ 2 ^ p - 1 + 2 ^ p / (2 * 2 ^ p - 1 - #Bl) *
       ∑ S with 0 < c S ∧ S ≠ ∅ ∧ S ∉ Bl, c S / c ∅ := by
-  have h0 := empty_pos (sum_eq_one hc ⟨0, hN⟩) hf
-  rw [← Finset.sum_div, ← Finset.sum_div, div_le_iff₀ h0, add_mul, mul_assoc,
-    div_mul_cancel₀ _ h0.ne']
-  exact sum_le_of_card_lt hc.nonneg hf hBl hp
+  rcases (hc ∅).eq_or_lt with h0 | h0
+  · have h1 : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+    simp only [← h0, div_zero, Finset.sum_const_zero, mul_zero]
+    linarith
+  · rw [← Finset.sum_div, ← Finset.sum_div, div_le_iff₀ h0, add_mul, mul_assoc,
+      div_mul_cancel₀ _ h0.ne']
+    exact sum_le_of_card_lt hc hf hBl hp
 
 end D5.S3.Quantum.AURICOmega.Products.MarginalReadingMassBound

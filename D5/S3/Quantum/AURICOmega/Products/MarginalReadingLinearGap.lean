@@ -189,21 +189,8 @@ private theorem mul_le_rankExcess (hN : 1 ≤ N) {d : ℕ}
   have hd1' : (d : ℝ) ≤ windowModulus N - 2 ^ p := by exact_mod_cast hd1
   have hd2' : (d : ℝ) ≤ -(windowModulus N - 2 ^ p * 2) := by exact_mod_cast hd2
   exact case_bound hβ hβ' hγ hκ h1 h2 h3 h4 (by exact_mod_cast hd0) hd1' (by linarith)
-    (smallMass_nonneg hc.nonneg) (largeMass_le_card hc.nonneg hf)
-    (fun h => largeMass_le hN hc hf (by exact_mod_cast h)) hR hA
-
-/-- An excess of at least `a / b * d` as an inequality of natural numbers. -/
-private theorem rank_of_excess {c : Finset (Fin N) → ℝ} {a b d : ℕ}
-    (h : (a : ℝ) * d ≤ b * rankExcess c) :
-    b * (1 + 2 ^ (N - 1) * rankFactor N) + a * d * 2 ^ (N - 1) ≤
-      b * ∑ S with 0 < c S, 4 ^ #S := by
-  have h1 := mul_le_mul_of_nonneg_left h (by positivity : (0 : ℝ) ≤ 2 ^ (N - 1))
-  have h2 : ((b * (1 + 2 ^ (N - 1) * rankFactor N) + a * d * 2 ^ (N - 1) : ℕ) : ℝ) ≤
-      ((b * ∑ S with 0 < c S, 4 ^ #S : ℕ) : ℝ) := by
-    rw [Nat.cast_mul b (∑ S with 0 < c S, 4 ^ #S), rank_eq]
-    push_cast
-    linarith
-  exact_mod_cast h2
+    (smallMass_nonneg (hc.nonneg ∅)) (largeMass_le_card (le_empty hf))
+    (fun h => largeMass_le hc.nonneg hf (by exact_mod_cast h)) hR hA
 
 /-- The linear gap for `N ≡ 0 (mod 4)`. If `d` is at most the distance from `windowModulus N` to
 every power of two, the rank of a fair law with nonnegative flip values exceeds the bound
@@ -214,35 +201,37 @@ theorem rank_add_mul_le_of_mod_zero (hN : 1 ≤ N) (h4 : N % 4 = 0) {d : ℕ}
     1 + 2 ^ (N - 1) * rankFactor N + d * 2 ^ (N - 1) ≤ ∑ S with 0 < c S, 4 ^ #S := by
   have h := mul_le_rankExcess hN hd hc hf (κ := 1) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (count_bound_even hN (by omega) hc hf) (weight_bound_zero hN h4 hc hf)
-  simpa using rank_of_excess (a := 1) (b := 1) (d := d) (c := c) (by push_cast; linarith)
+    (count_bound_even hN (by omega) hc (le_empty hf))
+    (weight_bound_zero h4 hc (le_empty hf) (hf _))
+  simpa using (add_le_mul_rank_iff c d 1).mpr (by simpa using h)
 
 /-- The linear gap for odd `N`. If `d` is at most the distance from `windowModulus N` to every power
 of two, the rank of a fair law with nonnegative flip values exceeds the bound
 `1 + 2 ^ (N - 1) * rankFactor N` by at least `7 / 6 * d * 2 ^ (N - 1)`; here multiplied by `6`. -/
-theorem rank_add_mul_le_of_odd (hN : 1 ≤ N) (h2 : N % 2 = 1) {d : ℕ}
+theorem rank_add_mul_le_of_odd (h2 : N % 2 = 1) {d : ℕ}
     (hd : ∀ k, (d : ℤ) ≤ |(windowModulus N : ℤ) - 2 ^ k|) {c : Finset (Fin N) → ℝ}
     (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
     6 * (1 + 2 ^ (N - 1) * rankFactor N) + 7 * d * 2 ^ (N - 1) ≤
       6 * ∑ S with 0 < c S, 4 ^ #S := by
-  have h := mul_le_rankExcess hN hd hc hf (κ := 7 / 6) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (count_bound_odd hN h2 hc hf) (weight_bound_odd hN h2 hc hf)
-  exact rank_of_excess (a := 7) (b := 6) (by push_cast; linarith)
+  have h := mul_le_rankExcess (by omega) hd hc hf (κ := 7 / 6) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (count_bound_odd h2 hc (le_empty hf) (hf _)) (weight_bound_odd h2 hc (le_empty hf))
+  exact (add_le_mul_rank_iff c (7 * d) 6).mpr (by push_cast; linarith)
 
 /-- The linear gap for `N ≡ 2 (mod 4)`. If `d` is at most the distance from `windowModulus N` to
 every power of two, the rank of a fair law with nonnegative flip values exceeds the bound
 `1 + 2 ^ (N - 1) * rankFactor N` by at least `49 / 72 * d * 2 ^ (N - 1)`; here multiplied by
 `72`. -/
-theorem rank_add_mul_le_of_mod_two (hN : 1 ≤ N) (h4 : N % 4 = 2) {d : ℕ}
+theorem rank_add_mul_le_of_mod_two (h4 : N % 4 = 2) {d : ℕ}
     (hd : ∀ k, (d : ℤ) ≤ |(windowModulus N : ℤ) - 2 ^ k|) {c : Finset (Fin N) → ℝ}
     (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
     72 * (1 + 2 ^ (N - 1) * rankFactor N) + 49 * d * 2 ^ (N - 1) ≤
       72 * ∑ S with 0 < c S, 4 ^ #S := by
-  have h := mul_le_rankExcess hN hd hc hf (κ := 49 / 72) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (count_bound_even hN (by omega) hc hf) (weight_bound_two hN h4 hc hf)
-  exact rank_of_excess (a := 49) (b := 72) (by push_cast; linarith)
+  have h := mul_le_rankExcess (by omega) hd hc hf (κ := 49 / 72) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (count_bound_even (by omega) (by omega) hc (le_empty hf))
+    (weight_bound_two h4 hc (le_empty hf))
+  exact (add_le_mul_rank_iff c (49 * d) 72).mpr (by push_cast; linarith)
 
 /-- The linear gap. If `N ≥ 1` and `d` is at most the distance from `windowModulus N` to every power
 of two, the rank `∑ S with 0 < c S, 4 ^ |S|` of a fair law with nonnegative flip values exceeds the
@@ -258,9 +247,51 @@ theorem rank_add_mul_le (hN : 1 ≤ N) {d : ℕ}
   rcases hN4 with h | h | h
   · have := rank_add_mul_le_of_mod_zero hN h hd hc hf
     linarith
-  · have := rank_add_mul_le_of_odd hN h hd hc hf
+  · have := rank_add_mul_le_of_odd h hd hc hf
     linarith
-  · exact rank_add_mul_le_of_mod_two hN h hd hc hf
+  · exact rank_add_mul_le_of_mod_two h hd hc hf
+
+/-- The linear gap for feature maps, for `N ≡ 0 (mod 4)`. If `N ≥ 1` and `d` is at most the
+distance from `windowModulus N` to every power of two, the dimension `r` of every feature map of a
+nonnegative marginal reading of `N` cells into a Euclidean space exceeds
+`1 + 2 ^ (N - 1) * rankFactor N` by at least `d * 2 ^ (N - 1)`. -/
+theorem rank_add_mul_le_dim_of_mod_zero (hN : 1 ≤ N) (h4 : N % 4 = 0) {d : ℕ}
+    (hd : ∀ k, (d : ℤ) ≤ |(windowModulus N : ℤ) - 2 ^ k|)
+    {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ} (hκ : IsMarginalReading κ)
+    (h0 : ∀ x y, 0 ≤ κ x y) {r : ℕ} {φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin r)}
+    (hφ : ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) :
+    1 + 2 ^ (N - 1) * rankFactor N + d * 2 ^ (N - 1) ≤ r := by
+  obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
+  exact (rank_add_mul_le_of_mod_zero hN h4 hd hc fun A => h0 1 (signFlip A)).trans
+    ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩)
+
+/-- The linear gap for feature maps, for odd `N`. If `d` is at most the distance from
+`windowModulus N` to every power of two, the dimension `r` of every feature map of a nonnegative
+marginal reading of `N` cells into a Euclidean space exceeds `1 + 2 ^ (N - 1) * rankFactor N` by at
+least `7 / 6 * d * 2 ^ (N - 1)`; here multiplied by `6`. -/
+theorem rank_add_mul_le_dim_of_odd (h2 : N % 2 = 1) {d : ℕ}
+    (hd : ∀ k, (d : ℤ) ≤ |(windowModulus N : ℤ) - 2 ^ k|)
+    {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ} (hκ : IsMarginalReading κ)
+    (h0 : ∀ x y, 0 ≤ κ x y) {r : ℕ} {φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin r)}
+    (hφ : ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) :
+    6 * (1 + 2 ^ (N - 1) * rankFactor N) + 7 * d * 2 ^ (N - 1) ≤ 6 * r := by
+  obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
+  exact (rank_add_mul_le_of_odd h2 hd hc fun A => h0 1 (signFlip A)).trans
+    (Nat.mul_le_mul_left _ ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩))
+
+/-- The linear gap for feature maps, for `N ≡ 2 (mod 4)`. If `d` is at most the distance from
+`windowModulus N` to every power of two, the dimension `r` of every feature map of a nonnegative
+marginal reading of `N` cells into a Euclidean space exceeds `1 + 2 ^ (N - 1) * rankFactor N` by at
+least `49 / 72 * d * 2 ^ (N - 1)`; here multiplied by `72`. -/
+theorem rank_add_mul_le_dim_of_mod_two (h4 : N % 4 = 2) {d : ℕ}
+    (hd : ∀ k, (d : ℤ) ≤ |(windowModulus N : ℤ) - 2 ^ k|)
+    {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ} (hκ : IsMarginalReading κ)
+    (h0 : ∀ x y, 0 ≤ κ x y) {r : ℕ} {φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin r)}
+    (hφ : ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) :
+    72 * (1 + 2 ^ (N - 1) * rankFactor N) + 49 * d * 2 ^ (N - 1) ≤ 72 * r := by
+  obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
+  exact (rank_add_mul_le_of_mod_two h4 hd hc fun A => h0 1 (signFlip A)).trans
+    (Nat.mul_le_mul_left _ ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩))
 
 /-- The linear gap for feature maps. If `N ≥ 1` and `d` is at most the distance from
 `windowModulus N` to every power of two, the dimension `r` of every feature map of a nonnegative

@@ -31,6 +31,7 @@ namespace D5.S3.Quantum.AURICOmega.Products.MarginalReadingTripleBound
 open D5.S3.Quantum.AURICOmega.Products.MarginalReading
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingFeatureRank
+open D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingMassBound
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingCostBounds
@@ -46,7 +47,8 @@ private theorem mixed_bound (hN : 1 ≤ N) (h4 : N % 4 = 1) {c : Finset (Fin N) 
     (ht5 : t ≤ 1 / 5) :
     4 * #(largeSets c) + (3 + t) * N - (3 - t) - 2 * t * largeMass c + (1 + 2 * t) * smallMass c -
       rankFactor N ≤ rankExcess c := by
-  refine le_rankExcess hN hc hf (by linarith) (fun k j hk => ?_) fun k j hk hj0 => ?_
+  refine le_rankExcess hN hc (le_empty hf) (mul_nonneg (by linarith) (hf _))
+    (fun k j _ hk => ?_) fun k j _ hk hj0 => ?_
   · rcases lt_or_ge j 5 with hj | hj
     · rcases Nat.even_or_odd k with hs | hs <;> rw [hs.neg_one_pow] <;> obtain ⟨r, hr⟩ := hs <;>
         interval_cases j <;> first | omega | (constructor <;> norm_num; linarith)
@@ -75,11 +77,11 @@ private theorem two_pow_le_rankExcess {p : ℕ} (hp : 2 ≤ p) (hNp : N = 3 * 2 
     have : N + 3 = 3 * 2 ^ p := by omega
     have : (N + 3 : ℝ) = 3 * 2 ^ p := by exact_mod_cast this
     linarith
-  have hcount := count_bound_odd hN (by omega) hc hf
-  have hweight := weight_bound_odd hN (by omega) hc hf
-  have hXm := largeMass_le_card hc.nonneg hf
-  have hW := smallMass_nonneg hc.nonneg
-  have hmass := largeMass_le hN hc hf (p := p)
+  have hcount := count_bound_odd (by omega) hc (le_empty hf) (hf _)
+  have hweight := weight_bound_odd (by omega) hc (le_empty hf)
+  have hXm := largeMass_le_card (le_empty hf)
+  have hW := smallMass_nonneg (hc.nonneg ∅)
+  have hmass := largeMass_le hc.nonneg hf (p := p)
   have hlt : #(largeSets c) + 1 < 2 * 2 ^ p ↔ (#(largeSets c) : ℝ) + 1 < 2 * 2 ^ p := by
     exact_mod_cast Iff.rfl
   have hmix := fun t : ℝ => mixed_bound hN h4 hc hf (t := t)
@@ -128,14 +130,8 @@ law with nonnegative flip values exceeds the bound `1 + 2 ^ (N - 1) * rankFactor
 theorem rank_add_two_pow_le {p : ℕ} (hp : 2 ≤ p) (hN : N = 3 * 2 ^ p - 3)
     {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
     1 + 2 ^ (N - 1) * rankFactor N + 2 ^ p * 2 ^ (N - 1) ≤ ∑ S with 0 < c S, 4 ^ #S := by
-  have h := mul_le_mul_of_nonneg_left (two_pow_le_rankExcess hp hN hc hf)
-    (by positivity : (0 : ℝ) ≤ 2 ^ (N - 1))
-  have h1 : ((1 + 2 ^ (N - 1) * rankFactor N + 2 ^ p * 2 ^ (N - 1) : ℕ) : ℝ) ≤
-      ((∑ S with 0 < c S, 4 ^ #S : ℕ) : ℝ) := by
-    rw [rank_eq]
-    push_cast
-    linarith
-  exact_mod_cast h1
+  simpa using (add_le_mul_rank_iff c (2 ^ p) 1).mpr
+    (by simpa using two_pow_le_rankExcess hp hN hc hf)
 
 /-- The gap for feature maps. For `N = 3 * 2 ^ p - 3` with `p ≥ 2`, every feature map of a
 nonnegative marginal reading of `N` cells into a Euclidean space has dimension at least

@@ -11,19 +11,21 @@ import D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 
 /-! Lower bounds for the rank of a fair law by the number and the weight of its large sets.
 
-Let `c` be a fair law on `N ≥ 1` cells with nonnegative flip values. The excess `rankExcess c` is
-the amount by which the rank `∑ S with 0 < c S, 4 ^ |S|` exceeds `1 + 2 ^ (N - 1) * rankFactor N`,
-in units of `2 ^ (N - 1)`. A set of positive weight is large if it has at least `N / 2` cells, and
-small if it is nonempty and has fewer. Let `m` be the number of large sets, and let `X` and `W` be
-the total weights of the large and of the small sets, divided by `c ∅`.
+Let `c` be a fair law on `N` cells in which no set carries more weight than the empty set; this
+holds when all flip values are nonnegative. The excess `rankExcess c` is the amount by which the
+rank `∑ S with 0 < c S, 4 ^ |S|` exceeds `1 + 2 ^ (N - 1) * rankFactor N`, in units of
+`2 ^ (N - 1)`. A set of positive weight is large if it has at least `N / 2` cells, and small if
+it is nonempty and has fewer. Let `m` be the number of large sets, and let `X` and `W` be the
+total weights of the large and of the small sets, divided by `c ∅`.
 
 In units of `2 ^ (N - 1)` a set `S` contributes `4 ^ |S| = 2 ^ (e + 1)` to the rank, where
-`e = 2 |S| - N`. Fairness makes the sum of `e * c S / c ∅` over the nonempty sets equal to `N`, and
-the flip value at the set of all cells makes the sum of `(-1) ^ |S| * c S / c ∅` over them at least
-`-1`. So an inequality `2 ^ (e + 1) ≥ y₃ + t * (y₁ * e + y₂ * (-1) ^ |S| - a)` for all sizes and
-`0 < t ≤ 1` turns into a lower bound for the excess. Four choices of the coefficients bound the
-excess from below by a multiple of `m + 1 - windowModulus N`, and three more by a multiple of
-`windowModulus N - 1 - X` plus a multiple of `W`. -/
+`e = 2 |S| - N`. Fairness makes the sum of `e * c S / c ∅` over the nonempty sets equal to `N`,
+and if the flip value at the set of all cells is nonnegative, the sum of `(-1) ^ |S| * c S / c ∅`
+over them is at least `-1`. So an inequality
+`2 ^ (e + 1) ≥ y₃ + t * (y₁ * e + y₂ * (-1) ^ |S| - a)` for all sizes and `0 < t ≤ 1` turns into
+a lower bound for the excess. Four choices of the coefficients bound the excess from below by a
+multiple of `m + 1 - windowModulus N`, and three more by a multiple of `windowModulus N - 1 - X`
+plus a multiple of `W`. -/
 
 noncomputable section
 
@@ -68,28 +70,51 @@ theorem rank_eq (c : Finset (Fin N) → ℝ) : ((∑ S with 0 < c S, 4 ^ #S : �
   push_cast
   ring
 
-/-- The weight of the small sets is nonnegative. -/
-theorem smallMass_nonneg {c : Finset (Fin N) → ℝ} (hc : ∀ S, 0 ≤ c S) : 0 ≤ smallMass c :=
-  Finset.sum_nonneg fun S _ => div_nonneg (hc S) (hc ∅)
+/-- A lower bound for the excess as an inequality of natural numbers: `a ≤ b * rankExcess c` holds
+exactly when `b` times the rank is at least `b * (1 + 2 ^ (N - 1) * rankFactor N) +
+a * 2 ^ (N - 1)`. -/
+theorem add_le_mul_rank_iff (c : Finset (Fin N) → ℝ) (a b : ℕ) :
+    b * (1 + 2 ^ (N - 1) * rankFactor N) + a * 2 ^ (N - 1) ≤ b * ∑ S with 0 < c S, 4 ^ #S ↔
+      (a : ℝ) ≤ b * rankExcess c := by
+  rw [← Nat.cast_le (α := ℝ), Nat.cast_mul b (∑ S with 0 < c S, 4 ^ #S), rank_eq]
+  refine Iff.trans ?_ (mul_le_mul_iff_of_pos_left (by positivity : (0 : ℝ) < 2 ^ (N - 1)))
+  push_cast
+  constructor <;> intro h <;> linarith
 
-/-- If all flip values are nonnegative, the weight of the large sets relative to the weight of the
-empty set is at most their number. -/
-theorem largeMass_le_card {c : Finset (Fin N) → ℝ} (hc : ∀ S, 0 ≤ c S)
-    (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) : largeMass c ≤ #(largeSets c) := by
-  have h := Finset.sum_le_card_nsmul (largeSets c) (fun S => c S / c ∅) 1
-    fun S _ => div_le_one_of_le₀ (le_empty hf S) (hc ∅)
+/-- The weight of the small sets relative to the empty set is nonnegative if the weight of the empty
+set is. -/
+theorem smallMass_nonneg {c : Finset (Fin N) → ℝ} (h0 : 0 ≤ c ∅) : 0 ≤ smallMass c :=
+  Finset.sum_nonneg fun S hS => by
+    simp only [smallSets, Finset.mem_filter] at hS
+    exact div_nonneg hS.2.1.le h0
+
+/-- If no set carries more weight than the empty set, the weight of the large sets relative to the
+weight of the empty set is at most their number. -/
+theorem largeMass_le_card {c : Finset (Fin N) → ℝ} (hle : ∀ S, c S ≤ c ∅) :
+    largeMass c ≤ #(largeSets c) := by
+  have h := Finset.sum_le_card_nsmul (largeSets c) (fun S => c S / c ∅) 1 fun S hS => by
+    simp only [largeSets, Finset.mem_filter] at hS
+    exact (div_le_one (hS.2.1.trans_le (hle S))).mpr (hle S)
   simpa [largeMass] using h
 
-/-- The mass bound for the large sets. If there are fewer than `2 * 2 ^ p - 1` large sets, their
-weight relative to the empty set is at most `2 ^ p - 1` plus `2 ^ p / (2 * 2 ^ p - 1 - m)` times
-that of the small sets, where `m` is the number of large sets. -/
-theorem largeMass_le (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c)
+/-- The mass bound for the large sets. Let `c` be nonnegative weights with nonnegative flip values.
+If there are fewer than `2 * 2 ^ p - 1` large sets, their weight relative to the empty set is at
+most `2 ^ p - 1` plus `2 ^ p / (2 * 2 ^ p - 1 - m)` times that of the small sets, where `m` is the
+number of large sets. -/
+theorem largeMass_le {c : Finset (Fin N) → ℝ} (hc : ∀ S, 0 ≤ c S)
     (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) {p : ℕ} (hp : #(largeSets c) + 1 < 2 * 2 ^ p) :
     largeMass c ≤ 2 ^ p - 1 + 2 ^ p / (2 * 2 ^ p - 1 - #(largeSets c)) * smallMass c := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · have h1 : #(largeSets c) ≤ 1 := by simpa using Finset.card_le_univ (largeSets c)
+    have h2 : #(largeSets c) + 1 ≤ 2 ^ p := by omega
+    have h3 : ((#(largeSets c) : ℝ) + 1) ≤ 2 ^ p := by exact_mod_cast h2
+    have h4 : smallMass c = 0 := by simp [smallMass, smallSets]
+    rw [h4, mul_zero]
+    linarith [largeMass_le_card (le_empty hf)]
   have h0 : ∅ ∉ largeSets c := by
     simp only [largeSets, Finset.mem_filter, Finset.card_empty]
     omega
-  have h := sum_div_le_of_card_lt hN hc hf h0 hp
+  have h := sum_div_le_of_card_lt hc hf h0 hp
   have h1 : ({S | 0 < c S ∧ S ≠ ∅ ∧ S ∉ largeSets c} : Finset (Finset (Fin N))) = smallSets c := by
     ext S
     simp only [largeSets, smallSets, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
@@ -99,22 +124,26 @@ theorem largeMass_le (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw
 
 /-! ### Certificates -/
 
-/-- A certificate for the rank. Suppose that a size `k` with `2 k = N + j` satisfies
-`y₃ ≤ 2 ^ (j + 1)` and `y₃ + (y₁ * j + y₂ * (-1) ^ k - a) ≤ 2 ^ (j + 1)`, that a size `k` with
-`2 k = N - j`, `j > 0`, satisfies `-y₁ * j + y₂ * (-1) ^ k + b ≤ 2 / 2 ^ j`, and that `y₂ ≥ 0`.
-Then the excess of the rank of a fair law with nonnegative flip values is at least
+/-- A certificate for the rank. Suppose that a size `k ≤ N` with `2 k = N + j` satisfies
+`y₃ ≤ 2 ^ (j + 1)` and `y₃ + (y₁ * j + y₂ * (-1) ^ k - a) ≤ 2 ^ (j + 1)`, and that a size `k ≥ 1`
+with `2 k = N - j`, `j > 0`, satisfies `-y₁ * j + y₂ * (-1) ^ k + b ≤ 2 / 2 ^ j`. Let `c` be a fair
+law of `N ≥ 1` cells in which no set carries more weight than the empty set, and let `y₂` times its
+flip value at the set of all cells be nonnegative. Then the excess of the rank is at least
 `y₃ * m + y₁ * N - y₂ - a * X + b * W - rankFactor N`, where `m` is the number of large sets and
 `X` and `W` are the weights of the large and of the small sets relative to the empty set. -/
 theorem le_rankExcess (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c)
-    (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) {y₁ y₂ y₃ a b : ℝ} (hy₂ : 0 ≤ y₂)
-    (hlarge : ∀ k j : ℕ, 2 * k = N + j → y₃ ≤ 2 ^ (j + 1) ∧
+    (hle : ∀ S, c S ≤ c ∅) {y₁ y₂ y₃ a b : ℝ}
+    (hpar : 0 ≤ y₂ * mixture c 1 (signFlip Finset.univ))
+    (hlarge : ∀ k j : ℕ, k ≤ N → 2 * k = N + j → y₃ ≤ 2 ^ (j + 1) ∧
       y₃ + (y₁ * j + y₂ * (-1) ^ k - a) ≤ 2 ^ (j + 1))
-    (hsmall : ∀ k j : ℕ, 2 * k + j = N → 0 < j →
+    (hsmall : ∀ k j : ℕ, 1 ≤ k → 2 * k + j = N → 0 < j →
       -(y₁ * j) + y₂ * (-1) ^ k + b ≤ 2 / 2 ^ j) :
     y₃ * #(largeSets c) + y₁ * N - y₂ - a * largeMass c + b * smallMass c - rankFactor N ≤
       rankExcess c := by
   have h1 := sum_eq_one hc ⟨0, hN⟩
-  have h0 := empty_pos h1 hf
+  have h0 : 0 < c ∅ := by
+    by_contra h
+    linarith [Finset.sum_nonpos fun S (_ : S ∈ Finset.univ) => (hle S).trans (not_lt.mp h)]
   have hu : (0 : ℝ) < 2 ^ (N - 1) := by positivity
   have hfair : ∑ S, c S / c ∅ * (2 * (#S : ℝ) - N) = 0 := by
     have h : ∀ S, c S / c ∅ * (2 * (#S : ℝ) - N) = (2 * (c S * #S) - N * c S) / c ∅ :=
@@ -122,10 +151,10 @@ theorem le_rankExcess (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
     rw [Finset.sum_congr rfl fun S _ => h S, ← Finset.sum_div, Finset.sum_sub_distrib,
       ← Finset.mul_sum, ← Finset.mul_sum, sum_mul_card hc.sum_mem, h1]
     ring
-  have hpar : 0 ≤ ∑ S, c S / c ∅ * (-1) ^ #S := by
-    have h := div_nonneg (hf Finset.univ) h0.le
-    rw [mixture_one_flip, Finset.sum_div] at h
-    refine h.trans_eq (Finset.sum_congr rfl fun S _ => ?_)
+  have h2 : 0 ≤ y₂ * ∑ S, c S / c ∅ * (-1) ^ #S := by
+    have h := div_nonneg hpar h0.le
+    rw [mixture_one_flip, mul_div_assoc, Finset.sum_div] at h
+    refine h.trans_eq (congrArg _ (Finset.sum_congr rfl fun S _ => ?_))
     rw [Finset.inter_univ]
     ring
   have hpt : ∀ S : Finset (Fin N),
@@ -142,7 +171,7 @@ theorem le_rankExcess (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
         exact h0.ne hS
       simp [← hS, hS0]
     have hx0 : 0 < c S / c ∅ := div_pos hS h0
-    have hx1 : c S / c ∅ ≤ 1 := (div_le_one h0).mpr (le_empty hf S)
+    have hx1 : c S / c ∅ ≤ 1 := (div_le_one h0).mpr (hle S)
     by_cases hS0 : S = ∅
     · subst hS0
       have hN0 : ¬ N ≤ 0 := by omega
@@ -153,7 +182,7 @@ theorem le_rankExcess (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
     generalize c S / c ∅ = x at hx0 hx1
     rcases le_or_gt N (2 * #S) with hN2 | hN2
     · obtain ⟨j, hj⟩ : ∃ j, 2 * #S = N + j := ⟨2 * #S - N, by omega⟩
-      obtain ⟨h2, h3⟩ := hlarge #S j hj
+      obtain ⟨h2, h3⟩ := hlarge #S j (by simpa using Finset.card_le_univ S) hj
       have hjr : 2 * (#S : ℝ) - N = j := by
         have : (2 * #S : ℝ) = N + j := by exact_mod_cast hj
         linarith
@@ -166,7 +195,8 @@ theorem le_rankExcess (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
       have h6 := mul_le_mul_of_nonneg_left h2 (sub_nonneg.mpr hx1)
       linarith
     · obtain ⟨j, hj⟩ : ∃ j, 2 * #S + j = N := ⟨N - 2 * #S, by omega⟩
-      have h3 := hsmall #S j hj (by omega)
+      have h3 := hsmall #S j (Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS0)) hj
+        (by omega)
       have hjr : 2 * (#S : ℝ) - N = -j := by
         have : (2 * #S + j : ℝ) = N := by exact_mod_cast hj
         linarith
@@ -184,7 +214,6 @@ theorem le_rankExcess (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_mem, Finset.univ_inter,
     Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Finset.sum_ite_eq',
     Finset.mem_univ, ↓reduceIte, hfair, ← Finset.sum_filter, ← Finset.sum_div] at h
-  have h2 := mul_nonneg hy₂ hpar
   have h3 : rankExcess c =
       (∑ S with 0 < c S, 4 ^ #S) / 2 ^ (N - 1) - 1 / 2 ^ (N - 1) - rankFactor N := by
     rw [rankExcess]
@@ -262,14 +291,15 @@ theorem rankFactor_windowModulus_cast (hN : 1 ≤ N) :
 
 /-- The count bound for even `N`: the excess of the rank is at least
 `2 * (m + 1 - windowModulus N)`, where `m` is the number of sets of positive weight with at least
-`N / 2` cells. -/
+`N / 2` cells; no set may carry more weight than the empty set. -/
 theorem count_bound_even (hN : 1 ≤ N) (h2 : N % 2 = 0) {c : Finset (Fin N) → ℝ}
-    (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
+    (hc : IsFairLaw c) (hle : ∀ S, c S ≤ c ∅) :
     2 * ((#(largeSets c) : ℝ) + 1 - windowModulus N) ≤ rankExcess c := by
-  have h := le_rankExcess hN hc hf (y₁ := 3) (y₂ := 0) (y₃ := 2) (a := 0) (b := 0) le_rfl
-    (fun k j hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
+  have h := le_rankExcess hN hc hle (y₁ := 3) (y₂ := 0) (y₃ := 2) (a := 0) (b := 0)
+    (zero_mul _).ge
+    (fun k j _ hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
       interval_cases j <;> first | omega | norm_num)
-    (fun k j hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
+    (fun k j _ hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
       interval_cases j <;> first | omega | norm_num)
   refine le_trans ?_ h
   have hN4 : N % 4 = 0 ∨ N % 4 = 2 := by omega
@@ -283,15 +313,18 @@ theorem count_bound_even (hN : 1 ≤ N) (h2 : N % 2 = 0) {c : Finset (Fin N) →
 
 /-- The count bound for odd `N`: the excess of the rank is at least
 `4 * (m + 1 - windowModulus N)`, where `m` is the number of sets of positive weight with at least
-`N / 2` cells. -/
-theorem count_bound_odd (hN : 1 ≤ N) (h2 : N % 2 = 1) {c : Finset (Fin N) → ℝ}
-    (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
+`N / 2` cells; no set may carry more weight than the empty set, and the flip value at the set of all
+cells must be nonnegative. -/
+theorem count_bound_odd (h2 : N % 2 = 1) {c : Finset (Fin N) → ℝ}
+    (hc : IsFairLaw c) (hle : ∀ S, c S ≤ c ∅)
+    (hpar : 0 ≤ mixture c 1 (signFlip Finset.univ)) :
     4 * ((#(largeSets c) : ℝ) + 1 - windowModulus N) ≤ rankExcess c := by
+  have hN : 1 ≤ N := by omega
   have hN4 : N % 4 = 1 ∨ N % 4 = 3 := by omega
   rcases hN4 with h4 | h4
-  · have h := le_rankExcess hN hc hf (y₁ := 3) (y₂ := 3) (y₃ := 4) (a := 0) (b := 0)
-      (by norm_num)
-      (fun k j hk => by
+  · have h := le_rankExcess hN hc hle (y₁ := 3) (y₂ := 3) (y₃ := 4) (a := 0) (b := 0)
+      (mul_nonneg (by norm_num) hpar)
+      (fun k j _ hk => by
         rcases sign_eq k with ⟨hk2, hs⟩ | ⟨hk2, hs⟩ <;> rcases lt_or_ge j 5 with hj | hj
         · rw [hs]; interval_cases j <;> first | omega | norm_num
         · have := twelve_mul_add_four_le hj
@@ -301,16 +334,17 @@ theorem count_bound_odd (hN : 1 ≤ N) (h2 : N % 2 = 1) {c : Finset (Fin N) → 
         · have := twelve_mul_add_four_le hj
           have h5 : (5 : ℝ) ≤ j := by exact_mod_cast hj
           rw [hs]; constructor <;> linarith)
-      (fun k j hk hj0 => small_of (by norm_num) (by norm_num) (by norm_num) fun hj => by
+      (fun k j _ hk hj0 => small_of (by norm_num) (by norm_num) (by norm_num) fun hj => by
         rcases sign_eq k with ⟨hk2, hs⟩ | ⟨hk2, hs⟩ <;> rw [hs] <;>
           interval_cases j <;> first | omega | norm_num)
     obtain ⟨h5, h6⟩ := (rankFactor_windowModulus_cast hN).2.1 h4
     rw [h5] at h
     linarith
-  · have h := le_rankExcess hN hc hf (y₁ := 0) (y₂ := 0) (y₃ := 4) (a := 0) (b := 0) le_rfl
-      (fun k j hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
+  · have h := le_rankExcess hN hc hle (y₁ := 0) (y₂ := 0) (y₃ := 4) (a := 0) (b := 0)
+      (zero_mul _).ge
+      (fun k j _ hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
         interval_cases j <;> first | omega | norm_num)
-      (fun k j hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
+      (fun k j _ hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
         interval_cases j <;> first | omega | norm_num)
     obtain ⟨h5, h6⟩ := (rankFactor_windowModulus_cast hN).2.2.2 h4
     rw [h5] at h
@@ -318,16 +352,27 @@ theorem count_bound_odd (hN : 1 ≤ N) (h2 : N % 2 = 1) {c : Finset (Fin N) → 
 
 /-- The weight bound for `N ≡ 0 (mod 4)`: the excess of the rank is at least
 `5 / 2 * (windowModulus N - 1 - X) + 20 * W`, where `X` and `W` are the weights of the large and of
-the small sets relative to the empty set. -/
-theorem weight_bound_zero (hN : 1 ≤ N) (h4 : N % 4 = 0) {c : Finset (Fin N) → ℝ}
-    (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
+the small sets relative to the empty set; no set may carry more weight than the empty set, and the
+flip value at the set of all cells must be nonnegative. -/
+theorem weight_bound_zero (h4 : N % 4 = 0) {c : Finset (Fin N) → ℝ}
+    (hc : IsFairLaw c) (hle : ∀ S, c S ≤ c ∅)
+    (hpar : 0 ≤ mixture c 1 (signFlip Finset.univ)) :
     5 / 2 * (windowModulus N - 1 - largeMass c) + 20 * smallMass c ≤ rankExcess c := by
-  have h := le_rankExcess hN hc hf (y₁ := 15 / 2) (y₂ := 9 / 2) (y₃ := 0) (a := 5 / 2) (b := 20)
-    (by norm_num)
-    (fun k j hk => large_of (by norm_num) (by norm_num) (by norm_num) (by norm_num) fun hj => by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · have h1 : smallMass c = 0 := by simp [smallMass, smallSets]
+    have h2 : 0 ≤ largeMass c := Finset.sum_nonneg fun S _ => div_nonneg (hc.nonneg S) (hc.nonneg ∅)
+    have h3 : -1 ≤ rankExcess c := by
+      have h : (0 : ℝ) ≤ ∑ S with 0 < c S, 4 ^ #S := Finset.sum_nonneg fun S _ => by positivity
+      simpa [rankExcess, rankFactor] using h
+    have h5 : (windowModulus 0 : ℝ) = 0 := by simp [windowModulus]
+    rw [h1, h5]
+    linarith
+  have h := le_rankExcess hN hc hle (y₁ := 15 / 2) (y₂ := 9 / 2) (y₃ := 0) (a := 5 / 2) (b := 20)
+    (mul_nonneg (by norm_num) hpar)
+    (fun k j _ hk => large_of (by norm_num) (by norm_num) (by norm_num) (by norm_num) fun hj => by
       rcases sign_eq k with ⟨hk2, hs⟩ | ⟨hk2, hs⟩ <;> rw [hs] <;>
         interval_cases j <;> first | omega | norm_num)
-    (fun k j hk hj0 => by
+    (fun k j _ hk hj0 => by
       rcases lt_or_ge j 4 with hj | hj
       · rcases sign_eq k with ⟨hk2, hs⟩ | ⟨hk2, hs⟩ <;> rw [hs] <;>
           interval_cases j <;> first | omega | norm_num
@@ -341,14 +386,16 @@ theorem weight_bound_zero (hN : 1 ≤ N) (h4 : N % 4 = 0) {c : Finset (Fin N) �
 
 /-- The weight bound for odd `N`: the excess of the rank is at least
 `2 * (windowModulus N - 1 - X) + 7 * W`, where `X` and `W` are the weights of the large and of the
-small sets relative to the empty set. -/
-theorem weight_bound_odd (hN : 1 ≤ N) (h2 : N % 2 = 1) {c : Finset (Fin N) → ℝ}
-    (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
+small sets relative to the empty set; no set may carry more weight than the empty set. -/
+theorem weight_bound_odd (h2 : N % 2 = 1) {c : Finset (Fin N) → ℝ}
+    (hc : IsFairLaw c) (hle : ∀ S, c S ≤ c ∅) :
     2 * (windowModulus N - 1 - largeMass c) + 7 * smallMass c ≤ rankExcess c := by
-  have h := le_rankExcess hN hc hf (y₁ := 6) (y₂ := 0) (y₃ := 0) (a := 2) (b := 7) le_rfl
-    (fun k j hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
+  have hN : 1 ≤ N := by omega
+  have h := le_rankExcess hN hc hle (y₁ := 6) (y₂ := 0) (y₃ := 0) (a := 2) (b := 7)
+    (zero_mul _).ge
+    (fun k j _ hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
       interval_cases j <;> first | omega | norm_num)
-    (fun k j hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
+    (fun k j _ hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
       interval_cases j <;> first | omega | norm_num)
   have hN4 : N % 4 = 1 ∨ N % 4 = 3 := by omega
   rcases hN4 with h4 | h4
@@ -361,14 +408,16 @@ theorem weight_bound_odd (hN : 1 ≤ N) (h2 : N % 2 = 1) {c : Finset (Fin N) →
 
 /-- The weight bound for `N ≡ 2 (mod 4)`: the excess of the rank is at least
 `16 * (windowModulus N - 1 - X) + 49 / 2 * W`, where `X` and `W` are the weights of the large and of
-the small sets relative to the empty set. -/
-theorem weight_bound_two (hN : 1 ≤ N) (h4 : N % 4 = 2) {c : Finset (Fin N) → ℝ}
-    (hc : IsFairLaw c) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
+the small sets relative to the empty set; no set may carry more weight than the empty set. -/
+theorem weight_bound_two (h4 : N % 4 = 2) {c : Finset (Fin N) → ℝ}
+    (hc : IsFairLaw c) (hle : ∀ S, c S ≤ c ∅) :
     16 * (windowModulus N - 1 - largeMass c) + 49 / 2 * smallMass c ≤ rankExcess c := by
-  have h := le_rankExcess hN hc hf (y₁ := 12) (y₂ := 0) (y₃ := 0) (a := 16) (b := 49 / 2) le_rfl
-    (fun k j hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
+  have hN : 1 ≤ N := by omega
+  have h := le_rankExcess hN hc hle (y₁ := 12) (y₂ := 0) (y₃ := 0) (a := 16) (b := 49 / 2)
+    (zero_mul _).ge
+    (fun k j _ hk => large_of le_rfl (by norm_num) (by norm_num) (by norm_num) fun hj => by
       interval_cases j <;> first | omega | norm_num)
-    (fun k j hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
+    (fun k j _ hk hj0 => small_of le_rfl (by norm_num) (by norm_num) fun hj => by
       interval_cases j <;> first | omega | norm_num)
   obtain ⟨h5, h6⟩ := (rankFactor_windowModulus_cast hN).2.2.1 h4
   rw [h5] at h
