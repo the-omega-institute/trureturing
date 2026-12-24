@@ -144,7 +144,8 @@ private theorem transverse_ne_zero {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 
   simp only [hx, norm_smul, Real.norm_eq_abs, hp, mul_one] at hnorm
   exact (abs_lt.mpr ht).ne hnorm.symm
 
-private theorem height_drop {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
+/-- Exact one-step height drop for unit height and state vectors. -/
+theorem height_drop {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
     let t := ⟪p, x⟫_ℝ
     let d := √(1 + η ^ 2 * (1 - t ^ 2))
     t - ⟪p, step p η x⟫_ℝ = (η * (1 - t ^ 2) / (d * (d + 1))) * (d + 1 + η * t) := by

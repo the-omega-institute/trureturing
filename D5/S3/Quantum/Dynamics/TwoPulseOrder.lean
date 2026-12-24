@@ -55,7 +55,8 @@ def orderParameter (u v : ℍ[ℝ]) (α β : ℝ) : ℝ :=
 private theorem im_normSq (q : ℍ[ℝ]) : normSq q = q.re ^ 2 + normSq q.im := by
   simp [normSq_def', add_assoc]
 
-private theorem IsUnitPure.normSq_im {q : ℍ[ℝ]} (hq : IsUnitPure q) : normSq q.im = 1 := by
+/-- A pure unit quaternion has squared imaginary norm one. -/
+theorem IsUnitPure.normSq_im {q : ℍ[ℝ]} (hq : IsUnitPure q) : normSq q.im = 1 := by
   simpa [im_normSq q, hq.1] using hq.2
 
 private theorem dot_self_of_pure {q : ℍ[ℝ]} (hq : q.re = 0) : axisDot q q = normSq q := by
@@ -80,12 +81,12 @@ private theorem commutator_normSq (p q : ℍ[ℝ]) :
     imK_mul, re_im, imI_im, imJ_im, imK_im, axisDot]
   ring
 
-private theorem pulse_unit {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α : ℝ) :
+theorem pulse_unit {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α : ℝ) :
     normSq (pulse u α) = 1 := by
   rw [pulse, normSq_add, normSq_coe, normSq_smul, hu]
   simp [Real.cos_sq_add_sin_sq]
 
-private theorem relative_unit {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
+theorem relative_unit {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
     (α β : ℝ) : normSq (relative u v α β) = 1 := by
   simp [relative, map_mul, pulse_unit hu, pulse_unit hv]
 
@@ -143,7 +144,7 @@ private theorem chord_eq_commutator {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv 
           simp only [mul_assoc]
         _ = _ := by rw [hp, hq, one_mul, mul_one]; rfl
 
-private theorem perpendicular_unit (w : ℍ[ℝ]) :
+theorem perpendicular_unit (w : ℍ[ℝ]) :
     ∃ x : ℍ[ℝ], IsUnitPure x ∧ axisDot w x = 0 := by
   by_cases h : w.imI ^ 2 + w.imJ ^ 2 = 0
   · have hi : w.imI = 0 := by nlinarith [sq_nonneg w.imJ]

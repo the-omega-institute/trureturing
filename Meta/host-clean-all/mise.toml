@@ -1,0 +1,23 @@
+# Host artifact owner 3f5117b799852a2ef4e88fa98df66ad1ef4c07de
+[tools."http:trureturing-host-cleanup"]
+version = "0.1.0-alpha.2.pr.532"
+bin = "trureturing-host-cleanup"
+
+[tools."http:trureturing-host-cleanup".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/host-cleanup-v0.1.0-alpha.2.pr.532/trureturing-host-cleanup-linux-x86_64.tar.gz"
+checksum = "sha256:684756e81c3065be6138c71d657e265dd26b0d8110dc4573849ddfb6e9d5d346"
+
+[tools."http:trureturing-host-cleanup".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/host-cleanup-v0.1.0-alpha.2.pr.532/trureturing-host-cleanup-linux-aarch64.tar.gz"
+checksum = "sha256:c479385e5044eed2d96a05dea6d330f39c36c653d364addf33416b62e3ade633"
+
+[tools."http:trureturing-host-cleanup".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/host-cleanup-v0.1.0-alpha.2.pr.532/trureturing-host-cleanup-macos-aarch64.tar.gz"
+checksum = "sha256:c6718d86bacae74553f27f6ff040094470c34c6c4ab358fa590ad3badcbef059"
+
+# Registered worktree owner
+[tools."cargo:chrono-harness/chrono-harness-worktree"]
+version = "rev:b803a9abec58702ef7449cc99657db648848410a"
+crate = "chrono-worktree"
+bin = "chrono-worktree"
+locked = "true"

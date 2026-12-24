@@ -143,7 +143,8 @@ theorem fixed_marginals (x : Perturbation) :
     rw [Finset.sum_comm]
     simp [← Finset.mul_sum, rectangle_column_zero]
 
-private theorem inside_coefficient (x : Perturbation) (r : Interior) :
+/-- Interior cells recover their own rectangle coordinates. -/
+theorem inside_coefficient (x : Perturbation) (r : Interior) :
     cellChange x r.1.succ r.2.succ = x r := by
   classical
   unfold cellChange

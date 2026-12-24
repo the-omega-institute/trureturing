@@ -268,7 +268,7 @@ private theorem detourFormula_leaf {d n : ℕ} (y : Vertex d n) :
   · simp only [he, ite_false]
     split <;> omega
 
-private theorem isGreatest_pathLengths {d n : ℕ} (x y : Vertex d n) :
+theorem isGreatest_pathLengths {d n : ℕ} (x y : Vertex d n) :
     IsGreatest (pathLengths x y) (detourFormula x y) := by
   induction n with
   | zero =>
@@ -417,7 +417,7 @@ private def tailPart (d n : ℕ) (T : Finset ℕ) : Finset (Vertex d n) :=
 private def mixedSet {d n : ℕ} (q : Vertex d n) (T : Finset ℕ) : Finset (Vertex d n) :=
   insert q (tailPart d n T)
 
-private def Feasible (d n : ℕ) (T : Finset ℕ) : Prop :=
+def Feasible (d n : ℕ) (T : Finset ℕ) : Prop :=
   (∀ i ∈ T, 1 ≤ i ∧ i ≤ n) ∧
     (∀ i ∈ T, ∀ j ∈ T, ∀ k : ℕ, 2 * k = i + j → k ∈ T) ∧
     (∀ i ∈ T, ∀ k : ℕ, i = d + 2 * k → k ∈ T)
@@ -426,7 +426,7 @@ private theorem mixed_collision_iff (d i k : ℕ) (hd : 0 < d) :
     (i - k) + (k - i) = d + k ↔ i = d + 2 * k := by
   omega
 
-private theorem midpoint_collision_iff (i j k : ℕ) (hij : i ≠ j) :
+theorem midpoint_collision_iff (i j k : ℕ) (hij : i ≠ j) :
     (i - k) + (k - i) = (j - k) + (k - j) ↔ 2 * k = i + j := by
   omega
 
@@ -670,7 +670,7 @@ private theorem consecutive_gaps_eq {d n : ℕ} {T : Finset ℕ} (hT : Feasible 
   · omega
   · exact (hgap₂ v hv hgt (by omega)).elim
 
-private theorem feasible_progression {d n : ℕ} {T : Finset ℕ}
+theorem feasible_progression {d n : ℕ} {T : Finset ℕ}
     (hT : Feasible d n T) (hsize : 2 ≤ T.card) :
     ∃ a c : ℕ, c % 2 = 1 ∧
       ∀ j : ℕ, j ∈ T ↔ ∃ r < T.card, j = a + r * c := by

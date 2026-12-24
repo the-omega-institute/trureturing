@@ -1,20 +1,22 @@
-# Lean deposit source 714089675387d946deaccf9ee77afe482270682a
+# Lean deposit source f5f1e7a6189b5f16c33ef3b607e87628c0038152
 [tools."http:trureturing-lean-deposit"]
-version = "0.1.0-alpha.4.pr.195"
+version = "0.1.0-alpha.40.pr.521"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-lean-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.4.pr.195/trureturing-lean-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:d69a450d4d37b5c397dad1f213dc468df7b4b3be672512b2733dadc4ffe37df7"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.40.pr.521/trureturing-lean-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:d54efe1680f212fbcce10985b6b51895a69716edbd1f0e1c38bc6bfd180ba099"
 
 [tools."http:trureturing-lean-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.4.pr.195/trureturing-lean-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:cbb6ad9a889a3651963c7d6fd679e8380b0cb69affec3179d04a07d5363c8c8c"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.40.pr.521/trureturing-lean-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:4d6e4e34b594b190b96829bf6645a45c0ebe1cf3b1f2e37430d7a56b0fd20344"
 
 [tools."http:trureturing-lean-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.4.pr.195/trureturing-lean-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:00cfbd11eecbfdd4f928c55f50214383e1fe117a88f4499c0616fc49def64759"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.40.pr.521/trureturing-lean-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:e05de68fe3045d8ff489973c5ebb5f65fad0e9cd1b1d7a19655a384203d72234"
 
 [vars]
-filemap_dag_ledger_align_writer_sha256 = "92816019ff81d1d7193eb3224be3bd6a823e9fc3b34bccbe9877e55fc57efb9a"
+filemap_lean_deposit_sha256_linux_arm64 = "def49af4cd65d88674b566de19fc32c5a6335a91724adf0ff894089fff97c338"
+filemap_lean_deposit_sha256_linux_x64 = "15c50d1d912e043320673d14f589cce87e12239b2c9768067817a262f424b92c"
+filemap_lean_deposit_sha256_macos_arm64 = "cbcf056b177323b8b1b260b85c632acf18a8b2ed0be62db7b8d6994b6d53dd8b"

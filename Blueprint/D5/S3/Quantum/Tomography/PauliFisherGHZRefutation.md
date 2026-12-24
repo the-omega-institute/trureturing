@@ -6,6 +6,10 @@ GHZ phase tangents refute a uniform lower bound for mean Pauli Fisher informatio
 
 The complete Pauli outcome record for a GHZ state reduces to a signed parity in either equatorial quadrature, and settings containing Z carry no phase information. For dephased GHZ states with visibility in a fixed interval contained in (0,1), the sharp asymptotic minimax phase risk depends on whether settings are uniform, optimized in advance, or adapted to earlier records. The comparison uses independent copies and squared wrapped phase loss.
 
+When the target is a known graph state, the stabilizers readable in one product Pauli setting test the restriction of the error syndrome to their span. For every graph and every fixed positive deficit from a gap of two thirds, a randomized polynomial-time construction uses linearly many settings and reaches the desired gap with high probability.
+
+The construction swaps adjacent conditional Pauli eliminations while preserving the refined setting. These swaps allow a uniform three-axis update. The resulting entropy increments control worst-case acceptance at a uniformly sampled time. The Li, Wu, Li and Zhu Library entry gives the proof and the setting bound.
+
 **Definition 1.1 (Single-qubit Pauli eigenvectors).**
 
 $$\forall (s: \operatorname{Fin}\left(3\right)), (\forall (o: \operatorname{Fin}\left(2\right)), (\forall (b: \operatorname{Fin}\left(2\right)), ((\operatorname{D5.S3.Quantum.Tomography.PauliFisherGHZRefutation.pauliEigen}\left(s, o, b\right): \mathbb{C}) = \operatorname{D5.S3.Quantum.Magic.WignerDistanceMinimum.eigenVector}\left(\operatorname{ite}\left(s = (2: \operatorname{Fin}\left(3\right)), \operatorname{D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.Pauli.Z}, \operatorname{ite}\left(s = (0: \operatorname{Fin}\left(3\right)), \operatorname{D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.Pauli.X}, \operatorname{D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.Pauli.Y}\right)\right), o, b\right))))$$

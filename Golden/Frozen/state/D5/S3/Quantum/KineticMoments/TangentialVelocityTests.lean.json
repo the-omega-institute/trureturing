@@ -1,0 +1,1 @@
+{"statement_id":"sha256:81e9beb0a49e1b1875fec289cdaae9dbbb725af4b66fc241b4be07f687f259a6","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),14:KineticMoments),23:TangentialVelocityTests),14:weighted_tests)","kind":"theorem","libraries":["Init","Mathlib"],"axioms":["Quot.sound","propext"]}]}

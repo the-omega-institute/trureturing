@@ -1,0 +1,1 @@
+{"statement_id":"sha256:e8de184b19cb66719724dcbfa2d37afca7f521f9f50c92683dbdbbe4f46b44e4","declarations":[{"declaration_name_key":"ns(n0,31:plusBlockMassAfterSquare_bounds)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

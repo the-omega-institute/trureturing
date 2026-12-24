@@ -51,4 +51,4 @@ Under the stated L² and column-Gram identity hypotheses, the integral operator 
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_basis_sq`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_gram`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_trace_star_mul`
-- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/NullDiamondKernelHS](../NullConeGravity/NullDiamondKernelHS.md)
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/IntegralKernel/Composition](../NullConeGravity/IntegralKernel/Composition.md)

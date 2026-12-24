@@ -13,6 +13,12 @@ triage: anchor
 
 # Carlitz and Riordan's even central factorial numbers
 
+## Verified locator
+
+[Canadian Journal of Mathematics 15 (1963), pp. 94–100, DOI 10.4153/CJM-1963-010-8](https://doi.org/10.4153/CJM-1963-010-8) · [Published text, equations (9)–(10), p. 95, and equation (18), p. 97](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0008414X00029278)
+
+## Mathematical results
+
 Carlitz and Riordan define $K_{a-1,r}$ for $a\ge r\ge1$ by the expansion of $z^{2a}$ in the central factorial basis in equation (9). Equation (10) gives $K_{a-1,r}=\delta^{2r}z^{2a}|_{z=0}/(2r)!$, where $\delta f(z)=f(z+1/2)-f(z-1/2)$. With $A_{j,r}=S(j,r)$, the ordinary generating functions (14) and (15) give their equation (18)
 
 $$

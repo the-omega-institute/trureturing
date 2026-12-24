@@ -52,7 +52,7 @@ theorem pair_floor_of_orders (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b)
     have h₂R : (3 : ℝ) ≤ b := by exact_mod_cast h₂
     nlinarith [mul_nonneg (sub_nonneg.mpr h₁R) (sub_nonneg.mpr h₂R)]
 
-private theorem pair_upper (a b : ℕ) (u : Fin (a+1) × Fin (b+1)) (t : ℝ) :
+theorem pair_upper (a b : ℕ) (u : Fin (a+1) × Fin (b+1)) (t : ℝ) :
     ‖amplitude (pairGraph a b) u t‖ ≤ 1 := by
   rw [pairGraph, pair_amplitude, norm_div]
   have hcast (k : ℕ) : ‖(k : ℂ) + 1‖ = (k : ℝ) + 1 := by

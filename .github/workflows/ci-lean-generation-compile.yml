@@ -89,17 +89,50 @@ jobs:
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
       COMPILER_RECEIPT_DIGEST: ${{ inputs.receipt_digest }}
     steps:
+      - name: Check out the protected compiler publisher verifier pin
+        if: inputs.kind != 'report'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-publisher-workflow
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/compiler-active-publisher/mise.toml
+          persist-credentials: false
+      - name: Install the pinned compiler publisher verifier
+        if: inputs.kind != 'report'
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-publisher-workflow
+          MISE_DATA_DIR: ${{ runner.temp }}/compiler-publisher-mise
+        with:
+          version: 2026.11.12
+          working_directory: compiler-publisher-workflow/Meta/compiler-active-publisher
+          install_args: http:chrono-ci-publisher
+          cache: false
+          env: false
+          export_path: false
+      - name: Preserve the protected compiler publisher verifier
+        if: inputs.kind != 'report'
+        working-directory: compiler-publisher-workflow/Meta/compiler-active-publisher
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-publisher-workflow
+          MISE_DATA_DIR: ${{ runner.temp }}/compiler-publisher-mise
+        run: |
+          set -euo pipefail
+          verifier=$(mise which --tool http:chrono-ci-publisher chrono-ci)
+          test -x "$verifier"
+          mkdir -p "$RUNNER_TEMP/compiler-publisher"
+          install -m 0555 "$verifier" "$RUNNER_TEMP/compiler-publisher/chrono-ci"
       - name: Verify the dispatching compiler publisher
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          CHRONO_PUBLISHER_POLICY: >-
+            {"workflow": ".github/workflows/cache-release-publish.yml", "default_branch": "dev", "automatic_events": ["push", "schedule"], "manual_actor": "loning"}
         run: |
-          # Fetch the verifier at the protected workflow's immutable revision, outside the source checkout.
-          curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
-            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/compiler-release-coordinator.py" \
-            --output "$RUNNER_TEMP/compiler-publisher.py"
-          python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
+          exec "$RUNNER_TEMP/compiler-publisher/chrono-ci" verify-active-publisher \
+            "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT" "$COMPILER_SOURCE" "$COMPILER_BATCH"
       - name: Download the parent pin and attempt plan
         if: inputs.kind != 'report'
         uses: actions/download-artifact@v8
@@ -133,7 +166,7 @@ jobs:
           ' "$RUNNER_TEMP/module-plan.json" >> "$GITHUB_OUTPUT"
       - name: Check out shard assembly inputs
         if: steps.assignment.outputs.assemble_only == 'true'
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
           sparse-checkout: |
@@ -141,7 +174,7 @@ jobs:
             Meta
             tools
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: steps.assignment.outputs.assemble_only != 'true'
         with:
           ref: ${{ inputs.source }}
@@ -160,7 +193,7 @@ jobs:
           fi
       - name: Check out the pinned Reg interface for shard verification
         if: steps.shard-reg.outputs.revision != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: the-omega-institute/trureturing-harness-lean
           ref: ${{ steps.shard-reg.outputs.revision }}
@@ -169,8 +202,11 @@ jobs:
             reg-interface
             tools/lean-inspector-interface
           persist-credentials: false
+      - name: Initialize the Lake workspace for shard assembly
+        if: steps.assignment.outputs.assemble_only == 'true'
+        run: mkdir -p .lake
       - name: Check out the Reg installation configuration from the workflow revision
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: reg-interface-workflow
@@ -181,7 +217,9 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
             /Meta/compiler-producer/mise.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+            /Meta/compiler-worker-selection/mise.toml
+            /Meta/analysis-managed-lean-selector/mise.toml
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -190,26 +228,13 @@ jobs:
           version: 2026.11.12
           working_directory: reg-interface-workflow/.config/mise/conf.d
           cache: false
-      - name: Install the source's pinned tools
-        if: hashFiles('Meta/tools-release.json') != ''
-        env:
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
-        run: |
-          if [[ "$COMPILER_SOURCE" == "$WORKFLOW_SHA" ]]; then
-            python3 .github/scripts/install-tools.py
-          else
-            curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
-              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/install-report-tools.sh" \
-              --output "$RUNNER_TEMP/install-source-tools.sh"
-            bash "$RUNNER_TEMP/install-source-tools.sh" --source-only
-          fi
       - uses: actions/download-artifact@v8
         if: inputs.kind == 'report'
         with:
           name: module-plan-${{ inputs.source }}
           path: ${{ runner.temp }}
           digest-mismatch: error
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         if: steps.assignment.outputs.assemble_only != 'true'
         with:
           global-json-file: global.json
@@ -217,32 +242,42 @@ jobs:
       - name: Select the producer built for this source and parent attempt
         id: producer
         if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true'
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta/compiler-worker-selection
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_AUTO_INSTALL: "1"
         run: |
+          driver="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/compiler-worker-selection"
+          profile="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/compiler-producer"
           bundle="$RUNNER_TEMP/compiler-parent/compiler-resume-plan-$COMPILER_PARENT_ATTEMPT/compiler-producer"
-          if [[ -d "$bundle" ]] &&
-             [[ "$(cat "$bundle/source")" == "$(git rev-parse HEAD)" &&
-                "$(cat "$bundle/tools-pin")" == "$(jq -er .sha256 Meta/tools-release.json)" &&
-                "$(cat "$bundle/parent-run")" == "$COMPILER_PARENT_RUN" &&
-                "$(cat "$bundle/parent-attempt")" == "$COMPILER_PARENT_ATTEMPT" ]] &&
-             (cd "$bundle" && sha256sum --check --status SHA256SUMS); then
-            producer="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C reg-interface-workflow/Meta/compiler-producer exec http:trureturing-compiler-producer -- trureturing-compiler-publication probe-producer "$bundle")"
-            if [[ -n "$producer" ]]; then
-              echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
-              echo 'ready=true' >> "$GITHUB_OUTPUT"
-            fi
+          producer="$(mise -C "$driver" exec http:trureturing-compiler-worker-selection -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+            trureturing-compiler-publication select-worker-parent "$profile" "$bundle" "$GITHUB_WORKSPACE" "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT")"
+          if [[ -n "$producer" ]]; then
+            printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$producer" >> "$GITHUB_ENV"
+            printf 'ready=true\n' >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.assignment.outputs.assemble_only != 'true' && steps.producer.outputs.ready != 'true'
+      - name: Select the published compiler producer for the retired source
+        if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true' && steps.producer.outputs.ready != 'true'
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta/compiler-worker-selection
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_AUTO_INSTALL: "1"
         run: |
-          project=tools/StrataLint.Lean/StrataLint.Lean.csproj
-          make -C tools dotnet DOTNET_PROJECT="$project"
-          if [[ "$COMPILER_BATCH_PHASE" == units ]] &&
-             producer=$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath) &&
-             [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]; then
-            echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
-          fi
+          driver="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/compiler-worker-selection"
+          profile="$GITHUB_WORKSPACE/Meta/lean-cache-ensure"
+          selector_profile="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/analysis-managed-lean-selector"
+          producer="$(mise -C "$driver" exec http:trureturing-compiler-worker-selection -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+            trureturing-compiler-publication select-worker-managed "$profile" "$selector_profile")"
+          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$producer" >> "$GITHUB_ENV"
       - name: Install dependency cache tools from the selected Lean source
         if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/publication-dependency-cache
@@ -251,22 +286,19 @@ jobs:
           env: false
       - id: keys
         env:
-          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-          fi
+          test -f Meta/publication-dependency-cache/mise.toml
           mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         if: steps.keys.outputs.elan_key != ''
         continue-on-error: true
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: reg-interface-workflow/Meta/analysis-toolchain
@@ -280,7 +312,7 @@ jobs:
           mise -C reg-interface-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         if: steps.assignment.outputs.assemble_only != 'true' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
         with:
@@ -290,35 +322,30 @@ jobs:
       - name: Prepare the pinned mathlib dependencies
         if: steps.assignment.outputs.assemble_only != 'true'
         env:
-          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          else
-            dependency_cache_version=$(mise config get --file Meta/publication-dependency-cache/mise.toml 'tools."http:trureturing-dependency-cache".version')
-            test -n "$dependency_cache_version"
-            mise -C Meta/publication-dependency-cache exec "http:trureturing-dependency-cache@$dependency_cache_version" -- \
-              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          fi
+          dependency_cache_version=$(mise config get --file Meta/publication-dependency-cache/mise.toml 'tools."http:trureturing-dependency-cache".version')
+          test -n "$dependency_cache_version"
+          mise -C Meta/publication-dependency-cache exec "http:trureturing-dependency-cache@$dependency_cache_version" -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then lake -d Reg env true; fi
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Check out the protected report cache writer
         if: inputs.kind == 'report'
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/final-report-seed/mise.toml
+            /Meta/module-report-plan/mise.toml
+            /Meta/report-publisher-facts/mise.toml
+            /Meta/source-tool-route/mise.toml
             /Meta/omegamath-verifier/mise.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-report-cache/
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_progress.py
@@ -328,9 +355,12 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
+      - id: report_readers
+        if: inputs.kind == 'report'
+        uses: ./report-workflow/.github/actions/lean-report-cache/readers
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.kind == 'report' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -354,17 +384,22 @@ jobs:
           mise trust "$profile/mise.toml"
           mise -C "$profile" install http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime
           reader_root="$(mise -C "$profile" where http:trureturing-compiled-judge-runtime)"
+          plan="$GITHUB_WORKSPACE/report-workflow/Meta/module-report-plan"
+          mise trust "$plan/mise.toml"
+          mise -C "$plan" install http:trureturing-compiler-cache
+          TRURETURING_REPORT_TARGETS="$(mise -C "$plan" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
+          export TRURETURING_REPORT_TARGETS
           mise -C "$profile" exec http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-final-report-seed \
             --reader-root "$reader_root" \
             --helpers "$GITHUB_WORKSPACE/report-workflow/.github/scripts" \
             --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
-      - if: inputs.kind == 'report'
-        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Build and cache each verified report shard
         if: inputs.kind == 'report'
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:
+          PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           MODULE_LANE: ${{ matrix.lane }}
@@ -373,21 +408,21 @@ jobs:
           operation: finalize-lane
       - name: Check out the protected compiler checkpoint transport
         if: inputs.kind != 'report' && inputs.source != github.workflow_sha
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: compiler-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/scripts/install-release-tools.sh
+            /.github/scripts/bind-compiler-checkpoints.sh
             /.github/actions/lean-cache-shards/
           persist-credentials: false
       - name: Install the checkpoint transport for the historical source
         if: inputs.kind != 'report' && inputs.source != github.workflow_sha
-        run: bash compiler-workflow/.github/scripts/install-release-tools.sh --compiler-checkpoints-only
+        run: bash compiler-workflow/.github/scripts/bind-compiler-checkpoints.sh
       - name: Check out the protected compiler shard publisher pin
         if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: compiler-upload-workflow
@@ -396,7 +431,7 @@ jobs:
           persist-credentials: false
       - name: Install the compiler shard publisher
         if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
@@ -417,7 +452,28 @@ jobs:
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
+          CHRONO_PUBLISHER_POLICY: >-
+            {"workflow": ".github/workflows/cache-release-publish.yml", "default_branch": "dev", "automatic_events": ["push", "schedule"], "manual_actor": "loning"}
+        run: |
+          exec "$RUNNER_TEMP/compiler-publisher/chrono-ci" verify-active-publisher \
+            "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT" "$COMPILER_SOURCE" "$COMPILER_BATCH"
+      - name: Resolve the compiler source's pinned Reg tools
+        if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        shell: bash
+        working-directory: .config/mise/conf.d
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/.config/mise/conf.d
+        run: |
+          mise install http:trureturing-interface-inventory
+          inventory=$(mise which trureturing-interface-inventory --tool http:trureturing-interface-inventory)
+          manifest=$(mise which trureturing-reg-manifest --tool http:trureturing-interface-inventory)
+          [[ "$inventory" == /* && -x "$inventory" && "$manifest" == /* && -x "$manifest" ]]
+          {
+            printf 'TRURETURING_INTERFACE_INVENTORY=%s\n' "$inventory"
+            printf 'TRURETURING_REG_MANIFEST=%s\n' "$manifest"
+          } >> "$GITHUB_ENV"
       - name: Complete the parent compiler assignment
         if: inputs.kind != 'report'
         uses: ./.github/actions/lean-cache-shards
@@ -429,7 +485,7 @@ jobs:
         with:
           kind: compiler
           operation: compiler-assigned
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: inputs.kind != 'report'
         with:
           name: compiler-result-${{ inputs.parent_attempt }}-${{ matrix.batch || inputs.batch }}

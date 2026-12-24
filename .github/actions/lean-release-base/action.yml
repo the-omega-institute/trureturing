@@ -22,21 +22,21 @@ inputs:
 outputs:
   found:
     description: A compatible snapshot was found
-    value: ${{ steps.base.outputs.found }}
+    value: ${{ steps.registered_select.outputs.found || steps.registered_install.outputs.found || steps.base.outputs.found }}
   tag:
     description: Selected Release tag
-    value: ${{ steps.base.outputs.tag }}
+    value: ${{ steps.registered_select.outputs.tag || steps.registered_install.outputs.tag || steps.base.outputs.tag }}
   producer:
     description: Selected producer commit
-    value: ${{ steps.base.outputs.producer }}
+    value: ${{ steps.registered_select.outputs.producer || steps.registered_install.outputs.producer || steps.base.outputs.producer }}
   manifest:
     description: Selected manifest digest
-    value: ${{ steps.base.outputs.manifest_sha256 }}
+    value: ${{ steps.registered_select.outputs.manifest_sha256 || steps.registered_install.outputs.manifest_sha256 || steps.base.outputs.manifest_sha256 }}
 runs:
   using: composite
   steps:
     - id: verification_selector
-      if: inputs.operation == 'select-base' && inputs.mode == 'verification'
+      if: inputs.operation == 'select-base' && inputs.mode == 'verification' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -46,21 +46,40 @@ runs:
         install_args: http:trureturing-compiler-cache
         cache: false
         env: false
-    - id: verification_installer
-      if: inputs.operation == 'install-base' && inputs.mode == 'verification'
+    - name: Install the released compiler base reader
+      if: inputs.operation == 'install-base' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
       with:
         version: 2026.11.12
-        working_directory: Meta/verification-selected-base
+        working_directory: Meta/sparse-compiler-handoff
         install_args: http:trureturing-compiler-cache
         cache: false
         env: false
-    - id: base
+    - id: registered_select
+      if: inputs.operation == 'select-base' && env.TRURETURING_RELEASE_COMPILER_PROFILE != ''
       shell: bash
       env:
-        VERIFICATION_INSTALLER: ${{ steps.verification_installer.outcome }}
+        RELEASE_MODE: ${{ inputs.mode }}
+        PREVIOUS_COMMIT_ONLY: ${{ inputs.previous-commit-only }}
+      run: |
+        args=()
+        if [[ "$PREVIOUS_COMMIT_ONLY" == true ]]; then args+=(--previous-commit-only); fi
+        exec bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh select "$RELEASE_MODE" "${args[@]}"
+    - id: registered_install
+      if: inputs.operation == 'install-base' && env.TRURETURING_RELEASE_COMPILER_PROFILE != ''
+      shell: bash
+      env:
+        RELEASE_MODE: ${{ inputs.mode }}
+        TAG: ${{ inputs.tag }}
+        PRODUCER: ${{ inputs.producer }}
+        MANIFEST: ${{ inputs.manifest }}
+      run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh install "$RELEASE_MODE" "$TAG" "$PRODUCER" "$MANIFEST"
+    - id: base
+      if: env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
+      shell: bash
+      env:
         VERIFICATION_SELECTOR: ${{ steps.verification_selector.outcome }}
         OPERATION: ${{ inputs.operation }}
         RELEASE_MODE: ${{ inputs.mode }}
@@ -70,8 +89,7 @@ runs:
         PREVIOUS_MANIFEST: ${{ inputs.manifest }}
       run: |
         case "$RELEASE_MODE" in
-          production) ref=refs/heads/dev ;;
-          verification) ref="$GITHUB_REF" ;;
+          production|verification) ;;
           *) exit 2 ;;
         esac
         args=()
@@ -90,17 +108,13 @@ runs:
                 exec mise -C "$config" exec http:trureturing-compiler-cache -- \
                   /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication "$reader" "${args[@]}"
             fi
+            exec bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh select "$RELEASE_MODE" "${args[@]}"
             ;;
           install-base)
-            [[ -n "$PREVIOUS_TAG" && -n "$PREVIOUS_SHA" && -n "$PREVIOUS_MANIFEST" ]]
-            if [[ "$VERIFICATION_INSTALLER" == success ]]; then
-              MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
-                exec mise -C Meta/verification-selected-base exec http:trureturing-compiler-cache -- \
-                  /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication install-verification-base "$PREVIOUS_TAG" "$PREVIOUS_SHA" "$PREVIOUS_MANIFEST"
-            fi
-            args+=(--tag "$PREVIOUS_TAG" --producer "$PREVIOUS_SHA" --manifest-sha256 "$PREVIOUS_MANIFEST")
+            MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+              exec mise -C Meta/sparse-compiler-handoff exec http:trureturing-compiler-cache -- \
+                /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication \
+                install-release-base "$RELEASE_MODE" "$PREVIOUS_TAG" "$PREVIOUS_SHA" "$PREVIOUS_MANIFEST"
             ;;
           *) exit 2 ;;
         esac
-        python3 tools/scripts/worktree/lean_cache_release.py "$OPERATION" \
-          --mode "$RELEASE_MODE" --source-ref "$ref" --source-commit "$(git rev-parse HEAD)" "${args[@]}"

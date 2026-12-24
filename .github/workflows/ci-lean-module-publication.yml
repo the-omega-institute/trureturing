@@ -36,23 +36,22 @@ jobs:
     env:
       TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
             /Meta/compiler-release-catalog/mise.toml
+            /Meta/module-plan/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/source-tool-route/mise.toml
             /Meta/analysis-toolchain/mise.toml
             /.config/mise/conf.d/reg-interface.toml
@@ -93,59 +92,31 @@ jobs:
       actions: read
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github
-            Meta
-            tools
+            /lake-manifest.json
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
-            /.config/mise/conf.d/cache-inventory.toml
-            /.config/mise/conf.d/chrono-host-release.toml
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
+            /Meta/module-stage/mise.toml
             /.github/actions/lean-cache-shards/
-            /Meta/report-index-readback/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
-        with:
-          version: 2026.11.12
-          working_directory: release-workflow/.config/mise/conf.d
-          install_args: http:trureturing-reg-workspace
-          env: false
-          cache: false
-      - run: bash release-workflow/.github/scripts/install-release-tools.sh
-        env:
-          TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
           version: 2026.11.12
-          working_directory: release-workflow
-          install_args: http:trureturing-cache-inventory http:chrono-host-release
-          cache: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: inputs.kind == 'report' && hashFiles('release-workflow/Meta/report-index-readback/mise.toml') != ''
-        env:
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow
-        with:
-          version: 2026.11.12
-          working_directory: release-workflow/Meta/report-index-readback
-          install_args: http:chrono-host-release
+          working_directory: release-workflow/Meta/module-stage
+          install_args: http:trureturing-compiler-cache
+          env: false
           cache: false
       - uses: actions/download-artifact@v8
         with:
@@ -157,10 +128,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
-          TRURETURING_REPORT_READBACK_ROOT: ${{ hashFiles('release-workflow/Meta/report-index-readback/mise.toml') != '' && format('{0}/release-workflow/Meta/report-index-readback', github.workspace) || '' }}
-          TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
           MISE_CEILING_PATHS: ${{ github.workspace }}
-        uses: ./.github/actions/lean-cache-shards
+        uses: ./release-workflow/.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
           operation: module-stage
@@ -194,49 +163,29 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
-          sparse-checkout: |
-            .github
-            Meta
-            tools
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /lake-manifest.json
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
-            /.config/mise/conf.d/cache-inventory.toml
-            /.config/mise/conf.d/chrono-host-release.toml
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
+            /Meta/module-promotion/mise.toml
             /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
-        with:
-          version: 2026.11.12
-          working_directory: release-workflow/.config/mise/conf.d
-          install_args: http:trureturing-reg-workspace
-          env: false
-          cache: false
-      - run: bash release-workflow/.github/scripts/install-release-tools.sh
-        env:
-          TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
           version: 2026.11.12
-          working_directory: release-workflow
-          install_args: http:trureturing-cache-inventory http:chrono-host-release
+          working_directory: release-workflow/Meta/module-promotion
+          install_args: http:trureturing-compiler-cache
+          env: false
           cache: false
       - name: Publish the verified index
         env:
@@ -244,9 +193,8 @@ jobs:
           LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
-          TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
           MISE_CEILING_PATHS: ${{ github.workspace }}
-        uses: ./.github/actions/lean-cache-shards
+        uses: ./release-workflow/.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
           operation: module-promote

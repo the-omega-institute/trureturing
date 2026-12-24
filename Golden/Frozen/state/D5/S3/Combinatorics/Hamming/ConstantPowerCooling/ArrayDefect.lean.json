@@ -1,0 +1,1 @@
+{"statement_id":"sha256:62f732e89a8238f0d3d67037fe062041bf7db860f57a031d17192a5ad83b2513","declarations":[{"declaration_name_key":"ns(ns(n0,11:CPECCBridge),12:array_defect)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

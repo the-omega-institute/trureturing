@@ -30,3 +30,14 @@ operator and applying the p=1 partial-trace bound yields the Ky Fan step of
 equation (36.5). Compression and the d-fold repeated source Schmidt spectrum
 are separate steps. The paper does not prove the sector-overlap estimate, the
 reference-labelled channel test, or the full product-channel optimum.
+
+For a finite tracial conditional expectation, a rank-k reference projector
+lifts through a multiplicity factor of dimension a_j to rank ka_j. The p=1
+bound gives the block Ky Fan estimate Σ_(i≤ka_j) λ_i(σ_j). Summing over blocks
+and aligning purifications gives the attainable spectrum
+g_k=Σ_j Σ_((k−1)a_j<i≤ka_j) λ_i(σ_j), with descending subnormalized spectra and
+zero padding. The minimum compatible entropy is H(g). The squared minimax
+Hilbert–Schmidt radius is Σ_k g_k²−Tr(σ²) and the minimax forward
+relative-entropy loss is S(σ)−H(g). The two estimators both return σ=E(ρ).
+[Blueprint](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md) ·
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1790)

@@ -361,9 +361,9 @@ private noncomputable def correctedRestrict (hl : Function.Surjective label) (a 
     rw [(restrictDerivation μ b label w hn hsq hsep a).map_lie,
       (classDiagonal μ b label w hn hsq hw hsep hl a).map_lie]
     have hc (u v : k) : ⁅u,v⁆ = 0 := by simp [Ring.lie_def, mul_comm]
-    simp only [hc, zero_smul, sub_zero, lie_sub, sub_lie, lie_smul, smul_lie]
-    simp only [Ring.lie_def, mul_one, one_mul, sub_self, smul_zero, sub_zero,
-      zero_sub, neg_zero]
+    simp only [hc, zero_smul, sub_zero, lie_sub, sub_lie]
+    simp only [Ring.lie_def, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, mul_one, one_mul,
+      smul_smul, mul_comm, sub_self, sub_zero, zero_sub, neg_zero]
 
 include hn hsq hw hsep in
 private theorem correctedRestrict_mem_preserver [CharZero k]

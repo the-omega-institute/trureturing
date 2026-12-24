@@ -1,0 +1,201 @@
+/- GID: D5/S3/Quantum/AURICOmega/OneCopyReadout/ExactStochasticLaws
+   generality: G
+   mirror-B: D5/B/S3/Quantum/AURICOmega/OneCopyReadout/ExactStochasticLaws
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Exact canonical success branches and stochastic column laws for one input copy. -/
+
+import D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausDichotomy
+import D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
+import D5.S3.Quantum.Matrix.AbedNikolaevaNovikovAFDensityBound
+
+namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
+
+open Dichotomy (canonicalAction)
+open OrderedSlots (slots weighted probabilityColumns identityColumn)
+
+noncomputable section
+
+namespace SuccessBranches
+open scoped _root_.Matrix BigOperators ComplexOrder MatrixOrder
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+omit [DecidableEq I] in
+private theorem trace_pair_im_zero (E X : Matrix I I ℂ)
+    (effect : E.IsHermitian) (state : X.IsHermitian) : 0 = (E * X).trace.im := by
+  symm
+  apply Complex.conj_eq_iff_im.mp
+  change star (E * X).trace = (E * X).trace
+  rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, state.eq, effect.eq,
+    Matrix.trace_mul_comm]
+
+private theorem trace_pair_nonnegative (E X : Matrix I I ℂ) (effect : E.PosSemidef)
+    (state : X.PosSemidef) : 0 ≤ (E * X).trace :=
+  Complex.nonneg_iff.mpr ⟨RHLinalg.trace_mul_nonneg_of_posSemidef effect state,
+    trace_pair_im_zero E X effect.isHermitian state.isHermitian⟩
+
+private theorem trace_pair_positive (E X : Matrix I I ℂ) (effect : E.PosDef)
+    (state : X.PosSemidef) (nonzero : X ≠ 0) : 0 < (E * X).trace := by
+  apply Complex.pos_iff.mpr
+  refine ⟨?_, trace_pair_im_zero E X effect.isHermitian state.isHermitian⟩
+  exact D5.S3.Quantum.Matrix.AbedNikolaevaNovikovAFDensityBound.trace_pair_pos
+    E X effect state nonzero
+
+/-- An effect in the interval (0,I] yields a positive, trace-nonincreasing
+success probability for every input density. -/
+theorem fixed_success_probability (E τ X : Matrix I I ℂ)
+    (effect : E.PosDef) (bounded : ((1 : Matrix I I ℂ) - E).PosSemidef)
+    (output_trace : τ.trace = 1) (state : X.PosSemidef) (trace : X.trace = 1) :
+    0 < ((E * X).trace • τ).trace ∧ ((E * X).trace • τ).trace ≤ 1 := by
+  have nonzero : X ≠ 0 := by
+    intro h
+    simp [h] at trace
+  have lower := trace_pair_positive E X effect state nonzero
+  have upper := trace_pair_nonnegative (1 - E) X bounded state
+  rw [Matrix.sub_mul, one_mul, Matrix.trace_sub, trace] at upper
+  simp only [Matrix.trace_smul, smul_eq_mul, output_trace, mul_one]
+  exact ⟨lower, sub_nonneg.mp upper⟩
+
+/-- A scaled unitary gives the same probability on every input density. -/
+private theorem unitary_success_probability (U X : Matrix I I ℂ) (α : ℝ)
+    (unitary : U ∈ Matrix.unitaryGroup I ℂ) (trace : X.trace = 1) :
+    (((α : ℂ) • (U * X * Uᴴ))).trace = (α : ℂ) := by
+  have h := Matrix.mem_unitaryGroup_iff'.mp unitary
+  rw [Matrix.star_eq_conjTranspose] at h
+  rw [Matrix.trace_smul, Matrix.trace_mul_cycle, h, one_mul, trace, smul_eq_mul, mul_one]
+
+end SuccessBranches
+
+namespace OrderedReadout
+open scoped _root_.Matrix BigOperators ComplexOrder MatrixOrder CStarAlgebra
+open Dichotomy (completely_positive_readout_dichotomy)
+open OrderedSlots (monomial_slots identity_column_conditions constant_column_conditions)
+open SuccessBranches (fixed_success_probability unitary_success_probability)
+
+variable {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+
+/-- The successful CP branch reads the specified ordered slots on every density input. -/
+def SuccessReadout (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
+    (K : I × I → I → I → ℝ) : Prop :=
+  ∀ X : Matrix I I ℂ, X.PosSemidef → X.trace = 1 →
+    (0 < (canonicalAction Φ X).trace ∧ (canonicalAction Φ X).trace ≤ 1) ∧
+    ∀ o, weighted (K o) X = slots (canonicalAction Φ X) o.1 o.2
+
+/-- Relabel the output slots by the same permutation on both coordinates. -/
+def reindex (p : Equiv.Perm I) (K : I × I → I → I → ℝ) : I × I → I → I → ℝ :=
+  fun o => K (p o.1,p o.2)
+
+/-- The stochastic column conditions in the coordinates of a monomial branch. -/
+def PermutationColumns (K : I × I → I → I → ℝ) : Prop :=
+  (∀ o a, K o a a = identityColumn o a a) ∧
+  (∀ a b, a ≠ b → ∃ t : ℝ, t ∈ Set.Icc 0 1 ∧
+      K (a,b) a b = t ∧ K (a,b) b a = 1-t ∧ K (b,a) a b = 1-t ∧ K (b,a) b a = t ∧
+      ∀ o, o ≠ (a,b) → o ≠ (b,a) → K o a b = 0 ∧ K o b a = 0)
+
+/-- The stochastic column conditions for preparation of the fixed state. -/
+def FixedColumns (K : I × I → I → I → ℝ) (τ : Matrix I I ℂ) : Prop :=
+  (∀ o a, K o a a = slots τ o.1 o.2) ∧
+  (∀ o a b, a ≠ b → K o a b + K o b a = 2 * slots τ o.1 o.2)
+
+private theorem slots_smul (c : ℂ) (nonzero : c ≠ 0) (X : Matrix I I ℂ) (i j : I) :
+    slots (c • X) i j = slots X i j := by
+  change Complex.normSq ((c • X) i j) / PurityPolynomial.matrixPurity (c • X) =
+    Complex.normSq (X i j) / PurityPolynomial.matrixPurity X
+  rw [PurityPolynomial.matrixPurity_smul]
+  change Complex.normSq (c * X i j) /
+    (Complex.normSq c * PurityPolynomial.matrixPurity X) = _
+  rw [Complex.normSq_mul, mul_div_mul_left _ _ (fun h =>
+    nonzero (Complex.normSq_eq_zero.mp h))]
+
+private theorem monomial_law
+    (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
+    (K : I × I → I → I → ℝ) (probability : probabilityColumns K)
+    (p : Equiv.Perm I) (α : ℝ) (U : Matrix I I ℂ) (positive : 0 < α) (bounded : α ≤ 1)
+    (unitary : U ∈ Matrix.unitaryGroup I ℂ) (support : ∀ r j, r ≠ p j → U r j = 0)
+    (action : ∀ X, canonicalAction Φ X = (α : ℂ) • (U * X * Uᴴ)) :
+    SuccessReadout Φ K ↔ PermutationColumns (reindex p K) := by
+  have reindexed : probabilityColumns (reindex p K) := by
+    refine ⟨fun o a b => probability.1 _ a b, fun a b => ?_⟩
+    let q := Equiv.prodCongr p p
+    change (∑ o, K (q o) a b) = 1
+    rw [Equiv.sum_comp q (fun o => K o a b)]
+    exact probability.2 a b
+  have normalized (X : Matrix I I ℂ) (i j : I) :
+      slots (canonicalAction Φ X) (p i) (p j) = slots X i j := by
+    rw [action, slots_smul _ (Complex.ofReal_ne_zero.mpr positive.ne')]
+    exact monomial_slots p U X unitary support i j
+  have columns := identity_column_conditions (reindex p K) reindexed
+  constructor
+  · intro success
+    apply columns.mp
+    intro X pos trace o
+    exact ((success X pos trace).2 (p o.1,p o.2)).trans (normalized X o.1 o.2)
+  · intro cond X pos trace
+    have success := unitary_success_probability U X α unitary trace
+    refine ⟨?_, fun o => ?_⟩
+    · rw [action, success]
+      exact ⟨by exact_mod_cast positive, by exact_mod_cast bounded⟩
+    · obtain ⟨i,j⟩ := o
+      have q := columns.mpr cond X pos trace (p.symm i,p.symm j)
+      have n := normalized X (p.symm i) (p.symm j)
+      simpa only [reindex, Equiv.apply_symm_apply] using q.trans n.symm
+
+theorem fixed_law
+    (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
+    (K : I × I → I → I → ℝ) (E τ : Matrix I I ℂ) (effect : E.PosDef)
+    (bounded : ((1 : Matrix I I ℂ) - E).PosSemidef) (traceτ : τ.trace = 1)
+    (action : ∀ X, canonicalAction Φ X = (E * X).trace • τ) :
+    SuccessReadout Φ K ↔ FixedColumns K τ := by
+  have successful (X : Matrix I I ℂ) (pos : X.PosSemidef) (trace : X.trace = 1) :
+      0 < (canonicalAction Φ X).trace ∧ (canonicalAction Φ X).trace ≤ 1 := by
+    rw [action]
+    exact fixed_success_probability E τ X effect bounded traceτ pos trace
+  have normalized (X : Matrix I I ℂ) (pos : X.PosSemidef) (trace : X.trace = 1) (o : I × I) :
+      slots (canonicalAction Φ X) o.1 o.2 = slots τ o.1 o.2 := by
+    rw [action]
+    apply slots_smul
+    intro zero
+    have h := (successful X pos trace).1
+    simp [action, zero] at h
+  have columns := constant_column_conditions K (fun o => slots τ o.1 o.2)
+  constructor
+  · intro success
+    exact columns.mp (fun X pos trace o => ((success X pos trace).2 o).trans (normalized X pos trace o))
+  · intro cond X pos trace
+    exact ⟨successful X pos trace, fun o => (columns.mpr cond X pos trace o).trans (normalized X pos trace o).symm⟩
+
+/-- The exact success branches and admissible stochastic matrices for
+same-dimensional normalized squared-entry readout from one input copy. -/
+theorem exact_stochastic_laws
+    (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
+    (K : I × I → I → I → ℝ) (probability : probabilityColumns K) :
+    SuccessReadout Φ K ↔
+      (∃ (p : Equiv.Perm I) (α : ℝ) (U : Matrix I I ℂ),
+        0 < α ∧ α ≤ 1 ∧ U ∈ Matrix.unitaryGroup I ℂ ∧
+        (∀ r j, r ≠ p j → U r j = 0) ∧
+        (∀ X, canonicalAction Φ X = (α : ℂ) • (U * X * Uᴴ)) ∧
+        PermutationColumns (reindex p K)) ∨
+      (∃ E τ : Matrix I I ℂ, E.PosDef ∧ ((1 : Matrix I I ℂ) - E).PosSemidef ∧
+        τ.PosSemidef ∧ τ.trace = 1 ∧ (∀ X, canonicalAction Φ X = (E * X).trace • τ) ∧
+        FixedColumns K τ) := by
+  constructor
+  · intro success
+    have cases := completely_positive_readout_dichotomy Φ (fun i j => K (i,j))
+      (fun X pos trace i j => ((success X pos trace).2 (i,j)).symm)
+      (fun X pos trace => (success X pos trace).1)
+    rcases cases with ⟨p, α, U, positive, bounded, unitary, support, action⟩ | ⟨E, τ, effect, bounded, state, traceτ, action⟩
+    · exact Or.inl ⟨p, α, U, positive, bounded, unitary, support, action,
+        (monomial_law Φ K probability p α U positive bounded unitary support action).mp success⟩
+    · exact Or.inr ⟨E, τ, effect, bounded, state, traceτ, action,
+        (fixed_law Φ K E τ effect bounded traceτ action).mp success⟩
+  · rintro (⟨p, α, U, positive, bounded, unitary, support, action, columns⟩ |
+      ⟨E, τ, effect, bounded, _, traceτ, action, columns⟩)
+    · exact (monomial_law Φ K probability p α U positive bounded unitary support action).mpr columns
+    · exact (fixed_law Φ K E τ effect bounded traceτ action).mpr columns
+
+end OrderedReadout
+
+end
+
+end D5.S3.Quantum.AURICOmega.OneCopyReadout

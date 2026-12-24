@@ -152,7 +152,7 @@ theorem integral_mul_concave_neg_of_lobe_bound
   linarith [mul_lt_mul_of_pos_left hbound hm]
 
 
-private theorem intervalIntegral_tent_eq_slope_sub_slope
+theorem intervalIntegral_tent_eq_slope_sub_slope
     {left mid right : ℝ} {f fp fpp : ℝ → ℝ}
     (hlm : left < mid) (hmr : mid < right)
     (hf : ∀ t ∈ Icc left right, HasDerivAt f (fp t) t)

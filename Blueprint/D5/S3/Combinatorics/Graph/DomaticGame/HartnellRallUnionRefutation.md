@@ -1,0 +1,51 @@
+# Domatic game numbers of disjoint unions
+
+## Abstract
+
+Four ordered domatic game numbers determine neither starter's value on the disjoint union.
+
+**Definition 1.1 (The four-input question).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.claim`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.claim` (`✓ std3`).
+
+*Citation.* Bert L. Hartnell, Douglas F. Rall (2025). *The domatic number game played on graphs*. DOI: [10.61091/ars165-03](https://doi.org/10.61091/ars165-03). URL: <https://arxiv.org/abs/2508.10754v1>.
+
+*Commentary.*
+
+Hartnell and Rall pose the question in §6, Problem 2 on page 11 of arXiv:2508.10754v1 and Problem 6.4 on page 42 of the journal article. They ask for the two game values of a disjoint union from the two values of each component. Fix a starter. A formula for that starter would be one function of four natural numbers. Its inputs, in order, would be the Alice-start and Bob-start values of the first graph followed by the Alice-start and Bob-start values of the second graph. The function must agree with the value of the disjoint union for every pair of nonempty finite simple graphs. The claim asserts that such a function exists for at least one of the two starters.
+
+For either starter, both players use the same positive palette. Each turn assigns any palette color permanently to one uncolored vertex anywhere in the graph. Alice wins if the final coloring contains every color in every closed neighborhood. The value for a starter is the largest palette size with which Alice can force this outcome against every legal Bob play.
+
+**Theorem 1.2 (Neither starter admits a four-input formula).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/hartnell-rall-2025-domatic-disjoint-union` (refuted) by `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hartnell-rall-2025-domatic-disjoint-union","declaration_gid":"D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result","resolution_kind":"refuted"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Bert L. Hartnell, Douglas F. Rall (2025). *The domatic number game played on graphs*. DOI: [10.61091/ars165-03](https://doi.org/10.61091/ars165-03). URL: <https://arxiv.org/abs/2508.10754v1>.
+
+*Acknowledgement.* Sean English, London Swan (2026). *On the Domatic Game*. DOI: [10.48550/arXiv.2603.13522](https://doi.org/10.48550/arXiv.2603.13522). URL: <https://arxiv.org/abs/2603.13522v1>.
+
+*Commentary.*
+
+In Alice-then-Bob order, the edge has values (1, 2). The triangle and the complete bipartite graph with two parts of size three both have values (2, 2). The edge disjoint from the triangle has values (2, 1), and the edge disjoint from the bipartite graph has values (1, 2). Both pairs have connected components. The same four inputs would have to return two different outputs for Alice-start play and, independently, two different outputs for Bob-start play.
+
+The edge caps both union values at two because an endpoint has only two vertices in its closed neighborhood. On an even set paired along edges, the responder can give each pair both colors or copy the first color on each pair. In the triangle union, the starter opens at the one triangle vertex outside the pairing. Alice's opposite-color replies give a covered board when she has the responding role. Bob's same-color replies leave the separate edge monochromatic when he has that role.
+
+Hartnell and Rall give the standalone values in preprint Proposition 10 and Theorem 15 (journal Proposition 4.5 and Theorem 5.5). Their perfect-matching strategy in Lemma 3 gives the Bob-start bipartite-union win and supplies the replies after Alice opens in the triangle. Their degree-one parity bounds in Proposition 4(ii)–(iii) give both losing coordinates. These are journal Lemma 3.2 and Proposition 3.3(ii)–(iii).
+
+English and Swan give general union lemmas in §4.1 of arXiv:2603.13522v1. At empty overlap and palette two, Lemma 4.4 (B2) on page 13 gives the Bob-start triangle-union loss and Lemma 4.7 (A2) on page 14 gives its Alice-start win. Parts (B1) and (A1) of those lemmas give the Alice-start bipartite-union loss and its Bob-start win, respectively. Theorem 3.2 and Observation 3.3 on page 8 establish palette monotonicity. These published strategies and values already imply the two collisions. The formal proof checks all five pairs directly in the imported game model and derives both four-input impossibility statements. Priority for an explicit statement of both negations beyond the reviewed literature remains unverified.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.claim`
+- Truth anchor: `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result`
+- Dependency: [D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic](EnglishSwanDomatic.md)

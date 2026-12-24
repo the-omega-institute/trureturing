@@ -274,7 +274,7 @@ private theorem F_smooth {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
 def quadraticGapQuotient (f : ℝ → ℝ) (a r : ℝ) : ℝ :=
   if r = a then iteratedDeriv 2 f a / 2 else (f r - f a) / (r-a)^2
 
-private theorem quadraticGapQuotient_eq_integral {f : ℝ → ℝ} {a r : ℝ}
+theorem quadraticGapQuotient_eq_integral {f : ℝ → ℝ} {a r : ℝ}
     (ha : a ∈ Ioo 0 1) (hr : r ∈ Ioo 0 1)
     (hreg : ∀ x ∈ Ioo 0 1, ContDiffAt ℝ 2 f x) (hstat : deriv f a = 0) :
     quadraticGapQuotient f a r =
@@ -764,7 +764,7 @@ private theorem normalizedCost_eq_positiveCostPieces {t r : ℝ} (ht : t ≤ 1) 
   field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne', hS.ne']
   have hinv : s * s⁻¹ = 1 := mul_inv_cancel₀ hS.ne'
   linear_combination 4 * s⁻¹ * hsq - 4 * s * hinv
-private theorem normalizedCost_smooth_fourth_pos {t r : ℝ}
+theorem normalizedCost_smooth_fourth_pos {t r : ℝ}
     (ht : t ∈ Ioc 0 1) (hr : r ∈ Ioo 0 1) :
     ContDiffAt ℝ 4 (normalizedCost t) r ∧ 0 < iteratedDeriv 4 (normalizedCost t) r := by
   have p0 := aff3_properties ht.2 (a := 2) (b := 0) (c := 0) (by norm_num) le_rfl le_rfl hr

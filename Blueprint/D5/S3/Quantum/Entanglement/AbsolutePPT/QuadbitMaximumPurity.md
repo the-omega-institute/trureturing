@@ -28,13 +28,9 @@ $$\forall (m:Nat), \forall (n:Nat), \forall (W:Matrix\left((Fin\left(m\right)\ti
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Jennifer Ahiable; Naga Bhavya Teja Kothakonda; Andreas Winter (2026). *The geometry of absolute separability and other convex matrix properties from spectrum*. DOI: [10.48550/arXiv.2608.03390](https://doi.org/10.48550/arXiv.2608.03390). URL: <https://arxiv.org/abs/2608.03390v2>.
-
-*Acknowledgement.* Anh T. Tran (2026). *Spectral Optimization for Absolutely PPT States: Purity, Entropy, and Volume Decay*. DOI: [10.48550/arXiv.2609.18568](https://doi.org/10.48550/arXiv.2609.18568). URL: <https://arxiv.org/abs/2609.18568v1>.
-
 *Commentary.*
 
-For all natural local dimensions, second-factor partial transpose preserves positivity of a matrix in the separable cone. Each product of two positive matrices becomes the Kronecker product of the first factor and the transpose of the second, both positive; finite sums preserve positivity.
+The proof applies the general separable-cone implication `D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose.separableCone_partialTranspose_posSemidef`. Both transpose definitions exchange the second-factor indices.
 
 **Definition 1.3 (Upper bound, supremum and explicit attaining state).**
 
@@ -78,7 +74,9 @@ The proof derives necessary rank-three Bell-corner matrices from the literal APP
 - Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitMaximumPurity.norm_of_dot_eq_one`
 - Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitMaximumPurity.result`
 - Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitMaximumPurity.separableCone_partialTranspose_posSemidef`
+- Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose.separableCone_partialTranspose_posSemidef`
 - Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitSpectralPurityBound](QuadbitSpectralPurityBound.md)
 - Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitSpectralReduction](QuadbitSpectralReduction.md)
 - Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/QutritPerturbationAttainment](QutritPerturbationAttainment.md)
+- Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose](SeparablePartialTranspose.md)
 - Dependency: [D5/S3/Quantum/Entanglement/AbsoluteSeparability/LowRankRays](../AbsoluteSeparability/LowRankRays.md)

@@ -1,0 +1,16 @@
+# Source ea70870518061d510d732d75a4b2aeadffb1c46b
+[tools."http:trureturing-transcript-selfaudit"]
+version = "0.1.0-alpha.2.pr.535"
+bin = "trureturing-transcript-selfaudit"
+
+[tools."http:trureturing-transcript-selfaudit".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.535/trureturing-transcript-selfaudit-linux-aarch64.tar.gz"
+checksum = "sha256:9d6cab27a73516422f645760579d0321eef1d90cf408347e677c33bdbab0b249"
+
+[tools."http:trureturing-transcript-selfaudit".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.535/trureturing-transcript-selfaudit-linux-x86_64.tar.gz"
+checksum = "sha256:5b67ce25d477248e60ff5db9c61f9d5ca70d57490d7b6cfac68fdd36d329adb0"
+
+[tools."http:trureturing-transcript-selfaudit".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.535/trureturing-transcript-selfaudit-macos-aarch64.tar.gz"
+checksum = "sha256:e35cd4dcc74a731c9638b5eb4250fa6e9cbf27ba4d8393ce12156dc638aa6fa8"

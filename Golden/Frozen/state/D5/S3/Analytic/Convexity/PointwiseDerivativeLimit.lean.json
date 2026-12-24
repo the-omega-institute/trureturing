@@ -1,0 +1,1 @@
+{"statement_id":"sha256:a51ab1d6e10c6833d326ebc8703bc1c3790835435b2b34bcbb46e2946ae9ca69","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Analytic),9:Convexity),24:PointwiseDerivativeLimit),25:tendsto_deriv_of_convexOn)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
