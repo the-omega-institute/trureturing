@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Order-reversing involutions of subspace lattices over finite division rings. -/
+   digest: Anti-automorphisms and orthocomplements of finite subspace lattices. -/
 
 module
 
@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
-/-! # Order-reversing involutions and orthocomplements of finite subspace lattices -/
+/-! # Anti-automorphisms and orthocomplements of finite subspace lattices -/
 
 public section
 
@@ -33,47 +33,6 @@ namespace D5.S3.Geometry.FiniteGeometry.SubspaceOrthocomplements
 open Module Configuration
 
 variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
-
-section Lattice
-
-variable {perp : Submodule K V → Submodule K V} (ha : Antitone perp)
-  (hi : Function.Involutive perp)
-
-include ha hi
-
-private theorem perp_bot : perp ⊥ = ⊤ :=
-  top_le_iff.mp ((hi ⊤).ge.trans (ha bot_le))
-
-private theorem perp_eq_bot {U : Submodule K V} (h : perp U = ⊥) : U = ⊤ := by
-  rw [← hi U, h, perp_bot ha hi]
-
-private theorem perp_eq_top {U : Submodule K V} (h : perp U = ⊤) : U = ⊥ := by
-  rw [← hi U, h, ← perp_bot ha hi, hi]
-
-omit hi in
-/-- Without self-orthogonal lines, every subspace meets its image trivially. -/
-private theorem inf_perp (h : ∀ U : Submodule K V, finrank K U = 1 → ¬ U ≤ perp U)
-    (U : Submodule K V) : U ⊓ perp U = ⊥ := by
-  by_contra hne
-  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  refine h (K ∙ v) (finrank_span_singleton hv0) ?_
-  rw [Submodule.span_singleton_le_iff_mem]
-  exact ha ((Submodule.span_singleton_le_iff_mem v U).mpr hv.1) hv.2
-
-private theorem sup_perp (h : ∀ U : Submodule K V, finrank K U = 1 → ¬ U ≤ perp U)
-    (U : Submodule K V) : U ⊔ perp U = ⊤ := by
-  refine perp_eq_bot ha hi (le_bot_iff.mp ?_)
-  rw [← inf_perp ha h U]
-  exact le_inf ((ha le_sup_right).trans (hi U).le) (ha le_sup_left)
-
-/-- The image of an atom is a coatom. -/
-private theorem isCoatom_perp {U : Submodule K V} (hU : IsAtom U) : IsCoatom (perp U) := by
-  refine ⟨fun h => hU.1 (perp_eq_top ha hi h), fun W hW => ?_⟩
-  refine perp_eq_bot ha hi (hU.2 _ (lt_of_le_of_ne ((ha hW.le).trans (hi U).le) ?_))
-  rintro rfl
-  exact hW.ne (hi W)
-
-end Lattice
 
 section Plane
 
@@ -224,73 +183,41 @@ private theorem card_points (h2 : finrank K V = 2) : Nat.card (Pt K V) = Nat.car
   rw [hm]
   exact Nat.eq_of_mul_eq_mul_right (show 0 < m by omega) (by linarith)
 
-private theorem order_plane [FiniteDimensional K V] (h3 : finrank K V = 3) :
-    let _ := plane (K := K) (V := V) h3
-    ProjectivePlane.order (Pt K V) (Ln K V) = Nat.card K := by
-  intro _
-  have : Finite V := Module.finite_of_finite K
-  obtain ⟨-, -, -, l, -⟩ := ProjectivePlane.exists_config (P := Pt K V) (L := Ln K V)
-  have h := ProjectivePlane.pointCount_eq (Pt K V) l
-  have e : {p : Pt K V // p ∈ l} ≃ Pt K l.1 :=
-    { toFun := fun p => ⟨p.1.1.comap l.1.subtype, by
-        rw [← Submodule.finrank_map_subtype_eq, Submodule.map_comap_subtype,
-          inf_eq_right.mpr p.2, p.1.2]⟩
-      invFun := fun p => ⟨⟨p.1.map l.1.subtype, by
-        rw [Submodule.finrank_map_subtype_eq, p.2]⟩, Submodule.map_subtype_le _ _⟩
-      left_inv := fun p => Subtype.ext (Subtype.ext (by
-        simpa using (inf_eq_right.mpr p.2)))
-      right_inv := fun p => Subtype.ext
-        (Submodule.comap_map_eq_of_injective l.1.injective_subtype _) }
-  rw [pointCount, Nat.card_congr e, card_points l.2] at h
+/-- An anti-automorphism without self-orthogonal lines cuts a three-dimensional subspace `W` in
+planes: the image of a line of `W` meets `W` in dimension two. -/
+private theorem finrank_image {f g : Submodule K V → Submodule K V} (hf : Antitone f)
+    (hg : Antitone g) (hgf : Function.LeftInverse g f) (hfg : Function.RightInverse g f)
+    (hn : ∀ U : Submodule K V, finrank K U = 1 → ¬ U ≤ f U) {W : Submodule K V}
+    (hW : finrank K W = 3) (p : Pt K W) :
+    finrank K ((f (p.1.map W.subtype)).comap W.subtype) = 2 := by
+  set U := p.1.map W.subtype with hU
+  have hU1 : finrank K U = 1 := by rw [hU, Submodule.finrank_map_subtype_eq, p.2]
+  have hat : IsAtom U := Submodule.isAtom_iff_finrank_eq_one.mpr hU1
+  have hbot : f ⊥ = ⊤ := top_le_iff.mp ((hfg ⊤).ge.trans (hf bot_le))
+  have hco : IsCoatom (f U) := by
+    refine ⟨fun h => hat.1 (hgf.injective (h.trans hbot.symm)), fun X hX => ?_⟩
+    have : g X < U := lt_of_le_of_ne ((hg hX.le).trans (hgf U).le) fun h =>
+      hX.ne (by rw [← h, hfg])
+    rw [← hfg X, hat.2 _ this, hbot]
+  have hs := isSimpleModule_iff_isCoatom.mpr hco
+  let F : W →ₗ[K] V ⧸ f U := (f U).mkQ ∘ₗ W.subtype
+  have hker : LinearMap.ker F = (f U).comap W.subtype := by simp [F, LinearMap.ker_comp]
+  have hF : F ≠ 0 := by
+    intro h0
+    rw [h0, LinearMap.ker_zero] at hker
+    exact hn U hU1 ((Submodule.map_subtype_le W p.1).trans
+      (Submodule.comap_subtype_eq_top.mp hker.symm))
+  have hr := LinearMap.range_eq_top.mpr (LinearMap.surjective_of_ne_zero hF)
+  have : FiniteDimensional K W := FiniteDimensional.of_finrank_pos (by omega)
+  have hk := LinearMap.finrank_range_add_finrank_ker F
+  rw [hr, finrank_top, isSimpleModule_iff_finrank_eq_one.mp hs, hker, hW] at hk
   omega
 
-/-- **Self-orthogonal lines of a three-dimensional space.** For an order-reversing involution of
-the subspace lattice over a finite division ring with `q` elements, the number of
-one-dimensional subspaces contained in their image is `q + 1` when `q` is not a square, and
-`s² + 1 + 2ks` with `0 ≤ 2k ≤ s² - s` when `q = s²`. -/
-theorem self_orthogonal_count (h3 : finrank K V = 3) (perp : Submodule K V → Submodule K V)
-    (ha : Antitone perp) (hi : Function.Involutive perp) :
-    (¬ IsSquare (Nat.card K) →
-      Nat.card {U : Submodule K V // finrank K U = 1 ∧ U ≤ perp U} = Nat.card K + 1) ∧
-    ∀ s, Nat.card K = s ^ 2 →
-      ∃ k, Nat.card {U : Submodule K V // finrank K U = 1 ∧ U ≤ perp U} = s ^ 2 + 1 + 2 * k * s ∧
-        2 * k + s ≤ s ^ 2 := by
-  have : FiniteDimensional K V := FiniteDimensional.of_finrank_pos (by omega)
-  have : Finite V := Module.finite_of_finite K
-  let _ := plane (K := K) (V := V) h3
-  have hφ : ∀ p : Pt K V, finrank K (perp p.1) = 2 := by
-    intro p
-    have h := isSimpleModule_iff_finrank_eq_one.mp (isSimpleModule_iff_isCoatom.mpr
-      (isCoatom_perp ha hi (Submodule.isAtom_iff_finrank_eq_one.mpr p.2)))
-    have := Submodule.finrank_quotient_add_finrank (perp p.1)
-    omega
-  have key := PolarityAbsolutePoints.absolute_point_count (P := Pt K V) (L := Ln K V)
-    (fun p => ⟨perp p.1, hφ p⟩) (fun p q h => (hi q.1).ge.trans (ha h))
-  have hcard : Nat.card {p : Pt K V // p ∈ (⟨perp p.1, hφ p⟩ : Ln K V)} =
-      Nat.card {U : Submodule K V // finrank K U = 1 ∧ U ≤ perp U} :=
-    Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter
-      (fun U : Submodule K V => finrank K U = 1) (fun U => U ≤ perp U))
-  rwa [order_plane h3, hcard] at key
-
-private theorem exists_self_orthogonal_three (h3 : finrank K V = 3)
-    (perp : Submodule K V → Submodule K V) (ha : Antitone perp)
-    (hi : Function.Involutive perp) : ∃ U : Submodule K V, finrank K U = 1 ∧ U ≤ perp U := by
-  have key := self_orthogonal_count h3 perp ha hi
-  have hne : Nat.card {U : Submodule K V // finrank K U = 1 ∧ U ≤ perp U} ≠ 0 := by
-    by_cases hs : IsSquare (Nat.card K)
-    · obtain ⟨s, hs⟩ := hs
-      obtain ⟨k, hk, -⟩ := key.2 s (by rw [hs, pow_two])
-      rw [hk]
-      positivity
-    · rw [key.1 hs]
-      positivity
-  obtain ⟨U⟩ := (Nat.card_ne_zero.mp hne).1
-  exact ⟨U.1, U.2⟩
-
-/-- **Every order-reversing involution has a self-orthogonal line in dimension at least three.**
-No complement law is assumed. -/
-theorem exists_self_orthogonal (h3 : 2 < Module.rank K V) (perp : Submodule K V → Submodule K V)
-    (ha : Antitone perp) (hi : Function.Involutive perp) :
+/-- **Every anti-automorphism of the subspace lattice has a self-orthogonal line in dimension at
+least three.** Neither involutivity nor a complement law is assumed. -/
+theorem exists_self_orthogonal (h3 : 2 < Module.rank K V)
+    (perp inv : Submodule K V → Submodule K V) (hp : Antitone perp) (hi : Antitone inv)
+    (hl : Function.LeftInverse inv perp) (hr : Function.RightInverse inv perp) :
     ∃ U : Submodule K V, finrank K U = 1 ∧ U ≤ perp U := by
   by_contra! hno
   obtain ⟨t, ht, hli⟩ := le_rank_iff_exists_linearIndependent_finset.mp
@@ -300,23 +227,23 @@ theorem exists_self_orthogonal (h3 : 2 < Module.rank K V) (perp : Submodule K V 
       exact h)
   let W : Submodule K V := Submodule.span K (t : Set V)
   have hW : finrank K W = 3 := (finrank_span_finset_eq_card hli).trans ht
-  have hmod (U : Submodule K V) (hU : U ≤ W) : W ⊓ perp (W ⊓ perp U) = U := by
-    apply le_antisymm
-    · have h1 : perp (W ⊓ perp U) ≤ U ⊔ perp W := by
-        rw [← hi (U ⊔ perp W)]
-        exact ha (le_inf ((ha le_sup_right).trans (hi W).le) (ha le_sup_left))
-      calc W ⊓ perp (W ⊓ perp U) ≤ (U ⊔ perp W) ⊓ W := le_inf (inf_le_right.trans h1) inf_le_left
-        _ = U ⊔ perp W ⊓ W := sup_inf_assoc_of_le _ hU
-        _ = U := by rw [inf_comm, inf_perp ha hno, sup_bot_eq]
-    · exact le_inf hU ((hi U).ge.trans (ha inf_le_right))
-  obtain ⟨U, hU1, hU⟩ := exists_self_orthogonal_three hW
-    (fun U => (perp (U.map W.subtype)).comap W.subtype)
-    (fun A B h => Submodule.comap_mono (ha (Submodule.map_mono h)))
-    (fun U => Submodule.map_injective_of_injective W.injective_subtype (by
-      rw [Submodule.map_comap_subtype, Submodule.map_comap_subtype]
-      exact hmod _ (Submodule.map_subtype_le _ _)))
-  exact hno (U.map W.subtype) (by rw [Submodule.finrank_map_subtype_eq, hU1])
-    (Submodule.map_le_iff_le_comap.mpr hU)
+  have adj (A B : Submodule K V) : A ≤ perp B ↔ B ≤ inv A :=
+    ⟨fun h => (hl B).ge.trans (hi h), fun h => (hr A).ge.trans (hp h)⟩
+  have hno' (U : Submodule K V) (hU : finrank K U = 1) : ¬ U ≤ inv U := fun h =>
+    hno U hU ((adj U U).mpr h)
+  have : FiniteDimensional K W := FiniteDimensional.of_finrank_pos (by omega)
+  have : Finite W := Module.finite_of_finite K
+  let _ := plane (K := K) (V := W) hW
+  let φ : Pt K W → Ln K W := fun p => ⟨_, finrank_image hp hi hl hr hno hW p⟩
+  let ψ : Pt K W → Ln K W := fun p => ⟨_, finrank_image hi hp hr hl hno' hW p⟩
+  have key := PolarityAbsolutePoints.correlation_absolute_point_count φ ψ fun p q h =>
+    Submodule.map_le_iff_le_comap.mp ((adj _ _).mp (Submodule.map_le_iff_le_comap.mpr h))
+  have : IsEmpty {p // p ∈ φ p} := ⟨fun p => hno (p.1.1.map W.subtype)
+    (by rw [Submodule.finrank_map_subtype_eq, p.1.2]) (Submodule.map_le_iff_le_comap.mpr p.2)⟩
+  have h1 := ProjectivePlane.one_lt_order (Pt K W) (Ln K W)
+  have h2 := Int.le_of_dvd (by simp) key
+  simp at h2
+  omega
 
 /-- A finite type of even cardinality has a fixed-point-free involution. -/
 private theorem exists_involution {α : Type*} [Finite α] (h : Even (Nat.card α)) :
@@ -329,59 +256,88 @@ private theorem exists_involution {α : Type*} [Finite α] (h : Even (Nat.card �
   have := congrArg (fun y => (e y).2) hx
   simp at this
 
-/-- Pairing off the proper nonzero subspaces gives an orthocomplement in dimension at most
-two. -/
-private theorem of_even [FiniteDimensional K V] (h2 : finrank K V ≤ 2)
-    (he : Even (Nat.card {U : Submodule K V // U ≠ ⊥ ∧ U ≠ ⊤})) :
-    ∃ perp : Submodule K V → Submodule K V, Antitone perp ∧ Function.Involutive perp ∧
-      ∀ U, IsCompl U (perp U) := by
-  classical
-  have : Finite V := Module.finite_of_finite K
-  obtain ⟨σ, hσ, hσ'⟩ := exists_involution he
-  have hdim : ∀ U : Submodule K V, U ≠ ⊥ → U ≠ ⊤ → finrank K U = 1 ∧ finrank K V = 2 := by
-    intro U h h'
-    have h1 := Submodule.finrank_lt h'
-    have h0 : finrank K U ≠ 0 := fun h0 => h (Submodule.finrank_eq_zero.mp h0)
+variable (K V) in
+/-- The proper nonzero subspaces. -/
+private abbrev Mid := {U : Submodule K V // U ≠ ⊥ ∧ U ≠ ⊤}
+
+open scoped Classical in
+/-- Exchange `⊥` with `⊤` and apply `σ` to the proper nonzero subspaces. -/
+private noncomputable def extend (σ : Mid K V → Mid K V) (U : Submodule K V) : Submodule K V :=
+  if h : U ≠ ⊥ ∧ U ≠ ⊤ then (σ ⟨U, h⟩).1 else if U = ⊥ then ⊤ else ⊥
+
+omit [Finite K] in
+private theorem extend_mid (σ : Mid K V → Mid K V) (U : Mid K V) : extend σ U.1 = (σ U).1 :=
+  dite_eq_left U.2
+
+omit [Finite K] in
+private theorem extend_bot (σ : Mid K V → Mid K V) : extend σ ⊥ = ⊤ := by simp [extend]
+
+omit [Finite K] in
+private theorem extend_top (σ : Mid K V → Mid K V) : extend σ ⊤ = ⊥ := by
+  by_cases h : (⊤ : Submodule K V) = ⊥
+  · rw [h, extend_bot, h]
+  · simp [extend, h]
+
+omit [Finite K] in
+private theorem extend_leftInverse {σ τ : Mid K V → Mid K V} (h : Function.LeftInverse τ σ) :
+    Function.LeftInverse (extend τ) (extend σ) := by
+  intro U
+  by_cases hU : U = ⊥
+  · rw [hU, extend_bot, extend_top]
+  by_cases hU' : U = ⊤
+  · rw [hU', extend_top, extend_bot]
+  rw [extend_mid σ ⟨U, hU, hU'⟩, extend_mid, h]
+
+omit [Finite K] in
+private theorem mid_dim [FiniteDimensional K V] (h2 : finrank K V ≤ 2) (U : Mid K V) :
+    finrank K U.1 = 1 ∧ finrank K V = 2 := by
+  have h1 := Submodule.finrank_lt U.2.2
+  have h0 : finrank K U.1 ≠ 0 := fun h0 => U.2.1 (Submodule.finrank_eq_zero.mp h0)
+  omega
+
+omit [Finite K] in
+private theorem extend_antitone [FiniteDimensional K V] (h2 : finrank K V ≤ 2)
+    (σ : Mid K V → Mid K V) : Antitone (extend σ) := by
+  intro U W hUW
+  by_cases hU : U = ⊥
+  · rw [hU, extend_bot]; exact le_top
+  by_cases hW : W = ⊤
+  · rw [hW, extend_top]; exact bot_le
+  have hU' : U ≠ ⊤ := fun h => hW (top_le_iff.mp (h ▸ hUW))
+  have hW' : W ≠ ⊥ := fun h => hU (le_bot_iff.mp (h ▸ hUW))
+  rw [Submodule.eq_of_le_of_finrank_eq hUW
+    ((mid_dim h2 ⟨U, hU, hU'⟩).1.trans (mid_dim h2 ⟨W, hW', hW⟩).1.symm)]
+
+omit [Finite K] in
+private theorem extend_isCompl [FiniteDimensional K V] (h2 : finrank K V ≤ 2)
+    {σ : Mid K V → Mid K V} (hσ : ∀ U, σ U ≠ U) (U : Submodule K V) :
+    IsCompl U (extend σ U) := by
+  by_cases hU : U = ⊥
+  · rw [hU, extend_bot]; exact isCompl_bot_top
+  by_cases hU' : U = ⊤
+  · rw [hU', extend_top]; exact isCompl_top_bot
+  rw [extend_mid σ ⟨U, hU, hU'⟩]
+  have h1 := mid_dim h2 ⟨U, hU, hU'⟩
+  have h2 := mid_dim h2 (σ ⟨U, hU, hU'⟩)
+  have hne : U ≠ (σ ⟨U, hU, hU'⟩).1 := fun h => hσ ⟨U, hU, hU'⟩ (Subtype.ext h.symm)
+  have hd := (Submodule.isAtom_iff_finrank_eq_one.mpr h1.1).disjoint_of_ne
+    (Submodule.isAtom_iff_finrank_eq_one.mpr h2.1) hne
+  refine ⟨hd, codisjoint_iff.mpr (Submodule.eq_top_of_finrank_eq ?_)⟩
+  rw [h1.2]
+  exact finrank_sup (p := ⟨U, h1.1⟩) (q := ⟨_, h2.1⟩) fun h => hne (congrArg Subtype.val h)
+
+/-- In dimension two there are `|K| + 1` proper nonzero subspaces. -/
+private theorem card_mid (h2 : finrank K V = 2) : Nat.card (Mid K V) = Nat.card K + 1 := by
+  have : FiniteDimensional K V := FiniteDimensional.of_finrank_pos (by omega)
+  rw [← card_points h2]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun U =>
+    ⟨fun h => (mid_dim h2.le ⟨U, h⟩).1, fun h1 => ⟨?_, ?_⟩⟩)
+  · rintro rfl
+    rw [finrank_bot] at h1
     omega
-  let perp : Submodule K V → Submodule K V := fun U =>
-    if h : U ≠ ⊥ ∧ U ≠ ⊤ then (σ ⟨U, h⟩).1 else if U = ⊥ then ⊤ else ⊥
-  have hmid : ∀ (U : Submodule K V) (h : U ≠ ⊥ ∧ U ≠ ⊤), perp U = (σ ⟨U, h⟩).1 :=
-    fun U h => dite_eq_left h
-  have hbot : perp ⊥ = ⊤ := by simp [perp]
-  have htop : perp ⊤ = ⊥ := by
-    by_cases h : (⊤ : Submodule K V) = ⊥
-    · rw [h, hbot, h]
-    · simp [perp, h]
-  refine ⟨perp, ?_, ?_, ?_⟩
-  · intro U W hUW
-    by_cases hU : U = ⊥
-    · rw [hU, hbot]; exact le_top
-    by_cases hW : W = ⊤
-    · rw [hW, htop]; exact bot_le
-    have hU' : U ≠ ⊤ := fun h => hW (top_le_iff.mp (h ▸ hUW))
-    have hW' : W ≠ ⊥ := fun h => hU (le_bot_iff.mp (h ▸ hUW))
-    rw [Submodule.eq_of_le_of_finrank_eq hUW
-      ((hdim U hU hU').1.trans (hdim W hW' hW).1.symm)]
-  · intro U
-    by_cases hU : U = ⊥
-    · rw [hU, hbot, htop]
-    by_cases hU' : U = ⊤
-    · rw [hU', htop, hbot]
-    rw [hmid U ⟨hU, hU'⟩, hmid _ (σ ⟨U, hU, hU'⟩).2, hσ]
-  · intro U
-    by_cases hU : U = ⊥
-    · rw [hU, hbot]; exact isCompl_bot_top
-    by_cases hU' : U = ⊤
-    · rw [hU', htop]; exact isCompl_top_bot
-    rw [hmid U ⟨hU, hU'⟩]
-    have h1 := hdim U hU hU'
-    have h2 := hdim _ (σ ⟨U, hU, hU'⟩).2.1 (σ ⟨U, hU, hU'⟩).2.2
-    have hne : U ≠ (σ ⟨U, hU, hU'⟩).1 := fun h => hσ' ⟨U, hU, hU'⟩ (Subtype.ext h.symm)
-    have hd := (Submodule.isAtom_iff_finrank_eq_one.mpr h1.1).disjoint_of_ne
-      (Submodule.isAtom_iff_finrank_eq_one.mpr h2.1) hne
-    refine ⟨hd, codisjoint_iff.mpr (Submodule.eq_top_of_finrank_eq ?_)⟩
-    rw [h1.2]
-    exact finrank_sup (p := ⟨U, h1.1⟩) (q := ⟨_, h2.1⟩) fun h => hne (congrArg Subtype.val h)
+  · rintro rfl
+    rw [finrank_top] at h1
+    omega
 
 /-- **When a subspace lattice over a finite division ring has an orthocomplement.** An
 order-reversing involution sending every subspace to a complement exists exactly in dimension at
@@ -397,7 +353,7 @@ theorem exists_orthocomplement_iff :
     · exact Or.inl h1
     have h2 : Module.rank K V ≤ 2 := by
       by_contra h
-      obtain ⟨U, hU, hle⟩ := exists_self_orthogonal (not_le.mp h) perp ha hi
+      obtain ⟨U, hU, hle⟩ := exists_self_orthogonal (not_le.mp h) perp perp ha ha hi hi
       have : U = ⊥ := (hc U).disjoint.eq_bot_of_le hle
       rw [this, finrank_bot] at hU
       omega
@@ -437,37 +393,118 @@ theorem exists_orthocomplement_iff :
       have := hle
       rw [← finrank_eq_rank] at this
       exact_mod_cast this
-    refine of_even hf ?_
-    rcases h with h | ⟨h, ho⟩
-    · have hf1 : finrank K V ≤ 1 := by
-        rw [← finrank_eq_rank] at h
-        exact_mod_cast h
-      have : IsEmpty {U : Submodule K V // U ≠ ⊥ ∧ U ≠ ⊤} := ⟨fun U => by
-        have h1 := Submodule.finrank_lt U.2.2
-        exact U.2.1 (Submodule.finrank_eq_zero.mp (by omega))⟩
-      simp
-    · have hf2 : finrank K V = 2 := finrank_eq_of_rank_eq h
-      have hiff : ∀ U : Submodule K V, (U ≠ ⊥ ∧ U ≠ ⊤) ↔ finrank K U = 1 := by
-        intro U
-        constructor
-        · rintro ⟨hb, ht⟩
-          have h1 := Submodule.finrank_lt ht
-          have h0 : finrank K U ≠ 0 := fun h0 => hb (Submodule.finrank_eq_zero.mp h0)
-          omega
-        · intro h1
-          constructor
-          · rintro rfl
-            rw [finrank_bot] at h1
-            omega
-          · rintro rfl
-            rw [finrank_top] at h1
-            omega
-      rw [Nat.card_congr (Equiv.subtypeEquivRight hiff), card_points hf2]
-      exact ho.add_one
+    have : Finite V := Module.finite_of_finite K
+    obtain ⟨σ, hσ, hσ'⟩ := exists_involution (α := Mid K V) (by
+      rcases h with h | ⟨h, ho⟩
+      · have : IsEmpty (Mid K V) := ⟨fun U => by
+          have := (mid_dim hf U).2
+          rw [← finrank_eq_rank, this] at h
+          norm_num at h⟩
+        simp
+      · rw [card_mid (finrank_eq_of_rank_eq h)]
+        exact ho.add_one)
+    exact ⟨extend σ, extend_antitone hf σ, extend_leftInverse hσ, extend_isCompl hf hσ'⟩
+
+/-! ## The role of each hypothesis -/
+
+/-- An injective order-reversing map is an anti-automorphism in finite dimension, so
+`exists_self_orthogonal` applies to it. -/
+example (h3 : 2 < finrank K V) (perp : Submodule K V → Submodule K V) (hp : Antitone perp)
+    (hinj : Function.Injective perp) : ∃ U : Submodule K V, finrank K U = 1 ∧ U ≤ perp U := by
+  have : FiniteDimensional K V := FiniteDimensional.of_finrank_pos (by omega)
+  have : Finite V := Module.finite_of_finite K
+  have : Finite (Submodule K V) := Finite.of_injective _ SetLike.coe_injective
+  let e : Equiv.Perm (Submodule K V) := Equiv.ofBijective perp hinj.bijective_of_finite
+  have he : ∀ U, perp (perp^[2 * (orderOf e - 1) + 1] U) = U := fun U => by
+    have h1 := orderOf_pos e
+    have h2 : (e ^ (2 * orderOf e)) U = U := by rw [mul_comm, pow_mul, pow_orderOf_eq_one]; simp
+    rw [← Function.iterate_succ_apply' perp,
+      show (2 * (orderOf e - 1) + 1).succ = 2 * orderOf e by omega]
+    rwa [Equiv.Perm.coe_pow] at h2
+  have hodd : ∀ m, Antitone perp^[2 * m + 1] := fun m => by
+    rw [Function.iterate_succ, Function.iterate_mul]
+    exact ((hp.comp hp).iterate m).comp_antitone hp
+  exact exists_self_orthogonal (by rw [← finrank_eq_rank]; exact_mod_cast h3) perp _ hp (hodd _)
+    (fun U => hinj (he _)) he
+
+/-- Without involutivity, the parity condition of `exists_orthocomplement_iff` disappears: in
+dimension two an anti-automorphism sending every subspace to a complement always exists. -/
+example (h2 : finrank K V = 2) : ∃ perp inv : Submodule K V → Submodule K V,
+    Antitone perp ∧ Antitone inv ∧ Function.LeftInverse inv perp ∧
+    Function.RightInverse inv perp ∧ ∀ U, IsCompl U (perp U) := by
+  have : FiniteDimensional K V := FiniteDimensional.of_finrank_pos (by omega)
+  have : Finite V := Module.finite_of_finite K
+  have : Finite (Mid K V) := Nat.finite_of_card_ne_zero (by rw [card_mid h2]; omega)
+  obtain ⟨m, hm⟩ : ∃ m, Nat.card K = m + 1 := ⟨Nat.card K - 1, by
+    have := Finite.one_lt_card (α := K); omega⟩
+  let e : Mid K V ≃ Fin (m + 2) := Finite.equivFinOfCardEq (by rw [card_mid h2, hm])
+  let σ : Equiv.Perm (Mid K V) := (e.trans (Equiv.addRight 1)).trans e.symm
+  refine ⟨extend σ, extend σ.symm, extend_antitone h2.le _, extend_antitone h2.le _,
+    extend_leftInverse σ.left_inv, extend_leftInverse σ.right_inv,
+    extend_isCompl h2.le fun U h => ?_⟩
+  have := congrArg e h
+  simp [σ] at this
+
+/-- `Antitone` cannot be dropped from `exists_self_orthogonal` or `exists_orthocomplement_iff`:
+exchanging each line with a plane not containing it is an involution that sends every subspace of
+a three-dimensional space to a complement. -/
+example (h3 : finrank K V = 3) : ∃ perp : Submodule K V → Submodule K V,
+    Function.Involutive perp ∧ (∀ U, IsCompl U (perp U)) ∧
+    ∀ U : Submodule K V, finrank K U = 1 → ¬ U ≤ perp U := by
+  classical
+  have : FiniteDimensional K V := FiniteDimensional.of_finrank_pos (by omega)
+  have : Finite V := Module.finite_of_finite K
+  let _ := plane (K := K) (V := V) h3
+  have := Fintype.ofFinite (Pt K V)
+  have := Fintype.ofFinite (Ln K V)
+  have hc := ProjectivePlane.card_points_eq_card_lines (Pt K V) (Ln K V)
+  obtain ⟨f, hf, hf'⟩ := Nondegenerate.exists_injective_of_card_le
+    (P := Dual (Ln K V)) (L := Dual (Pt K V)) hc.le
+  let e : Pt K V ≃ Ln K V := Equiv.ofBijective f
+    ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hf, hc⟩)
+  have he : ∀ p : Pt K V, ¬ p.1 ≤ (e p).1 := fun p => hf' p
+  have hmid : ∀ U : Submodule K V, (U ≠ ⊥ ∧ U ≠ ⊤) ↔ finrank K U = 1 ∨ finrank K U = 2 := by
+    refine fun U => ⟨fun ⟨hb, ht⟩ => ?_, ?_⟩
+    · have := Submodule.finrank_lt ht
+      have : finrank K U ≠ 0 := fun h => hb (Submodule.finrank_eq_zero.mp h)
+      omega
+    · rintro h
+      constructor <;> rintro rfl
+      · rw [finrank_bot] at h; omega
+      · rw [finrank_top] at h; omega
+  let σ : Mid K V → Mid K V := fun U =>
+    if h : finrank K U.1 = 1 then ⟨(e ⟨U.1, h⟩).1, (hmid _).mpr (.inr (e _).2)⟩
+    else ⟨(e.symm ⟨U.1, ((hmid _).mp U.2).resolve_left h⟩).1, (hmid _).mpr (.inl (e.symm _).2)⟩
+  have h1 : ∀ p : Pt K V, extend σ p.1 = (e p).1 := fun p => by
+    rw [extend_mid σ ⟨p.1, (hmid _).mpr (.inl p.2)⟩]
+    simp [σ, p.2]
+  have h2 : ∀ l : Ln K V, extend σ l.1 = (e.symm l).1 := fun l => by
+    rw [extend_mid σ ⟨l.1, (hmid _).mpr (.inr l.2)⟩]
+    simp [σ, l.2]
+  have hcl : ∀ p : Pt K V, IsCompl p.1 (e p).1 := fun p => by
+    have hi : p.1 ⊓ (e p).1 = ⊥ :=
+      ((Submodule.isAtom_iff_finrank_eq_one.mpr p.2).le_iff.mp inf_le_left).resolve_right
+        fun h => he p (inf_eq_left.mp h)
+    refine ⟨disjoint_iff.mpr hi, codisjoint_iff.mpr (Submodule.eq_top_of_finrank_eq ?_)⟩
+    have := Submodule.finrank_sup_add_finrank_inf_eq p.1 (e p).1
+    rw [hi, finrank_bot, p.2, (e p).2] at this
+    omega
+  refine ⟨extend σ, extend_leftInverse fun U => Subtype.ext ?_, fun U => ?_, fun U h => ?_⟩
+  · rw [← extend_mid σ (σ U), ← extend_mid σ U]
+    rcases (hmid _).mp U.2 with h | h
+    · rw [h1 ⟨U.1, h⟩, h2, e.symm_apply_apply]
+    · rw [h2 ⟨U.1, h⟩, h1, e.apply_symm_apply]
+  · by_cases hb : U = ⊥
+    · rw [hb, extend_bot]; exact isCompl_bot_top
+    by_cases ht : U = ⊤
+    · rw [ht, extend_top]; exact isCompl_top_bot
+    rcases (hmid U).mp ⟨hb, ht⟩ with h | h
+    · rw [h1 ⟨U, h⟩]; exact hcl ⟨U, h⟩
+    · rw [h2 ⟨U, h⟩]
+      simpa only [e.apply_symm_apply] using (hcl (e.symm ⟨U, h⟩)).symm
+  · rw [h1 ⟨U, h⟩]; exact he ⟨U, h⟩
 
 end Count
-
-/-! ## The hypotheses cannot be dropped -/
 
 /-- Over the infinite field `ℝ`, the Euclidean orthocomplement of `ℝ³` is an order-reversing
 involution without self-orthogonal lines. -/
@@ -478,7 +515,8 @@ example : ∃ perp : Submodule ℝ (EuclideanSpace ℝ (Fin 3)) →
     fun U => U.isCompl_orthogonal⟩
 
 open scoped Classical in
-/-- Involutivity cannot be weakened to the symmetric relation `U ≤ perp W ↔ W ≤ perp U`. -/
+/-- Invertibility cannot be dropped from `exists_self_orthogonal`, even for a map with
+`U ≤ perp W ↔ W ≤ perp U`. -/
 example : ∃ perp : Submodule K V → Submodule K V, Antitone perp ∧
     (∀ U W, U ≤ perp W ↔ W ≤ perp U) ∧
     ∀ U : Submodule K V, finrank K U = 1 → ¬ U ≤ perp U := by

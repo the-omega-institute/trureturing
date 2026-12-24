@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The possible numbers of absolute points of a polarity of a finite projective plane. -/
+   digest: The number of absolute points of a correlation or polarity of a finite plane. -/
 
 module
 
@@ -14,6 +14,10 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.LinearAlgebra.Projection
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Algebra.Order.Chebyshev
@@ -52,16 +56,22 @@ private theorem meet (l m : L) : ∃ r : P, r ∈ l ∧ r ∈ m := by
     · exact ⟨_, (HasPoints.mkPoint_ax hkl).1, (HasPoints.mkPoint_ax hkl).1⟩
   · exact ⟨_, HasPoints.mkPoint_ax h⟩
 
-/-- Symmetric incidence already makes the map from points to lines injective. -/
-private theorem polarity_injective {φ : P → L} (hφ : ∀ p q, p ∈ φ q → q ∈ φ p) :
+/-- Mapping the points of a line through a fixed point makes a map from points to lines
+injective. -/
+private theorem correlation_injective {φ ψ : P → L} (h : ∀ p q, p ∈ φ q → q ∈ ψ p) :
     Function.Injective φ := by
   intro p q hpq
   by_contra hne
   obtain ⟨m, hm, hmu⟩ := HasLines.existsUnique_line P L p q hne
   obtain ⟨x, hx⟩ := Nondegenerate.exists_point (P := P) m
   obtain ⟨r, hr, hrp⟩ := meet (P := P) (φ x) (φ p)
-  have h : φ r = m := hmu _ ⟨hφ _ _ hrp, hφ _ _ (hpq ▸ hrp)⟩
-  exact hx (h ▸ hφ _ _ hr)
+  have h' : ψ r = m := hmu _ ⟨h _ _ hrp, h _ _ (hpq ▸ hrp)⟩
+  exact hx (h' ▸ h _ _ hr)
+
+/-- Symmetric incidence already makes the map from points to lines injective. -/
+private theorem polarity_injective {φ : P → L} (hφ : ∀ p q, p ∈ φ q → q ∈ φ p) :
+    Function.Injective φ :=
+  correlation_injective hφ
 
 /-- A projective plane with finitely many points has finitely many lines. -/
 private theorem finite_lines [Finite P] : Finite L := by
@@ -425,6 +435,161 @@ theorem absolute_point_count [Finite P] (φ : P → L) (hφ : ∀ p q, p ∈ φ 
       have h2 := le_of_mul_le_mul_left (abs_le_of_sq_le_sq' h1 (by positivity)).2 hs0
       exact_mod_cast h2
 
+section Correlation
+
+/-- Over a finite plane one direction of adjointness gives the other. -/
+private theorem adjoint_iff [Finite P] {φ ψ : P → L} (h : ∀ p q, p ∈ φ q → q ∈ ψ p) (p q : P) :
+    p ∈ φ q ↔ q ∈ ψ p := by
+  classical
+  cases nonempty_fintype P
+  have := finite_lines (P := P) (L := L)
+  have hline (m : L) : #{r : P | r ∈ m} = order P L + 1 := by
+    rw [← pointCount_eq P m, pointCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  have hl : ∀ r ∈ univ, #{x : P | r ∈ φ x} ≤ #{x : P | x ∈ ψ r} := fun r _ =>
+    card_le_card (monotone_filter_right _ fun x _ => h r x)
+  have hs : ∑ r, #{x : P | r ∈ φ x} = ∑ r, #{x : P | x ∈ ψ r} := by
+    calc _ = ∑ x, #{r : P | r ∈ φ x} :=
+          sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun r x => r ∈ φ x)
+      _ = _ := by simp only [hline]
+  refine ⟨h p q, fun hq => ?_⟩
+  have he := eq_of_subset_of_card_le (monotone_filter_right univ fun x _ => h p x)
+    ((sum_eq_sum_iff_of_le hl).mp hs p (mem_univ p)).ge
+  have hq' : q ∈ ({x | p ∈ φ x} : Finset P) := by
+    rw [he]
+    exact mem_filter.mpr ⟨mem_univ q, hq⟩
+  exact (mem_filter.mp hq').2
+
+/-- **Absolute points of a correlation of a finite projective plane.** Suppose that `p ∈ φ q`
+implies `q ∈ ψ p`. If `n` is the order of the plane and `a` the number of points with `p ∈ φ p`,
+then `n` divides `(a - 1) ^ 2`. -/
+theorem correlation_absolute_point_count [Finite P] (φ ψ : P → L)
+    (h : ∀ p q, p ∈ φ q → q ∈ ψ p) :
+    (order P L : ℤ) ∣ ((Nat.card {p // p ∈ φ p} : ℤ) - 1) ^ 2 := by
+  classical
+  cases nonempty_fintype P
+  have := finite_lines (P := P) (L := L)
+  have hiff := adjoint_iff h
+  have hφ := correlation_injective h
+  have hψ := correlation_injective fun p q => (hiff q p).mpr
+  cases nonempty_fintype L
+  have hPL := card_points_eq_card_lines P L
+  let f := Equiv.ofBijective φ ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hφ, hPL⟩)
+  let g := Equiv.ofBijective ψ ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hψ, hPL⟩)
+  let σ : Equiv.Perm P := g.trans f.symm
+  have hσ (p : P) : φ (σ p) = ψ p := f.apply_symm_apply (g p)
+  let F := AlgebraicClosure ℚ
+  set n := order P L with hn
+  have hn0 : (n : F) ≠ 0 := by exact_mod_cast (zero_lt_one.trans (one_lt_order P L)).ne'
+  have hline (m : L) : (∑ r : P, if r ∈ m then (1 : F) else 0) = n + 1 := by
+    rw [sum_boole, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+    exact_mod_cast pointCount_eq P m
+  have hN : (Fintype.card P : F) = n ^ 2 + n + 1 := by exact_mod_cast card_points P L
+  have hN0 : (Fintype.card P : F) ≠ 0 := by
+    rw [hN]; exact_mod_cast (Nat.succ_ne_zero (n ^ 2 + n))
+  let A : Matrix P P F := .of fun p q => if p ∈ φ q then 1 else 0
+  let c : F := (n + 1) / Fintype.card P
+  have hc : (Fintype.card P : F) * c = n + 1 := by
+    rw [mul_comm]
+    exact div_mul_cancel₀ _ hN0
+  let B : Matrix P P F := A - .of fun _ _ => c
+  have hAA (p q : P) : ∑ r, A p r * A r q = 1 + if q = σ p then (n : F) else 0 := by
+    have e (r : P) : A p r * A r q = if r ∈ ψ p ∧ r ∈ φ q then 1 else 0 := by
+      simp only [A, of_apply, hiff p r]
+      by_cases h1 : r ∈ ψ p <;> by_cases h2 : r ∈ φ q <;> simp [h1, h2]
+    simp only [e]
+    split_ifs with hq
+    · subst hq
+      simp only [hσ, and_self, hline]
+      ring
+    · obtain ⟨r, hr, hu⟩ := HasPoints.existsUnique_point P L (ψ p) (φ q)
+        fun h' => hq (hφ (h'.symm.trans (hσ p).symm))
+      rw [sum_boole, Finset.card_eq_one.mpr ⟨r, by ext x; simpa using ⟨hu x, fun e => e ▸ hr⟩⟩]
+      simp
+  -- Every eigenvalue of `B` is zero or a square root of `n` times a root of unity.
+  have heig (x : F) (hx : x ∈ B.charpoly.roots) :
+      x = 0 ∨ x ^ (2 * orderOf σ) = (n : F) ^ orderOf σ := by
+    refine or_iff_not_imp_left.mpr fun hx0 => ?_
+    have hdet := (Polynomial.mem_roots'.mp hx).2
+    rw [Polynomial.IsRoot, eval_charpoly] at hdet
+    obtain ⟨v, hv, hBv⟩ := exists_mulVec_eq_zero_iff.mpr hdet
+    have hBv' (p : P) : ∑ q, B p q * v q = x * v p := by
+      have := congrFun hBv p
+      rw [sub_mulVec, Pi.sub_apply, Pi.zero_apply, sub_eq_zero] at this
+      simpa [scalar_apply, diagonal_apply, mulVec, dotProduct] using this.symm
+    have hsum : ∑ q, v q = 0 := by
+      have h1 : ∑ p, ∑ q, B p q * v q = 0 := by
+        rw [sum_comm]
+        refine sum_eq_zero fun q _ => ?_
+        rw [← sum_mul]
+        have : ∑ p, B p q = 0 := by
+          simp only [B, A, Matrix.sub_apply, of_apply, sum_sub_distrib, hline, sum_const,
+            card_univ, nsmul_eq_mul, hc, sub_self]
+        rw [this, zero_mul]
+      simp only [hBv', ← mul_sum] at h1
+      exact (mul_eq_zero.mp h1).resolve_left hx0
+    have hAv (p : P) : ∑ q, A p q * v q = x * v p := by
+      rw [← hBv' p]
+      simp only [B, Matrix.sub_apply, of_apply, sub_mul, sum_sub_distrib, ← mul_sum, hsum,
+        mul_zero, sub_zero]
+    have hstep (p : P) : x ^ 2 * v p = n * v (σ p) := by
+      calc x ^ 2 * v p = ∑ r, A p r * (x * v r) := by
+            rw [pow_two, mul_assoc, ← hAv p, mul_sum]
+            exact sum_congr rfl fun _ _ => by ring
+        _ = ∑ q, (∑ r, A p r * A r q) * v q := by
+            simp only [← hAv, mul_sum, sum_mul]
+            rw [sum_comm]
+            exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
+        _ = n * v (σ p) := by
+            simp only [hAA, add_mul, one_mul, sum_add_distrib, hsum, zero_add, ite_mul, zero_mul,
+              sum_ite_eq', mem_univ, ite_true]
+    have hiter (e : ℕ) (p : P) : x ^ (2 * e) * v p = (n : F) ^ e * v ((σ ^ e) p) := by
+      induction e generalizing p with
+      | zero => simp
+      | succ e ih =>
+        calc _ = x ^ (2 * e) * (x ^ 2 * v p) := by ring
+          _ = n * (x ^ (2 * e) * v (σ p)) := by rw [hstep]; ring
+          _ = _ := by rw [ih, pow_succ σ, Equiv.Perm.mul_apply]; ring
+    obtain ⟨p, hp⟩ := Function.ne_iff.mp hv
+    have := hiter (orderOf σ) p
+    rw [pow_orderOf_eq_one, Equiv.Perm.one_apply] at this
+    exact mul_right_cancel₀ hp this
+  obtain ⟨r, hr⟩ := IsAlgClosed.exists_pow_nat_eq (n : F) (n := 2) two_pos
+  have hr0 : r ≠ 0 := by rintro rfl; exact hn0 (by simpa using hr.symm)
+  have hint : IsIntegral ℤ (B.trace / r) := by
+    rw [trace_eq_sum_roots_charpoly, div_eq_mul_inv, ← Multiset.map_id B.charpoly.roots,
+      ← Multiset.sum_map_mul_right]
+    refine IsIntegral.multiset_sum fun y hy => ?_
+    obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
+    rcases heig x hx with rfl | hx
+    · simpa using isIntegral_zero
+    · refine IsIntegral.of_pow (n := 2 * orderOf σ) (by have := orderOf_pos σ; omega) ?_
+      have : (x * r⁻¹) ^ (2 * orderOf σ) = 1 := by
+        rw [mul_pow, hx, inv_pow, pow_mul r, hr]
+        exact mul_inv_cancel₀ (pow_ne_zero _ hn0)
+      rw [id, this]
+      exact isIntegral_one
+  set a := Nat.card {p // p ∈ φ p} with ha
+  have htr : B.trace = a - (n + 1) := by
+    have h1 : A.trace = a := by
+      rw [ha, Nat.card_eq_fintype_card, Fintype.card_subtype]
+      simp [A, Matrix.trace]
+    rw [show B.trace = A.trace - Fintype.card P * c by simp [B, Matrix.trace], h1, hc]
+  have hq : IsIntegral ℤ (algebraMap ℚ F (((a : ℚ) - (n + 1)) ^ 2 / n)) := by
+    convert hint.pow 2 using 1
+    rw [div_pow, hr, htr]
+    simp
+  obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp
+    ((isIntegral_algebraMap_iff (R := ℤ) (A := ℚ) (B := F)).mp hq)
+  have hnQ : (n : ℚ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans (one_lt_order P L)).ne'
+  rw [eq_div_iff hnQ] at hz
+  have hz' : z * n = ((a : ℤ) - (n + 1)) ^ 2 := by
+    rw [algebraMap_int_eq, eq_intCast] at hz
+    have h1 : ((z * n : ℤ) : ℚ) = ((((a : ℤ) - (n + 1)) ^ 2 : ℤ) : ℚ) := by push_cast; exact hz
+    exact Int.cast_injective h1
+  exact ⟨z + 2 * (a - (n + 1)) + n, by linear_combination -hz'⟩
+
+end Correlation
+
 /-! ## The hypotheses cannot be dropped -/
 
 /-- Without symmetry of incidence, a bijection from points to lines can avoid every point. -/
@@ -437,8 +602,8 @@ example [Finite P] : ∃ φ : P → L, Function.Bijective φ ∧ ∀ p, p ∉ φ
     Nondegenerate.exists_injective_of_card_le (P := Dual L) (L := Dual P) hc.le
   exact ⟨f, (Fintype.bijective_iff_injective_and_card _).mpr ⟨hf, hc⟩, hf'⟩
 
-/-- Without three points on a line, the triangle is a counterexample: sending each vertex to the
-opposite side is symmetric and has no absolute point. -/
+/-- Without the configuration `exists_config`, the triangle is a counterexample: sending each
+vertex to the opposite side is symmetric and has no absolute point. -/
 example : ∃ (_ : Membership (Fin 3) (Fin 3)), Nonempty (HasPoints (Fin 3) (Fin 3)) ∧
     Nonempty (HasLines (Fin 3) (Fin 3)) ∧ (∀ p q : Fin 3, p ∈ q → q ∈ p) ∧
     ∀ p : Fin 3, p ∉ p := by
@@ -464,9 +629,12 @@ example : ∃ (_ : Membership (Fin 3) (Fin 3)), Nonempty (HasPoints (Fin 3) (Fin
 
 /-- Without finiteness, the standard polarity of the real projective plane has no absolute
 point. -/
-example : (∀ p q : Projectivization ℝ (Fin 3 → ℝ), p ∈ q → q ∈ p) ∧
+example : Nonempty (ProjectivePlane (Projectivization ℝ (Fin 3 → ℝ))
+      (Projectivization ℝ (Fin 3 → ℝ))) ∧
+    (∀ p q : Projectivization ℝ (Fin 3 → ℝ), p ∈ q → q ∈ p) ∧
     ∀ p : Projectivization ℝ (Fin 3 → ℝ), p ∉ p := by
-  refine ⟨fun p q h => Projectivization.orthogonal_comm.mp h, fun p h => ?_⟩
+  classical
+  refine ⟨⟨inferInstance⟩, fun p q h => Projectivization.orthogonal_comm.mp h, fun p h => ?_⟩
   induction p with | h v hv =>
   exact hv (dotProduct_self_eq_zero.mp ((Projectivization.orthogonal_mk hv hv).mp h))
 
