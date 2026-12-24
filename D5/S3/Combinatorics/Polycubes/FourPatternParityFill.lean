@@ -118,21 +118,6 @@ private theorem grid_small (r : ℕ) (hr : r < 2) (n : Fin 4 → ℕ) (R : FourP
     rw [heq]
     linarith [hs S hS]
 
-private theorem row_expr (S : Finset (Fin 4)) (v : Fin 4 → ℝ) :
-    RowScore S v =
-      (if 0 ∈ S then v 0 else -v 0) + (if 1 ∈ S then v 1 else -v 1) +
-      (if 2 ∈ S then v 2 else -v 2) + (if 3 ∈ S then v 3 else -v 3) := by
-  simp only [RowScore, Fin.sum_univ_four, ite_mul, one_mul, neg_one_mul]
-
-private theorem endpoints (r k : ℕ) (hk : 0 < k) :
-    (r%2 : ℕ) ≤ k * (r%2) ∧ r ≤ k*r ∧
-      (k : ℤ) * (r%2 : ℕ) ≤ k * (r : ℤ) ∧
-      ((k : ℤ) * (r : ℤ) - k * (r%2 : ℕ)) % 2 = 0 := by
-  refine ⟨Nat.le_mul_of_pos_left _ hk, Nat.le_mul_of_pos_left _ hk, ?_, ?_⟩
-  · exact mul_le_mul_of_nonneg_left (by omega) (by positivity)
-  · rw [span k r]
-    omega
-
 private theorem round_singletons (r : ℕ) (hr : 2 ≤ r) (n : Fin 4 → ℕ)
     (hn : 0 < n 0) (h1 : n 1 = 1) (h2 : n 2 = 1) (h3 : n 3 = 1) :
     Roundable r n FourPatterns.singletonRows 0 := by
@@ -367,12 +352,6 @@ private theorem allowed_plain (L : Finset (Fin 4))
   revert L
   decide
 
-private theorem allowed_triangle (L : Finset (Fin 4))
-    (h : Allowed FourPatterns.triangleAndSingleton L) :
-    L ⊆ {0} ∨ L ⊆ {1} ∨ L ⊆ {2} ∨ L ⊆ {3} := by
-  revert L
-  decide
-
 private theorem triangle_scores (r : ℕ) (n : Fin 4 → ℕ)
     (hn : ∀ i, 0 < n i) (h0 : n 0 = 1)
     (hAllowed : Allowed FourPatterns.triangleAndSingleton (univ.filter (fun i => 1 < n i)))
@@ -389,7 +368,7 @@ private theorem triangle_scores (r : ℕ) (n : Fin 4 → ℕ)
   have h₃ : 1 ≤ n 3 := hn 3
   have hmax : L = n 1 ∨ L = n 2 ∨ L = n 3 := by
     dsimp [L]
-    rcases allowed_triangle A hAllowed with h|h|h|h
+    rcases allowed_star A (Or.inr hAllowed) with h|h|h|h
     · have h2 := single 2 (fun ha => by simpa using h ha)
       have h3 := single 3 (fun ha => by simpa using h ha)
       omega
@@ -588,7 +567,7 @@ private theorem round_classified (r : ℕ) (n : Fin 4 → ℕ) (R : FourPatterns
     obtain ⟨z,hz,hrows⟩ := other_zero r n FourPatterns.singletonRows hn hAllowed
       (Or.inl rfl) (Or.inl rfl) t x hx hs
     exact ⟨z,hz,fun S hS => by linarith [hrows S hS]⟩
-  · rcases allowed_triangle L hAllowed with h|h|h|h
+  · rcases allowed_star L (Or.inr hAllowed) with h|h|h|h
     · exact round_triangle_leaf r hr n (hn 1) (by exact le_antisymm (hTriangle rfl) (hn 0))
         (single _ (fun a => by simpa using h a)) (single _ (fun a => by simpa using h a))
     · exact round_triangle_leaf r hr n (hn 1) (single _ (fun a => by simpa using h a))
@@ -899,25 +878,12 @@ theorem rectangle_four_patterns {d k : ℕ} (L₀ R : Fin d → ℕ) (D r : ℕ)
       obtain ⟨U,hU,rfl⟩ := mem_image.mp hS'
       rw [read]
       have h := hscores U hU
-      have hmixed : mixed M ⊆ groups M := filter_subset _ _
-      change g ≤ ∑ W ∈ groups M, coefficient U W * y W at h
-      rw [← sum_sdiff hmixed] at h
-      have hfixed : ∑ W ∈ groups M \ mixed M, coefficient U W * y W ≤ c := by
-        have hc' : ∑ W ∈ groups M \ mixed M, coefficient U W * fixedValue M r W = c :=
-          Int.cast_injective (α := ℝ) (hconst ⟨U,hU⟩ u)
-        rw [← hc']
-        apply sum_le_sum
-        intro W hW
-        have hWg := (mem_sdiff.mp hW).1
-        have hWm := (mem_sdiff.mp hW).2
-        by_cases hAll : W = M
-        · simpa [hAll,coefficient,hU,fixedValue] using (hy W hWg).2.1
-        · have hn' : ¬ W.Nonempty := fun h => hWm (mem_filter.mpr ⟨hWg,h,hAll⟩)
-          rw [fixedValue,ite_eq_right hAll]
-          simpa [coefficient,not_nonempty_iff_eq_empty.mp hn'] using (hy W hWg).1
-      have hle : g-c ≤ ∑ i : mixed M, coefficient U i.val * z i := by
-        rw [sub_le_iff_le_add,add_comm]
-        exact h.trans (add_le_add hfixed (sum_coe_sort (mixed M) (fun W => coefficient U W * y W)).symm.le)
+      have hfixed := fixed_mono M r U hU y (fun W hW => ⟨(hy W hW).1,(hy W hW).2.1⟩)
+      have hc' : ∑ W ∈ groups M \ mixed M, coefficient U W * fixedValue M r W = c :=
+        Int.cast_injective (α := ℝ) (hconst ⟨U,hU⟩ u)
+      rw [hc',← sum_coe_sort (mixed M) (fun W => coefficient U W * y W)] at hfixed
+      have hle : g-c ≤ ∑ i : mixed M, coefficient U i.val * z i :=
+        sub_le_iff_le_add.mpr (h.trans hfixed)
       simpa [z] using (show (↑(g-c):ℝ) ≤ ∑ i : mixed M, (coefficient U i.val : ℝ) * z i by exact_mod_cast hle)
     have hP : (g:ℝ) = offset u + (V:ℝ) := by
       rw [← hOffset]
@@ -981,7 +947,7 @@ theorem rectangle_four_patterns {d k : ℕ} (L₀ R : Fin d → ℕ) (D r : ℕ)
       have h₂ : 1 ≤ n 2 := hn 2
       have h₃ : 1 ≤ n 3 := hn 3
       simp only [L,leafFloor,ho,Nat.cast_one,mul_one]
-      rcases allowed_triangle A hAllow with h|h|h|h
+      rcases allowed_star A (Or.inr hAllow) with h|h|h|h
       · rw [single 2 (fun ha => by simpa using h ha),single 3 (fun ha => by simpa using h ha)]
         omega
       · rw [single 2 (fun ha => by simpa using h ha),single 3 (fun ha => by simpa using h ha)]

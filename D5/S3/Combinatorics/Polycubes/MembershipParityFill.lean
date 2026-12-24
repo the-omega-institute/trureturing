@@ -361,7 +361,7 @@ def fixedValue (M : Finset (Finset ι)) (r : ℕ) (W : Finset (Finset ι)) : ℤ
 
 private lemma mixed_subset (M : Finset (Finset ι)) : mixed M ⊆ groups M := filter_subset _ _
 
-private lemma fixed_mono (M : Finset (Finset ι)) (r : ℕ) (S : Finset ι) (hS : S ∈ M)
+lemma fixed_mono (M : Finset (Finset ι)) (r : ℕ) (S : Finset ι) (hS : S ∈ M)
     (y : Finset (Finset ι) → ℤ)
     (hy : ∀ W ∈ groups M, low M r W ≤ y W ∧ y W ≤ high M r W) :
     (∑ W ∈ groups M, coefficient S W * y W) ≤

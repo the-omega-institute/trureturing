@@ -30,13 +30,13 @@ def SharpCase (r : ℕ) (n : Fin 4 → ℕ) (R : FourPatterns.Rows) : Prop :=
   R = FourPatterns.starAndTriple ∧ r % 2 = 1 ∧ (∀ i, 2*n i ≤ r) ∧
     (r/2)%2 ≠ (∑ i, n i)%2
 
-private theorem row_expr (S : Finset (Fin 4)) (v : Fin 4 → ℝ) :
+theorem row_expr (S : Finset (Fin 4)) (v : Fin 4 → ℝ) :
     RowScore S v =
       (if 0 ∈ S then v 0 else -v 0) + (if 1 ∈ S then v 1 else -v 1) +
       (if 2 ∈ S then v 2 else -v 2) + (if 3 ∈ S then v 3 else -v 3) := by
   simp only [RowScore, Fin.sum_univ_four, ite_mul, one_mul, neg_one_mul]
 
-private theorem endpoints (r k : ℕ) (hk : 0 < k) :
+theorem endpoints (r k : ℕ) (hk : 0 < k) :
     (r%2 : ℕ) ≤ k * (r%2) ∧ r ≤ k*r ∧
       (k : ℤ) * (r%2 : ℕ) ≤ k * (r : ℤ) ∧
       ((k : ℤ) * (r : ℤ) - k * (r%2 : ℕ)) % 2 = 0 := by
@@ -45,7 +45,7 @@ private theorem endpoints (r k : ℕ) (hk : 0 < k) :
   · rw [span k r]
     omega
 
-private theorem allowed_star (L : Finset (Fin 4))
+theorem allowed_star (L : Finset (Fin 4))
     (h : Allowed FourPatterns.starAndTriple L ∨ Allowed FourPatterns.triangleAndSingleton L) :
     L ⊆ {0} ∨ L ⊆ {1} ∨ L ⊆ {2} ∨ L ⊆ {3} := by
   revert L
