@@ -172,7 +172,7 @@ Lean statement: `D5/S3/Observer/Separation/FixedBlockBoolean.card_realized`
 
 *Commentary.*
 
-Sum over active sets S the essential outer count at |S| and |Y| times the product over i in S of 2^(|X i|-1)-1. All input blocks and the output type are finite. The empty active set counts constant functions.
+Let the block index, all input blocks and the output type be finite, and choose a reference input in each block. Sum over active sets S the essential outer count at |S| and |Y| times the product over i in S of 2^(|X i|-1)-1. The empty active set counts constant functions.
 
 Take the cardinality of the reduced parameter equivalence. An oriented split has one fixed entry and at least one true entry, which gives the product factors. The scalar Boolean-output case was counted by Fink and Hannam.
 
