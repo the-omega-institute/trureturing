@@ -189,10 +189,11 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
                     + "configuration of ones a cell of A reads k(1, -1) = 0 and contributes the factor q, and "
                     + "every other cell reads one and contributes the factor 1. So the independent-cell reading "
                     + "is q^|A| and the reading is the moment of order |A| of mu, with the Bochner convention "
-                    + "when q^|A| is not integrable. No hypothesis on mu is needed. Since the reading is affine "
-                    + "in each single-cell reading separately, it is determined by its values on the 2^N "
-                    + "corners where every cell reads 0 or 1, and these corner values are exactly the "
-                    + "moments; this is the content of the next three theorems."))),
+                    + "when q^|A| is not integrable. No hypothesis on mu is needed for this formula. For a "
+                    + "finite measure carried by [-1, 1] the reading is affine in each single-cell reading "
+                    + "separately, so it is determined by its values on the 2^N corners where every cell "
+                    + "reads 0 or 1, and these corner values are exactly the moments; the next three "
+                    + "theorems use this."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exchangeable-readings-mixture"),
                 DeclarationHandle.Create(Prefix + "exchangeableReading_eq_mixture"),

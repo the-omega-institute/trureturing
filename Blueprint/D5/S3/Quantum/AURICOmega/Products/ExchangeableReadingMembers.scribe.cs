@@ -155,8 +155,9 @@ internal sealed class ExchangeableReadingMembersDocument : IScribeDocumentDefini
                         + "constant one, of least dimension 1, while the formula gives 2 for the fair law on "
                         + "{-1, 1}; the point mass at 1 is a probability measure without mass in (-1, 1) whose "
                         + "reading is the constant one, again of least dimension 1. The support hypothesis is "
-                        + "necessary as well, since (delta_(-2) + delta_2)/2 has a negative weight and then no "
-                        + "feature map exists. Mass one is used only to identify the case without mass in "
+                        + "necessary as well, since for N = 2 the law (delta_(-2) + delta_2)/2 gives the weight "
+                        + "-3/4 to each single cell and then no feature map exists. "
+                        + "Mass one is used only to identify the case without mass in "
                         + "(-1, 1); a positive multiple of a law has the same least feature dimension. These "
                         + "examples and the last remark are checked by hand and not part of the formal "
                         + "statement."))),

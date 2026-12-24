@@ -70,9 +70,9 @@ internal sealed class MarginalReadingWeightBoundsDocument : IScribeDocumentDefin
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For weights on the sets of N unit-quaternion cells whose flip values are nonnegative, the "
-        + "empty set carries the largest weight, at least 2^(-N) for total weight one; a fair law has "
-        + "total weight one and mean set size N/2, and some set of positive weight has more than N/2 "
-        + "cells.",
+        + "empty set carries the largest weight, at least 2^(-N) for total weight one; a fair law on "
+        + "N >= 1 cells has total weight one and mean set size N/2, and some set of positive weight has "
+        + "more than N/2 cells.",
         H("Bounds on the weights of a law with nonnegative flip values"),
         Blocks(
             Describe.Lean(DescribeId.Create("marginal-reading-weight-bounds-le-empty"),
@@ -245,6 +245,8 @@ internal sealed class MarginalReadingWeightBoundsDocument : IScribeDocumentDefin
                         "Each hypothesis is needed; the examples are checked by hand and are not part of "
                         + "the formal statement. For N = 0 the only set is the empty set. For two cells, "
                         + "the law with weight 1/2 on each single cell has no set of positive weight with "
-                        + "more than one cell, and a negative flip value."))),
+                        + "more than one cell, and a negative flip value. For N >= 1 the weight one on the "
+                        + "empty set alone is not fair; all its flip values are 1, and its only set of "
+                        + "positive weight has no cell."))),
                 DescribeRole.Theorem))));
 }
