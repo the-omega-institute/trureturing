@@ -203,4 +203,3 @@ theorem reunion_iff (p q : U) (d : ℕ) (hd : 0 < d) (r : ℝ) :
       simp [w, mul_assoc]
 
 end D5.S3.Geometry.UnitQuaternions.Cayley
-
