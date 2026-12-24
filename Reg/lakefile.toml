@@ -26,3 +26,8 @@ name = "Reg"
 srcDir = ".."
 roots = ["Reg"]
 globs = ["Reg.+"]
+
+[[lean_lib]]
+name = "Extra"
+srcDir = "../tools/lean-inspector"
+globs = ["Extra.+"]
