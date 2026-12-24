@@ -44,9 +44,9 @@ internal sealed class OneSplitFillProbeDocument : IScribeDocumentDefinition
                         + "least 98. The aligned coordinates zero, two six times, four, ten, ten "
                         + "attain a minimum score of twelve.")),
                     Paragraph(Text(
-                        "Four feasible positive sets certify the upper bounds. With axis indices "
-                        + "starting at zero, they are the sets containing 0, 1, 2, 8, 9; "
-                        + "2, 3, 4, 5, 6, 7, 8; 2, 3, 8, 9; and 0, 1, 2, 3, 4, 6, 7, 8. "
+                        "Four feasible positive sets certify the upper bounds. Number the axes "
+                        + "from zero. The first two sets are {0, 1, 2, 8, 9} and {2, 3, 4, 5, 6, 7, 8}. "
+                        + "The other two are {2, 3, 8, 9} and {0, 1, 2, 3, 4, 6, 7, 8}. "
                         + "For a nonnegative ordered probe, halve the even coordinates to get "
                         + "integers from zero through five. The inequalities from these four "
                         + "sets give score at most twelve. Any score above ten forces unequal "
