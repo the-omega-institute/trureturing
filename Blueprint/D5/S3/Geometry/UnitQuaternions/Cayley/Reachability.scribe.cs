@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Cayley;
 internal sealed class CayleyReachabilityDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Geometry/UnitQuaternions/Cayley/Reachability.";
+    private static LibraryNoteRef CapProduct =>
+        LibraryNoteRef.Create("D5/L/Geometry/faroukigentilimoonstoppato2019quaternioncaps");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact round-distance budgets for signed quaternion Cayley steps.",
@@ -22,7 +24,7 @@ internal sealed class CayleyReachabilityDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("quaternion-cayley-reunion"),
                 DeclarationHandle.Create(Owner + "reunion_iff"), H("Exact common-endpoint condition"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(CapProduct),
                 Blocks(Paragraph(Text("Two signed unit quaternions can reach a common endpoint using independently chosen lists of d left Cayley factors with input norms bounded by r if and only if their round distance is at most 4 d times arctan r, for positive d.")),
                     Paragraph(Text("The triangle inequality bounds the length of both lists. For the converse, choose an axis in the signed polar form of the relative quaternion and split its round angle equally among the two paths. The factors on the second path are the inverses of those on the first path."))),
                 DescribeRole.Theorem))));

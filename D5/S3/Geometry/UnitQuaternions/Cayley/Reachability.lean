@@ -11,7 +11,8 @@ import D5.S3.Quantum.AURICOmega.UnitQuaternionPolar
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
-Omega original.
+The signed unit-quaternion cap product is treated in §6 of Farouki, Gentili,
+Moon, and Stoppato, doi:10.1007/s10444-019-09687-9.
 
 Round distance on signed unit quaternions yields the exact budget for two
 independent lists of Cayley factors to reach a common point.
