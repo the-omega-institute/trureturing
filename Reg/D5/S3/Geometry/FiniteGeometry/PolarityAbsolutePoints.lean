@@ -15,26 +15,12 @@ noncomputable section
 
 universe u v
 
-private abbrev Params := Σ P : Type u, Σ L : Type v, Σ _ : Membership P L, P → L
+private abbrev Params := Σ P : Type u, Σ L : Type v, P → L
 
 private abbrev lineSignature := signature Params.{u, v} (fun p => p.1) (fun p => p.2.1)
 
 private def actual : Realization lineSignature.{u, v} :=
-  realize lineSignature (fun _ p x => p.2.2.2 x) (fun e => nomatch e)
-
-open scoped Classical in
-/-- A line that avoids the point, when there is one. -/
-private def avoid (p : Params.{u, v}) (x : p.1) : p.2.1 :=
-  if h : ∃ l : p.2.1, ¬ p.2.2.1.mem l x then h.choose else p.2.2.2 x
-
-private theorem avoid_spec (p : Params.{u, v}) (x : p.1) (h : ∃ l : p.2.1, ¬ p.2.2.1.mem l x) :
-    ¬ p.2.2.1.mem (avoid p x) x := by
-  unfold avoid
-  rw [dite_eq_left h]
-  exact h.choose_spec
-
-private def avoiding : Realization lineSignature.{u, v} :=
-  realize lineSignature (fun _ p x => avoid p x) (fun e => nomatch e)
+  realize lineSignature (fun _ p x => p.2.2 x) (fun e => nomatch e)
 
 private abbrev Pt := ULift.{u} (Fin 7)
 private abbrev Ln := ULift.{v} (Fin 7)
@@ -50,12 +36,14 @@ private theorem common : ∀ l m : Fin 7, ∃ p, meets p l ∧ meets p m := by d
 
 private theorem meets_comm : ∀ a b : Fin 7, meets a b → meets b a := by decide
 
+private theorem exists_off : ∀ p : Fin 7, ∃ l, ¬ meets p l := by decide
+
 private instance seven : ProjectivePlane Pt.{u} Ln.{v} where
   exists_point l := by
     obtain ⟨p, hp⟩ := (by decide : ∀ l : Fin 7, ∃ p, ¬ meets p l) l.down
     exact ⟨⟨p⟩, hp⟩
   exists_line p := by
-    obtain ⟨l, hl⟩ := (by decide : ∀ p : Fin 7, ∃ l, ¬ meets p l) p.down
+    obtain ⟨l, hl⟩ := exists_off p.down
     exact ⟨⟨l⟩, hl⟩
   eq_or_eq {p₁ p₂ l₁ l₂} h₁ h₂ h₃ h₄ :=
     ((by decide : ∀ p₁ p₂ l₁ l₂ : Fin 7, meets p₁ l₁ → meets p₂ l₁ → meets p₁ l₂ →
@@ -80,16 +68,30 @@ private def line (p : Pt.{u}) : Ln.{v} := ⟨p.down⟩
 private theorem line_comm (p q : Pt.{u}) (h : p ∈ line.{u, v} q) : q ∈ line.{u, v} p :=
   meets_comm _ _ h
 
+private def off (p : Pt.{u}) : Ln.{v} := ⟨(exists_off p.down).choose⟩
+
+open scoped Classical in
+/-- On the plane of order two, replace the assigned line by one that avoids the point. -/
+private def avoiding : Realization lineSignature.{u, v} :=
+  realize lineSignature (fun _ p x =>
+    if h : p.1 = Pt.{u} ∧ p.2.1 = Ln.{v} then cast h.2.symm (off (cast h.1 x)) else p.2.2 x)
+    (fun e => nomatch e)
+
+private theorem avoiding_apply (p : Pt.{u}) :
+    (avoiding.{u, v}.readout () ⟨Pt, Ln, line⟩ p : Ln.{v}) = off p :=
+  dite_eq_left (⟨rfl, rfl⟩ : Pt.{u} = Pt.{u} ∧ Ln.{v} = Ln.{v})
+
 private theorem avoiding_card : Nat.card {p : Pt.{u} // p ∈
-    (avoiding.{u, v}.readout () ⟨Pt, Ln, incidence, line⟩ p : Ln.{v})} = 0 := by
+    (avoiding.{u, v}.readout () ⟨Pt, Ln, line⟩ p : Ln.{v})} = 0 := by
   have : IsEmpty {p : Pt.{u} // p ∈
-      (avoiding.{u, v}.readout () ⟨Pt, Ln, incidence, line⟩ p : Ln.{v})} := ⟨fun ⟨p, hp⟩ =>
-    avoid_spec ⟨Pt, Ln, incidence, line⟩ p (Nondegenerate.exists_line p) hp⟩
+      (avoiding.{u, v}.readout () ⟨Pt, Ln, line⟩ p : Ln.{v})} := ⟨fun ⟨p, hp⟩ => by
+    rw [avoiding_apply] at hp
+    exact (exists_off p.down).choose_spec hp⟩
   exact Nat.card_of_isEmpty
 
 private theorem dependence : ObservationalDependence lineSignature.{u, v} actual := by
   intro _
-  refine ⟨⟨Pt, Ln, incidence, line⟩, ⟨0⟩, ⟨1⟩, fun h => ?_⟩
+  refine ⟨⟨Pt, Ln, line⟩, ⟨0⟩, ⟨1⟩, fun h => ?_⟩
   have h1 : (⟨0⟩ : Ln.{v}) = ⟨1⟩ := h
   have h2 : (0 : Fin 7) = 1 := congrArg ULift.down h1
   revert h2
@@ -97,10 +99,10 @@ private theorem dependence : ObservationalDependence lineSignature.{u, v} actual
 
 private abbrev correlationArena : Arena where
   signature := lineSignature.{u, v}
-  Law R := ∀ {P : Type u} {L : Type v} [inc : Membership P L] [ProjectivePlane P L] [Finite P]
+  Law R := ∀ {P : Type u} {L : Type v} [Membership P L] [ProjectivePlane P L] [Finite P]
     (φ ψ : P → L), (∀ p q, p ∈ φ q → q ∈ ψ p) →
     (ProjectivePlane.order P L : ℤ) ∣
-      ((Nat.card {p // p ∈ (R.readout () ⟨P, L, inc, φ⟩ p : L)} : ℤ) - 1) ^ 2
+      ((Nat.card {p // p ∈ (R.readout () ⟨P, L, φ⟩ p : L)} : ℤ) - 1) ^ 2
 
 private theorem correlation_rejected : ¬ correlationArena.{u, v}.Law avoiding := by
   intro h
@@ -130,7 +132,7 @@ def correlationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   realization := .source correlationArena ⟨correlationSource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize lineSignature (fun _ p x => p.2.2.2 x) (fun e => nomatch e))
+  readout := some (realize lineSignature (fun _ p x => p.2.2 x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -152,10 +154,10 @@ def correlationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
 
 private abbrev polarityArena : Arena where
   signature := lineSignature.{u, v}
-  Law R := ∀ {P : Type u} {L : Type v} [inc : Membership P L] [ProjectivePlane P L] [Finite P]
+  Law R := ∀ {P : Type u} {L : Type v} [Membership P L] [ProjectivePlane P L] [Finite P]
     (φ : P → L), (∀ p q, p ∈ φ q → q ∈ φ p) →
     (¬ IsSquare (ProjectivePlane.order P L) →
-      Nat.card {p // p ∈ (R.readout () ⟨P, L, inc, φ⟩ p : L)} = ProjectivePlane.order P L + 1) ∧
+      Nat.card {p // p ∈ (R.readout () ⟨P, L, φ⟩ p : L)} = ProjectivePlane.order P L + 1) ∧
       ∀ s, ProjectivePlane.order P L = s ^ 2 →
         ∃ k, Nat.card {p // p ∈ φ p} = s ^ 2 + 1 + 2 * k * s ∧ 2 * k + s ≤ s ^ 2
 
@@ -190,7 +192,7 @@ def polarityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source polarityArena ⟨polaritySource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize lineSignature (fun _ p x => p.2.2.2 x) (fun e => nomatch e))
+  readout := some (realize lineSignature (fun _ p x => p.2.2 x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
