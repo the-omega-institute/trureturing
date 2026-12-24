@@ -31,13 +31,16 @@ internal sealed class FourPatternIncidenceDocument : IScribeDocumentDefinition
                     + "by inclusion of their positive rows. The singleton opposite a triangle and the center of the star "
                     + "each have multiplicity one when the shape is expressed in its respective numbering.")),
                 Paragraph(Text(
-                    "The mixed rows retain inclusion. The Sperner bound forces four groups and the antichain "
+                    "The threshold test for a coalition gives twice its weight minus the total weight at least q. "
+                    + "Equivalently the coalition weight is at least the ceiling of half the sum of q and the total weight. "
+                    + "The mixed rows retain inclusion. The Sperner bound forces four groups and the antichain "
                     + "classification leaves six shapes. A singleton or triple forces the other rows to have equal sizes. "
                     + "For four pairs, the two missing edges either meet or are disjoint. Opposite cycle edges and the two diagonals have equal combined weight, ruling out the cycle. An exchange of axes between incomparable repeated "
                     + "patterns forces opposite strict inequalities on the two weights. A partial substitution in the "
                     + "two center cases also forces opposite strict inequalities."))),
             DescribeRole.Theorem)),
-        [DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill"))]));
+        [DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
+         DocumentEdge.Dependency.Create(GidRef.Create(Directory + "OddClassBoundaryFill"))]));
 
     private static Formula Apply(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);

@@ -6,6 +6,7 @@
    utility: none
    digest: Classify four minimal feasible rows and constrain repeated incidence columns. -/
 import D5.S3.Combinatorics.Polycubes.MembershipParityFill
+import D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill
 import Mathlib.Combinatorics.SetFamily.LYM
 
 /-! Omega original. Weighted threshold incidence on four occupied mixed groups. -/
@@ -14,18 +15,14 @@ open Finset
 open D5.S3.Combinatorics.Polycubes
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open D5.S3.Combinatorics.Polycubes.MembershipParityFill
+open D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill
 
 namespace D5.S3.Combinatorics.Polycubes.FourPatternIncidence
 
-private theorem weighted_posSet {k : ℕ} (w s : Fin k → ℤ)
-    (hs : ∀ i, s i = 1 ∨ s i = -1) :
-    weighted w s = 2 * (∑ i ∈ posSet s, w i) - ∑ i, w i := by
-  unfold weighted posSet
-  rw [sum_filter, mul_sum, ← sum_sub_distrib]
-  apply sum_congr rfl
-  intro i _
-  rcases hs i with hi | hi <;> simp [hi]
-  ring
+private theorem posSet_coalSign {k : ℕ} (S : Finset (Fin k)) :
+    posSet (coalSign S) = S := by
+  ext i
+  by_cases hi : i ∈ S <;> simp [posSet, coalSign, hi]
 
 private theorem threshold_posSet {k : ℕ} (w : Fin k → ℤ) (q : ℤ) (S : Finset (Fin k)) :
     S ∈ (thresholdSigns w q).image posSet ↔ q ≤ 2 * (∑ i ∈ S, w i) - ∑ i, w i := by
@@ -33,28 +30,23 @@ private theorem threshold_posSet {k : ℕ} (w : Fin k → ℤ) (q : ℤ) (S : Fi
   constructor
   · rintro h
     obtain ⟨s, hs, rfl⟩ := mem_image.mp h
-    have hsign := (mem_thresholdSigns w q s).mp hs
-    rw [← weighted_posSet w s hsign.1]
-    exact hsign.2
+    obtain ⟨U, rfl⟩ := every_coalSign w q hs
+    rw [posSet_coalSign]
+    exact (coalSign_threshold w q U).mp hs
   · intro h
-    let s (i : Fin k) : ℤ := if i ∈ S then 1 else -1
-    have hs : ∀ i, s i = 1 ∨ s i = -1 := fun i => by by_cases hi : i ∈ S <;> simp [s, hi]
-    have hsS : posSet s = S := by ext i; by_cases hi : i ∈ S <;> simp [posSet, s, hi]
-    apply mem_image.mpr
-    refine ⟨s, (mem_thresholdSigns w q s).mpr ⟨hs, ?_⟩, hsS⟩
-    rwa [weighted_posSet w s hs, hsS]
+    exact mem_image.mpr ⟨coalSign S, (coalSign_threshold w q S).mpr h, posSet_coalSign S⟩
 
 private theorem exchange_loss {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
     (S : Finset (Fin k)) (i j : Fin k) (hi : i ∈ S) (hj : j ∉ S)
     (hwin : S ∈ (thresholdSigns w q).image posSet)
     (hlose : insert j (S.erase i) ∉ (thresholdSigns w q).image posSet) :
     w j < w i := by
-  classical
-  have hweight := sum_erase_add _ w hi
-  have hne : j ∉ S.erase i := fun h => hj (mem_of_mem_erase h)
   rw [threshold_posSet] at hwin hlose
-  rw [sum_insert hne] at hlose
-  omega
+  apply exchange_weight w ((q + ∑ i, w i + 1) / 2) S hi hj
+  · change _ ≤ ∑ i ∈ S, w i
+    omega
+  · change (∑ i ∈ insert j (S.erase i), w i) < _
+    omega
 
 private theorem weighted_cycle_impossible {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
     (E₁ E₂ D₁ D₂ : Finset (Fin k))
@@ -119,7 +111,7 @@ private theorem rowOf_reflects_subset {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h : rowOf M S ⊆ rowOf M T) : S ⊆ T := by
   intro i hiS
   by_contra hiT
-  let W := M.filter (fun U => i ∈ U)
+  let W := mask M i
   have hwS : S ∈ W := mem_filter.mpr ⟨hS, hiS⟩
   have hwT : T ∉ W := fun h => hiT (mem_filter.mp h).2
   have hw : W ∈ mixed M := mem_filter.mpr
@@ -340,7 +332,7 @@ namespace D5.S3.Combinatorics.Polycubes.FourPatternIncidence
 variable {k : ℕ} (M : Finset (Finset (Fin k))) (e : mixed M ≃ Fin 4)
 
 private def col (j : Fin 4) := axesAt M (e.symm j).val
-private def base := univ.filter (fun i : Fin k => mask M i = M)
+private abbrev base := axesAt M M
 
 private theorem col_mem (j : Fin 4) (i : Fin k) : i ∈ col M e j ↔
     mask M i = (e.symm j).val := by
@@ -381,7 +373,7 @@ private theorem lift_sum (w : Fin k → ℤ) (T : Finset (Fin 4)) :
     ∑ i ∈ rowLift M e.toEmbedding T, w i =
       (∑ i ∈ base M, w i) + ∑ j ∈ T, ∑ i ∈ col M e j, w i := by
   induction T using Finset.induction_on with
-  | empty => simp [rowLift,base]
+  | empty => simp [rowLift, axesAt]
   | @insert j T hj ih =>
     obtain ⟨heq,hd⟩ := lift_insert M e hj
     rw [heq,sum_union hd,ih,sum_insert hj]
