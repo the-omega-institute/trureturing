@@ -74,7 +74,7 @@ internal sealed class MarginalComparisonDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A mixture of products of cell overlaps is the reading of a ternary comparison structure exactly "
         + "when its weights are nonnegative, its flip values are nonnegative and the flip value is one "
-        + "only at the empty flip.",
+        + "exactly at the empty flip.",
         H("Ternary comparison structures whose reading is a mixture of cell overlaps"),
         Blocks(
             Describe.Lean(DescribeId.Create("marginal-comparison-flip-expansion"),
@@ -104,9 +104,9 @@ internal sealed class MarginalComparisonDocument : IScribeDocumentDefinition
                         + "combination of its flip values; in particular it is nonnegative whenever "
                         + "every flip value is.")),
                     Paragraph(Text(
-                        "Write n_a = inner(x_a, y_a). In each cell, n_a = s_a (1 - n_a)/2 + (1 + n_a)/2 "
-                        + "with s_a = -1 for a in S and s_a = 1 otherwise, and 1 = (1 - n_a)/2 + "
-                        + "(1 + n_a)/2 for the cells outside S. Expanding the product over all cells "
+                        "Write n_a = inner(x_a, y_a). In a cell of S, n_a = -(1 - n_a)/2 + (1 + n_a)/2, "
+                        + "and in a cell outside S, 1 = (1 - n_a)/2 + (1 + n_a)/2. "
+                        + "Expanding the product over all cells "
                         + "gives the product of n_a over S as the sum over A of (-1)^|S intersect A| "
                         + "times the coefficient of A. Summing against c(S) collects the flip values."))),
                 DescribeRole.Theorem),

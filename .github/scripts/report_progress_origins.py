@@ -30,8 +30,9 @@ def content_roots(root, plan):
     with tempfile.TemporaryDirectory() as stage:
         manifest = Path(stage) / "paths"
         manifest.write_bytes(paths)
-        scope = subprocess.check_output([scribe, "lean-inputs", "--affected", "--paths-from", str(manifest)],
-                                        cwd=root)
+        # Scribe needs the diff base to distinguish frozen annotations from identity changes.
+        scope = subprocess.check_output(
+            [scribe, "lean-inputs", "--affected", "--paths-from", str(manifest), "--base", revision], cwd=root)
     return set(json.loads(scope)["targets"])
 
 

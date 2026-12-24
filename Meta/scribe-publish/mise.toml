@@ -7,7 +7,7 @@ headers = { "Cache-Control" = "no-cache" }
 strip_components = 1
 bin_path = "bin"
 
-# Host Release source 9d7802c55be9fe810337cc1fbc71465827473f07
+# Host Release source 933416f9b635c2a381f59b58824ff083c8c31d01
 [tools."http:chrono-host-release"]
 version = "0.2.3"
 bin = "chrono-host-release"

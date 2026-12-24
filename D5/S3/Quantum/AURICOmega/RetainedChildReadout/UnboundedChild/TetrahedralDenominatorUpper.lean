@@ -68,7 +68,7 @@ section SpinorCoordinates
 
 open Complex
 
-private noncomputable def plusSpinor (t : ℝ) (i : Fin 4) : Fin 2 → ℂ :=
+noncomputable def plusSpinor (t : ℝ) (i : Fin 4) : Fin 2 → ℂ :=
   ![![1, 0],
     ![⟨t/3, 0⟩, ⟨t/3, t/3⟩],
     ![⟨t/3, 0⟩, ⟨-t/6-1/2, -t/6+1/2⟩],
@@ -76,16 +76,16 @@ private noncomputable def plusSpinor (t : ℝ) (i : Fin 4) : Fin 2 → ℂ :=
 
 private def complementSpinor (v : Fin 2 → ℂ) : Fin 2 → ℂ := ![-conj (v 1), conj (v 0)]
 
-private def innerTwo (u v : Fin 2 → ℂ) : ℂ :=
+def innerTwo (u v : Fin 2 → ℂ) : ℂ :=
   conj (u 0) * v 0 + conj (u 1) * v 1
 
-private theorem spinors_unit (t : ℝ) (root : t^2 = 3) (i : Fin 4) :
+theorem spinors_unit (t : ℝ) (root : t^2 = 3) (i : Fin 4) :
     innerTwo (plusSpinor t i) (plusSpinor t i) = 1 := by
   apply Complex.ext <;> fin_cases i <;>
     norm_num [innerTwo, plusSpinor, Complex.mul_re, Complex.mul_im, normSq_apply]
   all_goals nlinarith
 
-private theorem spinors_cross (t : ℝ) (root : t^2 = 3) (i j : Fin 4) (distinct : i ≠ j) :
+theorem spinors_cross (t : ℝ) (root : t^2 = 3) (i j : Fin 4) (distinct : i ≠ j) :
     normSq (innerTwo (plusSpinor t i) (plusSpinor t j)) = 1/3 := by
   have fourth : t^2 * t^2 = 9 := by rw [root]; norm_num
   fin_cases i <;> fin_cases j <;> norm_num at distinct

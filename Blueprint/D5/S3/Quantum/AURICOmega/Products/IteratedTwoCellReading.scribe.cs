@@ -129,8 +129,8 @@ internal sealed class IteratedTwoCellReadingDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The weights on the sets S of cells are polynomials in epsilon; no division by 1 + epsilon "
-                    + "occurs. With t = (1 - epsilon)/2 the weight of the empty set is "
-                    + "(1 - t - t^2 - ... - t^(N-1))/2, and a nonempty set S has the weight "
+                    + "occurs. With t = (1 - epsilon)/2 the weight of the empty set is 1 for N = 0 and "
+                    + "(1 - t - t^2 - ... - t^(N-1))/2 for N >= 1, and a nonempty set S has the weight "
                     + "(1 - epsilon)^(N - |S|) (1 + epsilon)^(|S| - 1) / 2^N."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("iterated-two-cell-reading-order"),
@@ -215,7 +215,8 @@ internal sealed class IteratedTwoCellReadingDocument : IScribeDocumentDefinition
                     + "cells of w^(N)_epsilon(S) times the product of inner(x_a, y_a) over the cells a of S. "
                     + "For epsilon != -1 write g(k(x_a, y_a)) = (1 + epsilon)/2 inner(x_a, y_a) + "
                     + "(1 - epsilon)/2 and expand the product in the closed form over the sets of cells; "
-                    + "multiplying the weights by 1 + epsilon gives exactly the coefficients of that expansion. "
+                    + "multiplying the weights by 1 + epsilon gives exactly the coefficients of that expansion, "
+                    + "with epsilon added on the empty set. "
                     + "Both sides are continuous in epsilon, so the identity extends to epsilon = -1."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("iterated-two-cell-reading-fixed-cells"),
@@ -234,7 +235,7 @@ internal sealed class IteratedTwoCellReadingDocument : IScribeDocumentDefinition
                         + "of N cells is a marginal reading exactly when all the weights w^(N)_epsilon(S) are "
                         + "nonnegative: translation invariance and the base-point condition hold for every "
                         + "epsilon, and the Gram forms of a mixture are nonnegative exactly when its weights "
-                        + "are. With t = (1 - epsilon)/2 the weight of the empty set is "
+                        + "are. With t = (1 - epsilon)/2 the weight of the empty set for N >= 1 is "
                         + "(1 - t - t^2 - ... - t^(N-1))/2, which is the reason for the sum in the criterion.")),
                     Paragraph(Text(
                         "For N <= 1 the weights are 1 on the empty set of zero cells, and 1/2 and 1/2 for one "
