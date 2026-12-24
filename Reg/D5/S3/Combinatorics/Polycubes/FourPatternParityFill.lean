@@ -13,7 +13,9 @@ open LeanInformationAudit
 
 noncomputable section
 
+open _root_.D5.S3.Combinatorics.Polycubes
 open _root_.D5.S3.Combinatorics.Polycubes.FourPatternParityFill
+open _root_.D5.S3.Combinatorics.Polycubes.FourPatternStar
 open _root_.D5.S3.Combinatorics.Polycubes.CooperativeFillTime
 open _root_.D5.S3.Combinatorics.Polycubes.ConvexFillRate
 open _root_.D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
@@ -47,6 +49,8 @@ private abbrev rectangleArena : Arena where
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     let sharp := starParityObstruction M r
+    let rows (p : mixed M ≃ Fin 4) := M.image (fun S => (FourPatternIncidence.rowOf M S).map p.toEmbedding)
+    let IsStar (p : mixed M ≃ Fin 4) := rows p = FourPatterns.starAndTriple
     (mixed M).card = 4 ∧ (bilateralAxes L R).card < D ∧ ∃ hS : (signFamily L R D).Nonempty,
       ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
@@ -54,7 +58,23 @@ private abbrev rectangleArena : Arena where
         (x none = (gridLevel (signFamily L R D) hS r : ℝ) + 3/2 ↔ sharp) ∧
         (¬ sharp → x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + 1) ∧
         (r < 2 ∨ (r % 2 = 0 ∧ ∃ A B : M, ∀ W : mixed M, A.val ∉ W.val ∨ B.val ∉ W.val) →
-          x none = (gridLevel (signFamily L R D) hS r : ℝ))
+          x none = (gridLevel (signFamily L R D) hS r : ℝ)) ∧
+        (∀ p : mixed M ≃ Fin 4, IsStar p →
+          let n (i : Fin 4) := (axesAt M (p.symm i).val).card
+          let L₁ := leafFloor r n
+          ∀ S : M, x none = offset S + starReal r L₁ ∧
+            (gridLevel (signFamily L R D) hS r : ℝ) = offset S + (starGrid r L₁:ℝ)) ∧
+        ((∃ p, rows p = FourPatterns.singletonRows) →
+          x none = (gridLevel (signFamily L R D) hS r : ℝ)) ∧
+        (r%2 = 0 →
+          ((∃ p, IsStar p) → x none - (gridLevel (signFamily L R D) hS r : ℝ) = ((r/2)%2 : ℕ)) ∧
+          ((¬ ∃ p, IsStar p) → x none = (gridLevel (signFamily L R D) hS r : ℝ))) ∧
+        (∀ p : mixed M ≃ Fin 4, rows p = FourPatterns.triangleAndSingleton →
+          3 ≤ r → r%2 = 1 →
+            let n (i : Fin 4) := (axesAt M (p.symm i).val).card
+            let L₁ := leafFloor r n
+            ∀ S : M, x none = offset S - L₁ ∧
+              (gridLevel (signFamily L R D) hS r : ℝ) = offset S - L₁ - 1)
 
 private def left : Fin 4 → ℕ := fun _ => 1
 private def right : Fin 4 → ℕ := ![3,2,2,2]
@@ -74,7 +94,7 @@ private theorem decreased_grid_fails : ¬ rectangleArena.Law decreasedGrid := by
   intro h
   have hsub : cover ⊆ feasibleSets := by decide
   have hcover : ∀ S ∈ feasibleSets, ∃ U ∈ cover, U ⊆ S := by decide
-  obtain ⟨_, _, _, _, _, _, hlo, hhi, _, _, _⟩ :=
+  obtain ⟨_, _, _, _, _, _, hlo, hhi, _, _, _, _, _, _, _⟩ :=
     h left right 7 3 axes cover (by decide) (by decide) (by decide) hsub hcover
   norm_num [decreasedGrid, castSignature, realize] at hhi
   linarith only [hlo, hhi]
@@ -111,7 +131,7 @@ def rectangleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "arg", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "arg", "fn", "arg"]
+        "body", "body", "arg", "arg", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

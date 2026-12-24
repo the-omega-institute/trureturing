@@ -38,7 +38,25 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "A partial substitution of a central axis forces opposite strict weight inequalities if a star or an opposite triangle center repeats. Both centers therefore have one axis. Outside Sharp(M,r), the five shapes have a common legal grid vector losing at most one. Singletons and their complements use endpoints and nearest neighbors. The triangle case balances the single axis against the leaf bounds, and the triangle with a pendant edge uses a balanced split. In the star use the half-radius target when the leaves can reach it, or the large leaf lower endpoint otherwise. Exact compression restores the common unanimous offset and lifts the vector to the full grid.")),
                 Paragraph(Text(
-                    "In the sharp star, the real value above the unanimous offset is r/2. It is attained with center r and all leaves r/2. The rows sum to twice the center. All grid row scores have the parity of the total mixed multiplicity. If their minimum were at least the integer part of r/2, the parity mismatch would force all of them to be greater, violating the sum bound. The two-unit estimate and the odd radius give the matching lower bound on the grid.")),
+                    "StarValues(M,r,t) imposes the following equalities in every numbering with the star shape. "
+                    + "Subtract the unanimous offset from t and P(r). Write e for r modulo two, L for e times the "
+                    + "largest leaf size, and m for the integer part of r/2. The real value is the smaller of r/2 "
+                    + "and r minus L. The grid value is r minus L if 2L exceeds r, and otherwise m minus the residue "
+                    + "of m minus L minus 3e modulo two. The four-row sum is twice the center, and the two pairs "
+                    + "omitting the largest leaf bound the value by the center minus that leaf. Both witnesses lift "
+                    + "through membership compression.")),
+                Paragraph(Text(
+                    "Singletons(M) means that the reduced rows are the four singletons. In this shape the lower "
+                    + "endpoints attain the real optimum. For even r the gap is m modulo two on a star and zero in "
+                    + "the other shapes. A separating pair gives a common upper bound reached by the zero mixed vector. "
+                    + "For the complements of singletons, two singleton columns bound the real value above the offset "
+                    + "by twice the radius, and all four mixed coordinates equal to r attain it.")),
+                Paragraph(Text(
+                    "TriangleValues(M,r,t) applies to a singleton opposite a triangle at odd r at least three. "
+                    + "With L the largest leaf multiplicity, the values of t and P(r) above the offset are "
+                    + "minus L and minus L minus one. The singleton and the opposite edge average to minus "
+                    + "the largest leaf. The center two and the leaves at their lower endpoints attain the "
+                    + "real bound. Grid parity excludes that value, and the center one realizes the next score.")),
                 Paragraph(Text(
                     "With left margins all one, right margins (3,2,2,2), distance seven and radius three, the minimal sets are "
                     + "{0,1}, {0,2}, {0,3} and {1,2,3}. The mean of their scores is half the first coordinate. The point with that "
@@ -46,7 +64,9 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                     + "and all ones attain zero, giving equality in the bound. At radius two the same rectangle has real optimum one and grid optimum zero, attaining the one-unit bound."))),
             DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
-         DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourRowParityFill"))]));
+         DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourRowParityFill")),
+         DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourPatternIncidence")),
+         DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourPatternStar"))]));
 
     private static Formula Apply(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
@@ -72,7 +92,12 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
             Seq(Land, Sp, Open, Neg, Sp, Apply("Sharp", F.Id("M"), r), Sp,
                 Rightarrow, Sp, t, Le, Sp, p, Plus, Num(1), Close),
             Seq(Land, Sp, Open, Apply("Exact", F.Id("M"), r), Sp,
-                Rightarrow, Sp, t, Eq, p, Close)
+                Rightarrow, Sp, t, Eq, p, Close),
+            Seq(Land, Sp, Apply("StarValues", F.Id("M"), r, t), Sp, Land, Sp, Open,
+                Apply("Singletons", F.Id("M")), Sp, Rightarrow, Sp, t, Eq, p, Close),
+            Seq(Land, Sp, Open, Apply("Even", r), Sp, Rightarrow, Sp,
+                t, Minus, p, Eq, Apply("EvenGap", F.Id("M"), r), Close),
+            Seq(Land, Sp, Apply("TriangleValues", F.Id("M"), r, t))
         ]));
     }
 }
