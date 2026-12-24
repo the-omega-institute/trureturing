@@ -22,7 +22,8 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                     "Let I be a finite coordinate set and J a nonempty set of at most four rows. Each row has a real offset "
-                        + "and a coefficient of minus one or one on every coordinate. The integer endpoints of each interval "
+                        + "and a coefficient of minus one or one on every interval with distinct endpoints. A fixed coordinate "
+                        + "contributes to the row offset. The integer endpoints of each interval "
                         + "are ordered and have matching parity. Box(x,t) requires x in the real box and t at most every row score. "
                         + "Parity(z) requires each z coordinate to be an integer in its interval and congruent to its lower endpoint. "
                         + "The common loss allowance E is the minimum of the number of intervals with distinct endpoints "
@@ -51,14 +52,17 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                         + "Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary "
                         + "over their real intervals. Box(x,t) requires these intervals and t at most every row score. "
                         + "Vertex(x,t) means (x,t) is an extreme point of Box. Optimal(t) means t is at least every feasible objective. "
-                        + "The loss allowance E is zero at radii zero "
-                        + "and one, and otherwise the smaller of the row-count bound and the number b of occupied mixed groups.")),
+                        + "The loss allowance E is zero at radii zero and one and when a member of M has no positive mixed "
+                        + "coordinate. This includes the cases of zero or one occupied mixed group. Otherwise E is the smaller "
+                        + "of the row-count bound and the number b of occupied mixed groups.")),
                     Paragraph(Text(
                         "Reachable(L,R,D) means the original feasible sign family is nonempty. "
                         + "Any member of the cover gives an aligned feasible sign that transports to an original sign. "
                         + "The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate "
                         + "on the mixed groups, and extend the common vector by the unanimous endpoints. "
-                        + "Exact score compression lifts the resulting vector to the original grid.")),
+                        + "Exact score compression lifts the resulting vector to the original grid. If one row is negative "
+                        + "on every mixed group, it has the smallest score throughout the box. The common lower endpoints "
+                        + "maximize it and lift exactly to the original grid.")),
                     Paragraph(Text(
                         "Take left margins all one, right margins (2,3,4,4,6), nearest distance thirteen and radius three. "
                         + "The gaps (1,2,3,3,5) and positive demand eight give four minimal sets "

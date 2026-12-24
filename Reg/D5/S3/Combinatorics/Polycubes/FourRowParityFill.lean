@@ -36,7 +36,7 @@ private abbrev scoreArena : Arena where
   Law T := ∀ {ι : Type u} {κ : Type v} [Fintype ι] [Fintype κ] [Nonempty κ]
     (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (_ : Fintype.card κ ≤ 4) (_ : ∀ i, l i ≤ u i)
-    (_ : ∀ i, (u i - l i) % 2 = 0) (_ : ∀ j i, a j i = 1 ∨ a j i = -1),
+    (_ : ∀ i, (u i - l i) % 2 = 0) (_ : ∀ j i, l i < u i → a j i = 1 ∨ a j i = -1),
     let m := Fintype.card κ
     let cap := if m = 4 then 2 else if m = 3 then 1 else m - 1
     let loss := min (univ.filter (fun i => l i < u i)).card cap
@@ -134,7 +134,7 @@ private abbrev rectangleArena : Arena where
       ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
-          (if r < 2 then 0 else min (mixed M).card cap : ℕ)
+          (if r < 2 ∨ ∃ S ∈ M, ∀ W : mixed M, S ∉ W.val then 0 else min (mixed M).card cap : ℕ)
 
 private def margins : Fin 2 → ℕ := fun _ => 1
 

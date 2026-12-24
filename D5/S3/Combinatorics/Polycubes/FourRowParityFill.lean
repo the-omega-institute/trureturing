@@ -195,7 +195,7 @@ private theorem round_vertex (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ 
 /-- At an extreme optimum of up to four signed affine rows, the common parity
 rounding loses at most two for four rows, one for two or three rows, and zero
 for one row. The number of nondegenerate intervals also bounds the loss. -/
-theorem four_row_parity_approximation [Nonempty κ]
+private theorem signed_rows [Nonempty κ]
     (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (hκ : Fintype.card κ ≤ 4)
     (hlu : ∀ i, l i ≤ u i) (hp : ∀ i, (u i - l i) % 2 = 0)
@@ -234,10 +234,130 @@ theorem four_row_parity_approximation [Nonempty κ]
     rw [heq]
     linarith [hrows j]
 
+/-- Coefficients on fixed coordinates contribute only to the row offsets. -/
+theorem four_row_parity_approximation [Nonempty κ]
+    (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
+    (hκ : Fintype.card κ ≤ 4) (hlu : ∀ i, l i ≤ u i)
+    (hp : ∀ i, (u i - l i) % 2 = 0)
+    (ha : ∀ j i, l i < u i → a j i = 1 ∨ a j i = -1) :
+    let m := Fintype.card κ
+    let cap := if m = 4 then 2 else if m = 3 then 1 else m - 1
+    let loss := min (univ.filter (fun i => l i < u i)).card cap
+    ∃ x ∈ (boundedScore (fun i => l i) (fun i => u i) a c).extremePoints ℝ,
+      (∀ y ∈ boundedScore (fun i => l i) (fun i => u i) a c, y none ≤ x none) ∧
+      ∃ z : ι → ℤ, (∀ i, parityOK (l i) (u i) (z i)) ∧
+        ∀ j, x none - (loss : ℝ) ≤ c j + ∑ i, a j i * (z i : ℝ) := by
+  classical
+  intro m cap loss
+  let aa (j : κ) (i : ι) := if l i = u i then 1 else a j i
+  let cc (j : κ) := c j + ∑ i, (a j i - aa j i) * (l i : ℝ)
+  have haa (j : κ) (i : ι) : aa j i = 1 ∨ aa j i = -1 := by
+    by_cases he : l i = u i
+    · exact Or.inl (by simp [aa, he])
+    · simpa [aa, he] using ha j i (lt_of_le_of_ne (hlu i) he)
+  have heq (v : ι → ℝ) (hv : ∀ i, v i ∈ Icc (l i : ℝ) (u i : ℝ)) (j : κ) :
+      cc j + ∑ i, aa j i * v i = c j + ∑ i, a j i * v i := by
+    dsimp only [cc]
+    rw [add_assoc, ← sum_add_distrib]
+    congr 1
+    apply sum_congr rfl
+    intro i _
+    by_cases he : l i = u i
+    · have hle := (hv i).2
+      rw [← he] at hle
+      rw [le_antisymm hle (hv i).1]
+      ring
+    · simp [aa, he]
+  have hbox : boundedScore (fun i => l i) (fun i => u i) aa cc =
+      boundedScore (fun i => l i) (fun i => u i) a c := by
+    ext x
+    change ((∀ i, x (some i) ∈ Icc (l i : ℝ) (u i : ℝ)) ∧ _) ↔
+      ((∀ i, x (some i) ∈ Icc (l i : ℝ) (u i : ℝ)) ∧ _)
+    refine and_congr_right fun hx => ?_
+    exact forall_congr' fun j => by rw [heq (fun i => x (some i)) hx j]
+  obtain ⟨x, hx, hmax, z, hz, hr⟩ := signed_rows l u aa cc hκ hlu hp haa
+  rw [hbox] at hx hmax
+  refine ⟨x, hx, hmax, z, hz, ?_⟩
+  intro j
+  have hzr (i : ι) : (z i : ℝ) ∈ Icc (l i : ℝ) (u i : ℝ) :=
+    ⟨by exact_mod_cast (hz i).1, by exact_mod_cast (hz i).2.1⟩
+  simpa only [heq (fun i => (z i : ℝ)) hzr j] using hr j
+
+
 open D5.S3.Combinatorics.Polycubes.CooperativeFillTime
 open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
+
+private theorem all_negative_grid_exact {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
+    (e : Fin k ≃ Axis L R) (hk : (bilateralAxes L R).card ≤ D)
+    (hS : (signFamily L R D).Nonempty) (M : Finset (Finset (Fin k)))
+    (s : M) (hneg : ∀ W : mixed M, s.val ∉ W.val) :
+    let T := thresholdSigns (marginGap L R ∘ e) (2 * (D : ℤ) - baseCapacity L R)
+    let F := T.image posSet
+    M ⊆ F → (∀ S ∈ F, ∃ U ∈ M, U ⊆ S) →
+    let a (S : M) (W : mixed M) : ℝ := coefficient S.val W.val
+    let off (S : M) : ℝ := (∑ W ∈ groups M \ mixed M, coefficient S.val W * fixedValue M r W : ℤ)
+    let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
+      (fun i : mixed M => (high M r i.val : ℝ)) a off
+    ∀ x ∈ K, x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) := by
+  classical
+  intro T F hMF hgen a off K x hx
+  let S := s.val
+  have hSm : S ∈ M := s.property
+  have hOffTerm (U : M) (V : Finset (Finset (Fin k))) (hV : V ∈ groups M \ mixed M) :
+      coefficient U.val V = coefficient S V := by
+    have hsplit : V = M ∨ V = ∅ := by
+      by_cases he : V = M
+      · exact Or.inl he
+      · right
+        by_contra hn
+        exact (mem_sdiff.mp hV).2 (mem_filter.mpr ⟨(mem_sdiff.mp hV).1, nonempty_iff_ne_empty.mpr hn, he⟩)
+    rcases hsplit with rfl | rfl
+    · simp [coefficient, U.property, hSm]
+    · simp [coefficient]
+  let z (i : mixed M) := low M r i.val
+  have hz (i : mixed M) : parityOK (low M r i.val) (high M r i.val) (z i) := by
+    have hs := span (axesAt M i.val).card r
+    have hu : low M r i.val ≤ high M r i.val := by
+      unfold low high
+      omega
+    exact ⟨le_rfl, hu, by simp [z]⟩
+  obtain ⟨y, hy, hyScore⟩ := extend_mixed M r z hz
+  let p : ℤ := ∑ V ∈ groups M, coefficient S V * y V
+  have hp : p ≤ gridLevel (signFamily L R D) hS r := by
+    apply (compressed_rectangle_scores L R D r e hS hk M p hMF hgen).2
+    refine ⟨y, hy, fun U hU => ?_⟩
+    change p ≤ ∑ V ∈ groups M, coefficient U V * y V
+    have hoff : (∑ V ∈ groups M \ mixed M, coefficient U V * fixedValue M r V) =
+        ∑ V ∈ groups M \ mixed M, coefficient S V * fixedValue M r V :=
+      sum_congr rfl fun V hV => by rw [hOffTerm ⟨U,hU⟩ V hV]
+    dsimp [p]
+    rw [hyScore S, hyScore U, hoff]
+    apply add_le_add_left
+    apply sum_le_sum
+    intro W _
+    have hzW : 0 ≤ z W := by unfold z low; positivity
+    simp only [coefficient, show S ∉ W.val from hneg W, ite_false]
+    split <;> omega
+  have hxrow := hx.2 s
+  have hsrow (W : mixed M) : a s W = -1 := by
+    simp [a, coefficient, hneg W]
+  have hxlow (W : mixed M) : (z W : ℝ) ≤ x (some W) := (hx.1 W).1
+  have hsum : (∑ W, a s W * x (some W)) ≤ ∑ W, a s W * (z W : ℝ) := by
+    apply sum_le_sum
+    intro W _
+    rw [hsrow]
+    linarith only [hxlow W]
+  have hpcast : (p : ℝ) ≤ (gridLevel (signFamily L R D) hS r : ℝ) := by exact_mod_cast hp
+  have hpval : (p : ℝ) = off s + ∑ W, a s W * (z W : ℝ) := by
+    dsimp [p]
+    rw [hyScore S, Int.cast_add, add_comm]
+    congr 1
+    push_cast
+    rfl
+  linarith only [hxrow, hsum, hpcast, hpval]
+
 
 /-- A nonempty cover of at most four sets gives reachability and bounds the
 relaxation loss by two and by the mixed-group count. For radii below two the loss is zero. -/
@@ -257,7 +377,7 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
       ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) +
-          (if r < 2 then 0 else min (mixed M).card cap : ℕ) := by
+          (if r < 2 ∨ ∃ S ∈ M, ∀ W : mixed M, S ∉ W.val then 0 else min (mixed M).card cap : ℕ) := by
   classical
   intro T F hMF hgen a offset cap K
   have hS : (signFamily L R D).Nonempty := by
@@ -277,12 +397,18 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     split <;> norm_num
   obtain ⟨x, hx, hmax, z, hz, hrows⟩ := four_row_parity_approximation
     (fun i : mixed M => low M r i.val) (fun i : mixed M => high M r i.val)
-    a offset (by simpa using hm) hLow hParity hCoeff
+    a offset (by simpa using hm) hLow hParity (fun S W _ => hCoeff S W)
   refine ⟨hS, x, hx, hmax, ?_, ?_⟩
   · obtain ⟨y,hy,hbest,hgrid,_⟩ :=
       rectangle_signed_group_rounding L R D r e hS hk M hMF hgen
     exact hgrid.trans (hmax y hy)
-  · obtain ⟨y, hy, hsum⟩ := extend_mixed M r z hz
+  · by_cases hneg : ∃ S ∈ M, ∀ W : mixed M, S ∉ W.val
+    · obtain ⟨S,hSm,hSn⟩ := hneg
+      have hcase : r < 2 ∨ ∃ S ∈ M, ∀ W : mixed M, S ∉ W.val := Or.inr ⟨S,hSm,hSn⟩
+      simp only [hcase, if_true, Nat.cast_zero, add_zero]
+      exact all_negative_grid_exact L R D r e hk hS M ⟨S,hSm⟩ hSn hMF hgen x
+        (mem_extremePoints_iff_left.mp hx).1
+    obtain ⟨y, hy, hsum⟩ := extend_mixed M r z hz
     let scores := M.image (fun S => ∑ W ∈ groups M, coefficient S W * y W)
     have hscores := hM.image (fun S => ∑ W ∈ groups M, coefficient S W * y W)
     let p := scores.min' hscores
@@ -300,6 +426,7 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     rw [← hread] at hbound
     have hcast : (p : ℝ) ≤ (gridLevel (signFamily L R D) hS r : ℝ) := by exact_mod_cast hle
     simp only [Fintype.card_coe] at hbound
+    simp only [hneg, or_false]
     have hcap : min (univ.filter (fun i : mixed M => low M r i.val < high M r i.val)).card cap ≤
         (if r < 2 then 0 else min (mixed M).card cap : ℕ) := by
       split_ifs with hr
