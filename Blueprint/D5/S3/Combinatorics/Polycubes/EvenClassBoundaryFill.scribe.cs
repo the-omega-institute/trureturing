@@ -47,9 +47,10 @@ internal sealed class EvenClassBoundaryFillDocument : IScribeDocumentDefinition
                         "The real hull gives P(r) at most r times delta. The exact doubled tick identity and the "
                         + "uniform timing estimate give P(r) at least r times delta minus k. "
                         + "At equality of delta and S(a) the realized even-radius step meets the upper bound. "
-                        + "If delta exceeds S(a), any even radius with r times the difference greater than k "
-                        + "has a strict gap. Equality at all even radii therefore forces equality of the two coefficients. "
-                        + "The quantitative comparison refers to r times S(a) at every radius; the step witness uses even radii."))),
+                        + "At every natural radius r with r times the difference between delta and S(a) greater than k, "
+                        + "P(r) strictly exceeds the scalar r times S(a). At even radii that scalar is the attained step score. "
+                        + "If delta exceeds S(a), the strict gap holds for all sufficiently large even radii, "
+                        + "so optimality at every even radius forces equality of the coefficients."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Module + "ClassCountFillRate")),
          DocumentEdge.Dependency.Create(GidRef.Create(Module + "CommonSuffixFill")),
@@ -73,7 +74,7 @@ internal sealed class EvenClassBoundaryFillDocument : IScribeDocumentDefinition
         var j = F.Id("j");
         var k = F.Id("k");
         var distance = F.Id("D");
-        var delta = F.Id("delta");
+        var delta = F.DeltaLower;
         var score = Apply("S", a);
         var grid = Apply("P", r);
         var rate = Seq(r, score);
