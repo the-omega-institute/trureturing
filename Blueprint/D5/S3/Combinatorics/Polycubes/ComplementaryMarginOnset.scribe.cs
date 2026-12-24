@@ -18,11 +18,12 @@ internal sealed class ComplementaryMarginOnsetDocument : IScribeDocumentDefiniti
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "For each positive integer m, use m plus one bilateral axes. Each left margin is one. "
-                    + "The first right margin is m plus one and each remaining right margin is two. "
-                    + "Let D be twice m plus one and let k be m plus one. A is the sign family of "
-                    + "the directions feasible at D. The function N gives the least attainable "
-                    + "whole-block tick at every positive width.")),
+                    "For the chosen m, use m plus one bilateral axes. The margins L and U are "
+                    + "the constant left margin one and the right margins m plus one on the first "
+                    + "axis and two on the others. Set D to twice m plus one and k to m plus one. "
+                    + "The sign family A collects the directions feasible at D. In the displayed "
+                    + "statement, AttainableBy means a wall-free whole-block fill within the given "
+                    + "tick at that width and nearest distance.")),
                 Paragraph(Text(
                     "The finite maximin score is denoted by G. Put e equal to zero for odd m and one "
                     + "for even m. The function C is zero at even radii and the negative of the maximum of "
@@ -48,6 +49,8 @@ internal sealed class ComplementaryMarginOnsetDocument : IScribeDocumentDefiniti
 
     private static Formula At(Formula f, Formula x) => new Formula.Apply(f, [x]);
 
+    private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
+
     private static Formula Profile()
     {
         var m = F.Id("m");
@@ -56,6 +59,8 @@ internal sealed class ComplementaryMarginOnsetDocument : IScribeDocumentDefiniti
         var l = F.Id("L");
         var u = F.Id("U");
         var n = F.Id("N");
+        var w = F.Id("w");
+        var tick = F.Id("t");
         var g = F.Id("G");
         var c = F.Id("C");
         var family = F.Id("A");
@@ -67,14 +72,25 @@ internal sealed class ComplementaryMarginOnsetDocument : IScribeDocumentDefiniti
         var onset = F.Id("K");
         var a = F.Id("a");
         return Disp(new Formula.Aligned([
-            Seq(D(0), Sp, Lt, Sp, m, Sp, Rightarrow, Sp, Apply("Nonempty", family), Sp, Land, Sp,
-                Exists, Sp, n, Comma, Sp, Open, Apply("LeastFeasibleTicks", l, u, d, n)),
-            Seq(Land, Sp, Open, Forall, Sp, r, Comma, Sp, At(g, r), Eq, At(c, r), Close),
-            Seq(Land, Sp, Open, Forall, Sp, r, Comma, Sp, D(2), At(n, Seq(r, Plus, D(1))), Eq,
+            Seq(Forall, Sp, m, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                D(0), Sp, Lt, Sp, m, Sp, Rightarrow, Sp, Apply("Nonempty", family), Sp, Land),
+            Seq(Exists, Sp, n, Colon, Sp, Naturals(), Sp, To, Sp, Naturals(), Comma, Sp,
+                Open, Open, Forall, Sp, w, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                D(0), Sp, Lt, Sp, w, Sp, Rightarrow, Sp,
+                Apply("AttainableBy", l, u, w, d, At(n, w)), Sp, Land),
+            Seq(Open, Forall, Sp, tick, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                Apply("AttainableBy", l, u, w, d, tick), Sp, Rightarrow, Sp, At(n, w),
+                Sp, Le, Sp, tick, Close, Close),
+            Seq(Land, Sp, Open, Forall, Sp, r, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                At(g, r), Eq, At(c, r), Close),
+            Seq(Land, Sp, Open, Forall, Sp, r, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                D(2), At(n, Seq(r, Plus, D(1))), Eq,
                 D(2), Open, r, Plus, D(1), Close, d, Minus, k, r, Plus, At(c, r), Close),
-            Seq(Land, Sp, Open, Forall, Sp, s, Comma, Sp, start, Comma, Sp, a, Comma, Sp,
+            Seq(Land, Sp, Open, Forall, Sp, s, Comma, Sp, start, Comma, Sp, a,
+                Sp, InMacro, Sp, Naturals(), Comma, Sp,
                 D(0), Sp, Lt, Sp, s, Sp, Land, Sp, D(0), Sp, Lt, Sp, start, Sp, Rightarrow),
-            Seq(Open, Open, Forall, Sp, b, Comma, Sp, start, Sp, Le, Sp, b, Sp, Rightarrow, Sp,
+            Seq(Open, Open, Forall, Sp, b, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                start, Sp, Le, Sp, b, Sp, Rightarrow, Sp,
                 At(n, Seq(b, Plus, s)), Eq, At(n, b), Plus, a, Close, Sp, Leftrightarrow, Sp,
                 Apply("Divides", p, s), Sp, Land, Sp, onset, Sp, Le, Sp, start, Sp, Land, Sp,
                 D(2), a, Eq, Open, D(2), d, Minus, k, Close, s, Close, Close, Close),
