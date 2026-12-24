@@ -336,32 +336,32 @@ private abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Bool
+  Output _ _ := Prop
   Anchor := Empty
   finiteAnchor := inferInstance
 
 private def actual : Realization signature.{u} :=
-  realize signature (fun _ p x => @decide (@Realizes p.1 p.2.1 x p.2.2) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize signature (fun _ p x => @Realizes p.1 p.2.1 x p.2.2) (fun e => nomatch e)
 
 private def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => false) (fun e => nomatch e)
+  realize signature (fun _ _ _ => False) (fun e => nomatch e)
 
 private def arena : Arena where
   signature := signature.{u}
   Law z := ∀ {I : Type u} [f : Fintype I] (s : Summary),
-    Feasible (Fintype.card I) s ↔ ∃ x : I × Bool → Color, z.readout () ⟨I, f, s⟩ x = true
+    Feasible (Fintype.card I) s ↔ ∃ x : I × Bool → Color, z.readout () ⟨I, f, s⟩ x
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
   have hf : Feasible (Fintype.card (ULift.{u} Empty)) zeroSummary := by
     simp [Feasible, zeroSummary, freeCount]
   obtain ⟨x, hx⟩ := (h zeroSummary).mp hf
-  exact Bool.false_ne_true hx
+  exact hx
 
 def family : Registration arena.{u} (type_of% (@feasible_iff.{u})) where
   actual := actual
-  bridge := by simp only [arena,actual,realize,decide_eq_true_eq]
-  variation := ⟨by simpa only [arena,actual,realize,decide_eq_true_eq] using (@feasible_iff.{u}), rejected, rejected_law⟩
+  bridge := Iff.rfl
+  variation := ⟨@feasible_iff.{u}, rejected, rejected_law⟩
   sensitivity := by
     constructor
     · intro i
@@ -382,8 +382,9 @@ def family : Registration arena.{u} (type_of% (@feasible_iff.{u})) where
       have e := h.2.1
       simp [count, s, b] at e
     refine ⟨⟨ULift.{u} Unit,inferInstance,s⟩,a,b,?_⟩
-    simp [actual, realize,ha,hb]
-    exact (by decide : true ≠ false)
+    change Realizes a s ≠ Realizes b s
+    intro he
+    exact hb (he ▸ ha)
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
     (@feasible_iff.{u}) (Realization signature.{u}) Unit Unit where
@@ -412,7 +413,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[
