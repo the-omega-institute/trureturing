@@ -38,7 +38,7 @@ internal sealed class CoupledLaneGeneratorsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("card-shear-closure"),
                 DeclarationHandle.Create(Gid + ".card_shear_closure"),
-                H("Adjoining one shear generates the upper triangular affine family"),
+                H("Cardinality of the affine closure after adjoining a shear"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -57,7 +57,7 @@ internal sealed class CoupledLaneGeneratorsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("card-exchange-closure"),
                 DeclarationHandle.Create(Gid + ".ncard_exchange_closure"),
-                H("A lane exchange gives a union of two affine families"),
+                H("Cardinality of the affine closure after adjoining a lane exchange"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(

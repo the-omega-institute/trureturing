@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Quantum/Algebra/AffineWalsh/CoupledLaneGenerators.card_sh
 
 Conjugation is a multiplicative equivalence on the transformation monoid. It gives a bijection with the diagonal maps, each specified by two coefficients per lane. For two selected lanes, twenty-two others, and four field elements, this gives four to the forty-eighth power, or two to the ninety-sixth power.
 
-**Theorem 1.3 (Adjoining one shear generates the upper triangular affine family).**
+**Theorem 1.3 (Cardinality of the affine closure after adjoining a shear).**
 
 Lean statement: `D5/S3/Quantum/Algebra/AffineWalsh/CoupledLaneGenerators.card_shear_closure`
 
@@ -42,7 +42,7 @@ A shear adds the second selected coordinate to the first. Composition keeps the 
 
 Evaluating the zero vector and the two coordinate probes recovers the five parameters of the selected pair. The remaining lanes each contribute one scale and one shift. With four field elements and twenty-two remaining lanes, there are four to the forty-ninth power distinct maps.
 
-**Theorem 1.4 (A lane exchange gives a union of two affine families).**
+**Theorem 1.4 (Cardinality of the affine closure after adjoining a lane exchange).**
 
 Lean statement: `D5/S3/Quantum/Algebra/AffineWalsh/CoupledLaneGenerators.ncard_exchange_closure`
 
