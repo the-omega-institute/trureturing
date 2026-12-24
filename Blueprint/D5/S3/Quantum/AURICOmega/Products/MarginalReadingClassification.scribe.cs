@@ -277,11 +277,11 @@ internal sealed class MarginalReadingClassificationDocument : IScribeDocumentDef
                         + "one to the joint laws of N fair bits. For N >= 1 the tensor reading belongs to "
                         + "the law that puts weight 1/2 on the empty set and on the set of all cells.")),
                     Paragraph(Text(
-                        "A fair law gives a marginal reading, by the theorem above.")),
+                        "A fair law gives a marginal reading, by the theorem on the mixture of a fair law.")),
                     Paragraph(Text(
                         "Conversely, expand a marginal reading in its flip values and rewrite each "
                         + "weight 1 - k(x_a, y_a) as (1 - inner(x_a, y_a))/2 and each weight k(x_a, y_a) "
-                        + "as (1 + inner(x_a, y_a))/2; the product over the cells is then the "
+                        + "as (1 + inner(x_a, y_a))/2; expanding the products and summing over A gives the "
                         + "mixture with c(S) = 2^(-N) sum_A kappa(1, signFlip(A)) (-1)^|S intersect A|. "
                         + "Nonnegativity of c(T) follows from the Gram form of the reading at the 2^N "
                         + "flip configurations with the signs of T as coefficients, which equals "
