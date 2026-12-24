@@ -36,13 +36,14 @@ private abbrev scoreArena : Arena where
   Law T := ∀ {ι : Type u} {κ : Type v} [Fintype ι] [Fintype κ] [Nonempty κ]
     (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (_ : Fintype.card κ ≤ 4) (_ : ∀ i, l i ≤ u i)
-    (_ : ∀ i, (u i - l i) % 2 = 0) (_ : ∀ j i, l i < u i → a j i = 1 ∨ a j i = -1),
+    (_ : ∀ i, (u i - l i) % 2 = 0) (_ : 1 < Fintype.card κ → ∀ j i, l i < u i → a j i = 1 ∨ a j i = -1),
     let m := Fintype.card κ
     let cap := if m = 4 then 2 else if m = 3 then 1 else m - 1
     let loss := min (univ.filter (fun i => l i < u i)).card cap
     ∃ x ∈ (boundedScore (fun i => l i) (fun i => u i) a c).extremePoints ℝ,
       (∀ y ∈ boundedScore (fun i => l i) (fun i => u i) a c, y none ≤ x none) ∧
       ∃ z : ι → ℤ, (∀ i, parityOK (l i) (u i) (z i)) ∧
+        (Fintype.card κ = 1 → ∀ i, (z i : ℝ) = x (some i)) ∧
         ∀ j, x none - (loss : ℝ) ≤ T.readout () () (c j) + ∑ i, a j i * (z i : ℝ)
 
 private theorem decreased_offset_fails : ¬ scoreArena.{u,v}.Law offsetDecrease := by
@@ -50,9 +51,9 @@ private theorem decreased_offset_fails : ¬ scoreArena.{u,v}.Law offsetDecrease 
   let lo : ULift.{u} (Fin 0) → ℤ := isEmptyElim
   let a : ULift.{v} (Fin 4) → ULift.{u} (Fin 0) → ℝ := fun _ => isEmptyElim
   have hκ : Fintype.card (ULift.{v} (Fin 4)) ≤ 4 := by simp
-  obtain ⟨x, _, hmax, z, _, hrows⟩ :=
+  obtain ⟨x, _, hmax, z, _, _, hrows⟩ :=
     h lo lo a (fun _ => 0) hκ (fun i => isEmptyElim i) (fun i => isEmptyElim i)
-      (fun _ i => isEmptyElim i)
+      (fun _ _ i => isEmptyElim i)
   have hzero : (fun _ : Option (ULift.{u} (Fin 0)) => (0 : ℝ)) ∈
       boundedScore (fun i => lo i) (fun i => lo i) a (fun _ => 0) := by
     simp [boundedScore]
@@ -94,7 +95,7 @@ def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "body",
-        "arg", "body", "arg"]
+        "arg", "arg", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
@@ -127,14 +128,16 @@ private abbrev rectangleArena : Arena where
     M ⊆ F → (∀ S ∈ F, ∃ U ∈ M, U ⊆ S) →
     let a (S : M) (W : mixed M) : ℝ := coefficient S.val W.val
     let offset (S : M) : ℝ := (∑ W ∈ groups M \ mixed M, coefficient S.val W * fixedValue M r W : ℤ)
-    let cap := if M.card = 4 then 2 else if M.card = 3 then 1 else M.card - 1
+    let cap := if M.card = 4 ∧ ¬ ∃ S ∈ M, ∃ U ∈ M, S ⊂ U then 2
+      else if M.card = 1 then 0 else 1
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     ∃ hS : (signFamily L R D).Nonempty,
       ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
-          (if r < 2 ∨ ∃ S ∈ M, ∀ W : mixed M, S ∉ W.val then 0 else min (mixed M).card cap : ℕ)
+          (if r < 2 ∨ (M.card = 2 ∧ r % 2 = 0) ∨
+            (∃ S ∈ M, ∀ W : mixed M, S ∉ W.val) then 0 else min (mixed M).card cap : ℕ)
 
 private def margins : Fin 2 → ℕ := fun _ => 1
 
