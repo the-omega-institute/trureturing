@@ -510,7 +510,7 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean
 Run these commands from the root of the host checkout whose fixture inputs
 you want to test. The external checkout contains that revision's
 `Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/c82b1e5f57b17e4d847fdd650ef54fea2447eeda/solution-source/README.md#contributor-fixtures-for-deposit-cache-and-project-registration).
+reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/f1ceff4fe2efb27360f9de5ec189a530ef1e4048/solution-source/README.md#whole-repository-filemap-check-for-the-contributor-solution).
 The pack contains the #213 source with YamlDotNet 18.1.2 and its matching locks.
 The Lean build lock tests copy the host manifests and toolchain into their
 temporary repositories and isolate Git discovery, mise state and shims.
@@ -520,8 +520,14 @@ The pack includes a test registry at `Meta/engineering-projects.json` beside
 The setup verifies this file and uses it only in the private checkout when
 HEAD, the index and the working file match the original 52-project registry.
 Local edits and other registries pass through to the tests unchanged.
-To roll back, use the previous test instructions and their matching pack in
-a fresh checkout. Keep the URL, digest, revision and registry step together.
+Use Rust 1.99.1 and Cargo to build the FILEMAP check with its locked dependencies.
+The check verifies the host and tool revisions and the original FILEMAP inputs
+before applying 327 registrations in the private checkout. It runs
+`make -f Makefile filemap-conform` across the entire repository and then
+runs the full managed solution in that same checkout. Start in a clean
+shell without test filters, inherited results or Git repository overrides.
+To roll back, restore the complete preparation and test commands for
+`solution-source-v0.1.0-alpha.8.pr.915` in a new private checkout.
 The host's Report inputs and all other package versions stay unchanged. Verify the pack digest
 before opening it in a private bare repository. The commit is the shallow
 boundary because the pack excludes parent history.
@@ -616,13 +622,16 @@ tools_revision=b4a330775e37a79d57610976645c00defd86e5cb
   )
 ```
 
-The command runs the solution unfiltered and returns its exit status. It keeps
-any TRX files it produces under the caller’s `TEST_RESULTS_DIRECTORY` or
+A changed input stops dispatch. An ordinary FILEMAP failure still runs the
+unfiltered solution. The command preserves a failing solution’s exit status.
+If the solution passes, the FILEMAP check must also succeed with no findings.
+Inspect the reported directory for the check’s original status and output.
+The solution keeps its TRX files under the caller’s `TEST_RESULTS_DIRECTORY` or
 `$solution_checkout/.git/test-results/invocation.*/`. A restore failure can
 stop the run before it produces any TRX files.
 If lock tests hit the 10-second timeout, keep the original results and
 inspect the skipped cases in the TRX files. For a separate diagnostic run,
-set `DOTNET_PROCESSOR_COUNT=6` on the final Make command. See
+set `DOTNET_PROCESSOR_COUNT=6` alongside `TEST_RESULTS_DIRECTORY` in the final subshell. See
 [#41866](https://github.com/the-omega-institute/trureturing/issues/41866)
 for the observed failures and skips.
 
