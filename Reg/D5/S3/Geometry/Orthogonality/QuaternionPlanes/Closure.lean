@@ -31,7 +31,7 @@ private abbrev Inputs := Σ p : Base.{u}, Quat p × Quat p
 private abbrev sig := signature Inputs.{u} (fun p => Quat p.1) (fun p => Quat p.1)
 
 private def actual : Realization sig.{u} :=
-  realize sig (fun _ p x => letI := p.1.2; x * star p.2.1 * p.2.2) (fun e => nomatch e)
+  realize sig (fun _ p z => letI := p.1.2; p.2.1 * star p.2.2 * z) (fun e => nomatch e)
 
 private def rejected : Realization sig.{u} :=
   realize sig (fun _ p _ => letI := p.1.2; 1) (fun e => nomatch e)
@@ -40,7 +40,7 @@ private abbrev arena : Arena where
   signature := sig.{u}
   Law R := ∀ {K : Type u} [F : Field K] (U : Submodule K ℍ[K]) (_hU : finrank K U ≤ 2)
     {x y z : ℍ[K]} (_hx : x ∈ U) (_hy : y ∈ U) (_hz : z ∈ U),
-    R.readout () ⟨⟨K, F⟩, y, z⟩ x ∈ U
+    R.readout () ⟨⟨K, F⟩, x, y⟩ z ∈ U
 
 private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro h
@@ -59,7 +59,7 @@ def source : Registration arena.{u} (type_of% @triple_mem_of_finrank_le_two.{u})
   dependence := by
     intro _
     refine ⟨⟨⟨TestField.{u}, inferInstance⟩, 1, 1⟩, 0, 1, ?_⟩
-    change (0 : ℍ[TestField.{u}]) * star 1 * 1 ≠ 1 * star 1 * 1
+    change (1 : ℍ[TestField.{u}]) * star 1 * 0 ≠ 1 * star 1 * 1
     simp
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -75,7 +75,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ p x => letI := p.1.2; x * star p.2.1 * p.2.2)
+  readout := some (realize sig (fun _ p z => letI := p.1.2; p.2.1 * star p.2.2 * z)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -84,12 +84,12 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.Orthogonality.QuaternionPlanes.Closure
     definition := none
-    coordinates := #[0, 1, 5, 6]
+    coordinates := #[0, 4, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 4
+      stateBinder := 6
       functionOperand := false
-      stateOperand := some #["fn", "arg", "fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -156,12 +156,12 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.Orthogonality.QuaternionPlanes.Closure
     definition := none
-    coordinates := #[0, 1]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
-      stateOperand := some #["fn", "fn", "fn", "arg", "arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
