@@ -350,10 +350,6 @@ private theorem col_mem (j : Fin 4) (i : Fin k) : i ∈ col M e j ↔
   simp [col,axesAt,maskOf]
   rfl
 
-private theorem col_disjoint {i j : Fin 4} (h : i ≠ j) : Disjoint (col M e i) (col M e j) := by
-  refine disjoint_left.mpr fun a ha hb => h (e.symm.injective (Subtype.ext ?_))
-  exact ((col_mem M e i a).mp ha).symm.trans ((col_mem M e j a).mp hb)
-
 private theorem base_disjoint (j : Fin 4) : Disjoint (base M) (col M e j) := by
   refine disjoint_left.mpr fun a ha hb => (mem_filter.mp (e.symm j).property).2.2 ?_
   exact ((col_mem M e j a).mp hb).symm.trans (mem_filter.mp ha).2

@@ -49,7 +49,7 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                     "Singletons(M) means that the reduced rows are the four singletons. In this shape the lower "
                     + "endpoints attain the real optimum. For even r the gap is m modulo two on a star and zero in "
                     + "the other shapes. A separating pair gives a common upper bound reached by the zero mixed vector. "
-                    + "For the complements of singletons, two singleton columns bound the real value above the offset "
+                    + "At even radius, for the complements of singletons, two singleton columns bound the real value above the offset "
                     + "by twice the radius, and all four mixed coordinates equal to r attain it.")),
                 Paragraph(Text(
                     "TriangleValues(M,r,t) applies to a singleton opposite a triangle at odd r. "
