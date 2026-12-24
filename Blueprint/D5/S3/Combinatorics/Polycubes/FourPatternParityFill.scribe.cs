@@ -43,12 +43,12 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                     + "largest leaf size, and m for the integer part of r/2. The real value is the smaller of r/2 "
                     + "and r minus L. The grid value is r minus L if 2L exceeds r, and otherwise m minus the residue "
                     + "of m minus L minus 3e modulo two. The four-row sum is twice the center, and the two pairs "
-                    + "omitting the largest leaf bound the value by the center minus that leaf. Both witnesses lift "
-                    + "through membership compression.")),
+                    + "omitting the largest leaf bound the value by the center minus that leaf. The real witness gives a feasible "
+                    + "point of the mixed-coordinate polyhedron. The parity witness lifts to the original grid.")),
                 Paragraph(Text(
                     "Singletons(M) means that the reduced rows are the four singletons. In this shape the lower "
                     + "endpoints attain the real optimum. For even r the gap is m modulo two on a star and zero in "
-                    + "the other shapes. A separating pair gives a common upper bound reached by the zero mixed vector. "
+                    + "the other shapes. At even radius a separating pair gives a common upper bound reached by the zero mixed vector. "
                     + "At even radius, for the complements of singletons, two singleton columns bound the real value above the offset "
                     + "by twice the radius, and all four mixed coordinates equal to r attain it.")),
                 Paragraph(Text(

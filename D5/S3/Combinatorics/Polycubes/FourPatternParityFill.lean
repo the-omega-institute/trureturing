@@ -22,9 +22,15 @@ namespace D5.S3.Combinatorics.Polycubes.FourPatternParityFill
 private theorem nearby (l u t : ℤ) (hp : (u-l) % 2 = 0)
     (hl : l ≤ t) (hu : t ≤ u) :
     ∃ v, parityOK l u v ∧ t-1 ≤ v ∧ v ≤ t+1 := by
-  refine ⟨l+2*((t-l+1)/2), ?_⟩
-  unfold parityOK
-  omega
+  obtain ⟨v, direction, error, hDirection, hErrorLo, hErrorHi, hvLo, hvHi, hvParity,
+    hShift, _⟩ := neighboring_parity_points l u hp (t : ℝ) (by exact_mod_cast hl)
+      (by exact_mod_cast hu)
+  have hBound : |(v : ℝ) - (t : ℝ)| ≤ 1 := by
+    rw [hShift, abs_mul, abs_of_nonneg hErrorLo]
+    rcases hDirection with rfl | rfl <;> simpa using hErrorHi
+  have hInt : |v - t| ≤ 1 := by exact_mod_cast hBound
+  have hRange := abs_le.mp hInt
+  exact ⟨v, ⟨hvLo, hvHi, hvParity⟩, by omega, by omega⟩
 
 private theorem singleton_lower (e r L H : ℤ) (hr : e ≤ r)
     (hLH : L ≤ H) (heL : e ≤ L)

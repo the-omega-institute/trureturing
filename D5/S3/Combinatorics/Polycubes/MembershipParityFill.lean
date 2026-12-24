@@ -22,7 +22,8 @@ namespace D5.S3.Combinatorics.Polycubes.MembershipParityFill
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-private def mask (M : Finset (Finset ι)) (i : ι) : Finset (Finset ι) :=
+/-- The rows in the family containing a given axis. -/
+def mask (M : Finset (Finset ι)) (i : ι) : Finset (Finset ι) :=
   M.filter (fun S => i ∈ S)
 
 /-- Occupied membership patterns of the numbered axes. -/

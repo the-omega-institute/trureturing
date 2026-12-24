@@ -215,17 +215,14 @@ private theorem labelled_rows {ι : Type*} [Fintype ι] [DecidableEq ι]
     rw [hanti S hS T hT (rowOf_reflects_subset hS hT (map_subset_map.mp hsub))]
 
 
-private def maskOf {ι : Type*} [DecidableEq ι] (M : Finset (Finset ι)) (i : ι) :
-    Finset (Finset ι) := M.filter (fun S => i ∈ S)
-
-private theorem maskOf_mixed {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Finset (Finset ι)) (i : ι) (h : (maskOf M i).Nonempty) (hne : maskOf M i ≠ M) :
-    maskOf M i ∈ mixed M :=
+private theorem mask_mixed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Finset (Finset ι)) (i : ι) (h : (mask M i).Nonempty) (hne : mask M i ≠ M) :
+    mask M i ∈ mixed M :=
   mem_filter.mpr ⟨mem_image_of_mem _ (mem_univ i), h, hne⟩
 
 private def rowLift {ι β : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq β]
     (M : Finset (Finset ι)) (e : mixed M ↪ β) (S : Finset β) : Finset ι :=
-  univ.filter (fun i => maskOf M i = M ∨ ∃ h : maskOf M i ∈ mixed M, e ⟨maskOf M i, h⟩ ∈ S)
+  univ.filter (fun i => mask M i = M ∨ ∃ h : mask M i ∈ mixed M, e ⟨mask M i, h⟩ ∈ S)
 
 private theorem rowLift_subset_iff {ι β : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq β]
     (M : Finset (Finset ι)) (e : mixed M ↪ β) {S : Finset ι} (hS : S ∈ M)
@@ -235,19 +232,19 @@ private theorem rowLift_subset_iff {ι β : Type*} [Fintype ι] [DecidableEq ι]
     obtain ⟨W, hW, rfl⟩ := mem_map.mp hx
     have hSW := (mem_filter.mp hW).2
     obtain ⟨i, _, heq⟩ := mem_image.mp (mem_filter.mp W.property).1
-    change maskOf M i = W.val at heq
-    have hSi : S ∈ maskOf M i := heq.symm ▸ hSW
+    change mask M i = W.val at heq
+    have hSi : S ∈ mask M i := heq.symm ▸ hSW
     have hi : i ∈ S := (mem_filter.mp hSi).2
     rcases (mem_filter.mp (h hi)).2 with hall | ⟨hw, ht⟩
     · exact ((mem_filter.mp W.property).2.2 (heq.symm.trans hall)).elim
-    · rwa [show (⟨maskOf M i, hw⟩ : mixed M) = W from Subtype.ext heq] at ht
+    · rwa [show (⟨mask M i, hw⟩ : mixed M) = W from Subtype.ext heq] at ht
   · intro h i hi
     apply mem_filter.mpr
     refine ⟨mem_univ _, ?_⟩
-    by_cases heq : maskOf M i = M
+    by_cases heq : mask M i = M
     · exact Or.inl heq
-    · have hSi : S ∈ maskOf M i := mem_filter.mpr ⟨hS, hi⟩
-      have hw := maskOf_mixed M i ⟨S, hSi⟩ heq
+    · have hSi : S ∈ mask M i := mem_filter.mpr ⟨hS, hi⟩
+      have hw := mask_mixed M i ⟨S, hSi⟩ heq
       exact Or.inr ⟨hw, h (mem_map_of_mem _ (mem_filter.mpr ⟨mem_univ _, hSi⟩))⟩
 
 private theorem rowLift_row {ι β : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq β]
@@ -256,23 +253,23 @@ private theorem rowLift_row {ι β : Type*} [Fintype ι] [DecidableEq ι] [Decid
   apply Subset.antisymm _ ((rowLift_subset_iff M e hS _).mpr Subset.rfl)
   intro i hi
   rcases (mem_filter.mp hi).2 with heq | ⟨h, hm⟩
-  · have hSi : S ∈ maskOf M i := heq.symm ▸ hS
+  · have hSi : S ∈ mask M i := heq.symm ▸ hS
     exact (mem_filter.mp hSi).2
-  · have hSi : S ∈ maskOf M i := (mem_filter.mp ((mem_map' e).mp hm)).2
+  · have hSi : S ∈ mask M i := (mem_filter.mp ((mem_map' e).mp hm)).2
     exact (mem_filter.mp hSi).2
 
 private theorem rowLift_union {ι β : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq β]
     (M : Finset (Finset ι)) (e : mixed M ↪ β) (E D : Finset β) :
     rowLift M e (E ∪ D) = rowLift M e E ∪ rowLift M e D := by
   ext i
-  by_cases h : maskOf M i ∈ mixed M <;> simp [rowLift, h]
+  by_cases h : mask M i ∈ mixed M <;> simp [rowLift, h]
   tauto
 
 private theorem rowLift_inter {ι β : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq β]
     (M : Finset (Finset ι)) (e : mixed M ↪ β) (E D : Finset β) :
     rowLift M e (E ∩ D) = rowLift M e E ∩ rowLift M e D := by
   ext i
-  by_cases h : maskOf M i ∈ mixed M <;> simp [rowLift, h]
+  by_cases h : mask M i ∈ mixed M <;> simp [rowLift, h]
   tauto
 
 private theorem no_labelled_cycle {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
@@ -343,12 +340,11 @@ namespace D5.S3.Combinatorics.Polycubes.FourPatternIncidence
 variable {k : ℕ} (M : Finset (Finset (Fin k))) (e : mixed M ≃ Fin 4)
 
 private def col (j : Fin 4) := axesAt M (e.symm j).val
-private def base := univ.filter (fun i : Fin k => maskOf M i = M)
+private def base := univ.filter (fun i : Fin k => mask M i = M)
 
 private theorem col_mem (j : Fin 4) (i : Fin k) : i ∈ col M e j ↔
-    maskOf M i = (e.symm j).val := by
-  simp [col,axesAt,maskOf]
-  rfl
+    mask M i = (e.symm j).val := by
+  simp [col, axesAt]
 
 private theorem base_disjoint (j : Fin 4) : Disjoint (base M) (col M e j) := by
   refine disjoint_left.mpr fun a ha hb => (mem_filter.mp (e.symm j).property).2.2 ?_
@@ -357,8 +353,8 @@ private theorem base_disjoint (j : Fin 4) : Disjoint (base M) (col M e j) := by
 private theorem lift_insert {j : Fin 4} {T : Finset (Fin 4)} (hj : j ∉ T) :
     rowLift M e.toEmbedding (insert j T) = col M e j ∪ rowLift M e.toEmbedding T ∧
       Disjoint (col M e j) (rowLift M e.toEmbedding T) := by
-  have heq (a : Fin k) (h : maskOf M a ∈ mixed M) :
-      e ⟨maskOf M a,h⟩ = j ↔ a ∈ col M e j := by
+  have heq (a : Fin k) (h : mask M a ∈ mixed M) :
+      e ⟨mask M a,h⟩ = j ↔ a ∈ col M e j := by
     rw [col_mem]
     exact ⟨fun h' => congrArg Subtype.val (e.eq_symm_apply.mpr h'),
       fun h' => e.eq_symm_apply.mp (Subtype.ext h')⟩
@@ -372,7 +368,7 @@ private theorem lift_insert {j : Fin 4} {T : Finset (Fin 4)} (hj : j ∉ T) :
       · exact Or.inl ((heq _ h).mp h')
       · exact Or.inr (Or.inr ⟨h,h'⟩)
     · rintro (ha | h|⟨h,h'⟩)
-      · have h : maskOf M a ∈ mixed M := ((col_mem M e j a).mp ha).symm ▸ (e.symm j).property
+      · have h : mask M a ∈ mixed M := ((col_mem M e j a).mp ha).symm ▸ (e.symm j).property
         exact Or.inr ⟨h,Or.inl ((heq _ h).mpr ha)⟩
       · exact Or.inl h
       · exact Or.inr ⟨h, Or.inr h'⟩
