@@ -510,8 +510,10 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean
 Run these commands from the root of the host checkout whose fixture inputs
 you want to test. The external checkout contains that revision's
 `Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/72fd1495372a9e1cc04cead95ebe1fbfa03058d3/solution-source/README.md).
-The pack contains the original commit and its complete tree. Verify its digest
+reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/7824658dc4fe0b06900a3595c2ea591a48dcdd72/solution-source/README.md#locked-builds-with-yamldotnet-1812).
+The pack contains the #213 source with YamlDotNet 18.1.2 and its matching locks.
+The commands update the matching 16.3.0 entry only in the private checkout.
+The host's Report inputs and all other package versions stay unchanged. Verify the pack digest
 before opening it in a private bare repository. The commit is the shallow
 boundary because the pack excludes parent history.
 The external checkout's Git index records the selected tools so the architecture
@@ -522,9 +524,9 @@ component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
 compiler tests also invoke the host's pinned Distribution installer.
 
 ```sh
-source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.1.pr.213/tools-213.pack
-source_sha256=f577766e5c0c5568529d9e8203028ee2464bdffd7312ad856e44559594281095
-tools_revision=df78500cb7a36e40b40eae6c09ad25d1a66f8306
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.3.pr.896/tools-213.pack
+source_sha256=d261d82f9689c5ba51ff6d50efe465b4711d9d8a9920586ad73ce46fb08a65f9
+tools_revision=a9ef1201911eaf9f43ea8f08b2b1c3456ab8ca65
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
   git clone --quiet --local --no-checkout . "$solution_checkout" &&
@@ -546,6 +548,9 @@ host_revision=$(git rev-parse HEAD) &&
   git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags "$source_git" "$tools_revision" &&
   test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
   git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
+  sed 's/Include="YamlDotNet" Version="16\.3\.0"/Include="YamlDotNet" Version="18.1.2"/' \
+    "$solution_checkout/Directory.Packages.props" > "$solution_checkout/.git/solution.props" &&
+  mv "$solution_checkout/.git/solution.props" "$solution_checkout/Directory.Packages.props" &&
   printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
   (
     cd "$solution_checkout/.config/mise/conf.d" &&
@@ -579,8 +584,8 @@ errors. A failed restore stops the build. For tests, use the
 Start in the host root with `../trureturing-tools-build` available for a
 new checkout. The default build uses the 51 projects in #229. To build
 the 52 projects in #226, set `build_version=226` on the first line.
-The [source packs](https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/solution-source-v0.1.0-alpha.2.pr.887)
-preserve each original commit and its complete tree. Git must allow a local
+The [source packs](https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/solution-source-v0.1.0-alpha.3.pr.896)
+update only YamlDotNet and its matching locks to 18.1.2. Git must allow a local
 clone from the verified temporary repository.
 
 ```sh
@@ -588,16 +593,16 @@ build_version=229
 (
   case "$build_version" in
     229)
-      tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
-      tools_tag=v0.1.1-pr.229.347.gae0a5e284599
-      digest=11014fc5aec4bfb4cb19617f5c6cff169c164ce14d5d1cc34fcaf6e23ecfd7ae ;;
+      tools_commit=f0da65d79f644e9d8845264b2d50181e180fd348
+      tools_tag=solution-229-yamldotnet-18.1.2
+      digest=a875ca4418207de3da7f3b2a34ba6f69ff07dce6e42d670878438f19543fd7d6 ;;
     226)
-      tools_commit=0a658f91eff9817229c49edb17493205a8c4a109
-      tools_tag=v0.1.1-pr.226.346.g0a658f91eff9
-      digest=16c33865321a24b952736668ef390e190d3438936d7f4800b4cb384fbf49dfde ;;
+      tools_commit=9f4354443e8c3688fbbcc0266b1744ca8f4c9030
+      tools_tag=solution-226-yamldotnet-18.1.2
+      digest=cfb1ffdf614cdae4876e6ba2e081cc218f03054ad514e149853b9ec102373cef ;;
     *) exit 2 ;;
   esac
-  source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.2.pr.887
+  source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.3.pr.896
   source_dir=$(mktemp -d "${TMPDIR:-/tmp}/solution-build.XXXXXXXX") || exit 1
   source_dir=$(cd "$source_dir" && pwd -P) || exit 1
   trap 'rm -rf -- "$source_dir"' EXIT
