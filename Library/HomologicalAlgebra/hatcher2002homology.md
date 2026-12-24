@@ -20,6 +20,8 @@ The Lean module reads each edge of a cellulated closed surface as an edge betwee
 
 The source uses integral singular chains. The Lean module works directly with finite functions, constructs the transporting cochains and the potential on the bipyramid explicitly, and treats an arbitrary set of removed faces. The cited statements are classical and no priority is claimed for them.
 
+The whole book has its own note, [Algebraic Topology](../Geometry/hatcher2002algebraic.md).
+
 ## Verified locator
 
 - URL: https://pi.math.cornell.edu/~hatcher/AT/ATch2.pdf

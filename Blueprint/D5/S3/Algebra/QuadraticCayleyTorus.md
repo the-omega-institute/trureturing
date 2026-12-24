@@ -34,7 +34,21 @@ Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.scalars`
 
 This is the image of the nonzero elements of K inside the unit group of Q.
 
-**Theorem 1.3 (When the kernel consists of scalars).**
+**Theorem 1.3 (The kernel in every case).**
+
+Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all a and b in K, a unit lies in the kernel of the Cayley map if and only if it is a scalar, or both 2 = 0 in K and b = 0.
+
+A unit lies in the kernel when it is fixed by conjugation. If y is its ω-coordinate, this says 2y = 0 and by = 0, so y vanishes unless 2 and b are both zero. In the exceptional case conjugation is the identity, so the condition holds for every unit and the kernel is the whole unit group.
+
+**Theorem 1.4 (When the kernel consists of scalars).**
 
 Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_ker_eq_scalars_iff`
 
@@ -46,9 +60,9 @@ Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_ker_eq_scalars_iff`
 
 For all a and b in K, the kernel of the Cayley map equals the scalar units if and only if it is not the case that both 2 = 0 in K and b = 0.
 
-A unit lies in the kernel when it is fixed by conjugation. If y is its ω-coordinate, this says 2y = 0 and by = 0, so y vanishes unless 2 and b are both zero. In the exceptional case conjugation is the identity, so the kernel is the whole unit group. It contains a unit x + ω, because x² - a cannot vanish at both x = 0 and x = 1.
+The description of the kernel in every case gives one direction. In the exceptional case the kernel is the whole unit group. It contains a unit x + ω, because x² - a cannot vanish at both x = 0 and x = 1.
 
-**Theorem 1.4 (When every norm-one element is attained).**
+**Theorem 1.5 (When every norm-one element is attained).**
 
 Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.cayley_surjective_iff`
 
@@ -67,20 +81,6 @@ Suppose the discriminant is zero. Outside characteristic two, a unit mapping to 
 The two criteria together show that the kernel is scalar and the map is surjective exactly at nonzero discriminant. An imperfect field of characteristic two with b = 0 and a not a square has a surjective Cayley map at discriminant zero.
 
 The cited source proves surjectivity for cyclic field extensions, which covers separable quadratic fields. The split algebra and the cases of discriminant zero are proved here directly.
-
-**Theorem 1.5 (The kernel in every case).**
-
-Lean statement: `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Algebra/QuadraticCayleyTorus.mem_ker_cayley_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For all a and b in K, a unit lies in the kernel of the Cayley map if and only if it is a scalar, or both 2 = 0 in K and b = 0.
-
-In the exceptional case conjugation is the identity, so the condition holds for every unit and the kernel is the whole unit group.
 
 **Theorem 1.6 (The range in every case).**
 
