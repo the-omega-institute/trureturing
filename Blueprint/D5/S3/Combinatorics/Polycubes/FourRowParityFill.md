@@ -1,0 +1,44 @@
+# Parity Rounding for Four Rows
+
+## Abstract
+
+Four covering rows admit a common parity rounding with loss at most two, attained by a rectangular threshold.
+
+**Theorem 1.1 (Common parity rounding of four affine rows).**
+
+$$\begin{aligned}\operatorname{FourRowBox}\left(I, J, l, u, a, c\right) \Rightarrow\\\exists x, t, \operatorname{Box}\left(x, t\right) \land \operatorname{Optimal}\left(t\right)\\\land (\exists z, \operatorname{Parity}\left(z\right) \land (\forall j, t-E \le \operatorname{Score}\left(j, z\right)))\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/FourRowParityFill.four_row_parity_approximation` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let I be a finite coordinate set and J a set of four rows. Each row has a real offset and a coefficient of minus one or one on every coordinate. The integer endpoints of each interval are ordered and have matching parity. Box(x,t) requires x in the real box and t at most every row score. Parity(z) requires each z coordinate to be an integer in its interval and congruent to its lower endpoint. The common loss allowance E is the smaller of two and the number of coordinates. Optimal(t) means t is at least every feasible objective in this box.
+
+At an extreme optimum, at most three coordinates are strictly inside their intervals. Nearest rounding is enough when the sum of its errors is at most two. Otherwise three errors are positive and each coordinate has two legal neighbors. Reorient the signs toward the closest neighbor. For the closest corner and its three single-coordinate flips, only one sign triple per corner can lose more than two. If any such sign triple is absent, choose its corner. If all four occur, flipping two coordinates keeps the loss at most two on all four rows.
+
+**Theorem 1.2 (Two-unit bound on the original rectangular grid).**
+
+$$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \operatorname{Cover}\left(M, F\right) \land \operatorname{Card}\left(M\right)=4 \Rightarrow\\\exists x, t, \operatorname{Box}\left(x, t\right) \land \operatorname{Optimal}\left(t\right)\\\land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+\operatorname{min}\left(b, 2\right)\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/FourRowParityFill.four_group_rounding` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take a reachable wall-free rectangle with whole source blocks, prescribed nearest distance D at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains a set of M. There are four members of M. Group axes by their memberships in M. Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary over their real intervals. Box(x,t) requires these intervals and t at most every row score. Optimal(t) means t is at least every feasible objective.
+
+The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate on the mixed groups, and extend the common vector by the unanimous endpoints. Exact score compression lifts the resulting vector to the original grid.
+
+Take left margins all one, right margins (2,3,4,4,6), nearest distance thirteen and radius three. The gaps (1,2,3,3,5) and positive demand eight give four minimal sets {1,2,3}, {0,1,4}, {2,4} and {3,4} with zero-based axis numbers. Every axis has a distinct mixed pattern. For aligned coordinates (a,b,c,d,e), the four scores are minus a plus b plus c plus d minus e, a plus b minus c minus d plus e, minus a minus b plus c minus d plus e, and minus a minus b minus c plus d plus e.
+
+Averaging the four scores bounds their minimum by half of e minus a, at most one. The real vector (1,1,2,2,3) attains one. Equality forces e to be three and a and b to be one, then forces c and d to be two. The parity grid requires all five coordinates to be odd. Hence its odd optimum is at most minus one. The all-ones aligned vector attains minus one. The loss of two is thus attained.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/FourRowParityFill.four_group_rounding`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/FourRowParityFill.four_row_parity_approximation`
+- Dependency: [D5/S3/Combinatorics/Polycubes/MembershipParityFill](MembershipParityFill.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/ParityScoreRounding](ParityScoreRounding.md)

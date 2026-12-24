@@ -23,17 +23,17 @@ open _root_.D5.S3.Combinatorics.Polycubes.OddBoundaryCapacity
 
 universe u v
 
-private abbrev lossSignature := Reg.Support.SingleDependentReadout.signature Unit
-  (fun _ => ℕ) (fun _ => ℝ)
+private abbrev offsetSignature := Reg.Support.SingleDependentReadout.signature Unit
+  (fun _ => ℝ) (fun _ => ℝ)
 
-private def lossActual : Realization lossSignature :=
-  realize lossSignature (fun _ _ n => (n : ℝ)) (fun e => nomatch e)
+private def offsetActual : Realization offsetSignature :=
+  realize offsetSignature (fun _ _ v => v) (fun e => nomatch e)
 
-private def lossDecrease : Realization lossSignature :=
-  realize lossSignature (fun _ _ n => (n : ℝ) - 1) (fun e => nomatch e)
+private def offsetDecrease : Realization offsetSignature :=
+  realize offsetSignature (fun _ _ v => v - 1) (fun e => nomatch e)
 
 private abbrev scoreArena : Arena where
-  signature := lossSignature
+  signature := offsetSignature
   Law T := ∀ {ι : Type u} {κ : Type v} [Fintype ι] [Fintype κ]
     (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (_ : Fintype.card κ = 4) (_ : ∀ i, l i ≤ u i)
@@ -42,9 +42,9 @@ private abbrev scoreArena : Arena where
     ∃ x ∈ boundedScore (fun i => l i) (fun i => u i) a c,
       (∀ y ∈ boundedScore (fun i => l i) (fun i => u i) a c, y none ≤ x none) ∧
       ∃ z : ι → ℤ, (∀ i, parityOK (l i) (u i) (z i)) ∧
-        ∀ j, x none - T.readout () () loss ≤ c j + ∑ i, a j i * (z i : ℝ)
+        ∀ j, x none - (loss : ℝ) ≤ T.readout () () (c j) + ∑ i, a j i * (z i : ℝ)
 
-private theorem decreased_loss_fails : ¬ scoreArena.{u,v}.Law lossDecrease := by
+private theorem decreased_offset_fails : ¬ scoreArena.{u,v}.Law offsetDecrease := by
   intro h
   let lo : ULift.{u} (Fin 0) → ℤ := isEmptyElim
   let a : ULift.{v} (Fin 4) → ULift.{u} (Fin 0) → ℝ := fun _ => isEmptyElim
@@ -57,18 +57,18 @@ private theorem decreased_loss_fails : ¬ scoreArena.{u,v}.Law lossDecrease := b
     simp [boundedScore]
   have hopt := hmax _ hzero
   have hrow := hrows (ULift.up 0)
-  norm_num [lossDecrease, lossSignature, realize] at hrow
+  norm_num [offsetDecrease, offsetSignature, realize] at hrow
   linarith
 
 def scoreFamily : Registration scoreArena.{u,v} (type_of% @four_row_parity_approximation.{u,v}) where
-  actual := lossActual
+  actual := offsetActual
   bridge := Iff.rfl
-  variation := ⟨@four_row_parity_approximation, lossDecrease, decreased_loss_fails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ decreased_loss_fails
-  dependence := fun _ => ⟨(), 0, 1, by simp [lossActual, lossSignature, realize]⟩
+  variation := ⟨@four_row_parity_approximation, offsetDecrease, decreased_offset_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ decreased_offset_fails
+  dependence := fun _ => ⟨(), 0, 1, by simp [offsetActual, offsetSignature, realize]⟩
 
 def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@four_row_parity_approximation.{u,v}) (Realization lossSignature) Unit Unit where
+    (@four_row_parity_approximation.{u,v}) (Realization offsetSignature) Unit Unit where
   unitName :=
     `D5.S3.Combinatorics.Polycubes.FourRowParityFill.four_row_parity_approximation.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.FourRowParityFill.scoreFamily
@@ -81,7 +81,7 @@ def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   realization := .source scoreArena.{u, v} ⟨scoreFamily.{u, v}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize lossSignature (fun _ _ n => (n : ℝ)) (fun e => nomatch e))
+  readout := some (realize offsetSignature (fun _ _ v => v) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -93,10 +93,10 @@ def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "body",
-        "arg", "body", "fn", "arg", "arg"]
+        "arg", "body", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
