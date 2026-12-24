@@ -129,68 +129,6 @@ def probeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   options := #[]
 
 
-private abbrev sharpnessArena : Arena where
-  signature := signature
-  Law T :=
-    let L : Fin 4 → ℕ := ![1, 1, 1, 1]
-    let R : Fin 4 → ℕ := ![2, 2, 3, 3]
-    ∃ i j : Axis L R, i ≠ j ∧ marginGap L R i = marginGap L R j ∧
-      ∃ hA : (signFamily L R 8).Nonempty,
-        gridLevel (signFamily L R 8) hA 2 = 2 ∧
-        (∀ t : Axis L R → Fin 3,
-          alignedCoordinate (r := 2) t i = alignedCoordinate (r := 2) t j →
-          probeMin (signFamily L R 8) hA (r := 2) t ≤ 0) ∧
-        ∀ n : ℕ, AttainableBy L R 3 8 (T.readout () () n) ↔ 21 ≤ n
-
-private theorem sharpness_rejected : ¬ sharpnessArena.Law zeroRadius := by
-  intro h
-  obtain ⟨_, _, _, _, _, _, _, hbad⟩ := h
-  obtain ⟨_, _, _, _, _, _, _, htick⟩ := equality_on_tied_axes_loses_score
-  have impossible := (htick 0).mp ((hbad 21).mpr (by decide))
-  omega
-
-def sharpnessFamily : Registration sharpnessArena (type_of% @equality_on_tied_axes_loses_score) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@equality_on_tied_axes_loses_score, zeroRadius, sharpness_rejected⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ sharpness_rejected
-  dependence := depends
-
-def sharpnessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@equality_on_tied_axes_loses_score) (Realization signature) Unit Unit where
-  unitName := Lean.Name.str
-    `D5.S3.Combinatorics.Polycubes.BalancedFillProbe.equality_on_tied_axes_loses_score
-    "__information_unit"
-  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.BalancedFillProbe.sharpnessFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨sharpnessArena⟩
-  objectArena := .source ⟨sharpnessArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source sharpnessArena ⟨sharpnessFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ r => r) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Polycubes.BalancedFillProbe
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "body",
-        "arg", "arg", "body", "fn", "arg", "arg"]
-      stateBinder := 5
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
 end
 
 end Reg.D5.S3.Combinatorics.Polycubes.BalancedFillProbe

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Polycubes/BalancedFillProbe
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Polycubes/BalancedFillProbe.claim; result=D5/S3/Combinatorics/Polycubes/BalancedFillProbe.result; claim=D5/S3/Combinatorics/Polycubes/BalancedFillProbe.claim
    digest: Equal-gap axes admit optimal probes within one parity step, and the bound is sharp. -/
 import D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 
@@ -13,47 +13,17 @@ namespace D5.S3.Combinatorics.Polycubes.BalancedFillProbe
 
 open Function
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
+open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open scoped BigOperators
 
 section ParityTransfer
-
-private theorem total_update {d : ℕ} (f : Fin d → ℤ) (i : Fin d) (v : ℤ) :
-    ∑ j, update f i v j = (∑ j, f j) + v - f i := by
-  have hi : i ∈ (Finset.univ : Finset (Fin d)) := Finset.mem_univ i
-  rw [← Finset.sum_erase_add _ _ hi, ← Finset.sum_erase_add _ f hi, update_self]
-  have hrest : (∑ j ∈ Finset.univ.erase i, update f i v j) =
-      ∑ j ∈ Finset.univ.erase i, f j :=
-    Finset.sum_congr rfl fun j hj => update_of_ne (Finset.ne_of_mem_erase hj) _ _
-  rw [hrest]
-  ring
-
-private theorem probeDot_update {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d → ℤ)
-    (i : Fin d) (x : Fin (r+1)) :
-    probeDot (update t i x) s = probeDot t s + 2*s i*((x.val : ℤ)-(t i).val) := by
-  let f (j : Fin d) (a : Fin (r+1)) := s j * (2 * (a.val : ℤ) - r)
-  change (∑ j, f j (update t i x j)) = (∑ j, f j (t j)) + _
-  simp_rw [Function.apply_update]
-  rw [total_update]
-  dsimp [f]
-  ring
 
 private theorem probeDot_swap {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d → ℤ)
     {i j : Fin d} (hij : i ≠ j) :
     probeDot t (s ∘ Equiv.swap i j) = probeDot t s +
       2*((t j).val-(t i).val : ℤ)*(s i-s j) := by
-  have hcomp : t ∘ Equiv.swap i j = update (update t i (t j)) j (t i) := by
-    funext k
-    by_cases hki : k = i
-    · subst k
-      simp [hij]
-    · by_cases hkj : k = j
-      · subst k
-        simp
-      · simp [Equiv.swap_apply_of_ne_of_ne hki hkj, hki, hkj]
-  have htrans : probeDot t (s ∘ Equiv.swap i j) = probeDot (t ∘ Equiv.swap i j) s := by
-    apply Fintype.sum_equiv (Equiv.swap i j)
-    simp
-  rw [htrans, hcomp, probeDot_update, probeDot_update, update_of_ne hij.symm]
+  rw [← dot_swap, compose_swap_eq_updates _ hij, probe_update, probe_update, update_of_ne hij.symm]
+  simp only [centered]
   ring
 
 private theorem probeMin_le_stepToward {d r : ℕ} (A : Finset (Fin d → ℤ)) (hA : A.Nonempty)
@@ -69,7 +39,8 @@ private theorem probeMin_le_stepToward {d r : ℕ} (A : Finset (Fin d → ℤ)) 
   rw [← he]
   have hu : probeDot u s = probeDot t s + 2*(s i-s j) := by
     unfold u
-    rw [probeDot_update, probeDot_update, update_of_ne hij.symm, hx, hy]
+    rw [probe_update, probe_update, update_of_ne hij.symm]
+    simp only [centered, hx, hy]
     rw [Nat.cast_sub (by omega : 1 ≤ (t j).val)]
     push_cast
     ring
@@ -181,7 +152,10 @@ private theorem energy_update {d r : ℕ} (t : Fin d → Fin (r+1)) (i : Fin d)
   let f (_ : Fin d) (a : Fin (r+1)) : ℤ := (a.val : ℤ)^2
   change (∑ j, f j (update t i x j)) = (∑ j, f j (t j)) + f i x - f i (t i)
   simp_rw [Function.apply_update]
-  exact total_update _ _ _
+  have h := weighted_update (fun _ => 1) (fun j => f j (t j)) i (f i x)
+  change (∑ j, 1 * update (fun k => f k (t k)) i (f i x) j) =
+    (∑ j, 1 * f j (t j)) + 1 * (f i x - f i (t i)) at h
+  simpa only [one_mul, sub_eq_add_neg, add_assoc] using h
 
 private theorem exists_balanced_dominating {d r : ℕ} (w : Fin d → ℤ)
     (A : Finset (Fin d → ℤ)) (hA : A.Nonempty)
@@ -240,62 +214,28 @@ variable {d k r : ℕ} {left right : Fin d → ℕ}
 
 private theorem aligned_formula (e : Fin k ≃ Axis left right)
     (t : Axis left right → Fin (r+1)) (i : Fin k) :
-    alignedCoordinate t (e i) = 2*((alignProbe e t i).val : ℤ) - r := by
-  let a := t (e i)
-  let p := left (e i).val ≤ right (e i).val
-  let b : Fin (r+1) := ⟨r-a.val, by have h := a.isLt; omega⟩
-  change (if p then (-1 : ℤ) else 1) * (2 * (a.val : ℤ) - (r : ℤ)) =
-    2 * (((if p then b else a) : Fin (r+1)).val : ℤ) - (r : ℤ)
-  by_cases hp : p
-  · rw [ite_eq_left hp, ite_eq_left hp]
-    change _ = 2 * (((r-a.val : ℕ) : ℤ)) - (r : ℤ)
-    rw [Nat.cast_sub (Nat.le_of_lt_succ a.isLt)]
-    ring
-  · simp [hp]
+    alignedCoordinate t (e i) = 2*((alignProbe e t i).val : ℤ) - r :=
+  (centered_alignIndex (e i) (t (e i))).symm
 
 private def unalign (e : Fin k ≃ Axis left right)
     (u : Fin k → Fin (r+1)) (i : Axis left right) : Fin (r+1) :=
-  let a := u (e.symm i)
-  if left i.val ≤ right i.val then ⟨r-a.val, by have h := a.isLt; omega⟩ else a
+  alignIndex i (u (e.symm i))
 
 private theorem align_unalign (e : Fin k ≃ Axis left right)
     (u : Fin k → Fin (r+1)) : alignProbe e (unalign e u) = u := by
   funext i
-  let p := left (e i).val ≤ right (e i).val
-  let a := unalign e u (e i)
-  change (if p then (⟨r-a.val, _⟩ : Fin (r+1)) else a) = u i
-  by_cases hp : p
-  · rw [ite_eq_left hp]
-    apply Fin.ext
-    have h : a.val = r-(u i).val := by simp [a, unalign, p] at hp ⊢; simp [hp]
-    change r-a.val = (u i).val
-    rw [h]
-    have hu := (u i).isLt
-    omega
-  · rw [ite_eq_right hp]
-    have h : ¬ left (e i).val ≤ right (e i).val := hp
-    simp [a, unalign, h]
+  simp only [alignProbe, unalign, e.symm_apply_apply, alignIndex_twice]
 
 private theorem threshold_symmetry (w : Fin k → ℤ) (H : ℤ)
     {i j : Fin k} (hij : w i = w j) (s : Fin k → ℤ) (hs : s ∈ thresholdSigns w H) :
     s ∘ Equiv.swap i j ∈ thresholdSigns w H := by
-  have hs' := (mem_thresholdSigns w H s).mp hs
-  apply (mem_thresholdSigns w H _).mpr
-  refine ⟨fun k => hs'.1 _, ?_⟩
-  change H ≤ ∑ k, w k * s (Equiv.swap i j k)
-  have he : (∑ k, w k * s (Equiv.swap i j k)) = ∑ k, w k * s k := by
-    apply Fintype.sum_equiv (Equiv.swap i j)
-    intro k
-    change w k * s (Equiv.swap i j k) = w (Equiv.swap i j k) * s (Equiv.swap i j k)
-    have h : w k = w (Equiv.swap i j k) := by
-      by_cases hki : k = i
-      · subst k; simpa using hij
-      · by_cases hkj : k = j
-        · subst k; simpa using hij.symm
-        · rw [Equiv.swap_apply_of_ne_of_ne hki hkj]
-    rw [← h]
-  rw [he]
-  exact hs'.2
+  obtain ⟨hsign, hweight⟩ := (mem_thresholdSigns w H s).mp hs
+  refine (mem_thresholdSigns w H _).mpr ⟨fun k => hsign _, ?_⟩
+  by_cases he : i = j
+  · subst j
+    simpa using hweight
+  · rw [weighted_swap w s he, ← hij, sub_self, zero_mul, add_zero]
+    exact hweight
 
 /-- Every margin-ordered rectangle admits an optimal probe with at most one parity
 step between coordinates on axes with the same absolute margin gap. -/
@@ -369,6 +309,16 @@ open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 open D5.S3.Combinatorics.Polycubes.OddBoundaryCapacity
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 
+/-- Requiring equality within each margin-gap class would preserve the full-grid optimum. -/
+def claim : Prop :=
+  ∀ (d : ℕ) (left right : Fin d → ℕ) (D r : ℕ),
+    (bilateralAxes left right).card ≤ D →
+    ∀ hA : (signFamily left right D).Nonempty,
+      ∃ t : Axis left right → Fin (r+1),
+        (∀ i j, marginGap left right i = marginGap left right j →
+          alignedCoordinate t i = alignedCoordinate t j) ∧
+        probeMin (signFamily left right D) hA t = gridLevel (signFamily left right D) hA r
+
 private def L : Fin 4 → ℕ := ![1, 1, 1, 1]
 private def R : Fin 4 → ℕ := ![2, 2, 3, 3]
 private theorem axes : bilateralAxes L R = Finset.univ := by decide
@@ -418,7 +368,6 @@ private theorem feasible_iff (σ : Fin 4 → Bool) : feasible L R 8 σ ↔
     (σ 0 = true ∧ σ 1 = true ∧ (σ 2 = true ∨ σ 3 = true)) := by
   rw [feasible, cap]
   cases σ 0 <;> cases σ 1 <;> cases σ 2 <;> cases σ 3 <;> decide
-
 
 private theorem easyFeasible : feasible L R 8 easy := by
   rw [feasible_iff]
@@ -488,29 +437,16 @@ private theorem score : gridLevel (signFamily L R 8) hA 2 = 2 := by
   · exact value_probe.trans
       (Finset.le_max' _ _ (Finset.mem_image.mpr ⟨probe, Finset.mem_univ _, rfl⟩))
 
-private theorem exact_tick (n : ℕ) : AttainableBy L R 3 8 n ↔ 21 ≤ n := by
-  have h := exact_timing_inequality L R 8 2 n (by rw [axes]; decide) hA
-  rw [score, axes] at h
-  norm_num at h
-  exact h.trans (by omega)
+/-- The four-axis rectangle with gaps one, one, two, two refutes equality at the optimum. -/
+theorem result : Not claim := by
+  intro h
+  obtain ⟨t, heq, hvalue⟩ := h 4 L R 8 2 (by rw [axes]; decide) hA
+  have ht := restricted_score t (heq (e 0) (e 1) (by decide))
+  rw [hvalue, score] at ht
+  omega
 
-/-- Equal scores on tied axes need not attain the full parity-grid maximum. -/
-theorem equality_on_tied_axes_loses_score :
-    let L : Fin 4 → ℕ := ![1, 1, 1, 1]
-    let R : Fin 4 → ℕ := ![2, 2, 3, 3]
-    ∃ i j : Axis L R, i ≠ j ∧ marginGap L R i = marginGap L R j ∧
-      ∃ hA : (signFamily L R 8).Nonempty,
-        gridLevel (signFamily L R 8) hA 2 = 2 ∧
-        (∀ t : Axis L R → Fin 3,
-          alignedCoordinate (r := 2) t i = alignedCoordinate (r := 2) t j →
-          probeMin (signFamily L R 8) hA (r := 2) t ≤ 0) ∧
-        ∀ n : ℕ, AttainableBy L R 3 8 n ↔ 21 ≤ n := by
-  change ∃ i j : Axis L R, i ≠ j ∧ marginGap L R i = marginGap L R j ∧ _
-  refine ⟨e 0, e 1, e.injective.ne (by decide), by decide, hA, score, restricted_score, exact_tick⟩
-
-#print axioms equality_on_tied_axes_loses_score
+#print axioms result
 
 end Tightness
-
 
 end D5.S3.Combinatorics.Polycubes.BalancedFillProbe

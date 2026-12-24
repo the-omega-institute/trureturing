@@ -36,14 +36,15 @@ internal sealed class BalancedFillProbeDocument : IScribeDocumentDefinition
                         + "fills the target by tick n at width r plus one.")),
                     Paragraph(Text(
                         "Begin with an ordered optimal probe and minimize the sum of squared fine indices "
-                        + "among ordered optimal probes in the aligned coordinates. If equal-gap axes differ "
+                        + "among the nonnegative, nondecreasing optimal probes in the aligned coordinates. "
+                        + "If equal-gap axes differ "
                         + "by more than one fine index, take the last occurrence of the smaller index and "
                         + "the first occurrence of the larger index. All axes between them have the same "
                         + "gap. Move one index from the larger value to the smaller value. The two updated "
                         + "indices stay in order between their neighbors, and the score coordinates move "
                         + "two units within the same parity box.")),
                     Paragraph(Text(
-                        "Equal gaps preserve the feasible sign family under exchange of the two signs. "
+                        "On axes with equal gaps, exchanging the two aligned direction signs preserves feasibility. "
                         + "When the move decreases an adverse sign's dot product, the exchanged sign at "
                         + "the original probe already gives a score no larger than the new one. Therefore "
                         + "the move cannot decrease the minimum. It strictly decreases the sum of squared "
@@ -51,10 +52,22 @@ internal sealed class BalancedFillProbeDocument : IScribeDocumentDefinition
                         + "its attained grid score gives the exact tick criterion."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("balanced-fill-probe-equality-claim"),
+                DeclarationHandle.Create(Module + "claim"),
+                H("The equal-coordinate claim"),
+                StatementSource.FromAuthor(EqualityClaim()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The claim C says that in every rectangle with a feasible direction and D at least "
+                    + "the number of bilateral axes, an optimal fine probe can have equal score coordinates "
+                    + "on each class of equal absolute margin gaps. EqualOnTies(t) denotes this equality "
+                    + "condition on the probe t."))),
+                DescribeRole.Definition),
+            Describe.Lean(
                 DescribeId.Create("balanced-fill-probe-sharp"),
-                DeclarationHandle.Create(Module + "equality_on_tied_axes_loses_score"),
+                DeclarationHandle.Create(Module + "result"),
                 H("Equal entries on tied axes can miss the optimal score"),
-                StatementSource.FromAuthor(Sharpness()),
+                StatementSource.FromAuthor(Disp(new Formula.Not(F.Id("C")))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Take four bilateral axes with left margins one, right margins two, two, three, three, "
@@ -63,8 +76,9 @@ internal sealed class BalancedFillProbeDocument : IScribeDocumentDefinition
                     + "is a multiple of four. The feasible sign with both heavier axes positive and both lighter axes negative gives the upper "
                     + "bound four minus this sum. The two feasible signs with the first two axes and exactly one of "
                     + "the heavier axes positive have average score equal to the sum itself. Thus every "
-                    + "probe with an equal first pair has score at most zero. The unrestricted score gives the "
-                    + "least full-coverage tick twenty-one at width three."))),
+                    + "probe with an equal first pair has score at most zero, disproving C. The exact timing "
+                    + "criterion with unrestricted score two gives the least full-coverage tick "
+                    + "twenty-one at width three."))),
                 DescribeRole.Theorem))));
 
     private static Formula Apply(string name, params Formula[] args) =>
@@ -108,27 +122,26 @@ internal sealed class BalancedFillProbeDocument : IScribeDocumentDefinition
         ]));
     }
 
-    private static Formula Sharpness()
+    private static Formula EqualityClaim()
     {
-        var n = F.Id("n");
-        var t = F.Id("t");
-        var a = F.Id("A");
-        var b = F.Id("B");
+        var d = F.Id("d");
         var l = F.Id("L");
         var u = F.Id("U");
-        var i = F.Id("i");
-        var j = F.Id("j");
+        var distance = F.Id("D");
+        var radius = F.Id("r");
+        var a = F.Id("A");
+        var b = F.Id("B");
+        var k = F.Id("k");
+        var t = F.Id("t");
+        var margins = new Formula.Power(Naturals(), d);
         return Disp(new Formula.Aligned([
-            Seq(Apply("Nonempty", a), Sp, Land, Sp, Apply("P", D(2)), Sp, Eq, Sp, D(2), Sp,
-                Land, Sp, Exists, Sp, i, Comma, Sp, j, Sp, InMacro, Sp, b, Comma, Sp,
-                i, Sp, Neq, Sp, j, Sp, Land, Sp, Apply("Gap", i), Sp, Eq, Sp, Apply("Gap", j)),
-            Seq(Land, Sp, Open, Forall, Sp, t, Colon, Sp, b, Sp, To, Sp,
-                Apply("Fin", D(3)), Comma, Sp,
-                Apply("Y", t, i), Sp, Eq, Sp, Apply("Y", t, j), Sp, Rightarrow, Sp,
-                Apply("M", t), Sp, Le, Sp, D(0), Close),
-            Seq(Land, Sp, Open, Forall, Sp, n, Sp, InMacro, Sp, Naturals(), Comma, Sp,
-                Apply("Fill", l, u, D(3), D(8), n), Sp, Leftrightarrow, Sp,
-                D(2, 1), Sp, Le, Sp, n, Close)
+            Seq(Forall, Sp, d, Sp, InMacro, Sp, Naturals(), Comma, Sp,
+                Forall, Sp, l, Comma, Sp, u, Sp, InMacro, Sp, margins, Comma),
+            Seq(Forall, Sp, distance, Comma, Sp, radius, Sp, InMacro, Sp, Naturals(), Comma,
+                Sp, k, Sp, Le, Sp, distance, Sp, Land, Sp, Apply("Nonempty", a), Sp, Rightarrow),
+            Seq(Exists, Sp, t, Colon, Sp, b, Sp, To, Sp,
+                Apply("Fin", Seq(radius, Plus, D(1))), Comma, Sp,
+                Apply("EqualOnTies", t), Sp, Land, Sp, Apply("M", t), Sp, Eq, Sp, Apply("P", radius))
         ]));
     }
 }

@@ -16,7 +16,7 @@ namespace D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open Function
 open scoped BigOperators
 
-private def centered {r : ℕ} (t : Fin (r+1)) : ℤ := 2*(t.val : ℤ)-r
+def centered {r : ℕ} (t : Fin (r+1)) : ℤ := 2*(t.val : ℤ)-r
 
 private def reflected {r : ℕ} (t : Fin (r+1)) : Fin (r+1) :=
   ⟨r-t.val, by omega⟩
@@ -29,7 +29,7 @@ private theorem centered_reflected {r : ℕ} (t : Fin (r+1)) :
 
 private def weighted {d : ℕ} (w s : Fin d → ℤ) : ℤ := ∑ i, w i * s i
 
-private theorem weighted_update {d : ℕ} (w s : Fin d → ℤ) (i : Fin d) (v : ℤ) :
+theorem weighted_update {d : ℕ} (w s : Fin d → ℤ) (i : Fin d) (v : ℤ) :
     weighted w (update s i v) = weighted w s + w i * (v - s i) := by
   have hu : i ∈ (Finset.univ : Finset (Fin d)) := Finset.mem_univ i
   unfold weighted
@@ -42,7 +42,7 @@ private theorem weighted_update {d : ℕ} (w s : Fin d → ℤ) (i : Fin d) (v :
   rw [hs, update_self]
   ring
 
-private theorem probe_update {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d → ℤ)
+theorem probe_update {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d → ℤ)
     (i : Fin d) (v : Fin (r+1)) :
     probeDot (update t i v) s = probeDot t s + s i * (centered v - centered (t i)) := by
   change weighted s (centered ∘ update t i v) =
@@ -111,7 +111,7 @@ private theorem nonneg_reflect {d r : ℕ} (w : Fin d → ℤ) (D : ℤ)
       ring
     exact (probeMin_le_dot A hA t hq).trans_eq hd
 
-private theorem compose_swap_eq_updates {d : ℕ} {α : Type*} (f : Fin d → α) {i j : Fin d}
+theorem compose_swap_eq_updates {d : ℕ} {α : Type*} (f : Fin d → α) {i j : Fin d}
     (hij : i ≠ j) :
     f ∘ Equiv.swap i j = update (update f i (f j)) j (f i) := by
   funext k
@@ -123,13 +123,13 @@ private theorem compose_swap_eq_updates {d : ℕ} {α : Type*} (f : Fin d → α
       simp
     · simp [Equiv.swap_apply_of_ne_of_ne hki hkj, hki, hkj]
 
-private theorem weighted_swap {d : ℕ} (w s : Fin d → ℤ) {i j : Fin d} (hij : i ≠ j) :
+theorem weighted_swap {d : ℕ} (w s : Fin d → ℤ) {i j : Fin d} (hij : i ≠ j) :
     weighted w (s ∘ Equiv.swap i j) = weighted w s + (w j-w i)*(s i-s j) := by
   rw [compose_swap_eq_updates _ hij, weighted_update, weighted_update,
     update_of_ne hij.symm]
   ring
 
-private theorem dot_swap {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d → ℤ) (i j : Fin d) :
+theorem dot_swap {d r : ℕ} (t : Fin d → Fin (r+1)) (s : Fin d → ℤ) (i j : Fin d) :
     probeDot (t ∘ Equiv.swap i j) s = probeDot t (s ∘ Equiv.swap i j) := by
   change (∑ k, s k * centered (t (Equiv.swap i j k))) =
     ∑ k, s (Equiv.swap i j k) * centered (t k)
@@ -240,10 +240,10 @@ and twice the fine index minus r otherwise. -/
 def alignedCoordinate (t : Axis left right → Fin (r+1)) (i : Axis left right) : ℤ :=
   orientationFactor i * centered (t i)
 
-private def alignIndex (i : Axis left right) (a : Fin (r+1)) : Fin (r+1) :=
+def alignIndex (i : Axis left right) (a : Fin (r+1)) : Fin (r+1) :=
   if left i.val ≤ right i.val then reflected a else a
 
-private theorem alignIndex_twice (i : Axis left right) (a : Fin (r+1)) :
+theorem alignIndex_twice (i : Axis left right) (a : Fin (r+1)) :
     alignIndex i (alignIndex i a) = a := by
   by_cases h : left i.val ≤ right i.val
   · simp only [alignIndex, h, ite_true]
@@ -253,7 +253,7 @@ private theorem alignIndex_twice (i : Axis left right) (a : Fin (r+1)) :
     omega
   · simp [alignIndex, h]
 
-private theorem centered_alignIndex (i : Axis left right) (a : Fin (r+1)) :
+theorem centered_alignIndex (i : Axis left right) (a : Fin (r+1)) :
     centered (alignIndex i a) = orientationFactor i * centered a := by
   by_cases h : left i.val ≤ right i.val <;>
     simp [alignIndex, orientationFactor, h, centered_reflected]
