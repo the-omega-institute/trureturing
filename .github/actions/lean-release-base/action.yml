@@ -89,8 +89,7 @@ runs:
         PREVIOUS_MANIFEST: ${{ inputs.manifest }}
       run: |
         case "$RELEASE_MODE" in
-          production) ref=refs/heads/dev ;;
-          verification) ref="$GITHUB_REF" ;;
+          production|verification) ;;
           *) exit 2 ;;
         esac
         args=()
@@ -109,6 +108,7 @@ runs:
                 exec mise -C "$config" exec http:trureturing-compiler-cache -- \
                   /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication "$reader" "${args[@]}"
             fi
+            exec bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh select "$RELEASE_MODE" "${args[@]}"
             ;;
           install-base)
             MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
@@ -118,5 +118,3 @@ runs:
             ;;
           *) exit 2 ;;
         esac
-        python3 tools/scripts/worktree/lean_cache_release.py "$OPERATION" \
-          --mode "$RELEASE_MODE" --source-ref "$ref" --source-commit "$(git rev-parse HEAD)" "${args[@]}"

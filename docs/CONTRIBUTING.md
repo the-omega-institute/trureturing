@@ -24,26 +24,8 @@ check the component release, source revision and asset digests there. Test the
 host command before and after rolling back that component. Agent scripts use
 the [agent scripts release](../Meta/agent-scripts/mise.toml).
 
-### Historical Tools bundle
-
-The following pairing procedure applies only to revisions that still pin
-`Meta/tools-release.json`.
-
-To adopt an open tools PR, prepare its head against the current consumer `dev` pin, pass tools CI at that head, and publish the `pr/NUMBER` preview from tools `dev`. Use `tools/consumer/pin.py` from the tools checkout to record its tag, SHA-256 and full source commit in this checkout. Submit the resulting lock to consumer `dev`. The tools workflow picks up the merged consumer PR and merges the exact tools PR head after its normal checks.
-
-Every changed lock records the Git blob ID of the current consumer `dev` lock as `previous_pin`. Use `git rev-parse origin/dev:Meta/tools-release.json` after fetching `dev`. This also applies to stable releases and rollbacks. CI compares the field with the first parent's lock in the tested merge. The `-merge` attribute in `.gitattributes` makes competing changes to that file conflict as a whole.
-
-If a concurrent consumer PR changes the pin, integrate that pin's tools source into the original tools PR, prepare the new head, pass tools CI, and publish a new preview. Then update the consumer lock against current `dev` and rerun consumer checks. Consumer branches can inherit historical pins from their parents when they merge `dev`. Each new pin introduced within the PR must be its baseline or its proposed lock. Rebase or condense intermediate pin edits when they leave an obsolete lock in that history. A consumer merge that leaves the pin unchanged keeps the preview eligible.
-
-Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
-
-On macOS arm64 and Linux x86_64, the historical `make install-tools` also
-installs the independent chrono-pr release. Current checkouts can select
-chrono-pr directly with `mise exec -- chrono-pr` using
-`.config/mise/conf.d/chrono-pr.toml`. The legacy installer's `--cache-revision`
-reads the bundle pin at the selected Git revision.
-
-Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
+On macOS arm64 and Linux x86_64, run `mise exec http:chrono-pr -- chrono-pr --help`
+to see the PR commands provided by the [pinned release](../.config/mise/conf.d/chrono-pr.toml).
 
 ## Choose a starting point
 
@@ -528,7 +510,10 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean
 Run these commands from the root of the host checkout whose fixture inputs
 you want to test. The external checkout contains that revision's
 `Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from the tools repository at the pinned source commit.
+reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/72fd1495372a9e1cc04cead95ebe1fbfa03058d3/solution-source/README.md).
+The pack contains the original commit and its complete tree. Verify its digest
+before opening it in a private bare repository. The commit is the shallow
+boundary because the pack excludes parent history.
 The external checkout's Git index records the selected tools so the architecture
 tests can enumerate their source files. The nested report preparation uses that same
 source to build native Lean evidence for the selected host. Its revision is recorded
@@ -537,7 +522,8 @@ component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
 compiler tests also invoke the host's pinned Distribution installer.
 
 ```sh
-tools_tag=v0.1.1-pr.213.357.gdf78500cb7a3
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.1.pr.213/tools-213.pack
+source_sha256=f577766e5c0c5568529d9e8203028ee2464bdffd7312ad856e44559594281095
 tools_revision=df78500cb7a36e40b40eae6c09ad25d1a66f8306
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
@@ -549,7 +535,15 @@ host_revision=$(git rev-parse HEAD) &&
   git -C "$solution_checkout" apply --allow-empty .git/worktree.patch &&
   git ls-files --others --exclude-standard -z > "$solution_checkout/.git/untracked" &&
   rsync -a --from0 --files-from="$solution_checkout/.git/untracked" ./ "$solution_checkout/" &&
-  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags https://github.com/the-omega-institute/trureturing-tools.git "refs/tags/$tools_tag" &&
+  source_git="$solution_checkout/.git/solution.git" &&
+  source_pack="$solution_checkout/.git/solution.pack" &&
+  curl --fail --silent --show-error --location "$source_url" --output "$source_pack" &&
+  (cd "$solution_checkout/.git" && printf '%s  solution.pack\n' "$source_sha256" | shasum -a 256 -c - >/dev/null) &&
+  git init --quiet --bare --object-format=sha1 "$source_git" &&
+  git --git-dir="$source_git" index-pack --stdin < "$source_pack" >/dev/null &&
+  printf '%s\n' "$tools_revision" > "$source_git/shallow" &&
+  git --git-dir="$source_git" update-ref refs/heads/source "$tools_revision" &&
+  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags "$source_git" "$tools_revision" &&
   test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
   git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
   printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
@@ -567,88 +561,65 @@ host_revision=$(git rev-parse HEAD) &&
   TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test
 ```
 
-The command passes its exit status through and retains TRX files under
-the caller’s `TEST_RESULTS_DIRECTORY` or `$solution_checkout/.git/test-results/invocation.*/`. The solution runs unfiltered.
+The command runs the solution unfiltered and returns its exit status. It keeps
+any TRX files it produces under the caller’s `TEST_RESULTS_DIRECTORY` or
+`$solution_checkout/.git/test-results/invocation.*/`. A restore failure can
+stop the run before it produces any TRX files.
 When the test processes succeed, TestEvidence checks the TRX output for the
 assemblies required by the selected host's engineering-project registry.
 
 ### Build the managed tools solution
 
-The tools repository owns the full solution build, standalone suites, consumer
-fixtures and release jobs. In a checkout of that repository, use the .NET SDK
-selected by its `global.json` with `make -C tools dotnet`. The command restores
-the locked graph and builds the solution in Release with warnings treated as
-errors. The standalone and consumer-fixture jobs exercise the tests separately.
-[Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
+Run the standalone build in a new checkout. Use the .NET SDK selected by
+its `global.json`. The original `make -C tools dotnet` command restores the
+locked graph and builds the solution in Release with warnings treated as
+errors. A failed restore stops the build. For tests, use the
+[full solution test instructions](#test-the-full-managed-solution).
 
-From a fresh host checkout you can build the same solution directly from the
-published tools source. Run the following in the host root with
-`../trureturing-tools-build` available for a new checkout. The selected
-release (#229) has 51 C# projects. For the earlier 52-project release (#226),
-replace the first two assignments with the tag and commit in the table.
-
-```sh
-tools_tag=v0.1.1-pr.229.347.gae0a5e284599
-tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
-git clone --quiet --depth 1 --branch "$tools_tag" https://github.com/the-omega-institute/trureturing-tools.git ../trureturing-tools-build &&
-  (cd ../trureturing-tools-build &&
-   test "$(git rev-parse HEAD)" = "$tools_commit" &&
-   make -C tools dotnet)
-```
-
-| Tools release | Git tag | Source commit | C# projects |
-| --- | --- | --- | --- |
-| #226 | `v0.1.1-pr.226.346.g0a658f91eff9` | `0a658f91eff9817229c49edb17493205a8c4a109` | 52 |
-| #229 | `v0.1.1-pr.229.347.gae0a5e284599` | `ae0a5e284599a346f13c5322746dcb4fe832145b` | 51 |
-
-The original host and standalone source checkouts both restored and built
-these solutions with SDK 10.0.404 on Linux ARM and macOS ARM.
-[Build records](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
-
-To replay the 52-project solution build measured on macOS and Linux ARM, use a
-fresh worktree of the tools repository at the published source below. The ARM
-runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
-[Original ARM runs](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957)
+Start in the host root with `../trureturing-tools-build` available for a
+new checkout. The default build uses the 51 projects in #229. To build
+the 52 projects in #226, set `build_version=226` on the first line.
+The [source packs](https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/solution-source-v0.1.0-alpha.2.pr.887)
+preserve each original commit and its complete tree. Git must allow a local
+clone from the verified temporary repository.
 
 ```sh
-git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
-  test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
-  git worktree add --detach ../trureturing-tools-managed-replay 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
-  cd ../trureturing-tools-managed-replay &&
-  dotnet --version &&
-  make -C tools dotnet
+build_version=229
+(
+  case "$build_version" in
+    229)
+      tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
+      tools_tag=v0.1.1-pr.229.347.gae0a5e284599
+      digest=11014fc5aec4bfb4cb19617f5c6cff169c164ce14d5d1cc34fcaf6e23ecfd7ae ;;
+    226)
+      tools_commit=0a658f91eff9817229c49edb17493205a8c4a109
+      tools_tag=v0.1.1-pr.226.346.g0a658f91eff9
+      digest=16c33865321a24b952736668ef390e190d3438936d7f4800b4cb384fbf49dfde ;;
+    *) exit 2 ;;
+  esac
+  source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.2.pr.887
+  source_dir=$(mktemp -d "${TMPDIR:-/tmp}/solution-build.XXXXXXXX") || exit 1
+  source_dir=$(cd "$source_dir" && pwd -P) || exit 1
+  trap 'rm -rf -- "$source_dir"' EXIT
+  source_git="$source_dir/source.git"
+  curl --fail --silent --show-error --location "$source_url/tools-$build_version.pack" --output "$source_dir/build.pack" &&
+    (cd "$source_dir" && printf '%s  build.pack\n' "$digest" | shasum -a 256 -c - >/dev/null) &&
+    git init --quiet --bare --object-format=sha1 "$source_git" &&
+    git --git-dir="$source_git" index-pack --stdin < "$source_dir/build.pack" >/dev/null &&
+    printf '%s\n' "$tools_commit" > "$source_git/shallow" &&
+    git --git-dir="$source_git" update-ref "refs/tags/$tools_tag" "$tools_commit" &&
+    git clone --quiet --no-local --origin origin --depth 1 --branch "$tools_tag" "$source_git" ../trureturing-tools-build &&
+    cd ../trureturing-tools-build &&
+    git remote remove origin &&
+    test "$(git rev-parse HEAD)" = "$tools_commit" &&
+    test "$(git write-tree)" = "$(git rev-parse 'HEAD^{tree}')" &&
+    make -C tools dotnet
+)
 ```
 
-### Replaying a historical tools release
-
-Use `make formalization-setup` for the current Lean runtime and Reg interface.
-The instructions below apply to a checkout with a historical Tools pin.
-
-The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
-Run `make install-tools` before using `make -C tools`, a script under `tools/`,
-or Lake directly in `Reg/`. For an offline checkout, install a copy of the
-same release asset with `python3 .github/scripts/install-tools.py --archive /path/to/trureturing-tools.tar.gz`.
-The installer verifies the pinned SHA-256 in both cases. It moves extra tool
-source files to the reported location under `build/tools-releases/previous-*`
-and keeps the current release’s .NET and Lean build outputs.
-
-To build a revision that tracked `tools/`, use a fresh worktree so the historical
-compiler sees exactly that revision’s sources. From the main checkout, set
-`historical_commit` to its full local commit OID and use an unused directory.
-Trust this repository’s mise configuration, then install the pinned worktree tool
-for macOS arm64 or Linux x86-64.
-
-```sh
-mise trust
-mise install http:chrono-worktree
-make worktree-historical COMMIT="$historical_commit" DEST=../trureturing-historical
-cd ../trureturing-historical
-make -C tools help
-```
-
-For a single-entry rollback or a platform without a published Chrono binary, run
-`git worktree add --detach ../trureturing-historical "$historical_commit"` from
-the main checkout with an unused destination.
+The original host and standalone checkouts built both solutions with SDK
+10.0.404 on Linux ARM and macOS ARM. See the [#226 and #229 build results](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
+and the [earlier #184 replay](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957).
 
 ## Your first change
 
@@ -681,8 +652,7 @@ make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../truretur
 cd ../trureturing-SESSION-ID
 ```
 
-This creates `lane/governance/first-docs` and restores the locked .NET dependencies
-when the selected checkout contains `Meta/tools-release.json`.
+This creates `lane/governance/first-docs`.
 The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
 With `DEST`, selection is limited to that path. Without `DEST`, a compatible
 registered worktree can be selected elsewhere. A matching task branch can
@@ -691,6 +661,11 @@ tree and the HEAD-age or stale-marker condition from §6.1. Set
 `WORKTREE_ALLOCATOR=legacy` on the same Make command to use the contributor
 routes. When no route accepts the request, the pinned Chrono allocator handles
 it with the same destination, base and disk policy.
+
+To inspect a fixed local revision in a separate worktree, run
+`make worktree-historical COMMIT=<full-commit-id> DEST=<unused-directory>`.
+On platforms without a published Chrono binary, use
+`git worktree add --detach <unused-directory> <full-commit-id>`.
 
 Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
 commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
@@ -713,22 +688,14 @@ and `retained_ignored_ref` to recover a file with
 Native Git removal has a 1,800-second deadline. After a partial native removal,
 repeat the named command. Its recovery directory contains the remaining working
 files and checkout metadata. The failure receipt includes any saved ignored-file ref.
-Other ignored files keep the checkout in place. With `WORKTREE_CLEANUP=legacy`,
-`make worktree-remove` removes the named registrations, including dirty and
-Git-locked checkouts. Branch refs survive removal. Set `FORCE=1` to remove
-the 1,800-second Git deletion deadline.
-With `WORKTREE_CLEANUP=legacy`, `make worktree-clean` removes linked
-checkouts whose registered HEAD is older than six hours, including dirty and
-Git-locked checkouts. It resolves `refs/remotes/origin/dev` and reports `BASE`
-as a label. Branch refs survive removal.
+Other ignored files keep the checkout in place. Branch refs survive removal.
 
 Install or refresh this clone's worker with `make worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
 verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
 From the checkout root, `make worktree-maintenance-notify` queues a request and
 `make worktree-maintenance-status` shows the installed provider and last result.
-Run one sweep with `make worktree-maintenance-run` from any checkout. To restore the previous worker use
-`make worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Run one sweep with `make worktree-maintenance-run` from any checkout.
 Remove the service with `make worktree-maintenance-uninstall`.
 
 To reuse this worktree for the next independent task, finish delivery of the
@@ -835,11 +802,12 @@ For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
-Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
-
-```sh
-make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
-```
+Use the exact repository-relative path for a listed project. Omit `TEST_FILTER`
+to run the full project or set it to select cases. The command rejects absolute
+paths and solution files. A missing component, an unsupported project or a
+filter that matches no tests causes the command to fail. It never falls back
+to the Tools bundle. To run the full solution, follow the
+[full solution test instructions](#test-the-full-managed-solution).
 
 For local validation of cross-tree constraints, resolve an explicit base and preview
 the checks selected for your diff.

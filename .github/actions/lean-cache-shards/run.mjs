@@ -56,16 +56,6 @@ function restoreCommand(command, extra) {
   return JSON.parse(output.at(-1));
 }
 
-function python(command, extra = []) {
-  const output = execFileSync('python3', ['-B', pythonTool, command, '--state', state, ...extra], {
-    encoding: 'utf8',
-    maxBuffer: 40 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'inherit'],
-  }).trimEnd().split('\n');
-  for (const line of output.slice(0, -1)) console.log(line);
-  return JSON.parse(output.at(-1));
-}
-
 async function loadCacheClient() {
   const manifests = ['package.json', 'package-lock.json'];
   const hash = createHash('sha256').update([process.version, process.platform, process.arch].join('/'));
