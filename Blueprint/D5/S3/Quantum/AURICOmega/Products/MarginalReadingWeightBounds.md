@@ -60,7 +60,19 @@ For weights of total one with nonnegative flip values, the empty set carries wei
 
 Both hypotheses are needed; the examples are checked by hand and are not part of the formal statement. Weight 0 everywhere has nonnegative flip values and c(empty set) = 0. The two-cell law with weight 1/2 on each single cell has total one and c(empty set) = 0, with a negative flip value.
 
-**Theorem 1.5 (The mean size of a set is N/2).**
+**Theorem 1.5 (The empty set has positive weight).**
+
+$$\forall N \in \mathbb{N}, \forall c:2^{\operatorname{Fin} N} \to \mathbb{R},\ (\sum_{S \subseteq \operatorname{Fin} N} c(S) = 1) \land (\forall A \subseteq \operatorname{Fin} N, 0 \le \operatorname{mixture}_{c}(1,\operatorname{signFlip}(A))) \implies 0 < c(\emptyset)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Products/MarginalReadingWeightBounds.empty_pos` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For weights of total one with nonnegative flip values the empty set has positive weight, because 2^N c(empty set) >= 1 by the previous theorem. The two examples given there show that both hypotheses are needed.
+
+**Theorem 1.6 (The mean size of a set is N/2).**
 
 $$\forall N \in \mathbb{N}, \forall c:2^{\operatorname{Fin} N} \to \mathbb{R},\ (\forall a \in \operatorname{Fin} N, \sum_{S \subseteq \operatorname{Fin} N, a \in S} c(S) = \frac{1}{2}) \implies \sum_{S \subseteq \operatorname{Fin} N} c(S) \lvert S \rvert = \frac{N}{2}$$
 
@@ -72,7 +84,7 @@ $$\forall N \in \mathbb{N}, \forall c:2^{\operatorname{Fin} N} \to \mathbb{R},\ 
 
 If the sets containing each cell carry total weight 1/2, in particular for every fair law, the weights times the sizes of the sets add up to N/2. Count the pairs (a, S) with a in S once by sets and once by cells. For a fair law the weights form a probability distribution on the sets, and a set drawn from it has mean size N/2.
 
-**Theorem 1.6 (The flip value of a pair of cells).**
+**Theorem 1.7 (The flip value of a pair of cells).**
 
 $$\forall N \in \mathbb{N}, \forall c:2^{\operatorname{Fin} N} \to \mathbb{R},\ \forall a, b \in \operatorname{Fin} N, a \neq b \implies\ \operatorname{mixture}_{c}(1,\operatorname{signFlip}(\{a, b\})) = \sum_{S \subseteq \operatorname{Fin} N} c(S) - 2 \sum_{S \subseteq \operatorname{Fin} N, a \in S} c(S) - 2 \sum_{S \subseteq \operatorname{Fin} N, b \in S} c(S) + 4 \sum_{S \subseteq \operatorname{Fin} N, a \in S \land b \in S} c(S)$$
 
@@ -86,7 +98,7 @@ For any real weights and two distinct cells a and b, the sign (-1)^|S cap {a, b}
 
 For a fair law the total weight is one and each single-cell sum is 1/2, so the flip value of the pair is 4 w - 1, where w is the weight of the sets containing both cells. A nonnegative flip value therefore puts weight at least 1/4 on the sets containing any given pair, and in particular some set of positive weight contains both cells. This consequence is used in the proofs of the rank bounds and is not a separate formal statement.
 
-**Theorem 1.7 (Some set of positive weight contains more than half of the cells).**
+**Theorem 1.8 (Some set of positive weight contains more than half of the cells).**
 
 $$\forall N \in \mathbb{N}, \forall c:2^{\operatorname{Fin} N} \to \mathbb{R},\ \operatorname{IsFairLaw}(c) \land 0 < N \land (\forall A \subseteq \operatorname{Fin} N, 0 \le \operatorname{mixture}_{c}(1,\operatorname{signFlip}(A))) \implies\ \exists S \subseteq \operatorname{Fin} N, 0 < c(S) \land N < 2 \lvert S \rvert$$
 
@@ -102,6 +114,7 @@ Each hypothesis is needed; the examples are checked by hand and are not part of 
 
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReadingWeightBounds.empty_pos`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReadingWeightBounds.eq_empty_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReadingWeightBounds.exists_lt_two_mul_card`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReadingWeightBounds.le_empty`
