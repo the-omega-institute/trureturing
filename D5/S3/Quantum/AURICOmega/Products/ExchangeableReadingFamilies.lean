@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Consistent families of marginal readings are the mean-zero laws on [-1,1]. -/
+   digest: Consistent families of marginal readings are the mean-zero laws on [-1,1], uniquely. -/
 
 import D5.S3.Analysis.HausdorffMomentInterval
 import D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
@@ -14,9 +14,10 @@ import D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
 A consistent family has one marginal reading for every number of unit-quaternion cells, and
 holding one of `N + 1` cells equal turns the reading of `N + 1` cells into the reading of the
 other `N` cells. The consistent families are exactly the families `exchangeableReading μ` of the
-probability measures `μ` with mean zero carried by `[-1, 1]`, and `μ` is unique. Its `k`-th moment
-is the value of the family at `k` flipped cells, so consistent families also correspond one to one
-to the real sequences that start with `1, 0` and give nonnegative weights `momentWeight`. -/
+probability measures `μ` with mean zero carried by `[-1, 1]`, and no other measure on the real line
+gives the same readings. The `k`-th moment of `μ` is the value of the family at `k` flipped cells,
+so consistent families also correspond one to one to the real sequences that start with `1, 0` and
+give nonnegative weights `momentWeight`. -/
 
 open scoped InnerProductSpace Quaternion Polynomial
 open MeasureTheory
@@ -280,17 +281,6 @@ theorem exchangeableReading_eq_mixture_momentWeight [IsFiniteMeasure μ]
     mixture_eq_sum_flip]
   simp only [exchangeableReading_one_signFlip, mixture_momentWeight_one_signFlip]
 
-/-- For a finite measure carried by `[-1, 1]` the weights of the sequence of moments are the
-integrals of `((1 + q) / 2) ^ (N - s) * ((1 - q) / 2) ^ s`. -/
-theorem momentWeight_moments [IsFiniteMeasure μ] (hμ : ∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1)
-    {s : ℕ} (hs : s ≤ N) :
-    momentWeight (fun k => ∫ q, q ^ k ∂μ) N s =
-      ∫ q, ((1 + q) / 2) ^ (N - s) * ((1 - q) / 2) ^ s ∂μ := by
-  obtain ⟨S, -, rfl⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin N)))
-    (by simpa using hs)
-  exact congrFun (mixture_injective ((exchangeableReading_eq_mixture_momentWeight hμ N).symm.trans
-    (exchangeableReading_eq_mixture hμ))) S
-
 /-- For a measure carried by `[-1, 1]` the readings `exchangeableReading μ N` form a consistent
 family exactly when the measure has total mass one and mean zero. -/
 theorem isConsistentFamily_exchangeableReading_iff (hμ : ∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) :
@@ -300,15 +290,6 @@ theorem isConsistentFamily_exchangeableReading_iff (hμ : ∀ᵐ q ∂μ, q ∈ 
     simpa using (isMarginalReading_exchangeableReading_iff hμ).mp (h.isMarginalReading 1)
   · exact fun h => ⟨fun N => (isMarginalReading_exchangeableReading_iff hμ).mpr (Or.inr h),
       fun _ a _ _ => exchangeableReading_succ_of_eq μ a⟩
-
-/-- The moments of a probability measure with mean zero carried by `[-1, 1]` form a fair moment
-sequence. -/
-theorem isFairMomentSequence_moments [IsProbabilityMeasure μ]
-    (hμ : ∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) (hm : ∫ q, q ∂μ = 0) :
-    IsFairMomentSequence fun k => ∫ q, q ^ k ∂μ := by
-  rw [← isConsistentFamily_mixture_iff]
-  simp only [← exchangeableReading_eq_mixture_momentWeight hμ]
-  exact (isConsistentFamily_exchangeableReading_iff hμ).mpr ⟨probReal_univ, hm⟩
 
 /-- The readings of a consistent family are the readings of a measure carried by `[-1, 1]` exactly
 when the moments of the measure are the flip values of the family. -/
@@ -336,36 +317,128 @@ theorem isFairMomentSequence_iff_existsUnique_measure (m : ℕ → ℝ) :
   simp only [← h]
   exact ⟨fun hm => ⟨hm.one, hm.zero, hm.nonneg⟩, fun hm => ⟨hm.2.1, hm.1, hm.2.2⟩⟩
 
+/-- If all even moments of `g` exist and are at most one, then `|g| ≤ 1` almost everywhere. -/
+private theorem ae_abs_le_one {ν : Measure ℝ} [IsFiniteMeasure ν] {g : ℝ → ℝ}
+    (hi : ∀ n : ℕ, Integrable (fun q => g q ^ (2 * n)) ν)
+    (h : ∀ n : ℕ, ∫ q, g q ^ (2 * n) ∂ν ≤ 1) : ∀ᵐ q ∂ν, |g q| ≤ 1 := by
+  have key (k : ℕ) : ν.real {q | 1 + 1 / ((k : ℝ) + 1) ≤ |g q|} = 0 := by
+    set r : ℝ := 1 + 1 / ((k : ℝ) + 1)
+    have hr : 1 < r := by
+      have : 0 < 1 / ((k : ℝ) + 1) := by positivity
+      linarith
+    have hb (n : ℕ) : ν.real {q | r ≤ |g q|} * r ^ (2 * n) ≤ 1 := by
+      have h1 := mul_meas_ge_le_integral_of_nonneg
+        (ae_of_all ν fun q => (even_two_mul n).pow_nonneg (g q)) (hi n) (r ^ (2 * n))
+      refine (mul_comm _ _).trans_le ((mul_le_mul_of_nonneg_left ?_ (by positivity)).trans
+        (h1.trans (h n)))
+      refine measureReal_mono fun q hq => ?_
+      have hq' : r ≤ |g q| := hq
+      have h2 := pow_le_pow_left₀ (by linarith) hq' (2 * n)
+      rwa [(even_two_mul n).pow_abs] at h2
+    by_contra h0
+    have hp : 0 < ν.real {q | r ≤ |g q|} := lt_of_le_of_ne measureReal_nonneg (Ne.symm h0)
+    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (1 / ν.real {q | r ≤ |g q|})
+      (one_lt_pow₀ hr two_ne_zero)
+    have h3 := hb n
+    rw [pow_mul] at h3
+    rw [div_lt_iff₀ hp] at hn
+    linarith
+  have hz : ∀ᵐ q ∂ν, ∀ k : ℕ, ¬ 1 + 1 / ((k : ℝ) + 1) ≤ |g q| :=
+    ae_all_iff.2 fun k => by
+      rw [ae_iff]
+      simpa [measureReal_eq_zero_iff] using key k
+  filter_upwards [hz] with q hq
+  refine le_of_forall_pos_lt_add fun ε hε => ?_
+  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
+  linarith [not_le.1 (hq k)]
+
+/-- The two-cell overlap of `1` and `i` is one half. -/
+private theorem kappa_unitI : quaternionModel.kappa 1 unitI = 1 / 2 := by
+  change (1 + ⟪((1 : unitary ℍ[ℝ]) : ℍ[ℝ]), (unitI : ℍ[ℝ])⟫_ℝ) / 2 = 1 / 2
+  simp [Quaternion.inner_def, unitI]
+
+/-- The reading at the configurations `1` and `i` integrates a power of `(1 + q) / 2`. -/
+private theorem reading_unitI (ρ : Measure ℝ) (N : ℕ) :
+    exchangeableReading ρ N 1 (fun _ => unitI) = ∫ q, ((1 + q) / 2) ^ N ∂ρ := by
+  unfold exchangeableReading independentReading
+  congr 1
+  funext q
+  simp only [Pi.one_apply, kappa_unitI, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  ring
+
+/-- Every measure on the real line that gives the readings of a consistent family is carried by
+`[-1, 1]`. -/
+theorem IsConsistentFamily.ae_mem_Icc_of_eq {ν : Measure ℝ} (hf : IsConsistentFamily f)
+    (h : ∀ N, f N = exchangeableReading ν N) : ∀ᵐ q ∂ν, q ∈ Set.Icc (-1 : ℝ) 1 := by
+  obtain ⟨h1, μ, ⟨hp, hμ, hk⟩, -⟩ :=
+    (isFairMomentSequence_iff_existsUnique_measure _).mp hf.isFairMomentSequence
+  have h0 : ∫ q, q ∂μ = 0 := by simpa [h1] using hk 1
+  have he (N : ℕ) : exchangeableReading ν N = exchangeableReading μ N := by
+    rw [← h, (hf.eq_exchangeableReading_iff hμ).mpr hk]
+  have hm (k : ℕ) : ∫ q, q ^ k ∂ν = ∫ q, q ^ k ∂μ := by
+    rw [hk, flipValue, h, exchangeableReading_one_signFlip, Finset.card_univ, Fintype.card_fin]
+  have hν : IsProbabilityMeasure ν := isProbabilityMeasure_iff_real.mpr (by simpa using hm 0)
+  have hint {g : ℝ → ℝ} (hg : Continuous g) : Integrable g μ := by
+    have h1 := hg.integrableOn_Icc (μ := μ) (a := -1) (b := 1)
+    rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ] at h1
+  have ht (N : ℕ) : ∫ q, ((1 + q) / 2) ^ N ∂ν = ∫ q, ((1 + q) / 2) ^ N ∂μ := by
+    rw [← reading_unitI, ← reading_unitI, he]
+  have hpos (N : ℕ) : 0 < ∫ q, ((1 + q) / 2) ^ N ∂μ := by
+    have h1 : ∫ q, (1 / 2 : ℝ) ^ N * (1 + N * q) ∂μ ≤ ∫ q, ((1 + q) / 2) ^ N ∂μ := by
+      refine integral_mono_ae (hint (by fun_prop)) (hint (by fun_prop)) (hμ.mono fun q hq => ?_)
+      have := one_add_mul_le_pow (a := q) (by linarith [hq.1]) N
+      calc (1 / 2 : ℝ) ^ N * (1 + N * q) ≤ (1 / 2) ^ N * (1 + q) ^ N := by gcongr
+        _ = ((1 + q) / 2) ^ N := by rw [← mul_pow]; ring
+    have h2 : ∫ q, (1 / 2 : ℝ) ^ N * (1 + N * q) ∂μ = (1 / 2) ^ N := by
+      rw [integral_const_mul, integral_add (integrable_const _) (hint (by fun_prop)),
+        integral_const_mul, h0]
+      simp
+    exact (by positivity : (0 : ℝ) < (1 / 2) ^ N).trans_le (h2 ▸ h1)
+  have hle {g : ℝ → ℝ} (hg : Continuous g) (hb : ∀ q ∈ Set.Icc (-1 : ℝ) 1, g q ≤ 1) :
+      ∫ q, g q ∂μ ≤ 1 := by
+    simpa using integral_mono_ae (hint hg) (integrable_const 1) (hμ.mono hb)
+  have hhalf := ae_abs_le_one (ν := ν) (g := fun q => (1 + q) / 2)
+    (fun n => by
+      by_contra hn
+      exact (hpos (2 * n)).ne' ((ht _).symm.trans (integral_undef hn)))
+    (fun n => (ht _).trans_le (hle (by fun_prop) fun q hq =>
+      pow_le_one₀ (by linarith [hq.1]) (by linarith [hq.2])))
+  have habs := ae_abs_le_one (ν := ν) (g := fun q => q)
+    (fun n => Integrable.of_bound (by fun_prop) (3 ^ (2 * n)) (hhalf.mono fun q hq => by
+      rw [abs_le] at hq
+      rw [norm_pow, Real.norm_eq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg q) (abs_le.2 ⟨by linarith, by linarith⟩) _))
+    (fun n => (hm _).trans_le (hle (by fun_prop) fun q hq => by
+      rw [← (even_two_mul n).pow_abs]
+      exact pow_le_one₀ (abs_nonneg q) (abs_le.2 hq)))
+  exact habs.mono fun q hq => abs_le.1 hq
+
 /-- Every consistent family is the family of readings of a probability measure with mean zero
-carried by `[-1, 1]`, and no other measure carried by `[-1, 1]`, of whatever mass and mean, gives
-the same readings. -/
+carried by `[-1, 1]`, and no other measure on the real line gives the same readings. -/
 theorem IsConsistentFamily.exists_measure (hf : IsConsistentFamily f) :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) ∧
-      ∫ q, q ∂μ = 0 ∧ (∀ N, f N = exchangeableReading μ N) ∧
-      ∀ ν : Measure ℝ, (∀ᵐ q ∂ν, q ∈ Set.Icc (-1 : ℝ) 1) →
-        (∀ N, f N = exchangeableReading ν N) → ν = μ := by
+      ∫ q, q ∂μ = 0 ∧ ∀ ν : Measure ℝ, (∀ N, f N = exchangeableReading ν N) ↔ ν = μ := by
   obtain ⟨h1, μ, ⟨hp, hμ, hm⟩, -⟩ :=
     (isFairMomentSequence_iff_existsUnique_measure _).mp hf.isFairMomentSequence
-  refine ⟨μ, hp, hμ, by simpa [h1] using hm 1, (hf.eq_exchangeableReading_iff hμ).mpr hm,
-    fun ν hν h => ?_⟩
+  refine ⟨μ, hp, hμ, by simpa [h1] using hm 1, fun ν => ⟨fun h => ?_, fun e =>
+    e ▸ (hf.eq_exchangeableReading_iff hμ).mpr hm⟩⟩
+  have hν := hf.ae_mem_Icc_of_eq h
   have hn := (hf.eq_exchangeableReading_iff hν).mp h
   have : IsProbabilityMeasure ν := isProbabilityMeasure_iff_real.mpr (by
     simpa [hf.isFairMomentSequence.zero] using hn 0)
   exact measure_eq_of_moments_eq hν hμ fun k => (hn k).trans (hm k).symm
 
 /-- The consistent families are exactly the families of readings `exchangeableReading μ` of the
-probability measures `μ` with mean zero carried by `[-1, 1]`, and the measure is unique. -/
-theorem isConsistentFamily_iff_existsUnique_measure
+probability measures `μ` with mean zero carried by `[-1, 1]`, and no other measure on the real line
+gives the same readings. -/
+theorem isConsistentFamily_iff_exists_measure
     (f : (N : ℕ) → (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ) :
-    IsConsistentFamily f ↔ ∃! μ : Measure ℝ, IsProbabilityMeasure μ ∧
+    IsConsistentFamily f ↔ ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧
       (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) ∧ ∫ q, q ∂μ = 0 ∧
-      ∀ N, f N = exchangeableReading μ N := by
-  constructor
-  · intro hf
-    obtain ⟨μ, hp, hμ, h0, h, hu⟩ := hf.exists_measure
-    exact ⟨μ, ⟨hp, hμ, h0, h⟩, fun ν hν => hu ν hν.2.1 hν.2.2.2⟩
-  · rintro ⟨μ, ⟨hp, hμ, h0, h⟩, -⟩
-    obtain rfl : f = exchangeableReading μ := funext h
-    exact (isConsistentFamily_exchangeableReading_iff hμ).mpr ⟨probReal_univ, h0⟩
+      ∀ ν : Measure ℝ, (∀ N, f N = exchangeableReading ν N) ↔ ν = μ := by
+  refine ⟨IsConsistentFamily.exists_measure, ?_⟩
+  rintro ⟨μ, hp, hμ, h0, h⟩
+  obtain rfl : f = exchangeableReading μ := funext ((h μ).mpr rfl)
+  exact (isConsistentFamily_exchangeableReading_iff hμ).mpr ⟨probReal_univ, h0⟩
 
 end D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingFamilies

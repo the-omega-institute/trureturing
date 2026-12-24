@@ -85,16 +85,6 @@ theorem momentWeight_const_mul (m : ℕ → ℝ) (c : ℝ) (N s : ℕ) :
   simp only [momentWeight, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- The weights of level `N` are averages of weights of level `N + 1`. -/
-theorem momentWeight_eq_half_add (m : ℕ → ℝ) {N s : ℕ} (hs : s ≤ N) :
-    momentWeight m N s = (momentWeight m (N + 1) s + momentWeight m (N + 1) (s + 1)) / 2 := by
-  simp only [momentWeight_eq_momentFunctional]
-  rw [← map_add, show N + 1 - s = N - s + 1 by lia, show N + 1 - (s + 1) = N - s by lia,
-    show (1 + X : ℝ[X]) ^ (N - s + 1) * (1 - X) ^ s + (1 + X) ^ (N - s) * (1 - X) ^ (s + 1) =
-      (2 : ℝ) • ((1 + X) ^ (N - s) * (1 - X) ^ s) by rw [smul_eq_C_mul, C_ofNat]; ring, map_smul,
-    smul_eq_mul]
-  ring
-
 /-- The polynomial whose value under the moment functional is the `k`-th moment of the
 `N`-th approximant. -/
 private def bernsteinPower (N k : ℕ) : ℝ[X] :=
