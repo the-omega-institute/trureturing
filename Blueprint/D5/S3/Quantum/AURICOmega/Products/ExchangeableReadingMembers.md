@@ -28,7 +28,21 @@ $$\forall \varepsilon \in \mathbb{R}_{\ge 0},\ \mu_{\varepsilon}(\mathbb{R}) = 1
 
 The two masses epsilon/(1 + epsilon) and 1/(1 + epsilon) add up to one. The statement is an instance, so the probability-measure hypotheses of the theorems below are found automatically for the two-point law.
 
-**Theorem 1.3 (Least feature dimension).**
+**Theorem 1.3 (Positive weights of a measure with mass in (-1, 1)).**
+
+$$\forall \mu \in \operatorname{Measure}(\mathbb{R}),\ \mu(\mathbb{R}) < \infty \implies \mu(\mathbb{R} \setminus [-1, 1]) = 0 \implies 0 < \mu((-1, 1)) \implies\ \forall a, b \in \mathbb{N}, 0 < \int (\frac{1 + q}{2})^{a} (\frac{1 - q}{2})^{b} d\mu(q)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.integral_weight_pos` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let mu be a finite measure carried by [-1, 1]. The function ((1 + q)/2)^a ((1 - q)/2)^b lies between 0 and 1 on [-1, 1], so it is integrable, and it is positive on (-1, 1). If mu gives positive mass to (-1, 1), its integral is positive. For a + b = N this integral is the weight of a set of b among N cells in the mixture expansion. Mean zero and mass one are not needed.
+
+Two hypotheses are necessary, as examples checked by hand show; they are not part of the formal statement. The point mass at 1 gives no mass to (-1, 1), and for a = 0 and b = 1 its integral is 0. The sum of the point masses at 0 and 3 is not carried by [-1, 1], and for a = 0 and b = 1 its integral is 1/2 - 1 = -1/2.
+
+**Theorem 1.4 (Least feature dimension).**
 
 $$\forall N \in \mathbb{N},\ \forall \mu \in \operatorname{Measure}(\mathbb{R}),\ \mu(\mathbb{R}) = 1 \implies \mu(\mathbb{R} \setminus [-1, 1]) = 0 \implies \int q d\mu(q) = 0 \implies 1 \le N \implies\ \operatorname{IsLeast} \{r \in \mathbb{N} \mid \exists \varphi:(\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H})) \to \mathbb{R}^{r},\ \forall x, y:\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H}),\ \operatorname{exch}^{(N)}_{\mu}(x,y) = \langle \varphi(x), \varphi(y) \rangle\}\ \operatorname{ite}(\mu((-1, 1)) = 0, 1 + 4^{N}, 5^{N})$$
 
@@ -38,11 +52,11 @@ $$\forall N \in \mathbb{N},\ \forall \mu \in \operatorname{Measure}(\mathbb{R}),
 
 *Commentary.*
 
-For a probability measure with mean zero carried by [-1, 1] and at least one cell, the least dimension of a real Euclidean space carrying a feature map of the reading is 1 + 4^N if mu gives no mass to the open interval (-1, 1), and 5^N otherwise. If mu gives positive mass to (-1, 1), every weight of the mixture expansion is the integral of a function that is positive on (-1, 1) (by the mixture expansion of the module on mixtures of independent-cell readings), so every weight is positive and the least feature dimension of a mixture, the sum of 4^|S| over the sets of positive weight, is (1 + 4)^N. If mu gives no mass to (-1, 1), it is carried by {-1, 1}, the mean condition forces the masses 1/2 and 1/2, and the reading is the tensor reading, whose least feature dimension is 1 + 4^N.
+For a probability measure with mean zero carried by [-1, 1] and at least one cell, the least dimension of a real Euclidean space carrying a feature map of the reading is 1 + 4^N if mu gives no mass to the open interval (-1, 1), and 5^N otherwise. If mu gives positive mass to (-1, 1), every weight of the mixture expansion is an integral of the form in the previous theorem (by the mixture expansion of the module on mixtures of independent-cell readings), so every weight is positive and the least feature dimension of a mixture, the sum of 4^|S| over the sets of positive weight, is (1 + 4)^N. If mu gives no mass to (-1, 1), it is carried by {-1, 1}, the mean condition forces the masses 1/2 and 1/2, and the reading is the tensor reading, whose least feature dimension is 1 + 4^N.
 
 The hypotheses N >= 1 and mean zero are necessary: for N = 0 the reading is the constant one, of least dimension 1, while the formula gives 2 for the fair law on {-1, 1}; the point mass at 1 is a probability measure without mass in (-1, 1) whose reading is the constant one, again of least dimension 1. The support hypothesis is necessary as well, since for N = 2 the law (delta_(-2) + delta_2)/2 gives the weight -3/4 to each single cell and then no feature map exists. Mass one is used only to identify the case without mass in (-1, 1); a positive multiple of a law has the same least feature dimension. These examples and the last remark are checked by hand and not part of the formal statement.
 
-**Theorem 1.4 (When the mixture is the tensor reading).**
+**Theorem 1.5 (When the mixture is the tensor reading).**
 
 $$\forall N \in \mathbb{N},\ \forall \mu \in \operatorname{Measure}(\mathbb{R}),\ \mu(\mathbb{R}) = 1 \implies \mu(\mathbb{R} \setminus [-1, 1]) = 0 \implies \int q d\mu(q) = 0 \implies\ (\operatorname{exch}^{(N)}_{\mu} = \operatorname{tensorReading}_{N} \iff N \le 1 \lor \mu((-1, 1)) = 0)$$
 
@@ -54,7 +68,7 @@ $$\forall N \in \mathbb{N},\ \forall \mu \in \operatorname{Measure}(\mathbb{R}),
 
 The tensor reading (1 + product of the overlaps inner(x_a, y_a))/2 is the reading of the fair law on {-1, 1}, half mass at -1 and half mass at 1. For a probability measure with mean zero carried by [-1, 1], the reading of N cells is the tensor reading exactly when N <= 1 or mu gives no mass to (-1, 1). For N <= 1 every such mu gives the product of the single-cell readings, which for at most one cell is also the tensor reading. For N >= 2 a measure with mass in (-1, 1) has least feature dimension 5^N, larger than the 1 + 4^N of the tensor reading. Without the support hypothesis the criterion fails: (delta_(-2) + delta_2)/2 gives no mass to (-1, 1) but has weight -3/4 on single cells for N = 2, while the tensor reading has weight zero there; this is checked by hand and not part of the formal statement.
 
-**Theorem 1.5 (When the mixture is the product reading).**
+**Theorem 1.6 (When the mixture is the product reading).**
 
 $$\forall N \in \mathbb{N},\ \forall \mu \in \operatorname{Measure}(\mathbb{R}),\ \mu(\mathbb{R}) = 1 \implies \mu(\mathbb{R} \setminus [-1, 1]) = 0 \implies \int q d\mu(q) = 0 \implies\ (\operatorname{exch}^{(N)}_{\mu} = \operatorname{productReading}_{N} \iff N \le 1 \lor \mu(\mathbb{R} \setminus \{0\}) = 0)$$
 
@@ -66,7 +80,7 @@ $$\forall N \in \mathbb{N},\ \forall \mu \in \operatorname{Measure}(\mathbb{R}),
 
 The product reading, the product of the single-cell readings, is the reading of the point mass at 0. For a probability measure with mean zero carried by [-1, 1], the reading of N cells is the product reading exactly when N <= 1 or mu is carried by 0, written in Lean as: almost every q is 0. For N >= 2 the flip value at two cells is the second moment of mu, while the product reading is zero there, and a second moment zero forces q = 0 almost everywhere. For N <= 1 total mass one and mean zero already give the product reading; without them it fails, for instance the point mass at 1 reads the constant one.
 
-**Theorem 1.6 (The two-point law is carried by [-1, 1] exactly when epsilon <= 1).**
+**Theorem 1.7 (The two-point law is carried by [-1, 1] exactly when epsilon <= 1).**
 
 $$\forall \varepsilon \in \mathbb{R}_{\ge 0},\ \mu_{\varepsilon}(\mathbb{R} \setminus [-1, 1]) = 0 \iff \varepsilon \le 1$$
 
@@ -78,7 +92,7 @@ $$\forall \varepsilon \in \mathbb{R}_{\ge 0},\ \mu_{\varepsilon}(\mathbb{R} \set
 
 The point 1 always lies in [-1, 1], and the point -epsilon, which carries the positive mass 1/(1 + epsilon), lies in [-1, 1] exactly when epsilon <= 1.
 
-**Theorem 1.7 (The iterated two-cell rule is the reading of the two-point law).**
+**Theorem 1.8 (The iterated two-cell rule is the reading of the two-point law).**
 
 $$\forall \varepsilon \in \mathbb{R}_{\ge 0},\ \forall N \in \mathbb{N},\ \operatorname{exch}^{(N)}_{\mu_{\varepsilon}} = \kappa^{(N)}_{\varepsilon}$$
 
@@ -101,6 +115,7 @@ The three named members of the family: the point mass at 0 gives the product rea
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.exchangeableReading_eq_tensorReading_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.exchangeableReading_least_feature_rank`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.exchangeableReading_twoPointLaw`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.integral_weight_pos`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.isProbabilityMeasure_twoPointLaw`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingMembers.twoPointLaw`
 - Dependency: [D5/S3/Quantum/AURICOmega/Products/ExchangeableReadings](ExchangeableReadings.md)

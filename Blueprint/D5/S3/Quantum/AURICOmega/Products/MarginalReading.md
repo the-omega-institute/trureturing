@@ -54,7 +54,21 @@ $$(\forall n \in \mathbb{N},\ \forall p:\operatorname{Fin} n \to X,\ \forall c:\
 
 Let K be a real kernel on an arbitrary type X and let iota be a finite type. If every Gram form of K indexed by {0, ..., n - 1} is nonnegative, then so is every Gram form of K indexed by iota. The proof enumerates iota by an equivalence with {0, ..., n - 1}, where n is the number of elements of iota, and reindexes both sums. This lets the Gram condition of a marginal reading be applied to points indexed by the sets of cells.
 
-**Theorem 1.5 (Expansion in the flip configurations).**
+**Theorem 1.5 (Symmetry of a marginal reading).**
+
+$$\operatorname{IsMarginalReading}(\kappa) \implies \forall x, y:\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H}),\ \kappa(x,y) = \kappa(y,x)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Products/MarginalReading.symm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A marginal reading does not change when its two configurations are exchanged. By left translation kappa(x, y) = kappa(1, q) with q = x^(-1) y, and kappa(y, x) = kappa(1, q^(-1)). In every cell the unit quaternion q_a and its inverse have the same real part, so they are conjugate by a unit quaternion w_a. Translation on both sides shows that kappa(1, q) does not change when q is conjugated cellwise by w. The proof uses only the invariance under two-sided translation, not the Gram forms or the base-point condition.
+
+Invariance on the left alone does not give symmetry. For one cell, let f(x, y) be the i-component of x^(-1) y. It is invariant under left translation, and f(y, x) = -f(x, y), with f(1, i) = 1. This example is checked by hand and is not part of the formal statements.
+
+**Theorem 1.6 (Expansion in the flip configurations).**
 
 $$\operatorname{IsMarginalReading}(\kappa) \implies \forall x, y:\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H}),\ \kappa(x,y) = \sum_{A \subseteq \operatorname{Fin} N} \kappa(1,\operatorname{signFlip}(A)) \prod_{a \in \operatorname{Fin} N} \begin{cases}1 - k(x_{a},y_{a}) & a \in A,\\k(x_{a},y_{a}) & a \in \operatorname{Fin} N \setminus A\end{cases}$$
 
@@ -68,7 +82,7 @@ A marginal reading of two configurations x and y is the mixture of its 2^N value
 
 By translation invariance kappa(x, y) depends only on q = x^(-1) y and is invariant under cellwise conjugation of q. Fix all cells but one cell a. The section of kappa in cell a, together with the marginal condition in that cell, is a one-point extension of the single-cell reading, hence affine in the quaternion coordinates of q_a. Invariance under conjugation leaves only the real part r of q_a, which gives kappa(1, q) = k kappa(1, q[a -> 1]) + (1 - k) kappa(1, q[a -> -1]) with k = (1 + r)/2. Applying this cell after cell gives the expansion over the flip configurations.
 
-**Theorem 1.6 (Least value of a marginal reading).**
+**Theorem 1.7 (Least value of a marginal reading).**
 
 $$\operatorname{IsMarginalReading}(\kappa) \implies \operatorname{IsLeast} \{\kappa(x,y) \mid x, y:\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H})\} \min_{A \subseteq \operatorname{Fin} N} \kappa(1,\operatorname{signFlip}(A))$$
 
@@ -88,6 +102,7 @@ The set of all values of a marginal reading has a least element, the least of th
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReading.isLeast`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReading.marginal_update`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReading.signFlip`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReading.symm`
 - Dependency: [D5/S3/Quantum/AURICOmega/QuaternionReadingOnePointExtension](../QuaternionReadingOnePointExtension.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/QuaternionTwoPointHomogeneity](../QuaternionTwoPointHomogeneity.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/TernaryComparisonProduct](../TernaryComparisonProduct.md)

@@ -152,6 +152,29 @@ internal sealed class MarginalReadingDocument : IScribeDocumentDefinition
                     + "both sums. This lets the Gram condition of a marginal reading be applied to "
                     + "points indexed by the sets of cells."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-symmetry"),
+                DeclarationHandle.Create(Prefix + "symm"),
+                H("Symmetry of a marginal reading"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Marginal(Kappa), Sp, Implies, Sp,
+                    Forall, Sp, X, Comma, Sp, Y, Colon, Cells, Comma, Esc,
+                    Kappa, Pair(X, Y), Sp, Eq, Sp, Kappa, Pair(Y, X)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A marginal reading does not change when its two configurations are exchanged. "
+                        + "By left translation kappa(x, y) = kappa(1, q) with q = x^(-1) y, and "
+                        + "kappa(y, x) = kappa(1, q^(-1)). In every cell the unit quaternion q_a and its "
+                        + "inverse have the same real part, so they are conjugate by a unit quaternion "
+                        + "w_a. Translation on both sides shows that kappa(1, q) does not change when q is "
+                        + "conjugated cellwise by w. The proof uses only the invariance under two-sided "
+                        + "translation, not the Gram forms or the base-point condition.")),
+                    Paragraph(Text(
+                        "Invariance on the left alone does not give symmetry. For one cell, let f(x, y) be "
+                        + "the i-component of x^(-1) y. It is invariant under left translation, and "
+                        + "f(y, x) = -f(x, y), with f(1, i) = 1. This example is checked by hand and is not "
+                        + "part of the formal statements."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-flip-expansion"),
                 DeclarationHandle.Create(Prefix + "eq_sum_flip"),
                 H("Expansion in the flip configurations"),
