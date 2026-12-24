@@ -5,7 +5,8 @@ import Reg.Support.DependentFamily
 /-! Source-bound audits of the feature rank, product, tensor and two-point members of the
 mixtures of independent-cell readings.
 
-The audited observations are the least feature dimension
+The audited observations are the mass `μ (-1, 1)` in the hypothesis for positive integrals, as a
+function of the measure; the least feature dimension
 `if μ (-1, 1) = 0 then 1 + 4 ^ N else 5 ^ N`; the mass `μ (-1, 1)` in the condition for the
 tensor reading, as a function of the measure; the reading that is compared with the product
 reading, as a function of the measure; the two-point law, as a function of its parameter, in the
@@ -43,6 +44,96 @@ private theorem integral_id_twoPointLaw (ε : ℝ≥0) : ∫ q, q ∂twoPointLaw
   simp only [Finset.card_singleton, pow_one] at h
   rw [← h, exchangeableReading_twoPointLaw]
   simp [iteratedReading, twoCellRule, signFlip, kappa_one_neg_one]
+
+/-! The mass of the open interval in the hypothesis for positive integrals, as a function of the
+measure. -/
+namespace WeightPos
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := Measure ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ENNReal
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ μ => μ (Set.Ioo (-1) 1)) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {μ : Measure ℝ} [IsFiniteMeasure μ], (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) →
+    0 < r.readout () () μ → ∀ a b : ℕ, 0 < ∫ q, ((1 + q) / 2) ^ a * ((1 - q) / 2) ^ b ∂μ
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 : 0 < ∫ q, ((1 + q) / 2) ^ 0 * ((1 - q) / 2) ^ 1 ∂Measure.dirac (1 : ℝ) :=
+    h ((ae_dirac_iff measurableSet_Icc).2 (by norm_num)) one_pos 0 1
+  norm_num [integral_dirac] at h0
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨(), Measure.dirac 0, Measure.dirac 1, ?_⟩
+  change Measure.dirac (0 : ℝ) (Set.Ioo (-1) 1) ≠ Measure.dirac (1 : ℝ) (Set.Ioo (-1) 1)
+  rw [Measure.dirac_apply_of_mem (by norm_num),
+    Measure.dirac_apply' _ measurableSet_Ioo, Set.indicator_of_notMem (by norm_num)]
+  exact one_ne_zero
+
+def source : Registration arena (type_of% @integral_weight_pos) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@integral_weight_pos, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end WeightPos
+
+def integral_weight_pos_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@integral_weight_pos) (Realization WeightPos.signature) Unit Unit where
+  unitName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingMembers.WeightPos.unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingMembers.WeightPos.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨WeightPos.arena⟩
+  objectArena := .source ⟨WeightPos.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source WeightPos.arena ⟨WeightPos.source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize WeightPos.signature
+    (fun _ _ μ => μ (Set.Ioo (-1) 1)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingMembers
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "domain", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 /-! The least feature dimension, as a function of the measure. -/
 namespace Rank

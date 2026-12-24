@@ -109,7 +109,7 @@ private theorem IsMarginalReading.conj (hκ : IsMarginalReading κ)
   rwa [mul_one, inv_mul_cancel] at h
 
 /-- A marginal reading is symmetric: `x⁻¹ * y` is conjugate to its inverse cell by cell. -/
-private theorem IsMarginalReading.symm (hκ : IsMarginalReading κ)
+theorem IsMarginalReading.symm (hκ : IsMarginalReading κ)
     (x y : Fin N → unitary ℍ[ℝ]) : κ x y = κ y x := by
   choose w hw using fun a => exists_conj_eq_inv ((x⁻¹ * y) a)
   have hq : w⁻¹ * (x⁻¹ * y) * w = y⁻¹ * x := by

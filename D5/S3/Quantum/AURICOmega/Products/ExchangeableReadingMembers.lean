@@ -109,6 +109,25 @@ private theorem exchangeableReading_eq_tensorReading_of_carried [IsProbabilityMe
   rw [hp, hn]
   ring
 
+/-- For a finite measure carried by `[-1, 1]` that gives positive mass to `(-1, 1)`, the integral of
+`((1 + q) / 2) ^ a * ((1 - q) / 2) ^ b` is positive for all exponents. -/
+theorem integral_weight_pos [IsFiniteMeasure μ] (hμ : ∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1)
+    (h0 : 0 < μ (Set.Ioo (-1) 1)) (a b : ℕ) :
+    0 < ∫ q, ((1 + q) / 2) ^ a * ((1 - q) / 2) ^ b ∂μ := by
+  have hnn : 0 ≤ᵐ[μ] fun q => ((1 + q) / 2) ^ a * ((1 - q) / 2) ^ b :=
+    hμ.mono fun q hq =>
+      mul_nonneg (pow_nonneg (by linarith [hq.1]) _) (pow_nonneg (by linarith [hq.2]) _)
+  have hi : Integrable (fun q => ((1 + q) / 2) ^ a * ((1 - q) / 2) ^ b) μ :=
+    Integrable.of_mem_Icc 0 1 (by fun_prop) (hμ.mono fun q hq =>
+      ⟨mul_nonneg (pow_nonneg (by linarith [hq.1]) _) (pow_nonneg (by linarith [hq.2]) _),
+        (mul_le_mul (pow_le_one₀ (by linarith [hq.1]) (by linarith [hq.2]))
+          (pow_le_one₀ (by linarith [hq.2]) (by linarith [hq.1]))
+          (pow_nonneg (by linarith [hq.2]) _) zero_le_one).trans_eq (one_mul 1)⟩)
+  rw [integral_pos_iff_support_of_nonneg_ae hnn hi]
+  refine lt_of_lt_of_le h0 (measure_mono fun q hq => ?_)
+  exact Function.mem_support.mpr
+    (mul_pos (pow_pos (by linarith [hq.1]) _) (pow_pos (by linarith [hq.2]) _)).ne'
+
 /-- For a probability measure with mean zero carried by `[-1, 1]` and `N ≥ 1` cells, the least
 dimension of a real Euclidean space carrying a feature map of the reading is `1 + 4 ^ N` if the
 measure gives no mass to `(-1, 1)` and `5 ^ N` otherwise. -/
@@ -121,21 +140,8 @@ theorem exchangeableReading_least_feature_rank [IsProbabilityMeasure μ]
   · rw [exchangeableReading_eq_tensorReading_of_carried hμ hm h0]
     exact tensorReading_least_feature_rank hN
   · have hpos : ∀ S : Finset (Fin N),
-        0 < ∫ q, ((1 + q) / 2) ^ (N - S.card) * ((1 - q) / 2) ^ S.card ∂μ := by
-      intro S
-      have hnn : 0 ≤ᵐ[μ] fun q => ((1 + q) / 2) ^ (N - S.card) * ((1 - q) / 2) ^ S.card :=
-        hμ.mono fun q hq =>
-          mul_nonneg (pow_nonneg (by linarith [hq.1]) _) (pow_nonneg (by linarith [hq.2]) _)
-      have hi : Integrable (fun q => ((1 + q) / 2) ^ (N - S.card) * ((1 - q) / 2) ^ S.card) μ :=
-        Integrable.of_mem_Icc 0 1 (by fun_prop) (hμ.mono fun q hq =>
-          ⟨mul_nonneg (pow_nonneg (by linarith [hq.1]) _) (pow_nonneg (by linarith [hq.2]) _),
-            (mul_le_mul (pow_le_one₀ (by linarith [hq.1]) (by linarith [hq.2]))
-              (pow_le_one₀ (by linarith [hq.2]) (by linarith [hq.1]))
-              (pow_nonneg (by linarith [hq.2]) _) zero_le_one).trans_eq (one_mul 1)⟩)
-      rw [integral_pos_iff_support_of_nonneg_ae hnn hi]
-      refine lt_of_lt_of_le (pos_iff_ne_zero.mpr h0) (measure_mono fun q hq => ?_)
-      exact Function.mem_support.mpr
-        (mul_pos (pow_pos (by linarith [hq.1]) _) (pow_pos (by linarith [hq.2]) _)).ne'
+        0 < ∫ q, ((1 + q) / 2) ^ (N - S.card) * ((1 - q) / 2) ^ S.card ∂μ :=
+      fun S => integral_weight_pos hμ (pos_iff_ne_zero.mpr h0) (N - S.card) S.card
     have h := MarginalReadingFeatureRank.least_feature_rank fun S => (hpos S).le
     rw [← exchangeableReading_eq_mixture hμ] at h
     convert h using 1
