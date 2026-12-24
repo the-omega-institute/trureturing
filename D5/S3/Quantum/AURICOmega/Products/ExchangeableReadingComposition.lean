@@ -25,7 +25,7 @@ gives the reading of two blocks of cells from the readings of the blocks; the fa
 two-cell rule with parameter `ε`; the measure is the two-point law with parameter `ε`; the value at
 three flipped cells is `ε (1 - ε)`. The binary operation is then the two-cell rule on `[0, 1]`.
 
-For `0 ≤ ε ≤ 1` the consistent families with the value `ε` at two flipped cells take at three
+For every real `ε` the consistent families with the value `ε` at two flipped cells take at three
 flipped cells exactly the values between `-ε (1 - ε)` and `ε (1 - ε)`. The nonnegative families
 among them take exactly the values between `0` and `ε (1 - ε)`. -/
 
@@ -380,19 +380,24 @@ private theorem iteratedReading_nonneg {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1
     obtain ⟨hc, hd⟩ := hl k List.mem_cons_self
     rw [List.foldr_cons, twoCellRule]
     have h2 := mul_nonneg (sub_nonneg.mpr hd) (sub_nonneg.mpr hb)
-    have h3 := mul_nonneg h0 h2
-    have h4 := mul_nonneg (sub_nonneg.mpr h1) h2
-    have h5 := mul_nonneg hc ha
-    exact ⟨by linarith, by nlinarith⟩
+    have h3 := mul_nonneg (sub_nonneg.mpr h1) h2
+    exact ⟨by linarith [mul_nonneg h0 h2, mul_nonneg hc ha], by nlinarith⟩
 
-/-- For `0 ≤ ε ≤ 1` the values at three flipped cells of the consistent families with the value `ε`
-at two flipped cells are exactly the numbers between `-ε (1 - ε)` and `ε (1 - ε)`. -/
-theorem flipValue_three_range {ε : ℝ} (hε : ε ∈ Set.Icc (0 : ℝ) 1) :
+/-- If `ε (1 - ε)` is nonnegative, then `0 ≤ ε ≤ 1`. -/
+private theorem mem_Icc_of_mul_nonneg {ε : ℝ} (h : 0 ≤ ε * (1 - ε)) : ε ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨by nlinarith [sq_nonneg ε], by nlinarith [sq_nonneg (1 - ε)]⟩
+
+/-- For every real `ε` the values at three flipped cells of the consistent families with the value
+`ε` at two flipped cells are exactly the numbers between `-ε (1 - ε)` and `ε (1 - ε)`; both sets are
+empty for `ε` outside `[0, 1]`. -/
+theorem flipValue_three_range {ε : ℝ} :
     {t : ℝ | ∃ f, IsConsistentFamily f ∧ flipValue f 2 = ε ∧ flipValue f 3 = t} =
       Set.Icc (-(ε * (1 - ε))) (ε * (1 - ε)) := by
   refine Set.Subset.antisymm ?_ ?_
   · rintro _ ⟨f, hf, rfl, rfl⟩
     exact ⟨neg_le_flipValue_three hf, flipValue_three_le hf⟩
+  intro r hr
+  have hε := mem_Icc_of_mul_nonneg (neg_le_self_iff.mp (hr.1.trans hr.2))
   have hc : Convex ℝ {t : ℝ | ∃ f, IsConsistentFamily f ∧ flipValue f 2 = ε ∧
       flipValue f 3 = t} := by
     rintro _ ⟨f, hf, h2, rfl⟩ _ ⟨g, hg, h2', rfl⟩ s t hs ht hst
@@ -402,38 +407,38 @@ theorem flipValue_three_range {ε : ℝ} (hε : ε ∈ Set.Icc (0 : ℝ) 1) :
   have hi := isConsistentFamily_iteratedReading hε.1 hε.2
   obtain ⟨g, hg, hk⟩ := exists_reflection hi
   refine hc.ordConnected.out ⟨g, hg, ?_, ?_⟩
-    ⟨_, hi, flipValue_iteratedReading_two hε.1, flipValue_iteratedReading_three hε.1⟩
+    ⟨_, hi, flipValue_iteratedReading_two hε.1, flipValue_iteratedReading_three hε.1⟩ hr
   · rw [hk, flipValue_iteratedReading_two hε.1]
     norm_num
   · rw [hk, flipValue_iteratedReading_three hε.1]
     norm_num
 
-/-- For `0 ≤ ε ≤ 1` the values at three flipped cells of the nonnegative consistent families with
-the value `ε` at two flipped cells are exactly the numbers between `0` and `ε (1 - ε)`. -/
-theorem flipValue_three_range_of_nonneg {ε : ℝ} (hε : ε ∈ Set.Icc (0 : ℝ) 1) :
+/-- For every real `ε` the values at three flipped cells of the nonnegative consistent families with
+the value `ε` at two flipped cells are exactly the numbers between `0` and `ε (1 - ε)`; both sets
+are empty for `ε` outside `[0, 1]`. -/
+theorem flipValue_three_range_of_nonneg {ε : ℝ} :
     {t : ℝ | ∃ f, IsConsistentFamily f ∧ (∀ N x y, 0 ≤ f N x y) ∧ flipValue f 2 = ε ∧
       flipValue f 3 = t} = Set.Icc 0 (ε * (1 - ε)) := by
   refine Set.Subset.antisymm ?_ ?_
   · rintro _ ⟨f, hf, hn, rfl, rfl⟩
     exact ⟨hn 3 _ _, flipValue_three_le hf⟩
-  have hadd {f g : (N : ℕ) → (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ} {s t : ℝ}
-      (hf : ∀ N x y, 0 ≤ f N x y) (hg : ∀ N x y, 0 ≤ g N x y) (hs : 0 ≤ s) (ht : 0 ≤ t) :
-      ∀ N x y, 0 ≤ s * f N x y + t * g N x y := fun N x y =>
-    add_nonneg (mul_nonneg hs (hf N x y)) (mul_nonneg ht (hg N x y))
+  intro r hr
+  have hε := mem_Icc_of_mul_nonneg (hr.1.trans hr.2)
   have hc : Convex ℝ {t : ℝ | ∃ f, IsConsistentFamily f ∧ (∀ N x y, 0 ≤ f N x y) ∧
       flipValue f 2 = ε ∧ flipValue f 3 = t} := by
     rintro _ ⟨f, hf, hn, h2, rfl⟩ _ ⟨g, hg, hn', h2', rfl⟩ s t hs ht hst
-    refine ⟨_, isConsistentFamily_convex hf hg hs ht hst, hadd hn hn' hs ht, ?_, rfl⟩
+    refine ⟨_, isConsistentFamily_convex hf hg hs ht hst, fun N x y =>
+      add_nonneg (mul_nonneg hs (hn N x y)) (mul_nonneg ht (hn' N x y)), ?_, rfl⟩
     change s * flipValue f 2 + t * flipValue g 2 = ε
     rw [h2, h2', ← add_mul, hst, one_mul]
   have h1 := sub_nonneg.mpr hε.2
   refine hc.ordConnected.out
     ⟨_, isConsistentFamily_convex (isConsistentFamily_iteratedReading le_rfl zero_le_one)
       (isConsistentFamily_iteratedReading zero_le_one le_rfl) h1 hε.1 (sub_add_cancel _ _),
-      hadd (fun _ => iteratedReading_nonneg le_rfl zero_le_one)
-        (fun _ => iteratedReading_nonneg zero_le_one le_rfl) h1 hε.1, ?_, ?_⟩
+      fun _ x y => add_nonneg (mul_nonneg h1 (iteratedReading_nonneg le_rfl zero_le_one x y))
+        (mul_nonneg hε.1 (iteratedReading_nonneg zero_le_one le_rfl x y)), ?_, ?_⟩
     ⟨_, isConsistentFamily_iteratedReading hε.1 hε.2, fun _ => iteratedReading_nonneg hε.1 hε.2,
-      flipValue_iteratedReading_two hε.1, flipValue_iteratedReading_three hε.1⟩
+      flipValue_iteratedReading_two hε.1, flipValue_iteratedReading_three hε.1⟩ hr
   · change (1 - ε) * flipValue (iteratedReading 0) 2 + ε * flipValue (iteratedReading 1) 2 = ε
     rw [flipValue_iteratedReading_two le_rfl, flipValue_iteratedReading_two zero_le_one]
     ring
