@@ -72,7 +72,7 @@ theorem odd_grid_zero_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     refine ⟨r, hrNat, le_antisymm ?_ hLower⟩
     omega
 
-private theorem least_tick_grid_identity {d : ℕ} (left right : Fin d → ℕ) (D r n : ℕ)
+theorem least_tick_grid_identity {d : ℕ} (left right : Fin d → ℕ) (D r n : ℕ)
     (hk : (bilateralAxes left right).card ≤ D) (hA : (signFamily left right D).Nonempty)
     (hn : AttainableBy left right (r+1) D n)
     (hmin : ∀ m, AttainableBy left right (r+1) D m → n ≤ m) :
