@@ -20,8 +20,21 @@ A nonnegative table on the sixteen pairs of Pauli labels has total mass one. Its
 
 The diagonal of the Pauli process matrix supplies the joint table. The signed input sum isolates each diagonal transfer coefficient. Each Fourier coefficient of the Bell difference law uses the same diagonal transfer coefficient for a repeated Pauli axis. The singlet sign occurs at preparation and measurement and its square is one.
 
+**Theorem 1.2 (The process diagonal is the same joint table).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUniformBell.operational_pauli_process_table`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUniformBell.operational_pauli_process_table` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Use the actual diagonal of the Pauli process matrix, indexed by the two local Pauli labels. This table is nonnegative and normalized, has the two signed-readout marginals and all the measured Pauli coefficients, and has the measured XOR law for uniform Bell inputs. Using the explicit table relates its entries to Kraus coefficients.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUniformBell.operational_pauli_process_table`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUniformBell.universal_pauli_calibration`
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration](PauliCouplingReadoutCalibration.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../../Foundation/FiniteKrausRepresentation.md)

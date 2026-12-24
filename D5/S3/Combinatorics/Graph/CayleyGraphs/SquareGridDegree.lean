@@ -39,7 +39,7 @@ noncomputable def boundaryDarts (H : SimpleGraph V) [DecidableRel H.Adj]
     (s : Finset V) : Finset H.Dart :=
   univ.filter fun e => e.fst ∈ s ∧ e.snd ∉ s
 
-private theorem card_darts_fst_mem {d : ℕ}
+theorem card_darts_fst_mem {d : ℕ}
     (hH : H.IsRegularOfDegree d) (s : Finset V) :
     (univ.filter fun e : H.Dart => e.fst ∈ s).card = s.card * d := by
   let darts := univ.filter fun e : H.Dart => e.fst ∈ s
@@ -59,7 +59,7 @@ private theorem card_darts_fst_mem {d : ℕ}
 
 /-- The boundary plus the internal oriented edges accounts for the full degree sum
 on the image. Reversal bounds the boundary by the exterior degree sum. -/
-private theorem regular_boundary_count (f : G ↪g H) {d : ℕ} (hH : H.IsRegularOfDegree d) :
+theorem regular_boundary_count (f : G ↪g H) {d : ℕ} (hH : H.IsRegularOfDegree d) :
     let s := (univ : Finset U).map f.toEmbedding
     (boundaryDarts H s).card + Fintype.card G.Dart = Fintype.card U * d ∧
       (boundaryDarts H s).card ≤ (Fintype.card V - Fintype.card U) * d := by

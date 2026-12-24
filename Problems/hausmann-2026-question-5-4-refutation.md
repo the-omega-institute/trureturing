@@ -126,9 +126,9 @@ A triangle cannot lie in either seven-cycle. A triangle meeting both layers
 would use two spokes, which is impossible because distinct spokes have no
 common endpoint. Thus there is no triangle. The sequence
 $0,1,2,9,7,0$ is a simple five-cycle. Simplicity and triangle-freeness exclude
-shorter odd simple cycles, so the odd girth is exactly five. The private
-Lean helper `legal` discharges the graph's actual degree and odd-girth
-premises at the call to the universal claim.
+shorter odd simple cycles, so the odd girth is exactly five. The public
+Lean helper `legal` supplies the degree and odd-girth premises for Question
+5.4 and is reused in the Question 5.3 proof.
 
 ### A connected residual set for every independent side
 
@@ -184,13 +184,16 @@ The proof is self-contained in Lean with Mathlib imports; the axiom
 closure is contained in `{propext, Classical.choice, Quot.sound}`.
 The finite evaluator's output is not an assumption of that proof.
 
-The declaration-level classification is: `four_obstruction`,
-`residual_large`, and `result` are content; `legal` is a consumed
-bind-only helper whose consumer is `result`. Admission is by
-`escape-witness`, with `four_obstruction` on the live component-injection
-path. There are no frozen D5 suppliers. The unique designated public
-`result` is exempt from four-slot Reg registration; the other authored
-theorems are private, consumed helpers.
+The declaration-level classification places `four_obstruction`,
+`residual_large`, and `result` in content. The existing public bind-only
+helper `legal` is used by `result` and by the Question 5.3 refutation.
+Admission is by `escape-witness`, with `four_obstruction` on the live
+component-injection path. There are no frozen D5 suppliers. The unique
+designated public `result` is exempt from four-slot Reg registration.
+`four_obstruction` and `residual_large` are private, consumed helpers. The
+source-owner four-slot audit for `legal` is unfinished. It still requires
+an enrolled readout, realization and sensitivity proofs, and a validated
+binding. [Issue 41897](https://github.com/the-omega-institute/trureturing/issues/41897)
 
 ### Independent exhaustive computation
 
@@ -230,14 +233,14 @@ exception is asserted.
 
 | Mathematical item | Result and evidence | Boundary |
 | --- | --- | --- |
-| Legality of the explicit $GP(7,2)$ | Proved in the frozen Lean module through the private consumed `legal` helper: degree at most three and odd girth exactly five. | A legal instance of the source class, without an added source hypothesis. |
+| Legality of the explicit $GP(7,2)$ | The frozen Lean module's public helper `legal` proves degree at most three and odd girth exactly five. | A legal instance of the source class, without an added source hypothesis. |
 | Uniform residual obstruction | Proved in the frozen Lean module by private `four_obstruction`, consumed by `residual_large`. | Every independent subset of this fixed labelled graph leaves four distinct connected residual vertices. |
 | Failure of every required partition | Proved in the frozen Lean module by `residual_large` and public `result : Not claim`. | Full universal Question 5.4 is refuted; the existing result Describe binds this single theorem as Refuted. |
 | Exhaustive finite counts | Computed in the accepted independent evaluation: 16,384 subsets, 435 independent sides, zero admissible partitions; program, hash and attributed execution are given in Evidence. | One fixed graph; no rerun asserted; immutable experiment revision ASSUMED-UNVERIFIED. |
 | Surviving order-six result | Proved in the cited literature: Hausmann Lemma 4.7, attributed there to Berke–Szabó. | A source-paper result, not an additional theorem or proof dependency of this module. It gives six, not three. |
 | Surviving weighted bounds | Proved in the source paper: Theorem 1.4 gives $15/19$ for triangle-free subcubic graphs; Theorem 1.5 gives $47/59$ at odd girth at least seven; Theorem 1.6 gives $4/5$ at odd girth at least nine, for nonnegative edge weights. | Literature results, not additional compiled conclusions here. Refuting the proposed partition does not refute these bounds. |
 | Weighted $4/5$ conjecture on the wider triangle-free class | Open in this dossier; no proof or counterexample is supplied. | The refuted sufficient structural route does not decide the weighted inequality. |
-| Question 5.3 | Open in this dossier; its exact source condition is bipartiteness of $G[V(C)\cup\{v\}]$ for every residual component $C$ and every $v\in L$, with $L$ independent in a triangle-free subcubic graph. | Its component-union condition is distinct from the order-three condition; no settlement is claimed. |
+| Question 5.3 | For finite simple triangle-free subcubic graphs, the claim asks for a disjoint exhaustive partition with $L$ independent and $G[V(C)\cup\{v\}]$ bipartite for every component $C$ of $G[R]$ and every $v\in L$. The same $GP(7,2)$ refutes the universal assertion both when $L$ and $R$ must be nonempty and when empty parts are allowed with the additional requirement that $G[R]$ be bipartite. [Question 5.3 dossier](hausmann-2026-question-5-3-refutation.md) | With empty parts allowed and only the local condition imposed, $L=\varnothing$ and $R=V(G)$ satisfy it vacuously. |
 | Question 5.5 | Open; the exact external next candidate is separately registered as issue 26528. | Odd girth at least seven and residual component order at most five; no result is transferred from Question 5.4. |
 | Size minimality, a classification of obstructions, and global novelty or priority | Unsettled here; novelty and priority are ASSUMED-UNVERIFIED. | The accepted result requires only this explicit counterexample. |
 
@@ -272,5 +275,5 @@ The independent computation is attributed to the completed evaluator;
 its immutable experiment-repository revision is ASSUMED-UNVERIFIED.
 Its files remain in the private experiments repository. The Lean proof
 does not depend on replaying that program. Minimality, classification of
-all obstructions, the wider weighted conjecture, and Questions 5.3 and 5.5
-are not settled by this result.
+all obstructions, the wider weighted conjecture, and Question 5.5 remain
+unresolved here.

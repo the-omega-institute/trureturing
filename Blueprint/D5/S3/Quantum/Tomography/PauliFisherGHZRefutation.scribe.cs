@@ -21,6 +21,17 @@ internal sealed class PauliFisherGHZRefutationDocument : IScribeDocumentDefiniti
                     + "the sharp asymptotic minimax phase risk depends on whether settings are uniform, "
                     + "optimized in advance, or adapted to earlier records. The comparison uses "
                     + "independent copies and squared wrapped phase loss.")),
+            Paragraph(Text(
+                "When the target is a known graph state, the stabilizers readable in one product Pauli "
+                + "setting test the restriction of the error syndrome to their span. For every graph "
+                + "and every fixed positive deficit from a gap of two thirds, a randomized polynomial-time "
+                + "construction uses linearly many settings and reaches the desired gap with high "
+                + "probability.")),
+            Paragraph(Text(
+                "The construction swaps adjacent conditional Pauli eliminations while preserving "
+                + "the refined setting. These swaps allow a uniform three-axis update. The resulting "
+                + "entropy increments control worst-case acceptance at a uniformly sampled time. "
+                + "The Li, Wu, Li and Zhu Library entry gives the proof and the setting bound.")),
             Definition("pauli-eigen", "pauliEigen", "Single-qubit Pauli eigenvectors", PauliEigenFormula(),
                 AssessedProvenance.FromLiterature(Source),
                 "A setting s in Fin 3 encodes X, Y, Z by 0, 1, 2, respectively. "

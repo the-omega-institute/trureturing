@@ -8,7 +8,7 @@ on:
       mode:
         description: Project seed for Release verification
         type: choice
-        options: [complete, partial, none, legacy, auto, release, parallel, compile-only]
+        options: [complete, partial, none, auto, release, parallel, compile-only]
         required: true
       volume_test_id:
         description: Shared identifier for two verification snapshots using reusable physical volumes
@@ -68,7 +68,7 @@ jobs:
       (github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests') &&
        ((contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
          (inputs.mode == 'auto' || needs.parallel-compile.outputs.seed == inputs.mode)) ||
-        (!contains(fromJSON('["auto","release","parallel","compile-only"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
+        (contains(fromJSON('["complete","partial","none"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     outputs:
@@ -91,11 +91,11 @@ jobs:
       SHARD_HANDOFF: ${{ needs.parallel-compile.outputs.seed || inputs.mode }}
       CHECKPOINT_SECONDS: ${{ inputs.checkpoint_seconds }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -104,8 +104,29 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
+      - name: Install the source tool selector
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/source-tool-route
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - name: Require the selected source's compiler startup profile
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          source_tool() {
+            mise -C "Meta/source-tool-route" exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+              chrono-ci source-tool-route "$1" --exact true
+          }
+          route=$(source_tool Meta/compiler-release-startup/mise.toml)
+          [[ "$route" == route=pinned ]]
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
         if: needs.parallel-compile.outputs.sparse == 'true'
         env:
@@ -128,7 +149,7 @@ jobs:
           [[ "$ANCHOR" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags --depth=2002 origin "$ANCHOR"
           [[ "$(git rev-parse FETCH_HEAD)" == "$ANCHOR" ]]
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/publication-job-checkout
@@ -143,17 +164,19 @@ jobs:
             Meta/publication-job-checkout/mise.toml
             Meta/analysis-toolchain/mise.toml
             Meta/analysis-cache-keys/mise.toml
+            Meta/publication-managed-lean/mise.toml
+            Meta/publication-managed-lean-selector/mise.toml
             .config/mise/conf.d/chrono-cache.toml
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
             .globalconfig
-            .github/scripts/install-tools.py
-            Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/lean-analysis-fixtures.yml
-            .github/workflows/lean-cache-publish.yml
             .github/workflows/cache-release-publish.yml
-            .github/actions/lean-cache-produce/action.yml
+            .github/actions/lean-cache-release-seed/compiler-release-startup.sh
+            Meta/compiler-release-startup/mise.toml
+            Meta/compile-layer-build/mise.toml
+            Meta/source-tool-route/mise.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
             Meta/release-checkpoint/mise.toml
@@ -165,7 +188,7 @@ jobs:
             Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
-            Meta/verification-selected-base/mise.toml
+            Meta/sparse-compiler-handoff/mise.toml
             Meta/verification-indexed-runtime/mise.toml
             Meta/verification-indexed-writer/mise.toml
             Meta/verification-sparse-base/mise.toml
@@ -195,6 +218,7 @@ jobs:
             Meta/omegamath-release.json
             src/D5Checks/portable.py
             src/D5Checks/host_lake.py
+            src/D5Checks/omega_package.py
             lean-toolchain
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}
@@ -214,7 +238,7 @@ jobs:
         run: |
           [[ -z "$RETIRE_VOLUME_TAG" || -n "$VOLUME_TEST_ID" ]]
           case "$SHARD_HANDOFF" in
-            release|parallel|auto|complete|legacy) [[ -z "$CHECKPOINT_RUN" && "$CHECKPOINT_SECONDS" == 0 ]] ;;
+            release|parallel|auto|complete) [[ -z "$CHECKPOINT_RUN" && "$CHECKPOINT_SECONDS" == 0 ]] ;;
             none|partial)
               [[ "$CHECKPOINT_SECONDS" =~ ^(0|[1-9][0-9]{0,4})$ && "$CHECKPOINT_SECONDS" -lt 21600 ]]
               [[ -z "$CHECKPOINT_RUN" || ( "$CHECKPOINT_RUN" =~ ^[1-9][0-9]*$ && "$CHECKPOINT_RUN" != "$GITHUB_RUN_ID" ) ]]
@@ -235,12 +259,12 @@ jobs:
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - if: steps.entry.outputs.hit == 'true'
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+        run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
       - if: steps.entry.outputs.hit == 'true'
         id: keys
         env:
@@ -248,11 +272,11 @@ jobs:
         run: |
           test -f Meta/analysis-cache-keys/mise.toml
           mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
@@ -280,12 +304,19 @@ jobs:
           checkpoint-run: ${{ inputs.checkpoint_run || '' }}
           checkpoint-seconds: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' && env.CHECKPOINT_SECONDS || '0' }}
       - name: Compile missing Release artifacts
-        if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true'
+        if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
         env:
           GH_TOKEN: ${{ github.token }}
           LEAN_CACHE_INDEXED: '1'
           LEAN_CACHE_MODE: verification
         run: bash .github/actions/lean-cache-release-seed/prepare-compiler.sh
+      - name: Prepare the registered Release compiler
+        if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true' && env.TRURETURING_RELEASE_COMPILER_PROFILE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEAN_CACHE_INDEXED: '1'
+          LEAN_CACHE_MODE: verification
+        run: bash .github/actions/lean-compile-layer/measure.sh --compile bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh prepare "$LEAN_CACHE_MODE"
       - id: publish
         if: steps.entry.outputs.hit == 'true'
         name: Publish and restore an isolated verification snapshot
@@ -326,24 +357,11 @@ jobs:
           TEST_ID: ${{ inputs.volume_test_id }}
         run: |
           set -o pipefail
-          gh release download "$CURRENT_TAG" --repo "$GITHUB_REPOSITORY" --pattern manifest.json --dir "$RUNNER_TEMP/retirement"
-          PYTHONPATH=tools/scripts/worktree python3 - <<'PYTHON' | tee "$RUNNER_TEMP/retirement/retry.log"
-          import json
-          import os
-          from pathlib import Path
-          import lean_cache_release as release
-          import lean_release_volume_remote as volumes
-
-          env = os.environ
-          current = json.loads((Path(env["RUNNER_TEMP"]) / "retirement/manifest.json").read_bytes())
-          expected = {"schema": "lean-release-seed-v6", "source_ref": env["GITHUB_REF"],
-                      "producer_commit_sha": env["GITHUB_SHA"], "volume_test_id": env["TEST_ID"],
-                      "workflow_run_id": env["GITHUB_RUN_ID"], "workflow_run_attempt": env["GITHUB_RUN_ATTEMPT"]}
-          if any(current.get(key) != value for key, value in expected.items()):
-              raise ValueError("successor manifest differs from this verification publication")
-          volumes.retire_verification(release, current["partition"], current["cache_key"], env["CURRENT_TAG"],
-                                      current, env["PREVIOUS_TAG"], release.operation_deadline())
-          PYTHON
+          mkdir -p "$RUNNER_TEMP/retirement"
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+            mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication recheck-verification-retirement \
+              "$CURRENT_TAG" "$PREVIOUS_TAG" "$TEST_ID" | tee "$RUNNER_TEMP/retirement/retry.log"
           sed -n 's/^LEAN_CACHE_VOLUME-RETIRE //p' "$RUNNER_TEMP/retirement/retry.log" |
             jq -e -s --arg old "$PREVIOUS_TAG" --arg new "$CURRENT_TAG" \
               'length == 1 and (.[0] | .status == "already-retired" and .tag == $old and .retained_tag == $new and .reclaimed_payload_bytes == 0)'
@@ -369,11 +387,11 @@ jobs:
       RESTORE: ${{ matrix.restore }}
       RETIRE_VOLUME_TAG: ${{ inputs.retire_volume_tag }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -382,10 +400,8 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/analysis-toolchain
@@ -415,20 +431,27 @@ jobs:
             jq -e '.status == "404"' "$RUNNER_TEMP/prior-tag.json"
           done
       - name: Install the pinned compiler cache tools
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+          working_directory: Meta/verification-indexed-runtime
+          install_args: http:trureturing-compiler-cache
+          env: false
           cache: false
       - name: Restore from Release assets
         run: |
           test ! -e .lake/build
+          targets=()
           if [[ "$RESTORE" == scoped ]]; then
-            export LEAN_CACHE_TARGETS=D5.S0.Tower.GoldenGapWord
+            targets+=(D5.S0.Tower.GoldenGapWord)
           fi
-          env -u GITHUB_ACTIONS -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_CACHE_URL -u ACTIONS_RESULTS_URL \
-            make lean-cache-from-github-without-mathlib
+            MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+            mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication restore-workflow-indexed \
+              "$GITHUB_WORKSPACE" "$LEAN_CACHE_TAG" "${targets[@]}"
           test -s .lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean
           test ! -e .lake/build/stratalint/raw-lean-report.json
           shopt -s nullglob dotglob
@@ -458,11 +481,11 @@ jobs:
       group: scribe-resources-verification
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/publication-job-checkout
@@ -506,13 +529,13 @@ jobs:
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - name: Install Scribe and Host Release for publication
         if: steps.entry.outputs.hit == 'true'
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -553,7 +576,7 @@ jobs:
               '.draft == false and .name == $title and (.body | split($url) | length == 2)'
       - if: steps.entry.outputs.hit == 'true'
         name: Install the pinned Scribe fetch and release transport
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false

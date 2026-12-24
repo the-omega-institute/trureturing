@@ -8,7 +8,7 @@ internal sealed class RatherRealRootedCompleteDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/GeneralPosition/RatherRealRootedComplete.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/rather2026generalposition");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/rather2026generalposition");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A finite nonempty connected graph has a real-rooted general position polynomial exactly when it is complete.",

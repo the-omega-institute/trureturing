@@ -162,19 +162,20 @@ Every canonical qubit channel with finite physical output has a finite isometric
 - Truth anchor: `D5/S3/Quantum/Recovery/QubitCoefficientGeometry.retained_gap`
 - Truth anchor: `D5/S3/Quantum/Recovery/QubitCoefficientGeometry.rotated_dilation`
 - Truth anchor: `D5/S3/Quantum/Recovery/QubitCoefficientGeometry.traceless_qubit_entry_bounds`
-- Dependency: [D5/S3/Quantum/Classicalization/XuImaiGuhneSimultaneousUnboundedness](../Classicalization/XuImaiGuhneSimultaneousUnboundedness.md)
 - Dependency: [D5/S3/Quantum/Divergence/FaithfulConditionalGap](../Divergence/FaithfulConditionalGap.md)
 - Dependency: [D5/S3/Quantum/Entanglement/FiniteSectorPhysicalConstruction](../Entanglement/FiniteSectorPhysicalConstruction.md)
 - Dependency: [D5/S3/Quantum/Entanglement/PermutationCriteria/BellBlocks](../Entanglement/PermutationCriteria/BellBlocks.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteDensityPurification](../Foundation/FiniteDensityPurification.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteDiamondDistance](../Foundation/FiniteDiamondDistance.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteHermitianTraceDuality](../Foundation/FiniteHermitianTraceDuality.md)
+- Dependency: [D5/S3/Quantum/Foundation/FiniteStateChannelReindex](../Foundation/FiniteStateChannelReindex.md)
+- Dependency: [D5/S3/Quantum/Foundation/TraceNormTensorProduct](../Foundation/TraceNormTensorProduct.md)
 - Dependency: [D5/S3/Quantum/Information/ChenKatoBrandaoTraceNormCMIRefutation](../Information/ChenKatoBrandaoTraceNormCMIRefutation.md)
 - Dependency: [D5/S3/Quantum/Information/CorrelatedGibbsEnergyIdentity](../Information/CorrelatedGibbsEnergyIdentity.md)
 - Dependency: [D5/S3/Quantum/Information/MarginalCalculus](../Information/MarginalCalculus.md)
 - Dependency: [D5/S3/Quantum/Information/OrthogonalRecordEntropy](../Information/OrthogonalRecordEntropy.md)
+- Dependency: [D5/S3/Quantum/Information/PartialTrace/Isometries](../Information/PartialTrace/Isometries.md)
 - Dependency: [D5/S3/Quantum/Information/Pauli/PauliMatrix](../Information/Pauli/PauliMatrix.md)
 - Dependency: [D5/S3/Quantum/Matrix/CartesianVariance](../Matrix/CartesianVariance.md)
 - Dependency: [D5/S3/Quantum/Matrix/UniformVarianceTraceBound](../Matrix/UniformVarianceTraceBound.md)
-- Dependency: [D5/S3/Quantum/Measurement/AnticoherenceSpinCovariance](../Measurement/AnticoherenceSpinCovariance.md)
 - Dependency: [D5/S3/Quantum/Reduction/WeightedWordDefect](../Reduction/WeightedWordDefect.md)

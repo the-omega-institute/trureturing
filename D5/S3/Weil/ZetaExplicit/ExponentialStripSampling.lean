@@ -34,7 +34,7 @@ open private convolution_inversion convolution_norm_sq_le
   weighted_zero_sampling_two_families from
   D5.S3.Weil.ZetaExplicit.WeightedZeroSampling
 
-private def damping (a beta x : ℝ) : ℂ :=
+def damping (a beta x : ℝ) : ℂ :=
   Complex.exp ((-a * |x| - beta * x : ℝ) : ℂ)
 
 private def cauchyKernel (a : ℝ) (z : ℂ) : ℂ :=
@@ -82,7 +82,7 @@ private theorem cauchyKernel_bound {a : ℝ} (ha : 1 / 2 < a)
       simp only [div_eq_mul_inv, mul_inv_rev]
       ring
 
-private theorem tilted_exp_fourier {a beta : ℝ} (ha : 1 / 2 < a)
+theorem tilted_exp_fourier {a beta : ℝ} (ha : 1 / 2 < a)
     (hb : |beta| ≤ 1 / 2) (t : ℝ) :
     Integrable (fun x : ℝ => damping a beta x *
       Complex.exp (Complex.I * (t : ℂ) * (x : ℂ))) ∧

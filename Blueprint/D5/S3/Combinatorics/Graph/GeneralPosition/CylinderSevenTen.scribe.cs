@@ -8,7 +8,7 @@ internal sealed class CylinderSevenTenDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/GeneralPosition/CylinderSevenTen.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/klavzaretal2026mobileproducts");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/klavzaretal2026mobileproducts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The mobile general position number of the seven-cycle and ten-cycle cylinders is four at every height at least five.",

@@ -46,12 +46,12 @@ private theorem next_iff_cut (hG : G.IsAcyclic) {a b root : V}
 variable {L R : Type*} [Fintype L] [Fintype R] {r : L → R → Prop}
 variable {P : Edge r → Prop}
 
-private def parentEdge (root a : L ⊕ R) (e : Edge r) : Prop :=
+def parentEdge (root a : L ⊕ R) (e : Edge r) : Prop :=
   P e ∧ (a = e.left ∨ a = e.right) ∧
     ¬((graph P).deleteEdges {e.key}).Reachable a root
 
 omit [Fintype L] [Fintype R] in
-private theorem existsUnique_parentEdge (hT : (graph P).IsTree)
+theorem existsUnique_parentEdge (hT : (graph P).IsTree)
     {root a : L ⊕ R} (hne : a ≠ root) :
     ∃! e, parentEdge (P := P) root a e := by
   obtain ⟨p, hp⟩ := hT.connected.exists_isPath a root
@@ -106,7 +106,7 @@ private theorem reaches_one_endpoint {a b v : V} (p : G.Walk v a) :
   exact follow p (Or.inl Reachable.rfl)
 
 omit [Fintype L] [Fintype R] in
-private theorem right_parent_iff (hT : (graph P).IsTree) (root : L ⊕ R)
+theorem right_parent_iff (hT : (graph P).IsTree) (root : L ⊕ R)
     {e : Edge r} (he : P e) :
     parentEdge (P := P) root e.right e ↔
       ((graph P).deleteEdges {e.key}).Reachable e.left root := by
@@ -308,12 +308,12 @@ private theorem rootedFlow_support (hT : (graph P).IsTree) (root : L) :
   exact le_antisymm (graph_mono fun e => (hp e).mp) (graph_mono fun e => (hp e).mpr)
 
 
-private theorem sum_rows (f : Flow r) : ∑ u, row f u = ∑ e, f e := by
+theorem sum_rows (f : Flow r) : ∑ u, row f u = ∑ e, f e := by
   simp_rw [row_eq_sum]
   rw [Finset.sum_comm]
   simp
 
-private theorem sum_cols (f : Flow r) : ∑ v, col f v = ∑ e, f e := by
+theorem sum_cols (f : Flow r) : ∑ v, col f v = ∑ e, f e := by
   simp_rw [col_eq_sum]
   rw [Finset.sum_comm]
   simp

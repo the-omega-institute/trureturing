@@ -325,7 +325,7 @@ theorem piece_cut (g : Fin (pieceNum TT k)) :
     · exact mem_union_right _ hd
     refine mem_union_left _ ?_
     have hl : hold0 TT.sys.np id ≠ hold1 TT.sys.np id := fun e => by
-      unfold Nc.Plus.OneIn at hone
+      unfold Nc.Plus.OneIn Omega.GroupBoundary.OneIn at hone
       rw [e] at hone
       tauto
     have hu : id ∈ cutUnits (hold0 TT.sys.np) (hold1 TT.sys.np) _root_.id (TT.plan.cur n o TT.E \ TT.dead o) :=
@@ -334,7 +334,7 @@ theorem piece_cut (g : Fin (pieceNum TT k)) :
     obtain ⟨q, hq, he⟩ := TT.edge n hn o hg id hu
     have hne : ¬ (pieceAt TT k n o q = g.val ↔ pieceAt TT k n o (TT.par n o q) = g.val) := by
       rw [← pieceFin_iff hn hg hK hM hk, ← pieceFin_iff hn hg hK hM hk]
-      unfold Nc.Plus.OneIn at hone
+      unfold Nc.Plus.OneIn Omega.GroupBoundary.OneIn at hone
       rcases Sym2.eq_iff.1 he with ⟨e1, e2⟩ | ⟨e1, e2⟩
       · rw [e1, e2] at hone
         tauto
