@@ -29,9 +29,10 @@ internal sealed class OrderedFillProbeDocument : IScribeDocumentDefinition
                     + "at least the left margin. Otherwise it equals twice the index minus r. "
                     + "In the normalized sign family, the positive sign selects the larger margin, "
                     + "with ties selecting the right margin. Ordered(t,e) means the score coordinates are nondecreasing "
-                    + "along e. The minimum dot product against feasible signs is M(t), the full parity-grid "
-                    + "maximum of M is P(r), and Fill means full coverage within n ticks at width r plus one "
-                    + "and nearest distance D.")),
+                    + "along e. The minimum dot product against feasible signs is M(t), and the full parity-grid "
+                    + "maximum of M is P(r). Fill means that there exists an admissible set of whole source "
+                    + "blocks within the rectangle whose nearest coarse distance to the target is exactly D "
+                    + "and which fills the target by tick n at width r plus one.")),
                 Paragraph(Text(
                     "After orienting the coordinates, twice the selected total capacity is the sum of a "
                     + "constant and the sign dot product with the nonnegative margin gaps. The constant "
