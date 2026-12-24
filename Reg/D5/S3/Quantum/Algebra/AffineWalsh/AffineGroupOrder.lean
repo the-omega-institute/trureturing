@@ -326,5 +326,90 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end BinaryEndomorphisms
 
+namespace PowerObstruction
+
+universe u
+
+private abbrev MonoidParams := Σ M : Type u, Monoid M
+
+private abbrev powerSignature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature MonoidParams.{u}
+    (fun p => p.1) (fun p => ℕ → p.1)
+
+private def actual : Realization powerSignature.{u} :=
+  realize _ (fun _ p x k => letI : Monoid p.1 := p.2; x ^ k) (fun e => nomatch e)
+
+private def shifted : Realization powerSignature.{u} :=
+  realize _ (fun _ p x k => letI : Monoid p.1 := p.2; x ^ (k + 1)) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := powerSignature.{u}
+  Law R := ∀ {M : Type u} [m : Monoid M],
+    (∀ x : M, ∃ k : ℕ, R.readout () ⟨M, m⟩ x k = x ^ (k + 1)) →
+    ∀ (S : Submonoid M) (q : S →* FiniteAffine.Affine), ¬ Function.Surjective q
+
+private theorem shifted_fails : ¬ arena.{u}.Law shifted := by
+  intro h
+  let M := ULift.{u} FiniteAffine.Affine
+  let S : Submonoid M := ⊤
+  let q : S →* FiniteAffine.Affine :=
+    { toFun := fun s => s.val.down
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
+  exact @h M inferInstance (fun _ => ⟨0, rfl⟩) S q
+    (fun v => ⟨⟨⟨v⟩, Submonoid.mem_top _⟩, rfl⟩)
+
+private theorem actual_dependence : ObservationalDependence powerSignature.{u} actual := by
+  rintro ⟨⟩
+  let M := ULift.{u} FiniteAffine.Affine
+  refine ⟨⟨M, inferInstance⟩, ⟨FiniteAffine.constant (0,0,0)⟩, 1, ?_⟩
+  intro h
+  have hx := congrArg ULift.down (congrFun h 1)
+  change FiniteAffine.constant (0,0,0) ^ (1 : ℕ) = (1 : FiniteAffine.Affine) ^ (1 : ℕ) at hx
+  exact (by decide +kernel : FiniteAffine.constant (0,0,0) ≠ 1) (by simpa using hx)
+
+def family : Registration arena (type_of% @chapterAffine_not_aperiodic_divisor.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@chapterAffine_not_aperiodic_divisor.{u}, shifted, shifted_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    arena.Law actual shifted shifted_fails
+  dependence := actual_dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@chapterAffine_not_aperiodic_divisor.{u}) (Realization powerSignature.{u}) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.chapterAffine_not_aperiodic_divisor.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder.PowerObstruction.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize powerSignature.{u} actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "domain", "body", "arg", "body", "fn", "arg", "fn"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[{ name := `autoImplicit, value := .bool false },
+    { name := `relaxedAutoImplicit, value := .bool false }]
+
+end PowerObstruction
+
 end
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
