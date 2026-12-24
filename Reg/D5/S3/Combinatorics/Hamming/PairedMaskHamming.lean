@@ -69,9 +69,12 @@ def family : Registration arena.{u} (type_of% (@binary_minimum.{u})) where
       exact nomatch e
   dependence := by
     intro _
-    refine ⟨emptyMask, emptyMask, fun _ => 1, ?_⟩
-    change binaryBound emptyMask emptyMask ≠ binaryBound emptyMask (fun _ => 1)
-    decide +kernel
+    let unmarked : Unit × Bool → Bool := fun _ => false
+    let marked : Unit × Bool → Bool := fun _ => true
+    refine ⟨histogram unmarked, histogram unmarked, histogram marked, ?_⟩
+    change binaryBound (histogram unmarked) (histogram unmarked) ≠
+      binaryBound (histogram unmarked) (histogram marked)
+    simp [binaryBound,histogram,unmarked,marked,Nat.dist]
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
     (@binary_minimum.{u}) (Realization signature) Unit Unit where
@@ -169,9 +172,14 @@ def family : Registration arena.{u} (type_of% (@minimum_distance.{u})) where
       exact nomatch e
   dependence := by
     intro _
-    refine ⟨zeroSummary, zeroSummary, ⟨fun _ => 1, 0, 0⟩, ?_⟩
-    change bound zeroSummary zeroSummary ≠ bound zeroSummary ⟨fun _ => 1, 0, 0⟩
-    decide +kernel
+    let summary (x : Unit × Bool → Color) : Summary :=
+      ⟨histogram (mask x), count x (some true), count x (some false)⟩
+    let unmarked := summary (fun _ => some true)
+    let marked := summary (fun _ => none)
+    refine ⟨unmarked, unmarked, marked, ?_⟩
+    change bound unmarked unmarked ≠ bound unmarked marked
+    simp [bound,completionBound,binaryBound,imbalance,histogram,count,mask,
+      unmarked,marked,summary,Nat.dist]
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
     (@minimum_distance.{u}) (Realization signature) Unit Unit where

@@ -260,9 +260,6 @@ private def aligned {n : ℕ} (h : Row → ℕ) (s : Row) (i : Fin n × Bool) : 
   let r := vertex s (rowIndex h s i.1)
   if i.2 then r.2 else r.1
 
-private theorem aligned_code {n : ℕ} (h : Row → ℕ) (s : Row) (i : Fin n) :
-    code (aligned h s) i = vertex s (rowIndex h s i) := rfl
-
 private theorem aligned_histogram {n : ℕ} (h : Row → ℕ) (hn : ∑ r, h r = n)
     (s : Row) : histogram (aligned (n := n) h s) = h := by
   funext r
@@ -270,9 +267,9 @@ private theorem aligned_histogram {n : ℕ} (h : Row → ℕ) (hn : ∑ r, h r =
   obtain ⟨j, rfl⟩ := hs s r
   unfold histogram
   change (∑ i, if code (aligned h s) i = vertex s j then 1 else 0) = _
-  simp only [aligned_code]
   have he (i : Fin n) : vertex s (rowIndex h s i) = vertex s j ↔ rowIndex h s i = j :=
     (vertex_injective s).eq_iff
+  change (∑ i, if vertex s (rowIndex h s i) = vertex s j then 1 else 0) = _
   simp_rw [he]
   rw [sum_boole]
   exact rowIndex_fiber h hn s j
@@ -281,7 +278,7 @@ private theorem aligned_dist {n : ℕ} (h g : Row → ℕ) (hh : ∑ r, h r = n)
     (hg : ∑ r, g r = n) (s : Row) :
     hammingDist (aligned (n := n) h s) (aligned g s) ≤ pathCost h g s := by
   rw [dist_sum_rows]
-  simp only [aligned_code]
+  change (∑ i, rowDist (vertex s (rowIndex h s i)) (vertex s (rowIndex g s i))) ≤ _
   calc
     _ ≤ ∑ i : Fin n, ∑ k : Fin 3, if
         (((rowIndex h s i).val ≤ k.val) = ((rowIndex g s i).val ≤ k.val)) then 0 else 1 :=
@@ -600,24 +597,6 @@ theorem binary_minimum (h g : Row → ℕ) (hh : ∑ r, h r = Fintype.card I)
       hammingDist x y = binaryBound h g) :=
   ⟨fun x y hx hy => hx ▸ hy ▸ binary_lower x y, binary_attained h g hh hg⟩
 
-/-- The half-sum in the sharp formula is an integer on feasible summaries. -/
-private theorem even_half_numerator (s t : Summary) {n : ℕ} (hs : Feasible n s)
-    (ht : Feasible n t) : 2 ∣ binaryBound s.h t.h + imbalance s.K s.O t.K t.O := by
-  obtain ⟨hs₁,hs₂⟩ := hs
-  obtain ⟨ht₁,ht₂⟩ := ht
-  simp only [freeCount, Fintype.sum_prod_type, Fintype.sum_bool] at hs₁ hs₂ ht₁ ht₂
-  have sum_parity (a b : ℕ) : Nat.dist a b % 2 = (a+b) % 2 := by unfold Nat.dist; omega
-  unfold binaryBound imbalance
-  rw [max_def]
-  split
-  · rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod]
-    simp only [sum_parity]
-    omega
-  · rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.add_mod
-      ((s.h (true,false) + s.h (true,true)).dist (t.h (true,false) + t.h (true,true)))]
-    simp only [sum_parity]
-    omega
-
 /-- Every feasible pair of summaries has the stated attained sharp distance. -/
 theorem minimum_distance (s t : Summary) (hs : Feasible (Fintype.card I) s)
     (ht : Feasible (Fintype.card I) t) :
@@ -625,7 +604,7 @@ theorem minimum_distance (s t : Summary) (hs : Feasible (Fintype.card I) s)
     (∃ u v : I × Bool → Color, Realizes u s ∧ Realizes v t ∧
       hammingDist u v = bound s t) ∧
     2 ∣ binaryBound s.h t.h + imbalance s.K s.O t.K t.O := by
-  refine ⟨?_, ?_, even_half_numerator s t hs ht⟩
+  refine ⟨?_, ?_⟩
   · intro u v hu hv
     have hmask := (binary_minimum s.h t.h hs.1 ht.1).1 (mask u) (mask v) hu.1 hv.1
     have h := completion_lower u v
@@ -641,9 +620,10 @@ theorem minimum_distance (s t : Summary) (hs : Feasible (Fintype.card I) s)
     have sy : t.K + t.O = ∑ i, if y i = false then 1 else 0 := by
       rw [free_histogram,hy]
       exact ht.2
-    obtain ⟨u,v,mx,my,uk,uo,vk,vo,he⟩ := (fixed_mask_minimum x y s.K s.O t.K t.O sx sy).2.1
-    rw [hd] at he
-    exact ⟨u,v,⟨mx ▸ hx,uk,uo⟩,⟨my ▸ hy,vk,vo⟩,he⟩
+    obtain ⟨⟨u,v,mx,my,uk,uo,vk,vo,he⟩, parity⟩ :=
+      (fixed_mask_minimum x y s.K s.O t.K t.O sx sy).2
+    rw [hd] at he parity
+    exact ⟨⟨u,v,⟨mx ▸ hx,uk,uo⟩,⟨my ▸ hy,vk,vo⟩,he⟩, parity⟩
 
 /-- Feasibility is equivalent to existence on the specified row carrier. -/
 theorem feasible_iff (s : Summary) :
@@ -664,8 +644,6 @@ theorem feasible_iff (s : Summary) :
 #print axioms fixed_mask_minimum
 #print axioms binary_minimum
 #print axioms minimum_distance
-#print axioms even_half_numerator
 #print axioms feasible_iff
 
 end D5.S3.Combinatorics.Hamming.PairedMaskHamming
-
