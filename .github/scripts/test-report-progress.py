@@ -26,6 +26,8 @@ from lean_module_cache import expanded, finish, make_plan, shard_fingerprint, sh
 from lean_module_dag import receipt_cache_id, unit_key, unit_row
 from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
 from lean_module_shards import report_paths
+if progress.os.environ.get("INPUT_OPERATION") == "coordinate":
+    sys.path.append(str(progress.ROOT / "build/report-release-test-fixture/tests/fixtures"))
 from lean_release_test_service import Service
 
 
@@ -35,6 +37,43 @@ class ReportReleaseService(Service):
             tag = path.removeprefix("git/ref/tags/")
             return {"ref": "refs/tags/" + tag, "object": {"type": "commit", "sha": self.releases[tag]["target_commitish"]}}
         return super().api(path, **kwargs)
+
+
+if progress.os.environ.get("TRURETURING_REPORT_WORKER_RUNTIME") and progress.os.environ.get("INPUT_OPERATION") == "coordinate":
+    class PreparedReceiptTest(unittest.TestCase):
+        def setUp(self):
+            self.plan = {"compiler_dag": {"units": {"U": {"deps": [], "members": ["A"]}}}}
+            self.cache = {"U": {"sha256": "cached", "bytes": 7}}
+            self.part = {"asset": "a", "version": "v", "members": ["A"],
+                         "origins": {"U": ["U", "physical", 8]}}
+            runtime = Path(progress.os.environ["TRURETURING_REPORT_WORKER_RUNTIME"])
+            self.publisher = runtime.resolve().with_name("trureturing-compiler-publication")
+            self.run = self.enterContext(patch.object(progress.subprocess, "run"))
+
+        def select(self):
+            return progress.observed_receipts(self.plan, self.cache, [self.part])["U"]
+
+        def test_paired_physical_owner(self):
+            self.run.return_value = progress.subprocess.CompletedProcess([], 0, b'{"U":["U",[0]]}', b"")
+            row = self.select()
+            self.run.assert_called_once_with([self.publisher, "report-observed-receipts"],
+                                             input=ANY, capture_output=True)
+            self.assertEqual(json.loads(self.run.call_args.kwargs["input"]),
+                             [self.plan["compiler_dag"]["units"], self.cache, [self.part]])
+            self.assertEqual((row["sha256"], row["bytes"]), ("physical", 8))
+            self.assertIs(row["physical"][0], self.part)
+
+        def test_mismatch_keeps_owner(self):
+            with patch.dict(progress.os.environ, PYTHONPATH=str(progress.ROOT)):
+                self.assertIs(self.select()["physical"][0], self.part)
+            self.run.assert_not_called()
+
+        def test_failure_does_not_retry(self):
+            self.run.return_value = progress.subprocess.CompletedProcess([], 1, b"", b"publisher failed")
+            with self.assertRaises(progress.subprocess.CalledProcessError) as error:
+                self.select()
+            self.assertEqual((error.exception.returncode, error.exception.stderr), (1, b"publisher failed"))
+            self.run.assert_called_once()
 
 
 class ObservedReceiptTest(unittest.TestCase):

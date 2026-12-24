@@ -328,6 +328,16 @@ jobs:
         run: |
           remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
           echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
+      - name: Prepare the pinned Report readers for the integration probe
+        id: prepared
+        uses: ./.github/actions/lean-report-cache/readers
+      - name: Check the coordinator handoff with the prepared readers
+        env:
+          PYTHONPATH: ${{ steps.prepared.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.prepared.outputs.runtime }}
+          INPUT_OPERATION: coordinate
+          TRURETURING_REPORT_TARGETS: /mock/module-report-plan
+        run: python3 -B .github/scripts/test-report-progress.py -v PreparedReceiptTest
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
