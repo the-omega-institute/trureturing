@@ -1,6 +1,9 @@
 import D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Batteries.Tactic.OpenPrivate
+import Reg.Support.FiniteAffine.RankAndConstants
+import Reg.Support.FiniteAffine.OperationLaws
 
 /-! The identity action is observed by reading the output cell at a given input cell. -/
 
