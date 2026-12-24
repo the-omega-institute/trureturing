@@ -29,7 +29,7 @@ private def mask (M : Finset (Finset ι)) (i : ι) : Finset (Finset ι) :=
 def groups (M : Finset (Finset ι)) : Finset (Finset (Finset ι)) :=
   univ.image (mask M)
 
-private def axesAt (M : Finset (Finset ι)) (W : Finset (Finset ι)) : Finset ι :=
+def axesAt (M : Finset (Finset ι)) (W : Finset (Finset ι)) : Finset ι :=
   univ.filter (fun i => mask M i = W)
 
 private theorem score_by_membership (M : Finset (Finset ι)) (S : Finset ι) (hS : S ∈ M)
@@ -121,7 +121,7 @@ def high (M : Finset (Finset ι)) (r : ℕ) (W : Finset (Finset ι)) : ℤ :=
 private def aggregate (M : Finset (Finset ι)) {r : ℕ} (t : ι → Fin (r/2+1))
     (W : Finset (Finset ι)) : ℤ := ∑ i ∈ axesAt M W, label (t i)
 
-private theorem span (n r : ℕ) :
+theorem span (n r : ℕ) :
     (n : ℤ) * (r : ℤ) = n * (r % 2 : ℕ) + 2 * (n * (r / 2) : ℕ) := by
   simp only [Nat.cast_mul]
   have hr : (r : ℤ) = ((r % 2 : ℕ) : ℤ) + 2 * ((r/2 : ℕ) : ℤ) := by omega
@@ -393,7 +393,7 @@ private lemma fixed_readout (M : Finset (Finset ι)) (r : ℕ)
   unfold fixedValue
   split <;> omega
 
-private theorem extend_mixed (M : Finset (Finset ι)) (r : ℕ)
+theorem extend_mixed (M : Finset (Finset ι)) (r : ℕ)
     (y : mixed M → ℤ)
     (hy : ∀ j, low M r j.val ≤ y j ∧ y j ≤ high M r j.val ∧
       (y j - low M r j.val) % 2 = 0) :
