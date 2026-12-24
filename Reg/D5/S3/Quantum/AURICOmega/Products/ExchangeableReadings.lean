@@ -5,14 +5,14 @@ import Reg.Support.DependentFamily
 /-! Source-bound audits of the mixtures of independent-cell readings over a measure on the
 parameter.
 
-The audited observations are the permuted second configuration `y ∘ σ` in the order
-invariance; the second configuration `y ∘ a.succAbove` left after dropping a cell on which the
-two configurations agree; the order `|A|` of the moment at a flip configuration; the weights
-`S ↦ ∫ ((1 + q) / 2) ^ (N - |S|) ((1 - q) / 2) ^ |S| ∂μ` of the mixture expansion, as a
-function of the measure; the agreement of the moments of order at most `N` of two measures; the
-nonnegativity of the moments of order at most `N`; and the condition
-`N = 0 ∨ μ.real univ = 1 ∧ ∫ q ∂μ = 0` for a marginal reading. Each rejected law replaces the
-observation by a constant. -/
+The audited observations are the permuted second configuration `y ∘ σ` in the order invariance;
+the second configuration `y ∘ a.succAbove` left after dropping a cell on which the two
+configurations agree; the order `|A|` of the moment at a flip configuration; the weights
+`S ↦ ∫ ((1 + q) / 2) ^ (N - |S|) ((1 - q) / 2) ^ |S| ∂μ` of the mixture expansion, as a function
+of the measure; the moment `∫ q ^ m ∂μ`, as a function of its order, in the condition for two
+measures to give the same reading and in the condition for a nonnegative reading; and the mean
+`∫ q ∂μ`, as a function of the measure, in the condition for a marginal reading. Each rejected
+law replaces the observation by a constant. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
 
@@ -412,50 +412,44 @@ def exchangeableReading_eq_mixture_registration :
   familyRecord := none
   options := #[] }
 
-/-! The agreement of the moments up to order `N`. -/
+/-! The moment of the second measure, as a function of the order. -/
 namespace Moments
 
-/-- The number of cells and the first measure. -/
-abbrev Params := Σ _ : ℕ, Measure ℝ
-
 abbrev signature : Signature where
-  Params := Params
-  State _ := Measure ℝ
+  Params := Measure ℝ
+  State _ := ℕ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p ν => ∀ m ≤ p.1, ∫ q, q ^ m ∂p.2 = ∫ q, q ^ m ∂ν) (fun e => nomatch e)
+  realize signature (fun _ ν m => ∫ q, q ^ m ∂ν) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν],
     (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) → (∀ᵐ q ∂ν, q ∈ Set.Icc (-1 : ℝ) 1) →
-      (exchangeableReading μ N = exchangeableReading ν N ↔ r.readout () ⟨N, μ⟩ ν)
+      (exchangeableReading μ N = exchangeableReading ν N ↔
+        ∀ m ≤ N, ∫ q, q ^ m ∂μ = r.readout () ν m)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 : exchangeableReading (Measure.dirac 0) 1 = exchangeableReading (Measure.dirac 1) 1 :=
-    (h (ae_dirac_Icc (by norm_num)) (ae_dirac_Icc (by norm_num))).2 trivial
-  have h1 := congrFun (congrFun h0 1) (signFlip {0})
-  rw [exchangeableReading_one_signFlip, exchangeableReading_one_signFlip] at h1
-  simp [integral_dirac] at h1
+  have h0 : ∫ q, q ^ 0 ∂Measure.dirac (0 : ℝ) = 0 :=
+    (h (N := 0) (ae_dirac_Icc (p := 0) (by norm_num)) (ae_dirac_Icc (p := 0) (by norm_num))).1 rfl 0 le_rfl
+  simp at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨1, Measure.dirac 0⟩, Measure.dirac 0, Measure.dirac 1, fun h => ?_⟩
-  have h' : (∀ m ≤ 1, ∫ q, q ^ m ∂Measure.dirac (0 : ℝ) = ∫ q, q ^ m ∂Measure.dirac (0 : ℝ)) =
-      (∀ m ≤ 1, ∫ q, q ^ m ∂Measure.dirac (0 : ℝ) = ∫ q, q ^ m ∂Measure.dirac (1 : ℝ)) := h
-  have h1 := cast h' (fun _ _ => rfl) 1 le_rfl
-  simp [integral_dirac] at h1
+  refine ⟨Measure.dirac 0, 0, 1, ?_⟩
+  change ∫ q, q ^ 0 ∂Measure.dirac (0 : ℝ) ≠ ∫ q, q ^ 1 ∂Measure.dirac (0 : ℝ)
+  simp [integral_dirac]
 
 def source_registration : Registration arena (type_of% @exchangeableReading_eq_iff) where
   actual := actual
@@ -485,7 +479,7 @@ def exchangeableReading_eq_iff_registration :
   realization := .source Moments.arena ⟨Moments.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Moments.signature (fun _ p ν => ∀ m ≤ p.1, ∫ q, q ^ m ∂p.2 = ∫ q, q ^ m ∂ν) (fun e => nomatch e))
+  readout := some (realize Moments.signature (fun _ ν m => ∫ q, q ^ m ∂ν) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -493,10 +487,10 @@ def exchangeableReading_eq_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
     definition := none
-    coordinates := #[0, 1]
+    coordinates := #[2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 2
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "body", "arg"]
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -504,45 +498,44 @@ def exchangeableReading_eq_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The nonnegativity of the moments up to order `N`. -/
+
+/-! The moment required to be nonnegative, as a function of the order. -/
 namespace Nonneg
 
 abbrev signature : Signature where
-  Params := ℕ
-  State _ := Measure ℝ
+  Params := Measure ℝ
+  State _ := ℕ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N μ => ∀ m ≤ N, 0 ≤ ∫ q, q ^ m ∂μ) (fun e => nomatch e)
+  realize signature (fun _ μ m => ∫ q, q ^ m ∂μ) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {μ : Measure ℝ} [IsFiniteMeasure μ], (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) →
-    ((∀ x y, 0 ≤ exchangeableReading μ N x y) ↔ r.readout () N μ)
+    ((∀ x y, 0 ≤ exchangeableReading μ N x y) ↔ ∀ m ≤ N, 0 ≤ r.readout () μ m)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 := (h (N := 1) (μ := Measure.dirac (-1)) (ae_dirac_Icc (by norm_num))).2 trivial 1
-    (signFlip {0})
-  rw [exchangeableReading_one_signFlip] at h0
-  norm_num [integral_dirac] at h0
+  have h1 := (exchangeableReading_nonneg_iff (N := 0) (ae_dirac_Icc (p := 0) (by norm_num))).2
+    fun m _ => by simp only [integral_dirac]; positivity
+  have h0 : (0 : ℝ) ≤ -1 := (h (N := 0) (ae_dirac_Icc (p := 0) (by norm_num))).1 h1 0 le_rfl
+  norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨1, Measure.dirac 0, Measure.dirac (-1), fun h => ?_⟩
-  have h' : (∀ m ≤ 1, 0 ≤ ∫ q, q ^ m ∂Measure.dirac (0 : ℝ)) =
-      (∀ m ≤ 1, 0 ≤ ∫ q, q ^ m ∂Measure.dirac (-1 : ℝ)) := h
-  have h1 := cast h' (fun m _ => by simp only [integral_dirac]; positivity) 1 le_rfl
-  norm_num [integral_dirac] at h1
+  refine ⟨Measure.dirac 0, 0, 1, ?_⟩
+  change ∫ q, q ^ 0 ∂Measure.dirac (0 : ℝ) ≠ ∫ q, q ^ 1 ∂Measure.dirac (0 : ℝ)
+  simp [integral_dirac]
 
 def source_registration : Registration arena (type_of% @exchangeableReading_nonneg_iff) where
   actual := actual
@@ -572,7 +565,7 @@ def exchangeableReading_nonneg_iff_registration :
   realization := .source Nonneg.arena ⟨Nonneg.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Nonneg.signature (fun _ N μ => ∀ m ≤ N, 0 ≤ ∫ q, q ^ m ∂μ) (fun e => nomatch e))
+  readout := some (realize Nonneg.signature (fun _ μ m => ∫ q, q ^ m ∂μ) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -580,10 +573,10 @@ def exchangeableReading_nonneg_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
     definition := none
-    coordinates := #[0]
+    coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg"]
-      stateBinder := 1
+      path := #["body", "body", "body", "body", "arg", "body", "body", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -591,45 +584,45 @@ def exchangeableReading_nonneg_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The condition for a marginal reading. -/
+
+/-! The mean in the condition for a marginal reading, as a function of the measure. -/
 namespace Marginal
 
 abbrev signature : Signature where
-  Params := ℕ
+  Params := Unit
   State _ := Measure ℝ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N μ => N = 0 ∨ μ.real Set.univ = 1 ∧ ∫ q, q ∂μ = 0) (fun e => nomatch e)
+  realize signature (fun _ _ μ => ∫ q, q ∂μ) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {μ : Measure ℝ}, (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) →
-    (IsMarginalReading (exchangeableReading μ N) ↔ r.readout () N μ)
+    (IsMarginalReading (exchangeableReading μ N) ↔
+      N = 0 ∨ μ.real Set.univ = 1 ∧ r.readout () () μ = 0)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
   have hs : ∀ᵐ q ∂Measure.dirac (1 : ℝ), q ∈ Set.Icc (-1 : ℝ) 1 := ae_dirac_Icc (by norm_num)
-  have h0 := (isMarginalReading_exchangeableReading_iff (N := 1) hs).1 ((h hs).2 trivial)
+  have h0 := (isMarginalReading_exchangeableReading_iff (N := 1) hs).1
+    ((h hs).2 (Or.inr ⟨by simp, rfl⟩))
   simp [integral_dirac] at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨1, Measure.dirac 0, Measure.dirac 1, fun h => ?_⟩
-  have h' : (1 = 0 ∨ (Measure.dirac (0 : ℝ)).real Set.univ = 1 ∧
-        ∫ q, q ∂Measure.dirac (0 : ℝ) = 0) =
-      (1 = 0 ∨ (Measure.dirac (1 : ℝ)).real Set.univ = 1 ∧ ∫ q, q ∂Measure.dirac (1 : ℝ) = 0) := h
-  have h1 := cast h' (Or.inr ⟨by simp, by simp [integral_dirac]⟩)
-  simp [integral_dirac] at h1
+  refine ⟨(), Measure.dirac 0, Measure.dirac 1, ?_⟩
+  change ∫ q, q ∂Measure.dirac (0 : ℝ) ≠ ∫ q, q ∂Measure.dirac (1 : ℝ)
+  simp [integral_dirac]
 
 def source_registration : Registration arena (type_of% @isMarginalReading_exchangeableReading_iff) where
   actual := actual
@@ -659,7 +652,7 @@ def isMarginalReading_exchangeableReading_iff_registration :
   realization := .source Marginal.arena ⟨Marginal.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Marginal.signature (fun _ N μ => N = 0 ∨ μ.real Set.univ = 1 ∧ ∫ q, q ∂μ = 0) (fun e => nomatch e))
+  readout := some (realize Marginal.signature (fun _ _ μ => ∫ q, q ∂μ) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -667,9 +660,9 @@ def isMarginalReading_exchangeableReading_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "arg"]
+      path := #["body", "body", "body", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -677,6 +670,7 @@ def isMarginalReading_exchangeableReading_iff_registration :
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 end
 
