@@ -7,8 +7,7 @@
    digest: Classify and count update tables compatible with bounded observations from every labeled starting state. -/
 
 import D5.S3.ObserverMemory.Algorithms.ControlledFiniteStability
-import Mathlib.Algebra.Group.End
-import Mathlib.Data.Fintype.Perm
+import Mathlib.GroupTheory.Perm.DomMulAct
 import Mathlib.Data.Fintype.Pi
 import Mathlib.SetTheory.Cardinal.NatCard
 
@@ -100,19 +99,14 @@ classes used by the true table have only one representative. -/
 theorem unique_tables_iff (T : U → Y → Y) (r : Y → O) (d : ℕ) :
     Subsingleton (Tables T r d) ↔
       ∀ a y, Subsingleton (ClassFiber T r d (signatureProjection T r d (T a y))) := by
-  classical
   constructor
   · intro h a y
-    let base : ∀ u z, ClassFiber T r d (signatureProjection T r d (T u z)) :=
-      fun u z => ⟨T u z,rfl⟩
-    let e := tableEquiv T r d
-    have H := e.subsingleton_congr.mp h
-    refine ⟨fun x z => ?_⟩
-    let f := Function.update base a (Function.update (base a) y x)
-    let g := Function.update base a (Function.update (base a) y z)
-    have hf : f a y = x := by simp [f]
-    have hg : g a y = z := by simp [g]
-    exact hf.symm.trans ((congrFun (congrFun (H.elim f g) a) y).trans hg)
+    let F u z := ClassFiber T r d (signatureProjection T r d (T u z))
+    let _ (u : U) (z : Y) : Nonempty (F u z) := ⟨⟨T u z, rfl⟩⟩
+    let _ (u : U) : Nonempty (∀ z, F u z) := ⟨fun z => ⟨T u z,rfl⟩⟩
+    let _ := (tableEquiv T r d).subsingleton_congr.mp h
+    exact ((Function.surjective_eval (β := F a) y).comp
+      (Function.surjective_eval (β := fun u => ∀ z, F u z) a)).subsingleton
   · intro h
     let _ (a : U) (y : Y) := h a y
     exact (tableEquiv T r d).subsingleton_congr.mpr inferInstance
@@ -155,42 +149,16 @@ def postCompositionEquiv (P : U → Equiv.Perm Y) (r : Y → O) (d : ℕ) :
     simp
 
 private def classFiberPermEquiv (T : U → Y → Y) (r : Y → O) (d : ℕ) :
-    ClassPerm T r d ≃ (∀ c : SignatureCompletion T r d, Equiv.Perm (ClassFiber T r d c)) := by
-  let e := Equiv.sigmaFiberEquiv (signatureProjection T r d)
-  let join (p : ∀ c : SignatureCompletion T r d, Equiv.Perm (ClassFiber T r d c)) : Equiv.Perm Y :=
-    e.permCongr (Equiv.Perm.sigmaCongrRight p)
-  have join_apply (p : ∀ c : SignatureCompletion T r d, Equiv.Perm (ClassFiber T r d c))
-      (c : SignatureCompletion T r d) (y : ClassFiber T r d c) :
-      join p y.val = (p c y).val := by
-    have h : e ⟨c,y⟩ = y.val := rfl
-    rw [← h]
-    simp [join, Equiv.permCongr_def]
-    rfl
-  have preserves (p : ∀ c : SignatureCompletion T r d, Equiv.Perm (ClassFiber T r d c)) (y : Y) :
-      signatureProjection T r d (join p y) = signatureProjection T r d y := by
-    let x : ClassFiber T r d (signatureProjection T r d y) := ⟨y,rfl⟩
-    change signatureProjection T r d (join p x.val) = signatureProjection T r d y
-    rw [join_apply]
-    exact (p _ x).prop
-  refine {
-    toFun := fun σ c => σ.val.subtypePerm (fun x => by rw [σ.prop x])
-    invFun := fun p => ⟨join p,preserves p⟩
-    left_inv := ?_
-    right_inv := ?_ }
-  · intro σ
-    apply Subtype.ext
-    apply Equiv.ext
-    intro y
-    let x : ClassFiber T r d (signatureProjection T r d y) := ⟨y,rfl⟩
-    change join (fun c => σ.val.subtypePerm _) x.val = σ.val y
-    rw [join_apply]
-    rfl
-  · intro p
-    funext c
-    apply Equiv.ext
-    intro y
-    apply Subtype.ext
-    exact join_apply p c y
+    ClassPerm T r d ≃ (∀ c : SignatureCompletion T r d, Equiv.Perm (ClassFiber T r d c)) :=
+  ((Equiv.subtypeEquiv (DomMulAct.mk : Equiv.Perm Y ≃ (Equiv.Perm Y)ᵈᵐᵃ)
+    (p := fun σ => ∀ y, signatureProjection T r d (σ y) = signatureProjection T r d y)
+    (q := fun σ => σ ∈ MulAction.stabilizer (Equiv.Perm Y)ᵈᵐᵃ (signatureProjection T r d))
+    (fun σ => by
+      rw [DomMulAct.mem_stabilizer_iff]
+      change (∀ y, signatureProjection T r d (σ y) = signatureProjection T r d y) ↔
+        (fun y => signatureProjection T r d (σ y)) = signatureProjection T r d
+      exact funext_iff.symm)).trans MulOpposite.opEquiv).trans
+        (DomMulAct.stabilizerMulEquiv (signatureProjection T r d)).toEquiv
 
 /-- The compatible permutation tables are indexed by independent permutations
 of the actual signature classes, separately for each action. -/
