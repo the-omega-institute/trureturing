@@ -19,7 +19,6 @@ open _root_.D5.S3.Combinatorics.Polycubes.ConvexFillRate
 open _root_.D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open _root_.D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open _root_.D5.S3.Combinatorics.Polycubes.ParityScoreRounding
-open _root_.D5.S3.Combinatorics.Polycubes.OddBoundaryCapacity
 
 universe u v
 
@@ -119,7 +118,7 @@ private def decreasedGrid : Realization castSignature :=
 private abbrev rectangleArena : Arena where
   signature := castSignature
   Law T := ∀ {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
-    (e : Fin k ≃ Axis L R) (hS : (signFamily L R D).Nonempty)
+    (e : Fin k ≃ Axis L R)
     (_ : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k))) (_ : M.card = 4),
     let signs := thresholdSigns (marginGap L R ∘ e) (2 * (D : ℤ) - baseCapacity L R)
     let F := signs.image posSet
@@ -128,10 +127,11 @@ private abbrev rectangleArena : Arena where
     let offset (S : M) : ℝ := (∑ W ∈ groups M \ mixed M, coefficient S.val W * fixedValue M r W : ℤ)
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
-    ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
-      (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
-      x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
-        min (mixed M).card 2
+    ∃ hS : (signFamily L R D).Nonempty,
+      ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
+        (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
+        x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
+          min (mixed M).card 2
 
 private def margins : Fin 2 → ℕ := fun _ => 1
 
@@ -140,10 +140,6 @@ private def axes : Fin 2 ≃ Axis margins margins where
   invFun := Subtype.val
   left_inv _ := rfl
   right_inv _ := rfl
-
-private theorem reachable : (signFamily margins margins 2).Nonempty :=
-  ⟨reversedSign margins margins (fun _ => false), mem_signFamily.mpr
-    ⟨_, (by unfold feasible; decide), rfl⟩⟩
 
 private def cover : Finset (Finset (Fin 2)) := {∅,{0},{1},Finset.univ}
 private def feasibleSets : Finset (Finset (Fin 2)) :=
@@ -155,8 +151,8 @@ private theorem decreased_grid_fails : ¬ rectangleArena.Law decreasedGrid := by
   have hexact : cover = feasibleSets := by decide
   have hcover : ∀ S ∈ feasibleSets, ∃ U ∈ cover, U ⊆ S := by decide
   have hcard : cover.card = 4 := by decide
-  obtain ⟨x, _, _, hlo, hhi⟩ :=
-    h margins margins 2 0 axes reachable (by decide) cover hcard
+  obtain ⟨_, x, _, _, hlo, hhi⟩ :=
+    h margins margins 2 0 axes (by decide) cover hcard
       (hexact ▸ Finset.Subset.rfl) hcover
   have hb : min (mixed cover).card 2 ≤ 2 := min_le_right _ _
   simp only [decreasedGrid, castSignature, realize] at hhi
@@ -194,7 +190,7 @@ def rectangleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body",
         "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

@@ -43,7 +43,7 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Take a reachable wall-free rectangle with whole source blocks, prescribed nearest distance D "
+                        "Take a wall-free rectangle with whole source blocks, prescribed nearest distance D "
                         + "at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. "
                         + "Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains "
                         + "a set of M. There are four members of M. Group axes by their memberships in M. "
@@ -51,7 +51,9 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                         + "over their real intervals. Box(x,t) requires these intervals and t at most every row score. "
                         + "Optimal(t) means t is at least every feasible objective.")),
                     Paragraph(Text(
-                        "The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate "
+                        "Reachable(L,R,D) means the original feasible sign family is nonempty. "
+                        + "Any member of the cover gives an aligned feasible sign that transports to an original sign. "
+                        + "The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate "
                         + "on the mixed groups, and extend the common vector by the unanimous endpoints. "
                         + "Exact score compression lifts the resulting vector to the original grid.")),
                     Paragraph(Text(
@@ -62,7 +64,7 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
                         + "minus a plus b plus c plus d minus e, a plus b minus c minus d plus e, "
                         + "minus a minus b plus c minus d plus e, and minus a minus b minus c plus d plus e.")),
                     Paragraph(Text(
-                        "Averaging the four scores bounds their minimum by half of e minus a, at most one. "
+                        "Averaging the four scores bounds their minimum by (e-a)/2, at most one. "
                         + "The real vector (1,1,2,2,3) attains one. Equality forces e to be three and a and b to be one, "
                         + "then forces c and d to be two. The parity grid requires all five coordinates to be odd. "
                         + "Hence its odd optimum is at most minus one. The all-ones aligned vector attains minus one. "
@@ -100,8 +102,8 @@ internal sealed class FourRowParityFillDocument : IScribeDocumentDefinition
             Seq(Apply("Rectangle", F.Id("L"), F.Id("R"), F.Id("D"), F.Id("r"), F.Id("e")),
                 Sp, Land, Sp, Apply("Cover", F.Id("M"), F.Id("F")), Sp, Land, Sp,
                 Apply("Card", F.Id("M")), Eq, Num(4), Sp, Rightarrow),
-            Seq(Exists, Sp, x, Comma, Sp, t, Comma, Sp, Apply("Box", x, t), Sp, Land, Sp,
-                Apply("Optimal", t)),
+            Seq(Apply("Reachable", F.Id("L"), F.Id("R"), F.Id("D")), Sp, Land, Sp, Exists, Sp, x, Comma, Sp,
+                t, Comma, Sp, Apply("Box", x, t), Sp, Land, Sp, Apply("Optimal", t)),
             Seq(Land, Sp, p, Sp, Le, Sp, t, Sp, Le, Sp, p, Plus, Apply("min", F.Id("b"), Num(2)))
         ]));
     }

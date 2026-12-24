@@ -204,10 +204,10 @@ open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 
-/-- The attained continuous optimum on the occupied mixed groups lies above
-the original grid score by at most the smaller of two and the mixed-group count for four covering rows. -/
+/-- A four-set cover gives reachability and bounds the loss of the attained
+continuous optimum by the smaller of two and the mixed-group count. -/
 theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
-    (e : Fin k ≃ Axis L R) (hS : (signFamily L R D).Nonempty)
+    (e : Fin k ≃ Axis L R)
     (hk : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k))) (hm : M.card = 4) :
     let T := thresholdSigns (marginGap L R ∘ e) (2 * (D : ℤ) - baseCapacity L R)
     let F := T.image posSet
@@ -216,12 +216,17 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     let offset (S : M) : ℝ := (∑ W ∈ groups M \ mixed M, coefficient S.val W * fixedValue M r W : ℤ)
     let K := boundedScore (fun i : mixed M => (low M r i.val : ℝ))
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
-    ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
-      (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
-      x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + min (mixed M).card 2 := by
+    ∃ hS : (signFamily L R D).Nonempty,
+      ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
+        (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
+        x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + min (mixed M).card 2 := by
   classical
   intro T F hMF hgen a offset K
   have hM : M.Nonempty := card_pos.mp (by omega)
+  have hS : (signFamily L R D).Nonempty := by
+    obtain ⟨s,hs,_⟩ := mem_image.mp (hMF hM.choose_spec)
+    obtain ⟨q,hq,_⟩ := exists_originalSign e hs
+    exact ⟨q,hq⟩
   let _ : Nonempty M := ⟨⟨hM.choose,hM.choose_spec⟩⟩
   have hSpan (W : mixed M) : high M r W.val =
       low M r W.val + 2 * (((axesAt M W.val).card * (r/2) : ℕ) : ℤ) :=
@@ -236,7 +241,7 @@ theorem four_group_rounding {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
   obtain ⟨x, hx, hmax, z, hz, hrows⟩ := four_row_parity_approximation
     (fun i : mixed M => low M r i.val) (fun i : mixed M => high M r i.val)
     a offset (by simpa using hm) hLow hParity hCoeff
-  refine ⟨x, hx, hmax, ?_, ?_⟩
+  refine ⟨hS, x, hx, hmax, ?_, ?_⟩
   · obtain ⟨y,hy,hbest,hgrid,_⟩ :=
       rectangle_signed_group_rounding L R D r e hS hk M hMF hgen
     exact hgrid.trans (hmax y hy)
