@@ -26,7 +26,7 @@ def boundedScore (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ) :
   {x | (∀ i, x (some i) ∈ Set.Icc (lo i) (hi i)) ∧
     ∀ j, x none ≤ c j + ∑ i, a j i * x (some i)}
 
-private abbrev interiorAxes (lo hi : ι → ℝ) (x : Option ι → ℝ) :=
+abbrev interiorAxes (lo hi : ι → ℝ) (x : Option ι → ℝ) :=
   {i : ι // x (some i) ∈ Set.Ioo (lo i) (hi i)}
 
 private noncomputable def extendInterior (lo hi : ι → ℝ) (x : Option ι → ℝ) :
@@ -80,7 +80,7 @@ private noncomputable def scoreRows (a : κ → ι → ℝ) :
     intro i _
     ring
 
-private theorem vertex_interior_card
+theorem vertex_interior_card
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ) (x : Option ι → ℝ)
     (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ) :
     Fintype.card (interiorAxes lo hi x) + 1 ≤ Fintype.card κ := by
@@ -270,7 +270,7 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty κ]
 omit [Fintype κ] in
 /-- A greatest feasible objective value occurs at an extreme point of the
 score constraints on a bounded coordinate box. -/
-private theorem best_score_vertex (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
+theorem best_score_vertex (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (hne : (boundedScore lo hi a c).Nonempty) :
     ∃ x ∈ (boundedScore lo hi a c).extremePoints ℝ,
       ∀ y ∈ boundedScore lo hi a c, y none ≤ x none := by
@@ -365,7 +365,7 @@ namespace D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 /-- The closest parity point determines a direction and an error of at most one.
 At positive error the other neighboring parity point is always available. -/
-private theorem neighboring_parity_points (l u : ℤ) (h : (u-l) % 2 = 0)
+theorem neighboring_parity_points (l u : ℤ) (h : (u-l) % 2 = 0)
     (x : ℝ) (hl : (l : ℝ) ≤ x) (hu : x ≤ u) :
     ∃ z : ℤ, ∃ direction : ℤ, ∃ error : ℝ,
       (direction = 1 ∨ direction = -1) ∧
@@ -398,7 +398,7 @@ end D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 namespace D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
-private def roundingError (x : ℝ) (flip : Bool) : ℝ := if flip then x - 2 else x
+def roundingError (x : ℝ) (flip : Bool) : ℝ := if flip then x - 2 else x
 
 private def scoreChange (p : Bool × Bool) (x y : ℝ) : ℝ :=
   (if p.1 then x else -x) + (if p.2 then y else -y)
@@ -433,12 +433,12 @@ end D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 namespace D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
-private def reorient (d : ℤ) (p : Bool) : Bool := if d = 1 then p else !p
+def reorient (d : ℤ) (p : Bool) : Bool := if d = 1 then p else !p
 
-private def parityOK (l u z : ℤ) : Prop :=
+def parityOK (l u z : ℤ) : Prop :=
   l ≤ z ∧ z ≤ u ∧ (z-l) % 2 = 0
 
-private lemma orient_change (d : ℤ) (hd : d = 1 ∨ d = -1) (p : Bool) (z : ℝ) :
+lemma orient_change (d : ℤ) (hd : d = 1 ∨ d = -1) (p : Bool) (z : ℝ) :
     (if p then (d : ℝ)*z else -((d : ℝ)*z)) =
       if reorient d p then z else -z := by
   rcases hd with rfl | rfl <;> cases p <;> norm_num [reorient]
