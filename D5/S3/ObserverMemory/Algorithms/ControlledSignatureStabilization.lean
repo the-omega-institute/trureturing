@@ -59,7 +59,7 @@ def signatureProjection {Y : Type*} {U O : Type u}
     Y -> SignatureCompletion update readout depth :=
   Quotient.mk _
 
-private theorem signature_correct_at_depth {Y : Type*} {U O : Type u}
+theorem signature_correct_at_depth {Y : Type*} {U O : Type u}
     (update : U -> Y -> Y) (readout : Y -> O) :
     forall depth y y',
       controlledSignature update readout depth y =

@@ -19,12 +19,6 @@
 
 可在 `serial-build` 后追加每个目标的整数秒预算，省略时使用 1200 秒。Linux 使用 GNU `timeout`，macOS 使用 GNU coreutils 的 `gtimeout`。
 
-保留整包锁且已安装对应 Tools 时，可按原入口回滚。旧脚本在所有平台上都通过 `timeout` 调用 GNU coreutils。请先移开串行 profile。
-
-    FULL_BUILD=1 bash "$worktree/tools/scripts/agent/serial-lean.sh" "$worktree"
-
-恢复串行 profile 即可重新使用上述 mise 命令。
-
 Lake 5.0.0 **没有 job 数旋钮**(`-j` 表示 `--json`,
 `lake build --help` 无 job/parallel 选项),`LEAN_NUM_THREADS` 只限单进程内线程、
 **不限 lake 拉起几个 lean 进程**。串行入口限制构建进程并发,以控制内存占用。

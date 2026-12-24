@@ -92,7 +92,7 @@ internal sealed class MarginalReadingFeatureRankDocument : IScribeDocumentDefini
                         + "one for each coordinate of the upper bound, and after division by "
                         + "sqrt(c(S)) these combinations are orthonormal. So every feature map has at "
                         + "least as many dimensions as the upper bound. The grid over 1, i, j, k alone "
-                        + "cannot give this bound in general: it has only 4^N points, fewer than the "
+                        + "cannot give this bound in general: for N >= 1 it has only 4^N points, fewer than the "
                         + "5^N dimensions needed when all weights are positive.")),
                     Paragraph(Text(
                         "Consequence, checked by hand and not part of the formal statement: a feature "

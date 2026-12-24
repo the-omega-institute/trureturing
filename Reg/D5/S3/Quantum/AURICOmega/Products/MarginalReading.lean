@@ -9,7 +9,8 @@ of its coefficients; the reading of two configurations that differ in one cell, 
 the second value in that cell; the flip mixture of a marginal reading, as a function of the
 second configuration; and the least flip value, as a function of the reading. Each rejected law
 replaces the observation by a constant. The constant one reading of zero cells and the
-single-cell reading of one cell are marginal readings and supply the counterexamples. -/
+single-cell reading of one cell are marginal readings and supply the counterexamples for the
+last three; the zero kernel on a one-point type supplies the one for the Gram form. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReading
 

@@ -144,7 +144,7 @@ private theorem convex_distance_support {ι : Type*} [Fintype ι]
       δ = δ/u*u := by field_simp
       _ ≤ δ/u*f y := mul_le_mul_of_nonneg_left hb (div_nonneg hδ hu0.le)
 
-private theorem centeredGridApproximation (w : ℕ) (_hw : 0 < w) (x : ℝ)
+theorem centeredGridApproximation (w : ℕ) (_hw : 0 < w) (x : ℝ)
     (hx : |x| ≤ (w : ℝ)-1) :
     ∃ t : Fin w, |(2 : ℝ)*(t.val : ℝ)-((w : ℝ)-1)-x| ≤ 1 := by
   obtain ⟨hlo,hhi⟩ := abs_le.mp hx
