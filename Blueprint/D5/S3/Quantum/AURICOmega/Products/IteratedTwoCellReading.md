@@ -38,7 +38,7 @@ $$w^{(N)}_{\varepsilon}(\emptyset) = 1 - \frac{1}{2} \sum_{j = 0}^{N - 1} (\frac
 
 *Commentary.*
 
-The weights on the sets S of cells are polynomials in epsilon; no division by 1 + epsilon occurs. With t = (1 - epsilon)/2 the weight of the empty set is (1 - t - t^2 - ... - t^(N-1))/2, and a nonempty set S has the weight (1 - epsilon)^(N - |S|) (1 + epsilon)^(|S| - 1) / 2^N.
+The weights on the sets S of cells are polynomials in epsilon; no division by 1 + epsilon occurs. With t = (1 - epsilon)/2 the weight of the empty set is 1 for N = 0 and (1 - t - t^2 - ... - t^(N-1))/2 for N >= 1, and a nonempty set S has the weight (1 - epsilon)^(N - |S|) (1 + epsilon)^(|S| - 1) / 2^N.
 
 **Theorem 1.4 (The order of the cells does not matter).**
 
@@ -88,7 +88,7 @@ $$\forall N \in \mathbb{N},\ \forall \varepsilon \in \mathbb{R},\ \kappa^{(N)}_{
 
 *Commentary.*
 
-For every parameter, including epsilon = -1, the reading of N cells is the mixture of products of cell overlaps with the weights w^(N)_epsilon: the sum over the sets S of cells of w^(N)_epsilon(S) times the product of inner(x_a, y_a) over the cells a of S. For epsilon != -1 write g(k(x_a, y_a)) = (1 + epsilon)/2 inner(x_a, y_a) + (1 - epsilon)/2 and expand the product in the closed form over the sets of cells; multiplying the weights by 1 + epsilon gives exactly the coefficients of that expansion. Both sides are continuous in epsilon, so the identity extends to epsilon = -1.
+For every parameter, including epsilon = -1, the reading of N cells is the mixture of products of cell overlaps with the weights w^(N)_epsilon: the sum over the sets S of cells of w^(N)_epsilon(S) times the product of inner(x_a, y_a) over the cells a of S. For epsilon != -1 write g(k(x_a, y_a)) = (1 + epsilon)/2 inner(x_a, y_a) + (1 - epsilon)/2 and expand the product in the closed form over the sets of cells; multiplying the weights by 1 + epsilon gives exactly the coefficients of that expansion, with epsilon added on the empty set. Both sides are continuous in epsilon, so the identity extends to epsilon = -1.
 
 **Theorem 1.8 (When the reading of N cells is a marginal reading).**
 
@@ -100,7 +100,7 @@ $$\forall \varepsilon \in \mathbb{R},\ \forall N \in \mathbb{N},\ \operatorname{
 
 *Commentary.*
 
-By the mixture expansion and the classification of the marginal readings, the reading of N cells is a marginal reading exactly when all the weights w^(N)_epsilon(S) are nonnegative: translation invariance and the base-point condition hold for every epsilon, and the Gram forms of a mixture are nonnegative exactly when its weights are. With t = (1 - epsilon)/2 the weight of the empty set is (1 - t - t^2 - ... - t^(N-1))/2, which is the reason for the sum in the criterion.
+By the mixture expansion and the classification of the marginal readings, the reading of N cells is a marginal reading exactly when all the weights w^(N)_epsilon(S) are nonnegative: translation invariance and the base-point condition hold for every epsilon, and the Gram forms of a mixture are nonnegative exactly when its weights are. With t = (1 - epsilon)/2 the weight of the empty set for N >= 1 is (1 - t - t^2 - ... - t^(N-1))/2, which is the reason for the sum in the criterion.
 
 For N <= 1 the weights are 1 on the empty set of zero cells, and 1/2 and 1/2 for one cell, so the reading is a marginal reading for every epsilon. For N >= 2 the set of two cells has weight (1 - epsilon)^(N-2) (1 + epsilon) / 2^N and the set of N - 1 cells has weight (1 - epsilon) (1 + epsilon)^(N-2) / 2^N; their signs force -1 <= epsilon <= 1, and the empty set gives t + ... + t^(N-1) <= 1. Conversely, if epsilon <= 1 then t >= 0, the sum is at least t, so the sum bound gives t <= 1, that is epsilon >= -1, and then every weight is nonnegative.
 
