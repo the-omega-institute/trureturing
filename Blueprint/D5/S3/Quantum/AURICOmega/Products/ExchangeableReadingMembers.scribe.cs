@@ -120,6 +120,33 @@ internal sealed class ExchangeableReadingMembersDocument : IScribeDocumentDefini
                     + "an instance, so the probability-measure hypotheses of the theorems below are found "
                     + "automatically for the two-point law."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchangeable-reading-members-integral-weight-pos"),
+                DeclarationHandle.Create(Prefix + "integral_weight_pos"),
+                H("Positive weights of a measure with mass in (-1, 1)"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    ForallMeasure(Mu),
+                    Mass(Mu, Reals), Sp, Lt, Sp, Infty, Sp, Implies, Sp, Carried(Mu), Sp, Implies, Sp,
+                    D(0), Sp, Lt, Sp, PositiveMass, Sp, Implies, Esc,
+                    Forall, Sp, F.Id("a"), Comma, Sp, F.Id("b"), Sp, InMacro, Sp, Naturals, Comma, Sp,
+                    D(0), Sp, Lt, Sp,
+                    Integral(Seq(
+                        Superscript(Seq(Open, Fraction(Seq(D(1), Sp, Plus, Sp, Q), D(2)), Close), F.Id("a")), Sp,
+                        Superscript(Seq(Open, Fraction(Seq(D(1), Sp, Minus, Sp, Q), D(2)), Close), F.Id("b"))),
+                        Mu)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let mu be a finite measure carried by [-1, 1]. The function "
+                        + "((1 + q)/2)^a ((1 - q)/2)^b lies between 0 and 1 on [-1, 1], so it is integrable, and "
+                        + "it is positive on (-1, 1). If mu gives positive mass to (-1, 1), its integral is "
+                        + "positive. For a + b = N this integral is the weight of a set of b among N cells in "
+                        + "the mixture expansion. Mean zero and mass one are not needed.")),
+                    Paragraph(Text(
+                        "Two hypotheses are necessary, as examples checked by hand show; they are not part of "
+                        + "the formal statement. The point mass at 1 gives no mass to (-1, 1), and for a = 0 "
+                        + "and b = 1 its integral is 0. The sum of the point masses at 0 and 3 is not carried by "
+                        + "[-1, 1], and for a = 0 and b = 1 its integral is 1/2 - 1 = -1/2."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exchangeable-reading-members-feature-rank"),
                 DeclarationHandle.Create(Prefix + "exchangeableReading_least_feature_rank"),
                 H("Least feature dimension"),
@@ -143,8 +170,8 @@ internal sealed class ExchangeableReadingMembersDocument : IScribeDocumentDefini
                         "For a probability measure with mean zero carried by [-1, 1] and at least one cell, "
                         + "the least dimension of a real Euclidean space carrying a feature map of the reading "
                         + "is 1 + 4^N if mu gives no mass to the open interval (-1, 1), and 5^N otherwise. If "
-                        + "mu gives positive mass to (-1, 1), every weight of the mixture expansion is the "
-                        + "integral of a function that is positive on (-1, 1) (by the mixture expansion of the module on "
+                        + "mu gives positive mass to (-1, 1), every weight of the mixture expansion is an "
+                        + "integral of the form in the previous theorem (by the mixture expansion of the module on "
                         + "mixtures of independent-cell readings), so every weight is positive and "
                         + "the least feature dimension of a mixture, the sum of 4^|S| over the sets of positive "
                         + "weight, is (1 + 4)^N. If mu gives no mass to (-1, 1), it is carried by {-1, 1}, the "

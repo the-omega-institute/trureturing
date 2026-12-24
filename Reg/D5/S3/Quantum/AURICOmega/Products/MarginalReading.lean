@@ -10,7 +10,10 @@ the second value in that cell; the flip mixture of a marginal reading, as a func
 second configuration; and the least flip value, as a function of the reading. Each rejected law
 replaces the observation by a constant. The constant one reading of zero cells and the
 single-cell reading of one cell are marginal readings and supply the counterexamples for the
-last three; the zero kernel on a one-point type supplies the one for the Gram form. -/
+last three; the zero kernel on a one-point type supplies the one for the Gram form.The last
+registration audits the reading of two configurations, as a function of the second one, in the
+statement that a marginal reading is symmetric; the constant zero is rejected at the constant one
+reading of zero cells. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReading
 
@@ -419,6 +422,90 @@ def IsMarginalReading.isLeast_registration :
     readouts := #[{
       path := #["body", "body", "body", "arg"]
       stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The reading of two configurations, as a function of the second one. -/
+namespace Symmetry
+
+abbrev signature : Signature where
+  Params := Σ N : ℕ, Σ _ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ,
+    (Fin N → unitary ℍ[ℝ])
+  State p := Fin p.1 → unitary ℍ[ℝ]
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ p y => p.2.1 p.2.2 y) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ} {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ},
+    IsMarginalReading κ → ∀ x y : Fin N → unitary ℍ[ℝ], r.readout () ⟨N, κ, x⟩ y = κ y x
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 : (0 : ℝ) = 1 := h isMarginalReading_one 1 1
+  norm_num at h0
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  exact ⟨⟨1, fun x y => quaternionModel.kappa (x 0) (y 0), 1⟩, -1, 1, kappa_one_neg_one_ne⟩
+
+def source_registration : Registration arena (type_of% @IsMarginalReading.symm) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@IsMarginalReading.symm, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end Symmetry
+
+def IsMarginalReading.symm_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@IsMarginalReading.symm) (Realization Symmetry.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReading.IsMarginalReading.symm_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReading.Symmetry.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨Symmetry.arena⟩
+  objectArena := .source ⟨Symmetry.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source Symmetry.arena ⟨Symmetry.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize Symmetry.signature
+    (fun _ p y => p.2.1 p.2.2 y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReading
+    definition := none
+    coordinates := #[0, 1, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
