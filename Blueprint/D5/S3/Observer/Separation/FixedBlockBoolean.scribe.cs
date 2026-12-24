@@ -50,7 +50,7 @@ internal sealed class FixedBlockBooleanDocument : IScribeDocumentDefinition
                 "For finite I and finite Y, the cardinality of the essential tables is the signed count evaluated at |I| and |Y|.",
                 "The intersection of omissions in a set of bits consists of arbitrary tables on the complementary bits. Apply inclusion-exclusion to the omitted coordinates, then group terms by the number of remaining bits."),
             Theorem("fixed-block-distinct-count", "card_realized", "Exact count of distinct compositions",
-                "Sum over active sets S the essential outer count at |S| and |Y| times the product over i in S of 2^(|X i|-1)-1. All input blocks and the output type are finite. The empty active set counts constant functions.",
+                "Let the block index, all input blocks and the output type be finite, and choose a reference input in each block. Sum over active sets S the essential outer count at |S| and |Y| times the product over i in S of 2^(|X i|-1)-1. The empty active set counts constant functions.",
                 "Take the cardinality of the reduced parameter equivalence. An oriented split has one fixed entry and at least one true entry, which gives the product factors. The scalar Boolean-output case was counted by Fink and Hannam."))));
 
     private static DocumentBlock Entry(string id, string name, string title, string statement) =>
