@@ -25,8 +25,10 @@ internal sealed class OrderedFillProbeDocument : IScribeDocumentDefinition
                     + "between the left and right margins are nondecreasing along e.")),
                 Paragraph(Text(
                     "A probe t assigns an index from zero through the radius r to each bilateral axis. "
-                    + "The centered coordinate Y(t,i) is positive toward the larger margin. On ties it is positive "
-                    + "toward the right margin. Ordered(t,e) means the centered coordinates are nondecreasing "
+                    + "The score coordinate Y(t,i) equals r minus twice the index if the right margin is "
+                    + "at least the left margin. Otherwise it equals twice the index minus r. "
+                    + "In the normalized sign family, the positive sign selects the larger margin, "
+                    + "with ties selecting the right margin. Ordered(t,e) means the score coordinates are nondecreasing "
                     + "along e. The minimum dot product against feasible signs is M(t), the full parity-grid "
                     + "maximum of M is P(r), and Fill means full coverage within n ticks at width r plus one "
                     + "and nearest distance D.")),
@@ -45,7 +47,20 @@ internal sealed class OrderedFillProbeDocument : IScribeDocumentDefinition
                     + "strictly increasing positive position weights. Any negative entry or inversion would "
                     + "raise that sum at the same optimal score. The resulting probe therefore suffices in "
                     + "the exact timing inequality at that radius. The conclusion allows tied gaps and "
-                    + "applies with or without a complementary pair of feasible signs."))),
+                    + "applies with or without a complementary pair of feasible signs.")),
+                Paragraph(Text(
+                    "The parity-grid timing model is given in Geometric Intuition of Quantum Computing, "
+                    + "section 38.48.2. "
+                    + "https://github.com/the-omega-institute/trureturing-books/blob/"
+                    + "64adbb6cf6bda61b2a77329a9a2a2730b46c6d2f/books/quantum-geometry/en/"
+                    + "ch38-s48-fractal-isomorphic-hierarchy-and-1to2-spatiotemporal-renormalization.md"
+                    + "#sec-ch38-48-2")),
+                Paragraph(Text(
+                    "Hastad, On the Size of Weights for Threshold Gates, section 1, defines signed weighted "
+                    + "threshold inputs. Einy and Haimanko, Large Player Classes and Approximately Weighted Voting, "
+                    + "section 2.1, Definition 1, define individual desirability by feasible replacements. "
+                    + "https://www.csc.kth.se/~johanh/threshweights.pdf "
+                    + "https://arxiv.org/abs/2610.08968v2"))),
             DescribeRole.Theorem))));
 
     private static Formula Apply(string name, params Formula[] args) =>

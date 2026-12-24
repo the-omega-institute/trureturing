@@ -231,12 +231,14 @@ variable {d k r : ℕ} {left right : Fin d → ℕ}
 def marginGap (left right : Fin d → ℕ) (i : Axis left right) : ℤ :=
   |(left i.val : ℤ) - right i.val|
 
-private def towardLarger (i : Axis left right) : ℤ :=
+private def orientationFactor (i : Axis left right) : ℤ :=
   if left i.val ≤ right i.val then -1 else 1
 
-/-- The centered fine probe coordinate, positive toward the larger margin, with ties to the right. -/
+/-- The centered score coordinate paired with the sign that selects the larger margin.
+It is r minus twice the fine index when the right margin is at least the left margin,
+and twice the fine index minus r otherwise. -/
 def alignedCoordinate (t : Axis left right → Fin (r+1)) (i : Axis left right) : ℤ :=
-  towardLarger i * centered (t i)
+  orientationFactor i * centered (t i)
 
 private def alignIndex (i : Axis left right) (a : Fin (r+1)) : Fin (r+1) :=
   if left i.val ≤ right i.val then reflected a else a
@@ -252,12 +254,12 @@ private theorem alignIndex_twice (i : Axis left right) (a : Fin (r+1)) :
   · simp [alignIndex, h]
 
 private theorem centered_alignIndex (i : Axis left right) (a : Fin (r+1)) :
-    centered (alignIndex i a) = towardLarger i * centered a := by
+    centered (alignIndex i a) = orientationFactor i * centered a := by
   by_cases h : left i.val ≤ right i.val <;>
-    simp [alignIndex, towardLarger, h, centered_reflected]
+    simp [alignIndex, orientationFactor, h, centered_reflected]
 
 private def alignedSigns (e : Fin k ≃ Axis left right) (s : Axis left right → ℤ) :
-    Fin k → ℤ := fun j => towardLarger (e j) * s (e j)
+    Fin k → ℤ := fun j => orientationFactor (e j) * s (e j)
 
 private def baseCapacity (left right : Fin d → ℕ) : ℤ :=
   ∑ i, if i ∈ bilateralAxes left right then (left i : ℤ) + right i
@@ -271,15 +273,15 @@ private theorem aligned_capacity (e : Fin k ≃ Axis left right) (σ : Fin d →
   let term (i : Fin d) : ℤ :=
     ((left i : ℤ) - right i) * (if σ i then -1 else 1)
   have hterm (i : Axis left right) :
-      marginGap left right i * (towardLarger i * reversedSign left right σ i) =
+      marginGap left right i * (orientationFactor i * reversedSign left right σ i) =
         term i.val := by
     by_cases h : left i.val ≤ right i.val
     · have hc : (left i.val : ℤ) ≤ (right i.val : ℤ) := by exact_mod_cast h
       rw [marginGap, abs_of_nonpos (sub_nonpos.mpr hc)]
-      simp [towardLarger, reversedSign, term, h]
+      simp [orientationFactor, reversedSign, term, h]
     · have hc : (right i.val : ℤ) ≤ (left i.val : ℤ) := by exact_mod_cast (le_of_not_ge h)
       rw [marginGap, abs_of_nonneg (sub_nonneg.mpr hc)]
-      simp [towardLarger, reversedSign, term, h]
+      simp [orientationFactor, reversedSign, term, h]
   have hreindex :
       weighted (marginGap left right ∘ e) (alignedSigns e (reversedSign left right σ)) =
         ∑ i : Axis left right, term i.val :=
@@ -308,7 +310,7 @@ private theorem alignedSigns_mem (e : Fin k ≃ Axis left right) {D : ℕ}
   obtain ⟨σ, hσ, rfl⟩ := mem_signFamily.mp hs
   apply (mem_thresholdSigns _ _ _).2
   refine ⟨fun i => ?_, ?_⟩
-  · unfold alignedSigns towardLarger reversedSign
+  · unfold alignedSigns orientationFactor reversedSign
     split <;> split <;> decide
   · have hc := aligned_capacity e σ
     have hD : (D : ℤ) ≤ ((∑ i, orientedCapacity left right σ i : ℕ) : ℤ) := by
@@ -323,7 +325,7 @@ private theorem exists_originalSign (e : Fin k ≃ Axis left right) {D : ℕ}
   have hm := (mem_thresholdSigns _ _ _).1 hs
   let σ (i : Fin d) : Bool :=
     if hi : i ∈ bilateralAxes left right then
-      decide (towardLarger (⟨i, hi⟩ : Axis left right) * s (e.symm ⟨i, hi⟩) = -1)
+      decide (orientationFactor (⟨i, hi⟩ : Axis left right) * s (e.symm ⟨i, hi⟩) = -1)
     else false
   have he : alignedSigns e (reversedSign left right σ) = s := by
     funext i
@@ -331,7 +333,7 @@ private theorem exists_originalSign (e : Fin k ≃ Axis left right) {D : ℕ}
     have hi' : (⟨(e i).val, hi⟩ : Axis left right) = e i := Subtype.eta _ _
     simp only [alignedSigns, reversedSign, σ, hi, dite_true, hi', Equiv.symm_apply_apply]
     by_cases horder : left (e i).val ≤ right (e i).val <;>
-      rcases hm.1 i with h | h <;> simp [towardLarger, horder, h]
+      rcases hm.1 i with h | h <;> simp [orientationFactor, horder, h]
   refine ⟨reversedSign left right σ, mem_signFamily.mpr ⟨σ, ?_, rfl⟩, he⟩
   have hc := aligned_capacity e σ
   rw [he] at hc
@@ -348,10 +350,10 @@ private theorem dot_aligned (e : Fin k ≃ Axis left right)
     probeDot (alignProbe e t) (alignedSigns e s) = probeDot t s := by
   apply Fintype.sum_equiv e
   intro j
-  change (towardLarger (e j) * s (e j)) *
+  change (orientationFactor (e j) * s (e j)) *
     centered (alignIndex (e j) (t (e j))) = s (e j) * centered (t (e j))
   rw [centered_alignIndex]
-  unfold towardLarger
+  unfold orientationFactor
   split <;> ring
 
 private theorem min_aligned (e : Fin k ≃ Axis left right) (D : ℕ)
