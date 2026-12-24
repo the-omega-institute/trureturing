@@ -148,9 +148,9 @@ $$\operatorname{IsMarginalReading}(\kappa) \iff \exists! c:2^{\operatorname{Fin}
 
 A real function kappa of two configurations of N unit-quaternion cells is a marginal reading exactly when it is the mixture of a fair law, and that fair law is unique. For N >= 1 the marginal readings therefore correspond one to one to the joint laws of N fair bits. For N >= 1 the tensor reading belongs to the law that puts weight 1/2 on the empty set and on the set of all cells.
 
-A fair law gives a marginal reading, by the theorem above.
+A fair law gives a marginal reading, by the theorem on the mixture of a fair law.
 
-Conversely, expand a marginal reading in its flip values and rewrite each weight 1 - k(x_a, y_a) as (1 - inner(x_a, y_a))/2 and each weight k(x_a, y_a) as (1 + inner(x_a, y_a))/2; the product over the cells is then the mixture with c(S) = 2^(-N) sum_A kappa(1, signFlip(A)) (-1)^|S intersect A|. Nonnegativity of c(T) follows from the Gram form of the reading at the 2^N flip configurations with the signs of T as coefficients, which equals 4^N c(T). The base-point condition at a cell a gives the two sums 1/2: with v = 1 the reading is one, and with v = -1 it is zero. Uniqueness is the injectivity of the mixture.
+Conversely, expand a marginal reading in its flip values and rewrite each weight 1 - k(x_a, y_a) as (1 - inner(x_a, y_a))/2 and each weight k(x_a, y_a) as (1 + inner(x_a, y_a))/2; expanding the products and summing over A gives the mixture with c(S) = 2^(-N) sum_A kappa(1, signFlip(A)) (-1)^|S intersect A|. Nonnegativity of c(T) follows from the Gram form of the reading at the 2^N flip configurations with the signs of T as coefficients, which equals 4^N c(T). The base-point condition at a cell a gives the two sums 1/2: with v = 1 the reading is one, and with v = -1 it is zero. Uniqueness is the injectivity of the mixture.
 
 Gram nonnegativity cannot be dropped from the definition of a marginal reading. For N = 2 the two-cell reading with parameter 2 is invariant under two-sided translation and satisfies the base-point condition, but its expansion puts the negative weight -1/4 on two of the four sets of cells, so it is not the mixture of a fair law.
 
