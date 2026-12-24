@@ -4,12 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Nonnegative marginal readings: rank >= 1 + 16 C(N,2), with equality only for N = 2, 3. -/
+   digest: Rank of a nonnegative fair law via one positive set; ranks 17 and 49 at 2 and 3 cells. -/
 
-import D5.S3.Quantum.AURICOmega.Products.MarginalReadingFeatureRank
-import D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
+import D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 
-/-! Least feature rank of a nonnegative marginal reading at a fixed number of cells.
+/-! Least feature rank of nonnegative marginal readings of two and three cells.
 
 A marginal reading of `N` unit-quaternion cells is `mixture c` for a unique fair law `c`, and it
 is nonnegative everywhere exactly when its flip values are nonnegative. For such a law the empty
@@ -17,14 +16,14 @@ set has positive weight and every pair of cells lies in a set of positive weight
 (`MarginalReadingWeightBounds`). A set of `k` cells contributes `4 ^ k` to the least feature rank
 `∑ S with 0 < c S, 4 ^ |S|` and covers `C(k, 2)` pairs, and the empty set contributes `1`. Hence
 for every nonempty set `T` of positive weight the rank is at least
-`1 + 4 ^ |T| + 16 * (C(N, 2) - C(|T|, 2))`, and every nonnegative marginal reading of `N ≥ 1`
-cells has least feature rank at least `1 + 16 * C(N, 2)`, with equality only for two or three
-cells.
+`1 + 4 ^ |T| + 16 * (C(N, 2) - C(|T|, 2))`.
 
-The bound is attained for two and three cells, each time by exactly one reading: for two
-cells by the tensor reading `(1 + ⟪x 0, y 0⟫ * ⟪x 1, y 1⟫) / 2` (rank `17`), and for three cells
-by the even reading `(1 + p 0 * p 1 + p 0 * p 2 + p 1 * p 2) / 4` with `p a = ⟪x a, y a⟫`
-(rank `49`). -/
+The general lower bound `1 + 2 ^ (N - 1) * rankFactor N` on the rank is proved in
+`MarginalReadingRankBound`; it is `17` for two cells and `49` for three cells. This module
+describes the equality cases there: for two and three cells the bound is attained by exactly one
+reading each, for two cells by the tensor reading `(1 + ⟪x 0, y 0⟫ * ⟪x 1, y 1⟫) / 2` and for
+three cells by the even reading `(1 + p 0 * p 1 + p 0 * p 2 + p 1 * p 2) / 4` with
+`p a = ⟪x a, y a⟫`. -/
 
 open scoped InnerProductSpace Quaternion
 
@@ -35,6 +34,7 @@ namespace D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
 open D5.S3.Quantum.AURICOmega.Products.MarginalReading
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingFeatureRank
+open D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingWeightBounds
 open D5.S3.Quantum.AURICOmega.Products.TensorReadingFeatureRank
 
@@ -105,25 +105,6 @@ theorem add_sixteen_mul_choose_sub_le (hc : IsFairLaw c)
   rw [← Finset.add_sum_erase P _ hemp, ← Finset.add_sum_erase _ _ hTP, Finset.card_empty,
     pow_zero]
   omega
-
-/-- For a fair law on `N ≥ 1` cells with nonnegative flip values, the least feature rank
-`∑ S with 0 < c S, 4 ^ |S|` of its mixture is at least `1 + 16 * C(N, 2)`, and equality forces
-`N = 2` or `N = 3`. -/
-theorem one_add_sixteen_mul_choose_le (hc : IsFairLaw c) (hN : 0 < N)
-    (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) :
-    1 + 16 * N.choose 2 ≤ ∑ S with 0 < c S, 4 ^ S.card ∧
-      (∑ S with 0 < c S, 4 ^ S.card = 1 + 16 * N.choose 2 → N = 2 ∨ N = 3) := by
-  obtain ⟨T, hcT, hT⟩ := exists_lt_two_mul_card hc hN hf
-  have hTne : T.Nonempty := Finset.card_pos.mp (by omega)
-  have h := add_sixteen_mul_choose_sub_le hc hf hTne hcT
-  have hTN : T.card ≤ N := (Finset.card_le_univ T).trans_eq (Fintype.card_fin N)
-  have hch := Nat.choose_le_choose 2 hTN
-  have hle := sixteen_mul_choose_le T.card
-  refine ⟨by omega, fun heq => ?_⟩
-  rcases eq_or_ne T.card 2 with h2 | h2
-  · omega
-  · have := sixteen_mul_choose_lt h2
-    omega
 
 /-- A sum over the four sets of two cells. -/
 private theorem sum_fin_two {M : Type*} [AddCommMonoid M] (g : Finset (Fin 2) → M) :
@@ -245,100 +226,24 @@ theorem rank_eq_fortyNine_iff {c : Finset (Fin 3) → ℝ} (hc : IsFairLaw c)
   · rintro rfl
     simp [Nat.even_iff]
 
-/-- Every feature map of a nonnegative marginal reading of `N ≥ 1` unit-quaternion cells into a
-real Euclidean space has dimension at least `1 + 16 * C(N, 2)`. -/
-theorem one_add_sixteen_mul_choose_le_dim (hN : 0 < N)
-    {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ} (hκ : IsMarginalReading κ)
-    (h0 : ∀ x y, 0 ≤ κ x y) {r : ℕ} {φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin r)}
-    (hφ : ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) : 1 + 16 * N.choose 2 ≤ r := by
-  obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
-  exact (one_add_sixteen_mul_choose_le hc hN fun A => h0 1 (signFlip A)).1.trans
-    ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩)
-
-/-- If a fair law `c₀` with nonnegative flip values has least feature rank `1 + 16 * C(N, 2)`,
-this number is the least feature dimension over all nonnegative marginal readings of `N`
-cells. -/
-private theorem isLeast_of {c₀ : Finset (Fin N) → ℝ} (hN : 0 < N) (hc₀ : IsFairLaw c₀)
-    (hf₀ : ∀ A, 0 ≤ mixture c₀ 1 (signFlip A))
-    (hr : ∑ S with 0 < c₀ S, 4 ^ S.card = 1 + 16 * N.choose 2) :
-    IsLeast {r : ℕ | ∃ κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ,
-      IsMarginalReading κ ∧ (∀ x y, 0 ≤ κ x y) ∧
-        ∃ φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin r), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ}
-      (1 + 16 * N.choose 2) := by
-  have hκ := hc₀.isMarginalReading_mixture
-  refine ⟨⟨mixture c₀, hκ, fun x y => (Finset.le_inf' _ _ fun A _ => hf₀ A).trans
-    (hκ.isLeast.2 ⟨(x, y), rfl⟩), ?_⟩,
-    fun r ⟨κ, hκ, h0, φ, hφ⟩ => one_add_sixteen_mul_choose_le_dim hN hκ h0 hφ⟩
-  have h := (least_feature_rank hc₀.nonneg).1
-  rw [Set.mem_ofPred_eq, hr] at h
-  exact h
-
-/-- The tensor law on two cells is a fair law with nonnegative flip values. -/
-private theorem even_two :
-    IsFairLaw (fun S : Finset (Fin 2) => if Even S.card then (1 / 2 : ℝ) else 0) ∧
-      ∀ A, 0 ≤ mixture (fun S : Finset (Fin 2) => if Even S.card then (1 / 2 : ℝ) else 0) 1
-        (signFlip A) := by
-  refine ⟨⟨fun S => by split_ifs <;> norm_num, fun a => ?_, fun a => ?_⟩, fun A => ?_⟩
-  · fin_cases a <;> rw [Finset.sum_filter, sum_fin_two] <;> simp [Nat.even_iff]
-  · fin_cases a <;> rw [Finset.sum_filter, sum_fin_two] <;> simp [Nat.even_iff]
-  · have hA := Finset.mem_univ A
-    rw [show (Finset.univ : Finset (Finset (Fin 2))) = {∅, {0}, {1}, {0, 1}} by decide] at hA
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hA
-    rw [mixture_one_flip, sum_fin_two]
-    rcases hA with rfl | rfl | rfl | rfl <;> simp [Nat.even_iff]
-
-/-- The even law on three cells is a fair law with nonnegative flip values. -/
-private theorem even_three :
-    IsFairLaw (fun S : Finset (Fin 3) => if Even S.card then (1 / 4 : ℝ) else 0) ∧
-      ∀ A, 0 ≤ mixture (fun S : Finset (Fin 3) => if Even S.card then (1 / 4 : ℝ) else 0) 1
-        (signFlip A) := by
-  refine ⟨⟨fun S => by split_ifs <;> norm_num, fun a => ?_, fun a => ?_⟩, fun A => ?_⟩
-  · fin_cases a <;> rw [Finset.sum_filter, sum_fin_three] <;> simp [Nat.even_iff] <;> norm_num
-  · fin_cases a <;> rw [Finset.sum_filter, sum_fin_three] <;> simp [Nat.even_iff] <;> norm_num
-  · have hA := Finset.mem_univ A
-    rw [show (Finset.univ : Finset (Finset (Fin 3))) =
-      {∅, {0}, {1}, {2}, {0, 1}, {0, 2}, {1, 2}, {0, 1, 2}} by decide] at hA
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hA
-    rw [mixture_one_flip, sum_fin_three]
-    rcases hA with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [Nat.even_iff] <;>
-      norm_num
-
-/-- For `N ≥ 1` unit-quaternion cells, `1 + 16 * C(N, 2)` is the least dimension of a real
-Euclidean space carrying a feature map of a nonnegative marginal reading exactly when `N = 2`
-or `N = 3`; the least dimensions are then `17` and `49`. -/
-theorem isLeast_feature_dim_iff (hN : 0 < N) :
-    IsLeast {r : ℕ | ∃ κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ,
-      IsMarginalReading κ ∧ (∀ x y, 0 ≤ κ x y) ∧
-        ∃ φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin r), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ}
-      (1 + 16 * N.choose 2) ↔ N = 2 ∨ N = 3 := by
-  constructor
-  · rintro ⟨⟨κ, hκ, h0, φ, hφ⟩, -⟩
-    obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
-    have hb := one_add_sixteen_mul_choose_le hc hN fun A => h0 1 (signFlip A)
-    exact hb.2 (le_antisymm ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩) hb.1)
-  · rintro (rfl | rfl)
-    · exact isLeast_of hN even_two.1 even_two.2
-        ((rank_eq_seventeen_iff even_two.1 even_two.2).mpr rfl)
-    · exact isLeast_of hN even_three.1 even_three.2
-        ((rank_eq_fortyNine_iff even_three.1 even_three.2).mpr rfl)
-
-/-- If the fair laws with nonnegative flip values of least feature rank `1 + 16 * C(N, 2)` are
-exactly `c₀`, a nonnegative marginal reading has a feature map of that dimension exactly when
-it is the mixture of `c₀`. -/
-private theorem exists_feature_iff_of {c₀ : Finset (Fin N) → ℝ} (hN : 0 < N)
+/-- If the bound `n = 1 + 2 ^ (N - 1) * rankFactor N` is the least feature rank exactly of the
+fair law `c₀` among the fair laws with nonnegative flip values, a nonnegative marginal reading
+has a feature map of dimension `n` exactly when it is the mixture of `c₀`. -/
+private theorem exists_feature_iff_of {c₀ : Finset (Fin N) → ℝ} {n : ℕ} (hN : 1 ≤ N)
+    (hn : 1 + 2 ^ (N - 1) * rankFactor N = n)
     (hr : ∀ c : Finset (Fin N) → ℝ, IsFairLaw c → (∀ A, 0 ≤ mixture c 1 (signFlip A)) →
-      (∑ S with 0 < c S, 4 ^ S.card = 1 + 16 * N.choose 2 ↔ c = c₀))
+      (∑ S with 0 < c S, 4 ^ S.card = n ↔ c = c₀))
     {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ} (hκ : IsMarginalReading κ)
     (h0 : ∀ x y, 0 ≤ κ x y) :
-    (∃ φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin (1 + 16 * N.choose 2)),
-      ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) ↔ κ = mixture c₀ := by
+    (∃ φ : (Fin N → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin n), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) ↔
+      κ = mixture c₀ := by
   obtain ⟨c, ⟨hc, rfl⟩, -⟩ := (isMarginalReading_iff κ).mp hκ
   have hf : ∀ A, 0 ≤ mixture c 1 (signFlip A) := fun A => h0 1 (signFlip A)
   rw [mixture_injective.eq_iff, ← hr c hc hf]
   constructor
   · rintro ⟨φ, hφ⟩
     exact le_antisymm ((least_feature_rank hc.nonneg).2 ⟨φ, hφ⟩)
-      (one_add_sixteen_mul_choose_le hc hN hf).1
+      (hn ▸ rank_lower_bound hN hc (le_empty hf) (hf _))
   · intro h
     have h' := (least_feature_rank hc.nonneg).1
     rw [Set.mem_ofPred_eq, h] at h'
@@ -352,7 +257,8 @@ theorem exists_feature_seventeen_iff
     (h0 : ∀ x y, 0 ≤ κ x y) :
     (∃ φ : (Fin 2 → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin 17), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) ↔
       κ = tensorReading 2 := by
-  have h := exists_feature_iff_of (by norm_num) (fun c hc hf => rank_eq_seventeen_iff hc hf) hκ h0
+  have h := exists_feature_iff_of (by norm_num) (by decide)
+    (fun c hc hf => rank_eq_seventeen_iff hc hf) hκ h0
   have hm : mixture (fun S : Finset (Fin 2) => if Even S.card then (1 / 2 : ℝ) else 0) =
       tensorReading 2 := by
     funext x y
@@ -373,7 +279,8 @@ theorem exists_feature_fortyNine_iff
         (1 + ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ +
           ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ +
           ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ) / 4 := by
-  have h := exists_feature_iff_of (by norm_num) (fun c hc hf => rank_eq_fortyNine_iff hc hf) hκ h0
+  have h := exists_feature_iff_of (by norm_num) (by decide)
+    (fun c hc hf => rank_eq_fortyNine_iff hc hf) hκ h0
   have hm : mixture (fun S : Finset (Fin 3) => if Even S.card then (1 / 4 : ℝ) else 0) =
       fun x y =>
         (1 + ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ +
