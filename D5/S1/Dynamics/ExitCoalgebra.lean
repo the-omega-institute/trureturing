@@ -55,15 +55,6 @@ private theorem encode_natural (f : X → Y) (s : A ⊕ X) :
 abbrev Final (A : Type u) := PFunctor.M (exitFunctor A)
 
 def out (s : Final A) : A ⊕ Final A := decode (PFunctor.M.dest s)
-
-theorem out_bijective : Function.Bijective (out (A := A)) :=
-  ⟨fun a b h => by
-      have he := congrArg encode h
-      unfold out at he
-      rw [encode_decode, encode_decode] at he
-      simpa only [PFunctor.M.mk_dest] using congrArg PFunctor.M.mk he,
-    fun y => ⟨PFunctor.M.mk (encode y), by simp [out, PFunctor.M.dest_mk, decode_encode]⟩⟩
-
 theorem final_universal (step : X → A ⊕ X) :
     ∃! f : X → Final A, ∀ x, out (f x) = Sum.map id f (step x) := by
   let lifted : X → exitFunctor A X := encode ∘ step

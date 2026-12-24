@@ -34,17 +34,6 @@ internal sealed class ExitCoalgebraDocument : IScribeDocumentDefinition
                     + "continues to itself."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("exit-structure-bijective"),
-                DeclarationHandle.Create(Gid + ".out_bijective"),
-                H("The final carrier splits into exit labels and continuation states"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The M-type destructor is invertible. Transport that bijection from "
-                    + "the polynomial presentation to the sum of the exit alphabet and "
-                    + "the continuation carrier."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("spine-inspect"),
                 DeclarationHandle.Create(Gid + ".spine_inspect"),
                 H("Every finite inspection of the spine continues without an exit"),

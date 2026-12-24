@@ -59,7 +59,10 @@ private def outExit : Realization outSignature :=
 
 private theorem out_dependence : ObservationalDependence outSignature.{u} outActual := by
   intro role
-  obtain ⟨x, hx⟩ := (out_bijective (A := TestExit.{u})).2 (Sum.inl PUnit.unit)
+  let step : TestExit.{u} → TestExit.{u} ⊕ TestExit.{u} := fun _ => Sum.inl PUnit.unit
+  obtain ⟨f, hf, _⟩ := final_universal step
+  let x := f PUnit.unit
+  have hx : out x = Sum.inl PUnit.unit := hf PUnit.unit
   refine ⟨TestExit.{u}, x, spine TestExit.{u}, ?_⟩
   intro h
   change out x = out (spine TestExit.{u}) at h
@@ -124,7 +127,10 @@ private abbrev uniqueSpineArena : Arena where
 
 private theorem unique_spine_erasure_rejected : ¬ uniqueSpineArena.{u}.Law outContinue := by
   intro bad
-  obtain ⟨x, hx⟩ := (out_bijective (A := TestExit.{u})).2 (Sum.inl PUnit.unit)
+  let step : TestExit.{u} → TestExit.{u} ⊕ TestExit.{u} := fun _ => Sum.inl PUnit.unit
+  obtain ⟨f, hf, _⟩ := final_universal step
+  let x := f PUnit.unit
+  have hx : out x = Sum.inl PUnit.unit := hf PUnit.unit
   obtain ⟨_, _, unique⟩ := @bad TestExit.{u}
   have hEq : x = spine TestExit.{u} := (unique x rfl).trans ((unique (spine TestExit.{u}) rfl).symm)
   have h := congrArg out hEq
@@ -164,56 +170,6 @@ def uniqueSpineAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
       path := #["body", "arg", "body", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private abbrev outBijectiveArena : Arena where
-  signature := outSignature.{u}
-  Law O := ∀ {A : Type u}, Function.Bijective (O.readout () A)
-
-private theorem out_bijective_erasure_rejected : ¬ outBijectiveArena.{u}.Law outContinue := by
-  intro bad
-  obtain ⟨x, hx⟩ := (@bad TestExit.{u}).2 (Sum.inl PUnit.unit)
-  change Sum.inr x = Sum.inl PUnit.unit at hx
-  cases hx
-
-def outBijectiveFamily : Registration outBijectiveArena.{u} (type_of% @out_bijective.{u}) where
-  actual := outActual
-  bridge := Iff.rfl
-  variation := ⟨@out_bijective.{u}, outContinue, out_bijective_erasure_rejected⟩
-  sensitivity := sensitivity outBijectiveArena.Law outActual outContinue
-    out_bijective_erasure_rejected
-  dependence := out_dependence
-
-def outBijectiveAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@out_bijective.{u}) (Realization outSignature.{u}) (Type u) Unit where
-  unitName := `D5.S1.Dynamics.ExitCoalgebra.out_bijective.audit
-  realizationName := `Reg.D5.S1.Dynamics.ExitCoalgebra.outBijectiveFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨outBijectiveArena⟩
-  objectArena := .source ⟨outBijectiveArena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source outBijectiveArena ⟨outBijectiveFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize outSignature (fun _ A s => out (A := A) s) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S1.Dynamics.ExitCoalgebra
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "arg"]
-      stateBinder := 0
-      functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown

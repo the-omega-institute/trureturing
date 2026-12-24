@@ -4,9 +4,8 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: A focused path leaves a linear frontier and XOR re-centering bijects peripheral complements. -/
+   digest: A focused path leaves a linear frontier and the first divergence determines each peripheral fiber. -/
 
-import Mathlib.Data.BitVec
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Data.Fintype.BigOperators
@@ -27,26 +26,6 @@ theorem frontier_card {q K : Nat} (focus : Fin K → Fin (q + 1)) :
   constructor
   · simp [Frontier, h, Nat.mul_comm]
   · simp
-
-/-- XOR re-centering is its own inverse. -/
-def recenter {n : Nat} (source aperture : BitVec n) : BitVec n ≃ BitVec n where
-  toFun w := w ^^^ (source ^^^ aperture)
-  invFun w := w ^^^ (source ^^^ aperture)
-  left_inv w := by simp [BitVec.xor_assoc]
-  right_inv w := by simp [BitVec.xor_assoc]
-
-theorem recenter_focus {n : Nat} (source aperture : BitVec n) :
-    recenter source aperture source = aperture := by
-  change source ^^^ (source ^^^ aperture) = aperture
-  rw [← BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor]
-
-/-- Re-centering identifies the two peripheral complements exactly. -/
-def recenterPeripheral {n : Nat} (source aperture : BitVec n) :
-    {w : BitVec n // w ≠ source} ≃ {w : BitVec n // w ≠ aperture} :=
-  Equiv.subtypeEquiv (recenter source aperture) fun w => by
-    have h : recenter source aperture w = recenter source aperture source ↔ w = source :=
-      (recenter source aperture).injective.eq_iff
-    simpa only [recenter_focus] using (not_congr h).symm
 
 
 variable {q K : Nat}
@@ -155,12 +134,6 @@ def peripheralFiberEquiv (focus : Fin K → Fin (q + 1))
   right_inv suffix := by
     funext i
     simp [i.property]
-
-/-- The focal summary represents a singleton fiber. -/
-theorem focus_fiber_card (focus : Fin K → Fin (q + 1)) :
-    Fintype.card {word : Fin K → Fin (q + 1) // frontierProjection focus word = .inr ()} = 1 := by
-  let e := Equiv.subtypeEquivRight (projection_focus_iff focus)
-  rw [Fintype.card_congr e, Fintype.card_subtype_eq]
 
 /-- The peripheral fiber has one free alphabet choice for each depth after its first divergence. -/
 theorem peripheral_fiber_card (focus : Fin K → Fin (q + 1))
