@@ -510,11 +510,18 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean
 Run these commands from the root of the host checkout whose fixture inputs
 you want to test. The external checkout contains that revision's
 `Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/be1629af8bff594735a365a092f170f22e238c35/solution-source/README.md#lean-build-lock-fixture).
+reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/c82b1e5f57b17e4d847fdd650ef54fea2447eeda/solution-source/README.md#contributor-fixtures-for-deposit-cache-and-project-registration).
 The pack contains the #213 source with YamlDotNet 18.1.2 and its matching locks.
 The Lean build lock tests copy the host manifests and toolchain into their
 temporary repositories and isolate Git discovery, mise state and shims.
 The commands update the matching 16.3.0 entry only in the private checkout.
+The pack includes a test registry at `Meta/engineering-projects.json` beside
+`tools/`. It registers the solution's `StrataLint.HeaderScript.Tests` project.
+The setup verifies this file and uses it only in the private checkout when
+HEAD, the index and the working file match the original 52-project registry.
+Local edits and other registries pass through to the tests unchanged.
+To roll back, use the previous test instructions and their matching pack in
+a fresh checkout. Keep the URL, digest, revision and registry step together.
 The host's Report inputs and all other package versions stay unchanged. Verify the pack digest
 before opening it in a private bare repository. The commit is the shallow
 boundary because the pack excludes parent history.
@@ -524,13 +531,14 @@ source to build native Lean evidence for the selected host. Its revision is reco
 inside this temporary Git checkout. Prepare its Reg inputs with the workspace
 component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
 compiler tests also invoke the host's pinned Distribution installer.
-On macOS, run `export MISE_PYTHON_VERSION=3.12.16` before the test if nested
-mise commands select an Xcode Python without `tomllib`.
+Check `python3 --version` in the calling shell as well as inside mise. If
+macOS selects the Xcode Python without `tomllib`, put Python 3.12 or newer
+on `PATH` and set `MISE_PYTHON_VERSION=3.12.16` for nested mise commands.
 
 ```sh
-source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.4.pr.898/tools-213.pack
-source_sha256=234adf18fd335035374bbde164d11be21f517a11c4c35f4f0ef52f7d33168817
-tools_revision=ce88e8014af2488eac59a71e9539e1fa82c76ac5
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.5.pr.902/tools-213.pack
+source_sha256=a696287cf19ce97def00f2846b73fd86fec8242de991e11ba8aa26dcfdb1bce5
+tools_revision=fe93ca158a6f55e2270cb59feee03be2429beaf4
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
   git clone --quiet --local --no-checkout . "$solution_checkout" &&
@@ -552,6 +560,29 @@ host_revision=$(git rev-parse HEAD) &&
   git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags "$source_git" "$tools_revision" &&
   test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
   git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
+  (
+    cd "$solution_checkout" || exit 1
+    registry=Meta/engineering-projects.json
+    host_blob=69f4d0f5be581573bd93e481a0afba0c667e3860
+    case "$(git ls-tree "$tools_revision" -- "$registry")" in
+      '100644 blob '*) ;;
+      *) echo "Missing or invalid test registry at ${tools_revision}:$registry" >&2; exit 1 ;;
+    esac
+    paired=$(mktemp .git/solution.projects.XXXXXXXX) || exit 1
+    git cat-file blob "${tools_revision}:$registry" > "$paired" || exit 1
+    printf '%s  %s\n' ef2311818ed09457410445931411e213603bdd11d3631f12b137554ff5e54f98 "$paired" |
+      shasum -a 256 -c - >/dev/null || exit 1
+    if test ! -L Meta && test ! -L "$registry" && test -f "$registry" && test ! -x "$registry"; then
+      head_entry=$(git ls-tree HEAD -- "$registry") || exit 1
+      index_entry=$(git ls-files --stage -- "$registry") || exit 1
+      current=$(git hash-object --no-filters -- "$registry") || exit 1
+      if test "$head_entry" = "$(printf '100644 blob %s\t%s' "$host_blob" "$registry")" &&
+         test "$index_entry" = "$(printf '100644 %s 0\t%s' "$host_blob" "$registry")" &&
+         test "$current" = "$host_blob"; then
+        mv "$paired" "$registry" || exit 1
+      fi
+    fi
+  ) &&
   sed 's/Include="YamlDotNet" Version="16\.3\.0"/Include="YamlDotNet" Version="18.1.2"/' \
     "$solution_checkout/Directory.Packages.props" > "$solution_checkout/.git/solution.props" &&
   mv "$solution_checkout/.git/solution.props" "$solution_checkout/Directory.Packages.props" &&
