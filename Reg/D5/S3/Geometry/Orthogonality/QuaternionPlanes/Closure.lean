@@ -27,20 +27,21 @@ private abbrev TestField := ULift.{u} ℚ
 
 namespace Ternary
 
-private abbrev Inputs := Σ p : Base.{u}, Quat p × Quat p
-private abbrev sig := signature Inputs.{u} (fun p => Quat p.1) (fun p => Quat p.1)
+private abbrev Inputs := Σ K : Type u, Σ _ : Field K, Σ _ : ℍ[K], ℍ[K]
+private abbrev sig := signature Inputs.{u} (fun p => Quat ⟨p.1, p.2.1⟩)
+  (fun p => Quat ⟨p.1, p.2.1⟩)
 
 private def actual : Realization sig.{u} :=
-  realize sig (fun _ p z => letI := p.1.2; p.2.1 * star p.2.2 * z) (fun e => nomatch e)
+  realize sig (fun _ p z => letI := p.2.1; p.2.2.1 * star p.2.2.2 * z) (fun e => nomatch e)
 
 private def rejected : Realization sig.{u} :=
-  realize sig (fun _ p _ => letI := p.1.2; 1) (fun e => nomatch e)
+  realize sig (fun _ p _ => letI := p.2.1; 1) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := sig.{u}
   Law R := ∀ {K : Type u} [F : Field K] (U : Submodule K ℍ[K]) (_hU : finrank K U ≤ 2)
     {x y z : ℍ[K]} (_hx : x ∈ U) (_hy : y ∈ U) (_hz : z ∈ U),
-    R.readout () ⟨⟨K, F⟩, x, y⟩ z ∈ U
+    R.readout () ⟨K, F, x, y⟩ z ∈ U
 
 private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro h
@@ -58,7 +59,7 @@ def source : Registration arena.{u} (type_of% @triple_mem_of_finrank_le_two.{u})
   sensitivity := sensitivity arena.Law actual rejected bad
   dependence := by
     intro _
-    refine ⟨⟨⟨TestField.{u}, inferInstance⟩, 1, 1⟩, 0, 1, ?_⟩
+    refine ⟨⟨TestField.{u}, inferInstance, 1, 1⟩, 0, 1, ?_⟩
     change (1 : ℍ[TestField.{u}]) * star 1 * 0 ≠ 1 * star 1 * 1
     simp
 
@@ -75,7 +76,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ p z => letI := p.1.2; p.2.1 * star p.2.2 * z)
+  readout := some (realize sig (fun _ p z => letI := p.2.1; p.2.2.1 * star p.2.2.2 * z)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
