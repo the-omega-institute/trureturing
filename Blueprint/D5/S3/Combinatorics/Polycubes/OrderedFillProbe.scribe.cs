@@ -54,7 +54,7 @@ internal sealed class OrderedFillProbeDocument : IScribeDocumentDefinition
                     + "https://github.com/the-omega-institute/trureturing-books/blob/"
                     + "64adbb6cf6bda61b2a77329a9a2a2730b46c6d2f/books/quantum-geometry/en/"
                     + "ch38-s48-fractal-isomorphic-hierarchy-and-1to2-spatiotemporal-renormalization.md"
-                    + "#sec-ch38-48-2")),
+                    + "#L60")),
                 Paragraph(Text(
                     "Hastad, On the Size of Weights for Threshold Gates, section 1, defines signed weighted "
                     + "threshold inputs. Einy and Haimanko, Large Player Classes and Approximately Weighted Voting, "
