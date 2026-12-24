@@ -34,6 +34,8 @@ Keep the same hypotheses and patterns. Set a pattern positive in every row at it
 
 Let m be the number of given covering sets. The loss E is the minimum of b and m minus one, with m minus one replaced by one if m equals three. The attained optimum t of Box lies between P(r) and P(r) plus E. Each unanimous endpoint change improves every row weakly, and the simultaneous parity rounding of the remaining coordinates lifts to an actual grid probe. The result includes an empty set of mixed patterns and radii zero and one.
 
+The unit loss for three rows occurs with left margins all one, right margins (2,2,3,3), nearest distance eight and radius three. From zero-based axes, demand four gives three minimal sets {0,1,2}, {0,1,3} and {2,3}. The first two axes form one group of sum s, and the last two give y and z. Their row scores are s+y-z, s+z-y and y+z-s. The minimum is at most s by averaging the first two and at most 6-s by the third. The real optimum of three is attained at (3,3,3). The parity condition makes s even, so the integer optimum is at most two and (2,3,3) attains two. The exact compression statement lifts this latter witness to the original grid.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/MembershipParityFill.compressed_rectangle_scores`
