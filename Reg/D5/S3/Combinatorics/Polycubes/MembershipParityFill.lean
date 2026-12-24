@@ -32,8 +32,18 @@ open _root_.D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 private def increase : Realization signature :=
   realize signature (fun _ _ v => v + 1) (fun e => nomatch e)
 
-private def negativeOne : Realization signature :=
-  realize signature (fun _ _ _ => -1) (fun e => nomatch e)
+private abbrev castSignature := Reg.Support.SingleDependentReadout.signature Unit
+  (fun _ => ℤ) (fun _ => ℝ)
+
+private def castActual : Realization castSignature :=
+  realize castSignature (fun _ _ v => (v : ℝ)) (fun e => nomatch e)
+
+private theorem castDepends : ObservationalDependence castSignature castActual := by
+  intro i
+  exact ⟨(), 0, 1, by simp [castActual, castSignature, realize]⟩
+
+private def negativeOne : Realization castSignature :=
+  realize castSignature (fun _ _ _ => -1) (fun e => nomatch e)
 
 private def margins : Fin 0 → ℕ := fun i => i.elim0
 
@@ -131,7 +141,7 @@ def compressionRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, 
   options := #[]
 
 private abbrev roundingArena : Arena where
-  signature := signature
+  signature := castSignature
   Law T := ∀ {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     (e : Fin k ≃ Axis L R) (hS : (signFamily L R D).Nonempty)
     (hk : (bilateralAxes L R).card ≤ D) (M : Finset (Finset (Fin k))),
@@ -144,27 +154,28 @@ private abbrev roundingArena : Arena where
       (fun i : mixed M => (high M r i.val : ℝ)) a offset
     ∃ x ∈ K, (∀ y ∈ K, y none ≤ x none) ∧
       (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
-      x none ≤ (T.readout () () (gridLevel (signFamily L R D) hS r) : ℝ) + min (mixed M).card (if M.card = 3 then 1 else M.card-1)
+      x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) +
+        min (mixed M).card (if M.card = 3 then 1 else M.card - 1)
 
 private theorem rounding_rejected : ¬ roundingArena.Law negativeOne := by
   intro h
   obtain ⟨x, _, _, hlo, hhi⟩ :=
     h margins margins 0 0 axes reachable (by decide) cover cover_subset cover_all
   have hm : mixed cover = ∅ := by simp [mixed, empty_groups]
-  norm_num [negativeOne, signature, realize, hm] at hhi
+  norm_num [negativeOne, castSignature, realize, hm] at hhi
   exact (by norm_num : ¬ (0 : ℝ) ≤ -1)
     ((by exact_mod_cast empty_grid_nonnegative : 0 ≤ (gridLevel _ reachable 0 : ℝ)).trans
       (hlo.trans hhi))
 
 def roundingFamily : Registration roundingArena (type_of% @rectangle_signed_group_rounding) where
-  actual := actual
+  actual := castActual
   bridge := Iff.rfl
   variation := ⟨@rectangle_signed_group_rounding, negativeOne, rounding_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rounding_rejected
-  dependence := depends
+  dependence := castDepends
 
 def roundingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@rectangle_signed_group_rounding) (Realization signature) Unit Unit where
+    (@rectangle_signed_group_rounding) (Realization castSignature) Unit Unit where
   unitName := `D5.S3.Combinatorics.Polycubes.MembershipParityFill.rectangle_signed_group_rounding.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.MembershipParityFill.roundingFamily
   realizationSource := none
@@ -176,12 +187,23 @@ def roundingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   realization := .source roundingArena ⟨roundingFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ v => v) (fun e => nomatch e))
+  readout := some (realize castSignature (fun _ _ v => (v : ℝ)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.MembershipParityFill
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body",
+        "arg", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

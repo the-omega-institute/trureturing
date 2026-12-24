@@ -12,32 +12,39 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 noncomputable section
+universe u v
 
-private abbrev signature := Reg.Support.SingleDependentReadout.signature Unit
-  (fun _ => ℝ) (fun _ => ℝ)
+private abbrev signature : Signature where
+  Params := Σ _ : Type u, Type v
+  State _ := ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
 
-private def actual : Realization signature :=
-  realize signature (fun _ _ v => v) (fun e => nomatch e)
+private def actual : Realization signature.{u, v} :=
+  realize signature.{u, v} (fun _ _ n => (n : ℝ)) (fun e => nomatch e)
 
-private theorem depends : ObservationalDependence signature actual := by
+private theorem depends : ObservationalDependence signature.{u, v} actual := by
   intro i
-  exact ⟨(), 0, 1, by simp [actual, signature, realize]⟩
+  exact ⟨⟨ULift.{u} (Fin 0), ULift.{v} Unit⟩, 0, 1, by simp [actual, signature, realize]⟩
 
-private def decrease : Realization signature :=
-  realize signature (fun _ _ v => v - 1) (fun e => nomatch e)
+private def decrease : Realization signature.{u, v} :=
+  realize signature.{u, v} (fun _ _ n => (n : ℝ) - 1) (fun e => nomatch e)
 
 private abbrev roundingArena : Arena where
-  signature := signature
-  Law T := ∀ {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty κ]
+  signature := signature.{u, v}
+  Law T := ∀ {ι : Type u} {κ : Type v} [Fintype ι] [Fintype κ] [Nonempty κ]
     (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (_ : ∀ i, l i ≤ u i) (_ : ∀ i, (u i - l i) % 2 = 0) (_ : ∀ j i, a j i = 1 ∨ a j i = -1),
     let loss := min (Fintype.card ι) (if Fintype.card κ = 3 then 1 else Fintype.card κ - 1)
     ∃ x ∈ boundedScore (fun i => l i) (fun i => u i) a c,
       (∀ y ∈ boundedScore (fun i => l i) (fun i => u i) a c, y none ≤ x none) ∧
       ∃ z : ι → ℤ, (∀ i, l i ≤ z i ∧ z i ≤ u i ∧ (z i - l i) % 2 = 0) ∧
-        ∀ j, x none - (loss : ℝ) ≤ T.readout () () (c j) + ∑ i, a j i * (z i : ℝ)
+        ∀ j, x none - T.readout () ⟨ι, κ⟩ loss ≤ c j + ∑ i, a j i * (z i : ℝ)
 
-universe u v in
 private theorem rounding_rejected : ¬ roundingArena.{u, v}.Law decrease := by
   intro h
   let lo : ULift.{u} (Fin 0) → ℤ := isEmptyElim
@@ -53,33 +60,54 @@ private theorem rounding_rejected : ¬ roundingArena.{u, v}.Law decrease := by
   norm_num [decrease, signature, realize] at hrow
   linarith
 
-def roundingFamily : Registration roundingArena (type_of% @signed_parity_approximation) where
+def roundingFamily : Registration roundingArena.{u, v}
+    (type_of% @signed_parity_approximation.{u, v}) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@signed_parity_approximation, decrease, rounding_rejected⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rounding_rejected
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨decrease, ?_, ?_, rounding_rejected⟩
+      · intro j h
+        exact (h (Subsingleton.elim _ _)).elim
+      · funext e
+        exact nomatch e
+    · intro e
+      exact nomatch e
   dependence := depends
 
 def roundingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@signed_parity_approximation) (Realization signature) Unit Unit where
+    (@signed_parity_approximation.{u, v}) (Realization signature.{u, v}) Unit Unit where
   unitName :=
     `D5.S3.Combinatorics.Polycubes.ParityScoreRounding.signed_parity_approximation.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.ParityScoreRounding.roundingFamily
   realizationSource := none
   generated := false
-  arena := .source ⟨roundingArena⟩
-  objectArena := .source ⟨roundingArena⟩
+  arena := .source ⟨roundingArena.{u, v}⟩
+  objectArena := .source ⟨roundingArena.{u, v}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source roundingArena ⟨roundingFamily⟩
+  realization := .source roundingArena.{u, v} ⟨roundingFamily.{u, v}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ v => v) (fun e => nomatch e))
+  readout := some (realize signature.{u, v} (fun _ _ n => (n : ℝ)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.ParityScoreRounding
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "body",
+        "arg", "body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
