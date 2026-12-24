@@ -43,7 +43,7 @@ polarity of the desarguesian plane of order q.
 
 ## Relation to the Lean module
 
-The repository module fixes the concrete coordinate model
+The module `AffinePlaneLines` fixes the concrete coordinate model
 `y = m * x + b` and `x = c`. Its `Option F` equivalence counts the lines
 through a point, while the two-point theorem proves the standard uniqueness
 property by field algebra. The source is cited for the classical geometric

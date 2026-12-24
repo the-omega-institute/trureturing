@@ -183,6 +183,7 @@ private theorem card_points (h2 : finrank K V = 2) : Nat.card (Pt K V) = Nat.car
   rw [hm]
   exact Nat.eq_of_mul_eq_mul_right (show 0 < m by omega) (by linarith)
 
+omit [Finite K] in
 /-- An anti-automorphism without self-orthogonal lines cuts a three-dimensional subspace `W` in
 planes: the image of a line of `W` meets `W` in dimension two. -/
 private theorem finrank_image {f g : Submodule K V → Submodule K V} (hf : Antitone f)

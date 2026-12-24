@@ -9,7 +9,8 @@ internal sealed class SubspaceOrthocomplementsDocument : IScribeDocumentDefiniti
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/SubspaceOrthocomplements.";
 
     private static readonly LibraryNoteRef
-        Dembowski = LibraryNoteRef.Create("D5/L/Geometry/dembowski1968finitegeometries"),
+        DevillersParkinsonVanMaldeghem =
+            LibraryNoteRef.Create("D5/L/LieTheory/devillersparkinsonvanmaldeghem2012automorphisms"),
         HerrmannRoddy = LibraryNoteRef.Create("D5/L/Algebra/herrmannroddy2015proatomic");
 
     private static readonly Formula K = F.Id("K"), V = F.Id("V"), U = F.Id("U"),
@@ -23,11 +24,12 @@ internal sealed class SubspaceOrthocomplementsDocument : IScribeDocumentDefiniti
             Describe.Lean(DescribeId.Create("subspace-self-orthogonal-exists"),
                 DeclarationHandle.Create(Prefix + "exists_self_orthogonal"),
                 H("A self-orthogonal line in every dimension above two"),
-                StatementSource.FromAuthor(Disp(Exist())), AssessedProvenance.FromRepo(Dembowski),
+                StatementSource.FromAuthor(Disp(Exist())),
+                AssessedProvenance.FromLiterature(DevillersParkinsonVanMaldeghem),
                 Blocks(
-                    Paragraph(Text("The hypotheses say that perp is an anti-automorphism of the lattice Sub(K,V) and inv is its inverse. Neither involutivity nor a complement law is assumed. In finite dimension the lattice is finite, and every injective order-reversing map is such an anti-automorphism.")),
+                    Paragraph(Text("The hypotheses say that perp is an anti-automorphism of the lattice Sub(K,V) and inv is its inverse. Neither involutivity nor a complement law is assumed. In finite dimension the lattice is finite, and every injective order-reversing map is such an anti-automorphism. In infinite dimension the lattice has no anti-automorphism, so the statement is vacuous there. This remark is not stated in Lean. An anti-automorphism would turn the distributivity of intersection over increasing unions into a+inf b_n = inf(a+b_n) for decreasing b_n. That fails for independent vectors e_0, e_1, ... with b_n the span of e_n, e_(n+1), ... and a the span of all e_i-e_(i+1): the left side is a, and the right side contains e_0, which is not in a.")),
                     Paragraph(Text("Suppose there is no self-orthogonal line for perp. Since A is contained in perp(B) exactly when B is contained in inv(A), there is none for inv either. Choose a three-dimensional subspace W. Its one-dimensional and two-dimensional subspaces are the points and lines of a projective plane. For a line U of W, perp(U) is a coatom that does not contain U, so it meets W in a plane. The same holds for inv(U). The two maps from points to lines are adjoint for incidence, so the congruence for absolute points of a correlation applies. The number of absolute points would be zero, and the order of the plane would divide 1, which is impossible.")),
-                    Paragraph(Text("In dimension three this is the existence of absolute points of a correlation of a finite projective plane, result 1 of section 3.3 of Dembowski. The reduction from higher dimension is given here.")),
+                    Paragraph(Text("In dimension three this is the existence of absolute points of a correlation of a finite projective plane, result 1 of section 3.3 of Dembowski. In finite dimension at least four it is a case of a theorem of Devillers, Parkinson and Van Maldeghem (arXiv:1203.6172v1, Theorem 1.2, stated in the abstract also for finite irreducible spherical buildings of rank at least three). An anti-automorphism is an automorphism of the building of V, and a line U is opposite to perp(U) exactly when U is not contained in perp(U), so without self-orthogonal lines every residue of one type would go to an opposite one. The proof given here does not use buildings and reduces directly to a three-dimensional subspace.")),
                     Paragraph(Text("Examples checked in the Lean source show the role of the hypotheses. Finiteness of K: over the real numbers the Euclidean orthocomplement of a three-dimensional space has no self-orthogonal line. Reversal of order: in every three-dimensional space over a finite K, pairing each line with a plane that does not contain it, and zero with V, gives an involution that sends every subspace to a complement and has no self-orthogonal line. Invertibility: sending zero to V and every other subspace to zero reverses order and satisfies U <= perp(W) if and only if W <= perp(U), but has no self-orthogonal line.")),
                     Paragraph(Text("The bound on the dimension cannot be lowered: in dimension two an anti-automorphism that sends every subspace to a complement exists for every finite K, and this is also checked in the Lean source. If perp is moreover an involution, the bound is sharp only when |K| is odd. For even |K| an involution of the odd number |K|+1 of lines has a fixed line, so the conclusion already holds in dimension two."))),
                 DescribeRole.Theorem),
