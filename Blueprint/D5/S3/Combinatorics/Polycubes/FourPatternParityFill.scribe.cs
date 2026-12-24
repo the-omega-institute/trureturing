@@ -61,7 +61,14 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                     "With left margins all one, right margins (3,2,2,2), distance seven and radius three, the minimal sets are "
                     + "{0,1}, {0,2}, {0,3} and {1,2,3}. The mean of their scores is half the first coordinate. The point with that "
                     + "coordinate three and all other coordinates three halves attains three halves. Every original-grid score is even, "
-                    + "and all ones attain zero, giving equality in the bound. At radius two the same rectangle has real optimum one and grid optimum zero, attaining the one-unit bound."))),
+                    + "and all ones attain zero, giving equality in the bound. At radius two the same rectangle has real optimum one and grid optimum zero, attaining the one-unit bound.")),
+                Paragraph(Text(
+                    "At radius five the four-axis star has real score five halves and grid score two. "
+                    + "With left margins all one, right margins (7,3,3,4,4) and distance fourteen, the minimal "
+                    + "sets are {0,1,2}, {0,3}, {0,4} and {1,2,3,4}. Axes one and two occupy one leaf group. "
+                    + "At radius five the real score is again five halves. The total mixed multiplicity "
+                    + "is now five. Its parity differs from the integer part of half the radius, giving "
+                    + "grid score one and loss three halves."))),
             DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
          DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourRowParityFill")),
