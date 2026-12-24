@@ -12,12 +12,14 @@ import Mathlib.Data.Int.Order.Units
 import Mathlib.GroupTheory.Index
 
 /-!
-A cell surface enters through its edges and faces. Every edge records the face on its left, the
-face on its right and a sign. The sign is `1` when the two faces run along the edge in opposite
+The data are combinatorial. Every edge records the face on its left, the face on its right and a
+sign, and its two ends. The sign is `1` when the two faces run along the edge in opposite
 directions and `-1` when they run along it in the same direction. The constant sign `1` gives the
-curl of `SurfaceFaceRemoval`. A general sign also covers nonorientable surfaces, and components
-where both sides of an edge lie on one face. Vertices enter only through the two ends of each
-edge. No connectedness is assumed, and any set of faces may be removed.
+curl of `SurfaceFaceRemoval`. A general sign also covers nonorientable surfaces.
+
+A finite cell structure on a closed surface provides such data. The converse fails: faces need not
+be discs, and surfaces may be pinched together at a vertex. No connectedness is assumed, and any
+set of faces may be removed.
 -/
 
 set_option autoImplicit false
@@ -25,8 +27,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.HomologicalAlgebra.SignedSurfaceCohomology
 
-open D5.S3.HomologicalAlgebra.SurfaceFaceRemoval (linked)
-open scoped Classical
+open D5.S3.HomologicalAlgebra.SurfaceFaceRemoval (curl linked mem_range_curl_iff)
 
 variable {E F V G : Type*} [AddCommGroup G]
 
@@ -64,7 +65,7 @@ def Orients (left right : E → F) (σ : E → ℤˣ) (q : Quotient (linked left
   ∀ e, Quotient.mk (linked left right) (left e) = q → ε (left e) = σ e * ε (right e)
 
 /-- Signed faces are linked when a chain of shared edges carries one sign to the other. -/
-def signLinked (left right : E → F) (σ : E → ℤˣ) : Setoid (F × ℤˣ) :=
+private def signLinked (left right : E → F) (σ : E → ℤˣ) : Setoid (F × ℤˣ) :=
   linked (fun p : E × ℤˣ => (left p.1, p.2)) (fun p => (right p.1, σ p.1 * p.2))
 
 variable (left right : E → F) (σ : E → ℤˣ)
@@ -122,65 +123,71 @@ private theorem orients_signLinked {q : Quotient (linked left right)} {ε : F �
     intro hq
     exact (h₁ hq).trans (h₂ ((Quotient.sound (signLinked_base left right σ h)).symm.trans hq))
 
-/-- A component is orientable exactly when no chain of shared edges returns to a face with the
-opposite sign. -/
-theorem orientable_iff (f : F) :
-    (∃ ε, Orients left right σ (Quotient.mk (linked left right) f) ε) ↔
-      ¬ signLinked left right σ (f, 1) (f, -1) := by
-  constructor
-  · rintro ⟨ε, hε⟩ h
-    have := orients_signLinked left right σ hε h rfl
-    simp only [mul_one, mul_neg] at this
-    exact units_ne_neg_self _ this
-  · intro h
-    let ε : F → ℤˣ := fun g =>
-      if hg : linked left right f g then (exists_signLinked left right σ hg).choose else 1
-    have hε {g : F} (hg : linked left right f g) :
-        signLinked left right σ (f, 1) (g, ε g) := by
-      simp only [ε, hg, dite_true]
-      exact (exists_signLinked left right σ hg).choose_spec
-    refine ⟨ε, fun e he => ?_⟩
-    have hl : linked left right f (left e) := Setoid.symm' _ (Quotient.exact he)
-    have hr : linked left right f (right e) := Setoid.trans' _ hl (.rel _ _ ⟨e, rfl, rfl⟩)
-    have h₁ : signLinked left right σ (f, 1) (right e, σ e * ε (left e)) :=
-      Setoid.trans' _ (hε hl) (.rel _ _ ⟨(e, ε (left e)), rfl, rfl⟩)
-    by_contra hne
-    have hn : ε (right e) = -(σ e * ε (left e)) := by
-      refine (Int.units_ne_iff_eq_neg.mp fun k => hne ?_)
-      rw [k, ← mul_assoc, Int.units_mul_self, one_mul]
-    refine h (Setoid.trans' _ (hε hr) (Setoid.symm' _ ?_))
-    rw [hn]
-    simpa using signLinked_mul left right σ (-1) h₁
+/-- On a component without orientation some chain returns to `f` with the opposite sign. -/
+private theorem signLinked_neg_of_not_orients (f : F)
+    (h : ¬ ∃ ε, Orients left right σ (Quotient.mk (linked left right) f) ε) :
+    signLinked left right σ (f, 1) (f, -1) := by
+  classical
+  by_contra hn
+  let ε : F → ℤˣ := fun g =>
+    if hg : linked left right f g then (exists_signLinked left right σ hg).choose else 1
+  have hε {g : F} (hg : linked left right f g) :
+      signLinked left right σ (f, 1) (g, ε g) := by
+    simp only [ε, hg, dite_true]
+    exact (exists_signLinked left right σ hg).choose_spec
+  refine h ⟨ε, fun e he => ?_⟩
+  have hl : linked left right f (left e) := Setoid.symm' _ (Quotient.exact he)
+  have hr : linked left right f (right e) := Setoid.trans' _ hl (.rel _ _ ⟨e, rfl, rfl⟩)
+  have h₁ : signLinked left right σ (f, 1) (right e, σ e * ε (left e)) :=
+    Setoid.trans' _ (hε hl) (.rel _ _ ⟨(e, ε (left e)), rfl, rfl⟩)
+  by_contra hne
+  have h₂ : ε (right e) = -(σ e * ε (left e)) := by
+    refine (Int.units_ne_iff_eq_neg.mp fun k => hne ?_)
+    rw [k, ← mul_assoc, Int.units_mul_self, one_mul]
+  refine hn (Setoid.trans' _ (hε hr) (Setoid.symm' _ ?_))
+  rw [h₂]
+  simpa using signLinked_mul left right σ (-1) h₁
 
 section Curl
 
 variable [Fintype E] [DecidableEq F]
 
-/-- A chain of signed faces carries a cochain whose curl sits at its two ends. -/
-private theorem exists_signed_transport (x : G) {a b : F × ℤˣ}
+/-- A chain of signed faces carries a cochain whose curl sits at its two ends. The curls of the
+double cover provide it, and adding the two sheets with their signs brings it down. -/
+private theorem exists_signed_transport [Fintype F] (x : G) {a b : F × ℤˣ}
     (h : signLinked left right σ a b) :
     ∃ c : E → G, signedCurl left right σ c =
       Pi.single a.1 (a.2 • x) - Pi.single b.1 (b.2 • x) := by
-  induction h with
-  | rel a b h =>
-    obtain ⟨⟨e, s⟩, rfl, rfl⟩ := h
-    refine ⟨Pi.single e (s • x), ?_⟩
-    ext f
-    change ∑ e', _ = _
-    rw [Finset.sum_eq_single e]
-    · simp [Pi.single_apply, eq_comm, mul_smul]
-    · intro e' _ he
-      simp [Pi.single_eq_of_ne he]
-    · simp
-  | refl a => exact ⟨0, by simp⟩
-  | symm a b _ ih =>
-    obtain ⟨c, hc⟩ := ih
-    exact ⟨-c, by rw [map_neg, hc, neg_sub]⟩
-  | trans a b k _ _ h₁ h₂ =>
-    obtain ⟨c, hc⟩ := h₁
-    obtain ⟨d, hd⟩ := h₂
-    exact ⟨c + d, by rw [map_add, hc, hd, sub_add_sub_cancel]⟩
+  classical
+  let l : E × ℤˣ → F × ℤˣ := fun p => (left p.1, p.2)
+  let r : E × ℤˣ → F × ℤˣ := fun p => (right p.1, σ p.1 * p.2)
+  obtain ⟨c, hc⟩ := (mem_range_curl_iff l r (Pi.single a x - Pi.single b x : F × ℤˣ → G)).mpr
+    (by
+      intro f
+      have : linked l r f a ↔ linked l r f b :=
+        ⟨fun k => Setoid.trans' _ k h, fun k => Setoid.trans' _ k (Setoid.symm' _ h)⟩
+      simp [Finset.sum_sub_distrib, this])
+  refine ⟨fun e => ∑ s : ℤˣ, s • c (e, s), ?_⟩
+  have down (f : F) : signedCurl left right σ (fun e => ∑ s : ℤˣ, s • c (e, s)) f =
+      ∑ s : ℤˣ, s • curl l r c (f, s) := by
+    change ∑ e, _ = ∑ s : ℤˣ, s • ∑ p : E × ℤˣ, _
+    simp_rw [Finset.smul_sum]
+    rw [Finset.sum_comm, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rcases Int.units_eq_one_or (σ e) with k | k <;>
+      by_cases h₁ : left e = f <;> by_cases h₂ : right e = f <;>
+      simp [l, r, k, h₁, h₂, Units.neg_smul] <;> abel
+  have single (a : F × ℤˣ) (f : F) :
+      ∑ s : ℤˣ, s • (Pi.single a x : F × ℤˣ → G) (f, s) =
+        (Pi.single a.1 (a.2 • x) : F → G) f := by
+    obtain ⟨a, t⟩ := a
+    rcases Int.units_eq_one_or t with rfl | rfl <;> by_cases h₁ : f = a <;>
+      simp [Pi.single_apply, Prod.ext_iff, h₁, Units.neg_smul]
+  ext f
+  rw [down, hc]
+  simp only [Pi.sub_apply, smul_sub, Finset.sum_sub_distrib, single]
 
+open Classical in
 private theorem sum_smul_curl [Fintype F] (q : Quotient (linked left right)) (ε : F → ℤˣ)
     (c : E → G) :
     ∑ f with Quotient.mk (linked left right) f = q, ε f • signedCurl left right σ c f =
@@ -198,6 +205,7 @@ private theorem sum_smul_curl [Fintype F] (q : Quotient (linked left right)) (ε
   · rw [mul_comm, mul_smul]
   · exact sub_zero _
 
+open Classical in
 /-- Prescribed values off `S` are curls exactly when each component disjoint from `S` has an
 even total, and total zero after any orientation. Components meeting `S` impose nothing. -/
 private theorem exists_signedCurl_iff [Fintype F] (S : Set F) (v : F → G) :
@@ -285,8 +293,8 @@ private theorem exists_signedCurl_iff [Fintype F] (S : Set F) (v : F → G) :
         rw [this, Pi.single_zero]
         exact K.zero_mem
       · have hl : signLinked left right σ (r q, 1) (r q, -1) := by
-          rw [← hr q, orientable_iff, not_not] at hor
-          exact hor
+          rw [← hr q] at hor
+          exact signLinked_neg_of_not_orients left right σ _ hor
         have hy : ∑ f with Quotient.mk (linked left right) f = q, s f • v f =
             2 • (x - ∑ f with Quotient.mk (linked left right) f = q,
               if s f = 1 then 0 else v f) := by
@@ -346,6 +354,111 @@ private theorem card_mod_two [Finite G] :
     (nsmulAddMonoidHom 2 : G →+ G).range
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h₂.symm.trans h₁.symm)
 
+/-- Restriction to the faces outside `S`. -/
+private def restrict (S : Set F) : (F → G) →+ ({f // f ∉ S} → G) where
+  toFun v f := v f
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+private theorem restrict_surjective (S : Set F) :
+    Function.Surjective (restrict S : (F → G) →+ _) := by
+  classical
+  exact fun w => ⟨fun f => if h : f ∈ S then 0 else w ⟨f, h⟩,
+    funext fun f => dite_eq_right f.2⟩
+
+open Classical in
+/-- Oriented totals of the closed orientable components, and totals modulo doubles of the closed
+nonorientable ones. -/
+private noncomputable def totals [Fintype F] (S : Set F)
+    (ε : OrientableComponent left right σ S → F → ℤˣ) :
+    (F → G) →+ (OrientableComponent left right σ S → G) ×
+      (NonorientableComponent left right σ S → G ⧸ (nsmulAddMonoidHom 2 : G →+ G).range) where
+  toFun v :=
+    (fun q => ∑ f with Quotient.mk (linked left right) f = q.1, ε q f • v f,
+     fun q => QuotientAddGroup.mk (∑ f with Quotient.mk (linked left right) f = q.1, v f))
+  map_zero' := by ext <;> simp
+  map_add' v w := by ext <;> simp [Finset.sum_add_distrib]
+
+private theorem ker_totals [Fintype E] [DecidableEq F] [Fintype F] (S : Set F)
+    (ε : OrientableComponent left right σ S → F → ℤˣ)
+    (hε : ∀ q, Orients left right σ q.1 (ε q)) :
+    (totals left right σ S ε : (F → G) →+ _).ker =
+      (curlOff left right σ S : (E → G) →+ _).range.comap (restrict S) := by
+  classical
+  ext v
+  have h₁ : v ∈ (curlOff left right σ S : (E → G) →+ _).range.comap (restrict S) ↔
+      ∃ c : E → G, ∀ f, f ∉ S → signedCurl left right σ c f = v f :=
+    exists_congr fun c => ⟨fun h f hf => congrFun h ⟨f, hf⟩, fun h => funext fun f => h f f.2⟩
+  rw [h₁, exists_signedCurl_iff, AddMonoidHom.mem_ker]
+  constructor
+  · intro h q hq
+    by_cases ho : ∃ ε, Orients left right σ q ε
+    · let o := ε ⟨q, hq, ho⟩
+      have hz : ∑ f with Quotient.mk (linked left right) f = q, o f • v f = 0 :=
+        congrFun (congrArg Prod.fst h) ⟨q, hq, ho⟩
+      refine ⟨⟨∑ f with Quotient.mk (linked left right) f = q,
+        if o f = 1 then 0 else v f, ?_⟩, fun η hη => ?_⟩
+      · refine (sub_zero _).symm.trans ((congrArg (HSub.hSub _) hz).symm.trans ?_)
+        rw [Finset.smul_sum, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun f _ => ?_
+        rcases Int.units_eq_one_or (o f) with k | k <;> simp [k, two_nsmul, Units.neg_smul]
+      · have hq' : Quotient.mk (linked left right) q.out = q := Quotient.out_eq q
+        have key (f : F) (hf : Quotient.mk (linked left right) f = q) :
+            η f = (η q.out * o q.out) * o f := by
+          obtain ⟨t, ht⟩ :=
+            exists_signLinked left right σ (Quotient.exact (hf.trans hq'.symm))
+          have a := orients_signLinked left right σ hη ht hf
+          have b := orients_signLinked left right σ (hε ⟨q, hq, ho⟩) ht hf
+          simp only [mul_one] at a b
+          rw [a, show o f = o q.out * t from b]
+          calc η q.out * t = η q.out * (o q.out * o q.out) * t := by
+                rw [Int.units_mul_self, mul_one]
+            _ = _ := by ac_rfl
+        rw [← smul_zero (η q.out * o q.out), ← hz, Finset.smul_sum]
+        refine Finset.sum_congr rfl fun f hf => ?_
+        rw [key f (Finset.mem_filter.mp hf).2, mul_smul _ (o f)]
+    · obtain ⟨x, hx⟩ := (QuotientAddGroup.eq_zero_iff _).mp
+        (congrFun (congrArg Prod.snd h) ⟨q, hq, ho⟩)
+      exact ⟨⟨x, hx.symm⟩, fun η hη => (ho ⟨η, hη⟩).elim⟩
+  · intro h
+    refine Prod.ext (funext fun q => (h q.1 q.2.1).2 _ (hε q)) (funext fun q => ?_)
+    obtain ⟨x, hx⟩ := (h q.1 q.2.1).1
+    exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨x, hx.symm⟩
+
+private theorem totals_surjective [Fintype F] (S : Set F)
+    (ε : OrientableComponent left right σ S → F → ℤˣ) :
+    Function.Surjective (totals left right σ S ε : (F → G) →+ _) := by
+  classical
+  rintro ⟨a, b⟩
+  let val : Quotient (linked left right) → G := fun q =>
+    if h : (∀ f, Quotient.mk (linked left right) f = q → f ∉ S) ∧
+        ∃ ε, Orients left right σ q ε then ε ⟨q, h⟩ q.out • a ⟨q, h⟩
+    else if h : (∀ f, Quotient.mk (linked left right) f = q → f ∉ S) ∧
+        ¬ ∃ ε, Orients left right σ q ε then (b ⟨q, h⟩).out else 0
+  let v : F → G := fun f =>
+    if f = (Quotient.mk (linked left right) f).out then val (Quotient.mk _ f) else 0
+  have hv (q : Quotient (linked left right)) (u : F → ℤˣ) :
+      ∑ f with Quotient.mk (linked left right) f = q, u f • v f = u q.out • val q := by
+    have hq' : Quotient.mk (linked left right) q.out = q := Quotient.out_eq q
+    rw [Finset.sum_eq_single q.out]
+    · simp only [v, hq', ite_true]
+    · intro f hf hne
+      have hf := (Finset.mem_filter.mp hf).2
+      simp only [v, hf, hne, ite_false, smul_zero]
+    · intro h
+      exact (h (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq'⟩)).elim
+  refine ⟨v, Prod.ext (funext fun q => ?_) (funext fun q => ?_)⟩
+  · refine (hv q.1 (ε q)).trans ?_
+    rw [show val q.1 = ε q q.1.out • a q from dite_eq_left q.2, smul_smul, Int.units_mul_self,
+      one_smul]
+  · have := hv q.1 1
+    simp only [Pi.one_apply, one_smul] at this
+    refine (congrArg QuotientAddGroup.mk this).trans ?_
+    rw [show val q.1 = (b q).out from
+      (dite_eq_right fun h => q.2.2 h.2).trans (dite_eq_left q.2)]
+    exact Quotient.out_eq _
+
+open Classical in
 /-- Second cohomology with the faces in `S` removed, for every coefficient group. An orientable
 component disjoint from `S` contributes its oriented total, a nonorientable one contributes its
 total modulo doubles, and a component meeting `S` contributes nothing. -/
@@ -360,149 +473,45 @@ theorem second_cohomology [Fintype E] [DecidableEq F] [Fintype F] (S : Set F)
          fun q => QuotientAddGroup.mk
           (∑ f with Quotient.mk (linked left right) f = q.1, v f)) := by
   let D : (E → G) →+ ({f // f ∉ S} → G) := curlOff left right σ S
-  let res : (F → G) →+ ({f // f ∉ S} → G) :=
-    { toFun := fun v f => v f, map_zero' := rfl, map_add' := fun _ _ => rfl }
-  have hres : Function.Surjective res := fun w =>
-    ⟨fun f => if h : f ∈ S then 0 else w ⟨f, h⟩, by ext f; exact dite_eq_right f.2⟩
-  let Φ : (F → G) →+ (OrientableComponent left right σ S → G) ×
-      (NonorientableComponent left right σ S → G ⧸ (nsmulAddMonoidHom 2 : G →+ G).range) :=
-    { toFun := fun v =>
-        (fun q => ∑ f with Quotient.mk (linked left right) f = q.1, ε q f • v f,
-         fun q => QuotientAddGroup.mk
-          (∑ f with Quotient.mk (linked left right) f = q.1, v f))
-      map_zero' := by ext <;> simp
-      map_add' := fun v w => by
-        ext <;> simp [Finset.sum_add_distrib] }
-  have hker : D.range.comap res = Φ.ker := by
-    ext v
-    have h₁ : v ∈ D.range.comap res ↔
-        ∃ c : E → G, ∀ f, f ∉ S → signedCurl left right σ c f = v f := by
-      constructor
-      · rintro ⟨c, hc⟩
-        exact ⟨c, fun f hf => congrFun hc ⟨f, hf⟩⟩
-      · rintro ⟨c, hc⟩
-        exact ⟨c, by ext f; exact hc f f.2⟩
-    rw [h₁, exists_signedCurl_iff, AddMonoidHom.mem_ker]
-    constructor
-    · intro h
-      refine Prod.ext ?_ ?_
-      · ext q
-        exact (h q.1 q.2.1).2 _ (hε q)
-      · ext q
-        obtain ⟨x, hx⟩ := (h q.1 q.2.1).1
-        exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨x, hx.symm⟩
-    · intro h q hq
-      have h2 (f : F) (y : G) (u : ℤˣ) :
-          y = u • y + 2 • (if u = 1 then 0 else y) := by
-        rcases Int.units_eq_one_or u with k | k <;> simp [k, two_nsmul, Units.neg_smul]
-      by_cases ho : ∃ ε, Orients left right σ q ε
-      · let o := ε ⟨q, hq, ho⟩
-        have hz : ∑ f with Quotient.mk (linked left right) f = q, o f • v f = 0 :=
-          congrFun (congrArg Prod.fst h) ⟨q, hq, ho⟩
-        refine ⟨⟨∑ f with Quotient.mk (linked left right) f = q,
-          if o f = 1 then 0 else v f, ?_⟩, fun η hη => ?_⟩
-        · rw [Finset.smul_sum, ← zero_add (∑ f with _, 2 • _)]
-          nth_rw 1 [← hz]
-          rw [← Finset.sum_add_distrib]
-          exact Finset.sum_congr rfl fun f _ => h2 f _ _
-        · have hq' : Quotient.mk (linked left right) q.out = q := Quotient.out_eq q
-          have key (f : F) (hf : Quotient.mk (linked left right) f = q) :
-              η f = (η q.out * o q.out) * o f := by
-            obtain ⟨t, ht⟩ :=
-              exists_signLinked left right σ (Quotient.exact (hf.trans hq'.symm))
-            have a := orients_signLinked left right σ hη ht hf
-            have b := orients_signLinked left right σ (hε ⟨q, hq, ho⟩) ht hf
-            simp only [mul_one] at a b
-            rw [a, show o f = o q.out * t from b]
-            calc η q.out * t = η q.out * (o q.out * o q.out) * t := by
-                  rw [Int.units_mul_self, mul_one]
-              _ = _ := by ac_rfl
-          rw [← smul_zero (η q.out * o q.out), ← hz, Finset.smul_sum]
-          refine Finset.sum_congr rfl fun f hf => ?_
-          rw [key f (Finset.mem_filter.mp hf).2, mul_smul _ (o f)]
-      · have hz := congrFun (congrArg Prod.snd h) ⟨q, hq, ho⟩
-        obtain ⟨x, hx⟩ := (QuotientAddGroup.eq_zero_iff _).mp hz
-        exact ⟨⟨x, hx.symm⟩, fun η hη => (ho ⟨η, hη⟩).elim⟩
-  have hsurj : Function.Surjective Φ := by
-    rintro ⟨a, b⟩
-    let val : Quotient (linked left right) → G := fun q =>
-      if h : (∀ f, Quotient.mk (linked left right) f = q → f ∉ S) ∧
-          ∃ ε, Orients left right σ q ε then ε ⟨q, h⟩ q.out • a ⟨q, h⟩
-      else if h : (∀ f, Quotient.mk (linked left right) f = q → f ∉ S) ∧
-          ¬ ∃ ε, Orients left right σ q ε then (b ⟨q, h⟩).out else 0
-    let v : F → G := fun f =>
-      if f = (Quotient.mk (linked left right) f).out then val (Quotient.mk _ f) else 0
-    have hv (q : Quotient (linked left right)) (u : F → ℤˣ) :
-        ∑ f with Quotient.mk (linked left right) f = q, u f • v f = u q.out • val q := by
-      have hq' : Quotient.mk (linked left right) q.out = q := Quotient.out_eq q
-      rw [Finset.sum_eq_single q.out]
-      · simp only [v, hq', ite_true]
-      · intro f hf hne
-        have hf := (Finset.mem_filter.mp hf).2
-        simp only [v, hf, hne, ite_false, smul_zero]
-      · intro h
-        exact (h (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq'⟩)).elim
-    refine ⟨v, Prod.ext ?_ ?_⟩
-    · ext q
-      change ∑ f with _, _ • v f = _
-      rw [hv]
-      have hq : val q.1 = ε q q.1.out • a q := dite_eq_left q.2
-      rw [hq, smul_smul, Int.units_mul_self, one_smul]
-    · ext q
-      change QuotientAddGroup.mk (∑ f with _, v f) = _
-      have := hv q.1 1
-      simp only [Pi.one_apply, one_smul] at this
-      rw [this]
-      have hn : ¬ ((∀ f, Quotient.mk (linked left right) f = q.1 → f ∉ S) ∧
-          ∃ ε, Orients left right σ q.1 ε) := fun h => q.2.2 h.2
-      have hq : val q.1 = (b q).out := (dite_eq_right hn).trans (dite_eq_left q.2)
-      rw [hq]
-      exact Quotient.out_eq _
-  let ψ : ({f // f ∉ S} → G) →+ (OrientableComponent left right σ S → G) ×
-      (NonorientableComponent left right σ S → G ⧸ (nsmulAddMonoidHom 2 : G →+ G).range) :=
-    Φ.comp
-      { toFun := fun w f => if h : f ∈ S then 0 else w ⟨f, h⟩
-        map_zero' := by ext; simp
-        map_add' := fun v w => by ext f; by_cases h : f ∈ S <;> simp [h] }
-  have hψ (v : F → G) : ψ (res v) = Φ v := by
-    refine sub_eq_zero.mp ((map_sub Φ _ _).symm.trans ?_)
-    rw [← AddMonoidHom.mem_ker, ← hker]
-    refine ⟨0, ?_⟩
-    ext f
-    simp [res, f.2]
-  have hk : D.range = ψ.ker := by
-    ext w
-    obtain ⟨v, rfl⟩ := hres w
-    rw [AddMonoidHom.mem_ker, hψ, ← AddMonoidHom.mem_ker, ← hker, AddSubgroup.mem_comap]
-  exact ⟨(QuotientAddGroup.quotientAddEquivOfEq hk).trans
-    (QuotientAddGroup.quotientKerEquivOfSurjective ψ fun y => by
-      obtain ⟨v, hv⟩ := hsurj y
-      exact ⟨res v, (hψ v).trans hv⟩), hψ⟩
+  let Φ : (F → G) →+ _ := totals left right σ S ε
+  let π := (QuotientAddGroup.mk' D.range).comp (restrict S)
+  have hπ : Function.Surjective π :=
+    (QuotientAddGroup.mk'_surjective D.range).comp (restrict_surjective S)
+  have hk : π.ker = Φ.ker := by
+    rw [ker_totals left right σ S ε hε, ← AddMonoidHom.comap_ker, QuotientAddGroup.ker_mk']
+  let e := QuotientAddGroup.quotientKerEquivOfSurjective π hπ
+  refine ⟨e.symm.trans ((QuotientAddGroup.quotientAddEquivOfEq hk).trans
+    (QuotientAddGroup.quotientKerEquivOfSurjective Φ (totals_surjective left right σ S ε))),
+    fun v => ?_⟩
+  have : e.symm (QuotientAddGroup.mk fun f => v f) = QuotientAddGroup.mk v :=
+    e.symm_apply_eq.mpr rfl
+  rw [AddEquiv.trans_apply, this]
+  rfl
 
-/-- First cohomology of a finite cell surface with the faces in `S` removed, for every finite
-coefficient group. Every vertex and every face off `S` costs one factor of the group; every
-edge, every edge component and every closed orientable component gives one. A closed
-nonorientable component gives only the two-torsion. -/
+/-- First cohomology with the faces in `S` removed, for every finite coefficient group. Every
+vertex and every face off `S` costs one factor of the group; every edge, every edge component and
+every closed orientable component gives one. A closed nonorientable component gives only the
+two-torsion. The count holds exactly when gradients are closed off `S`. -/
 theorem card_first_cohomology [Fintype E] [DecidableEq F] [Finite F] [Finite V] [Finite G]
-    (tail head : E → V) (S : Set F)
-    (hd : ∀ g : V → G, curlOff left right σ S (gradient tail head g) = 0) :
-    Nat.card ((curlOff left right σ S : (E → G) →+ _).ker ⧸
-        (gradient tail head : (V → G) →+ (E → G)).range.addSubgroupOf
-          (curlOff left right σ S).ker) *
-      Nat.card G ^ (Nat.card V + Nat.card {f // f ∉ S}) =
-    Nat.card G ^ (Nat.card E + Nat.card (Quotient (linked tail head)) +
-        Nat.card (OrientableComponent left right σ S)) *
-      Nat.card {x : G // 2 • x = 0} ^ Nat.card (NonorientableComponent left right σ S) := by
+    (tail head : E → V) (S : Set F) :
+    (∀ g : V → G, curlOff left right σ S (gradient tail head g) = 0) ↔
+      Nat.card ((curlOff left right σ S : (E → G) →+ _).ker ⧸
+          (gradient tail head : (V → G) →+ (E → G)).range.addSubgroupOf
+            (curlOff left right σ S).ker) *
+        Nat.card G ^ (Nat.card V + Nat.card {f // f ∉ S}) =
+      Nat.card G ^ (Nat.card E + Nat.card (Quotient (linked tail head)) +
+          Nat.card (OrientableComponent left right σ S)) *
+        Nat.card {x : G // 2 • x = 0} ^ Nat.card (NonorientableComponent left right σ S) := by
   have : Fintype F := Fintype.ofFinite F
   let D : (E → G) →+ ({f // f ∉ S} → G) := curlOff left right σ S
-  have hle : (gradient tail head : (V → G) →+ (E → G)).range ≤ D.ker := by
-    rintro _ ⟨g, rfl⟩
-    exact hd g
+  let I := (gradient tail head : (V → G) →+ (E → G)).range
   obtain ⟨φ, -⟩ := second_cohomology (G := G) left right σ S (fun q => q.2.2.choose)
     fun q => q.2.2.choose_spec
-  have h₁ := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup
-    ((gradient tail head : (V → G) →+ (E → G)).range.addSubgroupOf D.ker)
-  rw [Nat.card_congr (AddSubgroup.addSubgroupOfEquivOfLe hle).toEquiv] at h₁
+  have hI : Nat.card (I.addSubgroupOf D.ker) = Nat.card (I ⊓ D.ker : AddSubgroup (E → G)) := by
+    rw [← AddSubgroup.inf_addSubgroupOf_right]
+    exact Nat.card_congr (AddSubgroup.addSubgroupOfEquivOfLe inf_le_right).toEquiv
+  have h₁ := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (I.addSubgroupOf D.ker)
+  rw [hI] at h₁
   have h₂ := AddSubgroup.card_ker_mul_card_range (gradient tail head : (V → G) →+ (E → G))
   rw [card_ker_gradient, Nat.card_fun] at h₂
   have h₃ := AddSubgroup.card_ker_mul_card_range D
@@ -510,7 +519,38 @@ theorem card_first_cohomology [Fintype E] [DecidableEq F] [Finite F] [Finite V] 
   have h₄ := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup D.range
   rw [Nat.card_congr φ.toEquiv, Nat.card_prod, Nat.card_fun, Nat.card_fun, Nat.card_fun,
     card_mod_two] at h₄
-  rw [pow_add, pow_add, pow_add, ← h₂, ← h₃, h₄]
-  ring
+  have : Nonempty {x : G // 2 • x = 0} := ⟨⟨0, smul_zero 2⟩⟩
+  let P := Nat.card (D.ker ⧸ I.addSubgroupOf D.ker) * Nat.card D.range *
+    Nat.card G ^ Nat.card (Quotient (linked tail head)) *
+    Nat.card G ^ Nat.card (OrientableComponent left right σ S) *
+    Nat.card {x : G // 2 • x = 0} ^ Nat.card (NonorientableComponent left right σ S)
+  have hP : 0 < P := by
+    have hG : 0 < Nat.card G := Nat.card_pos
+    have hT : 0 < Nat.card {x : G // 2 • x = 0} := Nat.card_pos
+    have ha : 0 < Nat.card (D.ker ⧸ I.addSubgroupOf D.ker) := Nat.card_pos
+    have hr : 0 < Nat.card D.range := Nat.card_pos
+    exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos ha hr) (Nat.pow_pos hG))
+      (Nat.pow_pos hG)) (Nat.pow_pos hT)
+  have hl : Nat.card (D.ker ⧸ I.addSubgroupOf D.ker) *
+      Nat.card G ^ (Nat.card V + Nat.card {f // f ∉ S}) = P * Nat.card I := by
+    rw [pow_add, ← h₂, h₄]
+    ring
+  have hr : Nat.card G ^ (Nat.card E + Nat.card (Quotient (linked tail head)) +
+      Nat.card (OrientableComponent left right σ S)) *
+        Nat.card {x : G // 2 • x = 0} ^ Nat.card (NonorientableComponent left right σ S) =
+      P * Nat.card (I ⊓ D.ker : AddSubgroup (E → G)) := by
+    rw [pow_add, pow_add, ← h₃]
+    ring
+  refine Iff.trans ?_ (Eq.congr hl hr).symm
+  constructor
+  · intro hd
+    have hle : I ≤ D.ker := by
+      rintro _ ⟨g, rfl⟩
+      exact hd g
+    rw [inf_eq_left.mpr hle]
+  · intro h g
+    have hk := AddSubgroup.eq_of_le_of_card_ge (inf_le_left : I ⊓ D.ker ≤ I)
+      (Nat.eq_of_mul_eq_mul_left hP h).le
+    exact inf_eq_left.mp hk ⟨g, rfl⟩
 
 end D5.S3.HomologicalAlgebra.SignedSurfaceCohomology
