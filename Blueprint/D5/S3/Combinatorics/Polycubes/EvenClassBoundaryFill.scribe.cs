@@ -20,13 +20,13 @@ internal sealed class EvenClassBoundaryFillDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix natural margins L and R in the wall-free rectangular whole-source model. Reachable(D) means that at least one feasible original direction exists at distance D. "
-                        + "The nearest distance D is at least the number k of bilateral axes. The supplied axis numbering e is arbitrary. "
+                        "Fix natural margins L and R in the wall-free rectangular whole-source model. Reachable(D) means that at least one feasible original direction exists for the prescribed nearest distance D. "
+                        + "Assume Reachable(D) and D at least the number k of bilateral axes. The supplied axis numbering e is arbitrary. "
                         + "Classes(n,m,g,e,beta) supplies the class-position bijection beta in that numbering, "
                         + "strictly increasing gaps g, positive class sizes m, and pointwise gap matching. "
                         + "The proof sorts by gap internally and composes the resulting class map back into e.")),
                     Paragraph(Text(
-                        "The count hull C is the convex hull of integer vectors p with p(j) at most m(j) "
+                        "The count hull C is the convex hull of nonnegative integer vectors p with p(j) at most m(j) "
                         + "and weighted count sum at least the capacity threshold at height 2D minus the base capacity. "
                         + "MinCost(q,C) says q belongs to C and minimizes the sum of the absolute signed class totals 2q(j) minus m(j). "
                         + "Put delta equal to that sum. SuffixMinima(u) means that for each boundary j from 0 through n, "
