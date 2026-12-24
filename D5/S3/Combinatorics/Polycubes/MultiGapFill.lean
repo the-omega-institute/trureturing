@@ -19,7 +19,7 @@ namespace D5.S3.Combinatorics.Polycubes.MultiGapFill
 def classCost (a : ℤ) (m low p : ℕ) : ℤ :=
   (2*(p : ℤ)-m)*a + 4*(p-low : ℕ) - 2*(m-low : ℕ)
 
-private def positives {m : ℕ} (s : Fin m → ℤ) : Finset (Fin m) :=
+def positives {m : ℕ} (s : Fin m → ℤ) : Finset (Fin m) :=
   Finset.univ.filter fun i => s i = 1
 
 private theorem class_score {m low : ℕ} (a : ℤ) (s : Fin m → ℤ)
@@ -117,7 +117,7 @@ variable {J : Type*} [Fintype J] {m : J → ℕ}
 private def signedProbeScore (low : J → ℕ) (a : J → ℤ) (s : (j : J) → Fin (m j) → ℤ) : ℤ :=
   ∑ j, ∑ i, s j i * (a j+if low j ≤ i.val then 2 else 0)
 
-private def signedWeight (w : J → ℤ) (s : (j : J) → Fin (m j) → ℤ) : ℤ :=
+def signedWeight (w : J → ℤ) (s : (j : J) → Fin (m j) → ℤ) : ℤ :=
   ∑ j, ∑ i, w j * s j i
 
 private def classCosts (low : J → ℕ) (a : J → ℤ) (p : J → ℕ) : ℤ :=
@@ -126,7 +126,7 @@ private def classCosts (low : J → ℕ) (a : J → ℤ) (p : J → ℕ) : ℤ :
 def classWeights (w : J → ℤ) (p : J → ℕ) : ℤ :=
   ∑ j, w j*(2*(p j : ℤ)-m j)
 
-private theorem class_weights (w : J → ℤ) (s : (j : J) → Fin (m j) → ℤ)
+theorem class_weights (w : J → ℤ) (s : (j : J) → Fin (m j) → ℤ)
     (hs : ∀ j i, s j i = 1 ∨ s j i = -1) :
     signedWeight w s = classWeights (m := m) w (fun j => (positives (s j)).card) := by
   unfold signedWeight classWeights
