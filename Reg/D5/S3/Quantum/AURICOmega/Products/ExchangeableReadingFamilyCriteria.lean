@@ -8,9 +8,9 @@ marginal readings.
 Each audited observation is a term of the source statement, as a function of one of its
 variables, and each rejected law replaces it by a constant. The observations are the mass of
 `(-1, 1)` as a function of the measure, in the hypothesis of the first theorem and in the
-condition of the second, and the member of `N` cells as a function of the family, on the right
-side of the clause for the last cell. The counterexamples are the point mass at `1` and the
-readings of the point mass at `0`. -/
+condition of the second, and the first `N` cells of a configuration of `N + 1` cells, in the
+clause for the last cell. The counterexamples are the point mass at `1` and the readings of the
+point mass at `0`. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.ExchangeableReadingFamilyCriteria
 
@@ -22,7 +22,7 @@ open _root_.D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
 open _root_.D5.S3.Analysis.HausdorffMomentInterval (momentWeight_eq_integral)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open MeasureTheory
-open scoped Quaternion
+open scoped Quaternion InnerProductSpace
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -201,18 +201,24 @@ def momentWeight_pos_iff_registration :
   familyRecord := none
   options := #[]
 
-/-! The member of `N` cells in the clause for the last cell, as a function of the family. -/
+/-- The single-cell reading of the unit quaternions `1` and `-1` is zero. -/
+private theorem kappa_one_neg_one : quaternionModel.kappa 1 (-1) = 0 := by
+  change (1 + ⟪((1 : unitary ℍ[ℝ]) : ℍ[ℝ]), ((-1 : unitary ℍ[ℝ]) : ℍ[ℝ])⟫_ℝ) / 2 = 0
+  rw [Unitary.coe_neg, inner_neg_right, OneMemClass.coe_one, real_inner_self_eq_norm_sq, norm_one]
+  norm_num
+
+/-! The first `N` cells in the clause for the last cell, as a function of the configuration. -/
 namespace LastCell
 
 abbrev signature : Signature :=
   _root_.Reg.Support.UniverseSingleReadout.signature ℕ
-    (fun _ => Family) (fun N => (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ)
+    (fun N => Fin (N + 1) → unitary ℍ[ℝ]) (fun N => Fin N → unitary ℍ[ℝ])
 
 def actual : Realization signature :=
-  realize signature (fun _ N f => f N) (fun e => nomatch e)
+  realize signature (fun _ _ x => x ∘ Fin.castSucc) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => fun _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
@@ -221,20 +227,34 @@ abbrev arena : Arena where
       (∀ (N : ℕ) (σ : Equiv.Perm (Fin N)) (x y : Fin N → unitary ℍ[ℝ]),
         f N (x ∘ σ) (y ∘ σ) = f N x y) ∧
       ∀ (N : ℕ) (x y : Fin (N + 1) → unitary ℍ[ℝ]), x (Fin.last N) = y (Fin.last N) →
-        f (N + 1) x y = r.readout () N f (x ∘ Fin.castSucc) (y ∘ Fin.castSucc)
+        f (N + 1) x y = f N (r.readout () N x) (y ∘ Fin.castSucc)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 : exchangeableReading (Measure.dirac 0) 1 1 1 = 0 :=
-    (h.1 isConsistentFamily_dirac_zero).2.2 0 1 1 rfl
-  have h1 := (isConsistentFamily_dirac_zero.isMarginalReading 1).marginal 0 1
-  rw [Pi.mulSingle_one, quaternionModel.kappa_self, h0] at h1
-  exact zero_ne_one h1
+  have hf := isConsistentFamily_dirac_zero
+  have hl := (h.1 hf).2.2 1
+  have restrict (v : unitary ℍ[ℝ]) :
+      (fun _ => v : Fin 2 → unitary ℍ[ℝ]) ∘ Fin.castSucc = Pi.mulSingle (0 : Fin 1) v :=
+    funext fun a => by rw [Subsingleton.elim a 0, Pi.mulSingle_eq_same]; rfl
+  have h1 : exchangeableReading (Measure.dirac 0) 2 1 1 =
+      exchangeableReading (Measure.dirac 0) 1 1 (Pi.mulSingle 0 1) :=
+    (hl 1 1 rfl).trans (congrArg _ (restrict 1))
+  have h2 : exchangeableReading (Measure.dirac 0) 2 (-1) (-1) =
+      exchangeableReading (Measure.dirac 0) 1 1 (Pi.mulSingle 0 (-1)) :=
+    (hl (-1) (-1) rfl).trans (congrArg _ (restrict (-1)))
+  have h3 := (hf.isMarginalReading 2).translate (-1) 1 1 1
+  rw [mul_one, mul_one, h1, h2,
+    (hf.isMarginalReading 1).marginal, (hf.isMarginalReading 1).marginal,
+    kappa_one_neg_one, quaternionModel.kappa_self] at h3
+  exact zero_ne_one h3
 
 theorem dependence : ObservationalDependence signature actual := by
   rintro ⟨⟩
-  refine ⟨0, fun _ _ _ => 0, fun _ _ _ => 1, fun h => ?_⟩
-  exact zero_ne_one (congrFun (congrFun h 1) 1)
+  refine ⟨1, 1, -1, fun h => ?_⟩
+  have h0 : quaternionModel.kappa 1 1 = quaternionModel.kappa 1 (-1) :=
+    congrArg (quaternionModel.kappa 1) (congrFun h 0)
+  rw [quaternionModel.kappa_self, kappa_one_neg_one] at h0
+  exact one_ne_zero h0
 
 def source : Registration arena (type_of% @isConsistentFamily_iff_last) where
   actual := actual
@@ -262,7 +282,7 @@ def isConsistentFamily_iff_last_registration :
   realization := .source LastCell.arena ⟨LastCell.source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize LastCell.signature (fun _ N f => f N) (fun e => nomatch e))
+  readout := some (realize LastCell.signature (fun _ _ x => x ∘ Fin.castSucc) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -272,8 +292,8 @@ def isConsistentFamily_iff_last_registration :
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "arg", "arg", "arg", "body", "body", "body", "body", "arg", "fn", "fn"]
-      stateBinder := 0
+      path := #["body", "arg", "arg", "arg", "body", "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
