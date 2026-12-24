@@ -9,6 +9,13 @@ internal sealed class FiniteHermitianTraceDualityDocument : IScribeDocumentDefin
         H("Hermitian trace tests"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("hermitian-trace-norm-spectral-sum"),
+                DeclarationHandle.Create("D5/S3/Quantum/Foundation/FiniteHermitianTraceDuality.traceNorm_hermitian_eq_sum_abs"),
+                H("Trace norm of a Hermitian matrix"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The trace norm of a finite complex Hermitian matrix equals the sum of the absolute values of its eigenvalues, counted with multiplicity. The spectral decomposition diagonalizes the positive absolute value of the matrix with these diagonal entries."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("exists-hermitian-tracenorm-test"),
                 DeclarationHandle.Create("D5/S3/Quantum/Foundation/FiniteHermitianTraceDuality.exists_hermitian_traceNorm_test"),
                 H("An attaining Hermitian test"),

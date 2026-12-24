@@ -132,24 +132,33 @@ The two minimum registrations retain the unfinished boundary in Gap.
 | Complete range at $(h,k)=(2,3)$ | Proved as `range_two_three`: exactly $\{5,6\}$ |
 | Genuine interval and square minima | Proved as `interval_minimum` and `cube_minimum`: three and two, with attainment and leastness |
 | Failure mechanism | The unit square cannot realize a three-term progression and hence misses five; its next integer diameter is two, already greater than $\sqrt3$. This explains the proved minimum calculation. |
-| Rounded bound at this counterexample | The proved values satisfy $2=\lceil\sqrt3\rceil$. This numerical consequence gives no universal rounded-bound theorem. |
-| Successor candidate | Unresolved: for every $h,k\ge2$ and $n\ge1$, do the same genuine minima satisfy $N_n(h,k)\le\lceil N(h,k)^{1/n}\rceil$? Existence, literature screening, and a proof or counterexample remain necessary; no new research unit is started here. |
+| Rounded bound at this counterexample | The proved values satisfy $2=\lceil\sqrt3\rceil$. This tuple therefore gives no counterexample to the rounded inequality. |
+| Universal rounded bound | Refuted at $(h,k,n)=(2,4,2)$ by the specialization of Shin's values below, which gives $N_2(2,4)>\lceil N(2,4)^{1/2}\rceil$. |
 | Other source statements | The equality of unrestricted integer and lattice ranges is compatible with this bounded-diameter counterexample. No other source problem or theorem is settled or invalidated by this delivery. |
 
 ### Literature status
 
-The preregistration records inspection of the pinned source through its
-references. Its bounded screen includes the returned citing work Henry Shin,
-arXiv:2609.01690v1, and the inspected related works arXiv:2610.02216v1,
-arXiv:2609.08915v1, and arXiv:2603.15556v4; no exact answer was found in
-the inspected text. The Shin interval $[0,N-1]$ convention is not silently
-identified with the present inclusive $[0,D]$. MathDB access and challenged
-search-engine readings remain missing. These readings establish no global
-priority or exhaustive absence of earlier solutions.
+Shin identifies $\nu_n(h,4)=N_n(h,4)$ and $\nu_1(h,4)=N(h,4)$ in the
+inclusive lattice convention. Corollary 10.8 proves the strict exact-root
+inequality $N_n(h,4)>N(h,4)^{1/n}$ for every $h\ge2$ and $n\ge2$ in
+equation (199). Equation (198) and the proof give $N(2,4)=6$ and
+$N_2(2,4)\ge4$. [Shin, arXiv:2609.01690v1, §10, Corollary 10.8](https://arxiv.org/html/2609.01690v1#S10.Thmtheorem8)
+
+Our ceiling calculation from those values gives
+$N_2(2,4)\ge4>3=\lceil\sqrt6\rceil$, since $4<6<9$.
+This refutes the universal rounded bound
+$N_n(h,k)\le\lceil N(h,k)^{1/n}\rceil$ at $(2,4,2)$.
+
+The bounded literature screen also includes
+[arXiv:2610.02216v1](https://arxiv.org/abs/2610.02216v1),
+[arXiv:2609.08915v1](https://arxiv.org/abs/2609.08915v1), and
+[arXiv:2603.15556v4](https://arxiv.org/abs/2603.15556v4).
+MathDB access and challenged search-engine readings remain missing.
+These readings establish no global priority or exhaustive absence of earlier work.
 
 ## ASSUMED-UNVERIFIED
 
 Literature completeness and absence of every earlier published solution are
-`ASSUMED-UNVERIFIED`. The rounded-bound successor is unresolved. The
-`interval_minimum` and `cube_minimum` escape registrations remain unfinished
-under the linked exception; their Lean theorems remain kernel checked.
+`ASSUMED-UNVERIFIED`. The `interval_minimum` and `cube_minimum`
+escape registrations remain unfinished under the linked exception; their
+Lean theorems remain kernel checked.

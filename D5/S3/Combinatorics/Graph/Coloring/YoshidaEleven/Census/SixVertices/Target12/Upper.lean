@@ -1,0 +1,69 @@
+/- GID: D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/SixVertices/Target12/Upper
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-threshold-blueprints)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/SixVertices/Target12.exact; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/SixVertices/Target12/Upper.forces_eleven
+   digest: Check the catalog and adaptive chain cover for EAN_. -/
+
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.HigherForcing
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Patterns80000
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Patterns80256
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Patterns80512
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Patterns90000
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Patterns100000
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Patterns110000
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Roots0000
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Roots2048
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Roots4096
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12.Roots6144
+
+namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12
+
+open YoshidaCycleProbe
+open D5.S3.Combinatorics.Graph.Coloring
+open YoshidaTargetRamsey YoshidaSeven.ChainWitness
+
+theorem patterns8_checked (i : Nat) (hi : i < 761) :
+    (fun i => checkPatternAt Target12.edges 8 (Target12.table.read 8 i)) i = true :=
+  (replay_split Patterns80000.checked0_256 (replay_split Patterns80256.checked256_512 Patterns80512.checked512_761)) i (Nat.zero_le _) hi
+
+theorem patterns9_checked (i : Nat) (hi : i < 42) :
+    (fun i => checkPatternAt Target12.edges 9 (Target12.table.read 9 i)) i = true :=
+  Patterns90000.checked0_42 i (Nat.zero_le _) hi
+
+theorem patterns10_checked (i : Nat) (hi : i < 26) :
+    (fun i => checkPatternAt Target12.edges 10 (Target12.table.read 10 i)) i = true :=
+  Patterns100000.checked0_26 i (Nat.zero_le _) hi
+
+theorem patterns11_checked (i : Nat) (hi : i < 18) :
+    (fun i => checkPatternAt Target12.edges 11 (Target12.table.read 11 i)) i = true :=
+  Patterns110000.checked0_18 i (Nat.zero_le _) hi
+
+theorem roots_checked (i : Nat) (hi : i < 6178) :
+    Target12.checkRoot i = true :=
+  (replay_split (replay_split Roots0000.checked0_2048 Roots2048.checked2048_4096) (replay_split Roots4096.checked4096_6144 Roots6144.checked6144_6178)) i (Nat.zero_le _) hi
+
+theorem patterns_checked : PatternsChecked edges table := by
+  intro n i hi
+  by_cases h8 : n = 8
+  · subst n; exact patterns8_checked i hi
+  by_cases h9 : n = 9
+  · subst n; exact patterns9_checked i hi
+  by_cases h10 : n = 10
+  · subst n; exact patterns10_checked i hi
+  by_cases h11 : n = 11
+  · subst n; exact patterns11_checked i hi
+  have hn : table.count n = 0 := by
+    unfold table
+    dsimp only
+    split <;> omega
+  omega
+
+/-- Every red-blue coloring on eleven vertices has a chain ending in the witness graph. -/
+theorem forces_eleven : TargetForces target 11 :=
+  forces_eleven_of_trees edges_ne edges_distinct patterns_checked root roots_checked
+
+set_option linter.style.longLine.maxLineLength 173
+
+end D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.SixVertices.Target12

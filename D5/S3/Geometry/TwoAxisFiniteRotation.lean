@@ -36,7 +36,8 @@ private theorem determinant_one : determinant (1 : Orthogonal) = 1 := by
   change LinearMap.det (1 : Space →ₗ[ℝ] Space) = 1
   simp
 
-private theorem determinant_mul (R S : Orthogonal) :
+/-- The determinant of a composition is the product of the determinants. -/
+theorem determinant_mul (R S : Orthogonal) :
     determinant (R * S) = determinant R * determinant S := by
   change LinearMap.det (R.toLinearMap * S.toLinearMap) = _
   exact map_mul _ _ _
@@ -59,6 +60,16 @@ def axisCircle (a : Space) : Subgroup Orthogonal where
     refine ⟨determinant_inv_one hR, ?_⟩
     apply R.injective
     simpa using hRa.symm
+
+/-- Two proper rotations agreeing on an axis differ by a rotation in its axis circle. -/
+theorem residual_mem {a : Space} {P R : Orthogonal}
+    (hP : determinant P = 1) (hR : determinant R = 1) (he : P a = R a) :
+    P⁻¹ * R ∈ axisCircle a := by
+  refine ⟨?_, ?_⟩
+  · rw [determinant_mul, determinant_inv_one hP, hR, one_mul]
+  · change P⁻¹ (R a) = a
+    rw [← he]
+    exact P.symm_apply_apply a
 
 /-- An explicit finite word, with a letter in either of the two full axis circles. -/
 def IsAxisWord (a b : Space) (l : List Orthogonal) : Prop :=
@@ -304,13 +315,7 @@ private theorem unit_axes_generate {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b�
   have hSdet : determinant S = 1 := by
     obtain ⟨l, hl, rfl⟩ := hS
     exact word_determinant hl
-  have hfix : S⁻¹ * R ∈ axisCircle a := by
-    refine ⟨?_, ?_⟩
-    · rw [determinant_mul, determinant_inv_one hSdet, hR]
-      norm_num
-    · change S⁻¹ (R a) = a
-      rw [← hSa]
-      simp
+  have hfix := residual_mem hSdet hR hSa
   have hmem := (wordGroup a b).mul_mem hS (circle_le_word_left a b hfix)
   simpa only [mul_inv_cancel_left] using hmem
 

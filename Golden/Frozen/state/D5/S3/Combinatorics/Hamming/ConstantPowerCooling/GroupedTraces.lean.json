@@ -1,0 +1,1 @@
+{"statement_id":"sha256:9bac602935e5198177692f38b47d08319a1eb07225c03a556e9e6701b138427a","declarations":[{"declaration_name_key":"ns(ns(n0,11:CPECCBridge),20:grouped_traces_bound)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

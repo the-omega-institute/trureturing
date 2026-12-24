@@ -1,0 +1,17 @@
+# Source 4d94059cd55f48c4017d31bcf4ba762840e87713
+[tools."http:trureturing-scan-template"]
+version = "0.1.0-alpha.1.pr.1191"
+bin = "trureturing-scan-template"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-scan-template".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-source-theories/releases/download/scan-template-v0.1.0-alpha.1.pr.1191/trureturing-scan-template-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:3ee429a25c1c086c444c507bcdd9d334e0417acfd543e94e88087d43da23e788"
+
+[tools."http:trureturing-scan-template".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-source-theories/releases/download/scan-template-v0.1.0-alpha.1.pr.1191/trureturing-scan-template-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:ddbc631ed829a84a12bd407a1aad5db4d81cab11362de612b731646d95621706"
+
+[tools."http:trureturing-scan-template".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-source-theories/releases/download/scan-template-v0.1.0-alpha.1.pr.1191/trureturing-scan-template-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:61988200d7e1cfecaaa2d7b7a1419d4a1b119833cd6a2acfd5835584521bf358"

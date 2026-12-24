@@ -8,7 +8,7 @@ internal sealed class HarithaChithraDistanceSeidelEnergyDocument : IScribeDocume
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/KyFanGap/HarithaChithraDistanceSeidelEnergy.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/harithachithra2022distanceseidel");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/harithachithra2022distanceseidel");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Deleting any edge of a complete bipartite graph with both parts of size at least two strictly increases its distance Seidel energy for the matrix J - I - 2D.",

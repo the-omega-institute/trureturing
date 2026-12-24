@@ -1,4 +1,4 @@
-"""Verify a public Truth mirror and advance Latest along protected dev history."""
+"""Publish and verify a Truth mirror and advance Latest along protected dev history."""
 
 import base64
 from datetime import UTC, datetime
@@ -18,33 +18,93 @@ URL = f"https://github.com/{REPO}"
 REGISTRY = f"ghcr.io/{REPO}/truth-release"
 MEDIA = "application/vnd.theomega.truth-release.bundle.v1"
 WORKFLOW = ".github/workflows/truth-release-publish.yml"
-RECORD = "truth-release-publication.v1.json"
-TAG = r"truth-release-([a-f0-9]{64})"
-OID = r"[a-f0-9]{40}"
+reader = runpy.run_path(str(Path(__file__).with_name("read-module-reports.py")))
+RECORD = reader["PUBLICATION"]
+TAG = reader["TRUTH_TAG"]
+OID = reader["OID"]
+release_digest = reader["release_digest"]
+publication_source = reader["publication_source"]
 
 
-def api(path, *options):
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{path}", *options]))
+def api(path):
+    return json.loads(reader["gh_read"]("api", "--include", f"repos/{REPO}/{path}"))
 
 
-def release_digest(tag):
-    match = re.fullmatch(TAG, tag)
-    if not match:
-        raise ValueError(f"invalid Truth release tag: {tag!r}")
-    return "sha256:" + match[1]
+def asset_digest(path):
+    with path.open("rb") as stream:
+        return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def public_source(release):
+def release_for_publish(tag):
+    query = """
+      query($owner: String!, $name: String!, $tag: String!) {
+        repository(owner: $owner, name: $name) {
+          nameWithOwner
+          release(tagName: $tag) { databaseId }
+        }
+      }"""
+    repository = reader["history_query"](REPO, query, tag=tag)
+    if repository is None or repository["nameWithOwner"] != REPO:
+        raise ValueError("cannot confirm the Truth release repository")
+    # The protected publish job grants contents: write, so this lookup can see drafts.
+    match = repository["release"]
+    if match is None:
+        return None
+    release_id = match["databaseId"]
+    if type(release_id) is not int or release_id < 1:
+        raise ValueError(f"invalid release ID for {tag}")
+    # REST exposes asset state, including starter assets left by failed uploads.
+    release = api(f"releases/{release_id}")
+    if release["id"] != release_id or release["tag_name"] != tag or type(release["draft"]) is not bool:
+        raise ValueError(f"unexpected release metadata for {tag}")
+    return release
+
+
+def publish(assets, reference):
+    record = json.loads((assets / RECORD).read_bytes())
+    tag = "truth-release-" + record["release_digest"].removeprefix("sha256:")
+    source = publication_source(tag, record)
+    if not re.fullmatch(re.escape(REGISTRY) + r"@sha256:[a-f0-9]{64}", reference):
+        raise ValueError("invalid Truth OCI reference")
+    release = release_for_publish(tag)
+    if release is None:
+        # GitHub creates the distribution tag on the default branch.
+        subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--draft",
+                        "--title", f"Truth release {tag.removeprefix('truth-release-')}",
+                        "--notes", f"DAG and truth bundle for {source}. OCI: {reference}."], check=True)
+        existing = {}
+    else:
+        if not release["draft"]:
+            return
+        existing = {asset["name"]: asset for asset in release["assets"]}
+        if len(existing) != len(release["assets"]):
+            raise ValueError(f"duplicate asset names on draft {tag}")
+
+    pending = []
+    starters = []
+    for name in ("DAG.md", tag + ".tar.gz", RECORD):
+        asset = existing.get(name)
+        if asset and asset["state"] == "starter":
+            starters.append(name)
+        elif asset:
+            if asset["state"] != "uploaded" or asset["digest"] != asset_digest(assets / name):
+                raise ValueError(f"conflicting asset on draft {tag}: {name}")
+            continue
+        pending.append(assets / name)
+    for name in starters:
+        subprocess.run(["gh", "release", "delete-asset", tag, name, "--repo", REPO, "--yes"], check=True)
+    if pending:
+        subprocess.run(["gh", "release", "upload", tag, *pending, "--repo", REPO], check=True)
+    # Resumed drafts may still have a historical target saved by an earlier publisher.
+    subprocess.run(["gh", "release", "edit", tag, "--repo", REPO, "--target", "dev",
+                    "--draft=false", "--latest=false"], check=True)
+
+
+def require_stable(release):
     tag = release["tag_name"]
     release_digest(tag)
     if release["draft"] or release["prerelease"] or not release["published_at"]:
         raise ValueError(f"{tag} is not a published stable mirror")
-    obj = api(f"git/ref/tags/{tag}")["object"]
-    if obj["type"] == "tag" and re.fullmatch(OID, obj["sha"]):
-        obj = api(f"git/tags/{obj['sha']}")["object"]
-    if obj["type"] != "commit" or not re.fullmatch(OID, obj["sha"]):
-        raise ValueError(f"{tag} must resolve to a commit")
-    return obj["sha"]
 
 
 def fetch_asset(release, name, assets):
@@ -54,23 +114,50 @@ def fetch_asset(release, name, assets):
     asset = matches[0]
     url = f"{URL}/releases/download/{release['tag_name']}/{name}"
     path = assets / name
-    subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
-                    "--proto", "=https", "--output", path, url], check=True)
-    with path.open("rb") as stream:
-        digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+    options = ["--fail", "--silent", "--show-error", "--location", "--retry", "3",
+               "--proto", "=https", "--output", path, url]
+    try:
+        subprocess.run(["curl", *options], check=True)
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 92:  # CURLE_HTTP2_STREAM
+            raise
+        subprocess.run(["curl", "--http1.1", *options], check=True)
+    digest = asset_digest(path)
     if digest != asset["digest"] or path.stat().st_size != asset["size"]:
         raise ValueError(f"public asset differs from its release digest or size: {name}")
     return digest
 
 
 def read_coordinate(release, assets):
-    source = public_source(release)
+    require_stable(release)
     fetch_asset(release, RECORD, assets)
     record = json.loads((assets / RECORD).read_bytes())
-    if (record["source_commit"] != source or record["schema"] != "truth-release-publication.v1"
-            or record["release_digest"] != release_digest(release["tag_name"])):
-        raise ValueError("publication record disagrees with the release tag")
+    publication_source(release["tag_name"], record)
     return record
+
+
+def can_restore_latest(tag, source):
+    """Only a verified mirror covering every public Truth source may reclaim Latest."""
+    found = False
+    for release in reader["source_history"](REPO):
+        if release["tagName"] == tag:
+            if release["source_commit"] != source:
+                raise ValueError("verified source changed during Latest recovery")
+            found = True
+            continue
+        other = release["source_commit"]
+        if other == source:
+            if not found:
+                return False
+            continue
+        status = reader["compare_sources"](REPO, other, source)
+        if status == "behind":
+            return False
+        if status != "ahead":
+            raise ValueError("public Truth releases have incomparable histories")
+    if not found:
+        raise ValueError("verified candidate is missing from public Truth history")
+    return True
 
 
 def contents(path, revision):
@@ -80,18 +167,14 @@ def contents(path, revision):
 def producer_at(revision):
     if not re.fullmatch(OID, revision):
         raise ValueError("invalid certified workflow revision")
-    # Read the signer's pin as data, including workflows predating the tools release pin.
+    # Accept only the literal producer selected by the certified workflow.
     workflow = contents(WORKFLOW, revision).decode()
     if 'ref: ${{ env.TRUTH_TOOLS_COMMIT }}' in workflow:
         match = re.search(r"^  TRUTH_TOOLS_COMMIT: (" + OID + ")$", workflow, re.MULTILINE)
         if not match:
             raise ValueError("invalid literal Truth producer pin")
         return match[1]
-    if 'ref: ${{ needs.pin.outputs.producer }}' not in workflow or "install-tools.py --print-source" not in workflow:
-        raise ValueError("unrecognized producer selection in the signing workflow")
-    installer = runpy.run_path(str(Path(__file__).with_name("install-tools.py")))
-    pin = installer["parse_pin"](contents("Meta/tools-release.json", revision))
-    return pin.get("source_sha") or installer["verify_adopted_source"](pin)
+    raise ValueError("unrecognized producer selection in the signing workflow")
 
 
 def attest(tag, body, archive_digest, size, record):
@@ -139,7 +222,7 @@ def verify(tag, pinned_source, assets):
         raise ValueError("mirror does not cover the pinned source")
     tree = api(f"git/commits/{source}")["tree"]["sha"]
     if record["source_tree"] != tree:
-        raise ValueError("record does not identify the tagged source tree")
+        raise ValueError("record does not identify the source commit's tree")
     archive = assets / (tag + ".tar.gz")
     archive_digest = fetch_asset(release, archive.name, assets)
     dag_digest = fetch_asset(release, "DAG.md", assets)
@@ -180,23 +263,30 @@ def presentation(tag, published, source, reference):
 def promote(tag, source, reference, assets):
     release_digest(tag)
     candidate = api("releases/tags/" + tag)
-    if candidate["tag_name"] != tag or public_source(candidate) != source:
-        raise ValueError("verified release tag changed before promotion")
+    require_stable(candidate)
+    if candidate["tag_name"] != tag or publication_source(tag, json.loads((assets / RECORD).read_bytes())) != source:
+        raise ValueError("verified release source changed before promotion")
     for name in (RECORD, "DAG.md", tag + ".tar.gz"):
-        with (assets / name).open("rb") as stream:
-            digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        digest = asset_digest(assets / name)
         if not any(row["name"] == name and row["state"] == "uploaded" and row["digest"] == digest
                    for row in candidate["assets"]):
             raise ValueError(f"verified release asset changed before promotion: {name}")
-    latest = api("releases/latest")
-    if latest["id"] == candidate["id"] and latest["tag_name"] == tag:
-        current = source
-    else:
-        with tempfile.TemporaryDirectory() as directory:
-            current = read_coordinate(latest, Path(directory))["source_commit"]
     if compare(source, "dev") not in ("ahead", "identical"):
         raise ValueError("candidate source is outside dev")
-    relation = compare(current, source)
+    latest = api("releases/latest")
+    if latest["id"] == candidate["id"] and latest["tag_name"] == tag:
+        relation = "identical"
+    elif not re.fullmatch(TAG, latest["tag_name"]):
+        if not can_restore_latest(tag, source):
+            raise ValueError("recover Latest using the newer public Truth mirror")
+        relation = "ahead"
+    else:
+        with tempfile.TemporaryDirectory() as directory:
+            current = read_coordinate(latest, Path(directory))
+        archive, = [asset for asset in latest["assets"] if asset["name"] == latest["tag_name"] + ".tar.gz"
+                    and asset["state"] == "uploaded"]
+        attest(latest["tag_name"], latest["body"], archive["digest"], archive["size"], current)
+        relation = compare(current["source_commit"], source)
     if relation not in ("ahead", "identical", "behind"):
         raise ValueError("Latest and candidate have incomparable histories")
     page = presentation(tag, candidate["published_at"], source, reference)
@@ -206,8 +296,14 @@ def promote(tag, source, reference, assets):
         return
     elif latest["id"] != candidate["id"]:
         page["make_latest"] = "false"
-    api(f"releases/{candidate['id']}", "--method", "PATCH",
-        *(arg for key, val in page.items() for arg in ("-f", f"{key}={val}")))
+    # Do not reuse a legacy target when updating release metadata. Existing tags stay put.
+    command = [
+        "gh", "api", f"repos/{REPO}/releases/{candidate['id']}", "--method", "PATCH", "-f", "target_commitish=dev",
+    ]
+    for key, value in page.items():
+        command.extend(["-f", f"{key}={value}"])
+    # Execute the PATCH once, independently of the retryable Latest readback.
+    json.loads(subprocess.check_output(command))
     expected = tag if relation == "ahead" else latest["tag_name"]
     if api("releases/latest")["tag_name"] != expected:
         raise ValueError("Latest differs from the expected release after updating the mirror")
@@ -215,7 +311,21 @@ def promote(tag, source, reference, assets):
 
 if __name__ == "__main__":
     assets = Path(os.environ["RUNNER_TEMP"]) / "truth-public-mirror"
-    if sys.argv[1] == "verify":
+    if sys.argv[1] == "publish":
+        publish(Path(os.environ["RUNNER_TEMP"]) / "truth-assets", os.environ["REFERENCE"])
+    elif sys.argv[1] == "pin":
+        tag = os.environ["MIRROR_TAG"]
+        release_digest(tag)
+        release = api("releases/tags/" + tag)
+        if release["tag_name"] != tag:
+            raise ValueError("received another release")
+        with tempfile.TemporaryDirectory() as directory:
+            source = read_coordinate(release, Path(directory))["source_commit"]
+        if compare(source, "dev") not in ("ahead", "identical"):
+            raise ValueError("mirror source is outside dev")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print("source=" + source, file=output)
+    elif sys.argv[1] == "verify":
         assets.mkdir()
         tag = os.environ["MIRROR_TAG"]
         if not tag:
@@ -228,4 +338,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "promote":
         promote(os.environ["MIRROR_TAG"], os.environ["SOURCE"], os.environ["REFERENCE"], assets)
     else:
-        raise ValueError("expected verify or promote")
+        raise ValueError("expected publish, pin, verify or promote")

@@ -69,11 +69,11 @@ namespace MathlibExt.Probability.Combinatorics.LovaszLocalLemma
 variable {Ω : Type*} {I : Type*}
 
 /-- Probability of a set: sum of pmf over members. -/
-private noncomputable def prob [Fintype Ω] (pmf : Ω → ℝ) (E : Set Ω) : ℝ :=
+noncomputable def prob [Fintype Ω] (pmf : Ω → ℝ) (E : Set Ω) : ℝ :=
   ∑ ω : Ω, (if ω ∈ E then pmf ω else 0)
 
 /-- Good set: no bad events in S occur. -/
-private def goodSet (A : I → Set Ω) (S : Finset I) : Set Ω :=
+def goodSet (A : I → Set Ω) (S : Finset I) : Set Ω :=
   {ω | ∀ j ∈ S, ω ∉ A j}
 
 /-- All set: all bad events in S occur. -/
@@ -407,7 +407,7 @@ private theorem telescope [Fintype Ω] [DecidableEq I] (pmf : Ω → ℝ) (hpmf_
       div_nonneg (prob_nonneg pmf hpmf_nonneg _) (le_of_lt hEN_pos)
     exact mul_le_mul hstep_j ih' h1 h2
 
-private theorem main_induction [Fintype Ω] [Fintype I] [DecidableEq I] (pmf : Ω → ℝ)
+theorem main_induction [Fintype Ω] [Fintype I] [DecidableEq I] (pmf : Ω → ℝ)
     (hpmf_nonneg : ∀ ω, 0 ≤ pmf ω)
     (hpmf_sum : ∑ ω : Ω, pmf ω = 1) (A : I → Set Ω) (G : SimpleGraph I) [DecidableRel G.Adj]
     (p : ℝ) (d : ℕ) (hp_nonneg : 0 ≤ p) (hmaxDeg : G.maxDegree ≤ d)

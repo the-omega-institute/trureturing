@@ -217,7 +217,7 @@ adding this readout?
 The current declared-template binding rule issues
 **Observe warnings that do not block admission**
 ([specification, A5.5](docs/develop/spec/golden-ledger-repo-spec.md);
-[implementation](https://github.com/the-omega-institute/trureturing-tools/blob/f2cb19194353ed36282c05c164c9c52d3816befd/tools/StrataLint.Engine/Rules/TheoryGeneration/DeclaredTemplateBindingRule.cs)).
+[implementation](https://github.com/the-omega-institute/trureturing-harness-scribe/blob/1f0ac41e457908ff54a55be8f8e2da1f11f20cd1/tools/StrataLint.Engine/Rules/TheoryGeneration/DeclaredTemplateBindingRule.cs)).
 Other admission checks still apply. Its module selection is
 separate from the mathematical comparison above.
 The [Normative Draft](docs/develop/spec/lean_single_compile_intrinsic_information_escape_theory_and_spec.md)
@@ -291,7 +291,7 @@ elan selects Lean from [lean-toolchain](lean-toolchain). Mathlib is declared in
 3.12+ as `python3`; see the [full prerequisites](docs/CONTRIBUTING.md#prerequisites).
 
 Clone the project, then build just the introductory module. The `make` entry
-installs the tools release pinned in `Meta/tools-release.json` and prepares a private Lean cache.
+uses the [pinned Lean workspace](Meta/lean-build-workspace/mise.toml) and prepares a private Lean cache.
 
 ```sh
 git clone https://github.com/the-omega-institute/trureturing.git

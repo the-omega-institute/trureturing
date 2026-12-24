@@ -8,7 +8,7 @@ internal sealed class HierarchyDemocracyRefutationDocument : IScribeDocumentDefi
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/HierarchyDemocracyRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/moutsinas2021hierarchy");
+        LibraryNoteRef.Create("D5/L/DirectedGraphs/moutsinas2021hierarchy");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A weakly connected directed graph on six vertices with twelve unweighted arcs has forward hierarchical levels (227, -991, -991, 329, 767, 659)/2694 and forward democracy coefficient 901/898, which is larger than 1. This refutes Conjecture 3.6 of G. Moutsinas, C. Shuaib, W. Guo and S. Jarvis (arXiv:1908.04358), which asserts that the democracy coefficients of every weakly connected directed graph are at most 1.",

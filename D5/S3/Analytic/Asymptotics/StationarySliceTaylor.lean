@@ -78,7 +78,7 @@ private theorem stationaryUniformEstimate {F : ℝ → ℝ → ℝ} {a b : ℝ �
     exact hsmall.le
   exact mul_le_mul_of_nonneg_right hle (norm_nonneg _)
 
-private theorem continuousSliceSecondDerivative {F : ℝ × ℝ → ℝ} {p₀ : ℝ × ℝ}
+theorem continuousSliceSecondDerivative {F : ℝ × ℝ → ℝ} {p₀ : ℝ × ℝ}
     (hF : ContDiffAt ℝ 2 F p₀) :
     ContinuousAt (fun p : ℝ × ℝ => iteratedDeriv 2 (fun y => F (p.1, y)) p.2) p₀ := by
   let v : ℝ × ℝ := (0, 1)
@@ -124,7 +124,7 @@ private theorem eventuallySmoothSliceIntervals {F : ℝ × ℝ → ℝ} {a b : �
   have hFy : ContDiffAt ℝ 2 F (δ, y) := hball hmem
   exact (hFy.comp y (by fun_prop)).contDiffWithinAt
 
-private theorem baselineCurvature {F : ℝ × ℝ → ℝ} {U : ℝ}
+theorem baselineCurvature {F : ℝ × ℝ → ℝ} {U : ℝ}
     (hF : ContDiffAt ℝ 2 F (0, 0))
     (hval : (fun q => F (0, q) - F (0, 0) - U * q ^ 2) =o[𝓝[>] (0 : ℝ)]
       (fun q => q ^ 2)) :

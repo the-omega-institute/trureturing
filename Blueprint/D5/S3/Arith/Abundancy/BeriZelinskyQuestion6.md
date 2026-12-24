@@ -12,11 +12,11 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.ksFactor`
 
 *Formalization.* `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.ksFactor` (`✓ std3`).
 
-*Citation.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Citation.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
-For every natural q, ksFactor(q) is eulerFactor(q)+1/q^2, with real arithmetic. For a prime q this is the factor in Beri and Zelinsky's definition of KS.
+For every natural q, ksFactor(q) is eulerFactor(q)+1/q^2, with real arithmetic. For a prime q this is the factor in the corrected interpretation of KS, using the per-prime factor in the proof of Theorem 3.
 
 **Definition 1.2 (The logarithmic Euler weight).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.weight`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Acknowledgement.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.perturbation`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Acknowledgement.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.nortonProduct`
 
 *Formalization.* `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.nortonProduct` (`✓ std3`).
 
-*Citation.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Citation.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
@@ -64,11 +64,11 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.ksProduct`
 
 *Formalization.* `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.ksProduct` (`✓ std3`).
 
-*Citation.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Citation.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
-For natural n and k, ksProduct(n,k) is the product of ksFactor(prime(i)) over n-1<=i<n-1+k, with natural subtraction in the starting index. It is the source's perturbed product for n>=1, and its empty product is one.
+For natural n and k, ksProduct(n,k) is the product of ksFactor(prime(i)) over n-1<=i<n-1+k, with natural subtraction in the starting index. It is the corrected per-prime perturbed product for n>=1, and its empty product is one.
 
 **Definition 1.6 (The strict threshold at alpha).**
 
@@ -88,7 +88,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.a`
 
 *Formalization.* `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.a` (`✓ std3`).
 
-*Citation.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Citation.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
@@ -100,11 +100,11 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.KS`
 
 *Formalization.* `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.KS` (`✓ std3`).
 
-*Citation.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Citation.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
-For every natural n, KS(n) is the least positive natural k such that ksProduct(n,k)>2. The larger factors guarantee existence and KS(n)<=a(n). The strict inequality defining the crossing is part of the definition.
+Under this interpretation, for every natural n, KS(n) is the least positive natural k such that ksProduct(n,k)>2. The larger factors guarantee existence and KS(n)<=a(n). The strict inequality defining the crossing is part of the definition.
 
 **Theorem 1.9 (The terminal prime has the alpha power scale).**
 
@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.norton_endpoint_bou
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Acknowledgement.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
@@ -130,7 +130,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.norton_adjacent_can
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Acknowledgement.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
@@ -150,7 +150,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.result`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Acknowledgement.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 

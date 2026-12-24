@@ -54,7 +54,65 @@ internal sealed class ThawinrakMagicPositivityDocument : IScribeDocumentDefiniti
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("thawinrak-2026-magic-positivity"),
-                    ResolutionKind.Refuted))),
+                    ResolutionKind.Refuted)),
+            Describe.Lean(DescribeId.Create("trimmed-simplex-budget"),
+                DeclarationHandle.Create(Owner + "budget"),
+                H("Coordinate budget"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "`budget {n : ℕ} (I : Finset (Fin n)) (c : ℝ) : Set (Fin n → ℝ)` is defined by "
+                    + "`{x | (∀ j, 0 ≤ x j) ∧ (∀ j ∉ I, x j = 0) ∧ ∑ j, x j ≤ c}`. "
+                    + "This is the repository's budget representation for Thawinrak's trimmed coordinate simplices."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("trimmed-simplex-budget-one"),
+                DeclarationHandle.Create(Owner + "budget_one"),
+                H("The trimmed simplex is the unit budget"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "`budget_one {n : ℕ} (I : Finset (Fin n)) : trimmed I = budget I 1`. "
+                    + "The convex hull of zero and the coordinate unit vectors indexed by I is the unit budget."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("incident-left-labels"),
+                DeclarationHandle.Create(Owner + "incident"),
+                H("Left labels incident to a coordinate set"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "`incident {m n : ℕ} (G : Fin m → Finset (Fin n)) (J : Finset (Fin n)) : Finset (Fin m)` is defined by "
+                    + "`univ.filter (fun i => ∃ j ∈ J, j ∈ G i)`. It selects the left labels with a neighbor in J."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("coordinate-hall-capacity"),
+                DeclarationHandle.Create(Owner + "hall"),
+                H("Hall capacities for coordinate demands"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "`hall {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) (x : Fin n → ℕ) : Prop` is defined by "
+                    + "`∀ J : Finset (Fin n), ∑ j ∈ J, x j ≤ ∑ i ∈ incident G J, w i`. "
+                    + "This is the right-coordinate capacity form used in the repository's lattice-point argument."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("dilate-weighted-trimmed-sum"),
+                DeclarationHandle.Create(Owner + "dilate_polytope"),
+                H("Dilation scales every left weight"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "`dilate_polytope {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) (t : ℕ) : "
+                    + "(t : ℝ) • polytope G w = polytope G (fun i => t * w i)`. "
+                    + "Dilation of Thawinrak's weighted trimmed-simplex sum multiplies each left weight by t."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("ehrhart-cardinality-of-hall-demands"),
+                DeclarationHandle.Create(Owner + "ehrhart_eq_card_hall"),
+                H("The Ehrhart count is the Hall capacity cardinality"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "`ehrhart_eq_card_hall {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) (t : ℕ) : "
+                    + "ehrhart (polytope G w) t = Nat.card {x : Fin n → ℕ // hall G (fun i => t * w i) x}`. "
+                    + "The repository proof identifies integer allocations with the capacity inequalities using finite Hall matching."))),
+                DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(
             "D5/S3/Combinatorics/Geometry/Ehrhart/LatticePolytopeEhrhart"))]));
 

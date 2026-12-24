@@ -1,0 +1,17 @@
+# Scribe source 8fbbd17b5ff88deb6da9091660adcfc4aea45cdc
+[tools."http:trureturing-scribe-standing-body"]
+version = "0.1.0-alpha.1.pr.152"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-standing-body".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-standing-body-v0.1.0-alpha.1.pr.152/trureturing-scribe-standing-body-linux-aarch64.tar.gz"
+checksum = "sha256:117a9d5bd1122969fea0d9568e2d72ae907159b84e89afdde6c7f32a07b6a5ee"
+
+[tools."http:trureturing-scribe-standing-body".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-standing-body-v0.1.0-alpha.1.pr.152/trureturing-scribe-standing-body-linux-x86_64.tar.gz"
+checksum = "sha256:32b09e0540e1237e5d3b04370259121e94777b5ad227402c6713f9875af34660"
+
+[tools."http:trureturing-scribe-standing-body".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-standing-body-v0.1.0-alpha.1.pr.152/trureturing-scribe-standing-body-macos-aarch64.tar.gz"
+checksum = "sha256:2df68729236d75b44fbe6c2e7fb7e7896495eed35a440927cc104ff33b4cf322"

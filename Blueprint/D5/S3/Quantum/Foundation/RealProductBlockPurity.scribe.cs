@@ -8,6 +8,19 @@ internal sealed class RealProductBlockPurityDocument : IScribeDocumentDefinition
         "A purity bound and its rank equality criterion from real product statistics.",
         H("Flat real product states and the rank at equality"),
         Blocks(
+            Describe.Lean(DescribeId.Create("trace-squared-by-blocks"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Foundation/RealProductBlockPurity.trace_squared_by_blocks"),
+                H("The trace of the square is the sum of block energies"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a positive semidefinite real matrix C on two finite index sets, " +
+                        "the trace of C² is the sum over ordered pairs of blocks B of the traces " +
+                        "of BᵀB. Symmetry of C identifies each transposed block with the opposite " +
+                        "block, and regrouping the trace gives the equality. This decomposition " +
+                        "lets the qutrit purity argument bound the cross-block energies separately."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("normalized-purity-bound-and-rank"),
                 DeclarationHandle.Create(
                     "D5/S3/Quantum/Foundation/RealProductBlockPurity.normalized_purity_bound_and_rank"),

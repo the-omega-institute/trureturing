@@ -49,10 +49,10 @@ def trimmed {n : ℕ} (I : Finset (Fin n)) : Set (Fin n → ℝ) :=
 noncomputable def polytope {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) :
     Set (Fin n → ℝ) := ∑ i, (w i : ℝ) • trimmed (G i)
 
-private def budget {n : ℕ} (I : Finset (Fin n)) (c : ℝ) : Set (Fin n → ℝ) :=
+def budget {n : ℕ} (I : Finset (Fin n)) (c : ℝ) : Set (Fin n → ℝ) :=
   {x | (∀ j, 0 ≤ x j) ∧ (∀ j ∉ I, x j = 0) ∧ ∑ j, x j ≤ c}
 
-private theorem budget_one {n : ℕ} (I : Finset (Fin n)) : trimmed I = budget I 1 := by
+theorem budget_one {n : ℕ} (I : Finset (Fin n)) : trimmed I = budget I 1 := by
   apply Set.Subset.antisymm
   · apply convexHull_min
     · intro x hx
@@ -140,10 +140,10 @@ private theorem mem_scaled_trimmed {n : ℕ} (I : Finset (Fin n)) {c : ℝ} (hc 
         change c * (x j / c) = x j
         field_simp
 
-private def incident {m n : ℕ} (G : Fin m → Finset (Fin n)) (J : Finset (Fin n)) :
+def incident {m n : ℕ} (G : Fin m → Finset (Fin n)) (J : Finset (Fin n)) :
     Finset (Fin m) := univ.filter (fun i => ∃ j ∈ J, j ∈ G i)
 
-private def hall {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ)
+def hall {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ)
     (x : Fin n → ℕ) : Prop :=
   ∀ J : Finset (Fin n), ∑ j ∈ J, x j ≤ ∑ i ∈ incident G J, w i
 
@@ -251,7 +251,7 @@ private theorem mem_polytope_iff_hall {m n : ℕ} (G : Fin m → Finset (Fin n))
   rw [mem_polytope_rows]
   exact ⟨fun ⟨v, hv, hx⟩ => hall_of_rows G w x v hv hx, rows_of_hall G w x⟩
 
-private theorem dilate_polytope {m n : ℕ} (G : Fin m → Finset (Fin n))
+theorem dilate_polytope {m n : ℕ} (G : Fin m → Finset (Fin n))
     (w : Fin m → ℕ) (t : ℕ) :
     (t : ℝ) • polytope G w = polytope G (fun i => t * w i) := by
   let f : (Fin n → ℝ) →+ (Fin n → ℝ) :=
@@ -267,7 +267,7 @@ private theorem dilate_polytope {m n : ℕ} (G : Fin m → Finset (Fin n))
   change (t : ℝ) • ((w i : ℝ) • trimmed (G i)) = _
   rw [smul_smul]
 
-private theorem ehrhart_eq_card_hall {m n : ℕ} (G : Fin m → Finset (Fin n))
+theorem ehrhart_eq_card_hall {m n : ℕ} (G : Fin m → Finset (Fin n))
     (w : Fin m → ℕ) (t : ℕ) :
     ehrhart (polytope G w) t =
       Nat.card {x : Fin n → ℕ // hall G (fun i => t * w i) x} := by

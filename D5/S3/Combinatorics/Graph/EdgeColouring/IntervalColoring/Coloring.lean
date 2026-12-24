@@ -13,7 +13,8 @@ proof_shape and live content
 Coloring.mem_active is a definition bridge consumed by the event proof.
 Coloring.active_card counts disjoint endpoint sets.
 Coloring.weight_le_internal injects non-internal edges into outside active vertices.
-Coloring.sum_weight_le_cap sums the disjoint color classes and counts simple pairs.
+Coloring.sum_weight_le_inside sums the disjoint color classes inside a cut.
+Coloring.sum_weight_le_cap bounds this internal edge count by the number of simple pairs.
 The mathematical source is Lin, arXiv:2612.05310v1, §§1–3. The Lean proof is repository-derived.
 -/
 
@@ -169,14 +170,15 @@ private theorem Coloring.internal_cap (G : Coloring n span) (S : Finset (Vertex 
     exact hc'
 
 set_option maxHeartbeats 600000 in
-theorem Coloring.sum_weight_le_cap (G : Coloring n span) (coord : Fin span → ℕ) (x b : ℕ)
+/-- The sum of the per-color weights is bounded by the number of edges inside the cut. -/
+theorem Coloring.sum_weight_le_inside (G : Coloring n span) (coord : Fin span → ℕ) (x b : ℕ)
     (S : Finset (Vertex n)) (hS : S.card = 2 * b)
     (hd : ∀ t : Fin span, (S \ G.active (t.val + 1)).card +
       (G.active (t.val + 1) \ S).card ≤ 2 * max (x - coord t) (coord t - x)) :
-    (∑ t, weight x b (coord t)) ≤ (b : ℤ) * (2 * (b : ℤ) - 1) := by
+    (∑ t, weight x b (coord t)) ≤ ((inside S G.edges).card : ℤ) := by
   by_cases hs : span = 0
   · subst span
-    simpa using (Int.natCast_nonneg (inside S G.edges).card).trans (G.internal_cap S b hS)
+    simp
   let idx (e : Pair n) : Fin span := ⟨(G.color e - 1) % span, Nat.mod_lt _ (by omega)⟩
   have hidx (e : Pair n) (he : e ∈ G.edges) : (idx e).val + 1 = G.color e := by
     have ⟨hl, hr⟩ := G.palette e he
@@ -201,6 +203,12 @@ theorem Coloring.sum_weight_le_cap (G : Coloring n span) (coord : Fin span → �
     _ ≤ ∑ t : Fin span, ((inside S (G.matching (t.val + 1))).card : ℤ) :=
       Finset.sum_le_sum fun t _ => G.weight_le_internal (t.val + 1) x (coord t) b S hS (hd t)
     _ = ((inside S G.edges).card : ℤ) := by rw [← Nat.cast_sum, hsum]
-    _ ≤ _ := G.internal_cap S b hS
+
+theorem Coloring.sum_weight_le_cap (G : Coloring n span) (coord : Fin span → ℕ) (x b : ℕ)
+    (S : Finset (Vertex n)) (hS : S.card = 2 * b)
+    (hd : ∀ t : Fin span, (S \ G.active (t.val + 1)).card +
+      (G.active (t.val + 1) \ S).card ≤ 2 * max (x - coord t) (coord t - x)) :
+    (∑ t, weight x b (coord t)) ≤ (b : ℤ) * (2 * (b : ℤ) - 1) :=
+  (G.sum_weight_le_inside coord x b S hS hd).trans (G.internal_cap S b hS)
 
 end IntervalColoring

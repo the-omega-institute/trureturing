@@ -37,7 +37,7 @@ def BoundedPartialQuotients (α : ℝ) (B : ℕ) : Prop :=
   ∀ k : ℕ, ∃ a : ℕ, 1 ≤ a ∧ a ≤ B ∧
     (GenContFract.of α).s.get? k = some (⟨1, (a : ℝ)⟩ : Pair ℝ)
 
-private theorem not_terminated {α : ℝ} (hα : Irrational α) (k : ℕ) :
+theorem not_terminated {α : ℝ} (hα : Irrational α) (k : ℕ) :
     ¬(GenContFract.of α).TerminatedAt k := by
   intro ht
   obtain ⟨a, ha⟩ := (terminates_iff_rat α).mp ⟨k, ht⟩
@@ -64,7 +64,7 @@ private theorem contsAux_integral {α : ℝ} (hα : Irrational α) (k : ℕ) :
       refine ⟨z * a₁ + a₀, z * b₁ + b₀, ?_⟩
       simp [contsAux_recurrence hgp h₀ h₁, ha, hz, Int.cast_add, Int.cast_mul]
 
-private theorem convergent_casts {α : ℝ} (hα : Irrational α) (k : ℕ) :
+theorem convergent_casts {α : ℝ} (hα : Irrational α) (k : ℕ) :
     (convergentNumerator α k : ℝ) = (GenContFract.of α).nums k ∧
     (convergentDenominator α k : ℝ) = (GenContFract.of α).dens k := by
   obtain ⟨a, b, hab⟩ := contsAux_integral hα (k + 1)

@@ -58,4 +58,5 @@ Every flat normalized state has rank at least n plus the parity of n. The planar
 - Truth anchor: `D5/S3/Quantum/Foundation/RectangularSkewPurity.normalized_flat2_purity_eq_iff_rank`
 - Truth anchor: `D5/S3/Quantum/Foundation/RectangularSkewPurity.normalized_flat2_purity_sharp`
 - Truth anchor: `D5/S3/Quantum/Foundation/RectangularSkewPurity.normalized_flat2_rank_minimum`
+- Dependency: [D5/S3/LinearAlgebra/Matrix/RealSkewSpectralBounds](../../LinearAlgebra/Matrix/RealSkewSpectralBounds.md)
 - Dependency: [D5/S3/Quantum/Information/GramGeometry/CycleGramSupport](../Information/GramGeometry/CycleGramSupport.md)
