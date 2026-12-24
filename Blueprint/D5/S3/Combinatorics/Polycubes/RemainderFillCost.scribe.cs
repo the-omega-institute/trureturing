@@ -24,7 +24,7 @@ internal sealed class RemainderFillCostDocument : IScribeDocumentDefinition
                         "Fix n gap classes and a natural maximum demand T. Each class has natural weight g, " +
                         "size m and low count l at most m, with nonnegative lower coordinate a. " +
                         "For every demand from zero to T the resulting optional integer equals the " +
-                        "original remaining-capacity recurrence. Missing entries denote unreachable demands. " +
+                        "original remaining-capacity recurrence. Each demand in range has a slot. An empty option in that slot denotes an unreachable demand. " +
                         "An admissible multi-gap profile supplies these hypotheses.")),
                     Paragraph(Text(
                         "The class cost is affine on counts from zero through l and from l plus one through m. " +
@@ -48,9 +48,9 @@ internal sealed class RemainderFillCostDocument : IScribeDocumentDefinition
                         "empty-tail table adds T plus one visits.")),
                     Paragraph(Text(
                         "The visit count is an evaluation model for these passes. Each visit uses a bounded " +
-                        "number of scalar comparisons, integer operations and array accesses. Maximization " +
+                        "number of scalar comparisons, integer operations and array accesses. The count excludes residue directory entries. Maximization " +
                         "over probes, bit complexity, and actual wall-clock performance are outside the bound. " +
-                        "Lemire, arXiv cs/0610046, Section 2.2 describes the related ordinary-window scans of " +
+                        "Lemire, arXiv cs/0610046, Section 2 describes the related ordinary-window scans of " +
                         "van Herk and Gil–Werman. The class recurrence also needs residue indexing, clipping, " +
                         "partial rows and saturation."))),
                 DescribeRole.Theorem))));
@@ -64,8 +64,8 @@ internal sealed class RemainderFillCostDocument : IScribeDocumentDefinition
         var T = F.Id("T");
         var n = F.Id("n");
         return Disp(new Formula.Aligned([
-            Seq(Open, Forall, Sp, t, Sp, Le, Sp, T, Comma, Sp, Apply("Fast", t),
-                Sp, Eq, Sp, Apply("MinCost", t), Close, Sp, Land),
+            Seq(Open, Forall, Sp, t, Sp, Le, Sp, T, Comma, Sp, Apply("Lookup", t),
+                Sp, Eq, Sp, Apply("Some", Apply("MinCost", t)), Close, Sp, Land),
             Seq(Apply("Visits", n, T), Sp, Le, Sp, Open, Num(9), n, Plus, Num(1),
                 Close, Open, T, Plus, Num(1), Close)
         ]));

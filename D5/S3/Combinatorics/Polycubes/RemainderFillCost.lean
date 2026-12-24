@@ -781,13 +781,24 @@ def costVisits : {n : ℕ} → (Fin n → GapClass) → ℕ → ℕ
   | n+1, cs, T => rowVisits T (cs 0).weight (cs 0).size (cs 0).lowCount +
     costVisits (fun j : Fin n => cs j.succ) T
 
+private theorem fastCosts_size {n : ℕ} (cs : Fin n → GapClass) (T : ℕ) :
+    (fastCosts cs T).size = T+1 := by
+  cases n with
+  | zero => simp [fastCosts]
+  | succ n => exact fastRow_size _ _ _ _ _ _
+
 /-- The two block scans per affine interval preserve every recurrence value, including
-unreachable states, with an evaluation-count bound for the table passes. -/
+unreachable states, with an in-range slot at each demand and an evaluation-count bound for the table passes. -/
 theorem fastCosts_spec {n : ℕ} (cs : Fin n → GapClass)
     (hc : ∀ j, (cs j).lowCount ≤ (cs j).size ∧ 0 ≤ (cs j).lower) (T : ℕ) :
-    (∀ t ≤ T, ((fastCosts cs T)[t]?).join = minCost cs t) ∧
+    (∀ t ≤ T, (fastCosts cs T)[t]? = some (minCost cs t)) ∧
     costVisits cs T ≤ (9*n+1)*(T+1) := by
-  refine ⟨fastCosts_eq cs hc T, ?_⟩
+  constructor
+  · intro t ht
+    have hsize : t < (fastCosts cs T).size := by rw [fastCosts_size]; omega
+    have hval := fastCosts_eq cs hc T t ht
+    rw [Array.getElem?_eq_getElem hsize, Option.join_some] at hval
+    rw [Array.getElem?_eq_getElem hsize, hval]
   clear hc
   induction n with
   | zero => simp [costVisits]
