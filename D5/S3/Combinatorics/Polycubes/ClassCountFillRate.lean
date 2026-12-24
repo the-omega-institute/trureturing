@@ -7,6 +7,7 @@
    digest: An exact class-count compression of the feasible direction hull and optimal rectangular fill rate. -/
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Algebra.Group.End
 import Mathlib.Analysis.Convex.Combination
@@ -411,7 +412,6 @@ theorem rectangle_count_hull
 
 /-- Minimizing the signed absolute sum in class-count space gives the original fill rate. -/
 theorem compressed_fill_rate (D : ℕ) (e : Fin k ≃ Axis L R)
-    (hes : Monotone (marginGap L R ∘ e))
     (hk : (bilateralAxes L R).card ≤ D)
     (ha : (feasibleVectors L R D).Nonempty) :
     ∃ (n : ℕ) (m g : Fin n → ℕ) (b : (Σ j : Fin n, Fin (m j)) ≃ Fin k),
@@ -425,11 +425,14 @@ theorem compressed_fill_rate (D : ℕ) (e : Fin k ≃ Axis L R)
             ∀ t, AttainableBy L R w D t → N w ≤ t) ∧
           Filter.Tendsto (fun w : ℕ => (N w : ℝ) / (w : ℝ)) Filter.atTop
             (nhds ((D : ℝ) - (bilateralAxes L R).card / 2 + cost q / 2)) := by
+  let sorted := Tuple.sort (marginGap L R ∘ e)
+  have hsorted : Monotone (marginGap L R ∘ (sorted.trans e)) :=
+    Tuple.monotone_sort (marginGap L R ∘ e)
   obtain ⟨n, m, g, b, hg, hm, _, hgaps, _, _⟩ :=
-    multi_gap_fill e hes D (signFamily_nonempty L R D ha) hk
-  refine ⟨n, m, g, b, hg, hm, hgaps, ?_⟩
+    multi_gap_fill (sorted.trans e) hsorted D (signFamily_nonempty L R D ha) hk
+  refine ⟨n, m, g, b.trans sorted, hg, hm, hgaps, ?_⟩
   intro C cost
-  obtain ⟨project, lift⟩ := rectangle_count_hull e b D g hm hgaps
+  obtain ⟨project, lift⟩ := rectangle_count_hull (sorted.trans e) b D g hm hgaps
   obtain ⟨v, hv, hmin, _, N, hN, hlimit⟩ := optimal_fill_rate L R D hk ha
   obtain ⟨q, hq, _, hcost⟩ := project v hv
   have hfloor (p : Fin n → ℝ) (hp : p ∈ C) : l1Norm v ≤ cost p := by

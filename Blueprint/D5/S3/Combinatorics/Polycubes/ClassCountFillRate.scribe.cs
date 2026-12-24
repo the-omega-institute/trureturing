@@ -70,13 +70,15 @@ internal sealed class ClassCountFillRateDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Rate()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Sorted(e,L,R) means that the gap along e is monotone. FeasibleNonempty is reachability by an original "
-                        + "direction. Classes asserts strictly increasing gaps, positive sizes and MatchingGaps. "
+                    "FeasibleNonempty is reachability by an original direction. Classes asserts strictly increasing gaps, "
+                        + "positive sizes and MatchingGaps. The proof sorts by margin gap internally, then returns the "
+                        + "class-position bijection in the supplied numbering. "
                         + "The classes come from MultiGapFill.multi_gap_fill. The projection and lift identify the two "
                         + "attained minima in rectangle_count_hull and ConvexFillRate.optimal_fill_rate, so either hull gives the "
                         + "same limit. LeastTicks means that for every positive width the tick is attainable and "
                         + "at most every attainable tick. The limit is the nearest distance minus half the bilateral "
-                        + "axis count plus half the class minimum."))),
+                        + "axis count plus half the class minimum. NormalizedTimingTendsTo means N(w)/w "
+                        + "converges to that rate as w tends to infinity."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Polycubes/ConvexFillRate")),
          DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Polycubes/OrderedFillProbe"))]));
@@ -163,7 +165,7 @@ internal sealed class ClassCountFillRateDocument : IScribeDocumentDefinition
             Seq(Forall, Sp, Bind(Seq(dimension, Comma, Sp, axisCount), Naturals), Sp,
                 Bind(Seq(l, Comma, Sp, r), MapsFromFin(dimension)), Sp, Bind(d, Naturals), Sp,
                 Bind(e, Apply("AxisNumbering", l, r, axisCount)), Comma, Sp),
-            Seq(Apply("Sorted", e, l, r), Sp, Land, Sp, k, Sp, Le, Sp, d,
+            Seq(k, Sp, Le, Sp, d,
                 Sp, Land, Sp, Apply("FeasibleNonempty", l, r, d), Sp, Rightarrow),
             Seq(Exists, Sp, n, Comma, Sp, m, Comma, Sp, g, Comma, Sp, b, Comma, Sp,
                 Apply("Classes", n, m, g, l, r, e, b), Sp, Land, Sp, Exists, Sp, q, Sp, InMacro, Sp, c, Comma),

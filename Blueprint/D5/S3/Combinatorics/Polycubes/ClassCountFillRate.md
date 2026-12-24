@@ -36,7 +36,7 @@ The original directions are carried to the aligned threshold signs by alignedSig
 
 **Theorem 1.3 (Exact asymptotic fill rate from class counts).**
 
-$$\begin{aligned}\forall (d, k : \mathbb{N}) (L, R : \operatorname{Fin}\left(d\right) \Rightarrow \mathbb{N}) (D : \mathbb{N}) (e : \operatorname{AxisNumbering}\left(L, R, k\right)), \\\operatorname{Sorted}\left(e, L, R\right) \land \operatorname{BilateralCount}\left(L, R\right) \le D \land \operatorname{FeasibleNonempty}\left(L, R, D\right) \Rightarrow\\\exists n, m, g, beta, \operatorname{Classes}\left(n, m, g, L, R, e, beta\right) \land \exists q \in \operatorname{C}\left(L, R, D, m, g\right),\\(\forall p \in \operatorname{C}\left(L, R, D, m, g\right), \operatorname{ClassCost}\left(m, q\right) \le \operatorname{ClassCost}\left(m, p\right)) \land \exists N, \operatorname{LeastTicks}\left(N, L, R, D\right) \land \operatorname{NormalizedTimingTendsTo}\left(N, D - \frac{\operatorname{BilateralCount}\left(L, R\right)}{2} + \frac{\operatorname{ClassCost}\left(m, q\right)}{2}\right)\end{aligned}$$
+$$\begin{aligned}\forall (d, k : \mathbb{N}) (L, R : \operatorname{Fin}\left(d\right) \Rightarrow \mathbb{N}) (D : \mathbb{N}) (e : \operatorname{AxisNumbering}\left(L, R, k\right)), \\\operatorname{BilateralCount}\left(L, R\right) \le D \land \operatorname{FeasibleNonempty}\left(L, R, D\right) \Rightarrow\\\exists n, m, g, beta, \operatorname{Classes}\left(n, m, g, L, R, e, beta\right) \land \exists q \in \operatorname{C}\left(L, R, D, m, g\right),\\(\forall p \in \operatorname{C}\left(L, R, D, m, g\right), \operatorname{ClassCost}\left(m, q\right) \le \operatorname{ClassCost}\left(m, p\right)) \land \exists N, \operatorname{LeastTicks}\left(N, L, R, D\right) \land \operatorname{NormalizedTimingTendsTo}\left(N, D - \frac{\operatorname{BilateralCount}\left(L, R\right)}{2} + \frac{\operatorname{ClassCost}\left(m, q\right)}{2}\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ClassCountFillRate.compressed_fill_rate` (`✓ std3`). ∎
 
@@ -44,7 +44,7 @@ $$\begin{aligned}\forall (d, k : \mathbb{N}) (L, R : \operatorname{Fin}\left(d\r
 
 *Commentary.*
 
-Sorted(e,L,R) means that the gap along e is monotone. FeasibleNonempty is reachability by an original direction. Classes asserts strictly increasing gaps, positive sizes and MatchingGaps. The classes come from MultiGapFill.multi_gap_fill. The projection and lift identify the two attained minima in rectangle_count_hull and ConvexFillRate.optimal_fill_rate, so either hull gives the same limit. LeastTicks means that for every positive width the tick is attainable and at most every attainable tick. The limit is the nearest distance minus half the bilateral axis count plus half the class minimum.
+FeasibleNonempty is reachability by an original direction. Classes asserts strictly increasing gaps, positive sizes and MatchingGaps. The proof sorts by margin gap internally, then returns the class-position bijection in the supplied numbering. The classes come from MultiGapFill.multi_gap_fill. The projection and lift identify the two attained minima in rectangle_count_hull and ConvexFillRate.optimal_fill_rate, so either hull gives the same limit. LeastTicks means that for every positive width the tick is attainable and at most every attainable tick. The limit is the nearest distance minus half the bilateral axis count plus half the class minimum. NormalizedTimingTendsTo means N(w)/w converges to that rate as w tends to infinity.
 
 ## References
 

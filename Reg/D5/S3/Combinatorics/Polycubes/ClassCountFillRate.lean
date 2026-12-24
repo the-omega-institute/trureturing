@@ -88,7 +88,6 @@ def hullFamily : Registration hullArena (type_of% @rectangle_count_hull) where
 private abbrev rateArena : Arena where
   signature := signature
   Law T := ∀ {d k : ℕ} {L R : Fin d → ℕ} (D : ℕ) (e : Fin k ≃ Axis L R)
-    (_ : Monotone (marginGap L R ∘ e))
     (_ : (bilateralAxes L R).card ≤ D)
     (_ : (feasibleVectors L R D).Nonempty),
     ∃ (n : ℕ) (m g : Fin n → ℕ) (b : (Σ j : Fin n, Fin (m j)) ≃ Fin k),
@@ -108,7 +107,7 @@ private theorem rate_rejected : ¬ rateArena.Law one := by
   let e : Fin 0 ≃ Axis emptyMargins emptyMargins := Equiv.equivOfIsEmpty _ _
   have hk : (bilateralAxes emptyMargins emptyMargins).card ≤ 0 := by decide
   obtain ⟨n, m, g, b, _, hm, _, q, _, _, N, hN, hlim⟩ :=
-    h 0 e (fun i => i.elim0) hk emptyDirections
+    h 0 e hk emptyDirections
   have hn : IsEmpty (Fin n) := ⟨fun j => (b ⟨j, ⟨0, hm j⟩⟩).elim0⟩
   have hcost : (∑ j, |2 * q j - (m j : ℝ)|) = 0 := by
     rw [Finset.univ_eq_empty, Finset.sum_empty]
@@ -197,7 +196,7 @@ def rateRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg",
         "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg",
         "body", "body", "arg", "body", "arg", "arg", "arg", "body", "arg", "arg",
         "arg", "fn", "arg", "fn", "arg", "arg"]
