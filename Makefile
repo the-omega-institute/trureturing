@@ -180,10 +180,10 @@ install-base-reg-interface:
 .PHONY: formalization-setup
 formalization-setup: install-reg-interface
 	@mise -C Meta/lean-build-workspace install http:trureturing-compiled-judge-runtime
-
+override component_required := This target requires a component release. Use the component defaults
 .PHONY: require-component
 require-component:
-	$(error This target requires a component release. Use the component defaults)
+	$(error $(component_required))
 
 require-full-build:
 	@test "$(FULL_BUILD)" = 1 || { echo 'full build requires explicit FULL_BUILD=1; use scoped targets instead' >&2; exit 2; }
@@ -370,7 +370,7 @@ else ifneq ($(report_prepare_workspace),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(prepare_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
 else
-	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+	$(error $(component_required))
 endif
 
 lean-cache-prepare: require-full-build
@@ -379,7 +379,7 @@ ifneq ($(wildcard Meta/cache-build-work/mise.toml),)
 else ifneq ($(lean_cache_prepare_workspace),)
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-prepare exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
 else
-	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
+	$(error $(component_required))
 endif
 
 build: lean
