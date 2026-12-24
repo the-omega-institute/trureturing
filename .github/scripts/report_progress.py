@@ -617,6 +617,130 @@ def warm_compilers(plan, remote):
     return rows
 
 
+def _receipt_request(units, entries, physical):
+    # JSON coerces numeric object keys to strings. Leave non-wire inputs to
+    # the original reader, including its ordering of malformed-input errors.
+    def items(rows):
+        if not isinstance(rows, dict) or not all(isinstance(k, str) for k in rows):
+            raise TypeError
+        return rows.items()
+
+    def size(value):
+        if type(value) is not int or not 0 <= value < 1 << 64:
+            raise TypeError
+        return value
+
+    # Never let the JSON reader diagnose an unused malformed value before
+    # the original reader has selected its inputs or detected a graph error.
+    def text(value):
+        if not isinstance(value, str):
+            raise TypeError
+        return value
+
+    def names(value):
+        if not isinstance(value, (tuple, list)) or not all(isinstance(s, str) for s in value):
+            raise TypeError
+        return value
+
+    if not isinstance(physical, (list, tuple)):
+        raise TypeError
+    graph = {}
+    for key, unit in items(units):
+        graph[key] = {"deps": names(unit["deps"]), "members": names(unit["members"])}
+        if "context" in unit:
+            # receipt_cache_id depends only on presence, even for a null context.
+            graph[key]["context"] = True
+    cache = {key: {"sha256": text(row["sha256"]), "bytes": size(row["bytes"])}
+             for key, row in items(entries)}
+    parts = []
+    for row in physical:
+        origins = {}
+        for key, origin in items(row["origins"]):
+            if not isinstance(origin, (list, tuple)) or len(origin) != 3:
+                raise TypeError
+            origins[key] = [text(origin[0]), text(origin[1]), size(origin[2])]
+        parts.append(dict(asset=text(row["asset"]), version=text(row["version"]),
+                          members=names(row["members"]), origins=origins))
+    return json.dumps([graph, cache, parts], ensure_ascii=False, allow_nan=False).encode()
+
+
+def _coordinator_publication(module, env):
+    # Resolve only the publisher paired with the coordinator's selected readers.
+    runtime = env.get("TRURETURING_REPORT_WORKER_RUNTIME")
+    if env.get("INPUT_OPERATION") != "coordinate" or not runtime or not os.path.isabs(runtime):
+        return None
+    package = Path(runtime).parent.resolve()
+    readers = package / "tools/scripts/worktree"
+    if (Path(runtime).name != "trureturing-compiled-judge-runtime"
+            or not Path(runtime).is_file() or Path(runtime).is_symlink()
+            or not os.path.isabs(env.get("PYTHONPATH", ""))
+            or Path(env["PYTHONPATH"]).resolve() != readers
+            or Path(module.__file__).resolve() != readers / "lean_module_shards.py"):
+        return None
+    publisher = package / "trureturing-compiler-publication"
+    return publisher if publisher.is_file() and not publisher.is_symlink() else None
+
+
+def observed_receipts(plan, entries, physical):
+    """Select from this poll only, keeping the reader's row objects and insertion order."""
+    from inspect import signature
+    import lean_module_shards
+
+    reader = os.environ.get("TRURETURING_REPORT_TARGETS")
+    if not reader or not os.path.isabs(reader):
+        return select_receipts(plan, entries, physical)
+    units = plan["compiler_dag"]["units"]
+    try:
+        request = _receipt_request(units, entries, physical)
+    except (KeyError, TypeError, ValueError, RecursionError):
+        return select_receipts(plan, entries, physical)
+
+    if os.environ.get("INPUT_OPERATION") == "coordinate":
+        program = _coordinator_publication(lean_module_shards, os.environ)
+        if program is None:
+            return select_receipts(plan, entries, physical)
+    else:
+        # Older worker packages only bind managed calls and take no workspace.
+        # A failure inside the reader must propagate without a second attempt.
+        companion = getattr(lean_module_shards, "_worker_publication", None)
+        program = reader
+        if companion is not None:
+            program = (companion(ROOT) if signature(companion).parameters else companion()) or reader
+    result = subprocess.run([program, "report-observed-receipts"], input=request, capture_output=True)
+    # Only the preceding publisher's unknown command and the explicit rolling
+    # reader response are compatible. An actual publisher failure must surface.
+    if not result.stdout and (result.returncode, result.stderr) in (
+        (1, b"usage: trureturing-compiler-publication checkout|environment|recheck|release|compiler\n"),
+        (2, b"report receipts require the rolling reader\n"),
+    ):
+        return select_receipts(plan, entries, physical)
+    result.check_returncode()
+
+    from lean_module_dag import unit_row
+    from lean_module_remote import ACTIONS_CACHE
+
+    choices = json.loads(result.stdout)
+    if not isinstance(choices, dict) or choices.keys() - units.keys():
+        raise ValueError("invalid report receipt selection")
+    selected = {}
+    for key in TopologicalSorter({k: u["deps"] for k, u in units.items()}).static_order():
+        if key not in choices:
+            continue
+        cache_id, indices = choices[key]
+        if (not isinstance(cache_id, str) or not isinstance(indices, list)
+                or any(type(i) is not int or not 0 <= i < len(physical) for i in indices)):
+            raise ValueError("invalid report receipt selection")
+        row = unit_row(key, units[key]["members"])
+        if indices:
+            owners = [physical[i] for i in indices]
+            _, sha, size = owners[0]["origins"][key]
+            selected[key] = dict(row, cache_id=cache_id, sha256=sha, bytes=size,
+                                 version=ACTIONS_CACHE, physical=owners)
+        else:
+            selected[key] = dict(row, cache_id=cache_id, **entries[cache_id])
+    return selected
+
+
 def current_compilers(plan, remote, *, physical_rows=None, unit_receipts=None):
     dag = plan.get("compiler_dag", {})
     if not dag.get("coherent"):
@@ -637,7 +761,7 @@ def current_compilers(plan, remote, *, physical_rows=None, unit_receipts=None):
     if unit_reader:
         remote.poll()
     entries = remote.entries if unit_reader else {}
-    receipts = select_receipts(plan, entries, physical)
+    receipts = observed_receipts(plan, entries, physical)
     if unit_reader or unit_receipts is not None:
         checked = checked_receipts(plan, receipts)
         if unit_receipts is not None:
