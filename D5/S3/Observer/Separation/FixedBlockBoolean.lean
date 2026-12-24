@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Observer/Separation/FixedBlockBoolean
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [D5/S3/Observer/Separation/CapacitySensitiveSupport.dependsOn_iff_sensitive_subset]
+   anchors: [mathlib/module/Mathlib.Combinatorics.Enumerative.InclusionExclusion]
    utility: none
    digest: Classify and count the distinct functions realized by fixed Boolean block splits. -/
 

@@ -13,6 +13,7 @@ internal sealed class FixedBlockBooleanDocument : IScribeDocumentDefinition
         H("Fixed-Block Boolean Compositions"),
         Blocks(
             Paragraph(Text("The index type I labels the fixed input blocks X i. Inputs range over the entire Cartesian product. Each first-layer table returns a bit from its own block. An outer table takes all of these bits and returns a value in Y.")),
+            Paragraph(Text("For finite types the raw assignment count is |Y| to the power 2^|I| times the product of 2^|X i| over the blocks. This counts every assignment to the inner and outer tables. The realized function count identifies assignments that give the same output at every input.")),
             Entry("fixed-block-eval", "evaluate", "Evaluation on the full product",
                 "Evaluate each block table on its own input and give the resulting vector of bits to the outer table."),
             Entry("fixed-block-realized", "Realized", "Realized functions",
@@ -35,7 +36,9 @@ internal sealed class FixedBlockBooleanDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "dataEquiv"), H("Unique reduced parameters"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "For finite I and a chosen reference input in each X i, evaluation gives an equivalence from reduced parameters to realized functions. The block and output types can be infinite. Singleton blocks contribute no active split.")),
+                    "For finite I and a chosen reference input in each X i, evaluation gives an equivalence from reduced parameters to realized functions. The block and output types can be infinite. Singleton blocks contribute no active split. The empty index yields one function per output value. An empty output type yields no function, since the reference inputs give a point in the full product.")),
+                    Paragraph(Text(
+                        "A realized function can have infinitely many sensitive blocks if I is infinite, as the identity Boolean-vector function shows. On a promised subset, distinct blocks can be constrained to agree, so changing one block independently may be impossible.")),
                     Paragraph(Text(
                         "Recover the active blocks from sensitivity of the function. The contextual equivalence of block values recovers each split kernel, and the reference input fixes which class receives false. Thus an unoriented active split is determined up to complementation. Surjectivity onto the whole retained Boolean cube determines the reduced outer table.")),
                     Paragraph(Text(
