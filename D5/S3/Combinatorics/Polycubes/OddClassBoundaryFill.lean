@@ -738,13 +738,57 @@ private theorem compare_odd_penalties (q : ℤ) (hq : 1 ≤ q) (r : ℤ) (hr : 1
   · simpa only [hsmall, false_or] using
       equality_threshold q (by omega) r hr hodd
 
+private theorem two_minimal_distance {d k : ℕ} (L R : Fin d → ℕ) (D : ℕ)
+    (e : Fin k ≃ Axis L R) (A B : Finset (Fin k))
+    (hAB : ¬ A ⊆ B) (hBA : ¬ B ⊆ A)
+    (hF : ∀ S, 2 * (D : ℤ) - baseCapacity L R ≤
+        2 * (∑ i ∈ S, marginGap L R (e i)) - ∑ i, marginGap L R (e i) ↔
+      A ⊆ S ∨ B ⊆ S) :
+    (bilateralAxes L R).card < D := by
+  classical
+  have hneA : ¬ A ⊆ ∅ := fun h => hAB (h.trans (empty_subset _))
+  have hneB : ¬ B ⊆ ∅ := fun h => hBA (h.trans (empty_subset _))
+  have hEmpty := fun h => ((hF ∅).mp h).elim hneA hneB
+  rw [sum_empty, mul_zero] at hEmpty
+  have hGap : (∑ i, marginGap L R (e i)) =
+      ∑ i ∈ bilateralAxes L R, |(L i : ℤ) - R i| := by
+    calc
+      _ = ∑ i : Axis L R, marginGap L R i := e.sum_comp (marginGap L R)
+      _ = _ := sum_coe_sort (bilateralAxes L R) (fun i => |(L i : ℤ) - R i|)
+  rw [hGap] at hEmpty
+  have hStrict : -(∑ i ∈ bilateralAxes L R, |(L i : ℤ) - R i|) <
+      2 * (D : ℤ) - baseCapacity L R := lt_of_not_ge (by simpa only [zero_sub] using hEmpty)
+  have hIndicator (g : Fin d → ℤ) : (∑ i, if i ∈ bilateralAxes L R then g i else 0) =
+      ∑ i ∈ bilateralAxes L R, g i := by
+    rw [← sum_filter]
+    congr 1
+    ext i
+    simp
+  have hBase : (2 : ℤ) * (bilateralAxes L R).card ≤
+      baseCapacity L R - ∑ i ∈ bilateralAxes L R, |(L i : ℤ) - R i| := by
+    calc
+      _ = ∑ i ∈ bilateralAxes L R, (2 : ℤ) := by simp [mul_comm]
+      _ ≤ _ := by
+        rw [← hIndicator (fun _ => 2), baseCapacity,
+          ← hIndicator (fun i => |(L i : ℤ) - R i|), ← sum_sub_distrib]
+        apply sum_le_sum
+        intro i _
+        by_cases hi : i ∈ bilateralAxes L R
+        · have hm := mem_filter.mp hi
+          simp only [hi, ite_true]
+          rw [abs_eq_max_neg]
+          have hLeft : 0 < L i := hm.2.1
+          have hRight : 0 < R i := hm.2.2
+          omega
+        · simp only [hi, ite_false, sub_zero]
+          positivity
+  omega
+
 /-- Exact odd-grid and single-class-boundary optima when the aligned threshold
 family has exactly the two incomparable inclusion-minimal sets `A` and `B`.
 The supplied axis numbering need not be sorted. -/
 theorem odd_rectangle_cutoffs {d k : ℕ} (L R : Fin d → ℕ) (D h : ℕ)
-    (e : Fin k ≃ Axis L R) (hk : (bilateralAxes L R).card ≤ D)
-    (hS : (signFamily L R D).Nonempty) (A B : Finset (Fin k))
-    (hAB : ¬ A ⊆ B) (hBA : ¬ B ⊆ A)
+    (e : Fin k ≃ Axis L R) (A B : Finset (Fin k)) (hAB : ¬ A ⊆ B)
     (hcard : (A \ B).card ≤ (B \ A).card)
     (hF : ∀ S, 2 * (D : ℤ) - baseCapacity L R ≤
         2 * (∑ i ∈ S, marginGap L R (e i)) - ∑ i, marginGap L R (e i) ↔
@@ -755,7 +799,9 @@ theorem odd_rectangle_cutoffs {d k : ℕ} (L R : Fin d → ℕ) (D h : ℕ)
     let M := common - min (q - 1) |q - r|
     let isCutoff (a : ℤ) (t : Axis L R → Fin (2*h+1+1)) :=
       ∀ i, alignedCoordinate t (e i) = if a ≤ marginGap L R (e i) then r else 1
-    (A \ B).card = 1 ∧
+    (bilateralAxes L R).card < D ∧
+    ∃ hS : (signFamily L R D).Nonempty,
+      (A \ B).card = 1 ∧
       gridLevel (signFamily L R D) hS (2*h+1) = common - max (q-r) ((q-1) % 2) ∧
       (∀ a t, isCutoff a t → probeMin (signFamily L R D) hS t ≤ M) ∧
       (∃ a t, isCutoff a t ∧ probeMin (signFamily L R D) hS t = M) ∧
@@ -763,6 +809,18 @@ theorem odd_rectangle_cutoffs {d k : ℕ} (L R : Fin d → ℕ) (D h : ℕ)
         q ≤ 2 ∨ r ≤ q + ((q-1) % 2)) := by
   classical
   intro r q common M isCutoff
+  have hBA : ¬ B ⊆ A := by
+    intro h
+    have hzero : (B \ A).card = 0 := by simp [sdiff_eq_empty_iff_subset.mpr h]
+    have hpos : 0 < (A \ B).card := card_pos.mpr (sdiff_nonempty.mpr hAB)
+    omega
+  have hk := two_minimal_distance L R D e A B hAB hBA hF
+  have hS : (signFamily L R D).Nonempty := by
+    have hw := (coalSign_threshold (marginGap L R ∘ e)
+      (2 * (D : ℤ) - baseCapacity L R) A).mpr ((hF A).2 (Or.inl Subset.rfl))
+    obtain ⟨v, hv, _⟩ := exists_originalSign e hw
+    exact ⟨v, hv⟩
+  refine ⟨hk, hS, ?_⟩
   let w : Fin k → ℤ := marginGap L R ∘ e
   let Q : ℤ := 2 * (D : ℤ) - baseCapacity L R + ∑ i, w i
   have threshold (S : Finset (Fin k)) :
@@ -802,7 +860,7 @@ theorem odd_rectangle_cutoffs {d k : ℕ} (L R : Fin d → ℕ) (D h : ℕ)
     (Or.inr Subset.rfl) (fun _ h => h) x hx hq hCommon hExcluded hOther
   have hupper (a : ℤ) : probeMin (signFamily L R D) hS (actualCutoff (h := h) e a) ≤ M :=
     (cutoff_transport e D hS A B a hF M).2 (upper a)
-  have hgrid := odd_rectangle_value L R D h e hk hS A B x hx hq hF
+  have hgrid := odd_rectangle_value L R D h e hk.le hS A B x hx hq hF
   dsimp only at hgrid
   change gridLevel (signFamily L R D) hS (2*h+1) =
     common - max (q-r) ((q-1) % 2) at hgrid

@@ -20,19 +20,19 @@ internal sealed class OddClassBoundaryFillDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix a reachable wall-free rectangle with natural margins L and R, k bilateral axes, and nearest distance D at least k. "
+                        "Fix a wall-free rectangle with natural margins L and R, k bilateral axes, and prescribed nearest distance D. "
                         + "Let e be any numbering of the bilateral axes and h a natural number. The odd radius r is 2h+1. "
                         + "Write w(i) for the absolute margin gap on axis e(i) and H for twice D minus the base capacity. "
                         + "The threshold condition says that a numbered positive set S satisfies twice its gap sum minus the total gap sum at least H "
                         + "exactly when it contains A or B. TwoMinimal means this condition holds for every S, with A and B incomparable by inclusion "
-                        + "and the exclusive size of A at most the exclusive size of B.")),
+                        + "and the exclusive size of A at most the exclusive size of B. The displayed premises use A not contained in B and the size comparison, which imply the other noncontainment.")),
                     Paragraph(Text(
                         "Let p and q be the exclusive sizes of A and B. Write c for the size of their intersection and z for the number of axes outside their union. "
                         + "Set K equal to cr minus z. The full-grid value P is the maximum, over original probes at radius r, of the minimum feasible-sign dot product M(t). "
                         + "Cut(a,t) means that a is an integer threshold and t is an original probe whose aligned coordinate on each axis is r if its gap is at least a and one otherwise. "
                         + "A cutoff retains equal-gap axes together. The quantified upper bound and equality witness give the cutoff optimum V.")),
                     Paragraph(Text(
-                        "A one-axis exchange between exclusive sets would give opposite strict weight comparisons if both exclusive sets had at least two axes. "
+                        "The threshold admits the positive set A, giving reachability. Its empty positive set is infeasible. On the smaller-margin orientation each bilateral axis contributes at least one, so the prescribed distance D exceeds k. A one-axis exchange between exclusive sets would give opposite strict weight comparisons if both exclusive sets had at least two axes. "
                         + "It follows that the smaller is a singleton. The analogous exchanges place the common block strictly above the other axes and the excluded block strictly below them. "
                         + "If q is at least two, the singleton is strictly heavier than every member of the larger exclusive block.")),
                     Paragraph(Text(
@@ -71,9 +71,9 @@ internal sealed class OddClassBoundaryFillDocument : IScribeDocumentDefinition
             Seq(Forall, Sp, F.Id("d"), Comma, Sp, F.Id("k"), Comma, Sp, F.Id("L"), Comma, Sp,
                 F.Id("R"), Comma, Sp, F.Id("D"), Comma, Sp, F.Id("h"), Comma, Sp, F.Id("e"), Comma, Sp,
                 F.Id("A"), Comma, Sp, F.Id("B"), Comma),
-            Seq(F.Id("k"), Sp, Le, Sp, F.Id("D"), Sp, Land, Sp, Apply("Reachable", F.Id("D")), Sp, Land, Sp,
-                Apply("TwoMinimal", F.Id("A"), F.Id("B")), Sp, Rightarrow),
-            Seq(p, Sp, Eq, Sp, D(1), Sp, Land, Sp, full, Sp, Eq, Sp,
+            Seq(Apply("TwoMinimal", F.Id("A"), F.Id("B")), Sp, Rightarrow),
+            Seq(F.Id("k"), Sp, Lt, Sp, F.Id("D"), Sp, Land, Sp, Apply("Reachable", F.Id("D")), Sp, Land, Sp,
+                p, Sp, Eq, Sp, D(1), Sp, Land, Sp, full, Sp, Eq, Sp,
                 baseline, Minus, Apply("max", qMinusRadius, parity)),
             Seq(Land, Sp, cut, Sp, Eq, Sp, baseline, Minus,
                 Apply("min", qMinusOne, Seq(Lvert, Sp, qMinusRadius, Sp, Rvert))),

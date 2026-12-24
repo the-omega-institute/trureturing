@@ -34,9 +34,8 @@ private theorem depends : ObservationalDependence signature actual := by
 private abbrev boundaryArena : Arena where
   signature := signature
   Law T := ∀ {d k : ℕ} (L R : Fin d → ℕ) (D h : ℕ)
-    (e : Fin k ≃ Axis L R) (_ : (bilateralAxes L R).card ≤ D)
-    (hS : (signFamily L R D).Nonempty) (A B : Finset (Fin k))
-    (_ : ¬ A ⊆ B) (_ : ¬ B ⊆ A) (_ : (A \ B).card ≤ (B \ A).card)
+    (e : Fin k ≃ Axis L R) (A B : Finset (Fin k)) (_ : ¬ A ⊆ B)
+    (_ : (A \ B).card ≤ (B \ A).card)
     (_ : ∀ S, 2 * (D : ℤ) - baseCapacity L R ≤
         2 * (∑ i ∈ S, marginGap L R (e i)) - ∑ i, marginGap L R (e i) ↔
       A ⊆ S ∨ B ⊆ S),
@@ -46,7 +45,9 @@ private abbrev boundaryArena : Arena where
     let M := common - min (q - 1) |q - r|
     let isCutoff (a : ℤ) (t : Axis L R → Fin (2*h+1+1)) :=
       ∀ i, alignedCoordinate t (e i) = if a ≤ marginGap L R (e i) then r else 1
-    (A \ B).card = 1 ∧
+    (bilateralAxes L R).card < D ∧
+    ∃ hS : (signFamily L R D).Nonempty,
+      (A \ B).card = 1 ∧
       gridLevel (signFamily L R D) hS (2*h+1) =
         common - max (q-r) ((q-1) % 2) ∧
       (∀ a t, isCutoff a t → probeMin (signFamily L R D) hS t ≤ M) ∧
@@ -72,21 +73,18 @@ private theorem threshold :
       first ⊆ S ∨ second ⊆ S := by
   decide
 
-private theorem reachable : (signFamily left right 12).Nonempty := by
-  let σ : Fin 5 → Bool := ![false, false, false, true, true]
-  exact ⟨reversedSign left right σ, mem_signFamily.mpr ⟨σ, by unfold feasible; decide, rfl⟩⟩
-
 private theorem boundary_rejected : ¬ boundaryArena.Law zero := by
   intro h
-  have signed := (odd_rectangle_cutoffs left right 12 1 axes
-    (by decide) reachable first second (by decide) (by decide) (by decide) threshold).2.1
-  have altered := (h left right 12 1 axes
-    (by decide) reachable first second (by decide) (by decide) (by decide) threshold).2.1
+  obtain ⟨_, hS, _, signed, _, _, _⟩ := odd_rectangle_cutoffs left right 12 1 axes
+    first second (by decide) (by decide) threshold
+  obtain ⟨_, hS', _, altered, _, _, _⟩ := h left right 12 1 axes
+    first second (by decide) (by decide) threshold
   have hc : (first ∩ second).card = 1 := by decide
   have he : (univ \ (first ∪ second)).card = 0 := by decide
   have hq : (second \ first).card = 3 := by decide
   norm_num [hc, he, hq, zero, signature, realize] at signed altered
-  omega
+  have contradiction : (3 : ℤ) = -1 := signed.symm.trans altered
+  exact (by decide : (3 : ℤ) ≠ -1) contradiction
 
 def boundaryFamily : Registration boundaryArena (type_of% @odd_rectangle_cutoffs) where
   actual := actual
@@ -97,7 +95,8 @@ def boundaryFamily : Registration boundaryArena (type_of% @odd_rectangle_cutoffs
 
 def boundaryRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@odd_rectangle_cutoffs) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill.odd_rectangle_cutoffs.__information_unit
+  unitName :=
+    `D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill.odd_rectangle_cutoffs.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill.boundaryFamily
   realizationSource := none
   generated := false
@@ -118,8 +117,8 @@ def boundaryRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "value", "fn", "arg", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "value", "fn", "arg", "arg", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
