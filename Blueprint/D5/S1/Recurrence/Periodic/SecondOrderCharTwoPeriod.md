@@ -6,6 +6,8 @@ A second-order recurrence over a ring of characteristic two has finite order exa
 
 Let R be an associative ring with identity and characteristic two. R need not be commutative or finite. For a coefficient A in R, the matrix with rows (0, 1) and (1, A) sends the pair (x(t-1), x(t)) to (x(t), x(t+1)), where x(t+1) = x(t-1) + A x(t). A power of this matrix equal to the identity is a common period of all orbits of the recurrence.
 
+The ingredients are known. Over the field with two elements this recurrence defines the Fibonacci and Dickson polynomials, and with x = z + 1/z the n-th Dickson polynomial takes the value z^n + z^(-n) (Lidl and Niederreiter, Finite Fields; Zaidenberg, Periodic binary harmonic functions on lattices, arXiv:math-ph/0608027, Propositions 5.2 and 5.4). Martin, Odlyzko and Wolfram (Algebraic properties of cellular automata, 1984, Section 4E) treat second-order additive cellular automata of this kind and tabulate maximal periods for one of them. Chen and Peng (arXiv:2508.08621, Theorem 1.1 and Proposition 3.1) prove that the Dickson polynomials modulo x^q - x are periodic in the degree with period q^2 - 1 for even q; the two period bounds below can be deduced from this by a short argument. The searched sources do not state the bounds for the matrix over a general ring, or the criterion for finite order. No novelty is claimed.
+
 **Theorem 1.1 (A period from eventually periodic squaring).**
 
 $$\begin{aligned}\forall R, \operatorname{Ring}\left(R\right) \land \operatorname{CharP}\left(R, 2\right) \Rightarrow \forall A \in R,\\\forall s, k \in \mathbb{N}, A^{2^{s+k}}=A^{2^{s}} \Rightarrow\\\begin{pmatrix}0&1\\1&A\end{pmatrix}^{2^{s+1} (4^{k} - 1)}=1\end{aligned}$$

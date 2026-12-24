@@ -18,6 +18,18 @@ internal sealed class SecondOrderCharTwoPeriodDocument : IScribeDocumentDefiniti
                 + "commutative or finite. For a coefficient A in R, the matrix with rows (0, 1) and (1, A) sends "
                 + "the pair (x(t-1), x(t)) to (x(t), x(t+1)), where x(t+1) = x(t-1) + A x(t). A power of this "
                 + "matrix equal to the identity is a common period of all orbits of the recurrence.")),
+            Paragraph(Text(
+                "The ingredients are known. Over the field with two elements this recurrence defines the "
+                + "Fibonacci and Dickson polynomials, and with x = z + 1/z the n-th Dickson polynomial takes "
+                + "the value z^n + z^(-n) (Lidl and Niederreiter, Finite Fields; Zaidenberg, Periodic binary "
+                + "harmonic functions on lattices, arXiv:math-ph/0608027, Propositions 5.2 and 5.4). Martin, "
+                + "Odlyzko and Wolfram (Algebraic properties of cellular automata, 1984, Section 4E) treat "
+                + "second-order additive cellular automata of this kind and tabulate maximal periods for one of "
+                + "them. Chen and Peng (arXiv:2508.08621, Theorem 1.1 and Proposition 3.1) prove that the "
+                + "Dickson polynomials modulo x^q - x are periodic in the degree with period q^2 - 1 for even "
+                + "q; the two period bounds below can be deduced from this by a short argument. The searched "
+                + "sources do not state the bounds for the matrix over a general ring, or the criterion for "
+                + "finite order. No novelty is claimed.")),
             Node("second-order-char-two-period-bound", "transition_pow_eq_one",
                 "A period from eventually periodic squaring", PeriodBound(),
                 "Write M for the matrix. It is invertible, with inverse having rows (A, 1) and (1, 0), and the "
