@@ -18,6 +18,11 @@ is `4 N` for `N ≡ 2, 3 (mod 4)`, `5 N - 2` for `N ≡ 0 (mod 4)` and `5 N - 1`
 `N ≡ 1 (mod 4)`. Both hypotheses hold when all flip values are nonnegative, so every feature
 map of a nonnegative marginal reading of `N ≥ 1` cells has at least this dimension.
 
+Behind the bound is an exact identity for every fair law: `c ∅` times the rank is `c ∅` times the
+bound plus a multiple of the flip value at the set of all cells plus the terms
+`4 ^ |S| * c ∅ - 2 ^ (N - 1) * dualPoly N |S| * c S` of the nonempty sets of positive weight,
+where `dualPoly N k` is an explicit integer with `2 ^ (N - 1) * dualPoly N k ≤ 4 ^ k`.
+
 If all flip values are nonnegative and the rank equals the bound, the law is the code law of a
 linear binary code with `2 ^ k` members whose nonempty members have the sizes at which the
 comparison behind the bound is tight, its flip value at the set of all cells vanishes when
@@ -44,13 +49,13 @@ def rankFactor (N : ℕ) : ℕ :=
   if N % 4 = 0 then 5 * N - 2 else if N % 4 = 1 then 5 * N - 1 else 4 * N
 
 /-- The slope of the comparison polynomial: `5` if `N ≡ 0, 1 (mod 4)` and `4` otherwise. -/
-private def slope (N : ℕ) : ℝ := if N % 4 = 0 ∨ N % 4 = 1 then 5 else 4
+def slope (N : ℕ) : ℤ := if N % 4 = 0 ∨ N % 4 = 1 then 5 else 4
 
 /-- The parity weight of the comparison polynomial: `2`, `1` or `0` according to `N mod 4`. -/
-private def parityWeight (N : ℕ) : ℝ := if N % 4 = 0 then 2 else if N % 4 = 1 then 1 else 0
+def parityWeight (N : ℕ) : ℤ := if N % 4 = 0 then 2 else if N % 4 = 1 then 1 else 0
 
 /-- The comparison polynomial `slope N * (2 k - N) + parityWeight N * (-1) ^ k`. -/
-private def dualPoly (N k : ℕ) : ℝ := slope N * (2 * (k : ℝ) - N) + parityWeight N * (-1) ^ k
+def dualPoly (N k : ℕ) : ℤ := slope N * (2 * (k : ℤ) - N) + parityWeight N * (-1) ^ k
 
 /-- The constant part of the excess `2 k - N` at a size `k` where the comparison is tight:
 `1` if `N ≡ 0, 3 (mod 4)` and `2` otherwise. -/
@@ -82,22 +87,23 @@ private theorem five_mul_add_two_lt (j : ℕ) (hj : 4 ≤ j) : 5 * j + 2 < 2 ^ (
 `2 ^ N * dualPoly N k ≤ 2 * 4 ^ k` for all `N` and `k`; where the two agree, the excess `2 k - N`
 is `excessConst N + excessSign N * (-1) ^ k`. -/
 private theorem two_pow_mul_dualPoly_le (N k : ℕ) :
-    2 ^ N * dualPoly N k ≤ 2 * 4 ^ k ∧
-      (2 ^ N * dualPoly N k = 2 * 4 ^ k →
+    (2 : ℝ) ^ N * dualPoly N k ≤ 2 * 4 ^ k ∧
+      ((2 : ℝ) ^ N * dualPoly N k = 2 * 4 ^ k →
         2 * (k : ℝ) - N = excessConst N + excessSign N * (-1) ^ k) := by
-  have hs4 : 4 ≤ slope N := by unfold slope; split_ifs <;> norm_num
-  have hs5 : slope N ≤ 5 := by unfold slope; split_ifs <;> norm_num
-  have hp0 : 0 ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
-  have hp2 : parityWeight N ≤ 2 := by unfold parityWeight; split_ifs <;> norm_num
-  have hpk : parityWeight N * (-1) ^ k ≤ parityWeight N := by
+  have hs4 : (4 : ℝ) ≤ slope N := by unfold slope; split_ifs <;> norm_num
+  have hs5 : (slope N : ℝ) ≤ 5 := by unfold slope; split_ifs <;> norm_num
+  have hp0 : (0 : ℝ) ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
+  have hp2 : (parityWeight N : ℝ) ≤ 2 := by unfold parityWeight; split_ifs <;> norm_num
+  have hpk : (parityWeight N : ℝ) * (-1) ^ k ≤ parityWeight N := by
     rcases neg_one_pow_eq_or ℝ k with h | h <;> rw [h] <;> linarith
   have h4pos : (0 : ℝ) < 2 * 4 ^ k := by positivity
   unfold dualPoly
+  push_cast
   rcases lt_or_ge (2 * k) N with h | h
   · have hk : 2 * (k : ℝ) - N ≤ -1 := by
       have : (2 * k + 1 : ℝ) ≤ N := by exact_mod_cast h
       linarith
-    have hneg : slope N * (2 * (k : ℝ) - N) + parityWeight N * (-1) ^ k ≤ 0 := by
+    have hneg : (slope N : ℝ) * (2 * (k : ℝ) - N) + parityWeight N * (-1) ^ k ≤ 0 := by
       nlinarith
     have hle := mul_nonpos_of_nonneg_of_nonpos (by positivity : (0 : ℝ) ≤ 2 ^ N) hneg
     exact ⟨hle.trans h4pos.le, fun he => absurd he (by linarith)⟩
@@ -113,8 +119,8 @@ private theorem two_pow_mul_dualPoly_le (N k : ℕ) :
     rw [hjr, h4]
     rcases le_or_gt 4 j with hj4 | hj4
     · have h52 : (5 * j + 2 : ℝ) < 2 ^ (j + 1) := by exact_mod_cast five_mul_add_two_lt j hj4
-      have hsj : slope N * j ≤ 5 * j := mul_le_mul_of_nonneg_right hs5 (Nat.cast_nonneg j)
-      have hlt : slope N * j + parityWeight N * (-1) ^ k < 2 ^ (j + 1) := by linarith
+      have hsj : (slope N : ℝ) * j ≤ 5 * j := mul_le_mul_of_nonneg_right hs5 (Nat.cast_nonneg j)
+      have hlt : (slope N : ℝ) * j + parityWeight N * (-1) ^ k < 2 ^ (j + 1) := by linarith
       refine ⟨(mul_lt_mul_of_pos_left hlt h2N).le, fun he => ?_⟩
       exact absurd (mul_left_cancel₀ h2N.ne' he) hlt.ne
     · rw [mul_le_mul_iff_of_pos_left h2N]
@@ -143,15 +149,55 @@ private theorem two_pow_mul_dualPoly_le (N k : ℕ) :
             simp only [hv.1, hv.2.1, hv.2.2.1, hv.2.2.2] at he ⊢ <;>
             interval_cases j <;> first | omega | (revert he; norm_num)
 
-/-- The factor of the bound in terms of the comparison polynomial. -/
-private theorem rankFactor_cast (hN : 1 ≤ N) :
-    (rankFactor N : ℝ) = slope N * N - parityWeight N := by
-  have hN4 : N % 4 = 0 ∨ N % 4 = 1 ∨ N % 4 = 2 ∨ N % 4 = 3 := by omega
-  rcases hN4 with h | h | h | h <;> simp only [rankFactor, slope, parityWeight, h] <;> norm_num
-  all_goals
-    rw [Nat.cast_sub (by omega)]
-    push_cast
+/-- At the empty set the comparison polynomial is minus the factor of the rank bound. -/
+theorem dualPoly_zero (hN : 1 ≤ N) : dualPoly N 0 = -(rankFactor N : ℤ) := by
+  unfold dualPoly rankFactor slope parityWeight
+  split_ifs <;> omega
+
+/-- The exact excess of the rank. For a fair law `c` on `N ≥ 1` cells, `c ∅` times the rank
+`∑ S with 0 < c S, 4 ^ |S|` is `c ∅ * (1 + 2 ^ (N - 1) * rankFactor N)` plus
+`2 ^ (N - 1) * parityWeight N` times the flip value at the set of all cells plus the sum of
+`4 ^ |S| * c ∅ - 2 ^ (N - 1) * dualPoly N |S| * c S` over the nonempty sets of positive weight. -/
+theorem empty_mul_rank_eq (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c) :
+    c ∅ * ((∑ S with 0 < c S, 4 ^ #S : ℕ) : ℝ) =
+      c ∅ * ((1 + 2 ^ (N - 1) * rankFactor N : ℕ) : ℝ) +
+        2 ^ (N - 1) * parityWeight N * mixture c 1 (signFlip Finset.univ) +
+        ∑ S with 0 < c S ∧ S ≠ ∅, (4 ^ #S * c ∅ - 2 ^ (N - 1) * dualPoly N #S * c S) := by
+  have hpt : ∀ S, c ∅ * (if 0 < c S then (4 : ℝ) ^ #S else 0) =
+      ((if S = ∅ then c ∅ * (1 + 2 ^ (N - 1) * (rankFactor N : ℝ)) else 0) +
+        2 ^ (N - 1) * dualPoly N #S * c S) +
+        if 0 < c S ∧ S ≠ ∅ then 4 ^ #S * c ∅ - 2 ^ (N - 1) * dualPoly N #S * c S else 0 := by
+    intro S
+    have h0 : (dualPoly N 0 : ℝ) = -(rankFactor N : ℝ) := by exact_mod_cast dualPoly_zero hN
+    rcases (hc.nonneg S).eq_or_lt with h | h
+    · by_cases hS : S = ∅
+      · subst hS
+        simp [← h]
+      · simp [← h, hS]
+    · by_cases hS : S = ∅
+      · subst hS
+        simp only [h, Finset.card_empty, h0, ne_eq, not_true_eq_false, and_false, ↓reduceIte]
+        ring
+      · simp only [h, hS, ne_eq, not_false_eq_true, and_true, ↓reduceIte]
+        ring
+  have hw : ∑ S, 2 ^ (N - 1) * (dualPoly N #S : ℝ) * c S =
+      2 ^ (N - 1) * parityWeight N * mixture c 1 (signFlip Finset.univ) := by
+    have hexp : ∀ S : Finset (Fin N), 2 ^ (N - 1) * (dualPoly N #S : ℝ) * c S =
+        2 ^ (N - 1) * slope N * (2 * (c S * (#S : ℝ)) - N * c S) +
+          2 ^ (N - 1) * parityWeight N * (c S * (-1) ^ #S) := by
+      intro S
+      rw [dualPoly]
+      push_cast
+      ring
+    rw [Finset.sum_congr rfl fun S _ => hexp S, Finset.sum_add_distrib, ← Finset.mul_sum,
+      ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+      sum_mul_card hc.sum_mem, sum_eq_one hc ⟨0, hN⟩, mixture_one_flip]
+    simp only [Finset.inter_univ]
     ring
+  push_cast
+  rw [Finset.sum_filter, Finset.sum_filter, Finset.mul_sum, Finset.sum_congr rfl fun S _ => hpt S,
+    Finset.sum_add_distrib, Finset.sum_add_distrib, hw, Finset.sum_ite_eq' Finset.univ ∅]
+  simp
 
 /-- The slack of the rank bound. For a fair law `c` on `N ≥ 1` cells in which no set carries
 more weight than the empty set, the empty set has positive weight, and the rank exceeds
@@ -163,18 +209,16 @@ private theorem rank_slack (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsF
     (hle : ∀ S, c S ≤ c ∅) :
     0 < c ∅ ∧ ∃ g : Finset (Fin N) → ℝ, (∀ S, 0 ≤ g S) ∧
       (∀ S, S ≠ ∅ → 0 < c S → g S = 0 →
-        c S = c ∅ ∧ 2 ^ N * dualPoly N S.card = 2 * 4 ^ S.card) ∧
+        c S = c ∅ ∧ (2 : ℝ) ^ N * dualPoly N S.card = 2 * 4 ^ S.card) ∧
       ∑ S with 0 < c S, (4 : ℝ) ^ S.card = 1 + 2 ^ (N - 1) * (rankFactor N : ℝ) + ∑ S, g S +
         2 ^ (N - 1) / c ∅ * (parityWeight N * mixture c 1 (signFlip Finset.univ)) := by
-  have htot : ∑ S, c S = 1 := sum_eq_one hc ⟨0, hN⟩
-  have hmean : ∑ S, c S * (S.card : ℝ) = N / 2 := sum_mul_card hc.sum_mem
-  set p := c ∅ with hpdef
-  have hp : 0 < p := by
+  have hp : 0 < c ∅ := by
     by_contra hp
-    replace hp := not_lt.mp hp
-    have := Finset.sum_le_sum fun S (_ : S ∈ Finset.univ) => (hle S).trans hp
-    simp only [Finset.sum_const_zero, htot] at this
+    have := Finset.sum_le_sum fun S (_ : S ∈ Finset.univ) => (hle S).trans (not_lt.mp hp)
+    simp only [Finset.sum_const_zero, sum_eq_one hc ⟨0, hN⟩] at this
     norm_num at this
+  have hid := empty_mul_rank_eq hN hc
+  set p := c ∅ with hpdef
   set E : ℝ := 2 ^ (N - 1) with hE
   have h2E : (2 : ℝ) ^ N = 2 * E := by
     rw [hE, ← pow_succ']
@@ -185,28 +229,18 @@ private theorem rank_slack (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsF
     have := (two_pow_mul_dualPoly_le N k).1
     rw [h2E] at this
     linarith
-  refine ⟨hp, fun S => (if 0 < c S then (4 : ℝ) ^ S.card else 0) -
-      (c S / p * (E * dualPoly N S.card) +
-        if S = ∅ then 1 + E * (slope N * N - parityWeight N) else 0),
+  refine ⟨hp, fun S => if 0 < c S ∧ S ≠ ∅ then 4 ^ #S - c S / p * (E * dualPoly N #S) else 0,
     fun S => ?_, fun S hS0 hS hg => ?_, ?_⟩
-  · simp only [sub_nonneg]
-    by_cases hS : S = ∅
-    · rw [hS, ← hpdef]
-      simp only [hp, ↓reduceIte, dualPoly, Finset.card_empty, Nat.cast_zero, pow_zero]
-      rw [div_self hp.ne']
-      apply le_of_eq
-      ring
-    · simp only [hS, ↓reduceIte, add_zero]
-      rcases (hc.nonneg S).eq_or_lt with h0 | hpos
-      · rw [← h0]
-        simp
-      · simp only [hpos, ↓reduceIte]
-        have ht0 : 0 ≤ c S / p := div_nonneg hpos.le hp.le
-        have ht1 : c S / p ≤ 1 := (div_le_one hp).mpr (hle S)
-        rcases le_or_gt (E * dualPoly N S.card) 0 with hq | hq
-        · exact (mul_nonpos_of_nonneg_of_nonpos ht0 hq).trans (by positivity)
-        · exact (mul_le_of_le_one_left hq.le ht1).trans (hEQ _)
-  · simp only [hS, hS0, ↓reduceIte, add_zero, sub_eq_zero] at hg
+  · dsimp only
+    split_ifs with h
+    · have ht0 : 0 ≤ c S / p := div_nonneg h.1.le hp.le
+      have ht1 : c S / p ≤ 1 := (div_le_one hp).mpr (hle S)
+      rw [sub_nonneg]
+      rcases le_or_gt (E * dualPoly N #S) 0 with hq | hq
+      · exact (mul_nonpos_of_nonneg_of_nonpos ht0 hq).trans (by positivity)
+      · exact (mul_le_of_le_one_left hq.le ht1).trans (hEQ _)
+    · exact le_rfl
+  · simp only [hS, hS0, ne_eq, not_false_eq_true, and_self, ↓reduceIte, sub_eq_zero] at hg
     have ht1 : c S / p ≤ 1 := (div_le_one hp).mpr (hle S)
     have ht0 : 0 < c S / p := div_pos hS hp
     have hQ := hEQ S.card
@@ -218,21 +252,16 @@ private theorem rank_slack (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsF
     have hteq : c S / p = 1 := by nlinarith
     refine ⟨(div_eq_one_iff_eq hp.ne').mp hteq, ?_⟩
     rw [h2E, mul_assoc, hQeq]
-  · have hsum : ∑ S, c S / p * (E * dualPoly N S.card) =
-        E / p * (parityWeight N * mixture c 1 (signFlip Finset.univ)) := by
-      have h : ∑ S, c S / p * (E * dualPoly N S.card) =
-          E / p * (slope N * (2 * ∑ S, c S * (S.card : ℝ) - N * ∑ S, c S) +
-            parityWeight N * ∑ S, c S * (-1) ^ (S ∩ Finset.univ).card) := by
-        simp only [Finset.mul_sum, Finset.inter_univ, dualPoly, ← Finset.sum_sub_distrib,
-          ← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun S _ => ?_
-        field_simp
-      rw [h, hmean, htot, ← mixture_one_flip]
-      ring
-    simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-    rw [Finset.sum_filter, hsum, Finset.sum_ite_eq' Finset.univ ∅]
-    simp only [Finset.mem_univ, ↓reduceIte]
-    rw [rankFactor_cast hN]
+  · have hsum : ∑ S with 0 < c S ∧ S ≠ ∅, (4 ^ #S * p - E * dualPoly N #S * c S) =
+        p * ∑ S with 0 < c S ∧ S ≠ ∅, (4 ^ #S - c S / p * (E * dualPoly N #S)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun S _ => ?_
+      field_simp
+    rw [hsum] at hid
+    push_cast at hid
+    rw [← Finset.sum_filter]
+    refine mul_left_cancel₀ hp.ne' (hid.trans ?_)
+    field_simp
     ring
 
 /-- A fair law of `N ≥ 1` cells in which no set carries more weight than the empty set and
@@ -242,7 +271,7 @@ theorem rank_lower_bound (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFai
     (hle : ∀ S, c S ≤ c ∅) (hpar : 0 ≤ mixture c 1 (signFlip Finset.univ)) :
     1 + 2 ^ (N - 1) * rankFactor N ≤ ∑ S with 0 < c S, 4 ^ S.card := by
   obtain ⟨hp, g, hg, -, hrank⟩ := rank_slack hN hc hle
-  have hpw : 0 ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
+  have hpw : (0 : ℝ) ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
   have hgs := Finset.sum_nonneg fun S (_ : S ∈ Finset.univ) => hg S
   have hlast : 0 ≤ 2 ^ (N - 1) / c ∅ * (parityWeight N * mixture c 1 (signFlip Finset.univ)) :=
     mul_nonneg (div_nonneg (by positivity) hp.le) (mul_nonneg hpw hpar)
@@ -280,7 +309,7 @@ theorem eq_rank_bound (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLa
   have hX' : X = ∑ S, c S * (-1) ^ S.card := by
     rw [hX, mixture_one_flip]
     simp only [Finset.inter_univ]
-  have hpw : 0 ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
+  have hpw : (0 : ℝ) ≤ parityWeight N := by unfold parityWeight; split_ifs <;> norm_num
   have hrank' : (∑ S with 0 < c S, (4 : ℝ) ^ S.card) = 1 + 2 ^ (N - 1) * (rankFactor N : ℝ) := by
     exact_mod_cast heq
   have hEp : 0 < (2 : ℝ) ^ (N - 1) / p := div_pos (by positivity) hp

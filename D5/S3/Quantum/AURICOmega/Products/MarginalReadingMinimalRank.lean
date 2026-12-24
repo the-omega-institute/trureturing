@@ -69,10 +69,7 @@ theorem add_sixteen_mul_choose_sub_le (hc : IsFairLaw c)
   set P := Finset.univ.filter fun S : Finset (Fin N) => 0 < c S
   have hemp : ∅ ∈ P := by
     simp only [P, Finset.mem_filter, Finset.mem_univ, true_and]
-    have h1 := (one_le_two_pow_mul_empty h1 hf).1
-    by_contra h
-    have h2 : (0 : ℝ) < 2 ^ N := by positivity
-    nlinarith
+    exact empty_pos h1 hf
   have hcover : Finset.powersetCard 2 Finset.univ ⊆ P.biUnion (Finset.powersetCard 2) := by
     intro Q hQ
     obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp (Finset.mem_powersetCard.mp hQ).2

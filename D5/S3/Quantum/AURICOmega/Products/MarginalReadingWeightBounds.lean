@@ -100,6 +100,11 @@ theorem one_le_two_pow_mul_empty (h1 : ∑ S, c S = 1)
   · rw [h ∅]
     field_simp
 
+/-- For weights of total one with nonnegative flip values, the empty set has positive weight. -/
+theorem empty_pos (h1 : ∑ S, c S = 1) (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) : 0 < c ∅ := by
+  have h := (one_le_two_pow_mul_empty h1 hf).1
+  exact (mul_pos_iff_of_pos_left (by positivity : (0 : ℝ) < 2 ^ N)).mp (by linarith)
+
 /-- If the sets containing each cell carry total weight one half, the weights times the sizes
 of the sets add up to `N / 2`. -/
 theorem sum_mul_card (hc : ∀ a, ∑ S with a ∈ S, c S = 1 / 2) :
@@ -139,11 +144,7 @@ theorem exists_lt_two_mul_card (hc : IsFairLaw c) (hN : 0 < N)
   by_contra h
   push Not at h
   have h1 := sum_eq_one hc ⟨0, hN⟩
-  have h0 := (one_le_two_pow_mul_empty h1 hf).1
-  have hc0 : 0 < c ∅ := by
-    by_contra h'
-    have h2 : (0 : ℝ) < 2 ^ N := by positivity
-    nlinarith
+  have hc0 := empty_pos h1 hf
   have hlt : ∑ S, c S * (2 * S.card : ℝ) < ∑ S, c S * N := by
     refine Finset.sum_lt_sum (fun S _ => ?_) ⟨∅, Finset.mem_univ _, ?_⟩
     · rcases (hc.nonneg S).lt_or_eq with hS | hS

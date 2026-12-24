@@ -5,9 +5,9 @@ import Reg.Support.DependentFamily
 /-! Source-bound audit of the classification of the joint readings of two unit-quaternion
 cells.
 
-The audited observation is the range condition `-1 ≤ ε ∧ ε ≤ 1` on the parameter of the joint
-reading. The rejected law replaces it by `True`, which fails at `ε = 2`: the joint reading with
-parameter `2` is determined by its parameter, but it has a negative Gram form. -/
+The audited observation is the joint reading, as a function of its parameter. The rejected law
+replaces it by zero, which fails for the joint reading with parameter one: it satisfies the four
+conditions and is not zero. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.TwoCellReadingClassification
 
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 set_option linter.style.longLine false
 noncomputable section
 
-/-! The range of parameters of the joint readings. -/
+/-! The joint reading, as a function of its parameter. -/
 namespace Range
 
 abbrev signature : Signature where
@@ -32,43 +32,47 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := unitary ℍ[ℝ] × unitary ℍ[ℝ] → unitary ℍ[ℝ] × unitary ℍ[ℝ] → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ ε => -1 ≤ ε ∧ ε ≤ 1) (fun e => nomatch e)
+  realize signature (fun _ _ ε => reading ε) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ (κ : unitary ℍ[ℝ] × unitary ℍ[ℝ] → unitary ℍ[ℝ] × unitary ℍ[ℝ] → ℝ),
-    (∃! ε : ℝ, r.readout () () ε ∧ κ = reading ε) ↔
+    (∃! ε : ℝ, (-1 ≤ ε ∧ ε ≤ 1) ∧ κ = r.readout () () ε) ↔
       (∀ g h x y : unitary ℍ[ℝ] × unitary ℍ[ℝ], κ (g * x * h) (g * y * h) = κ x y) ∧
         (∀ (n : ℕ) (p : Fin n → unitary ℍ[ℝ] × unitary ℍ[ℝ]) (c : Fin n → ℝ),
           0 ≤ ∑ i, ∑ j, c i * c j * κ (p i) (p j)) ∧
         (∀ v : unitary ℍ[ℝ], κ 1 (v, 1) = quaternionModel.kappa 1 v) ∧
         ∀ v : unitary ℍ[ℝ], κ 1 (1, v) = quaternionModel.kappa 1 v
 
+/-- A joint reading determines its parameter. -/
+private theorem reading_injective {ε δ : ℝ} (h : reading ε = reading δ) : ε = δ := by
+  have h1 := congrFun (congrFun h ((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]))
+    (-((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]).1, -((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]).2)
+  rwa [reading_neg_neg, reading_neg_neg] at h1
+
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have hc := ((h (reading 2)).1 ⟨2, ⟨trivial, rfl⟩, fun ε hε => by
-    have h1 := congrFun (congrFun hε.2 ((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]))
-      (-((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]).1, -((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]).2)
-    rw [reading_neg_neg, reading_neg_neg] at h1
-    exact h1.symm⟩).2.1
-  have h2 := (gram_nonneg_iff 2).1 hc
-  norm_num at h2
+  have hr := (existsUnique_reading_iff (reading 1)).1
+    ⟨1, ⟨by norm_num, rfl⟩, fun ε hε => (reading_injective hε.2).symm⟩
+  obtain ⟨ε, ⟨-, hε⟩, -⟩ := (h (reading 1)).2 hr
+  have h1 := congrFun (congrFun hε ((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]))
+    (-((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]).1, -((1, 1) : unitary ℍ[ℝ] × unitary ℍ[ℝ]).2)
+  rw [reading_neg_neg] at h1
+  exact one_ne_zero h1
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨(), 0, 2, fun h => ?_⟩
-  have h' : (-1 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ 1) = (-1 ≤ (2 : ℝ) ∧ (2 : ℝ) ≤ 1) := h
-  have h2 := cast h' (by norm_num)
-  norm_num at h2
+  refine ⟨(), 0, 1, fun h => ?_⟩
+  exact zero_ne_one (reading_injective h)
 
 def source_registration : Registration arena (type_of% @existsUnique_reading_iff) where
   actual := actual
@@ -98,7 +102,7 @@ def existsUnique_reading_iff_registration :
   realization := .source Range.arena ⟨Range.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Range.signature (fun _ _ ε => -1 ≤ ε ∧ ε ≤ 1) (fun e => nomatch e))
+  readout := some (realize Range.signature (fun _ _ ε => reading ε) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -108,7 +112,7 @@ def existsUnique_reading_iff_registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "fn", "arg", "arg", "body", "fn", "arg"]
+      path := #["body", "fn", "arg", "arg", "body", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -116,6 +120,7 @@ def existsUnique_reading_iff_registration :
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 end
 

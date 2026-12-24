@@ -40,18 +40,6 @@ open D5.S3.Quantum.AURICOmega.Products.MarginalReadingCodeCounting
 
 variable {N : ℕ}
 
-/-- Above `N / 2` the comparison weight is nonnegative. -/
-private theorem dualWeight_nonneg {k : ℕ} (hk : N < 2 * k) : 0 ≤ dualWeight N k := by
-  refine mul_nonneg (by positivity) ?_
-  unfold dualParity
-  rcases neg_one_pow_eq_or ℤ k with h | h <;> rw [h] <;> split_ifs <;> omega
-
-/-- For nonnegative flip values and total weight one the empty set has positive weight. -/
-private theorem empty_pos {c : Finset (Fin N) → ℝ} (h1 : ∑ S, c S = 1)
-    (hf : ∀ A, 0 ≤ mixture c 1 (signFlip A)) : 0 < c ∅ := by
-  have h := (one_le_two_pow_mul_empty h1 hf).1
-  exact (mul_pos_iff_of_pos_left (by positivity : (0 : ℝ) < 2 ^ N)).mp (by linarith)
-
 /-- Fairness bounds `N` by the sum of `2 |S| - N` over the sets of positive weight with more than
 `N / 2` cells. -/
 private theorem le_sum_large (hN : 1 ≤ N) {c : Finset (Fin N) → ℝ} (hc : IsFairLaw c)

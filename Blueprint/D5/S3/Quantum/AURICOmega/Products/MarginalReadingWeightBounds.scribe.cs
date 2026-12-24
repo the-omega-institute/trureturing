@@ -178,6 +178,20 @@ internal sealed class MarginalReadingWeightBoundsDocument : IScribeDocumentDefin
                         + "c(empty set) = 0. The two-cell law with weight 1/2 on each single cell has "
                         + "total one and c(empty set) = 0, with a negative flip value."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-weight-bounds-empty-positive"),
+                DeclarationHandle.Create(Prefix + "empty_pos"),
+                H("The empty set has positive weight"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, WeightsOn(N),
+                    Open, Over(S, N), Sp, Value(S), Sp, Eq, Sp, D(1), Close, Sp, Land, Sp,
+                    FlipsNonneg(N), Sp, Implies, Sp, D(0), Sp, Lt, Sp, Value(Emptyset)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For weights of total one with nonnegative flip values the empty set has positive "
+                        + "weight, because 2^N c(empty set) >= 1 by the previous theorem. The two examples "
+                        + "given there show that both hypotheses are needed."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-weight-bounds-mean-size"),
                 DeclarationHandle.Create(Prefix + "sum_mul_card"),
                 H("The mean size of a set is N/2"),

@@ -51,15 +51,15 @@ private theorem neg_one_pow_card_inter (S A : Finset (Fin N)) :
 
 /-- The sign `(-1) ^ |(S ∆ T) ∩ A|` is the product of the signs `(-1) ^ |S ∩ A|` and
 `(-1) ^ |T ∩ A|`. -/
-private theorem neg_one_pow_symmDiff (S T A : Finset (Fin N)) :
+theorem neg_one_pow_symmDiff (S T A : Finset (Fin N)) :
     (-1 : ℝ) ^ ((S ∆ T) ∩ A).card = (-1) ^ (S ∩ A).card * (-1) ^ (T ∩ A).card := by
   simp only [neg_one_pow_card_inter, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun a _ => ?_
   by_cases hS : a ∈ S <;> by_cases hT : a ∈ T <;> simp [Finset.mem_symmDiff, hS, hT]
 
-/-- On a family containing the empty set and closed under symmetric difference, the signs
+/-- On a family `K` of sets of cells closed under symmetric difference, the signs
 `(-1) ^ |S ∩ A|` add up to `|K|` if every member meets `A` evenly and to `0` otherwise. -/
-private theorem sum_sign {K : Finset (Finset (Fin N))}
+theorem sum_sign {K : Finset (Finset (Fin N))}
     (hK : ∀ S ∈ K, ∀ T ∈ K, S ∆ T ∈ K) (A : Finset (Fin N)) :
     ∑ S ∈ K, (-1 : ℝ) ^ (S ∩ A).card =
       if ∀ S ∈ K, Even (S ∩ A).card then (K.card : ℝ) else 0 := by
@@ -187,12 +187,7 @@ theorem eq_empty_of_pos_iff_exists_codeLaw {c : Finset (Fin N) → ℝ} (hc0 : �
       ∃ K : Finset (Finset (Fin N)), ∅ ∈ K ∧ (∀ S ∈ K, ∀ T ∈ K, S ∆ T ∈ K) ∧ c = codeLaw K := by
   constructor
   · intro hflat
-    have hp : 0 < c ∅ := by
-      by_contra hp
-      have h0 : ∀ S, c S = 0 := fun S =>
-        le_antisymm ((le_empty hf S).trans (not_lt.mp hp)) (hc0 S)
-      simp only [h0, Finset.sum_const_zero] at htot
-      norm_num at htot
+    have hp : 0 < c ∅ := empty_pos htot hf
     set K := (Finset.univ : Finset (Finset (Fin N))).filter fun S => 0 < c S with hK
     have hmem : ∀ S, S ∈ K ↔ 0 < c S := fun S => by simp [hK]
     have hKp : (K.card : ℝ) * c ∅ = 1 := by
