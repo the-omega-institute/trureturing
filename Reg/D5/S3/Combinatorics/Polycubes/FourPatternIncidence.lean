@@ -31,7 +31,7 @@ private theorem thresholdDepends : ObservationalDependence thresholdSignature th
 private abbrev incidenceArena : Arena where
   signature := thresholdSignature
   Law T := ∀ {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
-    (M : Finset (Finset (Fin k))) (_ : ∀ i, 0 ≤ w i)
+    (M : Finset (Finset (Fin k)))
     (_ : M.card = 4) (_ : (mixed M).card ≤ 4)
     (_ : ∀ S ∈ M, ∀ U ∈ M, S ⊆ U → S = U)
     (_ : M ⊆ (thresholdSigns w q).image posSet)
@@ -50,7 +50,7 @@ private def starWeights : Fin 4 → ℤ := ![2,1,1,1]
 
 private theorem low_threshold_fails : ¬ incidenceArena.Law lowThreshold := by
   intro h
-  have htotal := h starWeights 1 starAndTriple (by decide) (by decide) (by decide)
+  have htotal := h starWeights 1 starAndTriple (by decide) (by decide)
     (by decide) (by decide) (by decide)
   norm_num [lowThreshold, thresholdSignature, realize, starWeights, Fin.sum_univ_four] at htotal
 
@@ -85,7 +85,7 @@ def incidenceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "fn", "arg", "arg"]
+        "arg", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none

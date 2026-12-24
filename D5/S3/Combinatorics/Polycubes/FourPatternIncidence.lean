@@ -7,7 +7,6 @@
    digest: Classify four minimal feasible rows and constrain repeated incidence columns. -/
 import D5.S3.Combinatorics.Polycubes.MembershipParityFill
 import Mathlib.Combinatorics.SetFamily.LYM
-import Mathlib.Data.Finset.Powerset
 
 /-! Omega original. Weighted threshold incidence on four occupied mixed groups. -/
 set_option autoImplicit false
@@ -397,28 +396,13 @@ private theorem lift_sum (w : Fin k → ℤ) (T : Finset (Fin 4)) :
     ring
 
 private theorem lifted_score (w : Fin k → ℤ) (q : ℤ)
-    (hw : ∀ i, 0 ≤ w i)
     (hsub : M ⊆ (thresholdSigns w q).image posSet)
-    (hgen : ∀ S ∈ (thresholdSigns w q).image posSet, ∃ U ∈ M, U ⊆ S)
-    (S : Finset (Fin 4)) :
-    2 * (∑ j ∈ S, ∑ i ∈ col M e j, w i) ≥ q + (∑ i,w i) - 2 * (∑ i ∈ base M, w i) ↔
-      ∃ U ∈ M.image (fun T => (rowOf M T).map e.toEmbedding), U ⊆ S := by
-  have heq : rowLift M e.toEmbedding S ∈ (thresholdSigns w q).image posSet ↔
-      ∃ U ∈ M.image (fun T => (rowOf M T).map e.toEmbedding), U ⊆ S := by
-    constructor
-    · intro h
-      obtain ⟨T,hT,hTS⟩ := hgen _ h
-      exact ⟨_,mem_image_of_mem _ hT,(rowLift_subset_iff M _ hT S).mp hTS⟩
-    · rintro ⟨U,hU,hUS⟩
-      obtain ⟨T,hT,rfl⟩ := mem_image.mp hU
-      have hTS := (rowLift_subset_iff M _ hT S).mpr hUS
-      rw [threshold_posSet]
-      have hwin := (threshold_posSet w q T).mp (hsub hT)
-      have hm : ∑ j ∈ T, w j ≤ ∑ j ∈ rowLift M e.toEmbedding S, w j := by
-        exact sum_le_sum_of_subset_of_nonneg hTS (fun i _ _ => hw i)
-      omega
-  rw [threshold_posSet,lift_sum] at heq
-  exact Iff.trans (by omega : _ ↔ _) heq
+    (S : Finset (Fin 4)) (h : S ∈ M.image (fun T => (rowOf M T).map e.toEmbedding)) :
+    2 * (∑ j ∈ S, ∑ i ∈ col M e j, w i) ≥ q + (∑ i,w i) - 2 * (∑ i ∈ base M, w i) := by
+  obtain ⟨T,hT,rfl⟩ := mem_image.mp h
+  have hwin := (threshold_posSet w q T).mp (hsub hT)
+  rw [← rowLift_row M e.toEmbedding hT, lift_sum] at hwin
+  omega
 
 private theorem proper_center_loses (w : Fin k → ℤ) (q : ℤ)
     {L : Finset (Fin 4)} (C : Finset (Fin k)) (hC : C ⊂ col M e 0)
@@ -462,7 +446,7 @@ private theorem partial_score (w : Fin k → ℤ) (q : ℤ)
   rw [threshold_posSet,sum_union ((lift_insert M e h0).2.mono_left hC.le),lift_sum] at hLose
   omega
 
-private theorem central_size_in_triangle {k : ℕ} (w : Fin k → ℤ) (q : ℤ) (hw : ∀ i, 0 ≤ w i)
+private theorem central_size_in_triangle {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
     (M : Finset (Finset (Fin k))) (e : mixed M ≃ Fin 4)
     (hsub : M ⊆ (thresholdSigns w q).image posSet)
     (hgen : ∀ S ∈ (thresholdSigns w q).image posSet, ∃ U ∈ M, U ⊆ S)
@@ -473,8 +457,7 @@ private theorem central_size_in_triangle {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
   have hWin (S : Finset (Fin 4))
       (h : S ∈ ({{0},{1,2},{1,3},{2,3}} : Finset (Finset (Fin 4)))) :
       Q ≤ ∑ j ∈ S, f j := by
-    have hh := (lifted_score M e w q hw hsub hgen S).mpr
-      ⟨S,hR.symm ▸ h,Subset.rfl⟩
+    have hh := lifted_score M e w q hsub S (hR.symm ▸ h)
     simpa only [Q,f,← mul_sum] using hh
   have hC : Q ≤ ∑ i ∈ col M e 0, 2*w i := by simpa [f] using hWin {0} (by decide)
   have hPair : Q ≤ f 1 + f 2 := by rw [← sum_pair (by decide : (1 : Fin 4) ≠ 2)]; exact hWin _ (by decide)
@@ -493,7 +476,7 @@ private theorem central_size_in_triangle {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
         (by rw [hR]; decide)
     simpa only [Q,f,sum_singleton,← mul_sum,add_zero] using h
 
-private theorem central_size_in_star {k : ℕ} (w : Fin k → ℤ) (q : ℤ) (hw : ∀ i, 0 ≤ w i)
+private theorem central_size_in_star {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
     (M : Finset (Finset (Fin k))) (e : mixed M ≃ Fin 4)
     (hsub : M ⊆ (thresholdSigns w q).image posSet)
     (hgen : ∀ S ∈ (thresholdSigns w q).image posSet, ∃ U ∈ M, U ⊆ S)
@@ -504,8 +487,7 @@ private theorem central_size_in_star {k : ℕ} (w : Fin k → ℤ) (q : ℤ) (hw
   have hWin (S : Finset (Fin 4))
       (h : S ∈ ({{0,1},{0,2},{0,3},{1,2,3}} : Finset (Finset (Fin 4)))) :
       Q ≤ ∑ j ∈ S, f j := by
-    have hh := (lifted_score M e w q hw hsub hgen S).mpr
-      ⟨S,hR.symm ▸ h,Subset.rfl⟩
+    have hh := lifted_score M e w q hsub S (hR.symm ▸ h)
     simpa only [Q,f,← mul_sum] using hh
   have hC : Q ≤ (∑ i ∈ col M e 0, 2*w i) + f 1 := by
     simpa [f, sum_pair (by decide : (0 : Fin 4) ≠ 1)] using hWin {0,1} (by decide)
@@ -551,32 +533,104 @@ private def reps : Finset Rows :=
 def liftRows (e : Equiv.Perm (Fin 4)) (R : Rows) : Rows :=
   R.image (fun S => S.image e)
 
-private def admissible (R : Rows) : Prop :=
-  (∀ S ∈ R, S.Nonempty ∧ S ≠ univ) ∧
-  (∀ S ∈ R, ∀ T ∈ R, S ⊆ T → S = T)
-
-private instance (R : Rows) : Decidable (admissible R) := by unfold admissible; infer_instance
-
-private def possible : Finset Rows :=
-  (((univ : Finset (Finset (Fin 4))).filter (fun S => S.Nonempty ∧ S ≠ univ)).powersetCard 4).filter admissible
-
-private def canonical : Finset Rows :=
-  (univ : Finset (Equiv.Perm (Fin 4))).biUnion (fun e => reps.image (liftRows e))
+private def peers (S : Finset (Fin 4)) (m : ℕ) : Rows :=
+  univ.filter (fun T => T.card = m ∧ ¬ T ⊆ S ∧ ¬ S ⊆ T)
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 16000 in
-private theorem classification_computation : possible = canonical := by
-  decide
+private theorem with_row (R : Rows) (hcard : R.card = 4)
+    (hproper : ∀ T ∈ R, T.Nonempty ∧ T ≠ univ)
+    (hanti : ∀ T ∈ R, ∀ U ∈ R, T ⊆ U → T = U)
+    (S : Finset (Fin 4)) (hS : S ∈ R) (hs : S.card = 1 ∨ S.card = 3) :
+    ∃ m : ℕ, (m = 1 ∨ m = 2 ∨ m = 3) ∧ R = insert S (peers S m) := by
+  let Q := R.erase S
+  have hQ : Q.card = 3 := by simp [Q,card_erase_of_mem hS,hcard]
+  have hOpp (T : Finset (Fin 4)) (ht : T ∈ Q) : ¬ T ⊆ S ∧ ¬ S ⊆ T := by
+    obtain ⟨hne,hT⟩ := mem_erase.mp ht
+    exact ⟨fun h => hne (hanti _ hT _ hS h),fun h => hne (hanti _ hS _ hT h).symm⟩
+  have hsize (T : Finset (Fin 4)) (ht : T ∈ Q) : 1 ≤ T.card ∧ T.card ≤ 3 := by
+    obtain ⟨hn,hu⟩ := hproper T (mem_of_mem_erase ht)
+    have hlt := card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨subset_univ T,hu⟩)
+    simp only [card_univ,Fintype.card_fin] at hlt
+    exact ⟨card_pos.mpr hn,by omega⟩
+  have hsame (T : Finset (Fin 4)) (ht : T ∈ Q) (U : Finset (Fin 4)) (hu : U ∈ Q) :
+      T.card = U.card := by
+    by_contra hne
+    have hbad : ∀ A B C : Finset (Fin 4), (A.card = 1 ∨ A.card = 3) →
+        ¬ B ⊆ A → ¬ A ⊆ B → ¬ C ⊆ A → ¬ A ⊆ C →
+        B.card ≠ C.card → ¬ B ⊆ C → ¬ C ⊆ B →
+        (univ.filter (fun D : Finset (Fin 4) => ¬ D ⊆ A ∧ ¬ A ⊆ D ∧
+          ¬ D ⊆ B ∧ ¬ B ⊆ D ∧ ¬ D ⊆ C ∧ ¬ C ⊆ D)).card = 0 := by decide
+    have htu : T ≠ U := fun he => hne (congrArg Finset.card he)
+    have hmore : ∃ D ∈ Q, D ≠ T ∧ D ≠ U := by
+      by_contra! h
+      have hle : Q.card ≤ 2 := by
+        have hsub : Q ⊆ {T,U} := fun i hi => by simp; by_cases he : i = T; exact Or.inl he; exact Or.inr (h i hi he)
+        simpa [htu] using card_le_card hsub
+      omega
+    obtain ⟨D,hd,hdt,hdu⟩ := hmore
+    have hcmp (A : Finset (Fin 4)) (ha : A ∈ Q) (B : Finset (Fin 4)) (hb : B ∈ Q)
+        (hne : A ≠ B) : ¬ A ⊆ B := fun h =>
+      hne (hanti _ (mem_of_mem_erase ha) _ (mem_of_mem_erase hb) h)
+    have hnil := hbad S T U hs (hOpp T ht).1 (hOpp T ht).2 (hOpp U hu).1 (hOpp U hu).2 hne
+      (hcmp T ht U hu htu) (hcmp U hu T ht htu.symm)
+    have hmem : D ∈ (univ.filter (fun X : Finset (Fin 4) => ¬ X ⊆ S ∧ ¬ S ⊆ X ∧
+          ¬ X ⊆ T ∧ ¬ T ⊆ X ∧ ¬ X ⊆ U ∧ ¬ U ⊆ X)) := mem_filter.mpr
+      ⟨mem_univ _,(hOpp D hd).1,(hOpp D hd).2,(hcmp D hd T ht hdt),(hcmp T ht D hd hdt.symm),
+        (hcmp D hd U hu hdu),(hcmp U hu D hd hdu.symm)⟩
+    rw [card_eq_zero.mp hnil] at hmem
+    exact notMem_empty _ hmem
+  obtain ⟨T,ht⟩ := card_pos.mp (show 0 < Q.card by omega)
+  have hsub : Q ⊆ peers S T.card := fun U hu => mem_filter.mpr
+      ⟨mem_univ _,hsame U hu T ht,hOpp U hu⟩
+  have hlim : ∀ S : Finset (Fin 4), (S.card = 1 ∨ S.card = 3) →
+      ∀ m : Fin 4, (peers S m).card ≤ 3 := by decide
+  have hsz := hsize T ht
+  have hEq := eq_of_subset_of_card_le hsub ((hlim S hs ⟨T.card,by omega⟩).trans hQ.ge)
+  exact ⟨T.card,by omega,by rw [← hEq]; exact (insert_erase hS).symm⟩
 
+private def pairs : Rows := univ.filter (fun S => S.card = 2)
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 16000 in
 private theorem covers_all (R : Rows) (hcard : R.card = 4) (hnone : ∀ S ∈ R, S.Nonempty ∧ S ≠ univ)
     (hanti : ∀ S ∈ R, ∀ T ∈ R, S ⊆ T → S = T) :
     ∃ e : Equiv.Perm (Fin 4), ∃ P ∈ reps, liftRows e P = R := by
-  have h : R ∈ possible := mem_filter.mpr ⟨mem_powersetCard.mpr
-    ⟨fun S hS => mem_filter.mpr ⟨mem_univ _, hnone S hS⟩, hcard⟩, hnone, hanti⟩
-  rw [classification_computation] at h
-  obtain ⟨e, _, he⟩ := mem_biUnion.mp h
-  obtain ⟨P,hP,hEq⟩ := mem_image.mp he
-  exact ⟨e,P,hP,hEq⟩
+  by_cases h : ∃ S ∈ R, S.card = 1 ∨ S.card = 3
+  · obtain ⟨S,hS,hs⟩ := h
+    obtain ⟨m,hm,heq⟩ := with_row R hcard hnone hanti S hS hs
+    have hrep : ∀ S : Finset (Fin 4), (S.card = 1 ∨ S.card = 3) →
+        ∀ m : Fin 4, (peers S m).card = 3 →
+        ∃ e : Equiv.Perm (Fin 4), ∃ P ∈ reps, liftRows e P = insert S (peers S m) := by decide
+    have hn : (peers S m).card = 3 := by
+      have hnot : S ∉ peers S m := by simp [peers]
+      rw [heq,card_insert_of_notMem hnot] at hcard
+      omega
+    rw [heq]
+    exact hrep S hs ⟨m,by omega⟩ hn
+  · push Not at h
+    have hsub : R ⊆ pairs := by
+      intro S hS
+      obtain ⟨hp,hu⟩ := hnone S hS
+      have hlt := card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨subset_univ S,hu⟩)
+      simp only [card_univ,Fintype.card_fin] at hlt
+      have hne := card_pos.mpr hp
+      have h' := h S hS
+      exact mem_filter.mpr ⟨mem_univ _,by omega⟩
+    have hsize : pairs.card = 6 := by decide
+    have hmiss : (pairs \ R).card = 2 := by rw [card_sdiff_of_subset hsub,hsize,hcard]
+    obtain ⟨A,B,hne,heq⟩ := card_eq_two.mp hmiss
+    have hrep : ∀ A B : Finset (Fin 4), A ∈ pairs → B ∈ pairs → A ≠ B →
+        ∃ e : Equiv.Perm (Fin 4), ∃ P ∈ reps, liftRows e P = pairs \ {A,B} := by decide
+    have hA : A ∈ pairs := (mem_sdiff.mp (heq.symm ▸ (by simp : A ∈ ({A,B} : Rows)))).1
+    have hB : B ∈ pairs := (mem_sdiff.mp (heq.symm ▸ (by simp : B ∈ ({A,B} : Rows)))).1
+    have hr : pairs \ {A,B} = R := by
+      rw [← heq]
+      ext X
+      simp only [mem_sdiff]
+      exact ⟨fun h => by by_contra hn; exact h.2 ⟨h.1,hn⟩,fun hx => ⟨hsub hx,fun h => h.2 hx⟩⟩
+    rw [← hr]
+    exact hrep A B hA hB hne
 
 end FourPatterns
 
@@ -676,7 +730,7 @@ namespace D5.S3.Combinatorics.Polycubes.FourPatternIncidence
 /-- Four minimal threshold sets on at most four mixed patterns have one of five
 reduced shapes. Repeated columns are comparable, and both possible centers are singleton. -/
 theorem classification {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
-    (M : Finset (Finset (Fin k))) (hw : ∀ i, 0 ≤ w i)
+    (M : Finset (Finset (Fin k)))
     (hm : M.card = 4) (hb : (mixed M).card ≤ 4)
     (hanti : ∀ S ∈ M, ∀ U ∈ M, S ⊆ U → S = U)
     (hsub : M ⊆ (thresholdSigns w q).image posSet)
@@ -701,7 +755,7 @@ theorem classification {k : ℕ} (w : Fin k → ℤ) (q : ℤ)
     exact hne (hanti S hS U hU (hsub.trans (empty_subset U))).symm
   · intro e
     obtain ⟨hn,hAllow⟩ := permitted_repeat w q M hsub hgen hanti e
-    exact ⟨hn,hAllow,fun h => le_antisymm (central_size_in_triangle w q hw M e hsub hgen h) (hn 0),
-      fun h => le_antisymm (central_size_in_star w q hw M e hsub hgen h) (hn 0)⟩
+    exact ⟨hn,hAllow,fun h => le_antisymm (central_size_in_triangle w q M e hsub hgen h) (hn 0),
+      fun h => le_antisymm (central_size_in_star w q M e hsub hgen h) (hn 0)⟩
 
 end D5.S3.Combinatorics.Polycubes.FourPatternIncidence

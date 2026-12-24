@@ -20,7 +20,7 @@ internal sealed class FourPatternIncidenceDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Let w be nonnegative integer weights on a finite set of axes and q the signed-score threshold. "
+                    "Let w be integer weights on a finite set of axes and q the signed-score threshold. "
                     + "The four members of M are inclusion-minimal feasible positive sets and every feasible positive set "
                     + "contains a member. Suppose there are at most four mixed membership patterns, counted by b.")),
                 Paragraph(Text(
@@ -31,9 +31,9 @@ internal sealed class FourPatternIncidenceDocument : IScribeDocumentDefinition
                     + "by inclusion of their positive rows. The singleton opposite a triangle and the center of the star "
                     + "each have multiplicity one when the shape is expressed in its respective numbering.")),
                 Paragraph(Text(
-                    "The mixed rows retain inclusion. The Sperner bound forces four groups and the finite antichain "
-                    + "classification leaves six shapes before using weights. The cycle fails because opposite edges "
-                    + "and the diagonals have equal combined weight. An exchange of axes between incomparable repeated "
+                    "The mixed rows retain inclusion. The Sperner bound forces four groups and the antichain "
+                    + "classification leaves six shapes. A singleton or triple forces the other rows to have equal sizes. "
+                    + "For four pairs, the two missing edges either meet or are disjoint. Opposite cycle edges and the two diagonals have equal combined weight, ruling out the cycle. An exchange of axes between incomparable repeated "
                     + "patterns forces opposite strict inequalities on the two weights. A partial substitution in the "
                     + "two center cases also forces opposite strict inequalities."))),
             DescribeRole.Theorem)),

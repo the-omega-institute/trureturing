@@ -70,10 +70,10 @@ private abbrev rectangleArena : Arena where
           ((∃ p, IsStar p) → x none - (gridLevel (signFamily L R D) hS r : ℝ) = ((r/2)%2 : ℕ)) ∧
           ((¬ ∃ p, IsStar p) → x none = (gridLevel (signFamily L R D) hS r : ℝ))) ∧
         (∀ p : mixed M ≃ Fin 4, rows p = FourPatterns.triangleAndSingleton →
-          3 ≤ r → r%2 = 1 →
+          r%2 = 1 →
             let n (i : Fin 4) := (axesAt M (p.symm i).val).card
             let L₁ := leafFloor r n
-            ∀ S : M, x none = offset S - L₁ ∧
+            ∀ S : M, x none = offset S - L₁ - (if r = 1 then 1 else 0) ∧
               (gridLevel (signFamily L R D) hS r : ℝ) = offset S - L₁ - 1)
 
 private def left : Fin 4 → ℕ := fun _ => 1

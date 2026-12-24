@@ -52,9 +52,9 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                     + "For the complements of singletons, two singleton columns bound the real value above the offset "
                     + "by twice the radius, and all four mixed coordinates equal to r attain it.")),
                 Paragraph(Text(
-                    "TriangleValues(M,r,t) applies to a singleton opposite a triangle at odd r at least three. "
-                    + "With L the largest leaf multiplicity, the values of t and P(r) above the offset are "
-                    + "minus L and minus L minus one. The singleton and the opposite edge average to minus "
+                    "TriangleValues(M,r,t) applies to a singleton opposite a triangle at odd r. "
+                    + "With L the largest leaf multiplicity, P(r) above the offset is minus L minus one. "
+                    + "At r equal to one all coordinates are fixed and the singleton attains that value for both scores. For odd r at least three, the singleton and the opposite edge average to at most minus "
                     + "the largest leaf. The center two and the leaves at their lower endpoints attain the "
                     + "real bound. Grid parity excludes that value, and the center one realizes the next score.")),
                 Paragraph(Text(

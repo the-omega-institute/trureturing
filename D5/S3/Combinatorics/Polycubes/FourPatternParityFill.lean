@@ -376,9 +376,9 @@ private theorem allowed_triangle (L : Finset (Fin 4))
 private theorem triangle_scores (r : ℕ) (n : Fin 4 → ℕ)
     (hn : ∀ i, 0 < n i) (h0 : n 0 = 1)
     (hAllowed : Allowed FourPatterns.triangleAndSingleton (univ.filter (fun i => 1 < n i)))
-    (hr : 3 ≤ r) (ho : r%2 = 1) :
+    (ho : r%2 = 1) :
     let L : ℤ := (n 1:ℤ) + n 2 + n 3 - 2
-    Scores r n FourPatterns.triangleAndSingleton (-(L:ℝ)) (-L-1) := by
+    Scores r n FourPatterns.triangleAndSingleton (-(L:ℝ) - if r = 1 then 1 else 0) (-L-1) := by
   intro L
   let A := univ.filter (fun i => 1 < n i)
   have single (i : Fin 4) (hi : i ∉ A) : n i = 1 := by
@@ -405,17 +405,23 @@ private theorem triangle_scores (r : ℕ) (n : Fin 4 → ℕ)
   have hL : (L:ℝ) = n 1 + (n 2:ℝ) + n 3 - 2 := by dsimp [L]; push_cast; rfl
   have hN (i : Fin 4) : (n i:ℤ) ≤ (n i:ℤ)*r := by
     exact le_mul_of_one_le_right (by positivity) (by omega)
-  have hP : (r:ℤ) ≥ 3 := by omega
-  refine ⟨⟨![(2:ℝ),n 1,n 2,n 3],?_,?_⟩,?_,⟨![1,(n 1:ℤ),n 2,n 3],?_,?_⟩,?_⟩
+  let c : ℝ := if r = 1 then 1 else 2
+  refine ⟨⟨![c,n 1,n 2,n 3],?_,?_⟩,?_,⟨![1,(n 1:ℤ),n 2,n 3],?_,?_⟩,?_⟩
   · intro i
     have h := hN i
-    fin_cases i <;> simp [h0,ho] at h ⊢ <;> first | exact_mod_cast h | omega
+    fin_cases i <;> simp [h0,ho] at h ⊢
+    · have hbound : (1 : ℝ) ≤ r := by exact_mod_cast (by omega : 1 ≤ r)
+      by_cases hr : r = 1
+      · simpa [c, hr]
+      · have htwo : (2 : ℝ) ≤ r := by exact_mod_cast (by omega : 2 ≤ r)
+        simp [c, hr, htwo]
+    all_goals exact_mod_cast h
   · intro S hS
     simp only [FourPatterns.triangleAndSingleton,mem_insert,mem_singleton] at hS
     have h1' : (1:ℝ) ≤ n 1 := by exact_mod_cast h₁
     have h2' : (1:ℝ) ≤ n 2 := by exact_mod_cast h₂
     have h3' : (1:ℝ) ≤ n 3 := by exact_mod_cast h₃
-    rcases hS with rfl|rfl|rfl|rfl <;> norm_num [row_expr] <;> linarith
+    rcases hS with rfl|rfl|rfl|rfl <;> norm_num [row_expr,c] <;> split <;> linarith
   · intro t x hx hs
     have b := (hx 1).1
     have c := (hx 2).1
@@ -426,7 +432,12 @@ private theorem triangle_scores (r : ℕ) (n : Fin 4 → ℕ)
     have s₂ := hs {1,3} (by decide)
     have s₃ := hs {1,2} (by decide)
     norm_num [row_expr] at s₀ s₁ s₂ s₃
-    rcases hmax with h|h|h <;> rw [h] <;> push_cast <;> linarith
+    split
+    · rename_i hr
+      have ha := (hx 0).2
+      simp [h0,hr] at ha
+      linarith
+    · rcases hmax with h|h|h <;> rw [h] <;> push_cast <;> linarith
   · intro i
     have h := hN i
     fin_cases i <;> simp [h0,ho,parityOK] at h ⊢ <;> omega
@@ -715,18 +726,17 @@ theorem rectangle_four_patterns {d k : ℕ} (L₀ R : Fin d → ℕ) (D r : ℕ)
           ((∃ p, IsStar p) → x none - (gridLevel (signFamily L₀ R D) hS r : ℝ) = ((r/2)%2 : ℕ)) ∧
           ((¬ ∃ p, IsStar p) → x none = (gridLevel (signFamily L₀ R D) hS r : ℝ))) ∧
         (∀ p : mixed M ≃ Fin 4, rows p = FourPatterns.triangleAndSingleton →
-          3 ≤ r → r%2 = 1 →
+          r%2 = 1 →
             let n (i : Fin 4) := (axesAt M (p.symm i).val).card
             let L := leafFloor r n
-            ∀ S : M, x none = offset S - L ∧
+            ∀ S : M, x none = offset S - L - (if r = 1 then 1 else 0) ∧
               (gridLevel (signFamily L₀ R D) hS r : ℝ) = offset S - L - 1) := by
   classical
   intro T F hMF hgen a offset K sharp rows IsStar
   have hM : M.Nonempty := card_pos.mp (by omega)
-  have hw : ∀ i, 0 ≤ (marginGap L₀ R ∘ e) i := fun i => abs_nonneg _
   obtain ⟨hMixed,hEmpty,⟨p,hR⟩,hAll⟩ :=
     FourPatternIncidence.classification (marginGap L₀ R ∘ e)
-      (2 * (D : ℤ) - baseCapacity L₀ R) M hw hm hb hanti hMF hgen
+      (2 * (D : ℤ) - baseCapacity L₀ R) M hm hb hanti hMF hgen
   have hDist : (bilateralAxes L₀ R).card < D := by
     have hGap : (∑ i, marginGap L₀ R (e i)) =
         ∑ i ∈ bilateralAxes L₀ R, |(L₀ i : ℤ) - R i| := by
@@ -956,12 +966,12 @@ theorem rectangle_four_patterns {d k : ℕ} (L₀ R : Fin d → ℕ) (D r : ℕ)
     · rintro ⟨q,hq⟩
       exact (hStar q hq).2.2 hr
     · exact fun h => hOther p hR (Or.inr ⟨hr,fun he => h ⟨p,he⟩⟩)
-  · intro q hq hr ho n L S
+  · intro q hq ho n L S
     obtain ⟨hn,hAllow,hCenter,_⟩ := hAll q
     change Allowed (rows q) _ at hAllow
     rw [hq] at hAllow
     have hc := hCenter hq
-    have ht := hScores q _ hq _ _ (triangle_scores r n hn hc hAllow hr ho) S
+    have ht := hScores q _ hq _ _ (triangle_scores r n hn hc hAllow ho) S
     have hL : L = (n 1:ℤ) + n 2 + n 3 - 2 := by
       let A := univ.filter (fun i => 1 < n i)
       have single (i : Fin 4) (hi : i ∉ A) : n i = 1 := by
