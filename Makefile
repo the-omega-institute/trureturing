@@ -301,13 +301,7 @@ else ifneq ($(filter 1,$(lean_custom_v4) $(lean_candidate_v4)),)
 else ifeq ($(lean_publish_with_tools),)
 	@MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/public-cache-preflight exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" trureturing-compiler-publication public-production-preflight "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
 else
-	@if [[ "$$LEAN_CACHE_MODE" == verification && "$$LEAN_CACHE_PUBLISH_ONLY" == 1 && "$$LEAN_CACHE_INDEXED" == 1 && "$$LEAN_CACHE_PUBLISHER" != bundle ]]; then \
-	  MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
-	    exec mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" \
-	      trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; \
-	fi; \
-	exec /bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
-
+	$(error $(component_required))
 endif
 
 ifeq ($(LEAN_COMPILER_CACHE),bundle)
@@ -337,22 +331,14 @@ else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
 
-ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
-lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- $(env_in_directory) "$(CURDIR)" trureturing-lean-slot run
-endif
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped: report_inspector := $(if $(protected_report_inspector),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
 ifneq ($(or $(protected_report_inspector),$(report_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(report_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
-else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
-	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@$(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
-		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
-		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
-		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
+	$(error $(component_required))
 endif
 
 ifneq ($(strip $(LEAN_TARGETS)),)
