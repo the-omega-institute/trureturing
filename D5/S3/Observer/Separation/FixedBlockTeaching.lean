@@ -25,10 +25,10 @@ universe u v w
 
 variable {I : Type u} {X : I → Type v} {Y : Type w}
 
-/-- Every block matters somewhere hit the full product. -/
+/-- Every block matters somewhere on the full product. -/
 def FullySensitive (F : Realized X Y) : Prop := ∀ i, i ∈ sensitive F.val
 
-/-- Point labels hit the sample determine the target among the allowed candidates. -/
+/-- Point labels on the sample determine the target among the allowed candidates. -/
 def Teaches (P : Realized X Y → Prop) (F : Realized X Y) (S : Finset (∀ i, X i)) : Prop :=
   ∀ G, P G → (∀ x ∈ S, G.val x = F.val x) → G = F
 
