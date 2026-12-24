@@ -326,7 +326,7 @@ private theorem scaled_halfspace_subtract_vertex {ι V J : Type*}
   intro i hi
   rw [map_smul, smul_eq_mul]
   exact mul_le_mul_of_nonneg_left (hvertex i hi l) (hnonneg' i hi)
-private theorem exists_parity_probe {ι : Type*} (r : ℕ) (y : ι → ℤ)
+theorem exists_parity_probe {ι : Type*} (r : ℕ) (y : ι → ℤ)
     (hbox : ∀ i, |y i| ≤ (r : ℤ))
     (hparity : ∀ i, Even (y i + (r : ℤ))) :
     ∃ t : ι → Fin (r+1), ∀ i, y i = 2*(t i).val - (r : ℤ) := by
