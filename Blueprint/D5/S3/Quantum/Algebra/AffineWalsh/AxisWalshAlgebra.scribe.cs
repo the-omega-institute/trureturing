@@ -7,7 +7,7 @@ internal sealed class AxisWalshAlgebraDocument : IScribeDocumentDefinition
     private const string Gid = "D5/S3/Quantum/Algebra/AffineWalsh/AxisWalshAlgebra";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The single-axis affine action in Walsh coordinates.",
+        "The single-axis affine action in Walsh coordinates over a field of characteristic zero.",
         H("The one-axis affine image is the full Walsh lower block algebra"),
         Blocks(
             Describe.Lean(

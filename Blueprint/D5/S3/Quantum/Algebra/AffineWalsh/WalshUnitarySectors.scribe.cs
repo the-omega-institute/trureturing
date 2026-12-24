@@ -18,11 +18,16 @@ internal sealed class WalshUnitarySectorsDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
+                        "Let the matrix be complex and square, indexed by cell words. "
+                        + "Support inclusion together with the adjoint times the matrix equaling "
+                        + "the identity is equivalent to the matrix, after reindexing by sector, "
+                        + "being the block diagonal of a unique family of sector unitaries.")),
+                    Paragraph(Text(
                         "On each axis, a zero Walsh coordinate of the output forces a zero "
                         + "coordinate of the input for any allowed entry. This makes the matrix "
-                        + "triangular by the two corresponding coordinate classes. Its inverse "
-                        + "has the same triangular form. For a unitary, the inverse is the adjoint, "
-                        + "which forces the other off-diagonal block to vanish.")),
+                        + "triangular by the two corresponding coordinate classes. Unitarity "
+                        + "makes it invertible, and its inverse has the same triangular form. "
+                        + "The inverse is also the adjoint, so the other off-diagonal block vanishes.")),
                     Paragraph(Text(
                         "Applying this argument on all axes leaves precisely the sectors with "
                         + "identical Walsh support. Every block must be unitary, and independent "
