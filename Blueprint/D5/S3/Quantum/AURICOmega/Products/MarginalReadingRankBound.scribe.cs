@@ -55,6 +55,12 @@ internal sealed class MarginalReadingRankBoundDocument : IScribeDocumentDefiniti
     private static Formula Bound { get; } =
         Seq(D(1), Sp, Plus, Sp, Superscript(D(2), Seq(N, Sp, Minus, Sp, D(1))), Sp, RankFactor);
 
+    private static Formula Slope { get; } = Seq(Operatorname, Grp(F.Id("slope")), Open, N, Close);
+
+    private static Formula ParityWeight { get; } = Seq(Operatorname, Grp(F.Id("parityWeight")), Open, N, Close);
+
+    private static Formula DualPoly(Formula size) => Seq(Operatorname, Grp(F.Id("dualPoly")), Pair(N, size));
+
     private static Formula Congruent(byte residue) => Seq(N, Sp, Equiv, Sp, D(residue), Sp, Pmod, Grp(D(4)));
 
     private static Formula Rank { get; } =
@@ -117,9 +123,101 @@ internal sealed class MarginalReadingRankBoundDocument : IScribeDocumentDefiniti
                         + "or 3. The subtraction is the subtraction of natural numbers, truncated at "
                         + "zero; this matters only for N = 0, where the factor is 0. For N = 1, ..., 8 "
                         + "the factor is 4, 8, 12, 18, 24, 24, 28 and 38, and the bound "
-                        + "1 + 2^(N - 1) rankFactor(N) of the next theorem takes the values 5, 17, 49, "
-                        + "145, 385, 769, 1793 and 4865."))),
+                        + "1 + 2^(N - 1) rankFactor(N) of the theorem on the rank of a fair law below takes "
+                        + "the values 5, 17, 49, 145, 385, 769, 1793 and 4865."))),
                 DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-slope"),
+                DeclarationHandle.Create(Prefix + "slope"),
+                H("The slope of the comparison polynomial"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Slope, Sp, Eq, Sp,
+                    Begin, Grp(F.Id("cases")),
+                    D(5), Sp, Amp, Sp, Congruent(0), Sp, Lor, Sp, Congruent(1), Comma, RowBreak,
+                    D(4), Sp, Amp, Sp, F.Text, Grp(F.Id("otherwise")),
+                    End, Grp(F.Id("cases")), Comma, Quad, Sp, N, Sp, InMacro, Sp, Naturals))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The slope is the integer 5 when N leaves remainder 0 or 1 on division by 4, and 4 "
+                        + "when it leaves remainder 2 or 3."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-parity-weight"),
+                DeclarationHandle.Create(Prefix + "parityWeight"),
+                H("The parity weight of the comparison polynomial"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    ParityWeight, Sp, Eq, Sp,
+                    Begin, Grp(F.Id("cases")),
+                    D(2), Sp, Amp, Sp, Congruent(0), Comma, RowBreak,
+                    D(1), Sp, Amp, Sp, Congruent(1), Comma, RowBreak,
+                    D(0), Sp, Amp, Sp, F.Text, Grp(F.Id("otherwise")),
+                    End, Grp(F.Id("cases")), Comma, Quad, Sp, N, Sp, InMacro, Sp, Naturals))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The parity weight is the integer 2 when N is divisible by 4, 1 when N leaves "
+                        + "remainder 1 on division by 4, and 0 otherwise. It is the coefficient of the sign "
+                        + "(-1)^k in the comparison polynomial."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-polynomial"),
+                DeclarationHandle.Create(Prefix + "dualPoly"),
+                H("The comparison polynomial"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    DualPoly(SmallK), Sp, Eq, Sp, Slope, Sp,
+                    Open, D(2), Sp, SmallK, Sp, Minus, Sp, N, Close, Sp, Plus, Sp,
+                    ParityWeight, Sp, Superscript(Seq(Open, Minus, D(1), Close), SmallK),
+                    Comma, Quad, Sp, N, Comma, Sp, SmallK, Sp, InMacro, Sp, Naturals))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For natural numbers N and k the comparison polynomial is the integer s (2 k - N) + p "
+                        + "(-1)^k with the slope s and the parity weight p of the two previous definitions. The "
+                        + "bound on the rank rests on comparing 2^(N - 1) dualPoly(N, k) with the weight 4^k of "
+                        + "a set of k cells."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-polynomial-zero"),
+                DeclarationHandle.Create(Prefix + "dualPoly_zero"),
+                H("The comparison polynomial at the empty set"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, AtLeastOne,
+                    DualPoly(D(0)), Sp, Eq, Sp, Minus, RankFactor))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For N >= 1 the value of the comparison polynomial at k = 0 is p - s N, which is "
+                        + "-rankFactor(N) in each residue class of N modulo 4. This is where the factor of the "
+                        + "rank bound comes from. For N = 0 the value is 2 while rankFactor(0) = 0, because the "
+                        + "subtraction in the definition of rankFactor is truncated."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-excess"),
+                DeclarationHandle.Create(Prefix + "empty_mul_rank_eq"),
+                H("The exact excess of the rank over the bound"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, AtLeastOne,
+                    Forall, Sp, C, Colon, Superscript(D(2), FinN), Sp, To, Sp, Reals, Comma, Sp,
+                    Operatorname, Grp(F.Id("IsFairLaw")), Open, C, Close, Sp, Implies, Esc,
+                    Value(Emptyset), Sp, Rank, Sp, Eq, Sp, Value(Emptyset), Sp, Open, Bound, Close, Sp, Plus, Sp,
+                    PowK(Seq(N, Sp, Minus, Sp, D(1))), Sp, ParityWeight, Sp,
+                    FlipValue(FinN), Esc, Plus, Sp,
+                    Subscript(Sum, Seq(S, Sp, Subseteq, Sp, FinN, Comma, Sp, D(0), Sp, Lt, Sp, Value(S), Comma, Sp,
+                        S, Sp, Neq, Sp, Emptyset)), Sp,
+                    Open, Superscript(D(4), Card(S)), Sp, Value(Emptyset), Sp, Minus, Sp,
+                    PowK(Seq(N, Sp, Minus, Sp, D(1))), Sp, DualPoly(Card(S)), Sp, Value(S), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For every fair law c on N >= 1 cells, the weight of the empty set times the rank equals "
+                        + "the weight of the empty set times 1 + 2^(N - 1) rankFactor(N), plus a multiple of the "
+                        + "flip value at the set of all cells, plus one term for each nonempty set S of positive "
+                        + "weight. Here dualPoly(N, k) = s (2 k - N) + p (-1)^k is the comparison polynomial "
+                        + "with slope s and parity weight p = parityWeight(N). The identity follows by summing "
+                        + "dualPoly(N, |S|) c(S) over all sets: the terms s (2 |S| - N) cancel because fairness "
+                        + "gives total weight one and mean set size N/2, and the terms with (-1)^|S| add up to the "
+                        + "flip value. No sign condition on the flip values is used.")),
+                    Paragraph(Text(
+                        "The last sum is nonnegative when no set is heavier than the empty set, because "
+                        + "2^(N - 1) dualPoly(N, k) <= 4^k; the multiple of the flip value is nonnegative when "
+                        + "that flip value is."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-law"),
                 DeclarationHandle.Create(Prefix + "rank_lower_bound"),
                 H("The rank of a fair law is at least 1 + 2^(N - 1) rankFactor(N)"),

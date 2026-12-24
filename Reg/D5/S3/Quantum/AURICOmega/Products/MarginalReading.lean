@@ -5,12 +5,12 @@ import Reg.Support.DependentFamily
 /-! Source-bound audits of the marginal readings of several unit-quaternion cells.
 
 The audited observations are the Gram form of a kernel indexed by a finite type, as a function
-of its coefficients; the reading of two configurations that differ in one cell, as a function
-of the second value in that cell; the flip mixture of a marginal reading, as a function of the
-reading; and the least flip value, as a function of the reading. Each rejected law replaces the
-observation by a constant. The constant one reading of zero cells and the single-cell reading
-of one cell are marginal readings and supply the counterexamples for the last three; the zero
-kernel on a one-point type supplies the one for the Gram form. -/
+of its coefficients; the reading of two configurations that differ in one cell, as a function of
+the second value in that cell; the flip mixture of a marginal reading, as a function of the
+second configuration; and the least flip value, as a function of the reading. Each rejected law
+replaces the observation by a constant. The constant one reading of zero cells and the
+single-cell reading of one cell are marginal readings and supply the counterexamples for the
+last three; the zero kernel on a one-point type supplies the one for the Gram form. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReading
 
@@ -246,15 +246,12 @@ def gram_nonneg_of_fintype_registration :
   familyRecord := none
   options := #[] }
 
-/-! The flip mixture of a marginal reading, as a function of the reading. -/
+/-! The flip mixture of a marginal reading, as a function of the second configuration. -/
 namespace FlipMixture
 
-/-- The number of cells and the two configurations. -/
-abbrev Params := Σ N : ℕ, Σ _ : Fin N → unitary ℍ[ℝ], Fin N → unitary ℍ[ℝ]
-
 abbrev signature : Signature where
-  Params := Params
-  State p := (Fin p.1 → unitary ℍ[ℝ]) → (Fin p.1 → unitary ℍ[ℝ]) → ℝ
+  Params := Σ N : ℕ, Σ _ : ((Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ), Fin N → unitary ℍ[ℝ]
+  State p := Fin p.1 → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -263,9 +260,9 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p κ => ∑ A : Finset (Fin p.1), κ 1 (signFlip A) *
-    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.1 a) (p.2.2 a)
-      else quaternionModel.kappa (p.2.1 a) (p.2.2 a)) (fun e => nomatch e)
+  realize signature (fun _ p y => ∑ A : Finset (Fin p.1), p.2.1 1 (signFlip A) *
+    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.2 a) (y a)
+      else quaternionModel.kappa (p.2.2 a) (y a)) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -273,7 +270,7 @@ def constant : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {κ : (Fin N → unitary ℍ[ℝ]) → (Fin N → unitary ℍ[ℝ]) → ℝ},
-    IsMarginalReading κ → ∀ (x y : Fin N → unitary ℍ[ℝ]), κ x y = r.readout () ⟨N, x, y⟩ κ
+    IsMarginalReading κ → ∀ (x y : Fin N → unitary ℍ[ℝ]), κ x y = r.readout () ⟨N, κ, x⟩ y
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -283,9 +280,9 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, 1, 1⟩, fun _ _ => 0, fun _ _ => 1, fun h => ?_⟩
-  simp only [actual, realize, zero_mul, one_mul, Finset.sum_const_zero] at h
-  simp at h
+  refine ⟨⟨1, fun x y => quaternionModel.kappa (x 0) (y 0), 1⟩, fun _ => -1, fun _ => 1, fun h => ?_⟩
+  exact kappa_one_neg_one_ne (((isMarginalReading_cell.eq_sum_flip 1 fun _ => -1).trans h).trans
+    (isMarginalReading_cell.eq_sum_flip 1 fun _ => 1).symm)
 
 def source_registration : Registration arena (type_of% @IsMarginalReading.eq_sum_flip) where
   actual := actual
@@ -315,9 +312,9 @@ def IsMarginalReading.eq_sum_flip_registration :
   realization := .source FlipMixture.arena ⟨FlipMixture.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FlipMixture.signature (fun _ p κ => ∑ A : Finset (Fin p.1), κ 1 (signFlip A) *
-    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.1 a) (p.2.2 a)
-      else quaternionModel.kappa (p.2.1 a) (p.2.2 a)) (fun e => nomatch e))
+  readout := some (realize FlipMixture.signature (fun _ p y => ∑ A : Finset (Fin p.1), p.2.1 1 (signFlip A) *
+    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.2 a) (y a)
+      else quaternionModel.kappa (p.2.2 a) (y a)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -325,16 +322,17 @@ def IsMarginalReading.eq_sum_flip_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReading
     definition := none
-    coordinates := #[0, 3, 4]
+    coordinates := #[0, 1, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 /-! The least flip value of a marginal reading, as a function of the reading. -/
 namespace LeastFlip

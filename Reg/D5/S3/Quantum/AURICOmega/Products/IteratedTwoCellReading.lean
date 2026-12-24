@@ -5,13 +5,13 @@ import Reg.Support.DependentFamily
 /-! Source-bound audits of the reading of `N` unit-quaternion cells obtained by folding the
 two-cell rule over the single-cell readings.
 
-The audited observations are the permuted second configuration `y ∘ σ` in the order
-invariance, as a function of the configuration; the denominator `1 + ε` of the closed form; the
-parameter of the joint reading that the reading of two cells equals; the weights
-`iteratedWeight ε N` of the mixture expansion, as a function of the parameter; the condition
-`N ≤ 1 ∨ ε ≤ 1 ∧ ∑ j ∈ [1, N), ((1 - ε) / 2) ^ j ≤ 1` for a fixed number of cells; and the
-condition `0 ≤ ε ∧ ε ≤ 1` for all numbers of cells. Each rejected law replaces the observation
-by a constant. -/
+The audited observations are the permuted second configuration `y ∘ σ` in the order invariance,
+as a function of the configuration; the denominator `1 + ε` of the closed form; the parameter of
+the joint reading that the reading of two cells equals; the weights `iteratedWeight ε N` of the
+mixture expansion, as a function of the parameter; the sum `∑ j ∈ [1, N), ((1 - ε) / 2) ^ j` in
+the condition for a fixed number of cells, as a function of that number; and the iterated
+reading itself, as a function of the first configuration, in the condition for all numbers of
+cells. Each rejected law replaces the observation by a constant. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.IteratedTwoCellReading
 
@@ -380,43 +380,42 @@ def iteratedReading_eq_mixture_registration :
   options := #[] }
 
 
-/-! The condition for a fixed number of cells. -/
+/-! The sum in the condition for a fixed number of cells, as a function of the number of cells. -/
 namespace FixedCells
 
 abbrev signature : Signature where
-  Params := ℕ
-  State _ := ℝ
+  Params := ℝ
+  State _ := ℕ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ N ε => N ≤ 1 ∨ ε ≤ 1 ∧ ∑ j ∈ Finset.Ico 1 N, ((1 - ε) / 2) ^ j ≤ 1)
-    (fun e => nomatch e)
+  realize signature (fun _ ε N => ∑ j ∈ Finset.Ico 1 N, ((1 - ε) / 2) ^ j) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ (ε : ℝ) (N : ℕ), IsMarginalReading (iteratedReading ε N) ↔ r.readout () N ε
+  Law r := ∀ (ε : ℝ) (N : ℕ), IsMarginalReading (iteratedReading ε N) ↔
+    N ≤ 1 ∨ ε ≤ 1 ∧ r.readout () ε N ≤ 1
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 := (isMarginalReading_iteratedReading_iff 2 2).1 ((h 2 2).2 trivial)
+  have h0 := (isMarginalReading_iteratedReading_iff (-3) 2).1
+    ((h (-3) 2).2 (Or.inr ⟨by norm_num, zero_le_one⟩))
   norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨2, 0, 2, fun h => ?_⟩
-  have h' : (2 ≤ 1 ∨ (0 : ℝ) ≤ 1 ∧ ∑ j ∈ Finset.Ico 1 2, ((1 - (0 : ℝ)) / 2) ^ j ≤ 1) =
-      (2 ≤ 1 ∨ (2 : ℝ) ≤ 1 ∧ ∑ j ∈ Finset.Ico 1 2, ((1 - (2 : ℝ)) / 2) ^ j ≤ 1) := h
-  have h0 := cast h' (Or.inr ⟨by norm_num, by norm_num⟩)
-  norm_num at h0
+  refine ⟨-1, 1, 2, ?_⟩
+  change ∑ j ∈ Finset.Ico 1 1, ((1 - (-1 : ℝ)) / 2) ^ j ≠ ∑ j ∈ Finset.Ico 1 2, ((1 - (-1 : ℝ)) / 2) ^ j
+  norm_num
 
 def source_registration : Registration arena (type_of% @isMarginalReading_iteratedReading_iff) where
   actual := actual
@@ -446,7 +445,7 @@ def isMarginalReading_iteratedReading_iff_registration :
   realization := .source FixedCells.arena ⟨FixedCells.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FixedCells.signature (fun _ N ε => N ≤ 1 ∨ ε ≤ 1 ∧ ∑ j ∈ Finset.Ico 1 N, ((1 - ε) / 2) ^ j ≤ 1) (fun e => nomatch e))
+  readout := some (realize FixedCells.signature (fun _ ε N => ∑ j ∈ Finset.Ico 1 N, ((1 - ε) / 2) ^ j) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -454,10 +453,10 @@ def isMarginalReading_iteratedReading_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.IteratedTwoCellReading
     definition := none
-    coordinates := #[1]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -466,41 +465,44 @@ def isMarginalReading_iteratedReading_iff_registration :
   options := #[] }
 
 
-/-! The condition for all numbers of cells. -/
+
+/-! The iterated reading, as a function of the first configuration. -/
 namespace AllCells
 
 abbrev signature : Signature where
-  Params := Unit
-  State _ := ℝ
+  Params := Σ _ : ℝ, ℕ
+  State p := Fin p.2 → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ p := (Fin p.2 → unitary ℍ[ℝ]) → ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ ε => 0 ≤ ε ∧ ε ≤ 1) (fun e => nomatch e)
+  realize signature (fun _ p x => iteratedReading p.1 p.2 x) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ ε : ℝ, (∀ N, IsMarginalReading (iteratedReading ε N)) ↔ r.readout () () ε
+  Law r := ∀ ε : ℝ, (∀ N, IsMarginalReading (r.readout () ⟨ε, N⟩)) ↔ 0 ≤ ε ∧ ε ≤ 1
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 := (forall_isMarginalReading_iteratedReading_iff 2).1 ((h 2).2 trivial)
+  have h0 : (0 : ℝ) = quaternionModel.kappa 1 1 :=
+    ((h 0).2 ⟨le_rfl, zero_le_one⟩ 1).marginal 0 1
+  rw [quaternionModel.kappa_self] at h0
   norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨(), 0, 2, fun h => ?_⟩
-  have h' : (0 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ 1) = (0 ≤ (2 : ℝ) ∧ (2 : ℝ) ≤ 1) := h
-  have h0 := cast h' (by norm_num)
-  norm_num at h0
+  refine ⟨⟨0, 1⟩, 1, fun _ => -1, fun h => ?_⟩
+  have h' : iteratedReading 0 1 1 (fun _ => -1) = iteratedReading 0 1 (fun _ => -1) fun _ => -1 :=
+    congrFun h fun _ => -1
+  simp [iteratedReading, twoCellRule, quaternionModel.kappa_self, kappa_one_neg_one] at h'
 
 def source_registration : Registration arena (type_of% @forall_isMarginalReading_iteratedReading_iff) where
   actual := actual
@@ -530,7 +532,7 @@ def forall_isMarginalReading_iteratedReading_iff_registration :
   realization := .source AllCells.arena ⟨AllCells.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize AllCells.signature (fun _ _ ε => 0 ≤ ε ∧ ε ≤ 1) (fun e => nomatch e))
+  readout := some (realize AllCells.signature (fun _ p x => iteratedReading p.1 p.2 x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -538,16 +540,17 @@ def forall_isMarginalReading_iteratedReading_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.IteratedTwoCellReading
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "arg"]
+      path := #["body", "fn", "arg", "body", "arg"]
       stateBinder := 0
-      functionOperand := false
+      functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 
 end

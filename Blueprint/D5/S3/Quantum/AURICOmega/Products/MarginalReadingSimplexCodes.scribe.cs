@@ -176,10 +176,10 @@ internal sealed class MarginalReadingSimplexCodesDocument : IScribeDocumentDefin
                         + "N = 2 mod 4 and N + 1 = 2^k if N = 3 mod 4. The exponents too small for a window "
                         + "are excluded by N >= 1 and the residue of N, so N lies in a window.")),
                     Paragraph(Text(
-                        "Checked by hand and not part of the formal statement: for N = 9, the first number "
-                        + "of cells outside the windows, the bound is 1 + 2^8 * 44 = 11265 and the least "
-                        + "rank is 12289 = 1 + 3 * 4^6. It is attained by the uniform law on the four sets "
-                        + "empty, {1, ..., 6}, {1, 2, 3, 7, 8, 9}, {4, ..., 9}; that no smaller rank occurs "
-                        + "was found by an exact search with rational certificates."))),
+                        "For N = 9, the first number of cells outside the windows, the bound is "
+                        + "1 + 2^8 * 44 = 11265. The page on the gap outside the windows proves that the rank "
+                        + "is then at least 11265 + 4^5 = 12289. Checked by hand and not part of the formal "
+                        + "statement: this value 12289 = 1 + 3 * 4^6 is attained by the uniform law on the "
+                        + "four sets empty, {1, ..., 6}, {1, 2, 3, 7, 8, 9}, {4, ..., 9}."))),
                 DescribeRole.Theorem))));
 }

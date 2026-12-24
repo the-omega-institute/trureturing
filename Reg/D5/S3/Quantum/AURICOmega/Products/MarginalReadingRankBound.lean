@@ -11,7 +11,11 @@ feature map of a nonnegative marginal reading and in the equality case of the ra
 two bounds the rejected law replaces the observation by the constant `6` and fails on the product
 reading of one cell, whose least feature rank is `5`. In the equality case it replaces the
 observation by the constant `25` and fails on the uniform law on all four sets of two cells,
-whose rank is `25`, whose code has `4` members and for which `N + 2 = 4` is not `2 * 4`. -/
+whose rank is `25`, whose code has `4` members and for which `N + 2 = 4` is not `2 * 4`.
+
+Two further statements are audited with the constant `0`, which fails for one cell: the value
+`-rankFactor N` of the comparison polynomial at zero, and the bound inside the exact formula for
+the excess of the rank, both as a function of `N`. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
 
@@ -312,6 +316,180 @@ def eq_rank_bound_registration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The value `-rankFactor N` of the comparison polynomial at zero, as a function of `N`. -/
+namespace PolynomialZero
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℤ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ N => -(rankFactor N : ℤ)) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ}, 1 ≤ N → dualPoly N 0 = r.readout () () N
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 : dualPoly 1 0 = 0 := h le_rfl
+  exact absurd h0 (by decide)
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨(), 0, 1, ?_⟩
+  change -(rankFactor 0 : ℤ) ≠ -(rankFactor 1 : ℤ)
+  decide
+
+def source_registration : Registration arena (type_of% @dualPoly_zero) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@dualPoly_zero, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end PolynomialZero
+
+def dualPoly_zero_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@dualPoly_zero) (Realization PolynomialZero.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound.dualPoly_zero_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound.PolynomialZero.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨PolynomialZero.arena⟩
+  objectArena := .source ⟨PolynomialZero.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source PolynomialZero.arena ⟨PolynomialZero.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize PolynomialZero.signature (fun _ _ N => -(rankFactor N : ℤ)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+/-! The bound in the exact formula for the excess of the rank, as a function of `N`. -/
+namespace ExcessIdentity
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ N => 1 + 2 ^ (N - 1) * rankFactor N) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ}, 1 ≤ N → ∀ {c : Finset (Fin N) → ℝ}, IsFairLaw c →
+    c ∅ * ((∑ S with 0 < c S, 4 ^ S.card : ℕ) : ℝ) =
+      c ∅ * ((r.readout () () N : ℕ) : ℝ) +
+        2 ^ (N - 1) * parityWeight N * mixture c 1 (signFlip Finset.univ) +
+        ∑ S with 0 < c S ∧ S ≠ ∅,
+          (4 ^ S.card * c ∅ - 2 ^ (N - 1) * dualPoly N S.card * c S)
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have hcl : ∀ S ∈ (Finset.univ : Finset (Finset (Fin 1))), ∀ T ∈ Finset.univ, S ∆ T ∈ Finset.univ :=
+    fun _ _ _ _ => Finset.mem_univ _
+  have hc : IsFairLaw (codeLaw (Finset.univ : Finset (Finset (Fin 1)))) :=
+    (isFairLaw_codeLaw_iff hcl).2 fun a => ⟨{a}, Finset.mem_univ _, Finset.mem_singleton_self a⟩
+  have h0 : 0 < codeLaw (Finset.univ : Finset (Finset (Fin 1))) ∅ := by simp [codeLaw]
+  have h1 := (h le_rfl hc).symm.trans (empty_mul_rank_eq le_rfl hc)
+  have h2 := mul_left_cancel₀ h0.ne' (add_right_cancel (add_right_cancel h1))
+  have h3 : (0 : ℕ) = 1 + 2 ^ (1 - 1) * rankFactor 1 := Nat.cast_injective h2
+  exact absurd h3 (by decide)
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  exact ⟨(), 1, 2, by decide⟩
+
+def source_registration : Registration arena (type_of% @empty_mul_rank_eq) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@empty_mul_rank_eq, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end ExcessIdentity
+
+def empty_mul_rank_eq_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@empty_mul_rank_eq) (Realization ExcessIdentity.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound.empty_mul_rank_eq_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound.ExcessIdentity.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨ExcessIdentity.arena⟩
+  objectArena := .source ⟨ExcessIdentity.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source ExcessIdentity.arena ⟨ExcessIdentity.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize ExcessIdentity.signature (fun _ _ N => 1 + 2 ^ (N - 1) * rankFactor N) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingRankBound
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

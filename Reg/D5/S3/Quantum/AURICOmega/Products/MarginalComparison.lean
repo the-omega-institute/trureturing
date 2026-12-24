@@ -6,11 +6,11 @@ import Reg.Support.DependentFamily
 overlaps.
 
 The audited observations are the combination of the flip values with the product weights of the
-single-cell readings, as a function of the weights; the description of the pairs of
-configurations that read one, as a function of the weights; and the condition on the weights
-under which the mixture is the reading of a ternary comparison structure. Each rejected law
-replaces the observation by a constant, which fails for zero cells: the weight one on the empty
-set gives the reading one, and the weight zero gives no comparison structure. -/
+single-cell readings, as a function of the second configuration; and the flip value
+`mixture c 1 (signFlip A)`, as a function of the set `A`, in the description of the pairs of
+configurations that read one and in the condition on the weights under which the mixture is the
+reading of a ternary comparison structure. Each rejected law replaces the observation by the
+constant zero, which fails for zero cells and the weight one on the empty set. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalComparison
 
@@ -32,15 +32,12 @@ private theorem mixture_zero (c : Finset (Fin 0) → ℝ) (x y : Fin 0 → unita
     mixture c x y = c ∅ := by
   rw [mixture, Fintype.sum_subsingleton _ ∅, Finset.prod_empty, mul_one]
 
-/-! The combination of the flip values, as a function of the weights. -/
+/-! The combination of the flip values, as a function of the second configuration. -/
 namespace FlipExpansion
 
-/-- The number of cells and the two configurations. -/
-abbrev Params := Σ N : ℕ, Σ _ : Fin N → unitary ℍ[ℝ], Fin N → unitary ℍ[ℝ]
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, Σ _ : Finset (Fin N) → ℝ, Fin N → unitary ℍ[ℝ]
+  State p := Fin p.1 → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -49,9 +46,9 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => ∑ A : Finset (Fin p.1), mixture c 1 (signFlip A) *
-    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.1 a) (p.2.2 a)
-      else quaternionModel.kappa (p.2.1 a) (p.2.2 a)) (fun e => nomatch e)
+  realize signature (fun _ p y => ∑ A : Finset (Fin p.1), mixture p.2.1 1 (signFlip A) *
+    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.2 a) (y a)
+      else quaternionModel.kappa (p.2.2 a) (y a)) (fun e => nomatch e)
 
 def constant : Realization signature :=
   realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
@@ -59,7 +56,7 @@ def constant : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ) (x y : Fin N → unitary ℍ[ℝ]),
-    mixture c x y = r.readout () ⟨N, x, y⟩ c
+    mixture c x y = r.readout () ⟨N, c, x⟩ y
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
@@ -70,9 +67,11 @@ theorem rejected : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, 1, 1⟩, fun _ => 0, fun _ => 1, fun h => ?_⟩
-  simp only [actual, realize, mixture_zero, Fintype.sum_subsingleton _ (∅ : Finset (Fin 0))] at h
-  simp at h
+  refine ⟨⟨1, fun S => if S = {0} then 1 else 0, 1⟩, signFlip ∅, signFlip {0}, fun h => ?_⟩
+  have h' := ((mixture_eq_sum_flip (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip ∅)).trans h).trans
+    (mixture_eq_sum_flip (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip {0})).symm
+  rw [mixture_one_flip, mixture_one_flip] at h'
+  norm_num at h'
 
 def source_registration : Registration arena (type_of% @mixture_eq_sum_flip) where
   actual := actual
@@ -102,9 +101,9 @@ def mixture_eq_sum_flip_registration :
   realization := .source FlipExpansion.arena ⟨FlipExpansion.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize FlipExpansion.signature (fun _ p c => ∑ A : Finset (Fin p.1), mixture c 1 (signFlip A) *
-    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.1 a) (p.2.2 a)
-      else quaternionModel.kappa (p.2.1 a) (p.2.2 a)) (fun e => nomatch e))
+  readout := some (realize FlipExpansion.signature (fun _ p y => ∑ A : Finset (Fin p.1), mixture p.2.1 1 (signFlip A) *
+    ∏ a, if a ∈ A then 1 - quaternionModel.kappa (p.2.2 a) (y a)
+      else quaternionModel.kappa (p.2.2 a) (y a)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -112,10 +111,10 @@ def mixture_eq_sum_flip_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalComparison
     definition := none
-    coordinates := #[0, 2, 3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -123,51 +122,46 @@ def mixture_eq_sum_flip_registration :
   familyRecord := none
   options := #[] }
 
-/-! The pairs of configurations that read one, as a function of the weights. -/
+
+/-! The flip values in the description of the pairs that read one, as a function of the set. -/
 namespace ReadOne
 
-/-- The number of cells and the two configurations. -/
-abbrev Params := Σ N : ℕ, Σ _ : Fin N → unitary ℍ[ℝ], Fin N → unitary ℍ[ℝ]
-
 abbrev signature : Signature where
-  Params := Params
-  State p := Finset (Fin p.1) → ℝ
+  Params := Σ N : ℕ, (Finset (Fin N) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p c => ∃ A : Finset (Fin p.1), mixture c 1 (signFlip A) = 1 ∧
-    ∀ a, (∃ S, a ∈ S ∧ 0 < c S) → p.2.2 a = p.2.1 a * signFlip A a) (fun e => nomatch e)
+  realize signature (fun _ p A => mixture p.2 1 (signFlip A)) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {c : Finset (Fin N) → ℝ}, (∀ S, 0 ≤ c S) → ∑ S, c S = 1 →
-    ∀ x y : Fin N → unitary ℍ[ℝ], mixture c x y = 1 ↔ r.readout () ⟨N, x, y⟩ c
+    ∀ x y : Fin N → unitary ℍ[ℝ], mixture c x y = 1 ↔ ∃ A, r.readout () ⟨N, c⟩ A = 1 ∧
+      ∀ a, (∃ S, a ∈ S ∧ 0 < c S) → y a = x a * signFlip A a
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h0 := h (N := 0) (c := fun _ => 1) (fun _ => zero_le_one) (by simp) 1 1
-  rw [mixture_zero] at h0
-  simp [constant, realize] at h0
+  obtain ⟨A, hA, -⟩ := (h (N := 0) (c := fun _ => 1) (fun _ => zero_le_one) (by simp) 1 1).1
+    (mixture_zero _ _ _)
+  have h0 : (0 : ℝ) = 1 := hA
+  norm_num at h0
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨⟨0, 1, 1⟩, fun _ => 1, fun _ => 0, fun h => ?_⟩
-  have h' : (∃ A : Finset (Fin 0), mixture (fun _ => 1) 1 (signFlip A) = 1 ∧
-      ∀ a, (∃ S, a ∈ S ∧ (0 : ℝ) < 1) → (1 : Fin 0 → unitary ℍ[ℝ]) a = (1 : Fin 0 → unitary ℍ[ℝ]) a * signFlip A a) =
-      (∃ A : Finset (Fin 0), mixture (fun _ => 0) 1 (signFlip A) = 1 ∧
-      ∀ a, (∃ S, a ∈ S ∧ (0 : ℝ) < 0) → (1 : Fin 0 → unitary ℍ[ℝ]) a = (1 : Fin 0 → unitary ℍ[ℝ]) a * signFlip A a) := h
-  obtain ⟨A, hA, -⟩ := cast h' ⟨∅, mixture_zero _ _ _, fun a => a.elim0⟩
-  rw [mixture_zero] at hA
-  norm_num at hA
+  refine ⟨⟨1, fun S => if S = {0} then 1 else 0⟩, ∅, {0}, fun h => ?_⟩
+  have h' : mixture (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip ∅) = mixture (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip {0}) := h
+  rw [mixture_one_flip, mixture_one_flip] at h'
+  norm_num at h'
 
 def source_registration : Registration arena (type_of% @mixture_eq_one_iff) where
   actual := actual
@@ -197,8 +191,7 @@ def mixture_eq_one_iff_registration :
   realization := .source ReadOne.arena ⟨ReadOne.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize ReadOne.signature (fun _ p c => ∃ A : Finset (Fin p.1), mixture c 1 (signFlip A) = 1 ∧
-    ∀ a, (∃ S, a ∈ S ∧ 0 < c S) → p.2.2 a = p.2.1 a * signFlip A a) (fun e => nomatch e))
+  readout := some (realize ReadOne.signature (fun _ p A => mixture p.2 1 (signFlip A)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -206,10 +199,10 @@ def mixture_eq_one_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalComparison
     definition := none
-    coordinates := #[0, 4, 5]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 1
+      path := #["body", "body", "body", "body", "body", "body", "arg", "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -217,55 +210,50 @@ def mixture_eq_one_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The condition on the weights realized by a comparison structure. -/
+
+/-! The flip values in the condition realized by a comparison structure, as a function of the set. -/
 namespace Criterion
 
 abbrev signature : Signature where
-  Params := ℕ
-  State N := Finset (Fin N) → ℝ
+  Params := Σ N : ℕ, (Finset (Fin N) → ℝ)
+  State p := Finset (Fin p.1)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ c => (∀ S, 0 ≤ c S) ∧ (∀ A, 0 ≤ mixture c 1 (signFlip A)) ∧
-    ∀ A, mixture c 1 (signFlip A) = 1 ↔ A = ∅) (fun e => nomatch e)
+  realize signature (fun _ p A => mixture p.2 1 (signFlip A)) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} (c : Finset (Fin N) → ℝ),
-    (∃ C : TernaryComparison (Fin N → unitary ℍ[ℝ]), C.kappa = mixture c) ↔ r.readout () N c
+    (∃ C : TernaryComparison (Fin N → unitary ℍ[ℝ]), C.kappa = mixture c) ↔
+      (∀ S, 0 ≤ c S) ∧ (∀ A, 0 ≤ mixture c 1 (signFlip A)) ∧
+        ∀ A, r.readout () ⟨N, c⟩ A = 1 ↔ A = ∅
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  have h2 := ((exists_ternaryComparison_mixture_iff (N := 0) fun _ => 0).1
-    ((h fun _ => 0).2 trivial)).2.2 ∅
-  rw [mixture_zero] at h2
+  have h1 := (exists_ternaryComparison_mixture_iff (N := 0) fun _ => 1).2 ⟨fun _ => zero_le_one,
+    fun A => by rw [mixture_zero]; norm_num,
+    fun A => by simp only [mixture_zero, Subsingleton.elim A ∅]⟩
+  have h2 : (0 : ℝ) = 1 := (((h (N := 0) fun _ => 1).1 h1).2.2 ∅).2 rfl
   norm_num at h2
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨0, fun _ => 1, fun _ => 0, fun h => ?_⟩
-  have h' : ((∀ S : Finset (Fin 0), (0 : ℝ) ≤ 1) ∧
-      (∀ A, 0 ≤ mixture (fun _ => 1) 1 (signFlip A)) ∧
-        ∀ A, mixture (fun _ => 1) 1 (signFlip A) = 1 ↔ A = ∅) =
-      ((∀ S : Finset (Fin 0), (0 : ℝ) ≤ 0) ∧
-      (∀ A, 0 ≤ mixture (fun _ => 0) 1 (signFlip A)) ∧
-        ∀ A, mixture (fun _ => 0) 1 (signFlip A) = 1 ↔ A = ∅) := h
-  have h1 := (cast h' ⟨fun _ => zero_le_one, fun A => by rw [mixture_zero]; norm_num,
-    fun A => by simp only [mixture_zero, Subsingleton.elim A ∅]⟩).2.2 ∅
-  rw [mixture_zero] at h1
-  norm_num at h1
+  refine ⟨⟨1, fun S => if S = {0} then 1 else 0⟩, ∅, {0}, fun h => ?_⟩
+  have h' : mixture (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip ∅) = mixture (fun S : Finset (Fin 1) => if S = {0} then (1 : ℝ) else 0) 1 (signFlip {0}) := h
+  rw [mixture_one_flip, mixture_one_flip] at h'
+  norm_num at h'
 
-def source_registration :
-    Registration arena (type_of% @exists_ternaryComparison_mixture_iff) where
+def source_registration : Registration arena (type_of% @exists_ternaryComparison_mixture_iff) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@exists_ternaryComparison_mixture_iff, constant, rejected⟩
@@ -293,8 +281,7 @@ def exists_ternaryComparison_mixture_iff_registration :
   realization := .source Criterion.arena ⟨Criterion.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize Criterion.signature (fun _ _ c => (∀ S, 0 ≤ c S) ∧ (∀ A, 0 ≤ mixture c 1 (signFlip A)) ∧
-    ∀ A, mixture c 1 (signFlip A) = 1 ↔ A = ∅) (fun e => nomatch e))
+  readout := some (realize Criterion.signature (fun _ p A => mixture p.2 1 (signFlip A)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -302,16 +289,17 @@ def exists_ternaryComparison_mixture_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalComparison
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "arg"]
-      stateBinder := 1
+      path := #["body", "body", "arg", "arg", "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 end
 

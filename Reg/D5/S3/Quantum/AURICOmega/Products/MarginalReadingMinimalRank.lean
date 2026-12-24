@@ -8,9 +8,9 @@ three cells.
 
 The audited observations are: the least feature rank `∑ S with 0 < c S, 4 ^ |S|`, as a function
 of the weights, in the bound by a set of positive weight and in the two-cell and three-cell
-characterizations; and the statement that the reading is the tensor reading, respectively the
-even reading, as a function of the reading. Each rejected law replaces the observation by a
-constant and fails on the product reading of one, two or three cells. -/
+characterizations; and the value `κ x y` that a feature map of dimension 17 or 49 has to
+represent, as a function of the second configuration. Each rejected law replaces the observation
+by a constant and fails on the product reading of one, two or three cells. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
 
@@ -47,10 +47,6 @@ private theorem product_law (N : ℕ) :
   refine ⟨c, hc, fun A => hm ▸ h0 1 (signFlip A), ?_⟩
   obtain ⟨φ, hφ⟩ := (least_feature_rank hc.nonneg).1
   exact (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank N).2 ⟨φ, fun x y => hm ▸ hφ x y⟩
-
-/-- The value of the tensor reading of two cells at the configuration of ones and itself. -/
-private theorem tensorReading_two_one : tensorReading 2 1 1 = 1 := by
-  simp [tensorReading]
 
 /-! The least feature rank, as a function of the weights, in the bound by a set of positive
 weight. -/
@@ -317,47 +313,48 @@ def rank_eq_fortyNine_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The statement that a reading of two cells is the tensor reading, as a function of the
-reading. -/
+/-! The reading to be represented by a feature map, as a function of the second configuration. -/
 namespace TensorTwo
 
 abbrev signature : Signature where
-  Params := Unit
-  State _ := (Fin 2 → unitary ℍ[ℝ]) → (Fin 2 → unitary ℍ[ℝ]) → ℝ
+  Params := Σ _ : ((Fin 2 → unitary ℍ[ℝ]) → (Fin 2 → unitary ℍ[ℝ]) → ℝ), Fin 2 → unitary ℍ[ℝ]
+  State _ := Fin 2 → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ κ => κ = tensorReading 2) (fun e => nomatch e)
+  realize signature (fun _ p y => p.1 p.2 y) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {κ : (Fin 2 → unitary ℍ[ℝ]) → (Fin 2 → unitary ℍ[ℝ]) → ℝ}, IsMarginalReading κ →
     (∀ x y, 0 ≤ κ x y) →
-      ((∃ φ : (Fin 2 → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin 17), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) ↔
-        r.readout () () κ)
+      ((∃ φ : (Fin 2 → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin 17),
+          ∀ x y, r.readout () ⟨κ, x⟩ y = ⟪φ x, φ y⟫_ℝ) ↔
+        κ = tensorReading 2)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨φ, hφ⟩ := (h (product_facts 2).1 (product_facts 2).2).2 trivial
-  have h25 := (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank 2).2 ⟨φ, hφ⟩
-  norm_num at h25
+  obtain ⟨hκ, h0⟩ := product_facts 2
+  have h1 := (h hκ h0).1 ⟨fun _ => 0, fun _ _ => (inner_zero_left _).symm⟩
+  obtain ⟨φ, hφ⟩ := (exists_feature_seventeen_iff hκ h0).2 h1
+  have h2 := (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank 2).2 ⟨φ, hφ⟩
+  norm_num at h2
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨(), tensorReading 2, fun _ _ => 0, fun h => ?_⟩
-  have h' : (tensorReading 2 = tensorReading 2) = ((fun _ _ => (0 : ℝ)) = tensorReading 2) := h
-  have h1 := congrFun (congrFun (cast h' rfl) 1) 1
-  rw [tensorReading_two_one] at h1
-  norm_num at h1
+  refine ⟨⟨fun _ y => (y 0 : ℍ[ℝ]).re, 1⟩, 1, fun _ => -1, ?_⟩
+  change ((1 : unitary ℍ[ℝ]) : ℍ[ℝ]).re ≠ ((-1 : unitary ℍ[ℝ]) : ℍ[ℝ]).re
+  rw [Unitary.coe_neg, OneMemClass.coe_one, Quaternion.re_neg, Quaternion.re_one]
+  norm_num
 
 def source_registration : Registration arena (type_of% @exists_feature_seventeen_iff) where
   actual := actual
@@ -387,7 +384,7 @@ def exists_feature_seventeen_iff_registration :
   realization := .source TensorTwo.arena ⟨TensorTwo.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize TensorTwo.signature (fun _ _ κ => κ = tensorReading 2) (fun e => nomatch e))
+  readout := some (realize TensorTwo.signature (fun _ p y => p.1 p.2 y) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -395,10 +392,10 @@ def exists_feature_seventeen_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 4]
     readouts := #[{
-      path := #["body", "body", "body", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "fn", "arg", "arg", "body", "body", "body", "fn", "arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -406,54 +403,52 @@ def exists_feature_seventeen_iff_registration :
   familyRecord := none
   options := #[] }
 
-/-! The statement that a reading of three cells is the even reading, as a function of the
-reading. -/
+
+/-! The reading to be represented by a feature map, as a function of the second configuration. -/
 namespace EvenThree
 
 abbrev signature : Signature where
-  Params := Unit
-  State _ := (Fin 3 → unitary ℍ[ℝ]) → (Fin 3 → unitary ℍ[ℝ]) → ℝ
+  Params := Σ _ : ((Fin 3 → unitary ℍ[ℝ]) → (Fin 3 → unitary ℍ[ℝ]) → ℝ), Fin 3 → unitary ℍ[ℝ]
+  State _ := Fin 3 → unitary ℍ[ℝ]
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ κ => κ = fun x y =>
-    (1 + ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ +
-      ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ +
-      ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ) / 4) (fun e => nomatch e)
+  realize signature (fun _ p y => p.1 p.2 y) (fun e => nomatch e)
 
 def constant : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ {κ : (Fin 3 → unitary ℍ[ℝ]) → (Fin 3 → unitary ℍ[ℝ]) → ℝ}, IsMarginalReading κ →
     (∀ x y, 0 ≤ κ x y) →
-      ((∃ φ : (Fin 3 → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin 49), ∀ x y, κ x y = ⟪φ x, φ y⟫_ℝ) ↔
-        r.readout () () κ)
+      ((∃ φ : (Fin 3 → unitary ℍ[ℝ]) → EuclideanSpace ℝ (Fin 49),
+          ∀ x y, r.readout () ⟨κ, x⟩ y = ⟪φ x, φ y⟫_ℝ) ↔
+        κ = fun x y =>
+          (1 + ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ +
+            ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ +
+            ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ) / 4)
 
 theorem rejected : ¬ arena.Law constant := by
   intro h
-  obtain ⟨φ, hφ⟩ := (h (product_facts 3).1 (product_facts 3).2).2 trivial
-  have h125 := (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank 3).2 ⟨φ, hφ⟩
-  norm_num at h125
+  obtain ⟨hκ, h0⟩ := product_facts 3
+  have h1 := (h hκ h0).1 ⟨fun _ => 0, fun _ _ => (inner_zero_left _).symm⟩
+  obtain ⟨φ, hφ⟩ := (exists_feature_fortyNine_iff hκ h0).2 h1
+  have h2 := (_root_.D5.S3.Quantum.AURICOmega.Products.QuaternionProductFeatureRank.least_feature_rank 3).2 ⟨φ, hφ⟩
+  norm_num at h2
 
 theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  refine ⟨(), fun x y =>
-    (1 + ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ +
-      ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ +
-      ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ) / 4,
-    fun _ _ => 0, fun h => ?_⟩
-  have h1 := congrFun (congrFun (cast h rfl).symm (1 : Fin 3 → unitary ℍ[ℝ]))
-    (1 : Fin 3 → unitary ℍ[ℝ])
-  simp at h1
-  norm_num at h1
+  refine ⟨⟨fun _ y => (y 0 : ℍ[ℝ]).re, 1⟩, 1, fun _ => -1, ?_⟩
+  change ((1 : unitary ℍ[ℝ]) : ℍ[ℝ]).re ≠ ((-1 : unitary ℍ[ℝ]) : ℍ[ℝ]).re
+  rw [Unitary.coe_neg, OneMemClass.coe_one, Quaternion.re_neg, Quaternion.re_one]
+  norm_num
 
 def source_registration : Registration arena (type_of% @exists_feature_fortyNine_iff) where
   actual := actual
@@ -483,10 +478,7 @@ def exists_feature_fortyNine_iff_registration :
   realization := .source EvenThree.arena ⟨EvenThree.source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize EvenThree.signature (fun _ _ κ => κ = fun x y =>
-    (1 + ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ +
-      ⟪(x 0 : ℍ[ℝ]), (y 0 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ +
-      ⟪(x 1 : ℍ[ℝ]), (y 1 : ℍ[ℝ])⟫_ℝ * ⟪(x 2 : ℍ[ℝ]), (y 2 : ℍ[ℝ])⟫_ℝ) / 4) (fun e => nomatch e))
+  readout := some (realize EvenThree.signature (fun _ p y => p.1 p.2 y) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -494,16 +486,17 @@ def exists_feature_fortyNine_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Products.MarginalReadingMinimalRank
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 4]
     readouts := #[{
-      path := #["body", "body", "body", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "fn", "arg", "arg", "body", "body", "body", "fn", "arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
 
 end
 

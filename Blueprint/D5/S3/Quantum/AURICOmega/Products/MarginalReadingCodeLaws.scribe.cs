@@ -88,6 +88,10 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
             Card(Seq(OpenBrace, Cell, Sp, InMacro, Sp, S, Sp, Mid, Sp, Cell, Sp, InMacro, Sp, set, CloseBrace)),
             Close);
 
+    private static Formula MeetSign(Formula set) =>
+        Superscript(Seq(Open, Minus, D(1), Close),
+            Card(Seq(OpenBrace, Cell, Sp, InMacro, Sp, set, Sp, Mid, Sp, Cell, Sp, InMacro, Sp, A, CloseBrace)));
+
     private static Formula CodeSum { get; } =
         Seq(Subscript(Sum, Seq(S, Sp, InMacro, Sp, K)), Sp, Superscript(D(4), Card(S)));
 
@@ -122,6 +126,44 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
                         + "difference (S minus T) union (T minus S) is the support of the sum of two code "
                         + "words over the field with two elements."))),
                 DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-code-laws-sign"),
+                DeclarationHandle.Create(Prefix + "neg_one_pow_symmDiff"),
+                H("The sign of a symmetric difference"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, ForallSets(S), ForallSets(T), ForallSets(A), Esc,
+                    MeetSign(SymmDiff(S, T)), Sp, Eq, Sp, MeetSign(S), Sp, MeetSign(T)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a fixed set A of cells the sign (-1)^|S cap A| turns the symmetric difference of "
+                        + "two sets into the product of their signs. The sign is the product over the cells of "
+                        + "A of -1 on the cells of S and 1 elsewhere; a cell in both S and T contributes "
+                        + "(-1)(-1) = 1, which is its contribution to the symmetric difference."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-code-laws-signed-sum"),
+                DeclarationHandle.Create(Prefix + "sum_sign"),
+                H("The signed sum over a linear code"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    CellsN, Families,
+                    Closed, Sp, Implies, Sp, ForallSets(A), Esc,
+                    Subscript(Sum, Seq(S, Sp, InMacro, Sp, K)), Sp, MeetSign(S), Sp, Eq, Sp,
+                    Begin, Grp(F.Id("cases")),
+                    Card(K), Sp, Amp, Sp, Forall, Sp, S, Sp, InMacro, Sp, K, Comma, Sp, EvenMeet(A), Comma, RowBreak,
+                    D(0), Sp, Amp, Sp, F.Text, Grp(F.Id("otherwise")),
+                    End, Grp(F.Id("cases"))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a family K closed under symmetric difference the signs (-1)^|S cap A| of the "
+                        + "members add up to |K| when every member meets A in an even number of cells and to "
+                        + "zero otherwise. If some member S_0 meets A in an odd number of cells, the map "
+                        + "sending S to the symmetric difference of S and S_0 is an involution of K that "
+                        + "changes the sign, so the sum equals its negative. For K empty both sides are zero.")),
+                    Paragraph(Text(
+                        "Closure is needed; this example is checked by hand and not part of the formal "
+                        + "statement. For two cells and K = {empty set, {0}, {1}} the signs at A = {0} add up "
+                        + "to 1 - 1 + 1 = 1."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-code-laws-flip"),
                 DeclarationHandle.Create(Prefix + "mixture_one_flip_codeLaw"),
                 H("Flip values of a code law"),
@@ -139,9 +181,8 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
                     Paragraph(Text(
                         "For a linear code K the flip value of its code law at a set A, the sum over the "
                         + "members S of K of (-1)^|S cap A| divided by |K|, is 1 when every member meets A in "
-                        + "an even number of cells and 0 otherwise. If some member S_0 meets A in an odd "
-                        + "number of cells, the map sending S to the symmetric difference of S and S_0 is an "
-                        + "involution of K that changes the sign (-1)^|S cap A|, so the signed sum is zero.")),
+                        + "an even number of cells and 0 otherwise. This is the previous theorem divided by "
+                        + "|K|.")),
                     Paragraph(Text(
                         "Both hypotheses are needed; these examples are checked by hand and not part of the "
                         + "formal statement. For K empty the flip value is 0 at every A while the condition is "
@@ -209,8 +250,9 @@ internal sealed class MarginalReadingCodeLawsDocument : IScribeDocumentDefinitio
                         + "whose sizes are fixed there, and the page on simplex-type codes proves that the "
                         + "bound is attained exactly when 2^K - 3 <= N <= 2^K for some K >= 2. For N = 9 the "
                         + "equality case requires 12 = 2^(k + 1), which is impossible, so the bound "
-                        + "1 + 2^8 * 44 = 11265 is not attained. Checked by hand and not part of the formal "
-                        + "statement: an exact search found the least rank 12289 for N = 9. Whether the codes "
+                        + "1 + 2^8 * 44 = 11265 is not attained. The page on the gap outside the windows "
+                        + "proves that the rank for N = 9 is at least 12289, and gives a law with this rank as "
+                        + "an example checked by hand and not part of the formal statement. Whether the codes "
                         + "above are the only linear codes with these sizes, up to renaming the cells, is not "
                         + "proved here."))),
                 DescribeRole.Theorem),
