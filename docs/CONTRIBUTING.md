@@ -539,7 +539,16 @@ on `PATH` and set `MISE_PYTHON_VERSION=3.12.16` for nested mise commands.
 source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.8.pr.915/tools-213.pack
 source_sha256=c1e004a41de6de59e1a6f835359b460f4ef5dd2b2fa06727dda8898ef7bc82cf
 tools_revision=1f15b5e0ea79822d37f45d67c7374513f420974b
-host_revision=$(git rev-parse HEAD) &&
+(
+  if test -n "${GIT_DIR+x}${GIT_WORK_TREE+x}${GIT_INDEX_FILE+x}" ||
+     test -n "${GIT_COMMON_DIR+x}${GIT_OBJECT_DIRECTORY+x}${GIT_ALTERNATE_OBJECT_DIRECTORIES+x}" ||
+     test -n "${GIT_CONFIG_COUNT+x}${GIT_CONFIG_PARAMETERS+x}${GIT_NAMESPACE+x}" ||
+     test -n "${GIT_SHALLOW_FILE+x}${GIT_QUARANTINE_PATH+x}${GIT_PREFIX+x}"; then
+    echo "Unset Git repository overrides before preparing the private solution." >&2
+    exit 2
+  fi
+) &&
+  host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
   git clone --quiet --local --no-checkout . "$solution_checkout" &&
   git -C "$solution_checkout" checkout --quiet --detach "$host_revision" &&
