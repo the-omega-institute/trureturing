@@ -16,17 +16,6 @@ permissions:
 
 env:
   STRATALINT_CACHE_WRITES: 'false'
-  JUDGE_LOCKFILES: |
-    tools/StrataLint.Cli/packages.lock.json
-    tools/StrataLint.Configuration/packages.lock.json
-    tools/StrataLint.Engine/packages.lock.json
-    tools/StrataLint.Engineering/packages.lock.json
-    tools/StrataLint.Runtime/packages.lock.json
-    tools/StrataLint.FileMap/packages.lock.json
-    tools/StrataLint.Lean/packages.lock.json
-    tools/StrataLint.Scribe/packages.lock.json
-    tools/StrataLint.TestEvidence/packages.lock.json
-    tools/Trureturing.Truth/packages.lock.json
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -44,7 +33,7 @@ jobs:
       report: ${{ steps.detect.outputs.report }}
     steps:
       # Check out the CI selection contract and the component pins used by this job.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
@@ -56,7 +45,7 @@ jobs:
             /Meta/ci-units.json
             /Meta/ci-unit-definition/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/required-job-checkout
@@ -85,7 +74,7 @@ jobs:
             exit 1
           fi
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -120,15 +109,14 @@ jobs:
       binding: ${{ steps.resolved_binding.outputs.binding }}
       source_status: ${{ steps.prefix.outputs.source_status }}
       continuation: ${{ steps.prefix.outputs.continuation }}
-      judge_key: ${{ steps.judge_key.outputs.key }}
       compute_remaining: ${{ steps.remainder.outputs.compute_remaining }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -137,9 +125,7 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/detected-job-checkout
@@ -160,20 +146,19 @@ jobs:
         id: generation_tests
         shell: bash
         run: |
-          if grep -zEq '^(Meta/staged-compiler-check/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(publisher-dispatch|report-publisher-facts|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(bind-compiler-checkpoints|test-scoped-report-entry)\.sh$|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             echo "selected=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check out the pinned Release test fixture
         if: steps.generation_tests.outputs.selected == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: the-omega-institute/trureturing-tools
-          ref: ddcebd49d549ca1d7069c7adcd13cf923ea6252f
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: e7fb2297302d5a093619e3510409eebd101bbbd7
           path: build/report-release-test-fixture
           sparse-checkout: |
-            /.github/scripts/worktree-tests/test_lean_module_remote.py
-            /.github/scripts/worktree-tests/lean_release_test_service.py
-            /LICENSE
+            /tests/fixtures/lean_release_test_service.py
+            /tests/fixtures/LICENSE
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Verify the changed generation transport
@@ -181,21 +166,30 @@ jobs:
         env:
           GENERATION_TESTS: ${{ steps.generation_tests.outputs.selected }}
         run: |
-          if [[ "$GENERATION_TESTS" == true ]]; then
+          if grep -zEq '^\.github/(scripts/(test-)?release-asset-cleanup\.py|workflows/(ci-current|ci-report-deployment)\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+            python3 -B .github/scripts/test-release-asset-cleanup.py
+          fi
+          if [[ "$GENERATION_TESTS" == true ]]; then (
+            fixture_path="$GITHUB_WORKSPACE/build/report-release-test-fixture/tests/fixtures:$GITHUB_WORKSPACE/.github/scripts"
+            workspace="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/final-report-seed exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"
+            export STRATALINT_LEAN_PRODUCER_DLL="${workspace%/*}/managed/StrataLint.Lean.dll"
+            export PYTHONPATH="${workspace%/*}/tools/scripts/worktree${PYTHONPATH:+:$PYTHONPATH}"
+            fixture_path="$fixture_path:$PYTHONPATH"
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
             python3 -B .github/scripts/test-report-backlog.py
-            PYTHONPATH="$GITHUB_WORKSPACE/build/report-release-test-fixture/.github/scripts/worktree-tests:$GITHUB_WORKSPACE/.github/scripts" python3 -B -c 'import test_lean_module_remote; from runpy import run_path; run_path(".github/scripts/test-report-cache-backfill.py", run_name="__main__")'
+            PYTHONPATH="$fixture_path" python3 -B -c 'import lean_module_cache, lean_module_remote, lean_release_test_service; from runpy import run_path; run_path(".github/scripts/test-report-cache-backfill.py", run_name="__main__")'
             python3 -B .github/scripts/test-report-deployment.py
             python3 -B .github/scripts/test-report-coordinator.py
-            PYTHONPATH="$GITHUB_WORKSPACE/build/report-release-test-fixture/.github/scripts/worktree-tests:$GITHUB_WORKSPACE/.github/scripts" python3 -B -c 'import test_lean_module_remote; from runpy import run_path; run_path(".github/scripts/test-report-progress.py", run_name="__main__")'
+            PYTHONPATH="$fixture_path" python3 -B -c 'import lean_module_cache, lean_module_remote, lean_release_test_service; from runpy import run_path; run_path(".github/scripts/test-report-progress.py", run_name="__main__")'
             python3 -B .github/scripts/test-report-scheduling.py
             python3 -B .github/scripts/test-restore-report-progress.py
+            bash .github/scripts/test-scoped-report-entry.sh "$workspace"
             python3 -B .github/scripts/test-seed-final-reports.py
-          fi
-          if grep -zEq '^(Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          ); fi
+          if grep -zEq '^(Meta/compiler-ready/mise\.toml|Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_command|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
@@ -203,74 +197,23 @@ jobs:
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$RUNNER_TEMP/omega-product-toolchain-path"
             PATH="$(tail -n 1 "$RUNNER_TEMP/omega-product-toolchain-path"):$PATH" python3 -B .github/scripts/test-omega-current-products.py
           fi
-          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake|omega_package)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_unit_worker.py
           fi
-          if grep -zEq '^(src/D5Checks/(host_lake|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(host_lake|omega_package|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
-      - name: Cache the tools used by the protected base snapshot
-        env:
-          BASE: ${{ needs.detect.outputs.base }}
-        run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - id: nuget
-        run: |
-          packages="$(dotnet nuget locals global-packages --list --force-english-output)"
-          echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
-      - name: Restore the NuGet packages read-only
-        uses: actions/cache/restore@v5
-        with:
-          path: ${{ steps.nuget.outputs.path }}
-          key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
-      - name: Install the pinned Git index digest reader
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          working_directory: Meta/judge-cache-index
-          install_args: http:chrono-cache
-      - id: judge_key
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          JUDGE_INPUTS: |
-            Meta/tools-release.json
-            .editorconfig
-            .globalconfig
-            Directory.Build.*
-            Directory.Packages.props
-            NuGet.Config
-            NuGet.config
-            nuget.config
-            global.json
-        run: |
-          sdk="$(dotnet --version)"
-          [[ "$sdk" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "unexpected SDK version '$sdk'" >&2; exit 2; }
-          mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --current judge-recipe > "$RUNNER_TEMP/judge-recipe"
-          recipe="$(sha256sum < "$RUNNER_TEMP/judge-recipe" | cut -c1-16)"
-          specs=()
-          while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=("$spec"); done <<< "$JUDGE_INPUTS"
-          if [[ "${#specs[@]}" == 0 ]]; then specs=("**"); fi
-          inputs="$(chrono-cache index-digest --host-root "$GITHUB_WORKSPACE" "${specs[@]}")"
-          echo "key=judge-${{ runner.os }}-${{ runner.arch }}-sdk$sdk-$recipe-$inputs" >> "$GITHUB_OUTPUT"
-      - id: judge
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: |
-            tools/StrataLint.Cli/bin/Release/net10.0
-            tools/StrataLint.Scribe/bin/Release/net10.0
-          key: ${{ steps.judge_key.outputs.key }}
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -284,7 +227,7 @@ jobs:
       - id: prefix
         name: Check the selected source prerequisite
         env:
-          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
+          JUDGE_HIT: ""
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
@@ -301,7 +244,7 @@ jobs:
       - id: omega_header_key_tool
         name: Install the cache key reader for the Lean header parser
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -316,7 +259,7 @@ jobs:
       - name: Restore the pinned Lean header parser
         if: ${{ !cancelled() && steps.omega_header_key.outcome == 'success' }}
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.elan
           key: ${{ steps.omega_header_key.outputs.elan_key }}
@@ -328,9 +271,33 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: omega_reg_pin
+        name: Read the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_toolchain.outcome == 'success' && hashFiles('.config/mise/conf.d/reg-interface.toml') != '' }}
+        run: |
+          revision=$(git show HEAD:Reg/lake-manifest.json | jq -er '
+            [.packages[] | select(.name == "leanInspectorInterface" and .type == "git"
+              and .url == "https://github.com/the-omega-institute/trureturing-harness-lean")]
+            | select(length == 1) | .[0].rev | select(test("^[0-9a-f]{40}$"))')
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - id: omega_reg_interface
+        name: Check out the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_reg_pin.outcome == 'success' && steps.omega_reg_pin.outputs.revision != '' }}
+        uses: actions/checkout@v7
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: ${{ steps.omega_reg_pin.outputs.revision }}
+          path: .lake/packages/leanInspectorInterface
+          sparse-checkout: |
+            reg-interface
+            tools/lean-inspector-interface
+          persist-credentials: false
       - id: omega_impact
         name: Refine the Omega hit
-        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
+        if: >-
+          ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' ||
+          (steps.omega_toolchain.outcome == 'success' &&
+          (hashFiles('.config/mise/conf.d/reg-interface.toml') == '' || steps.omega_reg_interface.outcome == 'success'))) }}
         env:
           CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
           OMEGA_ACTIVATION: ${{ steps.omega_headers.outputs.activation }}
@@ -338,9 +305,6 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
-            if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then
-              lake -d Reg env true
-            fi
             mise -C Meta/ci-compute-run install http:chrono-ci
             meter=$(mise -C Meta/ci-compute-run which chrono-ci)
             impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
@@ -380,12 +344,12 @@ jobs:
     env:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -394,9 +358,7 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/detected-job-checkout
@@ -413,39 +375,21 @@ jobs:
         run: |
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
-      - name: Cache the tools used by the protected base snapshot
+      - name: Install the protected Reg inventory when its pin differs
         env:
           BASE: ${{ needs.detect.outputs.base }}
-        run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
+        run: make install-base-reg-interface BASE="$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - id: nuget
-        run: |
-          packages="$(dotnet nuget locals global-packages --list --force-english-output)"
-          echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
-      - name: Restore the NuGet packages read-only
-        uses: actions/cache/restore@v5
-        with:
-          path: ${{ steps.nuget.outputs.path }}
-          key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
-      - id: judge
-        if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: |
-            tools/StrataLint.Cli/bin/Release/net10.0
-            tools/StrataLint.Scribe/bin/Release/net10.0
-          key: ${{ needs.source.outputs.judge_key }}
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -458,19 +402,6 @@ jobs:
           budget="$RUNNER_TEMP/current-compute-seconds"
           chrono-ci budget-seconds restore "$budget" 7200 "$COMPUTE_REMAINING"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
-      - id: current_prepare
-        name: Prepare judge dependencies
-        if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
-        env:
-          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prepare
-      - id: build_judge
-        name: Build the judge
-        if: ${{ !cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true' }}
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current build-judge
       - id: lean_plan
         name: Select affected Lean inputs
         if: ${{ !cancelled() && needs.detect.outputs.report == 'true' && steps.compute_budget.outcome == 'success' }}
@@ -486,7 +417,7 @@ jobs:
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
@@ -500,7 +431,7 @@ jobs:
       - id: dependency
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != '' }}
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
@@ -573,7 +504,7 @@ jobs:
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current check-delta
       - name: Install the pinned Lean Inspector, scoped target selector and emission verifier
         if: steps.lean_plan.outputs.needs_lean == 'true'
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
@@ -593,17 +524,38 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          # The verified event delta must consist entirely of registered inputs.
+          if [[ -s "$RUNNER_TEMP/changed-paths" ]]; then
+            outside_profile=0
+            git diff --quiet --no-renames "$CI_BASE" HEAD -- ':(exclude,attr:lean-prepare-pair)' || outside_profile=$?
+            case "$outside_profile" in
+              0) export LEAN_NUM_THREADS=2 ;;
+              1) ;;
+              *) exit "$outside_profile" ;;
+            esac
+          fi
+          make install-inspector-manifests
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
-          program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
           report=$(mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
+          export TRURETURING_ADMISSION="$admission" TRURETURING_SCRIBE_PROJECTION="$scribe"
+          export TRURETURING_ADMISSION_REPORT_WORKSPACE="$report"
+          program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
           topology=$(mise -q -C "$GITHUB_WORKSPACE" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
           content=$(mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe)
-          export TRURETURING_ENGINEERING_PROJECT_FILES="${topology%/*}/engineering-project-files.txt" TRURETURING_SCRIBE_CONTENT="$content"
-          export TRURETURING_ADMISSION="$admission" TRURETURING_SCRIBE_PROJECTION="$scribe"
+          topology_dir=${topology%/*}
+          topology_files="$topology_dir/engineering-project-files.txt:$topology_dir/historical-engineering-project-files.txt"
+          if test -f "$topology_dir/pre-worktree-retirement-engineering-project-files.txt"; then
+            topology_files="$topology_files:$topology_dir/pre-worktree-retirement-engineering-project-files.txt:$topology_dir/original-engineering-project-files.txt"
+          fi
+          export TRURETURING_ENGINEERING_PROJECT_FILES="$topology_files" TRURETURING_SCRIBE_CONTENT="$content"
           export TRURETURING_DELTA_ADMISSION="$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$scribe"
-          export TRURETURING_PROGRAM_WORKSPACE="$program" TRURETURING_ADMISSION_REPORT_WORKSPACE="$report"
+          export TRURETURING_PROGRAM_WORKSPACE="$program"
           export STRATALINT_LEAN_PRODUCER_DLL="${STRATALINT_LEAN_PRODUCER_DLL:-${report%/*}/managed/StrataLint.Lean.dll}"
+          test -s Meta/registered-check-materials/mise.toml
+          selector=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+            mise -q -C Meta/registered-check-materials exec -- mise -q which trureturing-ci-check --tool http:trureturing-ci-check)
+          export TRURETURING_CHECK_MATERIALS="$selector"
           plan_runner=$(mise -q -C Meta/hosted-plan-runner exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)
           check=(mise -C Meta/local-gate exec http:chrono-ci http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$GITHUB_WORKSPACE"
             "$plan_runner" current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json")
@@ -637,7 +589,7 @@ jobs:
         id: product_tools
         if: ${{ !cancelled() && steps.omega_product_plan.outcome == 'success' }}
         continue-on-error: true
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/omega-product-pack
@@ -674,21 +626,18 @@ jobs:
     outputs:
       unit: ${{ steps.run.outputs.unit }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/selected-job-checkout
           install_args: http:chrono-ci
           cache: false
           env: false
-      - name: Install the pinned tools release
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: python3 .github/scripts/install-tools.py
       - name: Verify the candidate
         env:
           JOB_EVENT_REVISION: ${{ github.event.pull_request.head.sha || github.event.before }}
@@ -705,7 +654,7 @@ jobs:
         run: |
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         if: fromJSON(steps.definition.outputs.definition).dotnet
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
@@ -717,7 +666,7 @@ jobs:
           echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
       - name: Restore the NuGet packages read-only
         if: fromJSON(steps.definition.outputs.definition).dotnet
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.nuget.outputs.path }}
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(fromJSON(steps.definition.outputs.definition)['cache-dependency-path']) }}
@@ -727,7 +676,7 @@ jobs:
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check unit filemap --prepare
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -752,23 +701,21 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.detect.result == 'success' &&
       (!fromJSON(needs.detect.outputs.hits).current || needs.source.outputs.continuation == 'true') }}
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 130
     outputs:
       receipt: ${{ steps.receipt.outputs.receipt }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Install pinned Chrono releases
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci http:chrono-harness http:chrono-judge-projects http:chrono-judge-routes
-      - uses: actions/setup-dotnet@v5
+      - name: Install the registered Chrono tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - uses: actions/setup-dotnet@v6
         if: fromJSON(needs.detect.outputs.hits).filemap
         with:
           global-json-file: global.json
@@ -782,7 +729,7 @@ jobs:
           FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
         run: |
           plan_run=$(jq -er .run <<< "$CHRONO_UNIT_BINDING")
-          chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
+          PATH="$GITHUB_WORKSPACE/.chrono-harness/bin:$PATH" chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
             "$CI_BASE" "$GITHUB_SHA" "$plan_run" \
             "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
       - name: Emit the verified FILEMAP process receipt
@@ -792,11 +739,11 @@ jobs:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
         run: |
           code=$(jq -er '.results.executed[0].receipt.process.exit_code' .chrono-harness/state/filemap/check.json)
-          receipt=$(chrono-ci record-unit filemap "$code")
+          receipt=$(.chrono-harness/bin/chrono-ci record-unit filemap "$code")
           echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
       - name: Retain this run's plan and original operation receipts
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: chrono-filemap-${{ github.run_id }}-${{ github.run_attempt }}
           path: .chrono-harness/state/filemap/
@@ -825,12 +772,12 @@ jobs:
       used2: ${{ steps.plan.outputs.used2 }}
       artifact: ${{ steps.plan.outputs.artifact }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -840,7 +787,6 @@ jobs:
           working_directory: .config/mise/conf.d
           cache: false
       - name: Provide the registered Omega compiler worker inputs
-        if: hashFiles('Meta/tools-release.json') == ''
         shell: bash
         run: |
           worker=http:trureturing-compiled-judge-runtime
@@ -849,7 +795,7 @@ jobs:
           mkdir -p tools/scripts
           ln -s "$package/tools/scripts/worktree" tools/scripts/worktree
           ln -s "$package/tools/scripts/maintenance_log.py" tools/scripts/maintenance_log.py
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/detected-job-checkout
@@ -872,7 +818,7 @@ jobs:
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
@@ -886,7 +832,7 @@ jobs:
       - id: dependency
         if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
@@ -902,7 +848,7 @@ jobs:
           mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           lake -d Reg env true
       - name: Install mise for the release check selected by the plan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -930,7 +876,7 @@ jobs:
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "$remaining"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Install the Lean first-wave product selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/omega-current-products
@@ -960,7 +906,7 @@ jobs:
             mise -C Meta/omega-audit-restore install http:trureturing-omega-audit-profile http:chrono-ci http:chrono-cache http:chrono-harness
             mise -C Meta/omega-audit-restore exec http:trureturing-omega-audit-profile http:chrono-ci http:chrono-cache http:chrono-harness -- trureturing-omega-audit-profile restore-audit-cache
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.plan.outputs.artifact }}
           path: ${{ runner.temp }}/omega-plan
@@ -1043,12 +989,12 @@ jobs:
       unit: ${{ steps.collect.outputs.unit }}
       receipt: ${{ steps.receipt.outputs.receipt }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -1057,9 +1003,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install tools for the historical Omega report collector
-        if: hashFiles('Meta/omega-official-report/mise.toml') == ''
-        run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
         with:
           name: ${{ needs.omega-plan.outputs.artifact }}
@@ -1073,14 +1016,14 @@ jobs:
           merge-multiple: true
       - name: Install the Omega balance reader and weighted allocator
         if: needs.omega-plan.outputs.has-workers == 'true'
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
           working_directory: Meta/omega-final-balance
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega result verifier
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -1088,7 +1031,7 @@ jobs:
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega official report collector
         if: hashFiles('Meta/omega-official-report/mise.toml') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -1112,7 +1055,7 @@ jobs:
             echo "report=$report" >> "$GITHUB_OUTPUT"
           fi
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -1127,7 +1070,7 @@ jobs:
           echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
       - name: Publish official declaration axiom dependencies
         if: steps.collect.outputs.report != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: omega-official-axioms
           path: ${{ steps.collect.outputs.report }}
@@ -1136,7 +1079,7 @@ jobs:
       - name: Install the pinned Omega audit collection tools
         if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
         continue-on-error: true
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -1150,7 +1093,7 @@ jobs:
       - name: Upload fresh Omega audit records
         if: steps.audit_results.outputs.path != ''
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: omega-audit-results-v1
           path: ${{ steps.audit_results.outputs.path }}
@@ -1159,13 +1102,31 @@ jobs:
 
   # The one required check. It always runs, so a failed or cancelled unit, or a
   # failed detection, is red rather than skipped.
+  rust-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install the registered tools and proof environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Verify Rust ownership, contracts and proof roots
+        run: mise run harness-rust
+
   required:
     if: always()
-    needs: [detect, source, current, filemap, chrono-filemap, omega-consumer]
+    needs: [detect, source, current, filemap, chrono-filemap, omega-consumer, rust-verification]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - name: Require Rust verification
+        if: needs.rust-verification.result != 'success'
+        run: exit 1
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
@@ -1174,7 +1135,6 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
             /Meta/ci-selected-jobs/mise.toml
-            /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/tools-retirement/mise.toml
             /Meta/ci-units.json
@@ -1183,11 +1143,11 @@ jobs:
         id: tools_retirement_pin
         if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
         uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
-      - name: Verify the consumer dev tools pin
+      - name: Reject a return to the retired Tools archive
         if: steps.tools_retirement_pin.outputs.retired == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+        run: |
+          echo 'Meta/tools-release.json has been retired. Use component releases.' >&2
+          exit 1
       - name: Verify the consumer dev tools retirement
         if: steps.tools_retirement_pin.outputs.retired == 'true'
         env:
@@ -1195,7 +1155,7 @@ jobs:
           CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
         run: '"$CHECKER" current verify-tools-retirement --event "$GITHUB_EVENT_NAME"'
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false

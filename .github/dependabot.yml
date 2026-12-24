@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - directory: /
+    groups:
+      github-actions:
+        exclude-patterns:
+          - chrono-harness/*
+        patterns:
+          - '*'
+    package-ecosystem: github-actions
+    schedule:
+      interval: daily
+    target-branch: dev

@@ -63,4 +63,18 @@ The settlement gives the cleared-denominator generating function for the cube po
 
 ## Boundaries
 
-The journal version is Graphs and Combinatorics 41 (2025), article 73, DOI 10.1007/s00373-025-02936-3. Its full text has not been verified; the assertion that it leaves Question 6.2 open is ASSUMED-UNVERIFIED. The asymptotic distribution and degree moments are follow-up questions, and Question 6.1 on Hamiltonicity is open here.
+The journal version is Graphs and Combinatorics 41 (2025), article 73, DOI 10.1007/s00373-025-02936-3. Its full text has not been verified; the assertion that it leaves Question 6.2 open is ASSUMED-UNVERIFIED. The asymptotic distribution and degree moments are follow-up questions.
+
+The result for the Hamiltonian-cycle clause of Question 6.1 (arXiv v1, §6,
+p. 17) is that no associated Mersenne graph $\mathcal{M}_n$ has a spanning
+simple cycle, for any $n\ge 0$, including the single-vertex graph
+$\mathcal{M}_0$. The classification for the separate Hamiltonian-path clause
+remains outside the scope of this result. [#42114](https://github.com/the-omega-institute/trureturing/issues/42114)
+
+The prior-work search recorded in #42114 covered the text of arXiv v1, bounded
+GitHub issue and pull request searches in the project repository, and the titles
+of works citing OpenAlex record W4410910170. The two related repository dossiers
+address Questions 6.2 and 6.3. The search found no earlier resolution of the
+Hamiltonian-cycle clause in those materials. The full journal text was
+unverified for this clause, and publication priority beyond the searched
+materials remains unverified. [#42114](https://github.com/the-omega-institute/trureturing/issues/42114) · [OpenAlex](https://openalex.org/W4410910170)

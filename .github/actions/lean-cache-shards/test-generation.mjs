@@ -50,12 +50,24 @@ function throttleOnce(storage, op) {
 exports.restoreCache = async function(paths, key, prefixes, options) {
   if (key.startsWith("lean-compiler-")) {
     const storage = checkpointStorage(paths, key);
+    assert.deepEqual(prefixes, options?.lookupOnly ? [key] : key.includes("-retry-") ? [] : [key + "-retry-"]);
+    const trace = process.env.CHECKPOINT_RESTORE_TRACE;
+    if (trace) {
+      const count = fs.readFileSync(trace, "utf8").split("\\n").length - 1;
+      fs.appendFileSync(trace, key + "\\n");
+      const diagnostics = JSON.parse(process.env.CHECKPOINT_RESTORE_REPLAY)[count];
+      if (diagnostics) {
+        for (const [level, message, statusCode] of diagnostics) {
+          if (level === "throw") throw Object.assign(new Error(message), { statusCode });
+          require("@actions/core")[level](message);
+        }
+        return undefined;
+      }
+    }
     if (options?.lookupOnly) {
-      assert.deepEqual(prefixes, [key]);
       if (process.env.LOOKUP_SERVICE_FAILURE) throw new Error('HTTP 503 Service Unavailable');
       return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => !candidate.includes(".") && candidate.startsWith(key));
     }
-    assert.deepEqual(prefixes, key.includes("-retry-") ? [] : [key + "-retry-"]);
     if (throttleOnce(storage, "get")) return undefined;
     if (process.env.RESTORE_DIAGNOSTIC) {
       require("@actions/core")[process.env.RESTORE_DIAGNOSTIC]("cache service failure");
@@ -183,6 +195,63 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const args = process.argv.slice(2);
 const root = process.cwd();
+const profile = require('node:path').join(root, 'Meta/module-plan');
+const matrix = require('node:path').join(root, 'Meta/compiler-matrix');
+if (args[1] === matrix) {
+  const fs = require('node:fs');
+  const temp = name => require('node:path').join(process.env.RUNNER_TEMP, name);
+  assert.deepEqual(args, ['-C', matrix, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'select-compiler-matrix',
+    temp('module-plan.json'), temp('compiler-bundle.json'), temp('compiler-receipts.json')]);
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, matrix + '/mise.toml');
+  assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
+  const bundle = JSON.parse(fs.readFileSync(args[11]));
+  assert.equal(JSON.parse(fs.readFileSync(args[10])).source, process.env.COMPILER_SOURCE);
+  assert.equal(bundle.receipts['a'.repeat(64)].version, 'verified');
+  const id = process.env.COMPILER_BATCH;
+  fs.appendFileSync('selector', id + '\\n');
+  if (process.env.REJECT_MATRIX) process.exit(7);
+  const { phase, assignment } = bundle.batches[id];
+  fs.writeFileSync(args[12], JSON.stringify(id === '10' ? bundle.receipts : {}));
+  process.stdout.write(JSON.stringify({ phase, assignment }));
+  process.exit(0);
+}
+const shards = require('node:path').join(root, 'Meta/compiler-shard-worker');
+if (args[1] === shards) {
+  const fromTemp = file => require('node:path').join(process.env.RUNNER_TEMP, file);
+  assert.deepEqual(args, ['-C', shards, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'run-compiler-shard-batch',
+    fromTemp('module-plan.json'), fromTemp('compiler-assignment.json'),
+    fromTemp('compiler-receipts.json'), fromTemp('compiler-result/result.json')]);
+  assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, shards + '/mise.toml');
+  assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
+  const fs = require('node:fs');
+  assert.deepEqual(JSON.parse(fs.readFileSync(args[12])), {});
+  const lanes = JSON.parse(fs.readFileSync(args[11]));
+  fs.appendFileSync('native-batches', JSON.stringify(lanes) + '\\n');
+  if (process.env.FAIL_BATCH) process.exit(7);
+  fs.writeFileSync(args[13], JSON.stringify({ lanes }));
+  process.exit(0);
+}
+if (args[1] === profile) {
+  assert.deepEqual(args, ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'compiler-receipts',
+    require('node:path').join(process.env.RUNNER_TEMP, 'module-plan.json')]);
+  assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, profile + '/mise.toml');
+  assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
+  require('node:fs').appendFileSync('receipt-reader', 'read\\n');
+  if (process.env.READER_FAILURE) {
+    process.stdout.write('{');
+    process.exit(7);
+  }
+  process.stdout.write('{}');
+  process.exit(0);
+}
 assert.deepEqual(args.slice(0, -4), [
   '-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
   '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root, 'compiler-units',
@@ -364,7 +433,7 @@ test('assigned compiler workers read parent receipts and legacy workers discover
 set -eu
 printf '%s\\n' "$3" >> compiler-calls
 case "$3" in
-  compiler-receipts) printf '%s' '{}' > "$7" ;;
+  compiler-receipts) exit 91 ;;
   compiler-units) cp "$9" received-receipts.json; echo "$LEAN_COMPILER_UNIT_LOOKUP" > lookup-enabled ;;
 esac
 `, { mode: 0o755 });
@@ -391,7 +460,12 @@ esac
   assert.equal(legacy.status, 0, legacy.stderr);
   assert.equal((await readFile(join(root, 'lookup-enabled'), 'utf8')).trim(), '0');
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), '{}');
-  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-receipts\ncompiler-units\n');
+  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-units\n');
+  assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\n');
+  env.READER_FAILURE = '1';
+  assert.notEqual(assigned('').status, 0);
+  assert.equal(await readFile(join(root, 'compiler-receipts.json'), 'utf8'), '{}');
+  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-units\n');
   const receiptDigest = createHash('sha256').update(receipts).digest('hex');
   const cacheKey = join(root, 'lean-generation-v1-' + receiptDigest);
   await writeFile(cacheKey + '.pending', receipts);
@@ -399,6 +473,7 @@ esac
   await writeFile(cacheKey + '.offline', '');
   const fromCache = assigned('', receiptDigest);
   assert.equal(fromCache.status, 0, fromCache.stderr);
+  assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\nread\n');
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), receipts);
   await rm(join(root, 'received-receipts.json'));
   await rm(cacheKey);
@@ -417,9 +492,9 @@ test('historical compiler jobs use the protected checkpoint CLI and the pinned a
   await mkdir(dir, { recursive: true });
   const entry = join(dir, 'run.mjs');
   await writeFile(entry, "console.log('historical assignment');");
-  const install = fileURLToPath(new URL('../../scripts/install-release-tools.sh', import.meta.url));
+  const install = fileURLToPath(new URL('../../scripts/bind-compiler-checkpoints.sh', import.meta.url));
   for (let attempt = 0; attempt < 2; attempt++) {
-    const setup = spawnSync('bash', [install, '--compiler-checkpoints-only'], { cwd: root, encoding: 'utf8' });
+    const setup = spawnSync('bash', [install], { cwd: root, encoding: 'utf8' });
     assert.equal(setup.status, 0, setup.stderr);
   }
   const invoke = args => spawnSync(process.execPath, [entry, ...args], {
@@ -556,80 +631,147 @@ esac
   assert.match(invalidCatalog.stderr, /invalid compiler checkpoint address/);
 });
 
-test('migration pins the newest complete verified owner and checks each streamed payload', async t => {
-  const { root, requests, run } = await fixture(t);
-  await symlink(fileURLToPath(new URL('../../', import.meta.url)), join(root, '.github'));
-  await mkdir(join(root, 'tools/scripts/worktree'), { recursive: true });
-  const hash = value => createHash('sha256').update(value).digest('hex');
-  const prefix = 'lean-shard-index-v1-' + hash('{}') + '-';
-  const material = prefix + 'material-' + digest;
-  const commit = 'a'.repeat(40);
-  const group = hash('[["A"]]');
-  const inventory = [];
-  const row = (key, id) => ({ key, version: 'sdk-version', ref: 'refs/heads/dev',
-    created_at: '2026-01-0' + id + 'T12:00:00Z' });
-  for (const id of ['1', '2', '3']) {
-    const key = prefix + 'snapshot-' + id + '-1';
-    const index = {
-      state: id === '3' ? 'resume' : 'complete', binding: {},
-      owner: { commit, ref: 'refs/heads/dev', run: id, attempt: '1' },
-      entries: { [group]: id === '2' ? 'e'.repeat(64) : digest },
-      required: { [group]: ['lib/lean/A.olean'] }, layout: { [group]: [['A']] },
-      sources: { A: digest }, fingerprints: { [group]: digest },
-    };
-    await writeFile(join(root, key), JSON.stringify(index));
-    inventory.push(row(key, id));
+test('compiler catalog payload restores recover from a sole bare SDK diagnostic and verify the bytes', async t => {
+  const { root, env } = await fixture(t);
+  const storage = join(root, 'cache');
+  await mkdir(storage);
+  const size = String(Buffer.byteLength(bytes));
+  const address = ['catalog', digest, digest, size];
+  const key = ['lean-compiler', 'catalog', 'v1', digest, digest, size].join('-');
+  const entry = join(storage, key);
+  const input = join(root, 'input.json');
+  const output = join(root, 'restored');
+  const trace = join(root, 'requests');
+  const warning = ['warning', 'Failed to restore: '];
+  const error = ['error', warning[1]];
+  const denied = ['error', 'Failed to restore: HTTP 403 Forbidden'];
+  const unavailable = ['warning', 'HTTP 503 Service Unavailable'];
+  const throttled = ['warning', 'Failed to GetCacheEntryDownloadURL: Rate limited: ' +
+    'Failed request: (429) Too Many Requests: previous response was HTTP 403'];
+  const invoke = async (args, replay, overrides = {}) => {
+    await writeFile(trace, '');
+    const result = spawnSync(process.execPath, [action, ...args], {
+      cwd: root, encoding: 'utf8', timeout: 40000, env: {
+        ...env, GITHUB_EVENT_NAME: 'push', CHECKPOINT_STORE: storage,
+        CHECKPOINT_RESTORE_TRACE: trace, CHECKPOINT_RESTORE_REPLAY: JSON.stringify(replay), ...overrides,
+      },
+    });
+    assert.ifError(result.error);
+    return { ...result, keys: (await readFile(trace, 'utf8')).trim().split('\n').filter(Boolean) };
+  };
+  const get = ['compiler-cache-get', ...address, output];
+  const put = ['compiler-cache-put', ...address, input];
+  await writeFile(entry, bytes);
+  const restored = await invoke(get, [[warning]]);
+  assert.equal(restored.status, 0, restored.stderr);
+  assert.deepEqual(restored.keys, [key, key]);
+  assert.equal(await readFile(output, 'utf8'), bytes);
+  await rm(output);
+
+  await t.test('named transient backoff continues after the bare retry', async () => {
+    const recovered = await invoke(get, [[warning], [unavailable], [throttled]]);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.deepEqual(recovered.keys, [key, key, key, key]);
+    assert.equal(recovered.stdout.match(/Retrying Actions Cache request in/g)?.length, 2);
+    assert.equal(await readFile(output, 'utf8'), bytes);
+    await rm(output);
+  });
+
+  await t.test('bare and named diagnostics in one request fail before a later hit', async () => {
+    const mixed = await invoke(get, [[warning, unavailable]]);
+    assert.equal(mixed.status, 1, mixed.stderr);
+    assert.match(mixed.stderr, /compiler-cache-get catalog restore: HTTP 503 Service Unavailable/);
+    assert.deepEqual(mixed.keys, [key]);
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  });
+
+  const readback = await invoke(put, [[error]]);
+  assert.equal(readback.status, 0, readback.stderr);
+  assert.deepEqual(readback.keys, [key, key]);
+  assert.equal(await readFile(entry, 'utf8'), bytes);
+  const missedReadback = await invoke(put, [[warning], []]);
+  assert.equal(missedReadback.status, 1, missedReadback.stderr);
+  assert.match(missedReadback.stderr, /compiler-cache-put catalog readback: cache miss/);
+  assert.deepEqual(missedReadback.keys, [key, key]);
+
+  for (const [args, context] of [[get, 'restore'], [put, 'readback']]) {
+    await t.test(`${args[0]} stops on catalog read denial despite transient diagnostics`, async denialTest => {
+      denialTest.after(() => rm(output, { force: true }));
+      const policyDenial = 'Failed to restore: cache read denied: scope lookup returned 503';
+      const authResponse = 'Failed to restore: Failed to GetCacheEntryDownloadURL: ' +
+        'Received non-retryable error: Failed request: (403) Forbidden: scope lookup returned 503';
+      for (const [replay, detail] of [
+        [[[warning], [['warning', policyDenial]]], policyDenial],
+        [[[unavailable, ['warning', authResponse], throttled]], authResponse],
+        [[[['throw', 'scope lookup returned 503', 401]]], 'HTTP 401: scope lookup returned 503'],
+      ]) {
+        const failed = await invoke(args, replay);
+        assert.equal(failed.status, 1, failed.stderr || failed.stdout);
+        assert.ok(failed.stderr.includes(`${args[0]} catalog ${context}: ${detail}`), failed.stderr);
+        assert.deepEqual(failed.keys, replay.map(() => key));
+        await assert.rejects(readFile(output), { code: 'ENOENT' });
+        assert.equal(await readFile(entry, 'utf8'), bytes);
+      }
+    });
   }
-  inventory.push(row(material, '1'));
-  await writeFile(join(root, 'bin/git'), '#!/bin/sh\necho "' + 'b'.repeat(40) + '"\n', { mode: 0o755 });
-  await writeFile(join(root, material), bytes);
-  await writeFile(join(root, 'inventory'), inventory.map(i => JSON.stringify(i)).join('\n'));
-  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
-case "$*" in
-  *git/ref/tags/lean-generation-bootstrap-v1*) if test -f pin-ref; then cat pin-ref; else echo '{"status":"404"}'; exit 1; fi ;;
-  *git/blobs*--method*) jq '. + {sha:"blob",size:(.content|@base64d|length)}' > seed-blob; echo '{"sha":"blob"}' ;;
-  *git/tags*--method*) jq '. + {object:{sha:.object,type:.type}}' > seed-tag; echo '{"sha":"tag"}' ;;
-  *git/refs*--method*) jq '. + {object:{sha:.sha,type:"tag"}}' > pin-ref; cat pin-ref ;;
-  *git/tags/tag*) cat seed-tag ;;
-  *git/blobs/blob*) cat seed-blob ;;
-  *actions/caches*) cat inventory ;;
-  *branches/dev*) echo '{"protected":true,"commit":{"sha":"${commit}"}}' ;;
-  *actions/runs/1/attempts/1*) echo '{"id":1,"run_attempt":1,"status":"completed","conclusion":"success","event":"push","head_branch":"dev","head_sha":"${commit}","head_repository":{"full_name":"owner/repo"},"path":".github/workflows/lean-cache-publish.yml"}' ;;
-  *compare/*) echo '{"ancestor":"${commit}"}' ;;
-  *) exit 2 ;;
-esac
-`, { mode: 0o755 });
-  const chosen = run('schedule', 'latest-seed');
-  assert.equal(chosen.status, 0, chosen.stderr);
-  const base = join(root, 'lean-generation-base');
-  const pin = JSON.parse(await readFile(join(base, 'seed.json')));
-  assert.equal(pin.key, prefix + 'snapshot-1-1');
-  assert.equal(pin.index_sha256, hash(await readFile(join(base, 'index.json'))));
-  await rm(join(root, pin.key));
-  await rm(join(root, 'inventory'));
-  await rm(base, { recursive: true });
-  const retry = run('schedule', 'latest-seed');
-  assert.equal(retry.status, 0, retry.stderr);
-  assert.deepEqual(JSON.parse(await readFile(join(base, 'seed.json'))), pin);
-  assert.equal(hash(await readFile(join(base, 'index.json'))), pin.index_sha256);
-  await writeFile(join(root, 'tools/scripts/worktree/lean_generation_seed.py'), `
-import json
-from pathlib import Path
-print(json.dumps({"request": ["${digest}"]}), flush=True)
-verified = json.loads(input())
-assert verified == (["${digest}"] if not Path("corrupt").exists() else [])
-assert Path("build/lean-cache/shards/payload/${digest}.tar.gz").is_file()
-print(json.dumps({"result": {"verified": len(verified)}}), flush=True)
-`);
-  const migration = run('schedule', 'migrate-seed');
-  assert.equal(migration.status, 0, migration.stderr);
-  await assert.rejects(readFile(join(root, 'build/lean-cache/shards/payload', digest + '.tar.gz')), { code: 'ENOENT' });
-  await writeFile(join(root, material), 'corrupt bytes');
-  await writeFile(join(root, 'corrupt'), '');
-  const corrupt = run('schedule', 'migrate-seed');
-  assert.equal(corrupt.status, 0, corrupt.stderr);
-  assert.match(corrupt.stdout, /"verified":0/);
-  assert.doesNotMatch(await requests(), /^put /m);
+
+  for (const [replay, diagnostic] of [
+    [[[warning], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],
+    [[[warning], []], /compiler-cache-get catalog restore: cache miss/],
+    [[[error], [unavailable], []], /compiler-cache-get catalog restore: cache miss/],
+    [[[error], [unavailable], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],
+    [[[denied, warning]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning, denied, unavailable]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning], [denied, unavailable]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning, error]], /compiler-cache-get catalog restore: Failed to restore: /],
+    [[[['warning', 'Failed to restore:']]], /Failed to restore:/],
+  ]) {
+    const failed = await invoke(get, replay);
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.match(failed.stderr, diagnostic);
+    assert.deepEqual(failed.keys, replay.map(() => key));
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  }
+
+  await writeFile(entry, 'x'.repeat(Number(size)));
+  const corrupt = await invoke(get, [[warning]]);
+  assert.equal(corrupt.status, 1, corrupt.stderr);
+  assert.match(corrupt.stderr, /checksum or length mismatch/);
+  assert.deepEqual(corrupt.keys, [key, key]);
+  await assert.rejects(readFile(output), { code: 'ENOENT' });
+  await rm(entry);
+  await t.test('bare and named diagnostics in one request fail before a later miss', async () => {
+    const mixed = await invoke(get, [[unavailable, error]]);
+    assert.equal(mixed.status, 1, mixed.stderr);
+    assert.match(mixed.stderr, /compiler-cache-get catalog restore: HTTP 503 Service Unavailable/);
+    assert.deepEqual(mixed.keys, [key]);
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  });
+  const miss = await invoke(get, []);
+  assert.equal(miss.status, 4, miss.stderr);
+  assert.deepEqual(miss.keys, [key]);
+
+  const unitKey = key.replace('-catalog-', '-unit-');
+  const unit = await invoke(['compiler-cache-get', 'unit', ...address.slice(1), output], [[warning]]);
+  assert.equal(unit.status, 1, unit.stderr);
+  assert.deepEqual(unit.keys, [unitKey]);
+  const event = join(root, 'event.json');
+  await writeFile(event, JSON.stringify({ repository: { default_branch: 'dev' } }));
+  const lookup = await invoke(['compiler-cache-lookup', 'unit', digest, output], [[warning]], { GITHUB_EVENT_PATH: event });
+  assert.equal(lookup.status, 1, lookup.stderr);
+  assert.match(lookup.stderr, /Failed to restore: /);
+  assert.deepEqual(lookup.keys, ['lean-compiler-unit-v1-' + digest + '-']);
+
+  await writeFile(entry + '.reserved', bytes);
+  // The original reservation stays invisible for the existing publication window.
+  const fallback = await invoke(put, [[], [], [], [], [], [], [warning]]);
+  assert.equal(fallback.status, 0, fallback.stderr);
+  assert.deepEqual(fallback.keys.slice(0, 6), Array(6).fill(key));
+  const retryKey = fallback.keys[6];
+  assert.equal(retryKey.slice(0, key.length), key);
+  assert.match(retryKey.slice(key.length), /^-retry-[0-9a-f]{16}$/);
+  assert.deepEqual(fallback.keys.slice(6), [retryKey, retryKey]);
+  assert.equal(await readFile(join(storage, retryKey), 'utf8'), bytes);
 });
 
 test('publisher pins dev directly and recovers the original source on retry', async t => {
@@ -984,7 +1126,7 @@ test('the same readable module key retrieves either version and readers cannot p
   assert.equal(entry('push', 'module-get', hash, 'restored').status, 5);
 });
 
-test('the two protected publishers feed type-specific plans to their workers', async t => {
+test('the two protected publishers stage type-specific plans and reject retired workers', async t => {
   const { root, env, run } = await fixture(t);
   const dir = join(root, 'tools/scripts/worktree');
   await mkdir(dir, { recursive: true });
@@ -993,10 +1135,9 @@ import argparse, json, os
 from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("command")
-for option in ["kind", "capacity", "workers", "output", "plan", "lane", "version", "targets-file"]:
+for option in ["kind", "capacity", "workers", "output", "version", "targets-file"]:
     parser.add_argument("--" + option)
 parser.add_argument("--prepare-release", action="store_true")
-parser.add_argument("--stage-only", action="store_true")
 parser.add_argument("--staged", action="store_true")
 parser.add_argument("--legacy-checkpoints", action="store_true")
 parser.add_argument("--compiler-dag", action="store_true")
@@ -1008,17 +1149,6 @@ if args.command == "plan":
     assert args.compiler_dag == (kind == "compiler")
     assert args.workers == (os.environ.get("LEAN_COMPILER_WORKERS", "500") if kind == "compiler" else None)
     Path(args.output).write_text(kind)
-elif args.command == "worker":
-    assert Path(args.plan).read_text() == kind and args.lane == "2"
-    Path("shard").write_text(kind)
-elif args.command == "finish":
-    assert args.stage_only
-    assert Path(args.plan).read_text() == Path("shard").read_text() == kind
-    Path(args.output).write_text(kind)
-elif args.command == "promote":
-    assert args.kind == kind and Path("module-index.json").read_text() == kind
-    assert args.version == "lean-modules-" + "b" * 40 + ("-report" if kind == "report" else "")
-    print(json.dumps({"version": args.version, "status": os.getenv("PROMOTION_STATUS", "published")}))
 elif args.command == "restore":
     assert args.staged == (os.environ.get("INPUT_STAGED") == "true")
     assert Path(args.targets_file).read_text() == "D5.A\\n"
@@ -1031,8 +1161,99 @@ elif args.command == "restore":
 else:
     raise AssertionError(args.command)
 `);
+  await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const env = process.env;
+const args = process.argv.slice(2);
+if (args[3] === 'which' && env.INPUT_KIND === 'report') {
+  assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
+    'release-workflow/Meta/module-report-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
+    'trureturing-compiler-publication']);
+  if (env.REPORT_CASE === 'lookup-error') process.exit(3);
+  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin',
+    env.LEAN_REPORT_PLAN_CHECKOUT === 'true' ? 'report-plan-writer' : 'plan-reader'));
+  process.exit(0);
+}
+if (args[3] === 'which') {
+  assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
+    'release-workflow/Meta/module-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
+    'trureturing-compiler-publication']);
+  if (env.REPLAY_CASE === 'lookup-error') process.exit(3);
+  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'plan-reader'));
+  process.exit(0);
+}
+assert.deepEqual(args.slice(0, 10), ['-q', '-C', env.EXPECTED_PROFILE, 'exec', 'http:trureturing-compiler-cache',
+  '--', '/usr/bin/env', '-C', env.GITHUB_WORKSPACE, 'trureturing-compiler-publication']);
+if (args[10] === 'stage-module-index') {
+  assert.deepEqual(args.slice(11), [require('node:path').join(env.RUNNER_TEMP, 'module-plan.json')]);
+  assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  assert.equal(fs.readFileSync(args[11], 'utf8'), env.INPUT_KIND);
+  assert.equal(fs.readFileSync('shard', 'utf8'), env.INPUT_KIND);
+  process.stdout.write(env.INPUT_KIND);
+  if (env.FAIL_TRANSFER) process.exit(1);
+} else if (args[10] === 'promote-module-index') {
+  assert.deepEqual(args.slice(11), [env.INPUT_KIND, env.INPUT_VERSION]);
+  if (env.GITHUB_EVENT_NAME === 'pull_request' || env.FAIL_TRANSFER) process.exit(1);
+  console.log(JSON.stringify({ version: env.INPUT_VERSION, status: env.PROMOTION_STATUS || 'published' }));
+} else {
+  assert.deepEqual(args.slice(10), ['module-result', 'module-promote', '0']);
+  const output = fs.readFileSync(0, 'utf8');
+  const result = JSON.parse(output);
+  assert.equal(result.status, env.PROMOTION_STATUS || 'published');
+  assert.equal(result.version, env.INPUT_VERSION);
+  assert.equal(env.INPUT_KIND, 'compiler');
+  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, result.status === 'published' ? 'published and verified (100%)' : 'superseded');
+  process.stdout.write(output);
+}
+`, { mode: 0o755 });
+  env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
+  await writeFile(join(root, 'bin', 'plan-reader'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+const env = process.env;
+if (process.argv[2] === 'module-request') {
+  assert.deepEqual(process.argv.slice(2), ['module-request', 'module-plan']);
+  if (env.REPLAY_CASE === 'denied') process.exit(3);
+  const compiler = env.INPUT_KIND === 'compiler';
+  if (env.GITHUB_EVENT_NAME === 'pull_request' ||
+      !env.GITHUB_WORKFLOW_REF.includes(compiler ? '/cache-release-' : '/report-release-')) process.exit(2);
+  const args = ['plan', '--kind', env.INPUT_KIND, '--capacity', '33554432', '--output',
+    require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), '--prepare-release'];
+  if (compiler) {
+    const workers = Number(env.LEAN_COMPILER_WORKERS || 500);
+    if (!Number.isSafeInteger(workers) || workers < 1) {
+      console.error('LEAN_COMPILER_WORKERS must be a positive safe integer');
+      process.exit(2);
+    }
+    args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
+  }
+  const checkout = compiler && env.NATIVE_CHECKOUT === 'true' ? true : undefined;
+  console.log(JSON.stringify({ args, checkout }));
+  process.exit(0);
+}
+if (process.argv[2] === 'plan-compiler-checkout') {
+  assert.deepEqual(process.argv.slice(2), ['plan-compiler-checkout']);
+  assert.equal(env.INPUT_KIND, 'compiler');
+  assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  if (env.FAIL_CHECKOUT) process.exit(3);
+  require('node:fs').writeFileSync(require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), 'native-compiler');
+  process.exit(0);
+}
+assert.deepEqual(process.argv.slice(2), ['replay-compiler-plan']);
+assert.equal(process.env.INPUT_KIND, 'compiler');
+if (process.env.REPLAY_CASE === 'missing') process.exit(3);
+if (process.env.REPLAY_CASE === 'broken') process.exit(2);
+process.stdout.write('{"shards":{},"lanes":[]}\\n');
+`, { mode: 0o755 });
+  await writeFile(join(root, 'bin', 'report-plan-writer'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+assert.deepEqual(process.argv.slice(2), ['plan-report-checkout']);
+assert.equal(process.env.INPUT_KIND, 'report');
+assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
+if (process.env.REPORT_CASE === 'rejected') process.exit(3);
+require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TEMP,'module-plan.json'), 'native-report');
+`, { mode: 0o755 });
   env.SHARD_MIB = '32';
-  env.MODULE_LANE = '2';
   const source = 'b'.repeat(40);
   await writeFile(join(root, 'target-list'), 'D5.A\n');
   env['INPUT_TARGETS-FILE'] = join(root, 'target-list');
@@ -1044,6 +1265,31 @@ else:
     env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/' + workflow + '@refs/heads/dev';
     if (kind === 'compiler') {
       delete env.LEAN_COMPILER_WORKERS;
+      const planFile = join(root, 'module-plan.json');
+      env.REPLAY_CASE = 'hit';
+      env.NATIVE_CHECKOUT = 'true';
+      const hit = run(event, 'module-plan');
+      assert.equal(hit.status, 0, hit.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), '{"shards":{},"lanes":[]}\n');
+      await rm(planFile);
+      for (const failure of ['broken', 'lookup-error', 'denied']) {
+        env.REPLAY_CASE = failure;
+        assert.notEqual(run(event, 'module-plan').status, 0);
+        await assert.rejects(readFile(planFile), { code: 'ENOENT' });
+      }
+      env.REPLAY_CASE = 'missing';
+      env.FAIL_CHECKOUT = 'true';
+      assert.notEqual(run(event, 'module-plan').status, 0);
+      await assert.rejects(readFile(planFile), { code: 'ENOENT' });
+      delete env.FAIL_CHECKOUT;
+      const cold = run(event, 'module-plan');
+      assert.equal(cold.status, 0, cold.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), 'native-compiler');
+      await rm(planFile);
+      delete env.NATIVE_CHECKOUT;
+      const miss = run(event, 'module-plan');
+      assert.equal(miss.status, 0, miss.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), 'compiler');
       const defaultPlan = run(event, 'module-plan');
       assert.equal(defaultPlan.status, 0, defaultPlan.stderr);
       for (const invalid of ['0', '-3', '8.5', '9007199254740992', 'unlimited']) {
@@ -1056,11 +1302,48 @@ else:
         assert.equal(planned.status, 0, planned.stderr);
       }
     }
-    for (const operation of ['module-plan', 'module-worker', 'module-stage']) {
-      const result = run(event, operation);
-      assert.equal(result.status, 0, result.stderr);
+    if (kind === 'report') {
+      env.REPLAY_CASE = 'denied';
+      assert.notEqual(run(event, 'module-plan').status, 0);
+      delete env.REPLAY_CASE;
     }
-    assert.equal(await readFile(join(root, 'module-index.json'), 'utf8'), kind);
+    env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-stage', import.meta.url));
+    if (kind === 'report') {
+      const planFile = join(root, 'module-plan.json');
+      env.LEAN_REPORT_PLAN_CHECKOUT = 'true';
+      const planned = run(event, 'module-plan');
+      assert.equal(planned.status, 0, planned.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), 'native-report');
+      await rm(planFile);
+      for (const failure of ['lookup-error', 'rejected']) {
+        env.REPORT_CASE = failure;
+        assert.notEqual(run(event, 'module-plan').status, 0);
+        await assert.rejects(readFile(planFile), { code: 'ENOENT' });
+      }
+      delete env.REPORT_CASE;
+      delete env.LEAN_REPORT_PLAN_CHECKOUT;
+    }
+    const planned = run(event, 'module-plan');
+    assert.equal(planned.status, 0, planned.stderr);
+    delete env['INPUT_TARGETS-FILE'];
+    env.MODULE_LANE = '2';
+    const retired = run(event, 'module-worker');
+    assert.equal(retired.status, 1);
+    assert.match(retired.stderr, /invalid Actions shard operation/);
+    delete env.MODULE_LANE;
+    env['INPUT_TARGETS-FILE'] = join(root, 'target-list');
+    await writeFile(join(root, 'shard'), kind);
+    const stage = run(event, 'module-stage');
+    assert.equal(stage.status, 0, stage.stderr);
+    const output = join(root, 'module-index.json');
+    assert.equal(await readFile(output, 'utf8'), kind);
+    await rm(output);
+    env.FAIL_TRANSFER = '1';
+    assert.notEqual(run(event, 'module-stage').status, 0);
+    delete env.FAIL_TRANSFER;
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+    assert.notEqual(run('pull_request', 'module-stage').status, 0);
+    env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
     assert.equal(run('pull_request', 'module-plan').status, 1);
     env.INPUT_KIND = kind === 'compiler' ? 'report' : 'compiler';
     assert.equal(run('schedule', 'module-plan').status, 1);
@@ -1071,8 +1354,15 @@ else:
     assert.equal(staged.status, 0, staged.stderr);
     delete env.INPUT_STAGED;
     env.GITHUB_STEP_SUMMARY = join(root, 'promotion-summary');
+    const oldTool = join(dir, 'lean_module_cache.py');
+    const original = await readFile(oldTool);
+    await rm(oldTool);
     const promoted = run(event, 'module-promote');
     assert.equal(promoted.status, 0, promoted.stderr);
+    assert.deepEqual(JSON.parse(promoted.stdout), { version: env.INPUT_VERSION, status: 'published' });
+    env.FAIL_TRANSFER = '1';
+    assert.notEqual(run(event, 'module-promote').status, 0);
+    delete env.FAIL_TRANSFER;
     if (kind === 'compiler') {
       assert.match(await readFile(env.GITHUB_STEP_SUMMARY, 'utf8'), /published and verified \(100%\)/);
       await writeFile(env.GITHUB_STEP_SUMMARY, '');
@@ -1085,6 +1375,7 @@ else:
       delete env.PROMOTION_STATUS;
     }
     assert.notEqual(run('pull_request', 'module-promote').status, 0);
+    await writeFile(oldTool, original);
     const pinned = run('pull_request', 'restore-published');
     assert.equal(pinned.status, 0, pinned.stderr);
     assert.equal(await readFile(join(root, 'pinned-restore'), 'utf8'), env.INPUT_VERSION);
@@ -1097,6 +1388,67 @@ else:
   const empty = run('push', 'restore-published');
   assert.equal(empty.status, 0, empty.stderr);
   assert.match(empty.stdout, /No published module cache yet/);
+});
+
+test('Omega restores a nonempty fixed assignment through the scoped publication profile', async t => {
+  const { root, env, run } = await fixture(t);
+  const file = join(root, 'batch targets.txt');
+  const version = 'lean-modules-' + 'b'.repeat(40);
+  const profile = join(root, 'Meta/omega-published-restore');
+  const checkpoint = join(root, 'Meta/checkpoint-workspace');
+  const issuer = join(root, 'Meta/tools-release.json');
+  const calls = join(root, 'invocation');
+  Object.assign(env, { GITHUB_JOB: 'omega-batch', INPUT_VERSION: version, 'INPUT_TARGETS-FILE': file });
+  await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
+const fs = require('node:fs');
+fs.appendFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
+  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]) + '\\n');
+if (process.argv.at(-1) === 'register-workspace') {
+  if (process.env.FAIL_REGISTER || process.env.MISE_ACTIVATE_AGGRESSIVE !== '1') process.exit(8);
+} else if (process.env.FAIL_RESTORE) process.exit(9);
+`, { mode: 0o755 });
+  await writeFile(file, '  \n');
+  assert.equal(run('pull_request', 'restore-published').status, 0);
+  await assert.rejects(readFile(join(root, 'invocation')), { code: 'ENOENT' });
+  await writeFile(file, 'D5.S0.Foo.Root\n');
+  assert.notEqual(run('pull_request', 'restore-published').status, 0);
+  await assert.rejects(readFile(calls), { code: 'ENOENT' });
+  await mkdir(checkpoint, { recursive: true });
+  for (const pin of [issuer, join(checkpoint, 'mise.toml')]) {
+    await symlink('absent-profile', pin);
+    assert.notEqual(run('pull_request', 'restore-published').status, 0);
+    await assert.rejects(readFile(calls), { code: 'ENOENT' });
+    await rm(pin);
+  }
+  await writeFile(join(checkpoint, 'mise.toml'), '');
+  const registration = [['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime', '--',
+    'trureturing-compiled-judge-runtime', '--host-root', root, 'register-workspace'],
+    'mise.toml', join(root, 'Meta'), checkpoint + ':' + join(root, '.config/mise/conf.d')];
+  const invocations = async () => (await readFile(calls, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  env.FAIL_REGISTER = '1';
+  assert.notEqual(run('pull_request', 'restore-published').status, 0);
+  assert.deepEqual(await invocations(), [registration]);
+  delete env.FAIL_REGISTER;
+  for (const [event, flag, seeded] of [['pull_request', 'true', true], ['push', 'true', false],
+    ['pull_request', 'false', false]]) {
+    await rm(calls);
+    env['INPUT_LAKE-SEED'] = flag;
+    const result = run(event, 'restore-published');
+    assert.equal(result.status, 0, result.stderr);
+    const args = ['-C', profile, 'exec', 'http:trureturing-compiler-cache', 'http:trureturing-compiled-judge-runtime',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'restore-published-compiler', version, file];
+    if (seeded) args.push('--lake-seed');
+    args.push('--reports', 'trureturing-compiled-judge-runtime');
+    const restore = [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')];
+    assert.deepEqual(await invocations(), [registration, restore]);
+    await rm(calls);
+    await writeFile(issuer, '{}');
+    assert.equal(run(event, 'restore-published').status, 0);
+    assert.deepEqual(await invocations(), [registration, restore]);
+    await rm(issuer);
+  }
+  env.FAIL_RESTORE = '1';
+  assert.notEqual(run('push', 'restore-published').status, 0);
 });
 
 test('Lake seeds require PR opt-in and admit the Omega plan’s pinned compiler version', async t => {
@@ -1219,30 +1571,26 @@ else:
   const shard = execute();
   assert.equal(shard.status, 0, shard.stderr);
   assert.deepEqual(JSON.parse(await readFile(result)), {lanes: [0]});
+  plan.compiler_dag.coherent = true;
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify(plan));
+  const native = execute();
+  assert.equal(native.status, 0, native.stderr);
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0]\n[0]\n');
   await writeFile(join(root, 'lean-generation-v1-' + address), 'tampered');
   assert.match(execute().stderr, /corrupt Actions generation index/);
   env.COMPILER_BUNDLE = encode(bundle);
-  env.COMPILER_BATCH = '12';
-  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
-  env.COMPILER_BATCH = '10';
-  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
-  env.COMPILER_BATCH_PHASE = 'units';
-  bundle.batches[10].phase = 'shards';
-  env.COMPILER_BUNDLE = encode(bundle);
-  assert.match(execute().stderr, /differs from pinned plan/);
-  bundle.batches[10].phase = 'units';
-  bundle.batches[10].receipts = ['f'.repeat(64)];
-  env.COMPILER_BUNDLE = encode(bundle);
-  assert.match(execute().stderr, /invalid matrix prerequisite/);
-  bundle.batches[10].receipts = [];
-  bundle.batches[10].assignment = ['f'.repeat(64)];
-  env.COMPILER_BUNDLE = encode(bundle);
-  assert.match(execute().stderr, /differs from pinned plan/);
+  assert.equal(await readFile(join(root, 'selector'), 'utf8'), '10\n11\n11\n');
+  env.REJECT_MATRIX = '1';
+  const rejected = execute();
+  assert.notEqual(rejected.status, 0);
+  assert.equal(await readFile(join(root, 'selector'), 'utf8'), '10\n11\n11\n11\n');
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0]\n[0]\n');
 });
 
 
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
   const { root, env, run } = await compilerUnitFixture(t);
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify({kind: 'compiler'}));
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'lean_module_cache.py'), `
@@ -1254,9 +1602,7 @@ assert Path(args[args.index("--plan")+1]).name == "module-plan.json"
 dest = Path(args[args.index("--output")+1])
 with open("commands", "a") as out:
     print(op, file=out)
-if op == "compiler-receipts":
-    dest.write_text("{}")
-elif op == "compiler-units":
+if op == "compiler-units":
     assert json.loads(Path(args[args.index("--receipts")+1]).read_text()) == {}
     keys = json.loads(Path(args[args.index("--assignment")+1]).read_text())
     dest.write_text(json.dumps(dict.fromkeys(keys, "receipt")))
@@ -1303,8 +1649,27 @@ else:
   env.COMPILER_ASSIGNMENT = '[3,3]';
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
-  assert.equal(await readFile(join(root, 'commands'), 'utf8'),
-    'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\ncompiler-units\nworker\n');
+  assert.equal(await readFile(join(root, 'commands'), 'utf8'), 'compiler-units\ncompiler-units\n');
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0,3]\n[0]\n');
+  assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\nread\n');
+});
+
+test('a failed native compiler batch leaves no success receipt', async t => {
+  const { root, env, run } = await compilerUnitFixture(t);
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify({kind: 'compiler', compiler_dag: {coherent: true}}));
+  env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev';
+  env.COMPILER_PHASE = 'shards';
+  env.COMPILER_ASSIGNMENT = '[0,3,5]';
+  env.COMPILER_RECEIPTS = gzipSync('{}').toString('base64');
+  env.FAIL_BATCH = '1';
+  const child = run('workflow_dispatch', 'compiler-assigned');
+  assert.notEqual(child.status, 0);
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0,3,5]\n');
+  await assert.rejects(readFile(join(root, 'compiler-result/result.json')), {code: 'ENOENT'});
+  delete env.FAIL_BATCH;
+  const retried = run('workflow_dispatch', 'compiler-assigned');
+  assert.equal(retried.status, 0, retried.stderr);
+  assert.deepEqual(JSON.parse(await readFile(join(root, 'compiler-result/result.json'))), {lanes: [0,3,5]});
 });
 
 test('release deployments follow the pinned source through cancellation, retry and completion', async t => {

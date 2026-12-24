@@ -80,17 +80,17 @@ def inherited_unit_upgrades(root, bridge, compiler, plan, targets, fact_keys, *,
         if name not in reader.native and seed.get("assembly") and tag and not tag[2] and tag[1] != plan["source"]:
             by_origin.setdefault(tag[1], {})[name] = address
     inherited = {}
-    raw = {}
-    for origin, sources in sorted(by_origin.items()):
-        catalog = progress.report_units.read_catalog(root, bridge, plan["mathlib"], source=origin, for_publication=True)
-        if not catalog or not catalog["units"]:
+    raw_by_origin = {}
+    for origin, catalog in progress.report_units.read_historical_catalogs(root, bridge, plan["mathlib"], sorted(by_origin)):
+        if not catalog["units"]:
             continue
+        sources = by_origin[origin]
         owner = reader.plan(origin)
         if owner is None:
             continue
         bound = {n: {"key": value} for n, value in catalog["keys"].items()}
         origins = {}
-        upgraded = {}
+        upgraded, raw = {}, {}
         for key, prior in catalog["units"].items():
             unit = owner["compiler_dag"]["units"].get(key)
             if unit is None or key in plan["compiler_dag"]["units"]:
@@ -116,9 +116,12 @@ def inherited_unit_upgrades(root, bridge, compiler, plan, targets, fact_keys, *,
             raw[prior["id"]] = prior
         if upgraded:
             inherited[origin] = upgraded
+            raw_by_origin[origin] = raw
         print(f"Inherited Report source {origin}: {len(upgraded)} matching whole units, "
               f"{len(origins)} compiler assembly manifests.", flush=True)
-    return inherited, raw
+    # Preserve origin precedence when the modern catalogs arrive before the legacy catalogs.
+    raw = {key: row for origin in sorted(raw_by_origin) for key, row in raw_by_origin[origin].items()}
+    return dict(sorted(inherited.items())), raw
 
 
 def recovery_catalog(root, bridge, source, reports, mathlib):
@@ -185,13 +188,16 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     raw_on_disk = set()
     parent_units = {}
 
+    def cached_unit_addresses(keys):
+        return progress.cached_report_addresses(reports, keys, units=True, read_page=reports.retry_metadata_get)
+
     def recover_units(units, upgrades, raw, *, official_only=False, addresses=None):
         nonlocal checked_publication
         parent_units.update(units)
         if not units:
             return 0
         if addresses is None:
-            addresses = progress.cached_report_addresses(reports, {key: u["id"] for key, u in units.items()}, units=True)
+            addresses = cached_unit_addresses({key: u["id"] for key, u in units.items()})
         present = dict(reports._report_unit_listing[2])
         missing = {k: u for k, u in units.items() if k not in addresses}
 
@@ -255,9 +261,16 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
                 restored.update(recover_reports(remaining))
             prepared = progress.report_units.compose_unit_facts(root, missing, fact_graph, restored,
                                                                 restore_parent_units, recover_reports)
-        written = progress.report_units.save_units(root, bridge, source, modules, missing, restored, prepared_facts=prepared)
-        complete = {key for key, u in missing.items()
-                    if set(u["members"]) <= restored and u.get("facts", {}).keys() <= prepared}
+        backfill = progress.report_units.backfill_plan(missing, restored, prepared)
+        written = progress.report_units.save_units(root, bridge, source, modules, missing, restored,
+                                                   prepared_facts=prepared, backfill=backfill)
+        if backfill is not None and backfill["expected"] is not None:
+            keys = list(missing)
+            complete = {keys[i] for i in backfill["expected"]}
+        else:
+            # Older publishers and rows replayed by the Python writer need the original check.
+            complete = {key for key, u in missing.items()
+                        if set(u["members"]) <= restored and u.get("facts", {}).keys() <= prepared}
         if written != complete or (official and complete != missing.keys()):
             if written or addresses:
                 publish(written)
@@ -276,7 +289,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
         selected = {k: known[k] for k in keys}
         if len(selected) <= 16:
             return recover_units(selected, inherited, raw)
-        addresses = progress.cached_report_addresses(reports, {k: u["id"] for k, u in selected.items()}, units=True)
+        addresses = cached_unit_addresses({k: u["id"] for k, u in selected.items()})
         count = recover_units({k: selected.pop(k) for k in addresses}, inherited, raw, addresses=addresses)
         for batch in batched(selected, 16):
             count += recover_units({k: selected[k] for k in batch}, inherited, raw)
@@ -292,7 +305,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     if catalog:
         rows = {u["id"]: u for _, group in progress.report_units.catalog_groups(catalog) for u in group.values()
                 if demand.intersection(u.get("facts", {}))}
-        available = progress.cached_report_addresses(reports, {k: k for k in rows}, units=True)
+        available = cached_unit_addresses({k: k for k in rows})
         for address in available:
             demand.difference_update(n for n, key in rows[address]["facts"].items() if fact_graph[0].get(n) == key)
     priority = {k for k, u in known.items() if demand.intersection(u.get("facts", {}))}
@@ -324,14 +337,15 @@ def backfill(root, source):
     owners = remote.publication_layout(version, progress.OWNER_LAYOUT)
     compiler = progress.Remote(root)
     compiler_plan = compiler.publication_layout(compiler.version(source), COMPILER_PLAN)
-    if os.environ.get("REPORT_PUBLISHED_BACKFILL") == "true" and not (
-            compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent")):
+    coherent = compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent")
+    if os.environ.get("REPORT_PUBLISHED_BACKFILL") == "true" and not coherent:
         raise ValueError("exact Report unit backfill requires a coherent compiler plan")
     if not compiler_plan and layout is None and owners is None:
         return 0
-    mathlib, _ = progress.publication_mathlib(root)
+    if not coherent:
+        mathlib, _ = progress.publication_mathlib(root)
     modules, targets = progress.checkout_targets(root, kind="report")
-    if compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent"):
+    if coherent:
         build = root / progress.PROJECT_BUILD
         build.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=build.parent) as directory:

@@ -4,7 +4,21 @@
 
 The unitary heat interval and its minimum for a maximally mixed qubit with a qubit bath.
 
-**Theorem 1.1 (Exact attainable heat interval).**
+**Theorem 1.1 (Joint output with two prescribed diagonal marginals).**
+
+Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.signed_bias_witness`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.signed_bias_witness` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Sergey Bravyi (2004). *Requirements for compatibility between local and multipartite quantum states*. DOI: [10.48550/arXiv.quant-ph/0301014](https://doi.org/10.48550/arXiv.quant-ph/0301014). URL: <https://arxiv.org/abs/quant-ph/0301014v2>.
+
+*Commentary.*
+
+For scalar r ≥ 0 and signed biases s,y with |s|+|y| ≤ r, there is a rank-two orthogonal projection P for which (1−r)I₄/4+rP/2 has diagonal system and bath marginals of signed biases s and y, respectively. The even and odd projection blocks give both biases using the same joint state.
+
+**Theorem 1.2 (Exact attainable heat interval).**
 
 Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.unitary_heat_iff`
 
@@ -22,7 +36,7 @@ For r ≥ 0, Δ > 0 and an exact diagonal system target of signed bias s, the at
 
 Write a, b, c, d for the rank-two projection's diagonal in system-first order. The signed ground biases x and y obey x+y = r(a−d) and x−y = r(b−c), with each diagonal between zero and one. These identities concern populations and allow bath coherence. For r > 0 the converse chooses rank-one even and odd blocks with first-coordinate weights (1+(x+y)/r)/2 and (1+(x−y)/r)/2. The resulting joint outputs have diagonal marginals at both endpoints and every intermediate heat. At r=0 the orbit consists of I₄/4 and the only feasible pair is s=0 and zero heat.
 
-**Definition 1.2 (Matrix of an optimal output).**
+**Definition 1.3 (Matrix of an optimal output).**
 
 Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimumHeatState`
 
@@ -34,7 +48,7 @@ Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimumHeatSt
 
 In basis order 00, 01, 10, 11, the matrix has diagonal entries (1+r)/4, (1−r)/4+s/2, (1−r)/4+(r−s)/2, (1−r)/4. Its only possible off-diagonal entries are w at (01,10) and its conjugate at (10,01).
 
-**Theorem 1.3 (All outputs at heat Δs/2).**
+**Theorem 1.4 (All outputs at heat Δs/2).**
 
 Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_output_iff`
 
@@ -52,7 +66,7 @@ For Δ > 0 and the ground-aligned target 0 ≤ s ≤ r ≤ 1, Δs/2 is the attai
 
 In Appendix C.4, Theorem C.2 of Mohammady, Mohseni and Omar concerns the errors attained by sequential swaps and entanglement of evolved input eigenvectors. Here the output is the joint mixed state at a continuously specified system bias.
 
-**Theorem 1.4 (Separable and entangled optimal outputs).**
+**Theorem 1.5 (Separable and entangled optimal outputs).**
 
 Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_separable_iff`
 
@@ -80,6 +94,7 @@ For Δ > 0 and ground-aligned 0 ≤ s ≤ r ≤ 1, all optimal outputs at a fixe
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimumHeatState`
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_output_iff`
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_separable_iff`
+- Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.signed_bias_witness`
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.unitary_heat_iff`
 - Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose.separableCone_partialTranspose_posSemidef`
 - Dependency: [D5/S3/Quantum/Decoherence/ExactQubitBathErasure](ExactQubitBathErasure.md)

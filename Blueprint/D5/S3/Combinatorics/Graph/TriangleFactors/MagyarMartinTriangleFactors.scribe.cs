@@ -15,22 +15,6 @@ internal sealed class MagyarMartinTriangleFactorsDocument : IScribeDocumentDefin
         H("Magyar–Martin Conjecture 5.1"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("magyar-martin-triangle-factor"), DeclarationHandle.Create(Prefix + "HasTriangleFactor"),
-                H("Triangle factor"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(MagyarMartin),
-                Blocks(Paragraph(Text(
-                    "A finite family of three-vertex cliques covers each vertex in exactly one member."))),
-                DescribeRole.Definition),
-            Describe.Lean(
-                DescribeId.Create("magyar-martin-blow-up"), DeclarationHandle.Create(Prefix + "blowUp"),
-                H("Uniform blow-up"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(MagyarMartin),
-                Blocks(Paragraph(Text(
-                    "Vertices are pairs of an original vertex and a clone index in Fin t. "
-                    + "Pulling adjacency back along the first projection gives all edges between clones of "
-                    + "adjacent vertices and keeps the clones of any one vertex independent."))),
-                DescribeRole.Definition),
-            Describe.Lean(
                 DescribeId.Create("magyar-martin-claim"), DeclarationHandle.Create(Prefix + "claim"),
                 H("Consecutive blow-up descent"),
                 StatementSource.FromAuthor(Disp(new Formula.Logic(

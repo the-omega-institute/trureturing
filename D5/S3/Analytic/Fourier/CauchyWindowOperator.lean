@@ -105,7 +105,7 @@ theorem physicalOperator_apply {A : ℝ} (hA : 0 < A) (f : PhysicalL2 A) :
   simp only [k, windowKernel, d, dilation_apply]
   rw [show A * (x - y) = A * x - A * y by ring]
 
-private theorem physicalOperator_norm {A : ℝ} (hA : 0 < A) :
+theorem physicalOperator_norm {A : ℝ} (hA : 0 < A) :
     ‖physicalOperator hA‖ = ‖windowOperator A‖ := by
   simp only [physicalOperator, ContinuousLinearMap.opNorm_linearIsometryEquiv_comp,
     ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]

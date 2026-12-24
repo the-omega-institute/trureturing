@@ -4,9 +4,10 @@ authors: Anna Vishnyakova
 year: 2026
 title: Polynomially Deformed Normalized Pochhammer Sequences Having Generating Functions With Only Real Non-positive Zeros
 doi: 10.48550/arXiv.2608.03723
-claim: Definition 1.4 specifies the normalized falling-Pochhammer linear operator; Example 6.2 exhibits the two quadratic inputs whose images are perfect squares; Example 6.4 defines its real-root parameter sets; Conjecture 6.5 proposes an upper bound on their even-degree extent.
+claim: Definition 1.4 specifies the normalized falling-Pochhammer linear operator; Example 6.2 exhibits the two quadratic inputs whose images are perfect squares; Example 6.4 defines its real-root parameter sets; Conjecture 6.5 proposes an upper bound on their even-degree extent; Open Problem 1.9 asks whether the closed Newton root interval is preserved under multiplication of two input polynomials.
 strata_touched:
   - D5/S3/Zeros/PochhammerDeformation/QuadraticInterval
+  - D5/S3/Zeros/PochhammerDeformation/TwoFactor
 license: citation-only
 triage: anchor
 ---
@@ -76,9 +77,12 @@ overstated.
   translation rigidity. No matching interval classification was found in the
   searched scope. This is not a claim of worldwide priority.
 
+Open Problem 1.9 asks whether, for a positive parameter and two nonzero real polynomials whose transformed roots lie in `[-1,0]`, the transformed product has the same root property.
+
 ## Verified locator
 
 - DOI: https://doi.org/10.48550/arXiv.2608.03723
 - Version inspected: https://arxiv.org/html/2608.03723v1
 - Definition: https://arxiv.org/html/2608.03723v1#S1.count4
 - Conjecture: https://arxiv.org/html/2608.03723v1#S6.count5
+- Open Problem 1.9: https://arxiv.org/html/2608.03723v1#S1.count9

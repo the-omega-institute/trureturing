@@ -26,9 +26,11 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, \left(fix_{1}\right)\left(\pi\right) -
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive.table4_row5` (`✓ std3`). ∎
 
-*Resolves.* `Problems/mao-2026-foatic-table4-row5` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive.table4_row5`.
+*Resolves.* `Problems/mao-2026-foatic-table4-row5` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive.table4_row5` and `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row5_caption`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row5","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive.table4_row5","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row5","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row5_caption","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

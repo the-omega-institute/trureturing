@@ -1,0 +1,17 @@
+# Source 41275c43f059257afdf0120b338f1e34fabc0211
+[tools."http:trureturing-git-option-tables"]
+version = "0.1.0-alpha.1.pr.389"
+bin = "trureturing-git-option-tables"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-git-option-tables".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/git-option-tables-v0.1.0-alpha.1.pr.389/trureturing-git-option-tables-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:022292a9034d0aa37c8d6b064dab920a042e52cb2e36fd45af03307c037ca9de"
+
+[tools."http:trureturing-git-option-tables".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/git-option-tables-v0.1.0-alpha.1.pr.389/trureturing-git-option-tables-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:c2fe3555e90d658097cfb8038b5d3774b15216a848b8fac8b0095962d3e51fb5"
+
+[tools."http:trureturing-git-option-tables".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/git-option-tables-v0.1.0-alpha.1.pr.389/trureturing-git-option-tables-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:9fcf3b0c1a7569d27fdff400040334e464848b2d5b3ced5b0b49f5995030799d"

@@ -21,6 +21,17 @@ def digest(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+def api_response(command, value, status="200 OK", message="", headers=""):
+    body = json.dumps(value)
+    if "--include" in command:
+        body = f"HTTP/2.0 {status}\r\n{headers}\r\n{body}"
+    return subprocess.CompletedProcess(command, int(bool(message)), body.encode(), message.encode())
+
+
+def rest_error(command, status, message, headers=""):
+    return api_response(command, {}, status, message, headers)
+
+
 class PublicMirror(unittest.TestCase):
     def setUp(self):
         root = tempfile.TemporaryDirectory()
@@ -43,12 +54,14 @@ class PublicMirror(unittest.TestCase):
                               published_at="2026-11-29T11:20:00Z", name="", body="",
                               assets=[dict(name=k, digest=digest(v), size=len(v), state="uploaded")
                                       for k, v in self.files.items()])
+        self.release_repository = dict(nameWithOwner=mirror.REPO, release={"databaseId": self.candidate["id"]})
         self.latest = dict(self.candidate, id=10, tag_name="truth-release-" + "f" * 64)
         self.old_source = "1" * 40
         self.old_record = json.dumps(dict(self.record, source_commit=self.old_source,
                                           release_digest=mirror.release_digest(self.latest["tag_name"]))).encode()
         self.latest["assets"] = [dict(name=mirror.RECORD, state="uploaded", digest=digest(self.old_record),
-                                      size=len(self.old_record))]
+                                      size=len(self.old_record)), dict(name=self.latest["tag_name"] + ".tar.gz",
+                                      state="uploaded", digest=digest(b"old"), size=3)]
         self.manifest = {"artifactType": mirror.MEDIA, "annotations": {
             "org.opencontainers.image.revision": self.source,
             "org.opencontainers.image.source": f"{mirror.URL}/commit/{self.source}",
@@ -56,13 +69,59 @@ class PublicMirror(unittest.TestCase):
         }, "layers": [{"mediaType": mirror.MEDIA + "+tar+gzip", "digest": digest(raw.getvalue()),
                        "size": len(raw.getvalue()), "annotations": {"org.opencontainers.image.title": self.archive}}]}
         self.candidate["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.manifest).encode())}."
+        self.old_manifest = json.loads(json.dumps(self.manifest))
+        self.old_manifest["annotations"].update({
+            "org.opencontainers.image.revision": self.old_source,
+            "org.opencontainers.image.source": f"{mirror.URL}/commit/{self.old_source}",
+            "org.theomega.truth-release.release-digest": mirror.release_digest(self.latest["tag_name"]),
+        })
+        self.old_manifest["layers"][0].update(digest=digest(b"old"), size=3,
+            annotations={"org.opencontainers.image.title": self.latest["tag_name"] + ".tar.gz"})
+        self.latest["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.old_manifest).encode())}."
         self.subject = mirror.REGISTRY
         self.relation = self.dev = "ahead"
         self.writes = []
         self.workflow = f"  TRUTH_TOOLS_COMMIT: {self.producer}\n  ref: ${{{{ env.TRUTH_TOOLS_COMMIT }}}}"
-        self.mock_api = self.enterContext(patch.object(mirror, "api", side_effect=self.api))
-        self.mock_cmd = self.enterContext(patch.object(subprocess, "check_output", side_effect=self.command))
-        self.enterContext(patch.object(subprocess, "run", side_effect=self.download))
+        self.process = self.enterContext(patch.object(subprocess, "run", side_effect=self.run_command))
+
+    def run_command(self, command, **options):
+        if command[0] == "curl":
+            self.download(command, options["check"])
+            return subprocess.CompletedProcess(command, 0)
+        if command[:3] == ["gh", "api", "graphql"]:
+            result = self.graphql_response(command)
+        elif command[:2] == ["gh", "api"]:
+            result = self.rest_response(command)
+        elif command[:2] == ["gh", "release"]:
+            result = self.release_write(command)
+        else:
+            result = subprocess.CompletedProcess(command, 0, self.command(command), b"")
+        if options.get("check"):
+            result.check_returncode()
+        return result
+
+    def rest_response(self, command):
+        args = command[2:]
+        include = args[0] == "--include"
+        endpoint, *options = args[1:] if include else args
+        self.assertTrue(endpoint.startswith(f"repos/{mirror.REPO}/"))
+        return api_response(command, self.rest_value(endpoint.removeprefix(f"repos/{mirror.REPO}/"), *options))
+
+    def graphql_response(self, command):
+        self.assertEqual(command[3], "--include")
+        self.assertEqual(command[4::2], ["-f"] * 4)
+        fields = dict(field.split("=", 1) for field in command[5::2])
+        owner, name = mirror.REPO.split("/")
+        self.assertEqual(fields.keys(), {"query", "owner", "name", "tag"})
+        self.assertEqual((fields["owner"], fields["name"], fields["tag"]), (owner, name, self.tag))
+        self.assertIn("release(tagName: $tag) { databaseId }", fields["query"])
+        return api_response(command, {"data": {"repository": self.release_repository}})
+
+    def release_write(self, command):
+        self.assertIn(command[2], ("create", "delete-asset", "upload", "edit"))
+        self.assertEqual(command[3], self.tag)
+        self.assertEqual(command[command.index("--repo") + 1], mirror.REPO)
+        return subprocess.CompletedProcess(command, 0)
 
     def download(self, command, check):
         self.assertEqual(command[0], "curl")
@@ -71,15 +130,11 @@ class PublicMirror(unittest.TestCase):
         raw = self.old_record if old_url and old_url in command[-1] else self.files[path.name]
         path.write_bytes(raw)
 
-    def api(self, endpoint, *options):
+    def rest_value(self, endpoint, *options):
         if endpoint == "releases/tags/" + self.tag:
             return self.candidate
         if endpoint == "releases/latest":
             return self.latest
-        if endpoint == "git/ref/tags/" + self.tag:
-            return {"object": {"type": "commit", "sha": self.source}}
-        if endpoint == "git/ref/tags/" + self.latest["tag_name"]:
-            return {"object": {"type": "commit", "sha": self.old_source}}
         if endpoint == f"git/commits/{self.source}":
             return {"tree": {"sha": self.tree}}
         if endpoint == f"contents/{mirror.WORKFLOW}?ref={self.signer}":
@@ -89,6 +144,8 @@ class PublicMirror(unittest.TestCase):
         if endpoint == f"compare/{self.source}...dev?per_page=1":
             return {"status": self.dev}
         if endpoint == f"releases/{self.candidate['id']}":
+            if not options:
+                return self.candidate
             self.assertEqual(options[:2], ("--method", "PATCH"))
             change = dict(field.split("=", 1) for field in options[3::2])
             self.writes.append(change)
@@ -100,6 +157,9 @@ class PublicMirror(unittest.TestCase):
 
     def command(self, args):
         raw = json.dumps(self.manifest).encode()
+        old = json.dumps(self.old_manifest).encode()
+        if any(digest(old) in arg for arg in args):
+            raw = old
         if args[0] == "oras":
             self.assertEqual(args[-1], f"{mirror.REGISTRY}@{digest(raw)}")
             return raw
@@ -116,6 +176,152 @@ class PublicMirror(unittest.TestCase):
     def promote(self, values):
         mirror.promote(self.tag, values["source"], values["reference"], self.assets)
 
+    def publish(self):
+        for name, data in self.files.items():
+            (self.assets / name).write_bytes(data)
+        self.process.reset_mock()
+        mirror.publish(self.assets, f"{mirror.REGISTRY}@sha256:" + "0" * 64)
+        return [call.args[0] for call in self.process.call_args_list]
+
+    def assert_publish_commands(self, *operations):
+        steps = [call.args[0][2] for call in self.process.call_args_list]
+        self.assertEqual(["rest" if step == "--include" else step for step in steps], list(operations))
+
+    def test_create_uses_default_branch_and_uploads_verified_files(self):
+        self.verify()
+        self.release_repository["release"] = None
+        calls = self.publish()
+        self.assert_publish_commands("graphql", "create", "upload", "edit")
+        self.assertNotIn("--target", calls[1])
+        self.assertEqual(calls[1][3], self.tag)
+        self.assertEqual(set(calls[2][4:7]), {self.assets / name for name in self.files})
+        self.assertIn("--latest=false", calls[3])
+
+    def test_resume_draft_checks_assets_independently_of_tag_target(self):
+        self.verify()
+        self.candidate.update(draft=True, target_commitish=self.source)
+        *_, edit = self.publish()
+        self.assert_publish_commands("graphql", "rest", "edit")
+        self.assertEqual(edit[edit.index("--target") + 1], "dev")
+        self.candidate["assets"][0].update(state="starter", digest=None, size=0)
+        *_, delete, upload, _ = self.publish()
+        self.assert_publish_commands("graphql", "rest", "delete-asset", "upload", "edit")
+        self.assertEqual(delete[4], "DAG.md")
+        self.assertEqual(upload[4:5], [self.assets / "DAG.md"])
+        self.candidate["assets"][1]["digest"] = digest(b"wrong")
+        with self.assertRaisesRegex(ValueError, "conflicting asset"):
+            self.publish()
+        self.assert_publish_commands("graphql", "rest")
+
+    def test_existing_public_release_does_not_mutate(self):
+        _, rest = self.publish()
+        self.assert_publish_commands("graphql", "rest")
+        self.assertEqual(rest, ["gh", "api", "--include", f"repos/{mirror.REPO}/releases/20"])
+
+    def test_publish_retries_partial_graphql_and_throttled_draft_metadata(self):
+        self.verify()
+        self.candidate["draft"] = True
+        graphql = self.graphql_response
+        rest = self.rest_response
+
+        def throttle_lookup(command):
+            if graphql_mock.call_count == 1:
+                partial = {"data": {"repository": dict(self.release_repository, release=None)},
+                           "errors": [{"type": "RATE_LIMITED", "message": "API rate limit exceeded"}]}
+                return api_response(command, partial, message="gh: API rate limit exceeded",
+                                    headers="X-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1065\r\n")
+            return graphql(command)
+
+        def throttle_metadata(command):
+            if rest_mock.call_count == 1:
+                return rest_error(command, "429 Too Many Requests", "gh: HTTP 429", "Retry-After: 2\r\n")
+            return rest(command)
+
+        with patch.object(self, "graphql_response", side_effect=throttle_lookup) as graphql_mock, \
+             patch.object(self, "rest_response", side_effect=throttle_metadata) as rest_mock, \
+             patch("time.monotonic", return_value=1000), patch("time.time", return_value=1000), \
+             patch("time.sleep") as sleep:
+            first, second, third, fourth, _ = self.publish()
+        self.assert_publish_commands("graphql", "graphql", "rest", "rest", "edit")
+        self.assertEqual(first, second)
+        self.assertEqual(third, fourth)
+        self.assertEqual(third[-1], f"repos/{mirror.REPO}/releases/20")
+        self.assertEqual([call.args for call in sleep.call_args_list], [(66,), (2,)])
+
+    def test_publish_exhausts_read_retry_budget_without_writes(self):
+        def throttle(command):
+            return rest_error(command, "429 Too Many Requests", "gh: HTTP 429", "Retry-After: 2\r\n")
+
+        for read, operations in (("graphql_response", ("graphql",) * 4),
+                                 ("rest_response", ("graphql",) + ("rest",) * 4)):
+            with self.subTest(read=read), patch.object(self, read, side_effect=throttle), \
+                 patch("time.monotonic", return_value=1000), patch("time.sleep") as sleep:
+                with self.assertRaisesRegex(RuntimeError, "429"):
+                    self.publish()
+                self.assert_publish_commands(*operations)
+                self.assertEqual([call.args for call in sleep.call_args_list], [(2,)] * 3)
+
+    def test_failed_draft_lookup_cannot_create_a_release(self):
+        for status in ("403 Forbidden", "404 Not Found"):
+            def deny(command):
+                return rest_error(command, status, f"gh: {status}")
+
+            for read, operations in (("graphql_response", ("graphql",)),
+                                     ("rest_response", ("graphql", "rest"))):
+                with self.subTest(status=status, read=read), patch.object(self, read, side_effect=deny), \
+                     patch("time.sleep") as sleep:
+                    with self.assertRaisesRegex(RuntimeError, status):
+                        self.publish()
+                    self.assert_publish_commands(*operations)
+                    sleep.assert_not_called()
+
+    def test_graphql_permission_error_with_partial_absence_cannot_create(self):
+        def deny(command):
+            value = {"data": {"repository": dict(self.release_repository, release=None)},
+                     "errors": [{"type": "FORBIDDEN", "message": "Resource not accessible by integration"}]}
+            return api_response(command, value, message="gh: Resource not accessible by integration")
+
+        with patch.object(self, "graphql_response", side_effect=deny), patch("time.sleep") as sleep:
+            with self.assertRaisesRegex(RuntimeError, "Resource not accessible by integration"):
+                self.publish()
+            self.assert_publish_commands("graphql")
+            sleep.assert_not_called()
+
+    def test_publish_requires_explicit_absence_in_the_expected_repository(self):
+        for repository in (None, dict(nameWithOwner="other/repo", release=None), dict(nameWithOwner=mirror.REPO)):
+            with self.subTest(repository=repository):
+                self.release_repository = repository
+                with self.assertRaises((ValueError, KeyError)):
+                    self.publish()
+                self.assert_publish_commands("graphql")
+
+    def test_publish_rejects_an_inexact_rest_tag(self):
+        self.candidate.update(draft=True, tag_name=self.tag + "-other")
+        with self.assertRaisesRegex(ValueError, "unexpected release metadata"):
+            self.publish()
+        self.assert_publish_commands("graphql", "rest")
+
+    def test_failed_publish_writes_are_single_attempt(self):
+        self.verify()
+        lookup = self.release_repository["release"]
+        self.candidate["draft"] = True
+        self.candidate["assets"][0].update(state="starter", digest=None, size=0)
+        for operations in (("graphql", "create"), ("graphql", "rest", "delete-asset"),
+                           ("graphql", "rest", "delete-asset", "upload"),
+                           ("graphql", "rest", "delete-asset", "upload", "edit")):
+            failed = operations[-1]
+            self.release_repository["release"] = None if failed == "create" else lookup
+
+            def fail_write(command):
+                return subprocess.CompletedProcess(command, int(command[2] == failed))
+
+            with self.subTest(failed=failed), patch.object(self, "release_write", side_effect=fail_write), \
+                 patch("time.sleep") as sleep:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    self.publish()
+                self.assert_publish_commands(*operations)
+                sleep.assert_not_called()
+
     def test_recover_forward_then_repeat(self):
         verified = self.verify(self.old_source)
         self.assertEqual(verified["producer"], self.producer)
@@ -123,9 +329,38 @@ class PublicMirror(unittest.TestCase):
         self.promote(self.verify())
         self.assertEqual(len(self.writes), 1)
         self.assertEqual(self.writes[0]["make_latest"], "true")
+        self.assertEqual(self.writes[0]["target_commitish"], "dev")
         self.assertEqual(self.candidate["name"], "Truth and DAG · 2026-11-29 · aaaaaaaa")
         for path in ("DAG.md", mirror.RECORD, self.archive, f"lean-modules-{self.source}-report"):
             self.assertIn(path, self.candidate["body"])
+
+    def test_recover_existing_mirror_from_other_products(self):
+        rows = [dict(tagName=self.tag, source_commit=self.source),
+                dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
+        values = self.verify()
+        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo: rows,
+                                     compare_sources=lambda repo, base, head: mirror.compare(base, head)))
+        for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
+            with self.subTest(product=product):
+                self.latest = {"id": 30, "tag_name": product}
+                self.writes.clear()
+                self.promote(values)
+                self.promote(values)
+                self.assertEqual(len(self.writes), 1)
+                self.assertEqual(self.latest["tag_name"], self.tag)
+
+        self.latest = {"id": 30, "tag_name": "other"}
+        self.writes.clear()
+        for status in ("behind", "diverged"):
+            with self.subTest(status=status):
+                self.relation = status
+                with self.assertRaises(ValueError):
+                    self.promote(values)
+                self.assertFalse(self.writes)
+        rows.clear()
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.promote(values)
+        self.assertFalse(self.writes)
 
     def test_older_snapshot_leaves_latest(self):
         self.relation = "behind"
@@ -135,10 +370,20 @@ class PublicMirror(unittest.TestCase):
 
     def test_same_source_different_release_leaves_latest(self):
         self.old_source = self.source
+        self.old_manifest["annotations"]["org.opencontainers.image.revision"] = self.source
+        self.old_manifest["annotations"]["org.opencontainers.image.source"] = f"{mirror.URL}/commit/{self.source}"
+        self.latest["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.old_manifest).encode())}."
         self.old_record = json.dumps(dict(self.record, release_digest=mirror.release_digest(self.latest["tag_name"]))).encode()
         self.latest["assets"][0].update(digest=digest(self.old_record), size=len(self.old_record))
         self.promote(self.verify())
         self.assertEqual(self.writes[0]["make_latest"], "false")
+
+    def test_changed_latest_source_with_new_asset_digest_cannot_advance_latest(self):
+        self.old_record = self.old_record.replace(self.old_source.encode(), b"2"*40)
+        self.latest["assets"][0].update(digest=digest(self.old_record))
+        with self.assertRaisesRegex(ValueError, "OCI manifest"):
+            self.promote(self.verify())
+        self.assertFalse(self.writes)
 
     def test_incomparable_or_off_dev(self):
         values = self.verify()
@@ -168,38 +413,121 @@ class PublicMirror(unittest.TestCase):
             self.verify()
 
     def test_failed_attestation_does_not_write_release(self):
+        evidence = self.command
+
         def fail_verification(command):
             if command[:3] == ["gh", "attestation", "verify"]:
                 raise subprocess.CalledProcessError(1, command)
-            return self.command(command)
+            return evidence(command)
 
-        self.mock_cmd.side_effect = fail_verification
-        with self.assertRaises(subprocess.CalledProcessError):
+        with patch.object(self, "command", side_effect=fail_verification) as commands, \
+             self.assertRaises(subprocess.CalledProcessError):
             self.verify()
-        calls = [call.args[0][:3] for call in self.mock_cmd.call_args_list]
+        calls = [call.args[0][:3] for call in commands.call_args_list]
         self.assertEqual(calls, [["oras", "manifest", "fetch"], ["gh", "attestation", "verify"]])
         self.assertFalse(self.writes)
 
     def test_failed_latest_update_is_recoverable(self):
-        def deny_edit(endpoint, *options):
-            if options:
-                raise subprocess.CalledProcessError(1, ["gh", "api", endpoint], stderr="403")
-            return self.api(endpoint)
+        response = self.rest_response
 
-        self.mock_api.side_effect = deny_edit
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.promote(self.verify())
+        def deny_edit(command):
+            if "PATCH" in command:
+                return rest_error(command, "429 Too Many Requests", "gh: HTTP 429", "Retry-After: 2\r\n")
+            return response(command)
+
+        values = self.verify()
+        with patch.object(self, "rest_response", side_effect=deny_edit) as rest, patch("time.sleep") as sleep:
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.promote(values)
+            self.assertEqual(sum("PATCH" in call.args[0] for call in rest.call_args_list), 1)
+            self.assertIn("PATCH", rest.call_args.args[0])
+            sleep.assert_not_called()
         self.assertFalse(self.writes)
         self.assertEqual(self.latest["id"], 10)
-        self.mock_api.side_effect = self.api
         self.promote(self.verify(self.old_source))
         self.assertEqual(self.latest["id"], 20)
 
-    def test_public_mirror_readback_403_is_not_treated_as_absence(self):
-        self.mock_api.side_effect = subprocess.CalledProcessError(1, ["gh", "api", "releases/tags/"], stderr="403")
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.verify()
+    def test_latest_read_retries_after_successful_patch(self):
+        response = self.rest_response
+        endpoint = f"repos/{mirror.REPO}/releases/latest"
+        reads = []
+
+        def throttle_readback(command):
+            if command[-1] == endpoint:
+                reads.append(len(self.writes))
+                if reads == [0, 1]:
+                    return rest_error(command, "429 Too Many Requests", "gh: HTTP 429", "Retry-After: 2\r\n")
+            return response(command)
+
+        values = self.verify()
+        with patch.object(self, "rest_response", side_effect=throttle_readback) as rest, \
+             patch("time.monotonic", return_value=1000), patch("time.sleep") as sleep:
+            self.promote(values)
+        self.assertEqual(reads, [0, 1, 1])
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(sum("PATCH" in call.args[0] for call in rest.call_args_list), 1)
+        self.assertEqual(self.latest["tag_name"], self.tag)
+        sleep.assert_called_once_with(2)
+
+    def test_historical_tag_lookup_retries_rate_limits(self):
+        response = self.rest_response
+        endpoint = f"repos/{mirror.REPO}/releases/tags/{self.tag}"
+        errors = iter([
+            ("403 Forbidden", "gh: API rate limit exceeded for installation (HTTP 403)",
+             "X-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1065\r\n"),
+            ("429 Too Many Requests", "gh: HTTP 429", "Retry-After: 2\r\n"),
+        ])
+
+        def throttle_tag(command):
+            error = next(errors, None) if command[-1] == endpoint else None
+            return rest_error(command, *error) if error else response(command)
+
+        with patch.object(self, "rest_response", side_effect=throttle_tag) as rest, \
+             patch("time.monotonic", return_value=1000), patch("time.time", return_value=1000), \
+             patch("time.sleep") as sleep:
+            self.assertEqual(self.verify(self.old_source)["source"], self.source)
+        self.assertEqual([call.args[0] for call in rest.call_args_list], [
+            *([["gh", "api", "--include", endpoint]] * 3),
+            ["gh", "api", "--include", f"repos/{mirror.REPO}/compare/{self.old_source}...{self.source}?per_page=1"],
+            ["gh", "api", "--include", f"repos/{mirror.REPO}/git/commits/{self.source}"],
+            ["gh", "api", "--include", f"repos/{mirror.REPO}/contents/{mirror.WORKFLOW}?ref={self.signer}"],
+        ])
+        self.assertEqual([call.args for call in sleep.call_args_list], [(66,), (2,)])
+
+    def test_historical_tag_lookup_fails_closed_on_permission_or_absence(self):
+        command = ["gh", "api", "--include", f"repos/{mirror.REPO}/releases/tags/{self.tag}"]
+        for status, message in (("403 Forbidden", "gh: Resource not accessible by integration (HTTP 403)"),
+                                ("404 Not Found", "gh: Not Found (HTTP 404)")):
+            self.process.reset_mock()
+            error = rest_error(command, status, message)
+            with self.subTest(status=status), patch.object(self, "rest_response", return_value=error), \
+                 patch("time.sleep") as sleep:
+                with self.assertRaisesRegex(RuntimeError, status[:3]):
+                    self.verify()
+                self.process.assert_called_once()
+                self.assertEqual(self.process.call_args.args[0], command)
+                sleep.assert_not_called()
         self.assertFalse(self.writes)
+
+    def test_archive_recovers_from_interrupted_http2_stream(self):
+        path = self.assets / self.archive
+
+        def download(command, check):
+            if "--http1.1" not in command:
+                path.write_bytes(self.files[self.archive][:8])
+                raise subprocess.CalledProcessError(92, command)
+            self.download(command, check)
+
+        with patch.object(subprocess, "run", side_effect=download) as curl:
+            actual = mirror.fetch_asset(self.candidate, self.archive, self.assets)
+        self.assertEqual(curl.call_count, 2)
+        self.assertEqual(actual, digest(self.files[self.archive]))
+
+    def test_http_error_during_download_propagates(self):
+        with patch.object(subprocess, "run", side_effect=subprocess.CalledProcessError(22, ["curl"])) as curl:
+            with self.assertRaises(subprocess.CalledProcessError):
+                mirror.fetch_asset(self.candidate, self.archive, self.assets)
+        curl.assert_called_once()
 
     def test_mirror_dag_must_match_snapshot_even_with_new_github_digest(self):
         self.files["DAG.md"] = b"bad"
@@ -217,23 +545,18 @@ class PublicMirror(unittest.TestCase):
         self.assertFalse(self.writes)
 
     def test_wrong_record_commit_and_unpublished_mirror(self):
-        self.source = "0" * 40
+        self.files[mirror.RECORD] = json.dumps(dict(self.record, source_commit="dev")).encode()
+        self.candidate["assets"][1].update(digest=digest(self.files[mirror.RECORD]), size=len(self.files[mirror.RECORD]))
         with self.assertRaisesRegex(ValueError, "record disagrees"):
             self.verify()
         self.candidate["prerelease"] = True
         with self.assertRaisesRegex(ValueError, "published stable"):
             self.verify()
 
-    def test_producer_from_signed_workflows_repository_pin(self):
-        self.workflow = 'ref: ${{ needs.pin.outputs.producer }}\ninstall-tools.py --print-source'
-        pin = dict(version=f"v0.1.1-pr.1.1.g{self.producer[:12]}", sha256="1"*64, source_sha=self.producer)
-        historical = self.api
-        def from_signer(path, *args):
-            if path == f"contents/Meta/tools-release.json?ref={self.signer}":
-                return {"content": base64.b64encode(json.dumps(pin).encode()).decode()}
-            return historical(path, *args)
-        self.mock_api.side_effect = from_signer
-        self.assertEqual(self.verify()["producer"], self.producer)
+    def test_rejects_nonliteral_producer_in_signing_workflow(self):
+        self.workflow = 'ref: ${{ needs.pin.outputs.producer }}'
+        with self.assertRaisesRegex(ValueError, "unrecognized producer selection"):
+            self.verify()
 
 
 if __name__ == "__main__":

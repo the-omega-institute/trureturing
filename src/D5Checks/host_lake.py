@@ -1,7 +1,6 @@
 """Lake layouts for the trureturing consumer of the pinned omegamath package."""
 from functools import cache
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -48,43 +47,9 @@ def unit_profile(unit):
     return unit["kind"], unit["backend"], unit["module"].split(".", 1)[0] in {"Reg", "LeanInformationAuditInterface"}
 
 
-def load_helper(name, filename):
-    path = UPSTREAM_SRC / "OmegaChecks" / filename
-    if not path.is_file():
-        raise RuntimeError(f"missing pinned omegamath helper: {path}; prepare Lake dependencies")
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-@cache
-def foundation():
-    return load_helper("omegamath_strict_lake", "strict_lake.py")
-
-
-def hosted_foundation():
-    return load_helper("omegamath_hosted", "hosted.py")
-
-
-@cache
 def upstream_portable():
-    # The package scripts use sibling imports when run as executables.
-    siblings = ("strict_lake", "hosted")
-    original_modules = {name: sys.modules[name] for name in siblings if name in sys.modules}
-    original_path = sys.path
-    sys.path = [str(UPSTREAM_SRC / "OmegaChecks"), *original_path]
-    try:
-        sys.modules["strict_lake"] = foundation()
-        sys.modules["hosted"] = hosted_foundation()
-        return load_helper("omegamath_portable", "portable.py")
-    finally:
-        sys.path = original_path
-        for name in siblings:
-            if name in original_modules:
-                sys.modules[name] = original_modules[name]
-            else:
-                sys.modules.pop(name, None)
+    import omega_package
+    return omega_package
 
 
 def write_config(name, source):
@@ -123,7 +88,7 @@ def isolate_config(directory, build_dir, label, basis_key=None, *, source=None):
 
 
 def package_overlay(build_dir, label, common_dir):
-    donor = foundation()
+    donor = upstream_portable()
     if label == "reference":
         return donor.reference_config()
     if common_dir is not None:
@@ -133,8 +98,7 @@ def package_overlay(build_dir, label, common_dir):
 
 @cache
 def hosted_package_config(hosted):
-    command, _ = foundation().lake_layout(True, hosted=hosted)
-    return Path(command[command.index("-f") + 1])
+    return upstream_portable().hosted_overlay(hosted)
 
 
 def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=None, hosted_build=None):
@@ -275,7 +239,7 @@ def build_profiles(graph, selections, options, original=None):
     import portable
 
     requested = set().union(*selections.values()) & graph.keys()
-    mixed = foundation().host_modules(graph, requested, require_omega=True) & requested
+    mixed = upstream_portable().host_modules(graph, requested, require_omega=True) & requested
     lake, libraries = lake_layout(True, False)
     if not mixed:
         args = original if original is not None else [*options, *selections]
@@ -296,7 +260,7 @@ def build_profiles(graph, selections, options, original=None):
 def stage_foundations(source, destination, modules):
     # The shared Lake build can contain compiled foundations from other targets.
     # Give the projector exactly the strict module closure selected for this witness.
-    parts = hosted_foundation().PARTS
+    parts = upstream_portable().PARTS
     for name in modules:
         stem = Path(*name.split("."))
         if not (source / stem.with_suffix(".olean")).is_file():
@@ -310,7 +274,7 @@ def stage_foundations(source, destination, modules):
 
 def ordinary_import_layout(libraries, foundations=None):
     source = libraries["OmegaInit"]
-    helper = hosted_foundation()
+    helper = upstream_portable()
     if foundations is None:
         view = helper.cached_view(source)
     else:

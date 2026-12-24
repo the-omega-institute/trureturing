@@ -96,3 +96,16 @@ search leaves publication priority beyond the examined sources open.
 [Eagles et al., §9.1](https://arxiv.org/pdf/2011.06063v2#page=35) ·
 [Lin–Pierson, §4.2](https://arxiv.org/pdf/2511.08665v1#page=24) ·
 [Problem dossier](../../Problems/lin-pierson-2025-h-chromatic-spanning-proportion.md)
+
+## Fixed-source question
+
+Question 4.3.6 fixes one source of order $n$ and varies loop-permitted
+targets of the same order. It asks for spanning families at $n=8,9,10,11$.
+Proposition 4.3.1 rules out spanning from order 12. Examples 4.3.2–4.3.5
+give positive families at orders 4–7. Eagles et al. Proposition 9.1
+treats the loopless case. The homomorphism-count transformations of
+Curticapean, Dell and Marx concern subgraph-counting parameters.
+[Question 4.3.6](https://arxiv.org/html/2511.08665v1#S4.SS3.Thmtheorem6) ·
+[Eagles et al., §9.1](https://arxiv.org/pdf/2011.06063v2#page=35) ·
+[Curticapean–Dell–Marx](https://arxiv.org/abs/1705.01595) ·
+[Fixed-source dossier](../../Problems/lin-pierson-2025-fixed-source-h-chromatic-bases.md)

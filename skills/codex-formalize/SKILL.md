@@ -175,8 +175,6 @@ everything above; a green check here is not evidence that the prose is clean.
 
 A new theorem must go in a new Lean module. Before writing into an existing module, check whether it is a frozen state member:
 
-If the frozen reader reports a missing archive under `build/tools-releases` in a checkout with `Meta/tools-release.json`, cache the pinned archive with `python3 -I -B .github/scripts/install-tools.py --cache-revision "$(git rev-parse HEAD)"` and repeat the query.
-
 ```sh
 (
   mise -q -C Meta/frozen-membership install http:trureturing-frozen-refresh || exit 2
@@ -261,13 +259,10 @@ If any checklist item cannot be evidenced, end the task as `open` with no deposi
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP in the message. A checkpoint certifies saved bytes only; it does not certify tests passed, publication or merge. Use no heartbeat or empty commits. Local WIP checkpoints may precede producer completion; the complete publication boundary below applies before publishing the unit.
 
-If the pinned native worktree or distribution tool cannot run on the host, check
-the current `Makefile` for `WORKTREE_PROTOCOL=legacy`. Where that route is
-available, use it for `make worktree-checkpoint` and `make worktree-publish`.
-If `mise` triggers the incompatible distribution binary during `install-tools`,
-run those targets with a command-local `PATH` that omits `mise` and keeps the
-required Python, Lean, and .NET toolchain. The regular pinned tools installer
-still runs. Verify the local commit, clean status, and published branch SHA.
+On macOS arm64 and Linux x86_64, the default and legacy worktree protocols
+use the same pinned binary. On other platforms, pass `WORKTREE_PROTOCOL=legacy`
+to `make worktree-checkpoint` and `make worktree-publish` to build the pinned
+source through mise. Verify the local commit, clean status and published branch SHA.
 
 Only after Step 6 and an independent pre-freeze review pass, freeze through deposit. The
 pre-freeze review is a read-only seat that did not produce the module; it checks the mirror, source
@@ -443,7 +438,7 @@ Every entry below names a failure class that actually occurred in landed rounds 
 - **`utility:` is machine-judged by SL-031.** The selected scope is present byte-changed D5 content that was not frozen on the protected baseline, together with first-freeze modules. Every selected module, including `none`, needs its current non-error Lean report. The header field sits between `anchors:` and `digest:`. Missing or malformed input blocks admission.
   The current grammar is `utility: none` or `utility: kind=<K>; basis=<B>[; instance=<GID>][; premises=<GID>[,<GID>…]][; result=<GID>][; claim=<GID>]`. Optional fields occur in that order; the parser permits 2–6 fields and rejects duplicate keys. `K` is `bounded-enumeration`, `checker`, `numeric-reduction` or `certified-instance`. `B` is `consumer=<declaration GID>`, `refutes=<task|gid target>` or `terminal=<task|gid target>`.
   Ordinary certified instances and bounded enumeration require `refutes`. Refutations require both `claim` and `result`, the literal compiled types `Prop` and `Not claim`, and the accepted kernel/axiom evidence. A valid refutation bypasses the non-refutation checker-instance and reduction-premise requirements. Otherwise a checker needs `instance`, and a numeric reduction needs `premises` with `basis=consumer`. FirstFreeze additionally checks import reachability for `consumer`. See spec A5.1 for the current admission contract.
-- **Generality tag follows the weakest import and the module's nature (two landed blockers).** A concrete-instance module (fixed modulus, fixed witness set) is `generality: I`; a general theorem module is `G`; a `G` tag on a file importing `I`-level facts is a violation. Compare your nearest landed neighbors before writing the tag.
+- **Generality tag follows the weakest import and the module's nature (two landed blockers).** A concrete-instance module (fixed modulus, fixed witness set) is `generality: I`; a general theorem module is `G`; a `G` tag on a file importing `I`-level facts is a violation. Compare your nearest landed neighbors before writing the tag. Before submission, check the working-tree import closure with `mise -C Meta/generality exec http:trureturing-generality -- /usr/bin/env -C "$PWD" trureturing-generality REPO LEAN_FILE`. Read the `SL010_OK` or `SL010_VIOLATION count=N` result and inspect the reported imports.
 - **Every displayed formula is closed.** A Describe formula for a public definition binds all of that definition's parameters with their types — `∀ (V : Type) (G : SimpleGraph V) (C : Finset V), condense G C = …`, not a body with `V`, `G`, `C` free. Lean instance arguments (`[Fintype V]`, `[DecidableEq V]`, `[Group G]`) are rendered as anonymous bracket items, `Seq(…, OpenBracket, Call("Fintype", v), CloseBracket, …)`, never as named binders: `All("FV", Call("Fintype", v), …)` introduces `FV` and never uses it. Every named binder occurs in its body. Check all three by reading the emitted `.md` formula by formula before any door.
 - **Validate the complete import scope.** Lean compilation and scope validation include every imported `D5.*` module and the explicitly named utility inputs. Dependency edges come from source imports and are not stored in state records. Closed imports may be unregistered; state membership is not an import prerequisite.
 - **Scribe formula rejection taxonomy (dozens of mechanical rejections; owner `FormulaDsl.cs`/`LatexWriter.cs` wins on current tokens):** `F.Id` arguments are strictly alphabetic; `D()` takes one digit per argument (`D(2,3)` never `D(23)`); `Sp` is required after macro and relation tokens (`Neg`, `Neq`, `Vert`, `Lvert`, `Rvert`, `Forall`, `InMacro`, `Exists` after `Neg`, …) before `F.Id`/`Operatorname`; `Star` not `Ast`; `Neg` not `Not`; the `FormulaDsl` usings are required; private structural helpers in `.scribe.cs` (`Call`/`Bound`/`Seq` wrappers over `FormulaDsl` tokens) are the landed convention (600+ Blueprint sources on dev use them) — keep them minimal, typed, and never hand-assemble LaTeX strings; the displayed formula must mirror every conjunct of the Lean statement — mirror-value swaps (two constants exchanged between clauses) are a landed reviewer catch, so read your emitted `.md` value by value.

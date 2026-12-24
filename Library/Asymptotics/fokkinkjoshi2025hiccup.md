@@ -5,8 +5,9 @@ year: 2025
 title: On Cloitre's hiccup sequences
 doi: 10.1007/s11139-025-01305-1
 url: https://arxiv.org/abs/2507.16956v4
-claim: Section 4 generalizes Conjecture 20 to two-parameter continued-fraction tails and their asymptotic Beatty sequence; Theorem 24 proves one parameter case.
+claim: Section 4 states the Bosma–Dekking–Steiner conjecture for metallic-mean continued-fraction tails, then proposes a two-parameter generalization. Theorem 24 proves one case of that generalization.
 strata_touched:
+  - D5/S1/Recurrence/Asymptotic/BosmaConjecture20
   - D5/S1/Recurrence/ContinuedFractionTailBeattyRefutation
 license: citation-only
 triage: anchor
@@ -23,6 +24,15 @@ Source: https://arxiv.org/abs/2507.16956v4
 The journal version is The Ramanujan Journal 69, article 40 (2026).
 
 ## Source statements
+
+Section 4, pp. 17–18, Equations (11) and (13) and Conjecture 20. For each
+positive integer parameter $u$ (the source's $k$), the ordinary continued
+fraction starts with $u-1$ and has successive numerators $j^2$ and
+denominators $(j+1)u-1$. Its tails satisfy $s_n=un-1+n^2/s_{n+1}$.
+The conjecture specifies the unique positive initial value whose forward
+recurrence $s_{n+1}=n^2/(s_n-un+1)$ stays positive, and asserts
+$\lfloor s_n\rfloor=\lfloor an-(1+a)/(2a-u)\rfloor$ for every $n\ge1$,
+where $a=(u+\sqrt{u^2+4})/2$. [Pinned arXiv v4](https://arxiv.org/pdf/2507.16956v4)
 
 Section 4, page 19, after Equation (14):
 
@@ -42,15 +52,22 @@ Section 4, page 19, after Equation (14):
 The slope is $(u+\sqrt{u^2+4})/2$, already defined by
 `D5.S0.Asymptotics.MetallicFamily.metallicValue`. The offset is real-valued.
 Positive tails satisfy the recurrence at every natural index at least one;
-the value at zero is unrestricted. The order assumption is a uniform bound
-by one real constant divided by the index. Floors are integer-valued.
+the value at zero is unrestricted. The two-parameter rounding assertion
+assumes a uniform error bound by one real constant divided by the index.
+Floors are integer-valued.
 
-The refutation uses $u=2$, $v=1$ and index one. A contraction constructs a
+For the one-parameter conjecture, the public theorem
+`D5.S1.Recurrence.Asymptotic.BosmaConjecture20.conjecture20` concerns the unique
+positive initial value, ordinary finite-truncation limits at all positive
+indices, and the Beatty identity for the tails. It also gives eventual
+finite-truncation floor equality at each fixed positive index. The ordinary
+truncation at depth $k$ from index $n$ ends at $u(n+k)-1$. [Conjecture 20 dossier](../../Problems/bosma-dekking-steiner-conjecture-20.md)
+
+The two-parameter refutation uses $u=2$, $v=1$ and index one. A contraction constructs a
 positive tail sequence with strictly positive error of order $1/n$.
-The universal Pell-index conclusion, uniqueness of positive tails and
-identification with limits of finite truncations are outside the formal result.
-Conjecture 20 itself has $v=-1$ and is not refuted by this specialization.
-Theorem 24 concerns $u=1$, $v=\varphi-1$, so its parameter case is unchanged.
+The index-one counterexample is the formal scope of that refutation.
+Theorem 24 gives the lower Wythoff sequence for partial denominators
+$n+1/\varphi$, corresponding to $u=1$ and $v=1/\varphi=\varphi-1$ in (14).
 
 ## Literature boundary
 

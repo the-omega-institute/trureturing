@@ -147,9 +147,11 @@ the counterexample, since `1 − m/n ≤ 1 < 901/898`. Its theorems
 `η_f, η_b ≥ 0` and `η = 1` for balanced graphs do not depend on the
 conjecture and stand.
 
-**Open:** the bound `η ≤ 1` for oriented graphs; the second bullet of
-Conjecture 3.6, that `η_f = η_b = 1` only for balanced graphs; and the
-supremum of `η_f` over weakly connected graphs.
+**Open:** the bound `η ≤ 1` for oriented graphs and the supremum of
+`η_f` over weakly connected graphs.
+
+The second bullet of Conjecture 3.6 has a
+[separate refutation](moutsinas-2021-democracy-balance-equivalence.md).
 
 ## ASSUMED-UNVERIFIED
 
