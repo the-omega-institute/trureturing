@@ -22,7 +22,7 @@ private abbrev signature := Reg.Support.SingleDependentReadout.signature Unit
 private def actual : Realization signature :=
   realize signature (fun _ _ r => r) (fun e => nomatch e)
 
-private def zeroRadius : Realization signature :=
+def zeroRadius : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private theorem depends : ObservationalDependence signature actual := by
@@ -31,7 +31,7 @@ private theorem depends : ObservationalDependence signature actual := by
   change (0 : ℕ) ≠ 1
   decide
 
-private abbrev probeArena : Arena where
+abbrev probeArena : Arena where
   signature := signature
   Law T := ∀ {d k : ℕ} {left right : Fin d → ℕ} (e : Fin k ≃ Axis left right)
     (_ : Monotone (marginGap left right ∘ e)) (D r : ℕ)
@@ -55,7 +55,7 @@ private theorem grid_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [← ht, ← hs]
   simp [probeDot]
 
-private theorem zero_rejected : ¬ probeArena.Law zeroRadius := by
+theorem zero_rejected : ¬ probeArena.Law zeroRadius := by
   classical
   intro law
   let L : Fin 1 → ℕ := fun _ => 1
