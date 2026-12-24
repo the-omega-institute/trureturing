@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 import OmegaBuild.Commands
 public import D5.S3.Analysis.IntervalStreams.LevelwiseOverlap
 
-/-! Sums, products and inverses of interval streams, compared by levelwise overlap. -/
+/-! Sums, negatives and products of interval streams, compared by levelwise overlap. -/
 
 compile_only_with_mathlib
 
@@ -55,18 +55,11 @@ instance instMul [Mul α] [LinearOrder α] : Mul (Stream α) :=
       fun k => max (max (I.lower k * J.lower k) (I.lower k * J.upper k))
         (max (I.upper k * J.lower k) (I.upper k * J.upper k))⟩⟩
 
-/-- Inverted intervals: the reciprocal of the upper endpoint, then of the lower endpoint. -/
-instance instInv [Inv α] : Inv (Stream α) :=
-  ⟨fun I => ⟨fun k => (I.upper k)⁻¹, fun k => (I.lower k)⁻¹⟩⟩
-
 /-- The upper endpoint minus the lower endpoint. -/
 def width [Sub α] (I : Stream α) (k : ℕ) : α := I.upper k - I.lower k
 
 /-- The larger absolute value of the two endpoints. -/
 def magnitude [Lattice α] [AddGroup α] (I : Stream α) (k : ℕ) : α := max |I.lower k| |I.upper k|
-
-/-- At every level both endpoints of an ordered interval lie on the same side of zero. -/
-def AvoidsZero [Zero α] [LT α] (I : Stream α) : Prop := ∀ k, 0 < I.lower k ∨ I.upper k < 0
 
 /-- From level `μ ε` on, the width is at most `ε` in absolute value. -/
 def Modulus [Lattice α] [AddGroup α] (μ : α → ℕ) (I : Stream α) : Prop :=
@@ -165,14 +158,30 @@ private theorem mul_mem_ordered {I J : Stream α} {k : ℕ} {x y : α}
     x * y ∈ [[(I * J).lower k, (I * J).upper k]] :=
   Icc_subset_uIcc (mul_mem hx hy)
 
-/-- Overlap is a congruence for sums, negatives and products of streams. The endpoints need not
-be in order. -/
-theorem overlap_congruence {I I' J J' : Stream α} (hI : Overlap (· ≤ ·) I I')
-    (hJ : Overlap (· ≤ ·) J J') :
-    Overlap (· ≤ ·) (I + J) (I' + J') ∧ Overlap (· ≤ ·) (-I) (-I') ∧
-      Overlap (· ≤ ·) (I * J) (I' * J') := by
-  refine ⟨fun k => ⟨add_le_add (hI k).1 (hJ k).1, add_le_add (hI k).2 (hJ k).2⟩,
-    fun k => ⟨neg_le_neg (hI k).2, neg_le_neg (hI k).1⟩, fun k => ?_⟩
+private theorem neg_mul' (I J : Stream α) : -I * J = -(I * J) := by
+  refine stream_ext (fun k => ?_) (fun k => ?_)
+  · change min (min (-I.upper k * _) (-I.upper k * _)) (min (-I.lower k * _) (-I.lower k * _)) =
+      -max (max _ _) (max _ _)
+    simp only [neg_mul, min_neg_neg, max_comm]
+  · change max (max (-I.upper k * _) (-I.upper k * _)) (max (-I.lower k * _) (-I.lower k * _)) =
+      -min (min _ _) (min _ _)
+    simp only [neg_mul, max_neg_neg, min_comm]
+
+omit [LinearOrder α] [IsOrderedRing α] in
+private theorem neg_neg' (I : Stream α) : -(-I) = I :=
+  stream_ext (fun _ => neg_neg _) (fun _ => neg_neg _)
+
+/-- Overlap is a congruence for sums and products of streams, and two streams overlap exactly when
+their negatives do. The endpoints need not be in order. -/
+theorem overlap_congruence :
+    (∀ I J : Stream α, Overlap (· ≤ ·) (-I) (-J) ↔ Overlap (· ≤ ·) I J) ∧
+      ∀ I I' J J' : Stream α, Overlap (· ≤ ·) I I' → Overlap (· ≤ ·) J J' →
+        Overlap (· ≤ ·) (I + J) (I' + J') ∧ Overlap (· ≤ ·) (I * J) (I' * J') := by
+  refine ⟨fun I J => forall_congr' fun k =>
+      ⟨fun h => ⟨neg_le_neg_iff.mp h.2, neg_le_neg_iff.mp h.1⟩,
+        fun h => ⟨neg_le_neg h.2, neg_le_neg h.1⟩⟩,
+    fun I I' J J' hI hJ => ⟨fun k => ⟨add_le_add (hI k).1 (hJ k).1, add_le_add (hI k).2 (hJ k).2⟩,
+      fun k => ?_⟩⟩
   obtain ⟨x, hx, hx'⟩ := common_point hI k
   obtain ⟨y, hy, hy'⟩ := common_point hJ k
   have h := mul_mem hx hy
@@ -188,8 +197,8 @@ private theorem mul_comm' (I J : Stream α) : I * J = J * I :=
       (upper_le fun x hx y hy => mul_comm x y ▸ (mul_mem hy hx).2)
       (upper_le fun x hx y hy => mul_comm x y ▸ (mul_mem hy hx).2))
 
-/-- The endpoints of a product, times a third number, are triple products. -/
-private theorem mul_sub_assoc (I J K : Stream α) (k : ℕ) :
+/-- Every interval of `(I * J) * K` lies in that of `I * (J * K)`. -/
+private theorem assoc_inclusion (I J K : Stream α) (k : ℕ) :
     ((I * (J * K)).lower k ≤ ((I * J) * K).lower k) ∧
       (((I * J) * K).upper k ≤ (I * (J * K)).upper k) := by
   have corner : ∀ {p r}, (p = (I * J).lower k ∨ p = (I * J).upper k) →
@@ -213,8 +222,8 @@ private theorem mul_sub_assoc (I J K : Stream α) (k : ℕ) :
       exact (corner (by simp) (by simp)).2
 
 private theorem mul_assoc' (I J K : Stream α) : (I * J) * K = I * (J * K) := by
-  have h := mul_sub_assoc I J K
-  have h' := mul_sub_assoc K J I
+  have h := assoc_inclusion I J K
+  have h' := assoc_inclusion K J I
   simp only [mul_comm' K, mul_comm' J I, mul_comm' (J * K) I] at h'
   exact stream_ext (fun k => le_antisymm (h' k).1 (h k).1) (fun k => le_antisymm (h k).2 (h' k).2)
 
@@ -233,22 +242,45 @@ private theorem point_mul {I J : Stream α} {k : ℕ} (hI : I.lower k = I.upper 
     fun h => have g := mul_le_mul_of_nonpos_left hJ h
       ⟨min_eq_right g, max_eq_left g⟩⟩
 
-/-- The laws of a commutative ring for streams, without a quotient. Both operations are
-commutative and associative on the nose, and `0` is neutral. The unit law and the law of the
-negative, the latter up to overlap, hold exactly for ordered streams. Distributivity is an
-inclusion of intervals for all streams, so both sides overlap; it is an equality for all ordered
-`J` and `K` exactly when every interval of `I` is a point. -/
+/-- The laws of addition and multiplication that hold for streams without a quotient. Both
+operations are commutative and associative, `0` is neutral for sums and absorbing for products, and
+a negative can be taken out of a product. The unit law and the law of the negative, the latter up
+to overlap, hold exactly for ordered streams. -/
 theorem ring_laws :
-    (∀ I J : Stream α, I + J = J + I ∧ I * J = J * I) ∧
+    (∀ I J : Stream α, I + J = J + I ∧ I * J = J * I ∧ -I * J = -(I * J)) ∧
       (∀ I J K : Stream α, (I + J) + K = I + (J + K) ∧ (I * J) * K = I * (J * K)) ∧
-      (∀ I : Stream α, const 0 + I = I ∧ (const 1 * I = I ↔ Ordered (· ≤ ·) I) ∧
-        (Overlap (· ≤ ·) (I + -I) (const 0) ↔ Ordered (· ≤ ·) I)) ∧
-      (∀ I J K : Stream α,
-        (∀ k, (I * J + I * K).lower k ≤ (I * (J + K)).lower k ∧
-          (I * (J + K)).upper k ≤ (I * J + I * K).upper k) ∧
-        Overlap (· ≤ ·) (I * (J + K)) (I * J + I * K)) ∧
-      ∀ I : Stream α, (∀ J K : Stream α, Ordered (· ≤ ·) J → Ordered (· ≤ ·) K →
-        I * (J + K) = I * J + I * K) ↔ ∀ k, I.lower k = I.upper k := by
+      ∀ I : Stream α, const 0 + I = I ∧ const 0 * I = const 0 ∧
+        (const 1 * I = I ↔ Ordered (· ≤ ·) I) ∧
+        (Overlap (· ≤ ·) (I + -I) (const 0) ↔ Ordered (· ≤ ·) I) := by
+  refine ⟨fun I J => ⟨stream_ext (fun _ => add_comm _ _) (fun _ => add_comm _ _), mul_comm' I J,
+      neg_mul' I J⟩,
+    fun I J K => ⟨stream_ext (fun _ => add_assoc _ _ _) (fun _ => add_assoc _ _ _),
+      mul_assoc' I J K⟩,
+    fun I => ⟨stream_ext (fun _ => zero_add _) (fun _ => zero_add _),
+      stream_ext (fun k => ?_) (fun k => ?_), ⟨fun h => ?_, fun h => ?_⟩,
+      ⟨fun h k => ?_, fun h k => ?_⟩⟩⟩
+  · rcases lower_corner (const 0) I k with (e | e) | (e | e) <;> rw [e] <;> exact zero_mul _
+  · rcases upper_corner (const 0) I k with (e | e) | (e | e) <;> rw [e] <;> exact zero_mul _
+  · exact h ▸ ordered_mul (const 1) I
+  · have := fun k => (point_mul (I := const (1 : α)) rfl (h k)).1 zero_le_one
+    exact stream_ext (fun k => (this k).1.trans (one_mul _))
+      (fun k => (this k).2.trans (one_mul _))
+  · have : I.lower k + -I.upper k ≤ 0 := (h k).1
+    simpa [← sub_eq_add_neg] using this
+  · have : I.lower k + -I.upper k ≤ 0 := by simpa [← sub_eq_add_neg] using h k
+    have h' : (0 : α) ≤ I.upper k + -I.lower k := by simpa [← sub_eq_add_neg] using h k
+    exact ⟨this, h'⟩
+
+/-- Distributivity. For all streams each interval of `I * (J + K)` lies in that of `I * J + I * K`,
+so the two overlap. They are equal for all ordered `J` and `K` exactly when every interval of `I`
+is a point. -/
+theorem distributivity :
+    (∀ I J K : Stream α,
+      (∀ k, (I * J + I * K).lower k ≤ (I * (J + K)).lower k ∧
+        (I * (J + K)).upper k ≤ (I * J + I * K).upper k) ∧
+      Overlap (· ≤ ·) (I * (J + K)) (I * J + I * K)) ∧
+    ∀ I : Stream α, (∀ J K : Stream α, Ordered (· ≤ ·) J → Ordered (· ≤ ·) K →
+      I * (J + K) = I * J + I * K) ↔ ∀ k, I.lower k = I.upper k := by
   have distrib : ∀ (I J K : Stream α) (k : ℕ),
       (I * J + I * K).lower k ≤ (I * (J + K)).lower k ∧
         (I * (J + K)).upper k ≤ (I * J + I * K).upper k := by
@@ -265,21 +297,8 @@ theorem ring_laws :
         exact (corner (by simp) (by simp) (by simp)).1
     · rcases upper_corner I (J + K) k with (e | e) | (e | e) <;> rw [e] <;>
         exact (corner (by simp) (by simp) (by simp)).2
-  refine ⟨fun I J => ⟨stream_ext (fun _ => add_comm _ _) (fun _ => add_comm _ _), mul_comm' I J⟩,
-    fun I J K => ⟨stream_ext (fun _ => add_assoc _ _ _) (fun _ => add_assoc _ _ _),
-      mul_assoc' I J K⟩,
-    fun I => ⟨stream_ext (fun _ => zero_add _) (fun _ => zero_add _), ⟨fun h => ?_, fun h => ?_⟩,
-      ⟨fun h k => ?_, fun h k => ?_⟩⟩,
-    fun I J K => ⟨distrib I J K, fun k => ?_⟩, fun I => ⟨fun h k => ?_, fun h J K hJ hK => ?_⟩⟩
-  · exact h ▸ ordered_mul (const 1) I
-  · have := fun k => (point_mul (I := const (1 : α)) rfl (h k)).1 zero_le_one
-    exact stream_ext (fun k => (this k).1.trans (one_mul _))
-      (fun k => (this k).2.trans (one_mul _))
-  · have : I.lower k + -I.upper k ≤ 0 := (h k).1
-    simpa [← sub_eq_add_neg] using this
-  · have : I.lower k + -I.upper k ≤ 0 := by simpa [← sub_eq_add_neg] using h k
-    have h' : (0 : α) ≤ I.upper k + -I.lower k := by simpa [← sub_eq_add_neg] using h k
-    exact ⟨this, h'⟩
+  refine ⟨fun I J K => ⟨distrib I J K, fun k => ?_⟩,
+    fun I => ⟨fun h k => ?_, fun h J K hJ hK => ?_⟩⟩
   · have h := distrib I J K k
     have o := ordered_mul I (J + K) k
     exact ⟨o.trans h.2, h.1.trans o⟩
@@ -310,23 +329,82 @@ theorem ring_laws :
             (congrArg₂ (· + ·) (q.2 g).2.symm (r.2 g).2.symm))⟩
     exact stream_ext (fun k => (both k).1) (fun k => (both k).2)
 
-/-- Order and nesting under the operations. A product is ordered whatever its factors are. Being
-nested passes to sums and negatives of all streams and to products of ordered streams, and the
-magnitudes of a nested ordered stream decrease. -/
-theorem nesting_preserved :
-    (∀ I J : Stream α, Ordered (· ≤ ·) (I * J) ∧
-      (Ordered (· ≤ ·) I → Ordered (· ≤ ·) J → Ordered (· ≤ ·) (I + J))) ∧
-    (∀ I : Stream α, (Ordered (· ≤ ·) I → Ordered (· ≤ ·) (-I)) ∧
-      (Nested (· ≤ ·) I → Nested (· ≤ ·) (-I) ∧
-        (Ordered (· ≤ ·) I → Antitone (magnitude I)))) ∧
-    ∀ I J : Stream α, Nested (· ≤ ·) I → Nested (· ≤ ·) J → Nested (· ≤ ·) (I + J) ∧
-      (Ordered (· ≤ ·) I → Ordered (· ≤ ·) J → Nested (· ≤ ·) (I * J)) := by
-  refine ⟨fun I J => ⟨ordered_mul I J, fun h h' k => add_le_add (h k) (h' k)⟩,
-    fun I => ⟨fun h k => neg_le_neg (h k),
-      fun h => ⟨fun k m hm => ⟨neg_le_neg (h k m hm).2, neg_le_neg (h k m hm).1⟩,
-        fun o k m hm => ?_⟩⟩,
-    fun I J hI hJ => ⟨fun k m hm => ⟨add_le_add (hI k m hm).1 (hJ k m hm).1,
-      add_le_add (hI k m hm).2 (hJ k m hm).2⟩, fun oI oJ k m hm => ?_⟩⟩
+omit [CommRing α] [IsOrderedRing α] in
+private theorem keep_lower {I : Stream α} (h : Keeps (· ≤ ·) I) {k : ℕ} {x : α}
+    (hx : x < I.lower k) : ∃ N, ∀ m, N ≤ m → x < I.lower m := by
+  obtain ⟨N, hN⟩ := (h k x).1 hx.not_ge
+  exact ⟨N, fun m hm => lt_of_not_ge (hN m hm)⟩
+
+omit [CommRing α] [IsOrderedRing α] in
+private theorem keep_upper {I : Stream α} (h : Keeps (· ≤ ·) I) {k : ℕ} {x : α}
+    (hx : I.upper k < x) : ∃ N, ∀ m, N ≤ m → I.upper m < x := by
+  obtain ⟨N, hN⟩ := (h k x).2 hx.not_ge
+  exact ⟨N, fun m hm => lt_of_not_ge (hN m hm)⟩
+
+private theorem keeps_neg {I : Stream α} (h : Keeps (· ≤ ·) I) : Keeps (· ≤ ·) (-I) := by
+  intro k x
+  refine ⟨fun hx => ?_, fun hx => ?_⟩
+  · obtain ⟨N, hN⟩ := (h k (-x)).2 fun g => hx (neg_le.mp g)
+    exact ⟨N, fun m hm g => hN m hm (neg_le.mp g)⟩
+  · obtain ⟨N, hN⟩ := (h k (-x)).1 fun g => hx (le_neg.mp g)
+    exact ⟨N, fun m hm g => hN m hm (le_neg.mp g)⟩
+
+/-- A strict lower bound of a sum splits into strict bounds of the summands. If no element lies
+strictly between `0` and `a + b - x`, everything above `a - (a + b - x)` is at least `a`. -/
+private theorem add_margin {a b x : α} (h : x < a + b) :
+    ∃ ε η : α, 0 < ε ∧ 0 < η ∧ ∀ p q, a - ε < p → b - η < q → x < p + q := by
+  have hδ : 0 < a + b - x := sub_pos.mpr h
+  by_cases g : ∃ ε, 0 < ε ∧ ε < a + b - x
+  · obtain ⟨ε, h₁, h₂⟩ := g
+    refine ⟨ε, a + b - x - ε, h₁, sub_pos.mpr h₂, fun p q hp hq => ?_⟩
+    exact lt_of_eq_of_lt (by ring) (add_lt_add hp hq)
+  · refine ⟨a + b - x, a + b - x, hδ, hδ, fun p q hp hq => ?_⟩
+    have hp : a ≤ p := le_of_not_gt fun l => g ⟨a - p, sub_pos.mpr l, sub_lt_comm.mp hp⟩
+    exact lt_of_eq_of_lt (by ring) (add_lt_add_of_le_of_lt hp hq)
+
+private theorem keeps_add {I J : Stream α} (hI : Keeps (· ≤ ·) I) (hJ : Keeps (· ≤ ·) J) :
+    Keeps (· ≤ ·) (I + J) := by
+  have low : ∀ {I J : Stream α}, Keeps (· ≤ ·) I → Keeps (· ≤ ·) J → ∀ {k x},
+      x < I.lower k + J.lower k → ∃ N, ∀ m, N ≤ m → x < I.lower m + J.lower m := by
+    intro I J hI hJ k x hx
+    obtain ⟨ε, η, hε, hη, h⟩ := add_margin hx
+    obtain ⟨N, hN⟩ := keep_lower hI (sub_lt_self (I.lower k) hε)
+    obtain ⟨M, hM⟩ := keep_lower hJ (sub_lt_self (J.lower k) hη)
+    exact ⟨max N M, fun m hm => h _ _ (hN m ((le_max_left _ _).trans hm))
+      (hM m ((le_max_right _ _).trans hm))⟩
+  refine fun k x => ⟨fun hx => ?_, fun hx => ?_⟩
+  · obtain ⟨N, hN⟩ := low hI hJ (lt_of_not_ge hx)
+    exact ⟨N, fun m hm => (hN m hm).not_ge⟩
+  · have hx : I.upper k + J.upper k < x := lt_of_not_ge hx
+    obtain ⟨N, hN⟩ := low (keeps_neg hI) (keeps_neg hJ) (k := k) (x := -x) (by
+      change -x < -I.upper k + -J.upper k
+      rw [← neg_add]
+      exact neg_lt_neg hx)
+    refine ⟨N, fun m hm => not_le.mpr (neg_lt_neg_iff.mp ?_)⟩
+    have : -x < -I.upper m + -J.upper m := hN m hm
+    rwa [← neg_add] at this
+
+/-- Order, nesting and kept bounds under the operations. A negative has each of these properties
+exactly when the stream has it, and sums inherit them. A product is ordered whatever its factors
+are, and nested if the factors are nested and ordered. The magnitudes of a nested ordered stream
+decrease. -/
+theorem structure_preserved :
+    (∀ I : Stream α, (Ordered (· ≤ ·) (-I) ↔ Ordered (· ≤ ·) I) ∧
+      (Nested (· ≤ ·) (-I) ↔ Nested (· ≤ ·) I) ∧ (Keeps (· ≤ ·) (-I) ↔ Keeps (· ≤ ·) I) ∧
+      (Nested (· ≤ ·) I → Ordered (· ≤ ·) I → Antitone (magnitude I))) ∧
+    ∀ I J : Stream α, (Ordered (· ≤ ·) I → Ordered (· ≤ ·) J → Ordered (· ≤ ·) (I + J)) ∧
+      (Nested (· ≤ ·) I → Nested (· ≤ ·) J → Nested (· ≤ ·) (I + J)) ∧
+      (Keeps (· ≤ ·) I → Keeps (· ≤ ·) J → Keeps (· ≤ ·) (I + J)) ∧ Ordered (· ≤ ·) (I * J) ∧
+      (Nested (· ≤ ·) I → Ordered (· ≤ ·) I → Nested (· ≤ ·) J → Ordered (· ≤ ·) J →
+        Nested (· ≤ ·) (I * J)) := by
+  have nested : ∀ {I : Stream α}, Nested (· ≤ ·) I → Nested (· ≤ ·) (-I) := fun h k m hm =>
+    ⟨neg_le_neg (h k m hm).2, neg_le_neg (h k m hm).1⟩
+  refine ⟨fun I => ⟨⟨fun h k => neg_le_neg_iff.mp (h k), fun h k => neg_le_neg (h k)⟩,
+      ⟨fun h => neg_neg' I ▸ nested h, nested⟩, ⟨fun h => neg_neg' I ▸ keeps_neg h, keeps_neg⟩,
+      fun h o k m hm => ?_⟩,
+    fun I J => ⟨fun h h' k => add_le_add (h k) (h' k), fun hI hJ k m hm =>
+      ⟨add_le_add (hI k m hm).1 (hJ k m hm).1, add_le_add (hI k m hm).2 (hJ k m hm).2⟩,
+      keeps_add, ordered_mul I J, fun hI oI hJ oJ k m hm => ?_⟩⟩
   · obtain ⟨h₁, h₂⟩ := h k m hm
     exact max_le (abs_le_max_abs_abs h₁ ((o m).trans h₂)) (abs_le_max_abs_abs (h₁.trans (o m)) h₂)
   · have inside : ∀ {I : Stream α}, Nested (· ≤ ·) I → Ordered (· ≤ ·) I →
@@ -336,21 +414,70 @@ theorem nesting_preserved :
     exact ⟨le_lower fun x hx y hy => (mul_mem (inside hI oI hx) (inside hJ oJ hy)).1,
       upper_le fun x hx y hy => (mul_mem (inside hI oI hx) (inside hJ oJ hy)).2⟩
 
-end Ring
-
-section StrictRing
-
-variable [CommRing α] [LinearOrder α] [IsStrictOrderedRing α]
+/-- The order of the endpoints cannot be dropped from the statements on products: every interval
+with its endpoints in the wrong order begins a nested stream whose product with `1` is not nested
+and does not keep its bounds. -/
+theorem order_not_removable {x y : α} (hxy : x < y) :
+    ∃ I : Stream α, I.lower 0 = y ∧ I.upper 0 = x ∧ Nested (· ≤ ·) I ∧ Keeps (· ≤ ·) I ∧
+      ¬ Nested (· ≤ ·) (const 1 * I) ∧ ¬ Keeps (· ≤ ·) (const 1 * I) := by
+  have : Nontrivial α := ⟨x, y, hxy.ne⟩
+  let I : Stream α := ⟨fun k => if k = 0 then y else y + 1, fun k => if k = 0 then x else x - 1⟩
+  have n : Nested (· ≤ ·) I := fun k m hm => by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · rcases Nat.eq_zero_or_pos m with rfl | hm
+      · exact ⟨le_rfl, le_rfl⟩
+      · simp [I, hm.ne']
+    · have hm : m ≠ 0 := (hk.trans_le hm).ne'
+      simp [I, hm, hk.ne']
+  have first : (const 1 * I).lower 0 = x := by
+    change min (min (1 * y) (1 * x)) (min (1 * y) (1 * x)) = x
+    simp [hxy.le]
+  have later : ∀ m, m ≠ 0 → (const 1 * I).lower m = x - 1 := fun m hm => by
+    change min (min (1 * I.lower m) (1 * I.upper m)) (min (1 * I.lower m) (1 * I.upper m)) = x - 1
+    simp only [I, hm, ite_false, one_mul, min_self]
+    exact min_eq_right (((sub_le_self x zero_le_one).trans hxy.le).trans
+      (le_add_of_nonneg_right zero_le_one))
+  refine ⟨I, rfl, rfl, n, fun k t => ⟨fun h => ⟨k, fun m hm g => h ((n k m hm).1.trans g)⟩,
+    fun h => ⟨k, fun m hm g => h (g.trans (n k m hm).2)⟩⟩, fun h => ?_, fun h => ?_⟩
+  · have := (h 0 1 (Nat.zero_le 1)).1
+    rw [first, later 1 one_ne_zero] at this
+    exact (sub_lt_self x one_pos).not_ge this
+  · obtain ⟨N, hN⟩ := (h 0 (x - 1)).1 (by rw [first]; exact (sub_lt_self x one_pos).not_ge)
+    exact hN (N + 1) (Nat.le_succ N) (later _ (Nat.succ_ne_zero N)).le
 
 private theorem two_mul_max_abs (a b : α) : 2 * max |a| |b| = |a + b| + |b - a| := by
   rcases abs_cases a with ha | ha <;> rcases abs_cases b with hb | hb <;>
     rcases abs_cases (a + b) with hs | hs <;> rcases abs_cases (b - a) with hd | hd <;>
-    rcases max_cases |a| |b| with hm | hm <;> linarith
+    rcases max_cases |a| |b| with hm | hm <;> grind
 
-/-- The exact width of a product, for all streams: with `m = magnitude` and `w = |width|`, it is
-the largest of `m I * w J`, `m J * w I` and `m I * w J + m J * w I - w I * w J`. In particular it
-is at most `m I * w J + m J * w I`, and at least each of these two terms. -/
-theorem width_mul (I J : Stream α) (k : ℕ) :
+private theorem half {x y : α} (h : x + x ≤ y + y) : x ≤ y :=
+  le_of_not_gt fun g => (add_lt_add g g).not_ge h
+
+/-- The largest difference of two of four numbers `x`, `y`, `z`, `t`, bounded through the sides
+`y - x`, `t - z`, `z - x`, `t - y` and the sum and difference of the diagonals. -/
+private theorem lin {x y z t A B C D X Y T : α}
+    (ea : -T ≤ A ∧ A ≤ T) (eb : -T ≤ B ∧ B ≤ T) (ec : -T ≤ C ∧ C ≤ T) (ed : -T ≤ D ∧ D ≤ T)
+    (hA : A = y - x) (hB : B = t - z) (hC : C = z - x) (hD : D = t - y)
+    (h1 : X + Y ≤ 2 * T) (h2 : X - Y ≤ 2 * T) (h3 : -X + Y ≤ 2 * T) (h4 : -X - Y ≤ 2 * T)
+    (hX : X = z + t - x - y) (hY : Y = y + t - x - z)
+    {p q : α} (hp : (p = x ∨ p = y) ∨ (p = z ∨ p = t)) (hq : (q = x ∨ q = y) ∨ (q = z ∨ q = t)) :
+    p - q ≤ T := by
+  subst hA hB hC hD hX hY
+  rcases hp with (rfl | rfl) | (rfl | rfl) <;> rcases hq with (rfl | rfl) | (rfl | rfl) <;>
+    first
+    | exact (sub_self _).trans_le
+        (half (by rw [add_zero]; exact neg_le_iff_add_nonneg.mp (ea.1.trans ea.2)))
+    | exact ea.2 | exact eb.2 | exact ec.2 | exact ed.2
+    | exact le_of_eq_of_le (by ring1) (neg_le.mp ea.1)
+    | exact le_of_eq_of_le (by ring1) (neg_le.mp eb.1)
+    | exact le_of_eq_of_le (by ring1) (neg_le.mp ec.1)
+    | exact le_of_eq_of_le (by ring1) (neg_le.mp ed.1)
+    | exact half (le_of_eq_of_le (by ring1) (h1.trans_eq (two_mul T)))
+    | exact half (le_of_eq_of_le (by ring1) (h2.trans_eq (two_mul T)))
+    | exact half (le_of_eq_of_le (by ring1) (h3.trans_eq (two_mul T)))
+    | exact half (le_of_eq_of_le (by ring1) (h4.trans_eq (two_mul T)))
+
+private theorem width_mul (I J : Stream α) (k : ℕ) :
     width (I * J) k =
       max (max (magnitude I k * |width J k|) (magnitude J k * |width I k|))
         (magnitude I k * |width J k| + magnitude J k * |width I k| -
@@ -401,14 +528,19 @@ theorem width_mul (I J : Stream α) (k : ℕ) :
     have x₂ := neg_abs_le ((b - a) * (c + d))
     have y₁ := le_abs_self ((a + b) * (d - c))
     have y₂ := neg_abs_le ((a + b) * (d - c))
-    generalize max (max (max |a| |b| * |d - c|) (max |c| |d| * |b - a|)) _ = T at *
+    have t₂' : 2 * (max |a| |b| * |d - c| + max |c| |d| * |b - a| - |b - a| * |d - c|) ≤ 2 * _ :=
+      mul_le_mul_of_nonneg_left t₂ zero_le_two
+    rw [cross] at t₂'
+    have x₃ := neg_le_abs ((b - a) * (c + d))
+    have y₃ := neg_le_abs ((a + b) * (d - c))
     rw [hw]
-    rcases hlow with (h | h) | (h | h) <;> rcases hupp with (g | g) | (g | g) <;> rw [h, g] <;>
-      linarith
+    refine lin ea eb ec ed (by ring) (by ring) (by ring) (by ring) ((add_le_add x₁ y₁).trans t₂')
+      ((sub_eq_add_neg _ _).le.trans ((add_le_add x₁ y₃).trans t₂')) ((add_le_add x₃ y₁).trans t₂')
+      ((sub_eq_add_neg _ _).le.trans ((add_le_add x₃ y₃).trans t₂')) (by ring) (by ring) hupp hlow
   · have edge : ∀ {x y z : α}, x * y - x * z ≤ W → x * z - x * y ≤ W → |x| * |y - z| ≤ W := by
       intro x y z h h'
       rw [← abs_mul, abs_le]
-      constructor <;> linarith
+      exact ⟨neg_le.mpr (le_of_eq_of_le (by ring1) h'), le_of_eq_of_le (by ring1) h⟩
     refine max_le (max_le ?_ ?_) ?_
     · rcases max_choice |a| |b| with h | h <;> rw [h]
       · exact edge (gap la ld la lc) (gap la lc la ld)
@@ -422,10 +554,45 @@ theorem width_mul (I J : Stream α) (k : ℕ) :
       have p₂ := gap la lc lb ld
       have p₃ := gap lb lc la ld
       have p₄ := gap la ld lb lc
-      rcases abs_cases ((b - a) * (c + d)) with hx | hx <;>
-        rcases abs_cases ((a + b) * (d - c)) with hy | hy <;> linarith
+      apply half
+      rw [← two_mul, cross]
+      clear cross mI mJ hw hlow hupp gap edge
+      rcases abs_choice ((b - a) * (c + d)) with hx | hx <;>
+        rcases abs_choice ((a + b) * (d - c)) with hy | hy <;> rw [hx, hy]
+      exacts [le_of_eq_of_le (by ring1) (add_le_add p₁ p₁),
+        le_of_eq_of_le (by ring1) (add_le_add p₃ p₃), le_of_eq_of_le (by ring1) (add_le_add p₄ p₄),
+        le_of_eq_of_le (by ring1) (add_le_add p₂ p₂)]
 
-end StrictRing
+/-- The size of a product, for all streams. Magnitudes multiply. With `m = magnitude` and
+`w = |width|`, the width of the product is the largest of `m I * w J`, `m J * w I` and
+`m I * w J + m J * w I - w I * w J`. In particular it is at most `m I * w J + m J * w I`, and at
+least each of these two terms. -/
+theorem magnitude_width_mul (I J : Stream α) (k : ℕ) :
+    magnitude (I * J) k = magnitude I k * magnitude J k ∧
+    width (I * J) k =
+      max (max (magnitude I k * |width J k|) (magnitude J k * |width I k|))
+        (magnitude I k * |width J k| + magnitude J k * |width I k| -
+          |width I k| * |width J k|) := by
+  refine ⟨?_, width_mul I J k⟩
+  have small : ∀ {x y}, |x| ≤ magnitude I k → |y| ≤ magnitude J k →
+      |x * y| ≤ magnitude I k * magnitude J k := fun {x y} hx hy => by
+    rw [abs_mul]
+    exact mul_le_mul hx hy (abs_nonneg _) ((abs_nonneg _).trans hx)
+  have big : ∀ {x y}, x ∈ [[I.lower k, I.upper k]] → y ∈ [[J.lower k, J.upper k]] →
+      |x| * |y| ≤ magnitude (I * J) k := fun hx hy => by
+    rw [← abs_mul]
+    exact abs_le_max_abs_abs (mul_mem hx hy).1 (mul_mem hx hy).2
+  have l : ∀ K : Stream α, |K.lower k| ≤ magnitude K k := fun _ => le_max_left _ _
+  have u : ∀ K : Stream α, |K.upper k| ≤ magnitude K k := fun _ => le_max_right _ _
+  apply le_antisymm
+  · refine max_le ?_ ?_
+    · rcases lower_corner I J k with (e | e) | (e | e) <;> rw [e] <;> apply small <;> simp [l, u]
+    · rcases upper_corner I J k with (e | e) | (e | e) <;> rw [e] <;> apply small <;> simp [l, u]
+  · rcases max_choice |I.lower k| |I.upper k| with h | h <;>
+      rcases max_choice |J.lower k| |J.upper k| with g | g <;>
+      rw [magnitude, magnitude, h, g] <;> exact big (by simp) (by simp)
+
+end Ring
 
 section Field
 
@@ -470,25 +637,13 @@ theorem product_range (I J : Stream α) (k : ℕ) :
   · rintro _ ⟨x, hx, y, hy, rfl⟩
     exact mul_mem hx hy
 
-private theorem neg_mul' (I J : Stream α) : -I * J = -(I * J) := by
-  refine stream_ext (fun k => ?_) (fun k => ?_)
-  · change min (min (-I.upper k * _) (-I.upper k * _)) (min (-I.lower k * _) (-I.lower k * _)) =
-      -max (max _ _) (max _ _)
-    simp only [neg_mul, min_neg_neg, max_comm]
-  · change max (max (-I.upper k * _) (-I.upper k * _)) (max (-I.lower k * _) (-I.lower k * _)) =
-      -min (min _ _) (min _ _)
-    simp only [neg_mul, max_neg_neg, min_comm]
-
-/-- Moduli of the operations. For a product, `A` and `B` bound the magnitudes; for nested
-ordered streams the magnitudes at level `0` do so. For an inverse, both endpoints have absolute
-value at least `δ` from level `N` on. -/
+/-- Moduli of sums and products. For a product, `A` and `B` bound the magnitudes; for nested
+ordered streams the magnitudes at level `0` do so. -/
 theorem explicit_moduli {I J : Stream α} {μ ν : α → ℕ} (hI : Modulus μ I) (hJ : Modulus ν J) :
     Modulus (fun ε => max (μ (ε / 2)) (ν (ε / 2))) (I + J) ∧
-      (∀ A B, (∀ k, magnitude I k ≤ A) → (∀ k, magnitude J k ≤ B) →
-        Modulus (fun ε => max (μ (ε / (2 * B))) (ν (ε / (2 * A)))) (I * J)) ∧
-      ∀ δ N, 0 < δ → (∀ k, N ≤ k → δ ≤ |I.lower k| ∧ δ ≤ |I.upper k|) →
-        Modulus (fun ε => max N (μ (δ ^ 2 * ε))) I⁻¹ := by
-  refine ⟨fun ε hε k hk => ?_, fun A B hA hB ε hε k hk => ?_, fun δ N hδ hN ε hε k hk => ?_⟩
+      ∀ A B, (∀ k, magnitude I k ≤ A) → (∀ k, magnitude J k ≤ B) →
+        Modulus (fun ε => max (μ (ε / (2 * B))) (ν (ε / (2 * A)))) (I * J) := by
+  refine ⟨fun ε hε k hk => ?_, fun A B hA hB ε hε k hk => ?_⟩
   · have h := hI _ (half_pos hε) k ((le_max_left _ _).trans hk)
     have h' := hJ _ (half_pos hε) k ((le_max_right _ _).trans hk)
     calc |width (I + J) k| = |width I k + width J k| :=
@@ -512,32 +667,6 @@ theorem explicit_moduli {I J : Stream α} {μ ν : α → ℕ} (hI : Modulus μ 
     rw [abs_of_nonneg hw, width_mul]
     have := mul_nonneg (abs_nonneg (width I k)) (abs_nonneg (width J k))
     exact max_le (max_le (by linarith) (by linarith)) (by linarith)
-  · obtain ⟨hl, hu⟩ := hN k ((le_max_left _ _).trans hk)
-    have h := hI (δ ^ 2 * ε) (by positivity) k ((le_max_right _ _).trans hk)
-    have l0 : I.lower k ≠ 0 := abs_pos.mp (hδ.trans_le hl)
-    have u0 : I.upper k ≠ 0 := abs_pos.mp (hδ.trans_le hu)
-    have e : width I⁻¹ k = width I k / (I.lower k * I.upper k) := by
-      change (I.lower k)⁻¹ - (I.upper k)⁻¹ = (I.upper k - I.lower k) / _
-      field_simp
-    have hp : δ ^ 2 ≤ |I.lower k| * |I.upper k| := by
-      rw [sq]
-      exact mul_le_mul hl hu hδ.le (abs_nonneg _)
-    rw [e, abs_div, abs_mul, div_le_iff₀ (lt_of_lt_of_le (by positivity) hp)]
-    calc |width I k| ≤ δ ^ 2 * ε := h
-      _ ≤ |I.lower k| * |I.upper k| * ε := mul_le_mul_of_nonneg_right hp hε.le
-      _ = _ := mul_comm _ _
-
-omit [Field α] [IsStrictOrderedRing α] in
-private theorem keep_lower {I : Stream α} (h : Keeps (· ≤ ·) I) {k : ℕ} {x : α}
-    (hx : x < I.lower k) : ∃ N, ∀ m, N ≤ m → x < I.lower m := by
-  obtain ⟨N, hN⟩ := (h k x).1 hx.not_ge
-  exact ⟨N, fun m hm => lt_of_not_ge (hN m hm)⟩
-
-omit [Field α] [IsStrictOrderedRing α] in
-private theorem keep_upper {I : Stream α} (h : Keeps (· ≤ ·) I) {k : ℕ} {x : α}
-    (hx : I.upper k < x) : ∃ N, ∀ m, N ≤ m → I.upper m < x := by
-  obtain ⟨N, hN⟩ := (h k x).2 hx.not_ge
-  exact ⟨N, fun m hm => lt_of_not_ge (hN m hm)⟩
 
 /-- Endpoints of a stream that keeps its bounds eventually lie within `ε` of the bounds given at
 level `k`. -/
@@ -547,14 +676,6 @@ private theorem near {I : Stream α} (h : Keeps (· ≤ ·) I) (k : ℕ) {ε : �
   obtain ⟨M, hM⟩ := keep_upper h (lt_add_of_pos_right (I.upper k) hε)
   exact ⟨max N M, fun m hm => ⟨hN m ((le_max_left _ _).trans hm),
     hM m ((le_max_right _ _).trans hm)⟩⟩
-
-private theorem keeps_neg {I : Stream α} (h : Keeps (· ≤ ·) I) : Keeps (· ≤ ·) (-I) := by
-  intro k x
-  refine ⟨fun hx => ?_, fun hx => ?_⟩
-  · obtain ⟨N, hN⟩ := (h k (-x)).2 fun g => hx (neg_le.mp g)
-    exact ⟨N, fun m hm g => hN m hm (neg_le.mp g)⟩
-  · obtain ⟨N, hN⟩ := (h k (-x)).1 fun g => hx (le_neg.mp g)
-    exact ⟨N, fun m hm g => hN m hm (le_neg.mp g)⟩
 
 /-- A strict lower bound for the products of two ordered intervals survives a small enlargement
 of both intervals. -/
@@ -594,182 +715,30 @@ private theorem margin {a b c d x t : α} (hab : a ≤ b) (hcd : c ≤ d) (hxt :
   have e' : ε * S = (|a| + |b|) * ε + ε * (|c| + |d| + 1) := by ring
   linarith [h p' hp' q' hq', neg_abs_le (p' * (q - q')), neg_abs_le ((p - p') * q)]
 
-/-- The keeping of bounds passes to sums and negatives of all streams and to products of ordered
-streams. -/
-theorem bounds_preserved :
-    (∀ I : Stream α, Keeps (· ≤ ·) I → Keeps (· ≤ ·) (-I)) ∧
-    ∀ I J : Stream α, Keeps (· ≤ ·) I → Keeps (· ≤ ·) J → Keeps (· ≤ ·) (I + J) ∧
-      (Ordered (· ≤ ·) I → Ordered (· ≤ ·) J → Keeps (· ≤ ·) (I * J)) := by
-  refine ⟨fun _ => keeps_neg,
-    fun I J hI hJ => ⟨fun k x => ⟨fun hx => ?_, fun hx => ?_⟩, fun oI oJ k x => ?_⟩⟩
-  · have hx : x < I.lower k + J.lower k := lt_of_not_ge hx
-    have hε : 0 < (I.lower k + J.lower k - x) / 2 := half_pos (sub_pos.mpr hx)
+/-- The product of ordered streams that keep their bounds keeps its bounds. -/
+theorem product_keeps_bounds {I J : Stream α} (hI : Keeps (· ≤ ·) I) (oI : Ordered (· ≤ ·) I)
+    (hJ : Keeps (· ≤ ·) J) (oJ : Ordered (· ≤ ·) J) : Keeps (· ≤ ·) (I * J) := by
+  intro k x
+  have low : ∀ {I : Stream α}, Keeps (· ≤ ·) I → Ordered (· ≤ ·) I → ∀ x,
+      ¬ (I * J).lower k ≤ x → ∃ N, ∀ m, N ≤ m → ¬ (I * J).lower m ≤ x := by
+    intro I hI oI x hx
+    obtain ⟨ε, hε, h⟩ := margin (oI k) (oJ k) (lt_of_not_ge hx) fun p hp q hq =>
+      (mul_mem (Icc_subset_uIcc hp) (Icc_subset_uIcc hq)).1
     obtain ⟨N, hN⟩ := near hI k hε
     obtain ⟨M, hM⟩ := near hJ k hε
     refine ⟨max N M, fun m hm => not_le.mpr ?_⟩
-    have h₁ := (hN m ((le_max_left _ _).trans hm)).1
-    have h₂ := (hM m ((le_max_right _ _).trans hm)).1
-    change x < I.lower m + J.lower m
-    linarith
-  · have hx : I.upper k + J.upper k < x := lt_of_not_ge hx
-    have hε : 0 < (x - (I.upper k + J.upper k)) / 2 := half_pos (sub_pos.mpr hx)
-    obtain ⟨N, hN⟩ := near hI k hε
-    obtain ⟨M, hM⟩ := near hJ k hε
-    refine ⟨max N M, fun m hm => not_le.mpr ?_⟩
-    have h₁ := (hN m ((le_max_left _ _).trans hm)).2
-    have h₂ := (hM m ((le_max_right _ _).trans hm)).2
-    change I.upper m + J.upper m < x
-    linarith
-  · have low : ∀ {I : Stream α}, Keeps (· ≤ ·) I → Ordered (· ≤ ·) I → ∀ x,
-        ¬ (I * J).lower k ≤ x → ∃ N, ∀ m, N ≤ m → ¬ (I * J).lower m ≤ x := by
-      intro I hI oI x hx
-      obtain ⟨ε, hε, h⟩ := margin (oI k) (oJ k) (lt_of_not_ge hx) fun p hp q hq =>
-        (mul_mem (Icc_subset_uIcc hp) (Icc_subset_uIcc hq)).1
-      obtain ⟨N, hN⟩ := near hI k hε
-      obtain ⟨M, hM⟩ := near hJ k hε
-      refine ⟨max N M, fun m hm => not_le.mpr ?_⟩
-      have h₁ := hN m ((le_max_left _ _).trans hm)
-      have h₂ := hM m ((le_max_right _ _).trans hm)
-      have := oI m
-      have := oJ m
-      rcases lower_corner I J m with (e | e) | (e | e) <;> rw [e] <;> apply h <;> linarith
-    refine ⟨low hI oI x, fun hx => ?_⟩
-    obtain ⟨N, hN⟩ := low (keeps_neg hI) (fun k => neg_le_neg (oI k)) (-x) (by
-      rw [neg_mul']
-      exact fun g => hx (neg_le_neg_iff.mp g))
-    refine ⟨N, fun m hm g => hN m hm ?_⟩
+    have h₁ := hN m ((le_max_left _ _).trans hm)
+    have h₂ := hM m ((le_max_right _ _).trans hm)
+    have := oI m
+    have := oJ m
+    rcases lower_corner I J m with (e | e) | (e | e) <;> rw [e] <;> apply h <;> linarith
+  refine ⟨low hI oI x, fun hx => ?_⟩
+  obtain ⟨N, hN⟩ := low (keeps_neg hI) (fun k => neg_le_neg (oI k)) (-x) (by
     rw [neg_mul']
-    exact neg_le_neg g
-
-/-- The order of the endpoints cannot be dropped from the statements on products: every interval
-with its endpoints in the wrong order begins a nested stream whose product with `1` is not nested
-and does not keep its bounds. -/
-theorem order_not_removable {x y : α} (hxy : x < y) :
-    ∃ I : Stream α, I.lower 0 = y ∧ I.upper 0 = x ∧ Nested (· ≤ ·) I ∧ Keeps (· ≤ ·) I ∧
-      ¬ Nested (· ≤ ·) (const 1 * I) ∧ ¬ Keeps (· ≤ ·) (const 1 * I) := by
-  let I : Stream α := ⟨fun k => if k = 0 then y else y + 1, fun k => if k = 0 then x else x - 1⟩
-  have n : Nested (· ≤ ·) I := fun k m hm => by
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · rcases Nat.eq_zero_or_pos m with rfl | hm
-      · exact ⟨le_rfl, le_rfl⟩
-      · simp [I, hm.ne']
-    · have hm : m ≠ 0 := (hk.trans_le hm).ne'
-      simp [I, hm, hk.ne']
-  have first : (const 1 * I).lower 0 = x := by
-    change min (min (1 * y) (1 * x)) (min (1 * y) (1 * x)) = x
-    simp [hxy.le]
-  have later : ∀ m, m ≠ 0 → (const 1 * I).lower m = x - 1 := fun m hm => by
-    change min (min (1 * I.lower m) (1 * I.upper m)) (min (1 * I.lower m) (1 * I.upper m)) = x - 1
-    simp only [I, hm, if_false, one_mul, min_self]
-    exact min_eq_right (by linarith)
-  refine ⟨I, rfl, rfl, n, fun k t => ⟨fun h => ⟨k, fun m hm g => h ((n k m hm).1.trans g)⟩,
-    fun h => ⟨k, fun m hm g => h (g.trans (n k m hm).2)⟩⟩, fun h => ?_, fun h => ?_⟩
-  · have := (h 0 1 (Nat.zero_le 1)).1
-    rw [first, later 1 one_ne_zero] at this
-    exact (sub_lt_self x one_pos).not_ge this
-  · obtain ⟨N, hN⟩ := (h 0 (x - 1)).1 (by rw [first]; exact (sub_lt_self x one_pos).not_ge)
-    exact hN (N + 1) (Nat.le_succ N) (later _ (Nat.succ_ne_zero N)).le
-
-private theorem inv_flip {x y : α} (h : 0 < x ∨ y < 0) (hxy : x ≤ y) : y⁻¹ ≤ x⁻¹ := by
-  rcases h with h | h
-  · exact inv_anti₀ h hxy
-  · exact (inv_le_inv_of_neg h (hxy.trans_lt h)).mpr hxy
-
-/-- Laws of the inverse. The inverse of an ordered stream is ordered exactly when each interval
-lies on one side of zero or is `[0, 0]`. A stream times its inverse overlaps `1` exactly when no
-interval is `[0, 0]`. On streams that avoid zero the inverse respects overlap, and on ordered ones
-among them it also reflects overlap. The inverse of an ordered stream that avoids zero inherits
-nesting and the keeping of bounds. -/
-theorem inverse_laws :
-    (∀ I : Stream α, (Ordered (· ≤ ·) I → (Ordered (· ≤ ·) I⁻¹ ↔
-        ∀ k, (0 < I.lower k ∨ I.upper k < 0) ∨ (I.lower k = 0 ∧ I.upper k = 0))) ∧
-      (Overlap (· ≤ ·) (I * I⁻¹) (const 1) ↔ ∀ k, ¬ (I.lower k = 0 ∧ I.upper k = 0))) ∧
-    (∀ I J : Stream α, AvoidsZero I → AvoidsZero J →
-      (Overlap (· ≤ ·) I J → Overlap (· ≤ ·) I⁻¹ J⁻¹) ∧
-        (Ordered (· ≤ ·) I → Ordered (· ≤ ·) J → Overlap (· ≤ ·) I⁻¹ J⁻¹ →
-          Overlap (· ≤ ·) I J)) ∧
-    ∀ I : Stream α, AvoidsZero I → Ordered (· ≤ ·) I →
-      (Nested (· ≤ ·) I → Nested (· ≤ ·) I⁻¹) ∧ (Keeps (· ≤ ·) I → Keeps (· ≤ ·) I⁻¹) := by
-  have respects : ∀ I J : Stream α, AvoidsZero I → AvoidsZero J → Overlap (· ≤ ·) I J →
-      Overlap (· ≤ ·) I⁻¹ J⁻¹ := by
-    intro I J hI hJ h k
-    obtain ⟨h₁, h₂⟩ := h k
-    refine ⟨inv_flip ?_ h₂, inv_flip ?_ h₁⟩
-    · exact (hJ k).elim .inl fun g => (hI k).elim (fun g' => absurd (g'.trans_le h₁) g.not_gt) .inr
-    · exact (hI k).elim .inl fun g => (hJ k).elim (fun g' => absurd (g'.trans_le h₂) g.not_gt) .inr
-  have avoids : ∀ {I : Stream α}, AvoidsZero I → Ordered (· ≤ ·) I → AvoidsZero I⁻¹ :=
-    fun {I} h o k => (h k).imp (fun g => inv_pos.mpr (g.trans_le (o k)))
-      fun g => inv_neg''.mpr ((o k).trans_lt g)
-  have twice : ∀ I : Stream α, I⁻¹⁻¹ = I := fun I =>
-    stream_ext (fun _ => inv_inv _) (fun _ => inv_inv _)
-  refine ⟨fun I => ⟨fun o => ⟨fun h k => ?_, fun h k => ?_⟩, fun h k => ?_, fun h k => ?_⟩,
-    fun I J hI hJ => ⟨respects I J hI hJ, fun oI oJ h => ?_⟩,
-    fun I hI o => ⟨fun h k m hm => ?_, fun h k x => ?_⟩⟩
-  · have h : (I.upper k)⁻¹ ≤ (I.lower k)⁻¹ := h k
-    have o := o k
-    rcases lt_or_ge 0 (I.lower k) with a | a
-    · exact .inl (.inl a)
-    rcases lt_or_ge (I.upper k) 0 with b | b
-    · exact .inl (.inr b)
-    have l := h.trans (inv_nonpos.mpr a)
-    have u := (inv_nonneg.mpr b).trans h
-    exact .inr ⟨le_antisymm a (inv_nonneg.mp u), le_antisymm (inv_nonpos.mp l) b⟩
-  · change (I.upper k)⁻¹ ≤ (I.lower k)⁻¹
-    rcases h k with a | ⟨a, b⟩
-    · exact inv_flip a (o k)
-    · rw [a, b]
-  · rintro ⟨a, b⟩
-    have : (1 : α) ≤ (I * I⁻¹).upper k := (h k).2
-    have e : (I * I⁻¹).upper k = 0 := by
-      rcases upper_corner I I⁻¹ k with (e | e) | (e | e) <;> rw [e] <;> simp [a, b]
-    exact (zero_lt_one (α := α)).not_ge (e ▸ this)
-  · have : (1 : α) ∈ Icc ((I * I⁻¹).lower k) ((I * I⁻¹).upper k) := by
-      by_cases a : I.lower k = 0
-      · have b : I.upper k ≠ 0 := fun b => h k ⟨a, b⟩
-        rw [← mul_inv_cancel₀ b]
-        exact mul_mem right_mem_uIcc left_mem_uIcc
-      · rw [← mul_inv_cancel₀ a]
-        exact mul_mem left_mem_uIcc right_mem_uIcc
-    exact this
-  · have := respects _ _ (avoids hI oI) (avoids hJ oJ) h
-    rwa [twice, twice] at this
-  · obtain ⟨h₁, h₂⟩ := h k m hm
-    have o := o m
-    exact ⟨inv_flip ((hI k).imp (fun g => g.trans_le (h₁.trans o)) id) h₂,
-      inv_flip ((hI k).imp id fun g => (o.trans h₂).trans_lt g) h₁⟩
-  · rcases hI k with g | g
-    · obtain ⟨N, hN⟩ := keep_lower h g
-      refine ⟨fun hx => ?_, fun hx => ?_⟩
-      · have hx : x < (I.upper k)⁻¹ := lt_of_not_ge hx
-        rcases le_or_gt x 0 with x0 | x0
-        · exact ⟨N, fun m hm => not_le.mpr
-            (x0.trans_lt (inv_pos.mpr ((hN m hm).trans_le (o m))))⟩
-        obtain ⟨M, hM⟩ := keep_upper h ((lt_inv_comm₀ x0 (g.trans_le (o k))).mp hx)
-        exact ⟨max N M, fun m hm => not_le.mpr ((lt_inv_comm₀ x0
-          ((hN m ((le_max_left _ _).trans hm)).trans_le (o m))).mpr
-            (hM m ((le_max_right _ _).trans hm)))⟩
-      · have hx : (I.lower k)⁻¹ < x := lt_of_not_ge hx
-        have x0 := (inv_pos.mpr g).trans hx
-        obtain ⟨M, hM⟩ := keep_lower h ((inv_lt_comm₀ g x0).mp hx)
-        exact ⟨max N M, fun m hm => not_le.mpr ((inv_lt_comm₀
-          (hN m ((le_max_left _ _).trans hm)) x0).mpr
-            (hM m ((le_max_right _ _).trans hm)))⟩
-    · obtain ⟨N, hN⟩ := keep_upper h g
-      refine ⟨fun hx => ?_, fun hx => ?_⟩
-      · have hx : x < (I.upper k)⁻¹ := lt_of_not_ge hx
-        have x0 := hx.trans (inv_neg''.mpr g)
-        obtain ⟨M, hM⟩ := keep_upper h ((lt_inv_of_neg x0 g).mp hx)
-        exact ⟨max N M, fun m hm => not_le.mpr ((lt_inv_of_neg x0
-          (hN m ((le_max_left _ _).trans hm))).mpr
-            (hM m ((le_max_right _ _).trans hm)))⟩
-      · have hx : (I.lower k)⁻¹ < x := lt_of_not_ge hx
-        rcases le_or_gt 0 x with x0 | x0
-        · exact ⟨N, fun m hm => not_le.mpr
-            ((inv_neg''.mpr ((o m).trans_lt (hN m hm))).trans_le x0)⟩
-        obtain ⟨M, hM⟩ := keep_lower h ((inv_lt_of_neg ((o k).trans_lt g) x0).mp hx)
-        exact ⟨max N M, fun m hm => not_le.mpr ((inv_lt_of_neg
-          ((o m).trans_lt (hN m ((le_max_left _ _).trans hm))) x0).mpr
-            (hM m ((le_max_right _ _).trans hm)))⟩
+    exact fun g => hx (neg_le_neg_iff.mp g))
+  refine ⟨N, fun m hm g => hN m hm ?_⟩
+  rw [neg_mul']
+  exact neg_le_neg g
 
 end Field
 

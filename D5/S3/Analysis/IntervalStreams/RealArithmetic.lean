@@ -8,8 +8,8 @@
 
 module
 
-public import D5.S3.Analysis.IntervalStreams.Arithmetic
 public import D5.S3.Analysis.IntervalStreams.CommonReal
+public import D5.S3.Analysis.IntervalStreams.Inverse
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
@@ -21,11 +21,8 @@ import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.Lattice
 
 import all D5.S3.Analysis.IntervalStreams.CommonReal
-import OmegaBuild.Commands
 
 /-! The real numbers in the intervals of sums, products and inverses of rational streams. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
@@ -36,6 +33,7 @@ open scoped Pointwise Interval
 open D5.S3.Analysis.IntervalStreams.LevelwiseOverlap
 open D5.S3.Analysis.IntervalStreams.CommonReal
 open D5.S3.Analysis.IntervalStreams.Arithmetic
+open D5.S3.Analysis.IntervalStreams.Inverse
 
 /-- An ordered rational stream that keeps its bounds and has arbitrarily small widths. -/
 def Regular (I : Stream ℚ) : Prop :=
@@ -74,16 +72,16 @@ private theorem limits {I : Stream ℚ} (hI : Keeps (· ≤ ·) I) (o : Ordered 
 
 /-- The reals in all intervals of a product or a sum of two ordered streams that keep their bounds
 are exactly the products or sums of reals in all intervals of the factors or summands. The widths
-need not shrink. For a negative this holds for all streams, and for an inverse for ordered streams
-that avoid zero. -/
+need not shrink. The reals in a negative are the negatives, and those in the inverse of a stream
+that avoids zero are the reciprocals; neither needs the order of the endpoints or kept bounds. -/
 theorem lies_in_operations :
     (∀ I J : Stream ℚ, Keeps (· ≤ ·) I → Ordered (· ≤ ·) I →
       Keeps (· ≤ ·) J → Ordered (· ≤ ·) J → ∀ z : ℝ,
         (LiesIn z (I * J) ↔ ∃ x y, LiesIn x I ∧ LiesIn y J ∧ x * y = z) ∧
           (LiesIn z (I + J) ↔ ∃ x y, LiesIn x I ∧ LiesIn y J ∧ x + y = z)) ∧
       ∀ (I : Stream ℚ) (z : ℝ), (LiesIn z (-I) ↔ LiesIn (-z) I) ∧
-        (AvoidsZero I → Ordered (· ≤ ·) I → (LiesIn z I⁻¹ ↔ LiesIn z⁻¹ I)) := by
-  refine ⟨fun I J hI oI hJ oJ z => ?_, fun I z => ⟨?_, fun a o => ?_⟩⟩
+        (AvoidsZero I → (LiesIn z I⁻¹ ↔ LiesIn z⁻¹ I)) := by
+  refine ⟨fun I J hI oI hJ oJ z => ?_, fun I z => ⟨?_, fun a => ?_⟩⟩
   · obtain ⟨L, U, hLU, tL, tU, cI⟩ := limits hI oI
     obtain ⟨L', U', hLU', tL', tU', cJ⟩ := limits hJ oJ
     have lo : ∀ k, (((I * J).lower k : ℚ) : ℝ) =
@@ -140,10 +138,9 @@ theorem lies_in_operations :
   · refine forall_congr' fun k => ?_
     change (((I.upper k)⁻¹ : ℚ) : ℝ) ≤ z ∧ z ≤ (((I.lower k)⁻¹ : ℚ) : ℝ) ↔ _
     push_cast
-    have o : (I.lower k : ℝ) ≤ I.upper k := Rat.cast_le.mpr (o k)
-    rcases a k with g | g
-    · have l : (0 : ℝ) < I.lower k := Rat.cast_pos.mpr g
-      have u := l.trans_le o
+    rcases a k with ⟨l, u⟩ | ⟨l, u⟩
+    · have l : (0 : ℝ) < I.lower k := Rat.cast_pos.mpr l
+      have u : (0 : ℝ) < I.upper k := Rat.cast_pos.mpr u
       constructor
       · rintro ⟨h₁, h₂⟩
         have z0 := (inv_pos.mpr u).trans_le h₁
@@ -151,8 +148,8 @@ theorem lies_in_operations :
       · rintro ⟨h₁, h₂⟩
         have z0 := inv_pos.mp (l.trans_le h₁)
         exact ⟨(inv_le_comm₀ z0 u).mp h₂, (le_inv_comm₀ l z0).mp h₁⟩
-    · have u : (I.upper k : ℝ) < 0 := Rat.cast_lt_zero.mpr g
-      have l := o.trans_lt u
+    · have l : (I.lower k : ℝ) < 0 := Rat.cast_lt_zero.mpr l
+      have u : (I.upper k : ℝ) < 0 := Rat.cast_lt_zero.mpr u
       constructor
       · rintro ⟨h₁, h₂⟩
         have z0 := h₂.trans_lt (inv_neg''.mpr l)
@@ -164,15 +161,17 @@ theorem lies_in_operations :
 /-- Regular rational streams up to overlap are the real numbers with their arithmetic. Every real
 lies in a nested ordered stream of width `2⁻ᵏ` at level `k`. Two regular streams overlap exactly
 when their reals agree; sums, negatives and products of regular streams are regular and describe
-the sum, the negative and the product; the real of a stream is nonzero exactly when the stream
-avoids zero from some level on, and then its inverse describes the reciprocal. -/
+the sum, the negative and the product. The real of a stream is nonzero exactly when the endpoints
+have the same sign from some level on. The inverse of a regular stream that avoids zero is regular
+and describes the reciprocal. -/
 theorem regular_streams_are_reals :
     (∀ x : ℝ, ∃ I : Stream ℚ, Nested (· ≤ ·) I ∧ (∀ k, width I k = (1 / 2) ^ k) ∧ Regular I ∧
       LiesIn x I) ∧
     (∀ I : Stream ℚ, Regular I → ∃! x : ℝ, LiesIn x I) ∧
     (∀ (I : Stream ℚ) (x : ℝ), Regular I → LiesIn x I →
       (Regular (-I) ∧ LiesIn (-x) (-I)) ∧
-      (x ≠ 0 ↔ ∃ N, ∀ k, N ≤ k → 0 < I.lower k ∨ I.upper k < 0) ∧
+      (x ≠ 0 ↔ ∃ N, ∀ k, N ≤ k →
+        (0 < I.lower k ∧ 0 < I.upper k) ∨ (I.lower k < 0 ∧ I.upper k < 0)) ∧
       (AvoidsZero I → Regular I⁻¹ ∧ LiesIn x⁻¹ I⁻¹)) ∧
     ∀ (I J : Stream ℚ) (x y : ℝ), Regular I → Regular J → LiesIn x I → LiesIn y J →
       (Overlap (· ≤ ·) I J ↔ x = y) ∧ (Regular (I + J) ∧ LiesIn (x + y) (I + J)) ∧
@@ -235,7 +234,8 @@ theorem regular_streams_are_reals :
       exact ⟨Int.floor_le _, (Int.lt_floor_add_one _).le⟩
   · have e := (lies_in_operations.2 I · |>.1)
     have m : LiesIn (-x) (-I) := (e _).mpr (by rwa [neg_neg])
-    exact ⟨regular (bounds_preserved.1 I hI.1) ((nesting_preserved.2.1 I).1 hI.2.1) m
+    exact ⟨regular ((structure_preserved.1 I).2.2.1.mpr hI.1)
+      ((structure_preserved.1 I).1.mpr hI.2.1) m
       fun z hz => neg_eq_iff_eq_neg.mp ((unique hI).unique ((e z).mp hz) hx), m⟩
   · obtain ⟨ε, hε, hεx⟩ := exists_rat_btwn (abs_pos.mpr h)
     obtain ⟨m, hm⟩ := hI.2.2 ε (Rat.cast_pos.mp hε)
@@ -247,20 +247,19 @@ theorem regular_streams_are_reals :
     · rw [abs_of_neg g] at hεx
       have : I.upper m < 0 := Rat.cast_lt_zero.mp (show (I.upper m : ℝ) < 0 by linarith)
       obtain ⟨N, hN⟩ := (hI.1 m 0).2 this.not_ge
-      exact ⟨N, fun k hk => .inr (lt_of_not_ge (hN k hk))⟩
+      exact ⟨N, fun k hk => .inr (have u := lt_of_not_ge (hN k hk); ⟨(hI.2.1 k).trans_lt u, u⟩)⟩
     · rw [abs_of_pos g] at hεx
       have : 0 < I.lower m := Rat.cast_pos.mp (show (0 : ℝ) < I.lower m by linarith)
       obtain ⟨N, hN⟩ := (hI.1 m 0).1 this.not_ge
-      exact ⟨N, fun k hk => .inl (lt_of_not_ge (hN k hk))⟩
+      exact ⟨N, fun k hk => .inl (have l := lt_of_not_ge (hN k hk); ⟨l, l.trans_le (hI.2.1 k)⟩)⟩
   · rintro ⟨N, hN⟩ rfl
     obtain ⟨h₁, h₂⟩ := hx N
-    rcases hN N le_rfl with g | g
+    rcases hN N le_rfl with ⟨g, _⟩ | ⟨_, g⟩
     · exact (Rat.cast_nonpos.mp h₁).not_gt g
     · exact (Rat.cast_nonneg.mp h₂).not_gt g
-  · have e := fun z => (lies_in_operations.2 I z).2 a hI.2.1
+  · have e := fun z => (lies_in_operations.2 I z).2 a
     have m : LiesIn x⁻¹ I⁻¹ := (e _).mpr (by rwa [inv_inv])
-    exact ⟨regular ((inverse_laws.2.2 I a hI.2.1).2 hI.1)
-      (((inverse_laws.1 I).1 hI.2.1).mpr fun k => .inl (a k)) m
+    exact ⟨regular ((inverse_laws.2.2 I a).2.2.mpr hI.1) ((inverse_laws.2.2 I a).1.mpr hI.2.1) m
       fun z hz => inv_eq_iff_eq_inv.mp ((unique hI).unique ((e z).mp hz) hx), m⟩
   · obtain ⟨r, hr⟩ := (overlap_iff_common_real (I := fun b : Bool => cond b I J)
       (by rintro (_ | _); exacts [hJ.1, hI.1])).mp (by
@@ -271,14 +270,14 @@ theorem regular_streams_are_reals :
     exact ⟨Rat.cast_le.mp ((hx k).1.trans (hy k).2), Rat.cast_le.mp ((hy k).1.trans (hx k).2)⟩
   · have e := fun z => (lies_in_operations.1 I J hI.1 hI.2.1 hJ.1 hJ.2.1 z).2
     have m := (e _).mpr ⟨x, y, hx, hy, rfl⟩
-    refine ⟨regular (bounds_preserved.2 I J hI.1 hJ.1).1
-      ((nesting_preserved.1 I J).2 hI.2.1 hJ.2.1) m fun z hz => ?_, m⟩
+    refine ⟨regular ((structure_preserved.2 I J).2.2.1 hI.1 hJ.1)
+      ((structure_preserved.2 I J).1 hI.2.1 hJ.2.1) m fun z hz => ?_, m⟩
     obtain ⟨x', y', hx', hy', rfl⟩ := (e z).mp hz
     rw [(unique hI).unique hx' hx, (unique hJ).unique hy' hy]
   · have e := fun z => (lies_in_operations.1 I J hI.1 hI.2.1 hJ.1 hJ.2.1 z).1
     have m := (e _).mpr ⟨x, y, hx, hy, rfl⟩
-    refine ⟨regular ((bounds_preserved.2 I J hI.1 hJ.1).2 hI.2.1 hJ.2.1)
-      (nesting_preserved.1 I J).1 m fun z hz => ?_, m⟩
+    refine ⟨regular (product_keeps_bounds hI.1 hI.2.1 hJ.1 hJ.2.1)
+      (structure_preserved.2 I J).2.2.2.1 m fun z hz => ?_, m⟩
     obtain ⟨x', y', hx', hy', rfl⟩ := (e z).mp hz
     rw [(unique hI).unique hx' hx, (unique hJ).unique hy' hy]
 
