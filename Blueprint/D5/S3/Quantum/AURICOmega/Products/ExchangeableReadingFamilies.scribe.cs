@@ -432,15 +432,17 @@ internal sealed class ExchangeableReadingFamiliesDocument : IScribeDocumentDefin
                         "The consistent families are exactly the families f_N(x, y) = integral of "
                         + "prod_a (k_a + q (1 - k_a)) d mu(q) for a probability measure mu on [-1, 1] with mean "
                         + "zero, and no other measure on the real line gives the same readings. In words: one "
-                        + "number q is drawn from mu, all cells read k + q (1 - k) independently with this q, "
-                        + "and the result is averaged.")),
+                        + "number q is drawn from mu, the factors k_a + q (1 - k_a) of the cells are multiplied "
+                        + "with this q, and the result is averaged. For q < 0 a single factor can be negative, "
+                        + "so a factor is not a probability.")),
                     Paragraph(Text(
-                        "A close classical result is de Finetti's theorem in the form of Hewitt and Savage (1955): a "
-                        + "permutation-invariant probability measure on an infinite product is a mixture of product "
-                        + "measures. Here the objects are readings, kernels on configurations of quaternion cells, "
-                        + "permutation invariance is not assumed but follows from the restriction property, and the "
-                        + "mixing measure is on [-1, 1] and has mean zero. The proof uses the Hausdorff moment "
-                        + "theorem and not the theorem of Hewitt and Savage.")),
+                        "A close classical result is de Finetti's theorem in the form of Hewitt and Savage (1955): "
+                        + "under a regularity hypothesis on the factor, a probability measure on the product of a "
+                        + "sequence of copies that is invariant under permutations of finitely many factors is a "
+                        + "mixture of product measures. Here the objects are readings, kernels on configurations of "
+                        + "quaternion cells, permutation invariance is not assumed but follows from the "
+                        + "restriction property, and the mixing measure is on [-1, 1] and has mean zero. The "
+                        + "proof uses the Hausdorff moment theorem and not the theorem of Hewitt and Savage.")),
                     Paragraph(Text(
                         "Examples checked by hand and not part of the formal statement. The point mass at 0 gives "
                         + "the product reading prod_a k_a, with the flip values 1, 0, 0, ... The fair coin on "

@@ -388,7 +388,8 @@ internal sealed class HausdorffMomentIntervalDocument : IScribeDocumentDefinitio
                 Blocks(
                     Paragraph(Text(
                         "A real sequence is the moment sequence of a finite measure carried by [-1, 1] exactly "
-                        + "when w_m(N, s) >= 0 for all s <= N. The statement is Hausdorff's (1923). It is often "
+                        + "when w_m(N, s) >= 0 for all s <= N. The statement is Hausdorff's and is cited here "
+                        + "from his paper of 1923. It is often "
                         + "given for the interval [0, 1] and the polynomials t^(N-s) (1 - t)^s; the substitution "
                         + "q = 2t - 1 turns these into 2^(-N) (1 + q)^(N-s) (1 - q)^s.")),
                     Paragraph(Text(
