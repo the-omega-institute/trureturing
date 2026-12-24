@@ -52,7 +52,9 @@ private abbrev rectangleArena : Arena where
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ T.readout () () (gridLevel (signFamily L R D) hS r) + 3/2 ∧
         (x none = (gridLevel (signFamily L R D) hS r : ℝ) + 3/2 ↔ sharp) ∧
-        (¬ sharp → x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + 1)
+        (¬ sharp → x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + 1) ∧
+        (r < 2 ∨ (r % 2 = 0 ∧ ∃ A B : M, ∀ W : mixed M, A.val ∉ W.val ∨ B.val ∉ W.val) →
+          x none = (gridLevel (signFamily L R D) hS r : ℝ))
 
 private def left : Fin 4 → ℕ := fun _ => 1
 private def right : Fin 4 → ℕ := ![3,2,2,2]
@@ -72,7 +74,7 @@ private theorem decreased_grid_fails : ¬ rectangleArena.Law decreasedGrid := by
   intro h
   have hsub : cover ⊆ feasibleSets := by decide
   have hcover : ∀ S ∈ feasibleSets, ∃ U ∈ cover, U ⊆ S := by decide
-  obtain ⟨_, _, _, _, _, _, hlo, hhi, _, _⟩ :=
+  obtain ⟨_, _, _, _, _, _, hlo, hhi, _, _, _⟩ :=
     h left right 7 3 axes cover (by decide) (by decide) (by decide) hsub hcover
   norm_num [decreasedGrid, castSignature, realize] at hhi
   linarith only [hlo, hhi]
@@ -107,9 +109,9 @@ def rectangleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "body", "arg", "body",
-        "arg", "arg", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

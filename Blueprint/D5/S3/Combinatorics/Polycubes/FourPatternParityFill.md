@@ -1,0 +1,33 @@
+# Parity Rounding on Four Mixed Patterns
+
+## Abstract
+
+An exact criterion for loss of three halves with four minimal feasible sets and four mixed patterns.
+
+**Theorem 1.1 (Exact three-halves loss criterion for four occupied mixed patterns).**
+
+$$\begin{aligned}\operatorname{MinimalCover}\left(L, R, D, M\right) \land \operatorname{Card}\left(M\right)=4 \land b\le4 \Rightarrow\\b=4 \land k<D \land \operatorname{Reachable}\left(L, R, D\right)\\\land \exists x, t, \operatorname{Vertex}\left(x, t\right) \land \operatorname{Optimal}\left(t\right) \land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+\frac{3}{2}\\\land (t=\operatorname{P}\left(r\right)+\frac{3}{2} \Leftrightarrow \operatorname{Sharp}\left(M, r\right))\\\land (\neg \operatorname{Sharp}\left(M, r\right) \Rightarrow t\le \operatorname{P}\left(r\right)+1)\\\land (\operatorname{Exact}\left(M, r\right) \Rightarrow t=\operatorname{P}\left(r\right))\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/FourPatternParityFill.rectangle_four_patterns` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take natural left and right margins of a wall-free whole-block rectangle, a prescribed nearest distance D, a natural radius r, and any numbering of its k bilateral axes. The four generators of M are feasible and cover every feasible positive set from below. They are pairwise incomparable, hence are exactly the minimal feasible positive sets. Let beta be the number of occupied mixed patterns. In the expression, Vertex(x,t) means that the mixed sums x and score threshold t form an extreme point of the box with unanimous endpoints fixed and t bounded by every row. Optimal(t) requires t to dominate the score at every feasible point. P(r) is the original full-grid optimum. Sharp(M,r) means the four reduced rows can be numbered {0,1}, {0,2}, {0,3}, {1,2,3}, the radius r is odd, each group has at most r/2 axes, and the integer part of r/2 has parity opposite to the total number of axes in the mixed groups.
+
+Exact(M,r) means r is zero or one, or r is even and two rows are never both positive on a mixed group. The four-row bound gives zero loss in these cases.
+
+Discarding the unanimous groups preserves inclusion among the four rows. Sperner's theorem forces at least four mixed groups. There are six four-element antichains on four positions up to relabelling. The cycle cannot occur for one threshold because opposite winning edges and the losing diagonals have the same total weight. Only comparable columns can both have multiplicity greater than one. Exchanging one axis from each of incomparable patterns would require each exchanged weight to exceed the other. The infeasible empty set also forces D greater than k.
+
+A partial substitution of a central axis forces opposite strict weight inequalities if a star or an opposite triangle center repeats. Both centers therefore have one axis. Outside Sharp(M,r), the five shapes have a common legal grid vector losing at most one. Singletons and their complements use endpoints and nearest neighbors. The triangle case balances the single axis against the leaf bounds, and the triangle with a pendant edge uses a balanced split. In the star use the half-radius target when the leaves can reach it, or the large leaf lower endpoint otherwise. Exact compression restores the common unanimous offset and lifts the vector to the full grid.
+
+In the sharp star, the real value above the unanimous offset is r/2. It is attained with center r and all leaves r/2. The rows sum to twice the center. All grid row scores have the parity of the total mixed multiplicity. If their minimum were at least the integer part of r/2, the parity mismatch would force all of them to be greater, violating the sum bound. The two-unit estimate and the odd radius give the matching lower bound on the grid.
+
+With left margins all one, right margins (3,2,2,2), distance seven and radius three, the minimal sets are {0,1}, {0,2}, {0,3} and {1,2,3}. The mean of their scores is half the first coordinate. The point with that coordinate three and all other coordinates three halves attains three halves. Every original-grid score is even, and all ones attain zero, giving equality in the bound. At radius two the same rectangle has real optimum one and grid optimum zero, attaining the one-unit bound.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/FourPatternParityFill.rectangle_four_patterns`
+- Dependency: [D5/S3/Combinatorics/Polycubes/FourRowParityFill](FourRowParityFill.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/MembershipParityFill](MembershipParityFill.md)

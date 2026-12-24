@@ -27,6 +27,9 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
                     + "means that the mixed sums x and score threshold t form an extreme point of the box with unanimous endpoints "
                     + "fixed and t bounded by every row. Optimal(t) requires t to dominate the score at every feasible point. P(r) is the original full-grid optimum. Sharp(M,r) means the four reduced rows can be numbered {0,1}, {0,2}, {0,3}, {1,2,3}, the radius r is odd, each group has at most r/2 axes, and the integer part of r/2 has parity opposite to the total number of axes in the mixed groups.")),
                 Paragraph(Text(
+                    "Exact(M,r) means r is zero or one, or r is even and two rows are never both positive on a mixed group. "
+                    + "The four-row bound gives zero loss in these cases.")),
+                Paragraph(Text(
                     "Discarding the unanimous groups preserves inclusion among the four rows. Sperner's theorem forces at least "
                     + "four mixed groups. There are six four-element antichains on four positions up to relabelling. The cycle "
                     + "cannot occur for one threshold because opposite winning edges and the losing diagonals have the same total weight. "
@@ -67,7 +70,9 @@ internal sealed class FourPatternParityFillDocument : IScribeDocumentDefinition
             Seq(Land, Sp, Open, t, Eq, p, Plus, new Formula.Fraction(Num(3), Num(2)), Sp,
                 Leftrightarrow, Sp, Apply("Sharp", F.Id("M"), r), Close),
             Seq(Land, Sp, Open, Neg, Sp, Apply("Sharp", F.Id("M"), r), Sp,
-                Rightarrow, Sp, t, Le, Sp, p, Plus, Num(1), Close)
+                Rightarrow, Sp, t, Le, Sp, p, Plus, Num(1), Close),
+            Seq(Land, Sp, Open, Apply("Exact", F.Id("M"), r), Sp,
+                Rightarrow, Sp, t, Eq, p, Close)
         ]));
     }
 }

@@ -323,7 +323,7 @@ private theorem removed_sum {ι : Type*} [DecidableEq ι]
   have h := sum_erase_add A w hi
   omega
 
-theorem single_center {ι : Type*} [DecidableEq ι] (A : Finset ι)
+private theorem single_center {ι : Type*} [DecidableEq ι] (A : Finset ι)
     (w : ι → ℤ) (u v z q : ℤ)
     (hwin : q ≤ (∑ i ∈ A, w i) + u) (hleaves : q ≤ u+v+z)
     (hlose : ∀ i ∈ A, (∑ j ∈ A.erase i, w j) + u + v < q)
@@ -1356,7 +1356,8 @@ def starParityObstruction {k : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ) : Pr
 
 /-- A four-member threshold antichain with at most four mixed groups has four
 groups and is reachable. The extreme optimum loses exactly three halves in the
-star parity case and at most one otherwise. -/
+star parity case and at most one otherwise. Small radii and even radii with a
+separating pair give equality with the original grid. -/
 theorem rectangle_four_patterns {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     (e : Fin k ≃ Axis L R)
     (M : Finset (Finset (Fin k)))
@@ -1375,7 +1376,9 @@ theorem rectangle_four_patterns {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
         (gridLevel (signFamily L R D) hS r : ℝ) ≤ x none ∧
         x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + 3/2 ∧
         (x none = (gridLevel (signFamily L R D) hS r : ℝ) + 3/2 ↔ sharp) ∧
-        (¬ sharp → x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + 1) := by
+        (¬ sharp → x none ≤ (gridLevel (signFamily L R D) hS r : ℝ) + 1) ∧
+        (r < 2 ∨ (r % 2 = 0 ∧ ∃ A B : M, ∀ W : mixed M, A.val ∉ W.val ∨ B.val ∉ W.val) →
+          x none = (gridLevel (signFamily L R D) hS r : ℝ)) := by
   classical
   intro T F hMF hgen a offset K sharp
   have hM : M.Nonempty := card_pos.mp (by omega)
@@ -1571,12 +1574,17 @@ theorem rectangle_four_patterns {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     have hLow' : (r:ℝ) + 2*(c:ℝ) - 3 ≤ 2*(g:ℝ) := by exact_mod_cast hLowInt'
     rw [hOffset] at hLow'
     linarith
-  refine ⟨?_,⟨?_,hExact⟩,hOne⟩
+  refine ⟨?_,⟨?_,hExact⟩,hOne,?_⟩
   · by_cases hs : sharp
     · exact (hExact hs).le
     · linarith [hOne hs]
   · intro heq
     by_contra hno
     linarith [hOne hno]
+  · intro h
+    have hzero : r < 2 ∨ (r % 2 = 0 ∧ ∃ A B : M, ∀ W : mixed M, A.val ∉ W.val ∨ B.val ∉ W.val) ∨
+        (∃ S ∈ M, ∀ W : mixed M, S ∉ W.val) := h.imp id Or.inl
+    rw [if_pos hzero] at hcoarse
+    exact le_antisymm (by simpa using hcoarse) hgrid
 
 end D5.S3.Combinatorics.Polycubes.FourPatternParityFill
