@@ -7,13 +7,13 @@ internal sealed class AffineGroupOrderDocument : IScribeDocumentDefinition
     private const string Gid = "D5/S3/Quantum/Algebra/AffineWalsh/AffineGroupOrder";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The encoded affine action has a strict unit-group hierarchy and divides one reset wreath layer.",
+        "The encoded affine action has a strict unit-group hierarchy and divides a product of three regular scalar reset wreaths.",
         H("Unit groups and reset division of the encoded affine action"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("chapter-affine-divides-regular-reset-wreath"),
                 DeclarationHandle.Create(Gid + ".chapterAffine_divides_regularResetWreath"),
-                H("One regular reset wreath layer suffices"),
+                H("Division by three regular scalar reset wreaths"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
@@ -81,16 +81,10 @@ internal sealed class AffineGroupOrderDocument : IScribeDocumentDefinition
                     + "and an arbitrary translation. Its order is the general linear group order "
                     + "times two to the nth power. This formula applies to two and six coordinates."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("binary-affine-endomorphism-order"),
-                DeclarationHandle.Create(Gid + ".binaryAffineEndomorphismOrder"),
-                H("Cardinality of binary affine endomorphisms"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "An arbitrary n by n binary matrix and n translation bits determine the map. "
-                    + "The total therefore has exponent n squared plus n, giving 42 bits for six coordinates."))),
-                DescribeRole.Theorem),
+            Paragraph(Text(
+                "The pinned Mathlib affine-map and matrix equivalences also count "
+                + "all binary affine endomorphisms. There are n squared matrix bits "
+                + "and n translation bits, giving 42 parameter bits in dimension six.")),
             Describe.Lean(
                 DescribeId.Create("chapter-affine-unit-alternating"),
                 DeclarationHandle.Create(Gid + ".chapterAffineUnitAlternating"),

@@ -520,27 +520,6 @@ theorem binaryAffineOrder (n : ℕ) :
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Coord n))).toEquiv]
   rw [Nat.card_fun, Nat.card_eq_fintype_card (α := ZMod 2), ZMod.card, Nat.card_fin]
 
-private def binaryEndParameters (n : ℕ) :
-    (Coord n →ᵃ[ZMod 2] Coord n) ≃ ((Coord n →ₗ[ZMod 2] Coord n) × Coord n) where
-  toFun f := (f.linear, f 0)
-  invFun p :=
-    { toFun := fun x => p.1 x + p.2
-      linear := p.1
-      map_vadd' := fun x v => by
-        change p.1 (v + x) + p.2 = p.1 v + (p.1 x + p.2)
-        rw [map_add, add_assoc] }
-  left_inv f := AffineMap.ext (fun x => (congrFun f.decomp x).symm)
-  right_inv p := by simp
-
-/-- A binary affine endomorphism is specified by an arbitrary square matrix and a translation. -/
-theorem binaryAffineEndomorphismOrder (n : ℕ) :
-    Nat.card (Coord n →ᵃ[ZMod 2] Coord n) = 2 ^ (n * n + n) := by
-  rw [Nat.card_congr (binaryEndParameters n), Nat.card_prod,
-    Nat.card_congr (LinearMap.toMatrix' (R := ZMod 2) (n := Fin n) (m := Fin n)).toEquiv]
-  change Nat.card (Fin n → Fin n → ZMod 2) * Nat.card (Fin n → ZMod 2) = _
-  simp only [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod 2), ZMod.card,
-    ← pow_mul, ← pow_add]
-
 /-- Each of the three indicated homomorphisms gives a proper inclusion. -/
 theorem strict_affine_unit_hierarchy :
     (Function.Injective pureUnitsIntoScalars ∧ ¬ Function.Surjective pureUnitsIntoScalars) ∧

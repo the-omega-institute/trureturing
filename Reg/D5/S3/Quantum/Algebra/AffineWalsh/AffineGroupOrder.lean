@@ -266,68 +266,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end BinaryUnits
 
-namespace BinaryEndomorphisms
-
-private def actual : Realization dimensionSignature :=
-  realize _ (fun _ _ n => Nat.card (Coordinates n →ᵃ[ZMod 2] Coordinates n)) (fun e => nomatch e)
-
-private abbrev arena : Arena where
-  signature := dimensionSignature
-  Law O := ∀ n : Nat, O.readout () () n = 2 ^ (n * n + n)
-
-private theorem erased_fails : ¬ arena.Law zeroCount := by
-  intro h
-  exact (by decide : (0 : Nat) ≠ 2 ^ (0 * 0 + 0)) (h 0)
-
-private theorem depends : ObservationalDependence dimensionSignature actual := by
-  intro _
-  refine ⟨(), 0, 1, ?_⟩
-  change Nat.card (Coordinates 0 →ᵃ[ZMod 2] Coordinates 0) ≠
-    Nat.card (Coordinates 1 →ᵃ[ZMod 2] Coordinates 1)
-  rw [binaryAffineEndomorphismOrder, binaryAffineEndomorphismOrder]
-  decide
-
-def family : Registration arena (type_of% binaryAffineEndomorphismOrder) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨binaryAffineEndomorphismOrder, zeroCount, erased_fails⟩
-  sensitivity := sensitivity _ _ _ erased_fails
-  dependence := depends
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    binaryAffineEndomorphismOrder (Realization dimensionSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.binaryAffineEndomorphismOrder.audit
-  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder.BinaryEndomorphisms.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize dimensionSignature actual.readout actual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end BinaryEndomorphisms
-
 namespace PowerObstruction
 
 universe u
