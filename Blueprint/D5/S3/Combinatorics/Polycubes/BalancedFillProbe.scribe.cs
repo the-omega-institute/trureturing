@@ -30,7 +30,8 @@ internal sealed class BalancedFillProbeDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The predicate Ordered(t,e) says these coordinates are nondecreasing along e. "
                         + "Balanced(t) says their absolute difference is at most two for every pair of axes "
-                        + "having the same gap. The minimum dot product M(t) is taken over the feasible signs, "
+                        + "having the same gap. The minimum dot product M(t) pairs the aligned probe "
+                        + "coordinates with the aligned feasible direction signs, "
                         + "and P(r) is its maximum over all fine probes. Fill means that some set of whole "
                         + "source blocks inside the rectangle has nearest coarse distance exactly D and "
                         + "fills the target by tick n at width r plus one.")),
