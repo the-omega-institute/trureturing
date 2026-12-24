@@ -100,13 +100,13 @@ private theorem dependenceRingNorm : ObservationalDependence sigRingNorm.{u} act
   simp at h
 
 private abbrev sigRingOrder := signature RingParams.{u}
-  (fun p => letI := p.2.1; QuadraticAlgebra p.1 p.2.2.1 p.2.2.2) (fun p => ℕ)
+  (fun p => letI := p.2.1; QuadraticAlgebra p.1 p.2.2.1 p.2.2.2) (fun _ => ℕ)
 
 private def actualRingOrder : Realization sigRingOrder.{u} :=
   realize sigRingOrder (fun _ p z => letI := p.2.1; orderOf z) (fun e => nomatch e)
 
 private def erasedRingOrder : Realization sigRingOrder.{u} :=
-  realize sigRingOrder (fun _ p _ => letI := p.2.1; 0) (fun e => nomatch e)
+  realize sigRingOrder (fun _ _ _ => 0) (fun e => nomatch e)
 
 private theorem dependenceRingOrder : ObservationalDependence sigRingOrder.{u} actualRingOrder := by
   intro _
@@ -117,13 +117,13 @@ private theorem dependenceRingOrder : ObservationalDependence sigRingOrder.{u} a
   exact one_ne_zero h
 
 private abbrev sigFieldOrder := signature FieldParams.{u}
-  (fun p => letI := p.2.1; QuadraticAlgebra p.1 p.2.2.1 p.2.2.2) (fun p => ℕ)
+  (fun p => letI := p.2.1; QuadraticAlgebra p.1 p.2.2.1 p.2.2.2) (fun _ => ℕ)
 
 private def actualFieldOrder : Realization sigFieldOrder.{u} :=
   realize sigFieldOrder (fun _ p z => letI := p.2.1; orderOf z) (fun e => nomatch e)
 
 private def erasedFieldOrder : Realization sigFieldOrder.{u} :=
-  realize sigFieldOrder (fun _ p _ => letI := p.2.1; 0) (fun e => nomatch e)
+  realize sigFieldOrder (fun _ _ _ => 0) (fun e => nomatch e)
 
 private theorem dependenceFieldOrder :
     ObservationalDependence sigFieldOrder.{u} actualFieldOrder := by
@@ -537,16 +537,25 @@ def negativeThreeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
 /-- The discriminant in `s ^ 2 = discr a b`. -/
 private abbrev splitArena : Arena where
   signature := sigSplitDiscr.{u}
-  Law Obs := ∀ {K : Type u} [Field K] [IsIntegrallyClosedIn ℤ K] {a b s : K}, s ≠ 0 →
+  Law Obs := ∀ {K : Type u} [Field K] {a b s : K}, (2 : K) ≠ 0 → s ≠ 0 →
     s ^ 2 = Obs.readout () ⟨K, inferInstance, a⟩ b →
-    ∀ z : QuadraticAlgebra K a b, (IsOfFinOrder z ↔ z = 1 ∨ z = -1 ∨ z = ⟨-b / s, 2 / s⟩ ∨
-      z = -⟨-b / s, 2 / s⟩)
+    ((∀ z : QuadraticAlgebra K a b,
+      IsOfFinOrder z ↔ z = 1 ∨ z = -1 ∨ z = ⟨-b / s, 2 / s⟩ ∨ z = -⟨-b / s, 2 / s⟩) ↔
+    ∀ x : K, IsOfFinOrder x → x = 1 ∨ x = -1)
+
+private theorem roots_of_unity (x : Q.{u}) (hx : IsOfFinOrder x) : x = 1 ∨ x = -1 := by
+  obtain ⟨n, hn, h1⟩ := hx.exists_pow_eq_one
+  have h2 : x.down ^ n = 1 := congrArg ULift.down h1
+  have h3 : |x.down| ^ n = 1 := by rw [← abs_pow, h2, abs_one]
+  have h4 := eq_or_eq_neg_of_abs_eq ((pow_eq_one_iff_of_nonneg (abs_nonneg _) hn.ne').mp h3)
+  exact h4.imp (fun h => ULift.down_injective h) (fun h => ULift.down_injective h)
 
 private theorem split_rejected : ¬ splitArena.{u}.Law erasedSplitDiscr := by
   intro h
   have hs : (2 : Q.{u}) ^ 2 = 4 := by norm_num
-  exact omega_not_finite 0 ((h (K := Q.{u}) (a := 0) (b := 0) (s := 2) two_ne hs ⟨0, 1⟩).2
-    (.inr (.inr (.inl (QuadraticAlgebra.ext (by simp) (div_self two_ne).symm)))))
+  exact omega_not_finite 0
+    (((h (K := Q.{u}) (a := 0) (b := 0) (s := 2) two_ne two_ne hs).2 roots_of_unity ⟨0, 1⟩).2
+      (.inr (.inr (.inl (QuadraticAlgebra.ext (by simp) (div_self two_ne).symm)))))
 
 def splitSource : Registration splitArena.{u} (type_of% @isOfFinOrder_iff_of_sq_eq_discr.{u}) where
   actual := actualSplitDiscr
@@ -577,10 +586,10 @@ def splitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Algebra.QuadraticAlgebraTorsion
     definition := none
-    coordinates := #[0, 3]
+    coordinates := #[0, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "domain", "arg"]
-      stateBinder := 4
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

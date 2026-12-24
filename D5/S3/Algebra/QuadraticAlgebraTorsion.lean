@@ -441,48 +441,98 @@ theorem isOfFinOrder_iff_of_sq_eq_neg_three_mul_discr {s : K} (hs : s ≠ 0)
     refine .inr ⟨by linear_combination (hd - h2 + ht2) / 4, ?_⟩
     tauto
 
-/-- When `discr a b` is a nonzero square `s²`, so that the algebra splits, the elements of finite
-order are `±1` and `±(2ω - b) / s`. -/
-theorem isOfFinOrder_iff_of_sq_eq_discr {s : K} (hs : s ≠ 0) (hsq : s ^ 2 = discr a b)
-    (z : QuadraticAlgebra K a b) :
+end Field
+
+/-- Let `2 ≠ 0` and let `discr a b` be a nonzero square `s²`, so that the algebra is a product of
+two copies of `K`. The elements of finite order are `±1` and `±(2ω - b) / s` exactly when `K` has
+no elements of finite order besides `±1`. -/
+theorem isOfFinOrder_iff_of_sq_eq_discr {K : Type*} [Field K] {a b s : K} (h2 : (2 : K) ≠ 0)
+    (hs : s ≠ 0) (hsq : s ^ 2 = discr a b) :
+    (∀ z : QuadraticAlgebra K a b,
+      IsOfFinOrder z ↔ z = 1 ∨ z = -1 ∨ z = ⟨-b / s, 2 / s⟩ ∨ z = -⟨-b / s, 2 / s⟩) ↔
+    ∀ x : K, IsOfFinOrder x → x = 1 ∨ x = -1 := by
+  rw [discr_def] at hsq
+  constructor
+  · intro h x hx
+    have h0 : 2 / s ≠ 0 := div_ne_zero h2 hs
+    rcases (h _).mp ((algebraMap K (QuadraticAlgebra K a b)).toMonoidHom.isOfFinOrder hx)
+      with h | h | h | h
+    · exact .inl (by simpa using congrArg re h)
+    · exact .inr (by simpa using congrArg re h)
+    · exact absurd (by simpa using congrArg im h) h0.symm
+    · exact absurd (by simpa using congrArg im h) (neg_ne_zero.mpr h0).symm
+  · intro h z
+    -- Each root `r` of `X² = a + bX` gives a homomorphism to `K` sending `ω` to `r`.
+    have root (r : K) (hr : r * r = a + b * r) (hz : IsOfFinOrder z) :
+        z.re + z.im * r = 1 ∨ z.re + z.im * r = -1 := by
+      have := h _ ((lift (R := K) (a := a) (b := b) ⟨r, by simpa using hr⟩ :
+        QuadraticAlgebra K a b →ₐ[K] K).toMonoidHom.isOfFinOrder hz)
+      simpa [lift] using this
+    constructor
+    · intro hz
+      have h1 := root ((b + s) / 2) (by field_simp; linear_combination hsq) hz
+      have h3 := root ((b - s) / 2) (by field_simp; linear_combination hsq) hz
+      have coord (e f : K) (he : z.re + z.im * ((b + s) / 2) = e)
+          (hf : z.re + z.im * ((b - s) / 2) = f) :
+          z.im = (e - f) / s ∧ z.re = (e + f) / 2 - b * (e - f) / (2 * s) := by
+        subst he hf
+        constructor <;> field_simp <;> ring
+      rcases h1 with h1 | h1 <;> rcases h3 with h3 | h3 <;> obtain ⟨hi, hr⟩ := coord _ _ h1 h3
+      · refine .inl (QuadraticAlgebra.ext ?_ (by simp [hi]))
+        rw [hr, re_one]
+        field_simp
+        norm_num
+      · refine .inr (.inr (.inl (QuadraticAlgebra.ext ?_ ?_)))
+        · rw [hr]
+          field_simp
+          ring
+        · rw [hi]
+          norm_num
+      · refine .inr (.inr (.inr (QuadraticAlgebra.ext ?_ ?_)))
+        · rw [hr, re_neg]
+          field_simp
+          ring
+        · rw [hi, im_neg]
+          field_simp
+          ring
+      · refine .inr (.inl (QuadraticAlgebra.ext ?_ (by simp [hi])))
+        rw [hr, re_neg, re_one]
+        field_simp
+        ring
+    · have hE : (⟨-b / s, 2 / s⟩ : QuadraticAlgebra K a b) ^ 2 = 1 := by
+        rw [sq]
+        ext
+        · simp only [re_mul, re_one]
+          field_simp
+          linear_combination -hsq
+        · simp only [im_mul, im_one]
+          field_simp
+          ring
+      rintro (rfl | rfl | rfl | rfl) <;> rw [isOfFinOrder_iff_pow_eq_one]
+      · exact ⟨1, one_pos, by simp⟩
+      · exact ⟨2, two_pos, by simp⟩
+      · exact ⟨2, two_pos, hE⟩
+      · exact ⟨2, two_pos, by rw [neg_sq, hE]⟩
+
+/-- The condition holds when the integers are integrally closed in `K`. -/
+example {K : Type*} [Field K] [IsIntegrallyClosedIn ℤ K] {a b s : K} (hs : s ≠ 0)
+    (hsq : s ^ 2 = discr a b) (z : QuadraticAlgebra K a b) :
     IsOfFinOrder z ↔ z = 1 ∨ z = -1 ∨ z = ⟨-b / s, 2 / s⟩ ∨ z = -⟨-b / s, 2 / s⟩ := by
   have := charZero K
-  have hd := im_sq_mul_discr z
-  have hneg (c : ℤ) (hc : c < 0) : (s * z.im) ^ 2 ≠ c :=
-    sq_ne_intCast (fun m => by nlinarith [sq_nonneg m]) _
-  rw [isOfFinOrder_iff]
-  refine or_congr_right (or_congr_right ⟨?_, ?_⟩)
-  · rintro (⟨hn, ht⟩ | ⟨hn, ht | ht | ht⟩) <;> rw [hn, ht] at hd
-    · have h : (s * z.im - 2) * (s * z.im + 2) = 0 := by
-        linear_combination z.im ^ 2 * hsq + hd
-      rw [trace_def] at ht
-      rcases mul_eq_zero.mp h with h | h
-      · have hi : z.im = 2 / s := by field_simp; linear_combination h
-        refine .inl (QuadraticAlgebra.ext ?_ hi)
-        rw [hi] at ht
-        field_simp at ht ⊢
-        linear_combination ht / 2
-      · have hi : z.im = -(2 / s) := by field_simp; linear_combination h
-        refine .inr (QuadraticAlgebra.ext ?_ hi)
-        rw [hi] at ht
-        simp only [re_neg]
-        field_simp at ht ⊢
-        linear_combination ht / 2
-    · exact (hneg (-3) (by norm_num) (by push_cast; linear_combination z.im ^ 2 * hsq + hd)).elim
-    · exact (hneg (-4) (by norm_num) (by push_cast; linear_combination z.im ^ 2 * hsq + hd)).elim
-    · exact (hneg (-3) (by norm_num) (by push_cast; linear_combination z.im ^ 2 * hsq + hd)).elim
-  · have hn : norm (⟨-b / s, 2 / s⟩ : QuadraticAlgebra K a b) = -1 := by
-      rw [discr_def] at hsq
-      rw [norm_def]
-      field_simp
-      linear_combination hsq
-    have ht : trace (⟨-b / s, 2 / s⟩ : QuadraticAlgebra K a b) = 0 := by
-      rw [trace_def]
-      ring
-    rintro (rfl | rfl)
-    · exact .inl ⟨hn, ht⟩
-    · exact .inl ⟨by rw [norm_neg, hn], by rw [map_neg, ht, neg_zero]⟩
+  refine (isOfFinOrder_iff_of_sq_eq_discr two_ne_zero hs hsq).mpr (fun x hx => ?_) z
+  obtain ⟨n, hn, h1⟩ := hx.exists_pow_eq_one
+  obtain ⟨m, rfl⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral (R := ℤ) (x := x)
+    (.of_pow hn (h1 ▸ isIntegral_one))
+  have h3 : m ^ n = 1 := Int.cast_injective (α := K) (by simpa using h1)
+  rcases Int.isUnit_iff.mp (IsUnit.of_pow_eq_one h3 hn.ne') with rfl | rfl <;> simp
 
-end Field
+/-- The condition holds in every linearly ordered field, such as the real numbers. -/
+example {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a b s : K} (hs : s ≠ 0)
+    (hsq : s ^ 2 = discr a b) (z : QuadraticAlgebra K a b) :
+    IsOfFinOrder z ↔ z = 1 ∨ z = -1 ∨ z = ⟨-b / s, 2 / s⟩ ∨ z = -⟨-b / s, 2 / s⟩ := by
+  refine (isOfFinOrder_iff_of_sq_eq_discr two_ne_zero hs hsq).mpr (fun x hx => ?_) z
+  obtain ⟨n, hn, h1⟩ := hx.exists_pow_eq_one
+  have h3 : |x| ^ n = 1 := by rw [← abs_pow, h1, abs_one]
+  exact eq_or_eq_neg_of_abs_eq ((pow_eq_one_iff_of_nonneg (abs_nonneg x) hn.ne').mp h3)
 
 end D5.S3.Algebra.QuadraticAlgebraTorsion
