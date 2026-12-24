@@ -1,8 +1,17 @@
-# Source 463415a0489311db4d69eaecda21f79da4b0b2dd
+# Source 463415a0489311db4d69eaecda21f79da4b0b2dd.
+# The archive restores YamlDotNet 16.3.0, which the NuGet audit rejects (GHSA-r5w3-c3gf-w53h).
+# After the checksum check, postinstall raises only that package to 18.1.2. The locked restore
+# then verifies the package against the content hash written here.
 [tools."http:trureturing-scribe"]
-version = "prepared-report-463415a04893"
+version = "prepared-report-463415a04893-yamldotnet-18.1.2"
 url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-prepared-report-v0.1.0-alpha.2.pr.195/trureturing-scribe.tar.gz"
 checksum = "sha256:c3bdd716d390ab721166173d3f1ebf0933b6682ab4bce970b4704011a772a9ac"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"
+postinstall = '''
+cd "$MISE_TOOL_INSTALL_PATH" && sed -i.orig \
+  -e 's/16\.3\.0/18.1.2/' \
+  -e 's|SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA==|tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w==|' \
+  Directory.Packages.props tools/StrataLint.Engine/packages.lock.json tools/StrataLint.Scribe/packages.lock.json
+'''

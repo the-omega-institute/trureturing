@@ -52,14 +52,17 @@ private theorem rational_of_full_column_rank {m n : Type*} [Fintype m] [Fintype 
   rw [Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec, ← RingHom.map_det] at happlied
   exact congrFun happlied i
 
-private def halfspaces {m n : Type*} [Fintype n] (M : Matrix m n ℤ) (b : m → ℤ) :
+def halfspaces {m n : Type*} [Fintype n] (M : Matrix m n ℤ) (b : m → ℤ) :
     Set (n → ℝ) :=
   {x | ∀ i, (M.map (Int.castRingHom ℝ) *ᵥ x) i ≤ b i}
 
-private theorem rational_extreme_point {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+theorem extremePoint_activeSystem {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : Matrix m n ℤ) (b : m → ℤ) (x : n → ℝ)
     (hx : x ∈ (halfspaces M b).extremePoints ℝ) :
-    ∃ d : ℤ, 0 < d ∧ ∃ z : n → ℤ, ∀ i, (d : ℝ) * x i = z i := by
+    ∃ A : Matrix m n ℤ, ∃ c : m → ℤ,
+      A.map (Int.castRingHom ℝ) *ᵥ x = (fun i => (c i : ℝ)) ∧
+      Function.Injective (A.map (Int.castRingHom ℝ)).mulVec ∧
+      ∀ i j, A i j = M i j ∨ A i j = 0 := by
   classical
   let R := M.map (Int.castRingHom ℝ)
   let active (i : m) := (R *ᵥ x) i = (b i : ℝ)
@@ -130,13 +133,22 @@ private theorem rational_extreme_point {m n : Type*} [Fintype m] [Fintype n] [De
     · rw [ite_eq_left hi]
       exact (hi : (R *ᵥ x) i = (b i : ℝ)).trans (by simp [c,hi])
     · simp [c,hi]
+  refine ⟨A,c,hAx,hinj,fun i j => ?_⟩
+  by_cases hi : active i
+  · exact Or.inl (by simp [A,hi])
+  · exact Or.inr (by simp [A,hi])
+
+private theorem rational_extreme_point {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (M : Matrix m n ℤ) (b : m → ℤ) (x : n → ℝ)
+    (hx : x ∈ (halfspaces M b).extremePoints ℝ) :
+    ∃ d : ℤ, 0 < d ∧ ∃ z : n → ℤ, ∀ i, (d : ℝ) * x i = z i := by
+  obtain ⟨A,c,hAx,hinj,_⟩ := extremePoint_activeSystem M b x hx
   exact rational_of_full_column_rank A c x hAx hinj
 
-private theorem rational_max_coordinate {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+theorem max_coordinate_extremePoint {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : Matrix m n ℤ) (b : m → ℤ) (j : n)
     (hcompact : IsCompact (halfspaces M b)) (hne : (halfspaces M b).Nonempty) :
-    ∃ x ∈ halfspaces M b, (∀ y ∈ halfspaces M b, y j ≤ x j) ∧
-      ∃ d : ℤ, 0 < d ∧ ∃ z : n → ℤ, ∀ i, (d : ℝ) * x i = z i := by
+    ∃ x ∈ (halfspaces M b).extremePoints ℝ, (∀ y ∈ halfspaces M b, y j ≤ x j) := by
   obtain ⟨v,hv,hm⟩ := hcompact.exists_isMaxOn hne (continuous_apply j).continuousOn
   let F := halfspaces M b ∩ {y : n → ℝ | y j = v j}
   have hcF : IsCompact F := hcompact.inter_right (isClosed_eq (continuous_apply j) continuous_const)
@@ -160,27 +172,35 @@ private theorem rational_max_coordinate {m n : Type*} [Fintype m] [Fintype n] [D
     have hw' : w j = v j :=
       (sub_eq_zero.mp ((mul_eq_zero.mp (show β*(v j-w j)=0 by linarith)).resolve_left hβ.ne')).symm
     exact hxF.2 u ⟨hu,hu'⟩ w ⟨hw,hw'⟩ ⟨α,β,hα,hβ,hsum,he⟩
-  exact ⟨x,hxF.1.1,fun y hy => hxmax ▸ hm hy, rational_extreme_point M b x hxP⟩
+  exact ⟨x,hxP,fun y hy => hxmax ▸ hm hy⟩
 
-private def scoreBound (B : ℕ) {ι : Type*} : Option ι → ℤ
+private theorem rational_max_coordinate {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (M : Matrix m n ℤ) (b : m → ℤ) (j : n)
+    (hcompact : IsCompact (halfspaces M b)) (hne : (halfspaces M b).Nonempty) :
+    ∃ x ∈ halfspaces M b, (∀ y ∈ halfspaces M b, y j ≤ x j) ∧
+      ∃ d : ℤ, 0 < d ∧ ∃ z : n → ℤ, ∀ i, (d : ℝ) * x i = z i := by
+  obtain ⟨x,hx,hmax⟩ := max_coordinate_extremePoint M b j hcompact hne
+  exact ⟨x,extremePoints_subset hx,hmax,rational_extreme_point M b x hx⟩
+
+def scoreBound (B : ℕ) {ι : Type*} : Option ι → ℤ
   | none => B
   | some _ => 1
 
-private abbrev ScoreConstraint {ι : Type*} (A : Finset (ι → ℤ)) :=
+abbrev ScoreConstraint {ι : Type*} (A : Finset (ι → ℤ)) :=
   (Bool × Option ι) ⊕ ↥A
 
-private def scoreMatrix {ι : Type*} [DecidableEq ι] (A : Finset (ι → ℤ)) :
+def scoreMatrix {ι : Type*} [DecidableEq ι] (A : Finset (ι → ℤ)) :
     Matrix (ScoreConstraint A) (Option ι) ℤ :=
   fun row j => match row with
   | Sum.inl (s,i) => if j = i then (if s then 1 else -1) else 0
   | Sum.inr σ => j.elim 1 (fun i => -σ.val i)
 
-private def scoreRhs {ι : Type*} (A : Finset (ι → ℤ)) (B : ℕ) :
+def scoreRhs {ι : Type*} (A : Finset (ι → ℤ)) (B : ℕ) :
     ScoreConstraint A → ℤ
   | Sum.inl (_,i) => scoreBound B i
   | Sum.inr _ => 0
 
-private theorem score_constraints {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem score_constraints {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Finset (ι → ℤ)) (B : ℕ) (x : Option ι → ℝ) :
     x ∈ halfspaces (scoreMatrix A) (scoreRhs A B) ↔
       (∀ i, |x i| ≤ scoreBound B i) ∧ (∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ)*x (some i)) := by
@@ -211,6 +231,35 @@ private theorem score_constraints {ι : Type*} [Fintype ι] [DecidableEq ι]
     · rw [hs]
       simpa [scoreRhs,sub_nonpos] using hσ σ.val σ.property
 
+theorem score_polytope {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Finset (ι → ℤ)) (B : ℕ) :
+    IsCompact (halfspaces (scoreMatrix A) (scoreRhs A B)) ∧
+      Convex ℝ (halfspaces (scoreMatrix A) (scoreRhs A B)) ∧
+      (0 : Option ι → ℝ) ∈ halfspaces (scoreMatrix A) (scoreRhs A B) := by
+  let M := scoreMatrix A
+  let b := scoreRhs A B
+  let row (j : ScoreConstraint A) : (Option ι → ℝ) →ₗ[ℝ] ℝ :=
+    (LinearMap.proj j).comp ((M.map (Int.castRingHom ℝ)).mulVecLin)
+  have he : halfspaces M b =
+      ⋂ j : ScoreConstraint A, {x | row j x ≤ (b j : ℝ)} := by
+    ext x
+    simp [halfspaces, row]
+  have hclosed : IsClosed (halfspaces M b) := by
+    rw [he]
+    apply isClosed_iInter
+    intro j
+    apply isClosed_le (by dsimp [row]; fun_prop) continuous_const
+  have boxCompact : IsCompact (Set.pi Set.univ fun i : Option ι =>
+      Set.Icc (-(scoreBound B i : ℝ)) (scoreBound B i : ℝ)) :=
+    isCompact_univ_pi (fun _ => isCompact_Icc)
+  refine ⟨boxCompact.of_isClosed_subset hclosed ?_, ?_, ?_⟩
+  · intro x hx i _
+    exact abs_le.mp (((score_constraints A B x).mp hx).1 i)
+  · rw [he]
+    exact convex_iInter fun j => convex_halfSpace_le (row j).isLinear _
+  · apply (score_constraints A B 0).mpr
+    exact ⟨fun i => by cases i <;> simp [scoreBound], fun σ _ => by simp⟩
+
 private theorem signed_lp_optimum {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Finset (ι → ℤ)) (B : ℕ) :
     ∃ x : Option ι → ℝ,
       ((∀ i, |x i| ≤ scoreBound B i) ∧ (∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ)*x (some i))) ∧
@@ -218,33 +267,11 @@ private theorem signed_lp_optimum {ι : Type*} [Fintype ι] [DecidableEq ι] (A 
         (∀ i, |y i| ≤ scoreBound B i) →
         (∀ σ ∈ A, y none ≤ ∑ i, (σ i : ℝ)*y (some i)) → y none ≤ x none) ∧
       ∃ d : ℤ, 0 < d ∧ ∃ z : Option ι → ℤ, ∀ i, (d : ℝ)*x i = z i := by
-  have boxCompact : IsCompact (Set.pi Set.univ fun i : Option ι =>
-      Set.Icc (-(scoreBound B i : ℝ)) (scoreBound B i : ℝ)) :=
-    isCompact_univ_pi (fun _ => isCompact_Icc)
-  let M := scoreMatrix A
-  let b := scoreRhs A B
-  have hclosed : IsClosed (halfspaces M b) := by
-    let R := M.map (Int.castRingHom ℝ)
-    have he : halfspaces M b =
-        ⋂ j : ScoreConstraint A, {x : Option ι → ℝ | (R *ᵥ x) j ≤ (b j : ℝ)} := by
-      ext x; simp [halfspaces, R]
-    rw [he]
-    apply isClosed_iInter
-    intro j
-    apply isClosed_le _ continuous_const
-    simp only [Matrix.mulVec, dotProduct]
-    fun_prop
-  have hcomp : IsCompact (halfspaces M b) := boxCompact.of_isClosed_subset hclosed (by
-    intro x hx i _
-    exact abs_le.mp (((score_constraints A B x).mp hx).1 i))
-  have hne : (halfspaces M b).Nonempty := ⟨0,(score_constraints A B 0).mpr ⟨?_,?_⟩⟩
-  · obtain ⟨x,hx,hmax,hrat⟩ := rational_max_coordinate M b none hcomp hne
-    refine ⟨x,(score_constraints A B x).mp hx,fun y hby hsy => ?_, hrat⟩
-    exact hmax y ((score_constraints A B y).mpr ⟨hby,hsy⟩)
-  · intro i
-    cases i <;> simp [scoreBound]
-  · intro σ _
-    simp
+  obtain ⟨hcomp,_,hzero⟩ := score_polytope A B
+  obtain ⟨x,hx,hmax,hrat⟩ := rational_max_coordinate (scoreMatrix A) (scoreRhs A B)
+    none hcomp ⟨0,hzero⟩
+  exact ⟨x,(score_constraints A B x).mp hx,
+    fun y hby hsy => hmax y ((score_constraints A B y).mpr ⟨hby,hsy⟩),hrat⟩
 
 private theorem nonnegative_step_stabilizes (g : ℕ → ℤ) (q : ℕ) (hq : 0 < q)
     (hpos : ∀ n, 0 ≤ g n) (hstep : ∀ n, g (n + q) ≤ g n) :
@@ -297,19 +324,19 @@ private theorem eventual_integer_increment (P : ℕ → ℤ) (q : ℕ) (s : ℤ)
 
 open scoped BigOperators
 
-private def probeDot {ι : Type*} [Fintype ι] {r : ℕ} (t : ι → Fin (r+1)) (σ : ι → ℤ) : ℤ :=
+def probeDot {ι : Type*} [Fintype ι] {r : ℕ} (t : ι → Fin (r+1)) (σ : ι → ℤ) : ℤ :=
   ∑ i, σ i * (2*(t i).val - (r : ℤ))
 
-private noncomputable def probeMin {ι : Type*} [Fintype ι]
+noncomputable def probeMin {ι : Type*} [Fintype ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) {r : ℕ} (t : ι → Fin (r+1)) : ℤ :=
   (A.image (probeDot t)).min' (hA.image _)
 
-private noncomputable def gridLevel {ι : Type*} [Fintype ι] [DecidableEq ι]
+noncomputable def gridLevel {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) (r : ℕ) : ℤ :=
   (Finset.univ.image (probeMin A hA (r := r))).max'
     (Finset.univ_nonempty.image _)
 
-private theorem probeMin_le_dot {ι : Type*} [Fintype ι]
+theorem probeMin_le_dot {ι : Type*} [Fintype ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) {r : ℕ} (t : ι → Fin (r+1)) {σ : ι → ℤ}
     (hσ : σ ∈ A) : probeMin A hA t ≤ probeDot t σ :=
   Finset.min'_le _ _ (Finset.mem_image.mpr ⟨σ,hσ,rfl⟩)
@@ -331,7 +358,7 @@ private theorem dot_add_probe {ι : Type*} [Fintype ι] (r q : ℕ)
   push_cast
   ring
 
-private theorem grid_shift {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem grid_shift {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) (r q : ℕ) (s : ℤ)
     (u : ι → Fin (q+1)) (hu : ∀ σ ∈ A, s ≤ probeDot u σ) :
     gridLevel A hA r + s ≤ gridLevel A hA (r+q) := by
@@ -377,7 +404,7 @@ private theorem probeDot_bound {ι : Type*} [Fintype ι] {r : ℕ}
       simpa using mul_le_mul (hs i) (centered_bound_int (t i)) (abs_nonneg _) (by norm_num : (0:ℤ) ≤ 1)
     _ = _ := by simp [mul_comm]
 
-private theorem probeMin_bound {ι : Type*} [Fintype ι]
+theorem probeMin_bound {ι : Type*} [Fintype ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) (hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1)
     {r : ℕ} (t : ι → Fin (r+1)) :
     |probeMin A hA t| ≤ (r : ℤ) * (Fintype.card ι : ℤ) := by
@@ -387,7 +414,7 @@ private theorem probeMin_bound {ι : Type*} [Fintype ι]
   rw [← he]
   exact probeDot_bound t σ (hcoeff σ hσ)
 
-private theorem min_le_scaled_optimum {ι : Type*} [Fintype ι]
+theorem min_le_scaled_optimum {ι : Type*} [Fintype ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty) (hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1)
     (x : Option ι → ℝ)
     (hx : ∀ y : Option ι → ℝ,
@@ -489,21 +516,35 @@ open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 
 variable {d : ℕ}
 
-private def reversedSign (left right : Fin d → ℕ) (σ : Fin d → Bool)
+def reversedSign (left right : Fin d → ℕ) (σ : Fin d → Bool)
     (i : Axis left right) : ℤ :=
   if σ i.val then -1 else 1
 
-private noncomputable def signFamily (left right : Fin d → ℕ) (D : ℕ) :
+noncomputable def signFamily (left right : Fin d → ℕ) (D : ℕ) :
     Finset (Axis left right → ℤ) :=
   open Classical in
   (Finset.univ.filter (feasible left right D)).image (reversedSign left right)
 
-private theorem mem_signFamily {left right : Fin d → ℕ} {D : ℕ} {s : Axis left right → ℤ} :
+theorem mem_signFamily {left right : Fin d → ℕ} {D : ℕ} {s : Axis left right → ℤ} :
     s ∈ signFamily left right D ↔ ∃ σ, feasible left right D σ ∧ reversedSign left right σ = s := by
   classical
   simp [signFamily]
 
-private theorem savings_plus_dot (left right : Fin d → ℕ) (σ : Fin d → Bool)
+theorem signFamily_nonempty (left right : Fin d → ℕ) (D : ℕ)
+    (hne : (feasibleVectors left right D).Nonempty) :
+    (signFamily left right D).Nonempty := by
+  classical
+  obtain ⟨v,σ,hσ,_⟩ := hne
+  exact ⟨reversedSign left right σ, mem_signFamily.mpr ⟨σ,hσ,rfl⟩⟩
+
+theorem signFamily_coeff (left right : Fin d → ℕ) (D : ℕ) :
+    ∀ σ ∈ signFamily left right D, ∀ i, |σ i| ≤ 1 := by
+  intro s hs i
+  obtain ⟨σ,_,rfl⟩ := mem_signFamily.mp hs
+  unfold reversedSign
+  split <;> norm_num
+
+theorem savings_plus_dot (left right : Fin d → ℕ) (σ : Fin d → Bool)
     (r : ℕ) (t : Point d (r+1)) :
     (2 : ℤ)*(∑ i ∈ bilateralAxes left right, probeValue σ t i : ℕ) +
         probeDot (fun i : Axis left right => t i.val) (reversedSign left right σ) =
@@ -525,7 +566,7 @@ private theorem savings_plus_dot (left right : Fin d → ℕ) (σ : Fin d → Bo
         ring
     _ = _ := by simp [Axis]
 
-private theorem exact_timing_inequality (left right : Fin d → ℕ) (D r n : ℕ)
+theorem exact_timing_inequality (left right : Fin d → ℕ) (D r n : ℕ)
     (hk : (bilateralAxes left right).card ≤ D)
     (hA : (signFamily left right D).Nonempty) :
     AttainableBy left right (r+1) D n ↔
@@ -611,31 +652,29 @@ private theorem recurrence_slope (N : ℕ → ℕ) (q c K : ℕ) (ρ lo hi : ℝ
   rw [abs_mul,abs_of_nonneg (by positivity : 0 ≤ (a : ℝ))] at hg
   exact (not_lt_of_ge hg) ((div_lt_iff₀ hEpos).mp ha)
 
-/-- The least full-target tick has an exact eventual recurrence with the convex rate. -/
-theorem eventual_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
+theorem optimal_fill_period_of_grid_increment (left right : Fin d → ℕ) (D : ℕ)
     (hk : (bilateralAxes left right).card ≤ D)
-    (hne : (feasibleVectors left right D).Nonempty) :
+    (hne : (feasibleVectors left right D).Nonempty)
+    (hA : (signFamily left right D).Nonempty)
+    (q K : ℕ) (s : ℤ) (hq : 0 < q) (hqev : Even q) (hs : 0 ≤ s) (hsev : Even s)
+    (hadvance : ∀ r, gridLevel (signFamily left right D) hA r + s ≤
+      gridLevel (signFamily left right D) hA (r+q))
+    (hperiod : ∀ r ≥ K, gridLevel (signFamily left right D) hA (r+q) =
+      gridLevel (signFamily left right D) hA r + s) :
     ∃ v ∈ convexHull ℝ (feasibleVectors left right D),
       (∀ u ∈ convexHull ℝ (feasibleVectors left right D), l1Norm v ≤ l1Norm u) ∧
       ∃ N : ℕ → ℕ,
       (∀ w, 0 < w → AttainableBy left right w D (N w) ∧
         ∀ n, AttainableBy left right w D n → N w ≤ n) ∧
-      ∃ q : ℕ, 0 < q ∧ Even q ∧
-        (∀ w, 0 < w → (N w : ℝ) + (q : ℝ)*
-          ((D : ℝ)-(bilateralAxes left right).card/2+l1Norm v/2) ≤ (N (w+q) : ℝ)) ∧
-        ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℝ) = (N w : ℝ) + (q : ℝ)*
-          ((D : ℝ)-(bilateralAxes left right).card/2+l1Norm v/2) := by
+      (∀ w, 0 < w → (N w : ℝ) + (q : ℝ)*
+        ((D : ℝ)-(bilateralAxes left right).card/2+l1Norm v/2) ≤ (N (w+q) : ℝ)) ∧
+      ∀ w ≥ K+1, (N (w+q) : ℝ) = (N w : ℝ) + (q : ℝ)*
+        ((D : ℝ)-(bilateralAxes left right).card/2+l1Norm v/2) := by
   classical
   let A := signFamily left right D
-  have hA : A.Nonempty := by
-    obtain ⟨v,σ,hσ,hv⟩ := hne
-    exact ⟨reversedSign left right σ, mem_signFamily.mpr ⟨σ,hσ,rfl⟩⟩
-  have hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1 := by
-    intro s hs i
-    obtain ⟨σ,_,rfl⟩ := mem_signFamily.mp hs
-    unfold reversedSign
-    split <;> norm_num
-  obtain ⟨q,hq,hqev,s,hs,hsev,hadvance,K,hperiod⟩ := eventual_grid_increment A hA hcoeff
+  change ∀ r, gridLevel A hA r + s ≤ gridLevel A hA (r+q) at hadvance
+  change ∀ r ≥ K, gridLevel A hA (r+q) = gridLevel A hA r + s at hperiod
+  have hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1 := signFamily_coeff left right D
   obtain ⟨q₀,hq₀⟩ := hqev
   obtain ⟨s₀,hs₀⟩ := hsev
   obtain ⟨v,hv,hmin,hcomp,N,hN,hlim⟩ := optimal_fill_rate left right D hk hne
@@ -707,7 +746,7 @@ theorem eventual_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
     change (w : ℝ)*ρ-l1Norm v/2 ≤ (N w : ℝ) at hl
     change (N w : ℝ) ≤ (w : ℝ)*ρ+((k : ℝ)-l1Norm v)/2 at hu
     constructor <;> linarith
-  refine ⟨v,hv,hmin,N,fun w hw => ⟨(hN w hw).1,(hN w hw).2.1⟩, q,hq,⟨q₀,hq₀⟩,?_,K+1,?_⟩
+  refine ⟨v,hv,hmin,N,fun w hw => ⟨(hN w hw).1,(hN w hw).2.1⟩,?_,?_⟩
   · intro w hw
     obtain ⟨r,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : w ≠ 0)
     rw [← hρ, ← Nat.cast_add]
@@ -717,6 +756,30 @@ theorem eventual_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
       exact hleast_advance r)
   · intro w hw
     rw [hrec w hw, Nat.cast_add, hρ]
+
+/-- The least full-target tick has an exact eventual recurrence with the convex rate. -/
+theorem eventual_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
+    (hk : (bilateralAxes left right).card ≤ D)
+    (hne : (feasibleVectors left right D).Nonempty) :
+    ∃ v ∈ convexHull ℝ (feasibleVectors left right D),
+      (∀ u ∈ convexHull ℝ (feasibleVectors left right D), l1Norm v ≤ l1Norm u) ∧
+      ∃ N : ℕ → ℕ,
+      (∀ w, 0 < w → AttainableBy left right w D (N w) ∧
+        ∀ n, AttainableBy left right w D n → N w ≤ n) ∧
+      ∃ q : ℕ, 0 < q ∧ Even q ∧
+        (∀ w, 0 < w → (N w : ℝ) + (q : ℝ)*
+          ((D : ℝ)-(bilateralAxes left right).card/2+l1Norm v/2) ≤ (N (w+q) : ℝ)) ∧
+        ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℝ) = (N w : ℝ) + (q : ℝ)*
+          ((D : ℝ)-(bilateralAxes left right).card/2+l1Norm v/2) := by
+  classical
+  let A := signFamily left right D
+  have hA : A.Nonempty := signFamily_nonempty left right D hne
+  have hcoeff : ∀ σ ∈ A, ∀ i, |σ i| ≤ 1 := signFamily_coeff left right D
+  obtain ⟨q,hq,hqev,s,hs,hsev,hadvance,K,hperiod⟩ := eventual_grid_increment A hA hcoeff
+  obtain ⟨v,hv,hmin,N,hN,hstep,hrec⟩ :=
+    optimal_fill_period_of_grid_increment left right D hk hne hA q K s hq hqev hs hsev
+      hadvance hperiod
+  exact ⟨v,hv,hmin,N,hN,q,hq,hqev,hstep,K+1,hrec⟩
 
 #print axioms eventual_optimal_fill_period
 
