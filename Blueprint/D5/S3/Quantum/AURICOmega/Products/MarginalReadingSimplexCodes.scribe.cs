@@ -85,6 +85,47 @@ internal sealed class MarginalReadingSimplexCodesDocument : IScribeDocumentDefin
             Forall, Sp, X, Comma, Sp, Y, Comma, Sp, Kappa, Pair(X, Y), Sp, Eq, Sp,
             Inner(Seq(Varphi, Open, X, Close), Seq(Varphi, Open, Y, Close)));
 
+    private static Formula Points { get; } = F.Id("d");
+
+    private static Formula ColumnMap { get; } = F.Id("f");
+
+    private static Formula U { get; } = F.Id("u");
+
+    private static Formula V { get; } = F.Id("v");
+
+    private static Formula Fixed { get; } = Subscript(V, D(0));
+
+    private static Formula A { get; } = F.Id("A");
+
+    private static Formula B { get; } = F.Id("B");
+
+    private static Formula Point { get; } = F.Id("i");
+
+    private static Formula Column { get; } = Seq(ColumnMap, Open, Cell, Close);
+
+    private static Formula Word { get; } = Seq(Subscript(Op("word"), ColumnMap), Open, U, Close);
+
+    private static Formula MeetsOddly(Formula set) =>
+        Seq(Op("Odd"), Open,
+            Card(Seq(OpenBrace, Point, Sp, InMacro, Sp, U, Sp, Mid, Sp, Point, Sp, InMacro, Sp, set, CloseBrace)),
+            Close);
+
+    private static Formula HalfSubsets { get; } = Superscript(D(2), Seq(Points, Sp, Minus, Sp, D(1)));
+
+    private static Formula ForallColumnMaps { get; } =
+        Seq(Forall, Sp, N, Comma, Sp, Points, Sp, InMacro, Sp, Naturals, Comma, Sp,
+            Forall, Sp, ColumnMap, Colon, Fin(N), Sp, To, Sp, Superscript(D(2), Fin(Points)), Comma, Esc);
+
+    private static Formula NonemptySubset(Formula set) =>
+        Seq(Forall, Sp, set, Sp, Subseteq, Sp, Fin(Points), Comma, Sp, set, Sp, Neq, Sp, Emptyset, Sp, Implies, Sp);
+
+    private static Formula WordSizes { get; } =
+        Seq(Open, NonemptySubset(U), Card(Word), Sp, Eq, Sp,
+            Begin, Grp(F.Id("cases")),
+            A, Sp, Amp, Sp, MeetsOddly(Fixed), Comma, RowBreak,
+            B, Sp, Amp, Sp, F.Text, Grp(F.Id("otherwise")),
+            End, Grp(F.Id("cases")), Close);
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For every k >= 2 and every number N of cells with 2^k - 3 <= N <= 2^k, a linear binary code built "
         + "from the subsets of a d-element set attains the rank bound 1 + 2^(N-1) rankFactor(N). The bound is "
@@ -92,6 +133,79 @@ internal sealed class MarginalReadingSimplexCodesDocument : IScribeDocumentDefin
         + "for these N.",
         H("Simplex-type codes and the least rank for 2^k - 3 <= N <= 2^k cells"),
         Blocks(
+            Describe.Lean(DescribeId.Create("marginal-reading-simplex-codes-word"),
+                DeclarationHandle.Create(Prefix + "word"),
+                H("The code word of a set of points"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Word, Sp, Eq, Sp,
+                    OpenBrace, Cell, Sp, InMacro, Sp, Fin(N), Sp, Mid, Sp, MeetsOddly(Column), CloseBrace, Comma,
+                    Quad, Sp, ColumnMap, Colon, Fin(N), Sp, To, Sp, Superscript(D(2), Fin(Points)), Comma, Sp,
+                    U, Sp, Subseteq, Sp, Fin(Points)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A column map f gives each of N cells a subset of {0, ..., d-1}, the column of the cell. The "
+                        + "word of a subset u is the set of cells whose column meets u in an odd number of points. In "
+                        + "the arguments below it is written S_u."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marginal-reading-simplex-codes-odd-meetings"),
+                DeclarationHandle.Create(Prefix + "card_odd_meet"),
+                H("A nonempty set of points is met oddly by 2^(d-1) subsets"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, Points, Sp, InMacro, Sp, Naturals, Comma, Sp, NonemptySubset(U),
+                    Card(Seq(OpenBrace, V, Sp, Subseteq, Sp, Fin(Points), Sp, Mid, Sp, MeetsOddly(V), CloseBrace)),
+                    Sp, Eq, Sp, HalfSubsets))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix a point i of u. Adding i to a subset v that misses it, or removing i from a subset v that "
+                        + "contains it, changes the parity of |u cap v|. This is an involution on the subsets of "
+                        + "{0, ..., d-1}, so as many subsets meet u in an odd number of points as in an even number. "
+                        + "There are 2^d subsets, hence 2^(d-1) of each kind.")),
+                    Paragraph(Text(
+                        "The set u must be nonempty; this is checked by hand and not part of the formal statement. "
+                        + "Every subset meets the empty set in 0 points, so the number is 0 for u empty."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-reading-simplex-codes-columns"),
+                DeclarationHandle.Create(Prefix + "exists_code_of_column"),
+                H("The code of a column map with at most two sizes of nonempty words"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    ForallColumnMaps,
+                    Open, Forall, Sp, Cell, Sp, InMacro, Sp, Fin(N), Comma, Sp, Column, Sp, Neq, Sp, Emptyset, Close,
+                    Sp, Implies, Sp,
+                    Open, Forall, Sp, Point, Sp, InMacro, Sp, Fin(Points), Comma, Sp,
+                    Exists, Sp, Cell, Sp, InMacro, Sp, Fin(N), Comma, Sp,
+                    Column, Sp, Eq, Sp, OpenBrace, Point, CloseBrace, Close, Sp, Implies, Esc,
+                    NonemptySubset(Fixed), Forall, Sp, A, Comma, Sp, B, Sp, InMacro, Sp, Naturals, Comma, Sp,
+                    WordSizes, Sp, Implies, Esc,
+                    Exists, Sp, K, Sp, Subseteq, Sp, Superscript(D(2), Fin(N)), Comma, Sp,
+                    ContainsEmpty, Sp, Land, Sp, Closed, Sp, Land, Esc,
+                    Open, Cover, Close, Sp, Land, Sp, CodeSum, Sp, Eq, Sp,
+                    D(1), Sp, Plus, Sp, HalfSubsets, Sp, Superscript(D(4), A), Sp, Plus, Sp,
+                    Open, HalfSubsets, Sp, Minus, Sp, D(1), Close, Sp, Superscript(D(4), B)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let f be a column map without empty columns in which every singleton is a column, and let v_0 "
+                        + "be a nonempty subset of {0, ..., d-1}. Suppose the word of every nonempty u has A cells if "
+                        + "|u cap v_0| is odd and B cells if it is even. Then the family K of all words contains the "
+                        + "empty set, is closed under symmetric difference and covers every cell, and the sum of 4^|S| "
+                        + "over K is 1 + 2^(d-1) 4^A + (2^(d-1) - 1) 4^B.")),
+                    Paragraph(Text(
+                        "The word of the empty set is empty, and the symmetric difference of the words of u and w is "
+                        + "the word of the symmetric difference of u and w. A cell lies in the word of a singleton "
+                        + "inside its column. If u and w are different, take a point i in exactly one of them; the "
+                        + "cell with column {i} lies in exactly one of the two words. So the words are different. By "
+                        + "the previous theorem 2^(d-1) sets u meet v_0 in an odd number of points; the remaining "
+                        + "2^(d-1) - 1 nonempty sets meet it in an even number.")),
+                    Paragraph(Text(
+                        "Each hypothesis on f and v_0 is needed; these examples are checked by hand and not part of "
+                        + "the formal statement. For d = 1, two cells with the columns {0} and empty, v_0 = {0} and "
+                        + "A = B = 1 the formula gives 5, but a covering code on two cells has sum at least 17. For "
+                        + "d = 2, one cell with the column {0}, v_0 = {0}, A = 1 and B = 0 the formula gives 10, but "
+                        + "the only sums on one cell are 1 and 5. For d = 1, one cell with the column {0}, v_0 empty, "
+                        + "A = 0 and B = 1 the formula gives 2."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-simplex-codes-codes"),
                 DeclarationHandle.Create(Prefix + "exists_code_rank_eq"),
                 H("Codes attaining the rank bound for 2^k - 3 <= N <= 2^k cells"),
