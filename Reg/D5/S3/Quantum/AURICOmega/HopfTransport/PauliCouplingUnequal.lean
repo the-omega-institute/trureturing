@@ -128,4 +128,92 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
   familyRecord := none
   options := #[] }
 
+
+namespace ColumnShift
+
+private abbrev Coordinates := Σ _ : Fin 4, Σ _ : Fin 4, Fin 4
+
+abbrev shiftSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Coordinates (fun _ => JointTable) (fun _ => ℝ)
+
+def actual : Realization shiftSignature :=
+  realize shiftSignature (fun _ p m => m p.2.1 (p.2.2 ^^^ p.1)) (fun e => nomatch e)
+
+def rejected : Realization shiftSignature :=
+  realize shiftSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := shiftSignature
+  Law readout := ∀ {p r : Fin 4 → ℝ} {m : JointTable} (_ : HasMarginals p r m) (k : Fin 4),
+    HasMarginals p (fun j => r (j ^^^ k)) (fun i j => readout.readout () ⟨k, i, j⟩ m)
+
+private def point (column : Fin 4) : JointTable :=
+  fun i j => if i = 0 ∧ j = column then 1 else 0
+
+private theorem point_marginals (column : Fin 4) :
+    HasMarginals (fun i => if i = 0 then 1 else 0)
+      (fun j => if j = column then 1 else 0) (point column) := by
+  refine ⟨fun i j => by simp [point]; positivity, ?_, ?_⟩
+  · intro i
+    by_cases hi : i = 0 <;> simp [point, hi]
+  · intro j
+    by_cases hj : j = column
+    · simp [point, hj]
+    · simp [point, hj]
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hrow := (h (point_marginals 0) 1).2.1 0
+  change (∑ _j : Fin 4, (0 : ℝ)) = (if (0 : Fin 4) = 0 then 1 else 0) at hrow
+  norm_num at hrow
+
+private theorem dependence : ObservationalDependence shiftSignature actual := by
+  intro role
+  refine ⟨⟨1, 0, 1⟩, point 0, point 1, ?_⟩
+  change point 0 0 ((1 : Fin 4) ^^^ 1) ≠ point 1 0 ((1 : Fin 4) ^^^ 1)
+  have hxor : (1 : Fin 4) ^^^ 1 = 0 := rfl
+  norm_num [hxor, point]
+
+def source : Registration arena (type_of% @shift_columns) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@shift_columns, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@shift_columns) (Realization shiftSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal.ColumnShift.unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal.ColumnShift.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize shiftSignature (fun _ p m => m p.2.1 (p.2.2 ^^^ p.1))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
+    definition := none
+    coordinates := #[4, 5, 6]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body", "body"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+end ColumnShift
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal

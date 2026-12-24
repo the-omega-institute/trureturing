@@ -1,0 +1,17 @@
+# Source caed8bee4a595d01fc150033d06bf3f0f057d28d
+[tools."http:trureturing-deposit-table"]
+version = "0.1.0-alpha.1.pr.317"
+bin = "trureturing-deposit-table"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-deposit-table".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-table-v0.1.0-alpha.1.pr.317/trureturing-deposit-table-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:bffa969de8cc5a652dcb4ca9d358b0ec9a15faf12417cfa61270cf3b2c3b434d"
+
+[tools."http:trureturing-deposit-table".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-table-v0.1.0-alpha.1.pr.317/trureturing-deposit-table-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:6c4a7add04f85505e97e5179b4e7d9737c0f1fee39d458d5a0598f5c746712f4"
+
+[tools."http:trureturing-deposit-table".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-table-v0.1.0-alpha.1.pr.317/trureturing-deposit-table-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:f7240f91c20a7178dc196b1b8957654ad15e3d61651bdf6c6f38826d3c45efb2"

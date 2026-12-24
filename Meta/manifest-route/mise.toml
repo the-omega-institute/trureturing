@@ -1,0 +1,15 @@
+# Source f1272e6573071bdcab16a1aa1a97c255a6344085
+[tools."http:trureturing-admission"]
+version = "0.1.0-alpha.1.pr.195"
+
+[tools."http:trureturing-admission".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/manifest-route-v0.1.0-alpha.1.pr.195/trureturing-admission-route-linux-x86_64.tar.gz"
+checksum = "sha256:9de4b777ce3dfcfafac4012756f7252650c9af4e70c286841601590159b38df9"
+
+[tools."http:trureturing-admission".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/manifest-route-v0.1.0-alpha.1.pr.195/trureturing-admission-route-linux-aarch64.tar.gz"
+checksum = "sha256:3496cfa92b387b5e2a487b30a417f69a40b57b42e8b53e4b9ad6efadb459f633"
+
+[tools."http:trureturing-admission".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/manifest-route-v0.1.0-alpha.1.pr.195/trureturing-admission-route-macos-aarch64.tar.gz"
+checksum = "sha256:5daafa86dbe35a50bb6e179ac74990bb2cd752669f7fa9dd8b71b3018ab03723"

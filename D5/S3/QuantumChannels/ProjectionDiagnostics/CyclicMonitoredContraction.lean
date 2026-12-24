@@ -10,6 +10,8 @@ import D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredReturnConservation
 import D5.S3.ObserverMemory.Dynamics.MaximalUnobservableSubspace
 import D5.S3.ObserverMemory.Dynamics.InfiniteObservabilityOrthogonalDuality
 
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+
 /-! Actual cyclic restrictions and their all-future observability. -/
 
 noncomputable section
@@ -159,6 +161,169 @@ theorem cyclic_future_kernel_eq_bot (U : E ≃ₗᵢ[ℂ] E) (v : E) :
     (U (((monitoredStep U v).toLinearMap ^ n) (x : E))) = 0
   rw [← ContinuousLinearMap.toLinearMap_pow]
   exact hn'
+
+/-- The linear span of the first m unmonitored orbit vectors. -/
+def orbitHead (U : E ≃ₗᵢ[ℂ] E) (v : E) (m : ℕ) : Submodule ℂ E :=
+  Submodule.span ℂ (Set.range fun i : Fin m => (U.toLinearMap ^ (i : ℕ)) v)
+
+/-- The orthogonal complement of the orbit head inside the cyclic space. -/
+def survivingSpace (U : E ≃ₗᵢ[ℂ] E) (v : E) (m : ℕ) : Submodule ℂ E :=
+  (orbitHead U v m)ᗮ ⊓ cyclicSpace U v
+
+omit [FiniteDimensional ℂ E] in
+/-- The cyclic space is contained in every invariant subspace containing the preparation. -/
+theorem cyclicSpace_le_of_invariant (U : E ≃ₗᵢ[ℂ] E) (v : E)
+    (K : Submodule ℂ E) (hv : v ∈ K) (hU : Set.MapsTo U K K) : cyclicSpace U v ≤ K := by
+  apply Submodule.span_le.2
+  rintro _ ⟨n, rfl⟩
+  induction n with
+  | zero => simpa using hv
+  | succ n ih =>
+    simp only [pow_succ', Module.End.mul_apply]
+    exact hU ih
+
+omit [FiniteDimensional ℂ E] in
+/-- The monitored and unmonitored histories agree before the first allowed return. -/
+theorem history_eq_iterate_before (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : ‖v‖ = 1) (m : ℕ)
+    (hvan : ∀ j : ℕ, 0 < j → j < m → inner ℂ v ((U.toLinearMap ^ j) v) = 0)
+    (n : ℕ) (hn : n < m) : monitoredHistory U v n = (U.toLinearMap ^ n) v := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hnext : monitoredHistory U v (n + 1) =
+        monitoredStep U v (monitoredHistory U v n) := by
+      simp [monitoredHistory, pow_succ', mul_apply_eq_comp]
+    rw [hnext, ih (by omega)]
+    change U ((U.toLinearMap ^ n) v) -
+      (ℂ ∙ v).starProjection (U ((U.toLinearMap ^ n) v)) = _
+    have he : (U.toLinearMap ^ (n + 1)) v =
+        U ((U.toLinearMap ^ n) v) := by simp [pow_succ']
+    rw [← he]
+    simp [Submodule.starProjection_singleton, hv, hvan _ (by omega) hn]
+
+/-- Geometry of the common orbit head and its first surviving residual. -/
+theorem orbit_head_geometry (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : ‖v‖ = 1)
+    (m : ℕ) (hm : 1 ≤ m) (hd : m < Module.finrank ℂ (cyclicSpace U v))
+    (hvan : ∀ j : ℕ, 0 < j → j < m → inner ℂ v ((U.toLinearMap ^ j) v) = 0) :
+    let e := fun j : ℕ => (U.toLinearMap ^ j) v
+    let F := orbitHead U v m
+    let L := survivingSpace U v m
+    let T := monitoredStep U v
+    let w := T (e (m - 1))
+    (∀ j, ‖e j‖ = 1) ∧
+    (∀ i j, i < j → j - i < m → inner ℂ (e i) (e j) = 0) ∧
+    F ≤ cyclicSpace U v ∧ Module.finrank ℂ F = m ∧
+    (∀ x, T x = U x - inner ℂ v (U x) • v) ∧
+    (∀ x, inner ℂ v (T x) = 0) ∧
+    monitoredHistory U v m = w ∧ w ∈ L ∧ w ≠ 0 := by
+  dsimp only
+  let e := fun j : ℕ => (U.toLinearMap ^ j) v
+  let T := monitoredStep U v
+  let C := cyclicSpace U v
+  have e0 : e 0 = v := rfl
+  have es (j : ℕ) : e (j + 1) = U (e j) := by
+    simp [e, pow_succ']
+  have enorm (j : ℕ) : ‖e j‖ = 1 := by
+    induction j with
+    | zero => rwa [e0]
+    | succ j ih => rwa [es, U.norm_map]
+  have emem (j : ℕ) : e j ∈ C := Submodule.subset_span ⟨j, rfl⟩
+  have eip (i k : ℕ) : inner ℂ (e i) (e (i + k)) = inner ℂ v (e k) := by
+    induction i with
+    | zero => rw [Nat.zero_add, e0]
+    | succ i ih => rw [show i + 1 + k = (i + k) + 1 by omega, es, es, U.inner_map_map, ih]
+  have eorth (i j : ℕ) (hi : i < j) (hj : j - i < m) :
+      inner ℂ (e i) (e j) = 0 := by
+    have he := eip i (j - i)
+    rw [show i + (j - i) = j by omega] at he
+    exact he.trans (hvan _ (by omega) hj)
+  let F := orbitHead U v m
+  have eF {j : ℕ} (hj : j < m) : e j ∈ F := Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩
+  have vF : v ∈ F := e0 ▸ eF (by omega : 0 < m)
+  have hFC : F ≤ C := Submodule.span_le.2 (by rintro _ ⟨i, rfl⟩; exact emem i)
+  have hon : Orthonormal ℂ (fun i : Fin m => e i) := by
+    refine ⟨fun i => enorm i, ?_⟩
+    intro i j hij
+    have hn : i.val ≠ j.val := fun h => hij (Fin.ext h)
+    rcases lt_or_gt_of_ne hn with h | h
+    · exact eorth _ _ h (by have := j.isLt; omega)
+    · exact (inner_eq_zero_symm).mp (eorth _ _ h (by have := i.isLt; omega))
+  have hFd : Module.finrank ℂ F = m := by
+    rw [show F = Submodule.span ℂ (Set.range fun i : Fin m => e i) from rfl,
+      finrank_span_eq_card hon.linearIndependent, Fintype.card_fin]
+  let L := survivingSpace U v m
+  have Tapply (x : E) : T x = U x - inner ℂ v (U x) • v := by
+    change U x - (ℂ ∙ v).starProjection (U x) = _
+    simp [Submodule.starProjection_singleton, hv]
+  have Tvorth (x : E) : inner ℂ v (T x) = 0 := by
+    have hvv : inner ℂ v v = 1 := by rw [inner_self_eq_norm_sq_to_K, hv]; norm_num
+    rw [Tapply, inner_sub_right, inner_smul_right, hvv, mul_one, sub_self]
+  have hnext (n : ℕ) :
+      monitoredHistory U v (n + 1) = T (monitoredHistory U v n) := by
+    simp [monitoredHistory, T, pow_succ', mul_apply_eq_comp]
+  have hhead := history_eq_iterate_before U v hv m hvan
+  let a := inner ℂ v (e m)
+  let w := T (e (m - 1))
+  have heend : e m = U (e (m - 1)) := by rw [← es, Nat.sub_add_cancel hm]
+  have hw : w = e m - a • v := by rw [show w = T (e (m - 1)) from rfl, Tapply, ← heend]
+  have hmw : monitoredHistory U v m = w := by
+    rw [← Nat.sub_add_cancel hm, hnext, hhead _ (by omega)]
+  have inL {x : E} (hx : x ∈ C) (ho : ∀ j : ℕ, j < m → inner ℂ (e j) x = 0) : x ∈ L := by
+    refine ⟨?_, hx⟩
+    apply (Submodule.mem_orthogonal F x).2
+    intro y hy
+    induction hy using Submodule.span_induction with
+    | mem y hy => obtain ⟨i, rfl⟩ := hy; exact ho _ i.isLt
+    | zero => simp
+    | add y z _ _ hy hz => simp [inner_add_left, hy, hz]
+    | smul b y _ hy => simp [inner_smul_left, hy]
+  have hwL : w ∈ L := by
+    refine inL (((cyclicStep U v) ⟨e (m - 1), emem _⟩).2) ?_
+    intro j hj
+    by_cases hz : j = 0
+    · rw [hz, e0]; exact Tvorth _
+    · have ho : inner ℂ (e j) v = 0 := by
+        rw [← e0]
+        exact (inner_eq_zero_symm).mp (eorth 0 j (by omega) (by omega))
+      rw [hw, inner_sub_right, inner_smul_right, eorth j m hj (by omega), ho]
+      simp
+  have hwnz : w ≠ 0 := by
+    intro hz
+    have hlast : e m ∈ F := by
+      have h := sub_eq_zero.mp (hw.symm.trans hz)
+      rw [h]
+      exact F.smul_mem _ vF
+    have hUF : Set.MapsTo U F F := by
+      intro x hx
+      induction hx using Submodule.span_induction with
+      | mem x hx =>
+        obtain ⟨i, rfl⟩ := hx
+        rw [← es]
+        rcases lt_or_eq_of_le (show i.val + 1 ≤ m by have := i.isLt; omega) with hi | hi
+        · exact eF hi
+        · rw [hi]; exact hlast
+      | zero => simp
+      | add x y _ _ hx hy => simpa using F.add_mem hx hy
+      | smul b x _ hx => simpa using F.smul_mem b hx
+    have hCF : C ≤ F := cyclicSpace_le_of_invariant U v F vF hUF
+    have hle := Submodule.finrank_mono hCF
+    change Module.finrank ℂ C ≤ Module.finrank ℂ F at hle
+    rw [hFd] at hle
+    exact (not_lt_of_ge hle) hd
+  exact ⟨enorm, eorth, hFC, hFd, Tapply, Tvorth, hmw, hwL, hwnz⟩
+
+omit [FiniteDimensional ℂ E] in
+/-- A surviving vector stays orthogonal to every shifted orbit vector after the next unitary step. -/
+theorem shift_inner_eq_zero (U : E ≃ₗᵢ[ℂ] E) (v : E) (m : ℕ)
+    {x : E} (hx : x ∈ survivingSpace U v m) {j : ℕ} (hj : j < m) (hj0 : j ≠ 0) :
+    inner ℂ ((U.toLinearMap ^ j) v) (U x) = 0 := by
+  have hs : (U.toLinearMap ^ j) v = U ((U.toLinearMap ^ (j - 1)) v) := by
+    calc
+      _ = (U.toLinearMap ^ (j - 1 + 1)) v := by rw [Nat.sub_add_cancel (by omega)]
+      _ = _ := by simp [pow_succ']
+  rw [hs, U.inner_map_map]
+  exact (Submodule.mem_orthogonal (orbitHead U v m) x).mp hx.1 _
+    (Submodule.subset_span ⟨⟨j - 1, by omega⟩, rfl⟩)
 
 #print axioms cyclic_future_kernel_eq_bot
 

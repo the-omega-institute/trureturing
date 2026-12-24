@@ -5,9 +5,10 @@ year: 2024
 title: The 2-complexity of even positive integers
 doi: 10.48550/arXiv.2411.19364
 url: https://arxiv.org/abs/2411.19364v1
-claim: "Question 3 asks whether every positive multiple n of every l > 1 has some l^{m₀} n in A_l."
+claim: "Question 3 asks whether every positive multiple n of every l > 1 has some l^{m₀} n in A_l. Question 5 asks whether replacing every one by two in a restricted optimal expression preserves its minimum leaf count."
 strata_touched:
   - D5/S3/Arith/Congruence/ZhangLComplexityEventualStability
+  - D5/S3/Arith/Congruence/IntegerComplexity/ZhangQuestion5
 license: citation-only
 triage: anchor
 ---
@@ -71,3 +72,24 @@ ordinary-integer-complexity results, and the later-paper screen. No dominating
 l-complexity settlement was found in that scope. Literature completeness is
 ASSUMED-UNVERIFIED; the author's 2026 thesis was not accessed. A fuller
 description of A_l and a bound on the first stable index remain open here.
+
+## Question 5 on simultaneous replacement
+
+On printed page 11, Zhang asks whether every optimal expression for a
+positive integer `n` using ones, with at most three literal ones in each
+additive block, satisfies ‖a(n, R)‖₂ = ‖n‖₁ after replacing every one by
+two. The paper also asks about pairs that satisfy or violate the equality.
+
+The Question 5 module reuses the natural `value` and `complexity` from
+the Question 3 module. It counts literal summands through addition nodes
+and checks the restriction independently inside products. At eleven,
+`(1+1+1)(1+1+1)+(1+1)` and `(1+1)((1+1)(1+1)+1)+1` are both admissible
+with minimum count eight. Replacement gives 40 of complexity six and 74
+of complexity eight, respectively. The strict drop refutes the universal
+equality. The two optimal expressions establish both behaviors at eleven.
+
+The source and prior-art screen for this question covers the arXiv and
+journal versions, repository hits by arXiv ID and title, and the first
+page of a MathOverflow title query. Forward-citation completeness and
+publication priority are ASSUMED-UNVERIFIED.
+[Printed page 11](https://math.colgate.edu/~integers/y109/y109.pdf#page=11) · [Preregistration #44394](https://github.com/the-omega-institute/trureturing/issues/44394)

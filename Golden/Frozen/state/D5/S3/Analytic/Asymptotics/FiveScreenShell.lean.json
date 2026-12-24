@@ -1,0 +1,1 @@
+{"statement_id":"sha256:3bdf66f9ac3e32a233fc8a7db6b9f752e7733a4bf97ff1291d9b6aa13f920403","declarations":[{"declaration_name_key":"ns(ns(n0,15:FiveScreenShell),25:five_screen_shell_minimax)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

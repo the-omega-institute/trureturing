@@ -588,27 +588,6 @@
       ]
     },
     {
-      "path": "tools/tests/StrataLint.HeaderScript.Tests/StrataLint.HeaderScript.Tests.csproj",
-      "assembly": "StrataLint.HeaderScript.Tests",
-      "role": "cross-cutting-test",
-      "include": [
-        "tools/tests/StrataLint.HeaderScript.Tests/**/*.cs"
-      ],
-      "exclude": [],
-      "references": [
-        "tools/TestSupport/StrataLint.ScriptProcessTestSupport/StrataLint.ScriptProcessTestSupport.csproj",
-        "tools/TestSupport/StrataLint.TestSupport/StrataLint.TestSupport.csproj"
-      ],
-      "owner": null,
-      "owned_test_assembly": null,
-      "test_partition": "tools/tests/StrataLint.HeaderScript.Tests",
-      "root_namespace": "StrataLint.HeaderScript.Tests",
-      "namespace_exclude": [],
-      "global_namespace_exceptions": [
-        "tools/tests/StrataLint.HeaderScript.Tests/AssemblyInfo.cs"
-      ]
-    },
-    {
       "path": "tools/tests/StrataLint.RepositoryContract.Tests/StrataLint.RepositoryContract.Tests.csproj",
       "assembly": "StrataLint.RepositoryContract.Tests",
       "role": "cross-cutting-test",
@@ -1223,7 +1202,6 @@
   "historical_projects": [],
   "rule_build_inputs": [
     "Meta/tools-release.json",
-    ".github/scripts/install-tools.py",
     "global.json",
     "Directory.Build.props",
     "Directory.Packages.props",

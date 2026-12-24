@@ -220,8 +220,7 @@ def discover_plan(scope, adapter, discovered, lean, *, root=ROOT):
     paths = {"strict": strict_sources, "product": {**strict_sources, **product_sources},
              "reference": {**strict_sources, **reference_sources}}
     context = compiler_context(root, adapter.UPSTREAM, strict_sources, strict)
-    from host_lake import foundation
-    descriptor = tomllib.loads(foundation().isolated_config().read_text())
+    descriptor = tomllib.loads(upstream.isolated_config().read_text())
     init, = (lib for lib in descriptor["lean_lib"] if lib["name"] == "OmegaInit")
     strict_needs = [target.lstrip("+").rsplit(":", 1) for target in init.get("needs", ())]
     return build(scope, paths, graphs, mixed=mixed, certificates=certificates, strict_needs=strict_needs,
@@ -250,12 +249,12 @@ def compiler_context(root, package, sources, graph):
             "Reg/lakefile.toml", "src/D5Checks/host_lake.py", "src/D5Checks/unit_worker.py")),
         "overlay_files": files([package / "checks/mathlib/lakefile.toml",
                                 package / "checks/mathlib/lake-manifest.json",
-                                checks / "strict_lake.py", checks / "portable.py",
+                                root / "src/D5Checks/omega_package.py",
                                 root / "src/D5Checks/portable.py"]),
         "plan_sources": implementation(["OmegaBuild.Plan"]),
         "strict_files": files(checks / "InitPort" / name for name in
                               ("byte_seed.c", "strict_byte_array.h", "strict_nat.h")),
-        "hosted_files": files([checks / "hosted.py"]),
+        "hosted_files": files([root / "src/D5Checks/omega_package.py"]),
         "hosted_sources": implementation(["OmegaChecks.InitPort.Hosted"]),
         "audit_sources": implementation(["OmegaChecks.Audit"]),
     }

@@ -1,0 +1,1 @@
+{"statement_id":"sha256:e5ca4723e3c9e18709223f66444c1589af680c5af605a9bb294cd18d279e8503","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:Factorization),29:KarttunenLeastTotientPreimage),6:result)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

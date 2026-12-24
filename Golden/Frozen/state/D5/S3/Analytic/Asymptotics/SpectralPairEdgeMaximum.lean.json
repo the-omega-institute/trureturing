@@ -1,0 +1,1 @@
+{"statement_id":"sha256:44eb6ca8acce07b7b114e378da6288d1696ab85b09e6fe84f9acfefeac1451e3","declarations":[{"declaration_name_key":"ns(ns(n0,23:SpectralPairEdgeMaximum),26:spectral_pair_edge_maximum)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

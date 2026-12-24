@@ -7,7 +7,7 @@ internal sealed class GreedyRenewalDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Words/BlockPalindromes/GreedyRenewal.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Words/gabricshallit2023blockpalindromes");
+        LibraryNoteRef.Create("D5/L/WordFactorizations/gabricshallit2023blockpalindromes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Shortest borders, maximal block-palindrome width, and exact renewal counts.",

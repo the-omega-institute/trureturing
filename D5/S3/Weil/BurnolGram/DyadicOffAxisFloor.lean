@@ -73,7 +73,7 @@ private theorem sinc_real_comparison (w : ℂ) :
   apply (le_div_iff₀ (norm_pos_iff.mpr hw)).mpr
   exact (sq_le_sq₀ (by positivity) (norm_nonneg _)).mp hsq
 
-private theorem real_sinc_lower (x : ℝ) : 1 - x ^ 2 / 6 ≤ Real.sinc x := by
+theorem real_sinc_lower (x : ℝ) : 1 - x ^ 2 / 6 ≤ Real.sinc x := by
   have hnonneg (t : ℝ) (ht : 0 ≤ t) : 1 - t ^ 2 / 6 ≤ Real.sinc t := by
     by_cases ht0 : t = 0
     · simp [ht0]

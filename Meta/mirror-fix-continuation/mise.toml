@@ -1,0 +1,17 @@
+# Scribe source fc6f6f3b84b42d072e676ac7ea06d764411e67cf
+[tools."http:trureturing-scribe-mirror-fix-continuation"]
+version = "0.1.0-alpha.1.pr.146"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-mirror-fix-continuation".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-mirror-fix-continuation-v0.1.0-alpha.1.pr.146/trureturing-scribe-mirror-fix-continuation-linux-aarch64.tar.gz"
+checksum = "sha256:39478d760eafb457661cdbd523fda776002a919fb26c74664160c71d82fa1a1c"
+
+[tools."http:trureturing-scribe-mirror-fix-continuation".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-mirror-fix-continuation-v0.1.0-alpha.1.pr.146/trureturing-scribe-mirror-fix-continuation-linux-x86_64.tar.gz"
+checksum = "sha256:2b59e661640d1e7a8b5aad7d5b8e458dfd9010215991f6119fa32751b1e1f9c4"
+
+[tools."http:trureturing-scribe-mirror-fix-continuation".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-mirror-fix-continuation-v0.1.0-alpha.1.pr.146/trureturing-scribe-mirror-fix-continuation-macos-aarch64.tar.gz"
+checksum = "sha256:a3d0aaabc0a2733999380c4e06470a484191ddb1c588c035632ef7d464832e39"
