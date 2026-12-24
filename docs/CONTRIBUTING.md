@@ -510,8 +510,10 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean
 Run these commands from the root of the host checkout whose fixture inputs
 you want to test. The external checkout contains that revision's
 `Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/7824658dc4fe0b06900a3595c2ea591a48dcdd72/solution-source/README.md#locked-builds-with-yamldotnet-1812).
+reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/be1629af8bff594735a365a092f170f22e238c35/solution-source/README.md#lean-build-lock-fixture).
 The pack contains the #213 source with YamlDotNet 18.1.2 and its matching locks.
+The Lean build lock tests copy the host manifests and toolchain into their
+temporary repositories and isolate Git discovery, mise state and shims.
 The commands update the matching 16.3.0 entry only in the private checkout.
 The host's Report inputs and all other package versions stay unchanged. Verify the pack digest
 before opening it in a private bare repository. The commit is the shallow
@@ -522,11 +524,13 @@ source to build native Lean evidence for the selected host. Its revision is reco
 inside this temporary Git checkout. Prepare its Reg inputs with the workspace
 component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
 compiler tests also invoke the host's pinned Distribution installer.
+On macOS, run `export MISE_PYTHON_VERSION=3.12.16` before the test if nested
+mise commands select an Xcode Python without `tomllib`.
 
 ```sh
-source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.3.pr.896/tools-213.pack
-source_sha256=d261d82f9689c5ba51ff6d50efe465b4711d9d8a9920586ad73ce46fb08a65f9
-tools_revision=a9ef1201911eaf9f43ea8f08b2b1c3456ab8ca65
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.4.pr.898/tools-213.pack
+source_sha256=234adf18fd335035374bbde164d11be21f517a11c4c35f4f0ef52f7d33168817
+tools_revision=ce88e8014af2488eac59a71e9539e1fa82c76ac5
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
   git clone --quiet --local --no-checkout . "$solution_checkout" &&
@@ -570,6 +574,12 @@ The command runs the solution unfiltered and returns its exit status. It keeps
 any TRX files it produces under the caller’s `TEST_RESULTS_DIRECTORY` or
 `$solution_checkout/.git/test-results/invocation.*/`. A restore failure can
 stop the run before it produces any TRX files.
+If lock tests hit the 10-second timeout, keep the original results and
+inspect the skipped cases in the TRX files. For a separate diagnostic run,
+set `DOTNET_PROCESSOR_COUNT=6` on the final Make command. See
+[#41866](https://github.com/the-omega-institute/trureturing/issues/41866)
+for the observed failures and skips.
+
 When the test processes succeed, TestEvidence checks the TRX output for the
 assemblies required by the selected host's engineering-project registry.
 
