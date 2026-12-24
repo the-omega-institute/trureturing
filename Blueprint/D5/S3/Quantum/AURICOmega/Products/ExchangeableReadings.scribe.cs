@@ -243,10 +243,10 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
                         + "for both, but for one cell with k = 1/2 the Cauchy reading is the integral of a "
                         + "non-integrable function, 0, while the point mass gives 1/2.")),
                     Paragraph(Text(
-                        "Not proved here: that mu itself is determined by the readings of all numbers of "
-                        + "cells. A measure carried by [-1, 1] is determined by all its moments (the Hausdorff "
-                        + "moment problem is determinate), so the readings of all N together determine mu; "
-                        + "this classical fact is not formalized in this module."))),
+                        "The readings of all numbers of cells together determine a finite measure mu carried by "
+                        + "[-1, 1], because its moments do. This is not proved in this module. In the module "
+                        + "D5/S3/Analysis/HausdorffMomentInterval the uniqueness is measure_eq_of_moments_eq, and "
+                        + "for probability measures it is part of existsUnique_probabilityMeasure_iff."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exchangeable-readings-nonneg"),
                 DeclarationHandle.Create(Prefix + "exchangeableReading_nonneg_iff"),
@@ -302,11 +302,11 @@ internal sealed class ExchangeableReadingsDocument : IScribeDocumentDefinition
                         + "marginal reading. This example is checked by hand with exact arithmetic and not part "
                         + "of the formal statement.")),
                     Paragraph(Text(
-                        "Not proved here: that every family of marginal readings, one for each number of "
-                        + "cells, that is invariant under permutations of the cells and consistent under "
-                        + "dropping a cell that reads one arises in this way from a probability measure on "
-                        + "[-1, 1] with mean zero. Such a representation would follow the pattern of de "
-                        + "Finetti's theorem on exchangeable sequences; it is not formalized here, and its "
-                        + "transfer to these readings is not checked."))),
+                        "Conversely, every family of marginal readings, one for each number of cells, that is "
+                        + "consistent under dropping a cell that reads one arises in this way from a probability "
+                        + "measure on [-1, 1] with mean zero, and no other measure on the real line gives the same "
+                        + "readings. This is not proved in this module; it is "
+                        + "isConsistentFamily_iff_exists_measure in the module "
+                        + "D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingFamilies."))),
                 DescribeRole.Theorem))));
 }

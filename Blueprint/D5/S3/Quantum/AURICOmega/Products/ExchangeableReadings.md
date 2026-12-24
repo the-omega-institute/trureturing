@@ -90,7 +90,7 @@ Two finite measures carried by [-1, 1] give the same reading of N cells exactly 
 
 Consequences, checked by hand and not part of the formal statement. The fair law on {-1, 1} and the law with mass 1/4 at -1, 1/2 at 0 and 1/4 at 1 have the same moments of order 0 and 1 but second moments 1 and 1/2, so their readings agree for one cell and differ for two. The hypotheses only provide integrability: for the Cauchy law and the point mass at 0 the Bochner moments of order 0 and 1 are 1 and 0 for both, but for one cell with k = 1/2 the Cauchy reading is the integral of a non-integrable function, 0, while the point mass gives 1/2.
 
-Not proved here: that mu itself is determined by the readings of all numbers of cells. A measure carried by [-1, 1] is determined by all its moments (the Hausdorff moment problem is determinate), so the readings of all N together determine mu; this classical fact is not formalized in this module.
+The readings of all numbers of cells together determine a finite measure mu carried by [-1, 1], because its moments do. This is not proved in this module. In the module D5/S3/Analysis/HausdorffMomentInterval the uniqueness is measure_eq_of_moments_eq, and for probability measures it is part of existsUnique_probabilityMeasure_iff.
 
 **Theorem 1.8 (Nonnegative readings).**
 
@@ -118,7 +118,7 @@ For a measure carried by [-1, 1] the reading of N cells is a marginal reading ex
 
 The support hypothesis is necessary. The law (delta_(-2) + delta_2)/2 has mass one and mean zero, so the base-point condition holds, but for two cells its weights are 5/4 on the empty set and on the set of both cells and (1 - 4)/4 = -3/4 on each single cell. On the four flip configurations the Gram form with the signs (-1)^|{0} meet A| equals 16 times -3/4, that is -12, so the reading is not a marginal reading. This example is checked by hand with exact arithmetic and not part of the formal statement.
 
-Not proved here: that every family of marginal readings, one for each number of cells, that is invariant under permutations of the cells and consistent under dropping a cell that reads one arises in this way from a probability measure on [-1, 1] with mean zero. Such a representation would follow the pattern of de Finetti's theorem on exchangeable sequences; it is not formalized here, and its transfer to these readings is not checked.
+Conversely, every family of marginal readings, one for each number of cells, that is consistent under dropping a cell that reads one arises in this way from a probability measure on [-1, 1] with mean zero, and no other measure on the real line gives the same readings. This is not proved in this module; it is isConsistentFamily_iff_exists_measure in the module D5/S3/Quantum/AURICOmega/Products/ExchangeableReadingFamilies.
 
 ## References
 
