@@ -17,7 +17,7 @@ Primary locator: the author's second edition, 16 September 1998, revision a date
 
 The unsigned matrix has two positive endpoint entries for a link. In the signed convention, a positive edge has opposite endpoint signs and a negative edge has equal endpoint signs. These definitions support the convention JQ=B in [Section 3 of the rectangular-grid manuscript](https://github.com/the-omega-institute/trureturing-source-theories/blob/bf6d41f583889da67143cf9bb2469296ed6d7234/docs/develop/theory/RECTANGULAR_GRID_PARITY_TRANSPORT.md). The elementary spanning-tree proof of integer saturation is supplied in that theory volume; this source is not represented as a new grid-extremal theorem.
 
-From the repository root, run `mise -C Meta/grid-parity-transport exec http:trureturing-grid-parity-transport -- trureturing-grid-parity-transport --output "$PWD/parity-transport-verification.json"` to reproduce the manuscript’s finite port-transport report.
+To reproduce the manuscript’s finite port-transport report, follow the [grid parity experiment instructions](https://github.com/the-omega-institute/trureturing-experiments/blob/7f49514b749932230eb07d1f35da2c7ef037e2d6/experiments/grid-parity-transport/README.md).
 
 ## Attribution boundaries
 
