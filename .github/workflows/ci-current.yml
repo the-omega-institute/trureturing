@@ -328,6 +328,9 @@ jobs:
         run: |
           remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
           echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
+      - name: Prepare the pinned Report readers for the integration probe
+        id: prepared
+        uses: ./.github/actions/lean-report-cache/readers
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
