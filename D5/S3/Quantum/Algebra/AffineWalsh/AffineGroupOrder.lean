@@ -212,12 +212,21 @@ private theorem chapterAffine_nonstabilizing :
 
 
 
+private abbrev ResetWreathSubmonoid :=
+  Submonoid (Function.End (Scalar × (Scalar ≃ᵃ[Scalar] Scalar)))
+
+private abbrev ResetWreathInclusion (S : ResetWreathSubmonoid) :=
+  (Fin 3 → S) →* (Fin 3 → AffineReset.regularResetWreath (K := Scalar))
+
+private abbrev ResetWreathQuotient (S : ResetWreathSubmonoid) :=
+  (Fin 3 → S) →* FiniteAffine.Affine
+
 /-- A single reset wreath layer gives a divisor with the encoded chapter monoid as its quotient. -/
 theorem chapterAffine_divides_regularResetWreath :
-    ∃ (S : Submonoid (Function.End (Scalar × (Scalar ≃ᵃ[Scalar] Scalar)))),
-      (∃ j : (Fin 3 → S) →* (Fin 3 → AffineReset.regularResetWreath (K := Scalar)),
+    ∃ (S : ResetWreathSubmonoid),
+      (∃ j : ResetWreathInclusion S,
         Function.Injective j) ∧
-      (∃ q : (Fin 3 → S) →* FiniteAffine.Affine, Function.Surjective q) := by
+      (∃ q : ResetWreathQuotient S, Function.Surjective q) := by
   obtain ⟨S, e, ⟨q, hq⟩⟩ := tripleAffine_divides_regularResetWreath
   exact ⟨S, e, ⟨chapterAffineCoordinates.symm.toMonoidHom.comp q,
     chapterAffineCoordinates.symm.surjective.comp hq⟩⟩

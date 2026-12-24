@@ -16,6 +16,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open private Scalar from D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
+open private ResetWreathSubmonoid ResetWreathInclusion ResetWreathQuotient from
+  D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
 
 noncomputable section
 
@@ -410,6 +412,84 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     { name := `relaxedAutoImplicit, value := .bool false }]
 
 end PowerObstruction
+namespace ChapterDivisor
+
+
+private abbrev divisionSignature : Signature :=
+  signature ResetWreathSubmonoid (fun S => ResetWreathQuotient S)
+    (fun S => ResetWreathQuotient S)
+
+private def quotientFunction : Realization divisionSignature :=
+  realize divisionSignature (fun _ _ q => q) (fun e => nomatch e)
+
+private def constantQuotient : Realization divisionSignature :=
+  realize divisionSignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem nonidentity : FiniteAffine.constant (0,0,0) ≠ (1 : FiniteAffine.Affine) := by
+  decide +kernel
+
+private theorem quotient_depends : ObservationalDependence divisionSignature quotientFunction := by
+  rintro ⟨⟩
+  obtain ⟨S, _, q, hq⟩ := chapterAffine_divides_regularResetWreath
+  refine ⟨S, q, 1, ?_⟩
+  intro eq
+  obtain ⟨x, hx⟩ := hq (FiniteAffine.constant (0,0,0))
+  exact nonidentity (hx.symm.trans (congrArg (fun r : ResetWreathQuotient S => r x) eq))
+
+private abbrev arena : Arena where
+  signature := divisionSignature
+  Law R := ∃ (S : ResetWreathSubmonoid),
+      (∃ j : ResetWreathInclusion S,
+        Function.Injective j) ∧
+      (∃ q : ResetWreathQuotient S, Function.Surjective (R.readout () S q))
+
+private theorem erased_fails : ¬ arena.Law constantQuotient := by
+  intro h
+  obtain ⟨S, _, q, hq⟩ := h
+  obtain ⟨x, hx⟩ := hq (FiniteAffine.constant (0,0,0))
+  exact nonidentity hx.symm
+
+def family : Registration arena (type_of% @chapterAffine_divides_regularResetWreath) where
+  actual := quotientFunction
+  bridge := Iff.rfl
+  variation := ⟨@chapterAffine_divides_regularResetWreath, constantQuotient, erased_fails⟩
+  sensitivity := sensitivity arena.Law quotientFunction constantQuotient erased_fails
+  dependence := quotient_depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@chapterAffine_divides_regularResetWreath) (Realization divisionSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.chapterAffine_divides_regularResetWreath.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder.ChapterDivisor.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize divisionSignature quotientFunction.readout quotientFunction.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["arg", "body", "arg", "arg", "body", "arg", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[{ name := `autoImplicit, value := .bool false },
+    { name := `relaxedAutoImplicit, value := .bool false }]
+
+end ChapterDivisor
 
 end
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
