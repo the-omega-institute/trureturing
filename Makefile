@@ -170,7 +170,7 @@ install-base-reg-interface:
 	  [[ "$$blob" != "$$current" ]] || exit 0; \
 	  case "$$blob" in \
 	    eee8817441f53218219a5846994eb42a47cd9f3e) blob=964f24b7913370dd0a4c539c7c68f0382bdb5048 ;; \
-	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8) ;; \
+	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8|2813d0b18479b20cf01f39a17e4306782fa2c83f) ;; \
 	    *) echo "unregistered base Reg inventory pin: $$blob" >&2; exit 2 ;; \
 	  esac; \
 	  work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
