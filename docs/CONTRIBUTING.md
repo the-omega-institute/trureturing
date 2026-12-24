@@ -536,9 +536,9 @@ macOS selects the Xcode Python without `tomllib`, put Python 3.12 or newer
 on `PATH` and set `MISE_PYTHON_VERSION=3.12.16` for nested mise commands.
 
 ```sh
-source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.8.pr.915/tools-213.pack
-source_sha256=c1e004a41de6de59e1a6f835359b460f4ef5dd2b2fa06727dda8898ef7bc82cf
-tools_revision=1f15b5e0ea79822d37f45d67c7374513f420974b
+source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.9.pr.914/tools-213.pack
+source_sha256=8c68e6d7b89d3fcc8f779e77b164bba516a15b2a90cc8c5643cc834f69e694f6
+tools_revision=b4a330775e37a79d57610976645c00defd86e5cb
 (
   if test -n "${GIT_DIR+x}${GIT_WORK_TREE+x}${GIT_INDEX_FILE+x}" ||
      test -n "${GIT_COMMON_DIR+x}${GIT_OBJECT_DIRECTORY+x}${GIT_ALTERNATE_OBJECT_DIRECTORIES+x}" ||
@@ -607,7 +607,13 @@ tools_revision=1f15b5e0ea79822d37f45d67c7374513f420974b
     mise install http:trureturing-reg-workspace &&
     mise exec http:trureturing-reg-workspace -- trureturing-reg-workspace prepare "$solution_checkout"
   ) &&
-  TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test
+  git --git-dir="$source_git" --work-tree="$solution_checkout/.git" restore --source="$tools_revision" --worktree -- Meta/solution-filemap &&
+  (cd "$solution_checkout/.git/Meta/solution-filemap" && cargo build --release --locked --target-dir "$solution_checkout/.git/filemap-build") &&
+  (
+    cd "$solution_checkout" &&
+    TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" \
+      .git/filemap-build/release/trureturing-solution-filemap "$host_revision" "$tools_revision"
+  )
 ```
 
 The command runs the solution unfiltered and returns its exit status. It keeps
