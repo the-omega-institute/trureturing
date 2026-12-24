@@ -15,7 +15,8 @@ open scoped BigOperators
 
 namespace D5.S3.Combinatorics.Polycubes.MultiGapFill
 
-private def classCost (a : ℤ) (m low p : ℕ) : ℤ :=
+/-- Least score at a prescribed positive-sign count in a balanced gap class. -/
+def classCost (a : ℤ) (m low p : ℕ) : ℤ :=
   (2*(p : ℤ)-m)*a + 4*(p-low : ℕ) - 2*(m-low : ℕ)
 
 private def positives {m : ℕ} (s : Fin m → ℤ) : Finset (Fin m) :=
@@ -70,12 +71,12 @@ private theorem prefix_card {m p : ℕ} (hp : p ≤ m) :
   · simp [show p=m by omega]
 
 private theorem class_score_min {m low p : ℕ} (a : ℤ) (hml : low ≤ m) (hp : p ≤ m) :
-    let cost := (2*(p : ℤ)-m)*a+4*((p-low : ℕ) : ℤ)-2*((m-low : ℕ) : ℤ)
+    let cost := classCost a m low p
     (∀ s : Fin m → ℤ, (∀ i, s i = 1 ∨ s i = -1) → (positives s).card = p →
       cost ≤ ∑ i, s i * (a + if low ≤ i.val then 2 else 0)) ∧
     (∃ s : Fin m → ℤ, (∀ i, s i = 1 ∨ s i = -1) ∧ (positives s).card = p ∧
       (∑ i, s i * (a + if low ≤ i.val then 2 else 0)) = cost) := by
-  dsimp
+  dsimp [classCost]
   constructor
   · intro s hs hc
     rw [class_score a s hs hml, hc]
