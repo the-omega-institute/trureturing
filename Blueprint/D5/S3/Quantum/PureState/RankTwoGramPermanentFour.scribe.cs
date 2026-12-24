@@ -8,7 +8,7 @@ internal sealed class RankTwoGramPermanentFourDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Quantum/PureState/RankTwoGramPermanentFour.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Quantum/hedenmalm2026exponential");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/hedenmalm2026exponential");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The Gram matrix of four unit vectors in a two-dimensional complex space has permanent at least 8/3, with equality exactly when the Bloch vectors form a regular tetrahedron.",
