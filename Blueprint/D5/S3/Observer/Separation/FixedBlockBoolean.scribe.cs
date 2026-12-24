@@ -6,7 +6,7 @@ internal sealed class FixedBlockBooleanDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Observer/Separation/FixedBlockBoolean.";
     private static LibraryNoteRef Source =>
-        LibraryNoteRef.Create("D5/L/Combinatorics/finkhannam2022booleancomposition");
+        LibraryNoteRef.Create("D5/L/Observer/finkhannam2022booleancomposition");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Recover the intrinsic Boolean splits of a fixed-block composition and count its distinct realized functions.",
