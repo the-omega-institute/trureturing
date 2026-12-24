@@ -27,9 +27,11 @@ internal sealed class UniformMarginFillDocument : IScribeDocumentDefinition
                         + "chooses the larger margin, with the right margin chosen at a tie. One-sided "
                         + "capacities stay in the feasibility threshold.")),
                     Paragraph(Text(
-                        "The radius is r and the width is r plus one. A feasible sign attains the least "
-                        + "positive sign count q. Write c for twice q minus k. The predicate MinCount(q) "
-                        + "asserts attainment of that least count in the aligned feasible family. P(r) "
+                        "The radius is r and the width is r plus one. Write g for the common gap and H for "
+                        + "twice D minus the baseline capacity, with both margins counted on bilateral "
+                        + "axes and twice the available margin counted on one-sided axes. MinCount(q) "
+                        + "means q is the least integer j from zero through k for which g times (twice j "
+                        + "minus k) is at least H. Write c for twice q minus k. P(r) "
                         + "is the largest feasible-sign minimum dot product on the full parity grid. "
                         + "The function Score(r) is c times r for nonnegative c, and c times the "
                         + "remainder of r modulo two for negative c.")),

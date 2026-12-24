@@ -17,8 +17,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Polycubes.UniformMarginFill
 
-/-- Number of positive entries of a normalized direction. -/
-def positiveCount {k : ℕ} (s : Fin k → ℤ) : ℕ :=
+private def positiveCount {k : ℕ} (s : Fin k → ℤ) : ℕ :=
   (Finset.univ.filter fun i => s i = 1).card
 
 private theorem sum_sign {k : ℕ} (s : Fin k → ℤ) (hs : ∀ i, s i = 1 ∨ s i = -1) :
@@ -136,10 +135,11 @@ open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 private theorem uniform_score {d k : ℕ} {left right : Fin d → ℕ} (e : Fin k ≃ Axis left right)
     (D : ℕ) (g : ℤ) (hg : ∀ i, marginGap left right (e i) = g)
     (hA : (signFamily left right D).Nonempty) (hkD : (bilateralAxes left right).card ≤ D) :
-    let B := thresholdSigns (marginGap left right ∘ e) (2*(D : ℤ)-baseCapacity left right)
-    ∃ s ∈ B, (∀ u ∈ B, positiveCount s ≤ positiveCount u) ∧
+    let H := 2*(D : ℤ)-baseCapacity left right
+    ∃ q ≤ k, H ≤ g*(2*(q : ℤ)-k) ∧
+      (∀ j ≤ k, H ≤ g*(2*(j : ℤ)-k) → q ≤ j) ∧
       ∀ r : ℕ, gridLevel (signFamily left right D) hA r =
-        let c : ℤ := 2*(positiveCount s : ℤ)-k
+        let c : ℤ := 2*(q : ℤ)-k
         if 0 ≤ c then c*r else c*(r%2 : ℕ) := by
   classical
   let w := marginGap left right ∘ e
@@ -155,13 +155,17 @@ private theorem uniform_score {d k : ℕ} {left right : Fin d → ℕ} (e : Fin 
   have hq : q ≤ k := by
     have h := Finset.card_filter_le (s := (Finset.univ : Finset (Fin k))) (fun i => s i = 1)
     simpa [q, positiveCount] using h
-  have hprefix : prefixDirection q ∈ B := by
-    change prefixDirection q ∈ thresholdSigns w H
-    rw [hw, threshold_count, prefix_count hq]
-    exact ⟨prefix_sign q, hsThreshold.2⟩
+  have prefix_feasible (j : ℕ) (hj : j ≤ k) (hcap : H ≤ g*(2*(j : ℤ)-k)) :
+      prefixDirection j ∈ B := by
+    change prefixDirection j ∈ thresholdSigns w H
+    rw [hw, threshold_count, prefix_count hj]
+    exact ⟨prefix_sign j, hcap⟩
   have he : Monotone w := by rw [hw]; exact monotone_const
-  refine ⟨s,hs,hmin, fun r => le_antisymm ?_ ?_⟩
-  · obtain ⟨t,hpos,hmono,hmax,_⟩ := ordered_fill_probe e he D r hA hkD
+  refine ⟨q, hq, hsThreshold.2, ?_, fun r => le_antisymm ?_ ?_⟩
+  · intro j hj hcap
+    simpa only [prefix_count hj] using hmin _ (prefix_feasible j hj hcap)
+  · have hprefix := prefix_feasible q hq hsThreshold.2
+    obtain ⟨t,hpos,hmono,hmax,_⟩ := ordered_fill_probe e he D r hA hkD
     let z := centered ∘ alignProbe e t
     have hcoord (i : Fin k) : z i = alignedCoordinate t (e i) :=
       centered_alignIndex (e i) (t (e i))
@@ -275,14 +279,15 @@ private theorem tick_affine {D k q s g : ℕ} (hk : k ≤ D) (B : ℕ) :
       exact heven r hpar
 
 /-- One common absolute margin gap reduces the exact grid score to the least positive
-sign count. The resulting least ticks have either a constant increment or a
+sign count. The count is the least integer from zero through k that meets the scalar capacity
+threshold. The least ticks have either a constant increment or a
 two-step increment from the first width. -/
 theorem uniform_margin_profile {d k : ℕ} {left right : Fin d → ℕ} (e : Fin k ≃ Axis left right)
     (D : ℕ) (g : ℤ) (hg : ∀ i, marginGap left right (e i) = g)
     (hA : (signFamily left right D).Nonempty) (hkD : (bilateralAxes left right).card ≤ D) :
-    let B := thresholdSigns (marginGap left right ∘ e) (2*(D : ℤ)-baseCapacity left right)
-    ∃ s ∈ B, (∀ u ∈ B, positiveCount s ≤ positiveCount u) ∧
-      let q := positiveCount s
+    let H := 2*(D : ℤ)-baseCapacity left right
+    ∃ q ≤ k, H ≤ g*(2*(q : ℤ)-k) ∧
+      (∀ j ≤ k, H ≤ g*(2*(j : ℤ)-k) → q ≤ j) ∧
       let c : ℤ := 2*(q : ℤ)-k
       (∀ r : ℕ, gridLevel (signFamily left right D) hA r =
         if 0 ≤ c then c*r else c*(r%2 : ℕ)) ∧
@@ -291,11 +296,11 @@ theorem uniform_margin_profile {d k : ℕ} {left right : Fin d → ℕ} (e : Fin
         (∀ r ≥ onset, leastTick D k q (r+shift) = leastTick D k q r + gain) ↔
           if k ≤ 2*q then gain = (D-k+q)*shift else
             shift%2 = 0 ∧ gain = (2*D-k)*(shift/2) := by
-  obtain ⟨s, hs, hmin, hscore⟩ := uniform_score e D g hg hA hkD
+  obtain ⟨q, hq, hcap, hmin, hscore⟩ := uniform_score e D g hg hA hkD
   have hcard : (bilateralAxes left right).card = k := by
     simpa using (Fintype.card_congr e).symm
   have hk : k ≤ D := hcard ▸ hkD
-  refine ⟨s, hs, hmin, hscore, ?_, fun _ onset _ => tick_affine hk onset⟩
+  refine ⟨q, hq, hcap, hmin, hscore, ?_, fun _ onset _ => tick_affine hk onset⟩
   intro r n
   rw [exact_timing_inequality left right D r n hkD hA, hcard, hscore r]
   exact tick_threshold hk
