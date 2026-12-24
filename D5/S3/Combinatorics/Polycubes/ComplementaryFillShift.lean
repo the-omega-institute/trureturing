@@ -18,7 +18,7 @@ open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.EffectiveFillPeriod
 open D5.S3.Combinatorics.Polycubes.OptimalFillShiftCertificate
 
-private theorem odd_grid_zero_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem odd_grid_zero_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Finset (ι → ℤ)) (hA : A.Nonempty)
     (hOpp : ∃ σ ∈ A, -σ ∈ A) :
     (∃ r, Odd r ∧ gridLevel A hA r = 0) ↔
