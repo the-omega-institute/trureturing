@@ -20,7 +20,7 @@ At an extreme optimum, at most three coordinates are strictly inside their inter
 
 **Theorem 1.2 (Two-unit bound on the original rectangular grid).**
 
-$$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \operatorname{Cover}\left(M, F\right) \land \operatorname{Card}\left(M\right)=4 \Rightarrow\\\exists x, t, \operatorname{Box}\left(x, t\right) \land \operatorname{Optimal}\left(t\right)\\\land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+\operatorname{min}\left(b, 2\right)\end{aligned}$$
+$$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \operatorname{Cover}\left(M, F\right) \land \operatorname{Card}\left(M\right)=4 \Rightarrow\\\operatorname{Reachable}\left(L, R, D\right) \land \exists x, t, \operatorname{Box}\left(x, t\right) \land \operatorname{Optimal}\left(t\right)\\\land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+\operatorname{min}\left(b, 2\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/FourRowParityFill.four_group_rounding` (`✓ std3`). ∎
 
@@ -28,13 +28,13 @@ $$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \opera
 
 *Commentary.*
 
-Take a reachable wall-free rectangle with whole source blocks, prescribed nearest distance D at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains a set of M. There are four members of M. Group axes by their memberships in M. Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary over their real intervals. Box(x,t) requires these intervals and t at most every row score. Optimal(t) means t is at least every feasible objective.
+Take a wall-free rectangle with whole source blocks, prescribed nearest distance D at least the number of bilateral axes, natural radius r and any numbering of the bilateral axes. Cover(M,F) means that M consists of feasible positive sets and every feasible positive set contains a set of M. There are four members of M. Group axes by their memberships in M. Fix the unanimous groups at their favorable endpoints and let the other b occupied sums vary over their real intervals. Box(x,t) requires these intervals and t at most every row score. Optimal(t) means t is at least every feasible objective.
 
-The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate on the mixed groups, and extend the common vector by the unanimous endpoints. Exact score compression lifts the resulting vector to the original grid.
+Reachable(L,R,D) means the original feasible sign family is nonempty. Any member of the cover gives an aligned feasible sign that transports to an original sign. The attained box optimum is at least the original full-grid score P(r). Apply the four-row estimate on the mixed groups, and extend the common vector by the unanimous endpoints. Exact score compression lifts the resulting vector to the original grid.
 
 Take left margins all one, right margins (2,3,4,4,6), nearest distance thirteen and radius three. The gaps (1,2,3,3,5) and positive demand eight give four minimal sets {1,2,3}, {0,1,4}, {2,4} and {3,4} with zero-based axis numbers. Every axis has a distinct mixed pattern. For aligned coordinates (a,b,c,d,e), the four scores are minus a plus b plus c plus d minus e, a plus b minus c minus d plus e, minus a minus b plus c minus d plus e, and minus a minus b minus c plus d plus e.
 
-Averaging the four scores bounds their minimum by half of e minus a, at most one. The real vector (1,1,2,2,3) attains one. Equality forces e to be three and a and b to be one, then forces c and d to be two. The parity grid requires all five coordinates to be odd. Hence its odd optimum is at most minus one. The all-ones aligned vector attains minus one. The loss of two is thus attained.
+Averaging the four scores bounds their minimum by (e-a)/2, at most one. The real vector (1,1,2,2,3) attains one. Equality forces e to be three and a and b to be one, then forces c and d to be two. The parity grid requires all five coordinates to be odd. Hence its odd optimum is at most minus one. The all-ones aligned vector attains minus one. The loss of two is thus attained.
 
 ## References
 
