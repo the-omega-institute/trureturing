@@ -39,9 +39,9 @@ internal sealed class MultiGapFillDocument : IScribeDocumentDefinition
                         "on bilateral axes and twice the available margin on one-sided axes. Let " +
                         "T be the nonnegative part of the ceiling of half the sum of H and all " +
                         "products g times m. Choosing p positive signs in each class is feasible " +
-                        "exactly when the sum of g times p is at least T. The class cost is twice " +
-                        "p minus m times a, plus four times the positive part of p minus l, minus " +
-                        "twice m minus l. Putting the positive signs at the smallest coordinates " +
+                        "exactly when the sum of g times p is at least T. The class cost is a times " +
+                        "the difference of twice p and m, plus four times the positive part of p " +
+                        "minus l, minus twice the difference of m and l. Putting the positive signs at the smallest coordinates " +
                         "of the class attains it. The class choices are independent once their " +
                         "counts satisfy the common threshold.")),
                     Paragraph(Text(
@@ -89,8 +89,8 @@ internal sealed class MultiGapFillDocument : IScribeDocumentDefinition
                 Apply("ProfileScore", r, v), Sp, Land, Sp, z, Sp, Le, Sp, v, Close, Sp, Land),
             Seq(Open, Forall, Sp, r, Comma, Sp, n, Comma, Sp, Apply("Fill", r, n), Sp,
                 Leftrightarrow, Sp, Forall, Sp, v, Comma, Sp, Apply("ProfileScore", r, v), Sp, Rightarrow),
-            Seq(F.Num(2), Open, r, Plus, F.Num(1), Close, d, Plus, v, Sp, Le, Sp,
-                F.Num(2), n, Plus, k, r, Close)
+            Seq(Num(2), Open, r, Plus, Num(1), Close, d, Plus, v, Sp, Le, Sp,
+                Num(2), n, Plus, k, r, Close)
         ]));
     }
 }
