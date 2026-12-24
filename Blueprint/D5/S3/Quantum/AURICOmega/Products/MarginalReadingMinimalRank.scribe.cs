@@ -45,8 +45,6 @@ internal sealed class MarginalReadingMinimalRankDocument : IScribeDocumentDefini
 
     private static Formula T { get; } = F.Id("T");
 
-    private static Formula R { get; } = F.Id("r");
-
     private static Formula Cell { get; } = F.Id("a");
 
     private static Formula Weights(Formula size) => Seq(Superscript(D(2), Fin(size)), Sp, To, Sp, Reals);
@@ -84,8 +82,6 @@ internal sealed class MarginalReadingMinimalRankDocument : IScribeDocumentDefini
     private static Formula Rank(Formula size) =>
         Seq(OverWith(size, Seq(D(0), Sp, Lt, Sp, Value(S))), Sp, Superscript(D(4), Card(S)));
 
-    private static Formula Bound { get; } = Seq(D(1), Sp, Plus, Sp, D(1, 6), Sp, Choose(N));
-
     private static Formula Marginal(Formula reading) =>
         Seq(Operatorname, Grp(F.Id("IsMarginalReading")), Open, reading, Close);
 
@@ -112,10 +108,11 @@ internal sealed class MarginalReadingMinimalRankDocument : IScribeDocumentDefini
             End, Grp(F.Id("cases")), Close);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Every feature map of a nonnegative marginal reading of N >= 1 unit-quaternion cells has "
-        + "dimension at least 1 + 16 C(N, 2); this bound is the least dimension exactly for two and "
-        + "three cells, where it is 17 and 49 and is attained by one reading each.",
-        H("Least feature rank of nonnegative marginal readings"),
+        "A set of positive weight bounds the rank of a fair law with nonnegative flip values from "
+        + "below; for two and three unit-quaternion cells the least ranks 17 and 49 are attained by "
+        + "exactly one law, and only one nonnegative marginal reading has a feature map of that "
+        + "dimension.",
+        H("Least feature rank of nonnegative marginal readings of two and three cells"),
         Blocks(
             Describe.Lean(DescribeId.Create("marginal-reading-minimal-rank-bound-by-set"),
                 DeclarationHandle.Create(Prefix + "add_sixteen_mul_choose_sub_le"),
@@ -141,7 +138,11 @@ internal sealed class MarginalReadingMinimalRankDocument : IScribeDocumentDefini
                         + "weights of laws with nonnegative flip values: the empty set has positive "
                         + "weight, some set of positive weight contains more than half of the cells, and "
                         + "the flip value of a pair of cells is 4 w - 1 for a fair law, where w is the "
-                        + "weight of the sets containing both cells.")),
+                        + "weight of the sets containing both cells. The general lower bound "
+                        + "1 + 2^(N - 1) rankFactor(N) on the rank, which is 17 for two cells and 49 for "
+                        + "three cells, is proved on the page of the rank bound; this page gives a bound "
+                        + "from one set of positive weight and describes the equality cases at two and "
+                        + "three cells.")),
                     Paragraph(Text(
                         "Why ask for nonnegative values. The reading of a ternary comparison structure is "
                         + "nonnegative, so a reading used as a comparison reading must be. Without this "
@@ -163,36 +164,11 @@ internal sealed class MarginalReadingMinimalRankDocument : IScribeDocumentDefini
                     Paragraph(Text(
                         "Checked by hand and not part of the formal statement: taking for T a set of "
                         + "positive weight with more than N/2 cells, the bound grows at least like "
-                        + "4^(floor(N/2) + 1), much faster than 16 C(N, 2). For four cells it gives "
-                        + "rank >= 1 + 64 + 16 * 3 = 113 when |T| = 3 and rank >= 257 when |T| = 4."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("marginal-reading-minimal-rank-general-bound"),
-                DeclarationHandle.Create(Prefix + "one_add_sixteen_mul_choose_le"),
-                H("The general bound 1 + 16 C(N, 2) and its equality case"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    CellsN, WeightsOn(N),
-                    FairLaw, Sp, Land, Sp, D(0), Sp, Lt, Sp, N, Sp, Land, Sp,
-                    FlipsNonneg(N), Sp, Implies, Esc,
-                    Bound, Sp, Le, Sp, Rank(N), Sp, Land, Esc,
-                    Open, Rank(N), Sp, Eq, Sp, Bound, Sp, Implies, Sp,
-                    N, Sp, Eq, Sp, D(2), Sp, Lor, Sp, N, Sp, Eq, Sp, D(3), Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "For a fair law on N >= 1 cells with nonnegative flip values, the rank is at "
-                        + "least 1 + 16 C(N, 2) = 1 + 8 N (N - 1), and equality is possible only for two "
-                        + "or three cells. Take a set T of positive weight with more than N/2 cells. "
-                        + "Since 4^k >= 16 C(k, 2) for every k, the bound from T is at least "
-                        + "1 + 16 C(N, 2). The inequality 4^k >= 16 C(k, 2) is strict unless k = 2, and "
-                        + "|T| = 2 together with N < 2 |T| <= 2 N leaves only N = 2 and N = 3. Checked "
-                        + "by hand and not part of the formal statement: for N = 1 the bound by the set "
-                        + "{0} gives rank at least 5.")),
-                    Paragraph(Text(
-                        "In words, checked by hand and not part of the formal statement: every pair of "
-                        + "cells must lie in a set of positive weight, the "
-                        + "cheapest way to cover a pair is a two-cell set of cost 16, and a law cannot "
-                        + "consist of the empty set and pairs alone once N >= 4, since its mean size "
-                        + "would then be below N/2."))),
+                        + "4^(floor(N/2) + 1). For four cells it gives rank >= 1 + 64 + 16 * 3 = 113 "
+                        + "when |T| = 3 and rank >= 257 when |T| = 4. The general bound of the rank bound "
+                        + "page gives 145 for four cells, and the uniform law on the four sets empty, "
+                        + "{1, 2}, {1, 3, 4}, {2, 3, 4} is fair, has nonnegative flip values and has rank "
+                        + "1 + 16 + 64 + 64 = 145."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-minimal-rank-two-cells-law"),
                 DeclarationHandle.Create(Prefix + "rank_eq_seventeen_iff"),
@@ -228,63 +204,6 @@ internal sealed class MarginalReadingMinimalRankDocument : IScribeDocumentDefini
                         + "formula, so the rank is 49 plus 4 for each single cell of positive weight. "
                         + "Rank 49 forces the single cells to weight zero, and the three fairness "
                         + "equations then give weight 1/4 to each pair and to the empty set."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("marginal-reading-minimal-rank-dimension-bound"),
-                DeclarationHandle.Create(Prefix + "one_add_sixteen_mul_choose_le_dim"),
-                H("Every feature map has dimension at least 1 + 16 C(N, 2)"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    CellsN, D(0), Sp, Lt, Sp, N, Sp, Implies, Esc,
-                    Readings(N),
-                    Marginal(Kappa), Sp, Land, Sp, Nonneg, Sp, Implies, Esc,
-                    Forall, Sp, R, Sp, InMacro, Sp, Naturals, Comma, Sp,
-                    Forall, Sp, Varphi, Colon, Open, Cells(N), Close, Sp, To, Sp, Superscript(Reals, R), Comma, Esc,
-                    Open, Forall, Sp, X, Comma, Sp, Y, Comma, Sp, Kappa, Pair(X, Y), Sp, Eq, Sp,
-                    Inner(Seq(Varphi, Open, X, Close), Seq(Varphi, Open, Y, Close)), Close, Sp, Implies, Sp,
-                    Bound, Sp, Le, Sp, R))),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Every feature map of a nonnegative marginal reading of N >= 1 unit-quaternion "
-                        + "cells into a real Euclidean space has dimension at least 1 + 16 C(N, 2). The "
-                        + "reading is mixture_c for a fair law c, its flip values are its values at the "
-                        + "flip configurations and hence nonnegative, and the dimension is at least the "
-                        + "rank of c, which is at least 1 + 16 C(N, 2) by the general bound. Checked by "
-                        + "hand and not part of the formal statement: for one cell the bound is 1, while "
-                        + "the only marginal reading of one cell, the single-cell reading, has least "
-                        + "dimension 5."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("marginal-reading-minimal-rank-least-dimension"),
-                DeclarationHandle.Create(Prefix + "isLeast_feature_dim_iff"),
-                H("The bound is the least dimension exactly for two and three cells"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    CellsN, D(0), Sp, Lt, Sp, N, Sp, Implies, Esc,
-                    Open, Operatorname, Grp(F.Id("IsLeast")), Sp,
-                    OpenBrace, R, Sp, InMacro, Sp, Naturals, Sp, Mid, Sp,
-                    Exists, Sp, Kappa, Comma, Sp, Marginal(Kappa), Sp, Land, Sp, Nonneg, Sp, Land, Esc,
-                    Feature(N, R), CloseBrace, Sp, Open, Bound, Close, Sp, Iff, Sp,
-                    N, Sp, Eq, Sp, D(2), Sp, Lor, Sp, N, Sp, Eq, Sp, D(3), Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "For N >= 1 cells, 1 + 16 C(N, 2) is the least dimension of a real Euclidean "
-                        + "space carrying a feature map of some nonnegative marginal reading exactly when "
-                        + "N = 2 or N = 3. The least dimensions are then 17 for two cells and 49 for "
-                        + "three cells. One direction is the equality case of the general bound; the "
-                        + "other is given by the tensor law of two cells and the even law of three "
-                        + "cells, whose ranks are 17 and 49.")),
-                    Paragraph(Text(
-                        "What is not known here. For four or more cells the least dimension is not "
-                        + "determined by the formal statements of this module, which give only the lower "
-                        + "bound by a set of positive weight. Checked "
-                        + "by hand and not part of the formal statement: for four cells the fair law "
-                        + "with weight 1/4 on each of the sets empty, {0, 1, 2}, {0, 3} and {1, 2, 3} "
-                        + "has flip values 0 and 1 only and rank 1 + 64 + 16 + 64 = 145, and the formal "
-                        + "bounds give at least 113, so the least dimension for four cells lies between "
-                        + "113 and 145. An exhaustive search in exact rational arithmetic over all supports "
-                        + "of rank at most 145, also a computation that is not part of the formal "
-                        + "statement, found no fair law with nonnegative flip values of rank below 145 "
-                        + "and exactly six of rank 145, obtained from this one by renaming the cells. "
-                        + "The least dimension for five or more cells is open here."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marginal-reading-minimal-rank-two-cells"),
                 DeclarationHandle.Create(Prefix + "exists_feature_seventeen_iff"),

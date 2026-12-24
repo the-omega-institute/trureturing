@@ -1,0 +1,48 @@
+# Simplex-type codes and the least rank for 2^k - 3 <= N <= 2^k cells
+
+## Abstract
+
+For every k >= 2 and every number N of cells with 2^k - 3 <= N <= 2^k, a linear binary code built from the subsets of a d-element set attains the rank bound 1 + 2^(N-1) rankFactor(N). The bound is the least feature dimension of a nonnegative marginal reading of N unit-quaternion cells exactly for these N.
+
+**Theorem 1.1 (Codes attaining the rank bound for 2^k - 3 <= N <= 2^k cells).**
+
+$$\forall k, N \in \mathbb{N}, 2 \le k \implies 2^{k} \le N + 3 \implies N \le 2^{k} \implies\ \exists K \subseteq 2^{\operatorname{Fin} N}, \emptyset \in K \land (\forall S \in K, \forall T \in K, (S \setminus T) \cup (T \setminus S) \in K) \land\ (\forall a \in \operatorname{Fin} N, \exists S \in K, a \in S) \land \sum_{S \in K} 4^{\lvert S \rvert} = 1 + 2^{N - 1} \operatorname{rankFactor}(N)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Products/MarginalReadingSimplexCodes.exists_code_rank_eq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Here rankFactor(N) is 5N - 2 for N = 0 mod 4, 5N - 1 for N = 1 mod 4 and 4N otherwise, as defined in the module on the rank bound, and the symmetric difference (S minus T) union (T minus S) is the support of the sum of two code words over the field with two elements. The proof is a single construction for every k.
+
+A column map f sends each cell a to a subset f(a) of {0, ..., d-1}. For every subset u of {0, ..., d-1} let S_u be the set of cells a with |u cap f(a)| odd, and let K be the family of all S_u. Then S_u for u empty is empty and the symmetric difference of S_u and S_w is S_v for v the symmetric difference of u and w, so K is a linear code. If no column is empty, every cell lies in S_u for u a singleton inside its column; if every singleton is a column, distinct u give distinct S_u. For u nonempty exactly 2^(d-1) subsets v of {0, ..., d-1} meet u in an odd number of points, which determines |S_u| from the number of cells with each column.
+
+Let d >= 1, M = 2^d - 1, h = 2^(d-1), and enumerate the subsets of {0, ..., d-1} as col(0), ..., col(2^d - 1) with col(0) empty. For N = M + r with r = 0, 1, M - 1 or M, cell a < N takes the column col(a mod M + 1), so every nonempty subset is a column once or twice. The four cases, with the sizes of the 2^d - 1 nonempty code words: N = 2^d - 1, every nonempty column once, all words of size h, rank 1 + N 2^(N+1). N = 2^d, one column v_0 twice, h words of size h + 1 and h - 1 words of size h, rank 1 + 2^(N-1) (5N - 2). N = 2^(d+1) - 2, every nonempty column twice, all words of size 2h, rank 1 + N 2^(N+1). N = 2^(d+1) - 3, every nonempty column twice except one column v_0 once, h words of size 2h - 1 and h - 1 words of size 2h, rank 1 + 2^(N-1) (5N - 1). The words of the larger or smaller size are those S_u with |u cap v_0| odd. The residue of N mod 4 is 3 and 0 in the first two cases for d >= 2, and 2 and 1 in the last two cases for every d >= 1, so each rank equals 1 + 2^(N-1) rankFactor(N). The window 2^k - 3 <= N <= 2^k is covered by d = k - 1 for its two lower values and by d = k for its two upper values.
+
+For example N = 13, 14, 15 and 16 give the ranks 1 + 2^12 * 64, 1 + 2^13 * 56, 1 + 2^14 * 60 and 1 + 2^15 * 78.
+
+**Theorem 1.2 (The rank bound is the least feature dimension exactly for 2^k - 3 <= N <= 2^k cells).**
+
+$$\forall N \in \mathbb{N},\ \operatorname{IsLeast} \{r \in \mathbb{N} \mid \exists \kappa:(\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H})) \to (\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H})) \to \mathbb{R},\ \operatorname{IsMarginalReading}(\kappa) \land (\forall x, y, 0 \le \kappa(x,y)) \land \exists \varphi:(\operatorname{Fin} N \to \operatorname{unitary}(\mathbb{H})) \to \mathbb{R}^{r}, \forall x, y, \kappa(x,y) = \langle \varphi(x), \varphi(y) \rangle\} (1 + 2^{N - 1} \operatorname{rankFactor}(N))\ \iff \exists k \in \mathbb{N}, 2 \le k \land 2^{k} \le N + 3 \land N \le 2^{k}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Products/MarginalReadingSimplexCodes.isLeast_feature_dim_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The number 1 + 2^(N-1) rankFactor(N) is the least dimension of a real Euclidean space carrying a feature map of some nonnegative marginal reading of N unit-quaternion cells exactly when 2^k - 3 <= N <= 2^k for some k >= 2. Every feature map of a nonnegative marginal reading of N >= 1 cells has at least this dimension by the rank bound, so for every other N >= 1 no such feature map has this dimension and the least dimension is larger. For N = 0 the zero reading has a feature map of dimension 0, the number is 1, and no k qualifies.
+
+If N lies in such a window, the uniform law on the code above is a fair law because the code covers every cell, so its mixture is a marginal reading. Its flip values are 0 or 1, hence nonnegative, and the least value of a marginal reading is its least flip value, so the reading is nonnegative everywhere. Its least feature dimension is its rank, the sum of 4^|S| over the code, which equals the bound.
+
+Conversely, let N >= 1 and let a nonnegative marginal reading have a feature map of this dimension. The reading is the mixture of a fair law with nonnegative flip values, and its least feature dimension is the rank of that law, so the rank equals the bound. The equality case of the rank bound then gives a k with N = 2^k if N = 0 mod 4, N + 3 = 2^(k+1) if N = 1 mod 4, N + 2 = 2^(k+1) if N = 2 mod 4 and N + 1 = 2^k if N = 3 mod 4. The exponents too small for a window are excluded by N >= 1 and the residue of N, so N lies in a window.
+
+Checked by hand and not part of the formal statement: for N = 9, the first number of cells outside the windows, the bound is 1 + 2^8 * 44 = 11265 and the least rank is 12289 = 1 + 3 * 4^6. It is attained by the uniform law on the four sets empty, {1, ..., 6}, {1, 2, 3, 7, 8, 9}, {4, ..., 9}; that no smaller rank occurs was found by an exact search with rational certificates.
+
+## References
+
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReadingSimplexCodes.exists_code_rank_eq`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Products/MarginalReadingSimplexCodes.isLeast_feature_dim_iff`
+- Dependency: [D5/S3/Quantum/AURICOmega/Products/MarginalReadingCodeLaws](MarginalReadingCodeLaws.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/Products/MarginalReadingRankBound](MarginalReadingRankBound.md)
