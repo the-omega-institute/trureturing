@@ -4,7 +4,19 @@
 
 Recursive controlled signatures stabilize at the complete behavior quotient.
 
-**Theorem 1.1 (Controlled signatures compute the complete behavior quotient).**
+**Theorem 1.1 (The bounded signature criterion).**
+
+Lean statement: `D5/S3/ObserverMemory/Algorithms/ControlledSignatureStabilization.signature_correct_at_depth`
+
+*Proof.* Machine-checked in Lean as `D5/S3/ObserverMemory/Algorithms/ControlledSignatureStabilization.signature_correct_at_depth` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For arbitrary state, action and output types, equality of two depth-d controlled signatures is equivalent to equal final readouts after every action word of length at most d. At depth zero the signature is the current readout. At positive depth the head action selects the corresponding smaller-depth signature, giving the induction step.
+
+**Theorem 1.2 (Controlled signatures compute the complete behavior quotient).**
 
 $$\begin{gathered}\forall Y, U, O: \operatorname{Type},\\{}[\operatorname{Fintype}(Y)], [\operatorname{Finite}(U)], [\operatorname{Finite}(O)],\\{}[\operatorname{Nonempty}(Y)], [\operatorname{Nonempty}(U)], [\operatorname{Nonempty}(O)],\\{}F: U \to Y \to Y, q: Y \to O,\\{}hreadout: \operatorname{Surjective}(q),\\{}(\forall depth: \mathbb{N}, \forall y, y': Y, \operatorname{controlledSignature}(F, q, depth, y) = \operatorname{controlledSignature}(F, q, depth, y') \iff \operatorname{boundedWordEquivalent}(F, q, depth, y, y')) \land\\{}(\forall y, y': Y, \operatorname{controlledSignature}(F, q, \operatorname{stabilizationDepth}(F, q), y) = \operatorname{controlledSignature}(F, q, \operatorname{stabilizationDepth}(F, q), y') \iff \operatorname{controlledBehavior}(F, q, y) = \operatorname{controlledBehavior}(F, q, y')) \land\\{}(\forall offset: \mathbb{N}, \forall y, y': Y, \operatorname{controlledSignature}(F, q, \operatorname{stabilizationDepth}(F, q)+offset, y) = \operatorname{controlledSignature}(F, q, \operatorname{stabilizationDepth}(F, q)+offset, y') \iff \operatorname{controlledSignature}(F, q, \operatorname{stabilizationDepth}(F, q), y) = \operatorname{controlledSignature}(F, q, \operatorname{stabilizationDepth}(F, q), y')) \land\\{}(\forall depth: \mathbb{N}, \operatorname{SignatureCompleteAt}(F, q, depth) \Rightarrow \operatorname{stabilizationDepth}(F, q) \leq depth) \land\\{}(\exists outputEquiv: \operatorname{SignatureCompletion}(F, q, \operatorname{stabilizationDepth}(F, q)) \equiv \operatorname{ControlledCompletion}(F, q), \forall y: Y, outputEquiv(\operatorname{signatureProjection}(F, q, \operatorname{stabilizationDepth}(F, q), y)) = \operatorname{completionProjection}(F, q, y)).\end{gathered}$$
 
@@ -25,4 +37,5 @@ Repository search found the exact controlled-word semantics in ControlledBehavio
 ## References
 
 - Truth anchor: `D5/S3/ObserverMemory/Algorithms/ControlledSignatureStabilization.controlled_signature_algorithm_correctness`
+- Truth anchor: `D5/S3/ObserverMemory/Algorithms/ControlledSignatureStabilization.signature_correct_at_depth`
 - Dependency: [D5/S3/ObserverMemory/Prediction/ControlledBehaviorUniversality](../Prediction/ControlledBehaviorUniversality.md)
