@@ -40,8 +40,58 @@ class ReportReleaseService(Service):
 class ObservedReceiptTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_TARGETS="/reader",
-                                     TRURETURING_SHARD_READER_DLL=""))
+                                     TRURETURING_SHARD_READER_DLL="", INPUT_OPERATION=""))
         self.run_reader = self.enterContext(patch.object(progress.subprocess, "run"))
+
+    def test_coordinator_uses_only_the_publisher_paired_with_its_readers(self):
+        import lean_module_shards
+
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory).resolve()
+            readers = package / "tools/scripts/worktree"
+            readers.mkdir(parents=True)
+            runtime = package / "trureturing-compiled-judge-runtime"
+            runtime.touch()
+            publisher = package / "trureturing-compiler-publication"
+            env = dict(TRURETURING_REPORT_WORKER_RUNTIME=str(runtime),
+                       INPUT_OPERATION="coordinate", PYTHONPATH=str(readers))
+            with patch.object(lean_module_shards, "__file__", str(readers / "lean_module_shards.py")):
+                resolve = progress._coordinator_publication
+                self.assertIsNone(resolve(lean_module_shards, env))
+                publisher.touch()
+                self.assertEqual(resolve(lean_module_shards, env), publisher)
+                for change in (dict(INPUT_OPERATION="reuse"), dict(PYTHONPATH=""),
+                               dict(TRURETURING_REPORT_WORKER_RUNTIME="relative"),
+                               dict(TRURETURING_REPORT_WORKER_RUNTIME=str(publisher))):
+                    self.assertIsNone(resolve(lean_module_shards, env | change))
+                with patch.dict(progress.os.environ, env):
+                    self.run_reader.return_value = progress.subprocess.CompletedProcess([], 0, b"{}", b"")
+                    self.assertEqual(progress.observed_receipts({"compiler_dag": {"units": {}}}, {}, []), {})
+                    self.run_reader.assert_called_once_with(
+                        [publisher, "report-observed-receipts"], input=b"[{}, {}, []]", capture_output=True)
+                    self.run_reader.reset_mock()
+                    with patch.dict(progress.os.environ, PYTHONPATH=str(package / "other")):
+                        self.assertEqual(progress.observed_receipts({"compiler_dag": {"units": {}}}, {}, []), {})
+                    self.run_reader.assert_not_called()
+                alias = package / "alias"
+                alias.symlink_to(package, target_is_directory=True)
+                self.assertEqual(resolve(lean_module_shards, env | {
+                    "TRURETURING_REPORT_WORKER_RUNTIME": str(alias / runtime.name)}), publisher)
+                publisher.unlink()
+                publisher.symlink_to(runtime)
+                self.assertIsNone(resolve(lean_module_shards, env))
+            self.assertIsNone(resolve(lean_module_shards, env))
+
+    def test_invalid_snapshot_keeps_the_original_error_before_worker_lookup(self):
+        import lean_module_shards
+
+        plan = dict(compiler_dag=dict(units={}))
+        with patch.object(lean_module_shards, "_worker_publication", create=True,
+                          side_effect=TypeError("worker failed")) as lookup:
+            with self.assertRaisesRegex(KeyError, "origins"):
+                progress.observed_receipts(plan, {}, [{}])
+            lookup.assert_not_called()
+        self.run_reader.assert_not_called()
 
     def test_paired_worker_signatures_and_coordinator(self):
         import lean_module_shards

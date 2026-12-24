@@ -664,6 +664,23 @@ def _receipt_request(units, entries, physical):
     return json.dumps([graph, cache, parts], ensure_ascii=False, allow_nan=False).encode()
 
 
+def _coordinator_publication(module, env):
+    # Resolve only the publisher paired with the coordinator's selected readers.
+    runtime = env.get("TRURETURING_REPORT_WORKER_RUNTIME")
+    if env.get("INPUT_OPERATION") != "coordinate" or not runtime or not os.path.isabs(runtime):
+        return None
+    package = Path(runtime).parent.resolve()
+    readers = package / "tools/scripts/worktree"
+    if (Path(runtime).name != "trureturing-compiled-judge-runtime"
+            or not Path(runtime).is_file() or Path(runtime).is_symlink()
+            or not os.path.isabs(env.get("PYTHONPATH", ""))
+            or Path(env["PYTHONPATH"]).resolve() != readers
+            or Path(module.__file__).resolve() != readers / "lean_module_shards.py"):
+        return None
+    publisher = package / "trureturing-compiler-publication"
+    return publisher if publisher.is_file() and not publisher.is_symlink() else None
+
+
 def observed_receipts(plan, entries, physical):
     """Select from this poll only, keeping the reader's row objects and insertion order."""
     from inspect import signature
@@ -672,18 +689,23 @@ def observed_receipts(plan, entries, physical):
     reader = os.environ.get("TRURETURING_REPORT_TARGETS")
     if not reader or not os.path.isabs(reader):
         return select_receipts(plan, entries, physical)
-    # Workers bind their own publisher. Coordinators use the protected target reader.
-    companion = getattr(lean_module_shards, "_worker_publication", None)
-    program = reader
-    if companion is not None:
-        # Older worker packages only bind managed calls and take no workspace.
-        # A failure inside the reader must propagate without a second attempt.
-        program = (companion(ROOT) if signature(companion).parameters else companion()) or reader
     units = plan["compiler_dag"]["units"]
     try:
         request = _receipt_request(units, entries, physical)
     except (KeyError, TypeError, ValueError, RecursionError):
         return select_receipts(plan, entries, physical)
+
+    if os.environ.get("INPUT_OPERATION") == "coordinate":
+        program = _coordinator_publication(lean_module_shards, os.environ)
+        if program is None:
+            return select_receipts(plan, entries, physical)
+    else:
+        # Older worker packages only bind managed calls and take no workspace.
+        # A failure inside the reader must propagate without a second attempt.
+        companion = getattr(lean_module_shards, "_worker_publication", None)
+        program = reader
+        if companion is not None:
+            program = (companion(ROOT) if signature(companion).parameters else companion()) or reader
     result = subprocess.run([program, "report-observed-receipts"], input=request, capture_output=True)
     # Only the preceding publisher's unknown command and the explicit rolling
     # reader response are compatible. An actual publisher failure must surface.
