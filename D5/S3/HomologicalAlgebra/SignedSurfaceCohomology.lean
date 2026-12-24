@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Orientability and removed faces determine the cohomology of a cell surface. -/
+   digest: Second cohomology of a signed cell surface with removed faces, and the order of its first cohomology. -/
 
 import D5.S3.HomologicalAlgebra.SurfaceFaceRemoval
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action

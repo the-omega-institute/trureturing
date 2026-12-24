@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Orientability, the coefficient group and the removed faces determine the first and second cohomology of a finite cell surface.
+For a finite cell surface with signs and removed faces, second cohomology is computed from the orientability of the closed components, and the order of first cohomology with finite coefficients is computed from the cell counts and the numbers of components.
 
 Finite edges E and faces F are given with two maps left and right from E to F and a sign for every edge. The sign is 1 when the two faces run along the edge in opposite directions and -1 when they run along it in the same direction. Vertices V enter through the tail and the head of each edge. The coefficients form an additive commutative group G. No connectedness is assumed, both sides of an edge may lie on one face, and any set S of faces may be removed.
 
@@ -92,7 +92,7 @@ Lean statement: `D5/S3/HomologicalAlgebra/SignedSurfaceCohomology.second_cohomol
 
 *Commentary.*
 
-Let E and F be finite, let G be any additive commutative group and let S be any set of faces. Choose an orientation of every closed orientable component. The functions on the faces outside S, modulo the restrictions of curls to those faces, are isomorphic as an additive group to a product. It has one factor G for each closed orientable component and one factor G modulo doubles for each closed nonorientable component. The isomorphism sends the class of v to the sum of ε(f) v(f) over each orientable component, and to the class of the sum of v(f) over each nonorientable component. A component that contains a face of S contributes nothing.
+Let E and F be finite, let G be any additive commutative group and let S be any set of faces. Choose an orientation of every closed orientable component. The functions on the faces outside S, modulo the restrictions of curls to those faces, are isomorphic as an additive group to a product. It has one factor G for each closed orientable component and one factor G modulo doubles for each closed nonorientable component. The isomorphism sends the class of v to the sum of ε(f) v(f) over each orientable component, and to the class of the sum of v(f) over each nonorientable component. These sums determine the isomorphism, since every function on the remaining faces extends to all faces. A component that contains a face of S contributes nothing.
 
 A signed face is a face with a sign s, and an edge e joins (left e, s) to (right e, σ(e) s). Every chain of faces lifts to a chain of signed faces. The range theorem for curls without signs, applied to these signed faces, gives for a chain from (f, s) to (g, t) an edge cochain whose curl is s x at f, minus t x at g and zero elsewhere. All values of a component can therefore be moved to one face.
 
@@ -114,7 +114,7 @@ When every gradient has zero curl at the faces outside S, the counted quotient i
 
 A vertex function has zero gradient exactly when it is constant on the components of the edge graph, which gives the number of gradients. The second cohomology gives the index of the curls, and the number of closed edge cochains is the number of all edge cochains divided by the number of curls. In a finite group, G modulo doubles has as many elements as there are x with 2x = 0. The left side of the equality is then a positive common factor times the number of gradients, and the right side is the same factor times the number of closed gradients.
 
-The following readings are consequences and are not stated in Lean. Suppose that every gradient has zero curl outside S, that the edge graph is connected and that all faces are linked. A cell structure with disc faces on a connected closed surface satisfies all three. Write χ = |V| - |E| + |F|. If S is empty, the number is |G| to the power 2 - χ in the orientable case, and |G| to the power 1 - χ times the number of x with 2x = 0 in the nonorientable case. If S has k elements with k at least 1, it is |G| to the power 1 - χ + k in both cases. Both connectedness conditions matter, because a face that is not a disc can touch two components of the edge graph.
+The following readings are consequences and are not stated in Lean. Suppose that every gradient has zero curl outside S, that the edge graph is connected and that all faces are linked. A cell structure with disc faces on a connected closed surface satisfies all three. Write χ = |V| - |E| + |F|. If S is empty, the number is |G| to the power 2 - χ in the orientable case, and |G| to the power 1 - χ times the number of x with 2x = 0 in the nonorientable case. If S has k elements with k at least 1, it is |G| to the power 1 - χ + k in both cases. Both connectedness conditions matter. A face that is not a disc can touch two components of the edge graph. Two spheres with one common vertex have a connected edge graph, but their faces are not all linked.
 
 The next example is computed by hand and is not part of the formal statement. Take one edge between two vertices, one face on both sides of it, the sign -1 and a group of order three. A gradient can have nonzero curl. The left side of the equality is 27 and the right side is 9.
 
