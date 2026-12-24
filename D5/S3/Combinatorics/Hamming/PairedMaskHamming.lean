@@ -14,7 +14,7 @@ import Mathlib.Tactic.Tauto
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Nat.Dist
-import Mathlib.Order.Interval.Finset.Fin
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
@@ -196,12 +196,7 @@ private theorem rowIndex_le_iff {n : ℕ} (h : Row → ℕ) (s : Row) (i : Fin n
 
 private theorem card_lt_cut {n a : ℕ} (ha : a ≤ n) :
     (univ.filter (fun i : Fin n => i.val < a)).card = a := by
-  rcases ha.eq_or_lt with he | hl
-  · simp [he]
-  · have hset : univ.filter (fun i : Fin n => i.val < a) = Iio (⟨a,hl⟩ : Fin n) := by
-      ext i
-      simp [Fin.lt_def]
-    simp [hset, Fin.card_Iio]
+  simpa [Nat.min_eq_right ha] using (Fin.card_filter_val_lt (n := n) (m := a))
 
 private theorem card_cut_dist {n a b : ℕ} (ha : a ≤ n) (hb : b ≤ n) :
     (univ.filter (fun i : Fin n => ¬ (i.val < a ↔ i.val < b))).card = Nat.dist a b := by
@@ -576,17 +571,25 @@ theorem fixed_mask_minimum {J : Type*} [Fintype J] (x y : J → Bool) (k o k' o'
     (∃ u v : J → Color, mask u = x ∧ mask v = y ∧
       count u (some true) = k ∧ count u (some false) = o ∧
       count v (some true) = k' ∧ count v (some false) = o' ∧
-      hammingDist u v = completionBound (hammingDist x y) k o k' o') := by
+      hammingDist u v = completionBound (hammingDist x y) k o k' o') ∧
+    2 ∣ hammingDist x y + imbalance k o k' o' := by
   classical
   have lower (u v : J → Color) (mx : mask u = x) (my : mask v = y)
       (uk : count u (some true) = k) (uo : count u (some false) = o)
       (vk : count v (some true) = k') (vo : count v (some false) = o') :
       completionBound (hammingDist x y) k o k' o' ≤ hammingDist u v := by
     simpa only [mx,my,uk,uo,vk,vo] using completion_lower u v
-  refine ⟨lower, ?_⟩
   rw [← card_filter] at hx hy
-  obtain ⟨u,v,mx,my,uk,uo,vk,vo,hu⟩ := complete x y k o k' o' hx hy
-  exact ⟨u,v,mx,my,uk,uo,vk,vo,hu.antisymm (lower u v mx my uk uo vk vo)⟩
+  refine ⟨lower, ?_, ?_⟩
+  · obtain ⟨u,v,mx,my,uk,uo,vk,vo,hu⟩ := complete x y k o k' o' hx hy
+    exact ⟨u,v,mx,my,uk,uo,vk,vo,hu.antisymm (lower u v mx my uk uo vk vo)⟩
+  · change k + o = (free x).card at hx
+    change k' + o' = (free y).card at hy
+    rw [free_distance, ← hx, ← hy]
+    have hl : (free x ∩ free y).card ≤ k + o := (card_le_card inter_subset_left).trans_eq hx.symm
+    have hr : (free x ∩ free y).card ≤ k' + o' := (card_le_card inter_subset_right).trans_eq hy.symm
+    unfold imbalance Nat.dist
+    omega
 
 /-- The binary mask problem on any finite row type, including the empty type. -/
 theorem binary_minimum (h g : Row → ℕ) (hh : ∑ r, h r = Fintype.card I)
@@ -638,7 +641,7 @@ theorem minimum_distance (s t : Summary) (hs : Feasible (Fintype.card I) s)
     have sy : t.K + t.O = ∑ i, if y i = false then 1 else 0 := by
       rw [free_histogram,hy]
       exact ht.2
-    obtain ⟨u,v,mx,my,uk,uo,vk,vo,he⟩ := (fixed_mask_minimum x y s.K s.O t.K t.O sx sy).2
+    obtain ⟨u,v,mx,my,uk,uo,vk,vo,he⟩ := (fixed_mask_minimum x y s.K s.O t.K t.O sx sy).2.1
     rw [hd] at he
     exact ⟨u,v,⟨mx ▸ hx,uk,uo⟩,⟨my ▸ hy,vk,vo⟩,he⟩
 
