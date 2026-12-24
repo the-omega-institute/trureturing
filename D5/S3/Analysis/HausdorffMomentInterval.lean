@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/AURICOmega/Products/HausdorffMomentInterval
-   generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/Products/HausdorffMomentInterval
+/- GID: D5/S3/Analysis/HausdorffMomentInterval
+   generality: G
+   mirror-B: D5/B/S3/Analysis/HausdorffMomentInterval
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -31,7 +31,7 @@ open scoped Topology
 
 noncomputable section
 
-namespace D5.S3.Quantum.AURICOmega.Products.HausdorffMomentInterval
+namespace D5.S3.Analysis.HausdorffMomentInterval
 
 variable {m : ℕ → ℝ} {μ ν : Measure ℝ}
 
@@ -393,4 +393,4 @@ theorem existsUnique_probabilityMeasure_iff (m : ℕ → ℝ) :
     refine ⟨μ, ⟨hprob, hμ, hm⟩, fun ν ⟨_, hν, hn⟩ => ?_⟩
     exact measure_eq_of_moments_eq hν hμ fun k => (hn k).trans (hm k).symm
 
-end D5.S3.Quantum.AURICOmega.Products.HausdorffMomentInterval
+end D5.S3.Analysis.HausdorffMomentInterval

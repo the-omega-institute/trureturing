@@ -6,8 +6,8 @@
    utility: none
    digest: Consistent families of marginal readings are the mean-zero laws on [-1,1]. -/
 
+import D5.S3.Analysis.HausdorffMomentInterval
 import D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
-import D5.S3.Quantum.AURICOmega.Products.HausdorffMomentInterval
 
 /-! Families of marginal readings that are consistent under restriction of the cells.
 
@@ -30,7 +30,7 @@ open D5.S3.Quantum.AURICOmega.Products.MarginalReading
 open D5.S3.Quantum.AURICOmega.Products.MarginalReadingClassification
 open D5.S3.Quantum.AURICOmega.Products.MarginalComparison (mixture_eq_sum_flip)
 open D5.S3.Quantum.AURICOmega.Products.ExchangeableReadings
-open D5.S3.Quantum.AURICOmega.Products.HausdorffMomentInterval (momentFunctional
+open D5.S3.Analysis.HausdorffMomentInterval (momentFunctional
   momentFunctional_X_pow momentWeight_eq_momentFunctional existsUnique_probabilityMeasure_iff
   measure_eq_of_moments_eq)
 
@@ -54,7 +54,7 @@ def flipValue (f : (N : ℕ) → (Fin N → unitary ℍ[ℝ]) → (Fin N → uni
 /-- The weight that a sequence `m` gives to a set of `s` among `N` cells: the binomial expansion
 of `((1 + q) / 2) ^ (N - s) * ((1 - q) / 2) ^ s` with `m k` in place of `q ^ k`. -/
 def momentWeight (m : ℕ → ℝ) (N s : ℕ) : ℝ :=
-  (1 / 2) ^ N * HausdorffMomentInterval.momentWeight m N s
+  (1 / 2) ^ N * Analysis.HausdorffMomentInterval.momentWeight m N s
 
 /-- A sequence that starts with `1, 0` and gives nonnegative weights. -/
 structure IsFairMomentSequence (m : ℕ → ℝ) : Prop where
@@ -329,7 +329,8 @@ the moment sequence of a unique probability measure carried by `[-1, 1]`. -/
 theorem isFairMomentSequence_iff_existsUnique_measure (m : ℕ → ℝ) :
     IsFairMomentSequence m ↔ m 1 = 0 ∧ ∃! μ : Measure ℝ, IsProbabilityMeasure μ ∧
       (∀ᵐ q ∂μ, q ∈ Set.Icc (-1 : ℝ) 1) ∧ ∀ k : ℕ, ∫ q, q ^ k ∂μ = m k := by
-  have h : ∀ N s, 0 ≤ momentWeight m N s ↔ 0 ≤ HausdorffMomentInterval.momentWeight m N s :=
+  have h : ∀ N s, 0 ≤ momentWeight m N s ↔
+      0 ≤ Analysis.HausdorffMomentInterval.momentWeight m N s :=
     fun N s => mul_nonneg_iff_of_pos_left (by positivity)
   rw [existsUnique_probabilityMeasure_iff]
   simp only [← h]
