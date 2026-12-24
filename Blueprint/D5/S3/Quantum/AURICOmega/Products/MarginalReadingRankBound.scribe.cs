@@ -123,8 +123,8 @@ internal sealed class MarginalReadingRankBoundDocument : IScribeDocumentDefiniti
                         + "or 3. The subtraction is the subtraction of natural numbers, truncated at "
                         + "zero; this matters only for N = 0, where the factor is 0. For N = 1, ..., 8 "
                         + "the factor is 4, 8, 12, 18, 24, 24, 28 and 38, and the bound "
-                        + "1 + 2^(N - 1) rankFactor(N) of the next theorem takes the values 5, 17, 49, "
-                        + "145, 385, 769, 1793 and 4865."))),
+                        + "1 + 2^(N - 1) rankFactor(N) of the theorem on the rank of a fair law below takes "
+                        + "the values 5, 17, 49, 145, 385, 769, 1793 and 4865."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("marginal-reading-rank-bound-slope"),
                 DeclarationHandle.Create(Prefix + "slope"),

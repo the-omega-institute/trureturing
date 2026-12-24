@@ -247,7 +247,9 @@ internal sealed class MarginalReadingCodeCountingDocument : IScribeDocumentDefin
                         "An integer attached to the size k of a set of N cells: 2^(N - 1) times the comparison "
                         + "polynomial dualPoly(N, k) = slope(N) (2 k - N) + parityWeight(N) (-1)^k of the module on "
                         + "the rank bound, with slope 5 and parity weight 2 or 1 when N leaves remainder 0 or 1 on "
-                        + "division by 4, and slope 4 and parity weight 0 otherwise. At k = 0 and N >= 1 it is "
+                        + "division by 4, and slope 4 and parity weight 0 otherwise. The exponent N - 1 is the "
+                        + "subtraction of natural numbers, truncated at zero, so the factor is 1 for N = 0. "
+                        + "At k = 0 and N >= 1 it is "
                         + "-2^(N - 1) rankFactor(N). For N = 9 it is 2^8 (5 (2 k - 9) + (-1)^k): it takes the "
                         + "values -11264, -1024, 1024, 4096 and 6144 at k = 0, 4, 5, 6 and 7, to be compared with "
                         + "4^k = 1, 256, 1024, 4096 and 16384."))),
@@ -455,7 +457,8 @@ internal sealed class MarginalReadingCodeCountingDocument : IScribeDocumentDefin
                         + "m (c(empty set) - c(S)). Together they are at least (4^|S| + m) c(empty set), and the "
                         + "bound on the total excess applies to F with S added. By the page on deficits the "
                         + "condition on the deficit holds for every S in the code span of F when all flip values "
-                        + "are nonnegative; with u = 4^(floor(N/2) + 1) > beta this excludes members of the code "
-                        + "span with fewer than N/2 cells."))),
+                        + "are nonnegative; with u = 4^(floor(N/2) + 1) > beta this excludes nonempty sets of "
+                        + "positive weight in the code span with fewer than N/2 cells. The empty set is not "
+                        + "excluded."))),
                 DescribeRole.Theorem))));
 }
