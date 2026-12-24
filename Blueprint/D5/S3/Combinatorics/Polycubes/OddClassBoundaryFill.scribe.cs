@@ -76,7 +76,7 @@ internal sealed class OddClassBoundaryFillDocument : IScribeDocumentDefinition
             Seq(p, Sp, Eq, Sp, D(1), Sp, Land, Sp, full, Sp, Eq, Sp,
                 baseline, Minus, Apply("max", qMinusRadius, parity)),
             Seq(Land, Sp, cut, Sp, Eq, Sp, baseline, Minus,
-                Apply("min", qMinusOne, Seq(F.Id("|"), qMinusRadius, F.Id("|")))),
+                Apply("min", qMinusOne, Seq(Lvert, Sp, qMinusRadius, Sp, Rvert))),
             Seq(Land, Sp, Open, Forall, Sp, a, Comma, Sp, t, Comma, Sp,
                 Apply("Cut", a, t), Sp, Rightarrow, Sp, probe, Sp, Le, Sp, cut, Close),
             Seq(Land, Sp, Open, Exists, Sp, a, Comma, Sp, t, Comma, Sp,
