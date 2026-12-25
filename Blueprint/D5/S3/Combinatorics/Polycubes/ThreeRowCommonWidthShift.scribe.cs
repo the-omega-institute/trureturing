@@ -8,7 +8,7 @@ internal sealed class ThreeRowCommonWidthShiftDocument : IScribeDocumentDefiniti
     private const string Module = Directory + "ThreeRowCommonWidthShift";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A cover by at most three feasible rows makes the even-radius score attainable on the grid.",
+        "A nonempty cover by at most three feasible rows makes the even-radius score attainable on the grid.",
         H("The Least Common Width Shift for Three-Row Covers"),
         Blocks(
             Describe.Lean(
@@ -23,7 +23,7 @@ internal sealed class ThreeRowCommonWidthShiftDocument : IScribeDocumentDefiniti
                         + "from a family of whole source blocks at fixed nearest coarse Manhattan distance D. "
                         + "Let k count bilateral axes and require D at least k. Use the aligned sign selecting "
                         + "the larger margin on each bilateral axis, with ties oriented to the right. "
-                        + "Suppose every feasible positive set contains one of at most three feasible covering sets.")),
+                        + "Take a nonempty family of at most three feasible positive sets. Every feasible positive set contains a member of this family.")),
                     Paragraph(Text(
                         "A width step of two has the same tick gain at every positive odd width and every "
                         + "width at least 3kM+1, where M is the least common multiple of 1 through (k+1) factorial. "
@@ -33,7 +33,7 @@ internal sealed class ThreeRowCommonWidthShiftDocument : IScribeDocumentDefiniti
                         + "An extreme point with three interior coordinates requires at least four tight rows. "
                         + "With at most three rows the exact grouped optimum is attained on the original grid. "
                         + "Scaling the even-radius optimum gives its linear growth. Appending a radius-two "
-                        + "optimal probe gives a one-sided increment at every width. The prior twelve-width "
+                        + "optimal probe gives a one-sided increment at every positive width. The prior twelve-width "
                         + "recurrence fixes the gain on the tail and forces equality along the two-width step."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -44,7 +44,7 @@ internal sealed class ThreeRowCommonWidthShiftDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "A positive width step works eventually for every fixed rectangle in this class "
+                        "A natural width step works eventually for every fixed rectangle in this class "
                         + "exactly when the step is even. The gain and starting width may depend on the rectangle.")),
                     Paragraph(Text(
                         "The two-width recurrence iterates to all even steps. The complementary two-row "
