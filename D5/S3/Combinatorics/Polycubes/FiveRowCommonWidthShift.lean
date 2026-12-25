@@ -31,7 +31,7 @@ private def scoreBox {ι : Type*} [Fintype ι] [DecidableEq ι]
   boundedScore (fun i => low M r i.val) (fun i => high M r i.val)
     (fun j i => coefficient j.val i.val) (fun j => offset M r j)
 
-private theorem even_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Finset (Finset ι))
+theorem even_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Finset (Finset ι))
     (m : ℕ) (hm : 0 < m) (x : Option (mixed M) → ℝ) :
     (fun o => (m : ℝ) * x o) ∈ scoreBox M (2 * m) ↔ x ∈ scoreBox M 2 := by
   let t : ℝ := (m : ℝ)
@@ -336,7 +336,7 @@ private theorem gain_from_score_ray {d : ℕ} (L R : Fin d → ℕ) (D : ℕ)
   push_cast at h
   exact h
 
-private theorem star_step_dvd (N : ℕ → ℕ) (hN : IsFirstTick L R 7 N) (q : ℕ) (c : ℤ)
+theorem star_step_dvd (N : ℕ → ℕ) (hN : IsFirstTick L R 7 N) (q : ℕ) (c : ℤ)
     (hstep : ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℤ) = N w + c) : 4 ∣ q := by
   have ray (m : ℕ) : (N (1 + m*4) : ℤ) = 7 + (m : ℤ)*21 := by
     let w := 1 + m*4
