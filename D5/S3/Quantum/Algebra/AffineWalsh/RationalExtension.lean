@@ -39,16 +39,16 @@ private def fieldInv : Axis → Axis := ![0, 1, 3, 2]
 def affineAxis (a b : Axis) : Matrix Axis Axis ℚ :=
   Matrix.of fun x y => if x = fieldAdd (fieldMul a y) b then 1 else 0
 
-private def axisWalsh : Matrix Axis Axis ℚ :=
+def axisWalsh : Matrix Axis Axis ℚ :=
   (1 / 2 : ℚ) • !![1, 1, 1, 1;
                     1, 1, -1, -1;
                     1, -1, -1, 1;
                     1, -1, 1, -1]
 
-private def axisInWalsh (a b : Axis) : Matrix Axis Axis ℚ :=
+def axisInWalsh (a b : Axis) : Matrix Axis Axis ℚ :=
   axisWalshᵀ * affineAxis a b * axisWalsh
 
-private theorem axisWalsh_orthogonal : axisWalshᵀ * axisWalsh = 1 := by
+theorem axisWalsh_orthogonal : axisWalshᵀ * axisWalsh = 1 := by
   decide +kernel
 
 private theorem axis_projections (t : Axis) :
@@ -67,7 +67,7 @@ private theorem axis_reset (s : Axis) :
   revert s
   decide +kernel
 
-private theorem axis_excludes_constant (a b t : Axis) (ht : t ≠ 0) :
+theorem axis_excludes_constant (a b t : Axis) (ht : t ≠ 0) :
     axisInWalsh a b 0 t = 0 := by
   revert a b t
   decide +kernel
@@ -75,14 +75,14 @@ private theorem axis_excludes_constant (a b t : Axis) (ht : t ≠ 0) :
 private theorem axis_identity : axisInWalsh 1 0 = 1 := by
   decide +kernel
 
-private def axisGenerators : Set (Matrix Axis Axis ℚ) :=
+def axisGenerators : Set (Matrix Axis Axis ℚ) :=
   Set.range fun ab : Axis × Axis => axisInWalsh ab.1 ab.2
 
 private theorem axis_generator_mem (a b : Axis) :
     axisInWalsh a b ∈ Algebra.adjoin ℚ axisGenerators :=
   Algebra.subset_adjoin ⟨(a, b), rfl⟩
 
-private theorem axis_single_mem (s t : Axis) (hsupport : s = 0 → t = 0) :
+theorem axis_single_mem (s t : Axis) (hsupport : s = 0 → t = 0) :
     Matrix.single s t 1 ∈ Algebra.adjoin ℚ axisGenerators := by
   let A := Algebra.adjoin ℚ axisGenerators
   have proj (i : Axis) : Matrix.single i i 1 ∈ A := by
@@ -134,14 +134,14 @@ abbrev Cell := Fin 4 × Fin 4 × Fin 4
 /-- Square rational matrices on the cell in either coordinate basis. -/
 abbrev CellMatrix := Matrix Cell Cell ℚ
 
-private def walshGenerators : Set CellMatrix :=
+def walshGenerators : Set CellMatrix :=
   Set.image2 (· ⊗ₖ ·) axisGenerators (Set.image2 (· ⊗ₖ ·) axisGenerators axisGenerators)
 
 /-- In Walsh coordinates, every nonzero input coordinate must stay in the output support. -/
 def SupportIncluded (s t : Cell) : Prop :=
   (s.1 = 0 → t.1 = 0) ∧ (s.2.1 = 0 → t.2.1 = 0) ∧ (s.2.2 = 0 → t.2.2 = 0)
 
-private theorem walsh_single_mem {s t : Cell} (h : SupportIncluded s t) :
+theorem walsh_single_mem {s t : Cell} (h : SupportIncluded s t) :
     Matrix.single s t 1 ∈ Algebra.adjoin ℚ walshGenerators := by
   have hOne : (1 : Matrix Axis Axis ℚ) ∈ axisGenerators :=
     ⟨(1, 0), axis_identity⟩
@@ -187,7 +187,7 @@ private theorem axis_of_support_violation (u v a b : Axis) (h : ¬ (u = 0 → v 
   subst u
   exact axis_excludes_constant a b v hv
 
-private theorem walsh_algebra_support : Algebra.adjoin ℚ walshGenerators ≤ supportSubalgebra := by
+theorem walsh_algebra_support : Algebra.adjoin ℚ walshGenerators ≤ supportSubalgebra := by
   classical
   apply Algebra.adjoin_le
   rintro _ ⟨A, ⟨⟨a₁, b₁⟩, rfl⟩, BC, ⟨B, ⟨⟨a₂, b₂⟩, rfl⟩, C, ⟨⟨a₃, b₃⟩, rfl⟩, rfl⟩, rfl⟩
@@ -293,13 +293,13 @@ theorem forwardAffine_eq_tensor (a b : Cell) :
 /-- Columns are the normalized rational Walsh vectors in computational coordinates. -/
 def walshBasisMatrix : CellMatrix := axisWalsh ⊗ₖ (axisWalsh ⊗ₖ axisWalsh)
 
-private theorem axisWalsh_symmetric : axisWalshᵀ = axisWalsh := by
+theorem axisWalsh_symmetric : axisWalshᵀ = axisWalsh := by
   decide +kernel
 
-private theorem walshBasis_symmetric : walshBasisMatrixᵀ = walshBasisMatrix := by
+theorem walshBasis_symmetric : walshBasisMatrixᵀ = walshBasisMatrix := by
   simp only [walshBasisMatrix, ← Matrix.kroneckerMap_transpose, axisWalsh_symmetric]
 
-private theorem walshBasis_sq : walshBasisMatrix * walshBasisMatrix = 1 := by
+theorem walshBasis_sq : walshBasisMatrix * walshBasisMatrix = 1 := by
   have hAxis : axisWalsh * axisWalsh = 1 := by
     simpa only [axisWalsh_symmetric] using axisWalsh_orthogonal
   simp only [walshBasisMatrix, ← Matrix.mul_kronecker_mul, hAxis, Matrix.one_kronecker_one]
@@ -313,7 +313,7 @@ private theorem walshBasis_involutive :
     W * (W * M * W) * W = W * W * M * (W * W) := by simp only [Matrix.mul_assoc]
     _ = M := by rw [walshBasis_sq, one_mul, mul_one]
 
-private def walshCoordinates : CellMatrix ≃ₐ[ℚ] CellMatrix where
+def walshCoordinates : CellMatrix ≃ₐ[ℚ] CellMatrix where
   toFun M := walshBasisMatrix * M * walshBasisMatrix
   invFun M := walshBasisMatrix * M * walshBasisMatrix
   left_inv := walshBasis_involutive
@@ -340,7 +340,7 @@ private theorem forwardAffine_in_walsh (a b : Cell) :
   simp only [walshBasisMatrix, forwardAffine_eq_tensor, ← Matrix.mul_kronecker_mul, axisInWalsh,
     axisWalsh_symmetric]
 
-private theorem forwardGenerators_in_walsh :
+theorem forwardGenerators_in_walsh :
     walshCoordinates '' forwardGenerators = walshGenerators := by
   ext M
   constructor
