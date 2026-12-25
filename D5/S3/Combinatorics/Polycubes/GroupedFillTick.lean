@@ -25,7 +25,7 @@ open CooperativeFillTime ConvexFillRate OrderedFillProbe FillTimePeriodicity
 open ComplementaryFillShift MembershipParityFill
 open scoped BigOperators
 
-private def cubeIndex (b : Nat) : (m : Nat) → (Fin m → Fin b) ≃ Fin (b ^ m)
+def cubeIndex (b : Nat) : (m : Nat) → (Fin m → Fin b) ≃ Fin (b ^ m)
   | 0 => {
       toFun := fun _ => 0
       invFun := fun _ i => i.elim0
@@ -348,15 +348,15 @@ private theorem advance_eq {m Q B : Nat} (v : Fin (m + 1) → Int) (n : Nat)
   rw [w, ite_eq_left_iff]
   simpa using indicator_window p (indexPoint (Q := Q) (m := m) x) v n
 
-private structure ScoreColumn (m : Nat) where
+structure ScoreColumn (m : Nat) where
   vector : Fin (m + 1) → Int
   cap : Nat
   isSign : ∀ j, vector j = 1 ∨ vector j = -1
 
-private def capacity {m : Nat} (columns : List (ScoreColumn m)) : Nat :=
+def capacity {m : Nat} (columns : List (ScoreColumn m)) : Nat :=
   (columns.map ScoreColumn.cap).sum
 
-private def reachable {m : Nat} : List (ScoreColumn m) → (Fin (m + 1) → Int) → Prop
+def reachable {m : Nat} : List (ScoreColumn m) → (Fin (m + 1) → Int) → Prop
   | [], x => x = 0
   | c :: rest, x => ∃ i : Fin (c.cap + 1), reachable rest (x - i.val • c.vector)
 
@@ -474,7 +474,7 @@ private theorem reachable_groups {G : Type} [DecidableEq G] {m : Nat}
       change x - counts g • (col g).vector = _
       rw [eqn]
       abel
-private def groupList {k : ℕ} (M : Finset (Finset (Fin k))) :
+def groupList {k : ℕ} (M : Finset (Finset (Fin k))) :
     List (Finset (Finset (Fin k))) :=
   ((List.finRange k).map (mask M)).dedup
 
@@ -498,17 +498,17 @@ private def rowSign {k m : Nat} (rows : Fin (m + 1) → Finset (Fin k))
     (W : Finset (Finset (Fin k))) (j : Fin (m + 1)) : Int :=
   if rows j ∈ W then 1 else -1
 
-private def groupColumn {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
+def groupColumn {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
     (rows : Fin (m + 1) → Finset (Fin k)) (W : Finset (Finset (Fin k))) : ScoreColumn m where
   vector := rowSign rows W
   cap := (axesAt M W).card * (r / 2)
   isSign := by intro j; unfold rowSign; split <;> simp
 
-private def rowOffset {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
+def rowOffset {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
     (rows : Fin (m + 1) → Finset (Fin k)) (j : Fin (m + 1)) : Int :=
   ∑ W ∈ groups M, rowSign rows W j * low M r W
 
-private theorem grouped_scores_iff {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
+theorem grouped_scores_iff {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) (z : Int) :
     (∃ y : Finset (Finset (Fin k)) → Int,
       (∀ W ∈ groups M, low M r W ≤ y W ∧ y W ≤ high M r W ∧
@@ -566,10 +566,10 @@ private theorem grouped_scores_iff {k m : Nat} (M : Finset (Finset (Fin k))) (r 
       rw [hsum, ← arithmetic] at h
       simpa [rowSign, hv] using h
 
-private def rowMinimum {m : Nat} (x : Fin (m + 1) → Int) : Int :=
+def rowMinimum {m : Nat} (x : Fin (m + 1) → Int) : Int :=
   (Finset.univ.image x).min' (Finset.univ_nonempty.image x)
 
-private theorem le_rowMinimum {m : Nat} (x : Fin (m + 1) → Int) (z : Int) :
+theorem le_rowMinimum {m : Nat} (x : Fin (m + 1) → Int) (z : Int) :
     z ≤ rowMinimum x ↔ ∀ j, z ≤ x j := by
   unfold rowMinimum
   rw [Finset.le_min'_iff]
@@ -586,16 +586,16 @@ private def chooseMaximum (a b : Option Int) : Option Int :=
   | a, none => a
   | some a, some b => some (max a b)
 
-private def achieves (value : Option Int) (z : Int) : Prop := ∃ actual, value = some actual ∧ z ≤ actual
+def achieves (value : Option Int) (z : Int) : Prop := ∃ actual, value = some actual ∧ z ≤ actual
 
 private theorem achieves_chooseMaximum (a b : Option Int) (z : Int) :
     achieves (chooseMaximum a b) z ↔ achieves a z ∨ achieves b z := by
   cases a <;> cases b <;> simp [chooseMaximum, achieves, le_max_iff]
 
-private def best (xs : List (Option Int)) : Option Int :=
+def best (xs : List (Option Int)) : Option Int :=
   xs.foldr chooseMaximum none
 
-private theorem achieves_best (xs : List (Option Int)) (z : Int) :
+theorem achieves_best (xs : List (Option Int)) (z : Int) :
     achieves (best xs) z ↔ ∃ x ∈ xs, achieves x z := by
   induction xs with
   | nil => simp [best, achieves]
@@ -633,7 +633,7 @@ private theorem sum_axesAt {k : Nat} (M : Finset (Finset (Fin k))) :
   simpa [groups, axesAt] using
     (Finset.card_eq_sum_card_image (mask M) (Finset.univ : Finset (Fin k))).symm
 
-private theorem group_capacity {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
+theorem group_capacity {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
     (rows : Fin (m + 1) → Finset (Fin k)) :
     capacity ((groupList M).map (groupColumn M r rows)) = k * (r / 2) := by
   unfold capacity
@@ -641,7 +641,7 @@ private theorem group_capacity {k m : Nat} (M : Finset (Finset (Fin k))) (r : Na
   change (∑ W ∈ groups M, (axesAt M W).card * (r / 2)) = _
   rw [← Finset.sum_mul, sum_axesAt]
 
-private def groupedBest {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
+def groupedBest {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
     (rows : Fin (m + 1) → ↥M) : Option Int :=
   let Q := k * (r / 2)
   let row := fun j => (rows j).val
@@ -649,7 +649,7 @@ private def groupedBest {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
   let table := scoreTable (Q := Q) columns
   best ((List.finRange ((2 * Q + 1) ^ (m + 1))).map (candidateAt (m := m) (Q := Q) table (rowOffset M r row)))
 
-private theorem groupedBest_correct {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
+theorem groupedBest_correct {k m : Nat} (M : Finset (Finset (Fin k))) (r : Nat)
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) (z : Int) :
     achieves (groupedBest M r rows) z ↔
       ∃ y : Finset (Finset (Fin k)) → Int,
@@ -723,11 +723,11 @@ theorem rectangle_tick_eq {d k m : Nat} (L R : Fin d → Nat) (D r n : Nat)
   congr
   omega
 
-private def listedRows {k m : Nat} (r : Fin (m + 1) → Finset (Fin k))
+def listedRows {k m : Nat} (r : Fin (m + 1) → Finset (Fin k))
     (j : Fin (m + 1)) : ↥(Finset.univ.image r) :=
   ⟨r j, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
 
-private def fourSingletons (j : Fin 4) : Finset (Fin 4) := {j}
+def fourSingletons (j : Fin 4) : Finset (Fin 4) := {j}
 
 /-- Four singleton rows at distance five return tick seven at width two. -/
 theorem four_singletons_tick_two :
