@@ -23,7 +23,7 @@ namespace Window
 set_option linter.checkUnivs false in
 private abbrev Params :=
   Σ I : Type u, Σ A : Type v, Σ _ : AddCommGroup A,
-    Σ n : ℕ, Σ _ : Bool, Σ _ : ℕ → I, State I A n × ℕ
+    Σ n : ℕ, Σ _ : Bool, Σ _ : ℕ → I, Σ _ : State I A n, ℕ
 
 set_option linter.checkUnivs false in
 private abbrev sig := signature Params.{u,v} (fun _ => ℕ) (fun P => P.1 → P.2.1)
@@ -190,7 +190,7 @@ end FirstPass
 
 namespace Count
 
-private abbrev Params := Type u × ℕ
+private abbrev Params := Σ _ : Type u, ℕ
 private abbrev sig := signature Params.{u} (fun _ => ℕ) (fun _ => ℕ)
 
 private def actual : Realization sig.{u} :=
@@ -206,7 +206,7 @@ private abbrev arena : Arena where
     ((∃ q : Fin (n + 1) → A, Good d addr t h q) ↔ Good (A := A) (n := n) d addr t h 0) ∧
     (Good (A := A) (n := n) d addr t h 0 → Nat.card I + h ≤ n + 1 ∧
       Nat.card {q : Fin (n + 1) → A // Good d addr t h q} =
-        Nat.card A ^ R.readout () (I,n) h) ∧
+        Nat.card A ^ R.readout () ⟨I,n⟩ h) ∧
     (¬ Good (A := A) (n := n) d addr t h 0 →
       Nat.card {q : Fin (n + 1) → A // Good d addr t h q} = 0)
 
@@ -233,7 +233,7 @@ def source : Registration arena.{u,v} (type_of% @card_good.{u,v}) where
   sensitivity := sensitivity arena.Law actual rejected bad
   dependence := by
     intro r
-    refine ⟨(Label,1),0,1,?_⟩
+    refine ⟨⟨Label,1⟩,0,1,?_⟩
     change 1 + 1 - Nat.card Label - 0 ≠ 1 + 1 - Nat.card Label - 1
     simp
 
