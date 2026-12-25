@@ -679,11 +679,12 @@ pr_open_command = mise exec http:chrono-pr -- chrono-pr pr-open --config .chrono
   $${PR_OPEN_REPO:+--repository "$$PR_OPEN_REPO"} $${PR_OPEN_BASE:+--base "$$PR_OPEN_BASE"} \
   $${PR_OPEN_TIMEOUT_SECONDS:+--api-timeout-seconds "$$PR_OPEN_TIMEOUT_SECONDS"}
 
+pr-open pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),60))
 pr-open:
 	@$(pr_open_command) --watch-receipt \
 	  $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge)) \
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
-	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
+	  --interval-seconds "$$WATCH_INTERVAL"
 
 define pr_open_only_filter
 import json
@@ -720,7 +721,6 @@ pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
 pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
 pr-watch: export WATCH_BASE := $(if $(PR_OPEN_BASE),$(value PR_OPEN_BASE),dev)
 pr-watch: export WATCH_REPOSITORY := $(if $(PR_OPEN_REPO),$(value PR_OPEN_REPO),the-omega-institute/trureturing)
-pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
 pr-watch: export WATCH_API_TIMEOUT := $(if $(PR_OPEN_TIMEOUT_SECONDS),$(value PR_OPEN_TIMEOUT_SECONDS),60)
 ifeq ($(PR_WATCH_EVENTS),legacy)
 pr-watch:
@@ -731,7 +731,16 @@ pr-watch:
 	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 else
 pr-watch:
-	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"} --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+	@args=(--pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --api-timeout-seconds "$$WATCH_API_TIMEOUT"); \
+	if [[ -n "$$PR_WATCH_RUN" ]]; then \
+	  [[ "$$WATCH_TIMEOUT" =~ ^[0-9]+$$ ]] || { echo "Invalid PR watch timeout" >&2; exit 2; }; \
+	  SECONDS=0; status=0; \
+	  mise exec http:chrono-pr -- chrono-pr pr-watch "$${args[@]}" --run "$$PR_WATCH_RUN" --timeout-seconds "$$WATCH_TIMEOUT" || status=$$?; \
+	  case $$status in 0|3) ;; *) exit "$$status" ;; esac; \
+	  WATCH_TIMEOUT=$$((10#$$WATCH_TIMEOUT - SECONDS)); \
+	  (( WATCH_TIMEOUT > 0 )) || exit 124; \
+	fi; \
+	mise exec http:chrono-pr -- chrono-pr pr-watch "$${args[@]}" --protected-receipt --interval-seconds "$$WATCH_INTERVAL" --timeout-seconds "$$WATCH_TIMEOUT"
 endif
 
 gate: | install-base-reg-interface
