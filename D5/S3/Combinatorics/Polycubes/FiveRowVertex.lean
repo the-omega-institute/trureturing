@@ -117,36 +117,29 @@ private theorem binary_system_common_denominator {m n : Type*} [Fintype m] [Fint
   classical
   let castInt := Int.castRingHom ℝ
   obtain ⟨e, hdet⟩ := exists_square_rows (A.map castInt) hinj
-  let B : Matrix n n ℤ := A.submatrix e id
   let q := (Fintype.equivFin n).symm
-  have hmap : castInt.mapMatrix B = (A.map castInt).submatrix e id := rfl
+  let B : Matrix (Fin (Fintype.card n)) (Fin (Fintype.card n)) ℤ :=
+    A.submatrix (e ∘ q) q
+  have hmap : castInt.mapMatrix B = ((A.map castInt).submatrix e id).submatrix q q := rfl
   have hne : B.det ≠ 0 := by
     intro hz
-    apply hdet
-    rw [← hmap, ← castInt.map_det, hz, map_zero]
-  have hband : |B.det| ≤ 3 := by
-    have H := binary_det_le_four hn (B.submatrix q q) (fun i j => hA (e (q i)) (q j))
-    simpa only [Matrix.det_submatrix_equiv_self] using H
+    have h := castInt.map_det B
+    rw [hmap, Matrix.det_submatrix_equiv_self, hz, map_zero] at h
+    exact hdet h.symm
+  have hband := binary_det_le_four hn B (fun i j => hA (e (q i)) (q j))
   have hnat : B.det.natAbs ≤ 3 := by
-    exact_mod_cast (show (B.det.natAbs : ℤ) ≤ 3 by simpa only [Int.natCast_natAbs] using hband)
+    exact_mod_cast (show (B.det.natAbs : ℤ) ≤ 3 by
+      simpa only [Int.natCast_natAbs] using hband)
   have hpos : 0 < B.det.natAbs := Int.natAbs_pos.mpr hne
-  obtain ⟨sign, hsign⟩ := Int.dvd_natAbs.mpr (dvd_refl B.det)
-  let rhs : n → ℤ := b ∘ e
-  have hBx : castInt.mapMatrix B *ᵥ x = castInt ∘ rhs := by
+  have hBx : B.map castInt *ᵥ (x ∘ q) = fun i => (b (e (q i)) : ℝ) := by
     ext i
-    exact congrFun hAx (e i)
-  let y := B.adjugate *ᵥ rhs
-  have hymul : ((castInt.mapMatrix B).adjugate * castInt.mapMatrix B) *ᵥ x = castInt ∘ y := by
-    rw [← Matrix.mulVec_mulVec, hBx, ← RingHom.map_adjugate]
-    ext i
-    exact (RingHom.map_mulVec castInt B.adjugate rhs i).symm
-  rw [Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec, ← RingHom.map_det] at hymul
-  refine ⟨_, hpos, hnat, fun i => sign * y i, ?_⟩
-  intro i
-  have hreal : (B.det.natAbs : ℝ) = (B.det : ℝ) * sign := by
-    simpa only [Int.cast_natCast, Int.cast_mul] using congrArg (fun t : ℤ => (t : ℝ)) hsign
-  have hyi : (B.det : ℝ) * x i = (y i : ℝ) := congrFun hymul i
-  rw [hreal, mul_right_comm, hyi, Int.cast_mul, mul_comm]
+    change (∑ j, (A (e (q i)) (q j) : ℝ) * x (q j)) = _
+    rw [Equiv.sum_comp q (fun j => (A (e (q i)) j : ℝ) * x j)]
+    exact congrFun hAx (e (q i))
+  have hd : B.det ∣ (B.det.natAbs : ℤ) := Int.dvd_natAbs.mpr (dvd_refl B.det)
+  obtain ⟨z, hz, _⟩ := integer_scale B (b ∘ e ∘ q) (x ∘ q) hBx _ hd
+  refine ⟨_, hpos, hnat, fun i => z (q.symm i), fun i => ?_⟩
+  simpa only [Function.comp_apply, Equiv.apply_symm_apply, Int.cast_natCast] using hz (q.symm i)
 
 /-- In a signed score box of at most five rows with integer endpoints and
 common-parity integer offsets, one multiplier from one through three clears

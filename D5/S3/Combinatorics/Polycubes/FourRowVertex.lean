@@ -42,7 +42,9 @@ private theorem det3_parity :
   decide
 
 
-private theorem integer_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (b : Fin n → ℤ)
+/-- Any multiple of the determinant clears an integer matrix solution and scales
+the integer equation by the same factor. -/
+theorem integer_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (b : Fin n → ℤ)
     (x : Fin n → ℝ) (hx : (A.map (Int.castRingHom ℝ)) *ᵥ x = fun i => (b i : ℝ))
     (m : ℤ) (hd : A.det ∣ m) :
     ∃ z : Fin n → ℤ, (∀ i, (m:ℝ)*x i = z i) ∧ A *ᵥ z = fun i => m*b i := by
