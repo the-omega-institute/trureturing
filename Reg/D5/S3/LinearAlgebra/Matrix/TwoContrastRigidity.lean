@@ -216,9 +216,11 @@ private abbrev arena : Arena where
   signature := sig
   Law W := ∀ {I : Type u} {K : Type v} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K]
     (L R : I → I → K) (x y w t z : I),
-    (∃ i, |firstAt L R t (orderings x y w (W.readout () () i))| ≠
-      |secondAt L R z (orderings x y w i)|) →
-    (successful L R x y w t z).card ≤ 5
+    ((∃ i, |firstAt L R t (orderings x y w (W.readout () () i))| ≠
+      |secondAt L R z (orderings x y w i)|) → (successful L R x y w t z).card ≤ 5) ∧
+    ((successful L R x y w t z).card = 6 ↔ ∀ i,
+      firstAt L R t (orderings x y w i) + secondAt L R z (orderings x y w i) = 0 ∧
+      0 < firstAt L R t (orderings x y w i))
 
 private def gapTable (x y : Test.{u}) : Z.{v} :=
   if x = y then 0 else if (x = ⟨0⟩ ∧ y = ⟨1⟩) ∨ (x = ⟨1⟩ ∧ y = ⟨0⟩)
@@ -236,7 +238,7 @@ private theorem bad : ¬ arena.{u,v}.Law rejected := by
   let z : Test.{u} := ⟨4⟩
   have neq : |firstAt L R t (orderings x y w 0)| ≠ |secondAt L R z (orderings x y w 2)| := by
     decide
-  have hc := h L R x y w t z ⟨2,neq⟩
+  have hc := (h L R x y w t z).1 ⟨2,neq⟩
   have good (i : Fin 6) : Good (firstAt L R t (orderings x y w i))
       (secondAt L R z (orderings x y w i)) := by
     fin_cases i <;> unfold Good <;> decide
@@ -279,7 +281,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "domain", "arg", "body", "fn", "arg", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "domain", "arg", "body", "fn", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 12
       functionOperand := false
       stateOperand := none

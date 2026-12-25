@@ -131,9 +131,7 @@ noncomputable def successful (L R : I → I → K) (x y w t z : I) : Finset (Fin
   exact univ.filter (fun i =>
     Good (firstAt L R t (orderings x y w i)) (secondAt L R z (orderings x y w i)))
 
-/-- Six successful orderings force equality of the two magnitudes in each ordering.
-If any ordering has unequal magnitudes, at most five succeed. -/
-theorem six_orderings (L R : I → I → K) (x y w t z : I)
+private theorem six_orderings_bound (L R : I → I → K) (x y w t z : I)
     (untied : ∃ i, |firstAt L R t (orderings x y w i)| ≠
       |secondAt L R z (orderings x y w i)|) :
     (successful L R x y w t z).card ≤ 5 := by
@@ -154,6 +152,29 @@ theorem six_orderings (L R : I → I → K) (x y w t z : I)
     unfold successful
     have hcard : (univ.erase i).card = 5 := by simp
     simpa only [test, hcard] using hc
+
+/-- Six successes require and suffice for a zero sum and positive first
+contrast in every ordering. If any two magnitudes differ, at most five succeed. -/
+theorem six_orderings (L R : I → I → K) (x y w t z : I) :
+    ((∃ i, |firstAt L R t (orderings x y w i)| ≠
+      |secondAt L R z (orderings x y w i)|) → (successful L R x y w t z).card ≤ 5) ∧
+    ((successful L R x y w t z).card = 6 ↔ ∀ i,
+      firstAt L R t (orderings x y w i) + secondAt L R z (orderings x y w i) = 0 ∧
+      0 < firstAt L R t (orderings x y w i)) := by
+  classical
+  refine ⟨six_orderings_bound L R x y w t z, ?_⟩
+  constructor
+  · intro h
+    have he : successful L R x y w t z = univ := eq_univ_of_card _ (by simpa using h)
+    apply all_tied L R x y w t z
+    intro i
+    have hi : i ∈ successful L R x y w t z := he.symm ▸ mem_univ i
+    exact (mem_filter.mp hi).2
+  · intro h
+    have he : successful L R x y w t z = univ := by
+      unfold successful
+      exact filter_true_of_mem fun i _ => (good_iff _ _).mpr (Or.inr (h i))
+    rw [he, card_univ, Fintype.card_fin]
 
 private theorem fresh (hI : Nonempty (Fin 5 ↪ I)) (s : Finset I) (hs : s.card < 5) :
     ∃ i, i ∉ s := by
