@@ -650,7 +650,10 @@ jobs:
         self.assertNotIn("omega", registry["units"])
         included, excluded = set(), set()
         section = None
-        for rule in registry["CI_UNITS"]:
+        for line in "\n".join(registry["CI_UNITS"]).splitlines():
+            rule = line.strip()
+            if not rule or rule.startswith("#"):
+                continue
             if rule.startswith("["):
                 section = rule
             elif section in {"[*]", "[omega-consumer]"}:
