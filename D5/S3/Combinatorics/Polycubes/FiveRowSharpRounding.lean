@@ -18,19 +18,23 @@ namespace D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
 
 private abbrev Pattern := Fin 4 → Bool
 
-private def sign (row : Pattern) (i : Fin 4) : ℤ := if row i then 1 else -1
+/-- Integer sign of a Boolean row entry. -/
+def sign (row : Pattern) (i : Fin 4) : ℤ := if row i then 1 else -1
 
-private def residue (row : Pattern) (r : Fin 4 → ℤ) : ℤ :=
+/-- Signed sum of the four fractional numerators before reducing modulo the denominator. -/
+def residue (row : Pattern) (r : Fin 4 → ℤ) : ℤ :=
   ∑ i, sign row i * r i
 
-private def loss (d : ℤ) (r : Fin 4 → ℤ) (row corner : Pattern) : ℤ :=
+/-- Signed numerator lost in moving from the four fractional coordinates to a corner. -/
+def loss (d : ℤ) (r : Fin 4 → ℤ) (row corner : Pattern) : ℤ :=
   ∑ i, sign row i * (r i - (if corner i then d else 0))
 
 /-- The sixteen sign patterns and neighboring corners on four fractional coordinates. -/
 def fourCoordinateSigns : List (Fin 4 → Bool) :=
   List.ofFn (fun k : Fin 16 => fun i => k.val.testBit i.val)
 
-private theorem mem_patterns (row : Pattern) : row ∈ fourCoordinateSigns := by
+/-- Every Boolean pattern on four coordinates occurs in the corner list. -/
+theorem mem_patterns (row : Pattern) : row ∈ fourCoordinateSigns := by
   revert row
   decide
 
@@ -38,13 +42,15 @@ private def forbidden (d : ℤ) (r : Fin 4 → ℤ) (p : ℤ) (corner : Pattern)
   fourCoordinateSigns.filter fun row =>
     decide (residue row r % d = p ∧ 7 * d < 6 * loss d r row corner)
 
-private def canCover : ℕ → List (List Pattern) → Bool
+/-- Finite search for a selection meeting each given list of row patterns. -/
+def canCover : ℕ → List (List Pattern) → Bool
   | 0, pending => pending.isEmpty
   | _+1, [] => true
   | k+1, first :: rest =>
       first.any (fun row => canCover k (rest.filter fun s => row ∉ s))
 
-private theorem canCover_of_cover (k : ℕ) (pending : List (List Pattern))
+/-- Any small family meeting every list makes the cover search succeed. -/
+theorem canCover_of_cover (k : ℕ) (pending : List (List Pattern))
     (rows : Finset Pattern) (hk : rows.card ≤ k)
     (h : ∀ s ∈ pending, ∃ row ∈ rows, row ∈ s) : canCover k pending = true := by
   induction k generalizing pending rows with
@@ -437,7 +443,8 @@ private theorem sharp_at_vertex {ι κ : Type*} [Fintype ι] [Fintype κ]
       linarith only [hs j, hloss j v, hb j, hgain]
     simpa [gridScore] using ht
 
-private theorem translated_half_vertex {ι : Type*}
+/-- An extreme point remains extreme under the inverse affine scaling of its score box. -/
+theorem translated_half_vertex {ι : Type*}
     (A B : Set (Option ι → ℝ)) (offset x : Option ι → ℝ)
     (hx : x ∈ A.extremePoints ℝ)
     (hmap : ∀ y : Option ι → ℝ, (fun o => 2 * y o + offset o) ∈ A ↔ y ∈ B) :
