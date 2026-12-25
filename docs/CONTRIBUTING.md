@@ -343,7 +343,6 @@ reads the full solution from a [fixed Git pack](https://github.com/the-omega-ins
 The pack contains the #213 source with YamlDotNet 18.1.2 and its matching locks.
 The Lean build lock tests copy the host manifests and toolchain into their
 temporary repositories and isolate Git discovery, mise state and shims.
-The commands update the matching 16.3.0 entry only in the private checkout.
 The pack includes a test registry at `Meta/engineering-projects.json` beside
 `tools/`. It registers the solution's `StrataLint.HeaderScript.Tests` project.
 The setup verifies this file and uses it only in the private checkout when
@@ -427,9 +426,6 @@ tools_revision=b4a330775e37a79d57610976645c00defd86e5cb
       fi
     fi
   ) &&
-  sed 's/Include="YamlDotNet" Version="16\.3\.0"/Include="YamlDotNet" Version="18.1.2"/' \
-    "$solution_checkout/Directory.Packages.props" > "$solution_checkout/.git/solution.props" &&
-  mv "$solution_checkout/.git/solution.props" "$solution_checkout/Directory.Packages.props" &&
   printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
   (
     cd "$solution_checkout/.config/mise/conf.d" &&
