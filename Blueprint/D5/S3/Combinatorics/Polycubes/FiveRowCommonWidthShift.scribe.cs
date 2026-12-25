@@ -19,10 +19,13 @@ internal sealed class FiveRowCommonWidthShiftDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "In the wall-free whole-block source model of [Quantum Geometry §38.48.2]"
-                        + "(https://github.com/the-omega-institute/trureturing-books/blob/"
+                        "In the wall-free whole-block source model of Quantum Geometry §38.48.2 "
+                        + "([English](https://github.com/the-omega-institute/trureturing-books/blob/"
                         + "bf8cca94eedc77f7385283255eaabf206737c38d/books/quantum-geometry/en/"
                         + "ch38-s48-fractal-isomorphic-hierarchy-and-1to2-spatiotemporal-renormalization.md#L202), "
+                        + "[Chinese](https://github.com/the-omega-institute/trureturing-books/blob/"
+                        + "bf8cca94eedc77f7385283255eaabf206737c38d/books/quantum-geometry/zh/"
+                        + "ch38-s48-fractal-isomorphic-hierarchy-and-1to2-spatiotemporal-renormalization.md#L202)), "
                         + "take a nearest coarse Manhattan distance at least the number k of bilateral axes. "
                         + "Assume a nonempty family of at most five "
                         + "feasible positive sets such that every feasible positive set contains a member of the family. "

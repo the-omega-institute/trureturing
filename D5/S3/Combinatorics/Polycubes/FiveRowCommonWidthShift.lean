@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Polycubes/FiveRowCommonWidthShift
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/FiveRowCommonWidthShift
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Twelve is the least positive common width shift for five-row covers. -/
