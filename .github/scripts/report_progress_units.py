@@ -1,4 +1,4 @@
-"""Exchange whole Lean Report units using protected compiler receipts and Report CI Cache."""
+"""Exchange complete Lean Report units through protected compiler receipts and Report CI Cache."""
 
 from graphlib import TopologicalSorter
 from inspect import signature
