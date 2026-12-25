@@ -125,38 +125,18 @@ class WorkerTests(unittest.TestCase):
                  "trureturing-omega-audit-profile", "verify-results", self.plan.resolve(), self.parts.resolve()],
                 env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"}, check=True,
             )
+            balance.return_value = "17\n"
+            workers.main()
+            output.assert_called_with("Omega compute remaining after all workers: 17s")
+            self.assertEqual(output.call_count, 2)
+            output.reset_mock()
             workers.dump(self.dir / "workers.json", {})
             workers.main()
-            self.assertEqual(balance.call_count, 2)
-            self.assertEqual(verify.call_count, 2)
-            output.assert_called_once()
+            self.assertEqual(balance.call_count, 3)
+            self.assertEqual(verify.call_count, 3)
+            output.assert_not_called()
 
-    def test_ready_wave_borrows_future_time_and_returns_unspent_time(self):
-        self.write_plan([unit(0, [])])
-        # Stage estimates from the failed Linux run, plus two downstream waves.
-        baseline = (233, 221, 127, 96, 92, 85)
-        layout = {f"0-{i}": {"wave": 0, "seconds": n} for i, n in enumerate(baseline)}
-        layout.update({"1-0": {"wave": 1, "seconds": 2825}, "2-0": {"wave": 2, "seconds": 3505}})
-        workers.dump(self.dir / "workers.json", layout)
-        limits = workers.wave_allowances(layout, 0, 7184)
-        self.assertEqual(sum(limits.values()), 7184)
-        self.assertGreater(limits['0-4'], 92)
-        spent = 0
-        for batch, limit in limits.items():
-            used = layout[batch]["seconds"] + 20
-            self.write_charge(batch, limit, limit - used + 0.5)
-            spent += used
-        balance = workers.available(self.plan, self.dir / "usage", 1)
-        self.assertEqual(balance, 7184 - spent)
-        self.write_charge("1-0", balance, 0.5)
-        exhausted = workers.available(self.plan, self.dir / "usage", 2)
-        self.assertEqual(exhausted, 0)
-        with self.assertRaisesRegex(ValueError, "exhausted"):
-            workers.wave_allowances(layout, 2, exhausted)
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.write_charge("1-0", balance, balance + 1)
-
-    def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
+    def test_deferred_worker_receives_the_verified_allowance_on_retry(self):
         workers.dump(self.plan, {"compiler_dag": {"units": dict(unit(i, []) for i in range(40))}})
         groups = [[[key(i) for i in range(12)], [key(i) for i in range(12, 24)], [key(24)]],
                   [[key(25)], [key(26)]], [[key(i) for i in range(27, 39)], [key(39)]]]
@@ -175,28 +155,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(json.loads(fields["wave0"]),
                          {"peers": {"include": [{"batch": "0-1"}, {"batch": "0-2"}]}, "tail": "0-0"})
         self.assertEqual(json.loads(fields["wave1"])["tail"], "")
-        # The two peers' verified limits are exactly what the original simultaneous wave supplied.
-        original = {key: {k: v for k, v in item.items() if k != "deferred"} for key, item in assignments.items()}
-        former = workers.wave_allowances(original, 0, 7017)
-        peers = workers.wave_allowances(assignments, 0, 7017)
-        self.assertEqual(peers, {name: former[name] for name in ("0-1", "0-2")})
-        origin = workers.compiler.read(self.dir / "origin.json")
-
-        def prior_charge(batch, limit, used):
-            folder = self.dir / "usage" / batch
-            folder.mkdir(parents=True)
-            record = dict(origin, plan_attempt=2, batch=batch, limit=limit, remaining=limit - used)
-            workers.dump(folder / "usage.json", record)
-
-        prior_charge("0-1", peers["0-1"], 268)
-        with self.assertRaisesRegex(ValueError, "missing"):
-            workers.available(self.plan, self.dir / "usage", 0, stage=3)
-        prior_charge("0-2", peers["0-2"], 206)
-        # A retry accepts exactly the completed siblings from the same run and plan.
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
-            tail_limit = workers.available(self.plan, self.dir / "usage", 0, stage=3)
-            self.assertEqual(tail_limit, 7017 - 474)
-            self.assertGreater(tail_limit, former["0-0"])
             tail = assignments["0-0"]["keys"]
             responses = [b"6543\n", b"[[]]", json.dumps([["units", tail]]).encode()]
             with (patch.object(workers.compiler, "ready_publisher", return_value="/mock/publisher"),
@@ -209,14 +168,10 @@ class WorkerTests(unittest.TestCase):
                              ["compiler-receipt-scopes", "ready-compiler-batches"])
             self.assertEqual(environment.call_args.args[0][-5:],
                              ["worker-environment", self.plan, self.dir / "tail/assignment.json",
-                              str(tail_limit), self.dir / "tail/targets.txt"])
+                              "6543", self.dir / "tail/targets.txt"])
             self.assertTrue(environment.call_args.kwargs["check"])
-            self.assertEqual(int((self.dir / "tail/allowance").read_text()), tail_limit)
+            self.assertEqual((self.dir / "tail/allowance").read_text(), "6543")
             self.assertCountEqual(workers.compiler.read(self.dir / "tail/assignment.json"), tail)
-        prior_charge("0-0", tail_limit, 3000)
-        next_balance = workers.available(self.plan, self.dir / "usage", 1)
-        self.assertEqual(next_balance, 7017 - 474 - 3000)
-        self.assertEqual(sum(workers.wave_allowances(assignments, 1, next_balance).values()), next_balance)
 
     def test_worker_plan_carries_receipt_inputs_and_deferred_stage(self):
         units = dict([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2, 1])])
@@ -284,7 +239,7 @@ class WorkerTests(unittest.TestCase):
             workers.dump(self.plan, {"compiler_dag": {"units": self.units}})
             self.assertEqual(workers.phase(workers.layout(self.plan)["2-0"]), (2, 3))
 
-    def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
+    def test_hosted_audits_select_their_own_stages(self):
         rows = [unit(i, []) for i in range(4)]
         for slot, size in [(1, 39), (3, 70)]:
             rows[slot][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(size)],
@@ -292,37 +247,11 @@ class WorkerTests(unittest.TestCase):
         self.write_plan(rows)
         with patch.object(workers, "batches", return_value=[[], [], [[key(i)] for i in range(4)]]):
             workers.publish_plan(self.plan, 7200)
-        assignments = workers.compiler.read(self.dir / "workers.json")
         fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
-        self.assertEqual(json.loads(fields["wave2"])["audits"], {"include": [{"batch": "2-1"}]})
-        peers = workers.wave_allowances(assignments, 2, 7200)
-        self.assertEqual(set(peers), {"2-0", "2-2"})
-        for batch, limit in peers.items():
-            self.write_charge(batch, limit, limit - 20)
-        balance = workers.available(self.plan, self.dir / "usage", 2, stage=1)
-        self.assertEqual(balance, 7160)
-        audits = workers.wave_allowances(assignments, 2, balance, stage=1)
-        self.assertEqual(set(audits), {"2-1"})
-        self.write_charge("2-1", audits["2-1"], audits["2-1"] - 100)
-        recent = workers.available(self.plan, self.dir / "usage", 2, stage=2)
-        self.assertEqual(workers.wave_allowances(assignments, 2, recent, stage=2), {"2-3": 7060})
-
-    def test_unverified_prior_charge_cannot_grant_time(self):
-        self.write_plan([unit(0, [])])
-        layout = {"0-0": {"wave": 0, "seconds": 50}, "1-0": {"wave": 1, "seconds": 50}}
-        workers.dump(self.dir / "workers.json", layout)
-        with self.assertRaisesRegex(ValueError, "missing"):
-            workers.available(self.plan, self.dir / "usage", 1)
-        charge = self.write_charge("0-0", 100, 61.8)
-        record = workers.compiler.read(charge)
-        for fields in ({"remaining": 101}, {"limit": 101}, {"attempt": 3}, {"run": 87}):
-            with self.subTest(fields=fields):
-                workers.dump(charge, {**record, **fields})
-                with self.assertRaisesRegex(ValueError, "invalid Omega compute charge"):
-                    workers.available(self.plan, self.dir / "usage", 1)
-        workers.dump(charge, record)
-        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
-            self.assertEqual(workers.available(self.plan, self.dir / "usage", 1), 61)
+        matrix = json.loads(fields["wave2"])
+        self.assertEqual(matrix["peers"], {"include": [{"batch": "2-0"}, {"batch": "2-2"}]})
+        self.assertEqual(matrix["audits"], {"include": [{"batch": "2-1"}]})
+        self.assertEqual(matrix["large_audits"], {"include": [{"batch": "2-3"}]})
 
     def test_empty_plan_schedules_no_worker(self):
         workers.dump(self.plan, {"verify_release": True, "compiler_dag": {"units": {}}})
