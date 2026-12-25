@@ -1,15 +1,15 @@
-# Source 30ffc5e70ef67ebb30d2d287140e844f4f5dac9b
+# Source 79006d8e81771b7f43a7230e9c91316ad9fab62a
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.1.pr.989"
+version = "0.1.0-alpha.1.pr.1005"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.989/trureturing-research-header-check-linux-x86_64.tar.gz"
-checksum = "sha256:a85c9da885f35df1dadf184986a77b3fcaba665a9472a5253b393fbbbc7f71b1"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1005/trureturing-research-header-check-linux-x86_64.tar.gz"
+checksum = "sha256:a8c4468ebb1dda32e395b24667ee6560c0507d556fdedaf25082ccc00e63be20"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.989/trureturing-research-header-check-linux-aarch64.tar.gz"
-checksum = "sha256:b10db3a63a34dd4427e79542d05d109fe770abff576c49acb6d6b82a71332b55"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1005/trureturing-research-header-check-linux-aarch64.tar.gz"
+checksum = "sha256:879382e8991dc4885746952e068be6dccc934a3008ff3ba05f3a63e81653b1de"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.989/trureturing-research-header-check-macos-aarch64.tar.gz"
-checksum = "sha256:0e23d7bfc31240bbbf3c6381fba84f904f66109543f530d5de41d22f8e4cacef"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1005/trureturing-research-header-check-macos-aarch64.tar.gz"
+checksum = "sha256:23cccb43430041be8926cb00646d2118ce7f29355825b5c8bd870ff65c987363"
