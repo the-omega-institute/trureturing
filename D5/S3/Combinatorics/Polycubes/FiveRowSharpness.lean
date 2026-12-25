@@ -1,11 +1,12 @@
 /- GID: D5/S3/Combinatorics/Polycubes/FiveRowSharpness
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/FiveRowSharpness
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Polycubes/FiveRowSharpness.claim; result=D5/S3/Combinatorics/Polycubes/FiveRowSharpness.refutes_two_unit_bound; claim=D5/S3/Combinatorics/Polycubes/FiveRowSharpness.claim
    digest: A radius-five rectangle attains the seven-thirds loss and refutes the two-unit bound. -/
 import D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
+import Mathlib.Data.Fin.VecNotation
 
 /-! The grid optimum for the attaining rectangle follows from the five
 signed inequalities and odd-coordinate constraints. -/
@@ -24,6 +25,7 @@ open D5.S3.Combinatorics.Polycubes.MembershipParityFill
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
+/-- Left margins of the rectangle attaining the five-row loss bound. -/
 def exampleLeftMargins : Fin 5 → ℕ := fun _ => 1
 /-- Right margins of the rectangle attaining the five-row loss bound. -/
 def exampleRightMargins : Fin 5 → ℕ := ![2, 2, 2, 3, 4]

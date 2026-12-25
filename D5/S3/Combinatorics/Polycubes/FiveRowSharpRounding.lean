@@ -6,7 +6,6 @@
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Polycubes/FiveRowSharpRounding.rectangle_sharp_loss; instance=D5/S3/Combinatorics/Polycubes/FiveRowSharpRounding.fourCoordinateSigns
    digest: A rectangular cover of at most five rows loses at most seven thirds over all radii. -/
 import D5.S3.Combinatorics.Polycubes.FiveRowEvenRadius
-import Mathlib.Data.Fin.VecNotation
 
 /-! The finite corner check treats the integer row offsets of the normalized
 score box without a common-parity condition. -/
@@ -28,7 +27,7 @@ private def loss (d : ℤ) (r : Fin 4 → ℤ) (row corner : Pattern) : ℤ :=
   ∑ i, sign row i * (r i - (if corner i then d else 0))
 
 /-- The sixteen sign patterns and neighboring corners on four fractional coordinates. -/
-def fourCoordinateSigns : List Pattern :=
+def fourCoordinateSigns : List (Fin 4 → Bool) :=
   List.ofFn (fun k : Fin 16 => fun i => k.val.testBit i.val)
 
 private theorem mem_patterns (row : Pattern) : row ∈ fourCoordinateSigns := by
@@ -36,7 +35,8 @@ private theorem mem_patterns (row : Pattern) : row ∈ fourCoordinateSigns := by
   decide
 
 private def forbidden (d : ℤ) (r : Fin 4 → ℤ) (p : ℤ) (corner : Pattern) : List Pattern :=
-  fourCoordinateSigns.filter (fun row => decide (residue row r % d = p ∧ 7 * d < 6 * loss d r row corner))
+  fourCoordinateSigns.filter fun row =>
+    decide (residue row r % d = p ∧ 7 * d < 6 * loss d r row corner)
 
 private def canCover : ℕ → List (List Pattern) → Bool
   | 0, pending => pending.isEmpty
@@ -72,36 +72,39 @@ private theorem canCover_of_cover (k : ℕ) (pending : List (List Pattern))
         subst t
         simpa [hts] using hm.2
 
-private def families (d : ℕ) (r : Fin 4 → Fin d) (p : Fin (2*d)) : List (List Pattern) :=
-  fourCoordinateSigns.map (forbidden (2*d) (fun i => (r i : ℕ) + 1) p.val)
+private def families (d : ℕ) (r : Fin 4 → Fin d) (p : Fin (2 * d)) : List (List Pattern) :=
+  fourCoordinateSigns.map (forbidden (2 * d) (fun i => (r i : ℕ) + 1) p.val)
 
 private def checked (d : ℕ) : Prop :=
-  ∀ (r : Fin 4 → Fin d) (p : Fin (2*d)), canCover 5 (families d r p) = false
+  ∀ (r : Fin 4 → Fin d) (p : Fin (2 * d)), canCover 5 (families d r p) = false
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 4000000 in
+-- Kernel evaluation checks the covering condition at each finite residue input.
 private theorem checked_one : checked 1 := by
   unfold checked
   decide
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 4000000 in
+-- Kernel evaluation checks the covering condition at each finite residue input.
 private theorem checked_two : checked 2 := by
   unfold checked
   decide
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 4000000 in
+-- Kernel evaluation checks the covering condition at each finite residue input.
 private theorem checked_three : checked 3 := by
   intro r p
   fin_cases p <;> revert r <;> decide +kernel
 
 private theorem choose_corner (d : ℕ) (hd : 0 < d) (hm : d ≤ 3)
-    (r : Fin 4 → Fin d) (p : Fin (2*d)) (rows : Finset Pattern)
+    (r : Fin 4 → Fin d) (p : Fin (2 * d)) (rows : Finset Pattern)
     (hr : rows.card ≤ 5)
-    (hmatches : ∀ row ∈ rows, residue row (fun i => (r i : ℕ) + 1) % (2*d) = p.val) :
+    (hmatches : ∀ row ∈ rows, residue row (fun i => (r i : ℕ) + 1) % (2 * d) = p.val) :
     ∃ corner : Pattern, ∀ row ∈ rows,
-      6 * loss (2*d) (fun i => (r i : ℕ) + 1) row corner ≤ 7 * (2*d) := by
+      6 * loss (2 * d) (fun i => (r i : ℕ) + 1) row corner ≤ 7 * (2 * d) := by
   have hc : checked d := by
     interval_cases d
     · exact checked_one
@@ -110,7 +113,7 @@ private theorem choose_corner (d : ℕ) (hd : 0 < d) (hm : d ≤ 3)
   by_contra! h
   have hc' := canCover_of_cover 5 (families d r p) rows hr (by
     intro s hs
-    change s ∈ fourCoordinateSigns.map (forbidden (2*d) (fun i => (r i : ℕ) + 1) p.val) at hs
+    change s ∈ fourCoordinateSigns.map (forbidden (2 * d) (fun i => (r i : ℕ) + 1) p.val) at hs
     obtain ⟨corner, _, rfl⟩ := List.mem_map.mp hs
     obtain ⟨row, hrow, hbad⟩ := h corner
     exact ⟨row, hrow, List.mem_filter.mpr ⟨mem_patterns _, decide_eq_true
@@ -261,8 +264,7 @@ private theorem sharp_at_vertex {ι κ : Type*} [Fintype ι] [Fintype κ]
       exact_mod_cast (show Fintype.card I ≤ 2 by omega)
     linarith
   by_cases hfour : Fintype.card I = 4
-  ·
-    let eq := Fintype.equivFinOfCardEq hfour
+  · let eq := Fintype.equivFinOfCardEq hfour
     let J := {j : κ // x none = realScore j}
     have hJ : Fintype.card J = Fintype.card κ := by
       have ht := FiveRowEvenRadius.tight_rows_outnumber_interior
@@ -322,7 +324,7 @@ private theorem sharp_at_vertex {ι κ : Type*} [Fintype ι] [Fintype κ]
       rw [Equiv.symm_apply_apply]
       have h := hn i
       omega
-    let p : Fin (2*d) := ⟨(numer none % m).toNat, by
+    let p : Fin (2 * d) := ⟨(numer none % m).toNat, by
       have hlo' := Int.emod_nonneg (numer none) (ne_of_gt hm)
       have hhi' : ((numer none % m).toNat : ℤ) < ((2 * d : ℕ) : ℤ) := by
         rw [Int.toNat_of_nonneg hlo', ← hmNat]
@@ -399,8 +401,7 @@ private theorem sharp_at_vertex {ι κ : Type*} [Fintype ι] [Fintype κ]
     have ht : x none - 7 / 6 ≤ (gridScore j (toCorner w) : ℝ) := by
       linarith only [hs j, hloss j (toCorner w), hfinal]
     simpa [gridScore] using ht
-  ·
-    have hbool : 5 < Fintype.card (I → Bool) := by
+  · have hbool : 5 < Fintype.card (I → Bool) := by
       rw [Fintype.card_fun, Fintype.card_bool]
       interval_cases h : Fintype.card I <;> decide
     have hfind : ∃ v : I → Bool, ∀ j, v ≠ opp j := by
@@ -635,16 +636,5 @@ theorem rectangle_sharp_loss {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
   have hwR : (b : ℝ) + 2 * (thresh : ℝ) ≤ (P : ℝ) := by exact_mod_cast hwitness
   have ht : y none - 7 / 6 ≤ (thresh : ℝ) := Int.le_ceil _
   exact ⟨by linarith only [hupper], by linarith only [hyx, ht, hwR]⟩
-
-open Finset Set
-open D5.S3.Combinatorics.Polycubes.CooperativeFillTime
-open D5.S3.Combinatorics.Polycubes.ConvexFillRate
-open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
-open D5.S3.Combinatorics.Polycubes.FourRowEvenRadius
-open D5.S3.Combinatorics.Polycubes.MembershipParityFill
-open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
-open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
-
-/-- Left margins of the rectangle attaining the five-row loss bound. -/
 
 end D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
