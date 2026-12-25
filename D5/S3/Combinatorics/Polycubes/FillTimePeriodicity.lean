@@ -516,7 +516,7 @@ open D5.S3.Combinatorics.Polycubes.ConvexFillRate
 
 variable {d : ℕ}
 
-private def reversedSign (left right : Fin d → ℕ) (σ : Fin d → Bool)
+def reversedSign (left right : Fin d → ℕ) (σ : Fin d → Bool)
     (i : Axis left right) : ℤ :=
   if σ i.val then -1 else 1
 
@@ -525,7 +525,7 @@ noncomputable def signFamily (left right : Fin d → ℕ) (D : ℕ) :
   open Classical in
   (Finset.univ.filter (feasible left right D)).image (reversedSign left right)
 
-private theorem mem_signFamily {left right : Fin d → ℕ} {D : ℕ} {s : Axis left right → ℤ} :
+theorem mem_signFamily {left right : Fin d → ℕ} {D : ℕ} {s : Axis left right → ℤ} :
     s ∈ signFamily left right D ↔ ∃ σ, feasible left right D σ ∧ reversedSign left right σ = s := by
   classical
   simp [signFamily]
@@ -544,7 +544,7 @@ theorem signFamily_coeff (left right : Fin d → ℕ) (D : ℕ) :
   unfold reversedSign
   split <;> norm_num
 
-private theorem savings_plus_dot (left right : Fin d → ℕ) (σ : Fin d → Bool)
+theorem savings_plus_dot (left right : Fin d → ℕ) (σ : Fin d → Bool)
     (r : ℕ) (t : Point d (r+1)) :
     (2 : ℤ)*(∑ i ∈ bilateralAxes left right, probeValue σ t i : ℕ) +
         probeDot (fun i : Axis left right => t i.val) (reversedSign left right σ) =
@@ -566,7 +566,7 @@ private theorem savings_plus_dot (left right : Fin d → ℕ) (σ : Fin d → Bo
         ring
     _ = _ := by simp [Axis]
 
-private theorem exact_timing_inequality (left right : Fin d → ℕ) (D r n : ℕ)
+theorem exact_timing_inequality (left right : Fin d → ℕ) (D r n : ℕ)
     (hk : (bilateralAxes left right).card ≤ D)
     (hA : (signFamily left right D).Nonempty) :
     AttainableBy left right (r+1) D n ↔
