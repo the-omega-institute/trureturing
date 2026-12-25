@@ -80,13 +80,19 @@ class WorkerTests(unittest.TestCase):
             self.write_charge("1-0", balance, balance + 1)
 
     def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
-        rows = [unit(i, []) for i in range(40)]
-        self.write_plan(rows)
-        # Two equally large components exercise the deterministic tie break.
+        workers.dump(self.plan, {"compiler_dag": {"units": dict(unit(i, []) for i in range(40))}})
         groups = [[[key(i) for i in range(12)], [key(i) for i in range(12, 24)], [key(24)]],
                   [[key(25)], [key(26)]], [[key(i) for i in range(27, 39)], [key(39)]]]
-        with patch.object(workers, "batches", return_value=groups):
+        allocation = {}
+        for wave, limits in enumerate(((1540, 1540, 599), (599, 599), (1540, 600))):
+            for slot, seconds in enumerate(limits):
+                allocation[f"{wave}-{slot}"] = dict(wave=wave, keys=groups[wave][slot], seconds=seconds)
+        allocation["0-0"]["deferred"] = allocation["2-0"]["deferred"] = True
+        with (patch.object(workers, "batches", return_value=groups),
+              patch.object(workers.subprocess, "check_output", return_value=json.dumps(allocation).encode()) as run):
             workers.publish_plan(self.plan, 7017)
+        self.assertEqual(run.call_args.args[0][-3:], ["allocate", str(self.plan.resolve()), "7017"])
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), groups)
         assignments = workers.compiler.read(self.dir / "workers.json")
         fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
         self.assertEqual(json.loads(fields["wave0"]),
@@ -97,18 +103,40 @@ class WorkerTests(unittest.TestCase):
         former = workers.wave_allowances(original, 0, 7017)
         peers = workers.wave_allowances(assignments, 0, 7017)
         self.assertEqual(peers, {name: former[name] for name in ("0-1", "0-2")})
-        self.write_charge("0-1", peers["0-1"], peers["0-1"] - 268)
+        origin = workers.compiler.read(self.dir / "origin.json")
+
+        def prior_charge(batch, limit, used):
+            folder = self.dir / "usage" / batch
+            folder.mkdir(parents=True)
+            record = dict(origin, plan_attempt=2, batch=batch, limit=limit, remaining=limit - used)
+            workers.dump(folder / "usage.json", record)
+
+        prior_charge("0-1", peers["0-1"], 268)
         with self.assertRaisesRegex(ValueError, "missing"):
             workers.available(self.plan, self.dir / "usage", 0, stage=3)
-        self.write_charge("0-2", peers["0-2"], peers["0-2"] - 206)
+        prior_charge("0-2", peers["0-2"], 206)
         # A retry accepts exactly the completed siblings from the same run and plan.
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
-            workers.prepare(self.plan, "0-0", self.parts, self.dir / "tail", usage=self.dir / "usage")
-        tail_limit = int((self.dir / "tail/allowance").read_text())
-        self.assertEqual(tail_limit, 7017 - 474)
-        self.assertGreater(tail_limit, former["0-0"])
-        self.assertCountEqual(workers.compiler.read(self.dir / "tail/assignment.json"), assignments["0-0"]["keys"])
-        self.write_charge("0-0", tail_limit, tail_limit - 3000)
+            tail_limit = workers.available(self.plan, self.dir / "usage", 0, stage=3)
+            self.assertEqual(tail_limit, 7017 - 474)
+            self.assertGreater(tail_limit, former["0-0"])
+            tail = assignments["0-0"]["keys"]
+            responses = [b"6543\n", b"[[]]", json.dumps([["units", tail]]).encode()]
+            with (patch.object(workers.compiler, "ready_publisher", return_value="/mock/publisher"),
+                  patch.object(workers.subprocess, "check_output", side_effect=responses) as query,
+                  patch.object(workers.subprocess, "run") as environment):
+                workers.prepare(self.plan, "0-0", self.parts, self.dir / "tail", usage=self.dir / "usage")
+            self.assertEqual(query.call_args_list[0].args[0][-4:],
+                             ["prepare-allowance", self.plan.resolve(), "0-0", (self.dir / "usage").resolve()])
+            self.assertEqual([c.args[0][1] for c in query.call_args_list[1:]],
+                             ["compiler-receipt-scopes", "ready-compiler-batches"])
+            self.assertEqual(environment.call_args.args[0][-5:],
+                             ["worker-environment", self.plan, self.dir / "tail/assignment.json",
+                              str(tail_limit), self.dir / "tail/targets.txt"])
+            self.assertTrue(environment.call_args.kwargs["check"])
+            self.assertEqual(int((self.dir / "tail/allowance").read_text()), tail_limit)
+            self.assertCountEqual(workers.compiler.read(self.dir / "tail/assignment.json"), tail)
+        prior_charge("0-0", tail_limit, 3000)
         next_balance = workers.available(self.plan, self.dir / "usage", 1)
         self.assertEqual(next_balance, 7017 - 474 - 3000)
         self.assertEqual(sum(workers.wave_allowances(assignments, 1, next_balance).values()), next_balance)
