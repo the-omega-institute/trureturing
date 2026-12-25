@@ -141,42 +141,61 @@ private theorem even_radius_grid_shift_twelve {d k : ℕ} (L R : Fin d → ℕ) 
 
 open D5.S3.Combinatorics.Polycubes.ComplementaryFillShift
 
-private theorem transfer_period_from_ray (F : ℕ → ℤ) (p q K : ℕ) (a b : ℤ) (hp : 0 < p) (hq : 0 < q)
-    (advance : ∀ w > 0, F w + a ≤ F (w + p))
+private theorem gain_from_tick_ray (F : ℕ → ℤ) (p : ℕ) (hp : 0 < p)
+    (initial gain : ℤ) (ray : ∀ m : ℕ, F (1 + m * p) = initial + (m : ℤ)*gain)
+    (q : ℕ) (c : ℤ) (hstep : ∃ K : ℕ, ∀ w ≥ K, F (w + q) = F w + c) :
+    (p : ℤ)*c = (q : ℤ)*gain := by
+  obtain ⟨K, hK⟩ := hstep
+  have repeatStep (w m : ℕ) (hw : K ≤ w) : F (w + m * q) = F w + (m : ℤ)*c := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [Nat.succ_mul, ← Nat.add_assoc, hK _ (by omega), ih, Nat.cast_succ]
+      ring
+  let m := K+1
+  have hm : K ≤ 1+m*p := by
+    have h := Nat.mul_le_mul_left m (show 1 ≤ p from hp)
+    simp only [Nat.mul_one] at h
+    dsimp [m] at h ⊢
+    omega
+  have h := repeatStep (1+m*p) p hm
+  rw [Nat.mul_comm p q, Nat.add_assoc, ← Nat.add_mul, ray, ray, Nat.cast_add] at h
+  push_cast at h
+  change (p : ℤ)*c = (q : ℤ)*gain
+  linarith only [h]
+
+private theorem transfer_period_from_ray (F : ℕ → ℤ) (p q K : ℕ) (a b : ℤ) (hp : 0 < p)
+    (hq : 0 < q) (advance : ∀ w > 0, F w + a ≤ F (w + p))
     (ray : ∀ m : ℕ, F (1 + m * p) = F 1 + (m : ℤ) * a)
     (eventual : ∀ w ≥ K, F (w + q) = F w + b) :
     ∀ w ≥ K, 0 < w → F (w + p) = F w + a := by
-  have lower (w m : ℕ) (hw : 0 < w) : F w + (m : ℤ) * a ≤ F (w + m * p) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.succ_mul, ← Nat.add_assoc, Nat.cast_succ, add_mul, one_mul, ← add_assoc]
-      exact (add_le_add ih (le_refl a)).trans (advance (w + m * p) (by omega))
-  have repeatStep (w m : ℕ) (hw : K ≤ w) : F (w + m * q) = F w + (m : ℤ) * b := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.succ_mul, ← Nat.add_assoc, eventual _ (by omega), ih, Nat.cast_succ]
-      ring
-  have rate : (p : ℤ) * b = (q : ℤ) * a := by
-    let m := K + 1
-    have hm : K ≤ 1 + m * p := by
-      have h := Nat.mul_le_mul_left m (show 1 ≤ p by omega)
-      simpa [m] using (show K ≤ 1 + m * p by omega)
-    have h := repeatStep (1 + m * p) p hm
-    rw [Nat.mul_comm p q, Nat.add_assoc, ← Nat.add_mul, ray, ray, Nat.cast_add] at h
-    linarith only [h]
-  intro w hw hwpos
-  have upper := repeatStep w p (by omega)
-  have tail := lower (w + p) (q - 1) (by omega)
-  have endpoint : w + p + (q - 1) * p = w + p * q := by
-    rw [Nat.mul_comm p q, Nat.add_assoc]
-    congr 1
-    calc
-      p + (q - 1) * p = (1 + (q - 1)) * p := by rw [Nat.add_mul, one_mul]
-      _ = q * p := by congr 1; omega
-  rw [endpoint, upper, rate, Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one] at tail
-  exact le_antisymm (by linarith only [tail]) (advance w (by omega))
+  have rate := gain_from_tick_ray F p hp (F 1) a ray q b ⟨K, eventual⟩
+  have rateR : (p : ℝ) * b = (q : ℝ) * a := by exact_mod_cast rate
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  let trend (r : ℕ) : ℝ := (q : ℝ) * (F (r + 1) : ℝ) - (b : ℝ) * ((r + 1 : ℕ) : ℝ)
+  have period (r : ℕ) (hr : K - 1 ≤ r) : trend (r + q) = trend r := by
+    dsimp [trend]
+    rw [show r + q + 1 = r + 1 + q by omega, eventual _ (by omega)]
+    push_cast
+    ring
+  have monotoneStep (r : ℕ) : trend r ≤ trend (r + p) := by
+    have h : (F (r + 1) : ℝ) + a ≤ (F (r + p + 1) : ℝ) := by
+      rw [show r + p + 1 = r + 1 + p by omega]
+      exact_mod_cast advance (r + 1) (by omega)
+    have hmul := mul_le_mul_of_nonneg_left h hqR.le
+    dsimp [trend]
+    push_cast
+    nlinarith only [hmul, rateR]
+  intro w hw hpos
+  have h := EffectiveFillPeriod.constant_under_certified_step trend
+    (q := q) (p := p) (K := K - 1) hq period monotoneStep (w - 1) (by omega)
+  dsimp [trend] at h
+  rw [show w - 1 + p + 1 = w + p by omega, show w - 1 + 1 = w by omega] at h
+  push_cast at h
+  have hz : (q : ℝ) * ((F (w + p) : ℝ) - (F w : ℝ) - (a : ℝ)) = 0 := by
+    nlinarith only [h, rateR]
+  have he := (mul_eq_zero.mp hz).resolve_left hqR.ne'
+  exact_mod_cast (show (F (w + p) : ℝ) = (F w : ℝ) + a by linarith only [he])
 
 open D5.S3.Combinatorics.Polycubes.EffectiveFillPeriod
 open D5.S3.Combinatorics.Polycubes.CooperativeFillTime
@@ -290,29 +309,6 @@ private abbrev M := FourPatterns.starAndTriple
 private def IsFirstTick {d : ℕ} (L R : Fin d → ℕ) (D : ℕ) (N : ℕ → ℕ) : Prop :=
   ∀ w > 0, AttainableBy L R w D (N w) ∧ ∀ n, AttainableBy L R w D n → N w ≤ n
 
-private theorem gain_from_tick_ray (N : ℕ → ℕ) (p : ℕ) (hp : 0 < p)
-    (initial gain : ℤ) (ray : ∀ m : ℕ, (N (1 + m*p) : ℤ) = initial + (m : ℤ)*gain)
-    (q : ℕ) (c : ℤ) (hstep : ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℤ) = N w + c) :
-    (p : ℤ)*c = (q : ℤ)*gain := by
-  obtain ⟨K, hK⟩ := hstep
-  have repeatStep (w m : ℕ) (hw : K ≤ w) : (N (w+m*q) : ℤ) = N w + (m : ℤ)*c := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.succ_mul, ← Nat.add_assoc, hK _ (by omega), ih, Nat.cast_succ]
-      ring
-  let m := K+1
-  have hm : K ≤ 1+m*p := by
-    have h := Nat.mul_le_mul_left m (show 1 ≤ p from hp)
-    simp only [Nat.mul_one] at h
-    dsimp [m] at h ⊢
-    omega
-  have h := repeatStep (1+m*p) p hm
-  rw [Nat.mul_comm p q, Nat.add_assoc, ← Nat.add_mul, ray, ray, Nat.cast_add] at h
-  push_cast at h
-  change (p : ℤ)*c = (q : ℤ)*gain
-  linarith only [h]
-
 private theorem gain_from_score_ray {d : ℕ} (L R : Fin d → ℕ) (D : ℕ)
     (hk : (bilateralAxes L R).card ≤ D) (hA : (signFamily L R D).Nonempty)
     (N : ℕ → ℕ) (hN : IsFirstTick L R D N)
@@ -336,7 +332,7 @@ private theorem gain_from_score_ray {d : ℕ} (L R : Fin d → ℕ) (D : ℕ)
     rw [hG, Nat.add_comm r 1] at h
     change (N (1 + r) : ℤ) = (D : ℤ) + (m : ℤ) * gain
     omega
-  have h := gain_from_tick_ray N (2*u) (by omega) D gain ray q c hstep
+  have h := gain_from_tick_ray (fun w => (N w : ℤ)) (2*u) (by omega) D gain ray q c hstep
   push_cast at h
   exact h
 
@@ -368,7 +364,7 @@ private theorem star_step_dvd (N : ℕ → ℕ) (hN : IsFirstTick L R 7 N) (q : 
     rw [hsame, htick]
     push_cast
     ring
-  have h := gain_from_tick_ray N 4 (by decide) 7 21 ray q c hstep
+  have h := gain_from_tick_ray (fun w => (N w : ℤ)) 4 (by decide) 7 21 ray q c hstep
   norm_num at h
   omega
 

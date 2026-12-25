@@ -40,7 +40,8 @@ internal sealed class FiveRowCommonWidthShiftDocument : IScribeDocumentDefinitio
                         + "The least-tick grid identity yields the "
                         + "recurrence at odd widths. Appending an optimal radius-twelve probe gives the matching "
                         + "one-sided inequality at every positive width. Comparing repeated shifts with the "
-                        + "dimension-only recurrence makes the inequality an equality from its established cutoff."))),
+                        + "dimension-only recurrence identifies the gain after subtracting linear growth. "
+                        + "The certified-step constancy theorem makes the inequality an equality from its established cutoff."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("common-width-shift-iff"),
