@@ -1,19 +1,19 @@
-# CI adapter source 9447faeed9c6c082d0a66f73af27dfdb133bcbd5
+# CI adapter source 7d23aa49cfbfcda3b0bc1c75025fe7a8d39f4d23
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.125.pr.901"
+version = "0.1.0-alpha.126.pr.965"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.125.pr.901/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:4b6b3bd45aea6d62a241a862f065836abfdcb2a3ebafae1de5a43949493ac3b4"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.126.pr.965/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:f2bc863769c04255cc109d86895c194afd00c542700421fee1034763a706a1f2"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.125.pr.901/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:3d742e53132d2a3f25be7dd66723bdc2a0adeb8ef7ef75be8ff5368aa0cc50dd"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.126.pr.965/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:fef22270cdb494373429f6fc1eb1bb19370e1fb1cb391b8322637ddfd206ccc3"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.125.pr.901/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:bf82b293cc0101d2b7cab4fd5b63640b62d776da486b7848dd97e4a97f67c616"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.126.pr.965/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:16e717f81003e1ee105a5e8f5fd63240a09e4f6dc3c69ea5ed87ee9598ee9dd2"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
