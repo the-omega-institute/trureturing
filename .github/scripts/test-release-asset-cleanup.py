@@ -1,4 +1,4 @@
-"""Recovery fixtures based on the hidden, nonempty compiler shard in issue #42885."""
+"""Check recovery of the hidden, nonempty compiler shard from issue #42885."""
 
 from datetime import UTC, datetime, timedelta
 from importlib import import_module
