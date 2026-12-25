@@ -328,6 +328,15 @@ jobs:
         run: |
           remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
           echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
+      - name: Prepare pinned readers for the Lake member probe
+        id: prepared
+        uses: ./.github/actions/lean-report-cache/readers
+      - name: Verify the prebuilt Lake member request
+        env:
+          PYTHONPATH: ${{ steps.prepared.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.prepared.outputs.runtime }}
+        run: |
+          "$TRURETURING_REPORT_WORKER_RUNTIME" --host-root "$GITHUB_WORKSPACE" report-worker run .github/scripts/test-restore-report-progress.py -v PreparedMembersTest
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
