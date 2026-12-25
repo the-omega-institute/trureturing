@@ -6,7 +6,7 @@ bin_path = "."
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
 url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.68.pr.860/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
-checksum = "sha256:b324f5a225e3318daeec5625b8eba8064a3944f6e587106984974e8b870a5f90"
+checksum = "sha256:a324f5a225e3318daeec5625b8eba8064a3944f6e587106984974e8b870a5f90"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
 url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.68.pr.860/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
