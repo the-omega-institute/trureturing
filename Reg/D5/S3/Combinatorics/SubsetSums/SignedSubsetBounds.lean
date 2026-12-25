@@ -103,15 +103,16 @@ namespace Directions
 private abbrev arena : Arena where
   signature := dirSig
   Law R := ∀ {K : Type u} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K]
-    (u v : Ground → K) (r a b : Ground), a ≠ b →
+    (u v : Ground → K) (r a b : Ground),
     11 ≤ (∑ i ∈ R.readout () () r, missed u v i) + 3 * missed u v a ∧
-    2 ≤ missed u v a + missed u v b
+    (a ≠ b → 2 ≤ missed u v a + missed u v b) ∧
+    (missed u v a = 0 → a ≠ b → 3 ≤ missed u v b)
 
 private theorem bad : ¬ arena.{u}.Law noDirs := by
   intro h
-  obtain ⟨w, v, a, b, hab, _, _, hsum, hsharp, _⟩ :=
+  obtain ⟨w, v, a, b, _, _, _, hsum, hsharp, _⟩ :=
     simultaneous_sharpness (K := ULift.{u} ℤ) 0
-  have hbad := (h w v 0 a b hab).1
+  have hbad := (h w v 0 a b).1
   change 11 ≤ (∑ i ∈ (∅ : Finset Ground), missed w v i) + 3 * missed w v a at hbad
   rw [Finset.sum_empty, zero_add] at hbad
   rw [hsum] at hsharp
@@ -150,7 +151,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 6
       functionOperand := false
@@ -171,7 +172,8 @@ private abbrev arena : Arena where
       (successfulSets u v).card = 31 ∧ (successfulEdges u v r).card = 42 ∧
       (∑ i ∈ R.readout () () r, missed u v i) = 8 ∧
       (∑ i ∈ Finset.univ.erase r, missed u v i) + 3 * missed u v a = 11 ∧
-      missed u v a + missed u v b = 2
+      missed u v a + missed u v b = 2 ∧
+      (∃ p : Ground, r ≠ p ∧ ∀ i, missed u v i = if i = r ∨ i = p then 4 else 1)
 
 private theorem bad : ¬ arena.{u}.Law noDirs := by
   intro h

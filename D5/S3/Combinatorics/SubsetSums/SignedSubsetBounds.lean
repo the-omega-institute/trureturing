@@ -843,18 +843,19 @@ private theorem sum_missed (u v : Ground → K) (r : Ground) :
     (show successfulEdges u v r ⊆ edges r from filter_subset _ _),card_edges] at hc
   exact hc
 
-/-- The two direction-wise inequalities hold for every deleted direction and every
-candidate for the minimum. In the first inequality the sharp sorted reading deletes a
-maximal direction and uses a minimal direction for the extra three copies. -/
-theorem direction_bounds (u v : Ground → K) (r a b : Ground) (hab : a ≠ b) :
+/-- The inequality for the five retained directions holds for any extra
+direction. Distinct directions contribute at least two failures together.
+If a direction has no failures, every distinct direction contributes at least three. -/
+theorem direction_bounds (u v : Ground → K) (r a b : Ground) :
     11 ≤ (∑ i ∈ univ.erase r, missed u v i) + 3 * missed u v a ∧
-      2 ≤ missed u v a + missed u v b := by
+      (a ≠ b → 2 ≤ missed u v a + missed u v b) ∧
+      (missed u v a = 0 → a ≠ b → 3 ≤ missed u v b) := by
   classical
   have hl : 8 ≤ ∑ i ∈ univ.erase r, missed u v i := by
     rw [sum_missed]
     have h := (success_bounds u v r).2.1
     omega
-  constructor
+  refine ⟨?_, ?_, fun ha hab => zero_direction u v hab ha⟩
   · by_cases ha : missed u v a = 0
     · let J := (univ.erase r).erase a
       have hJ : 4 ≤ J.card := by
@@ -874,7 +875,8 @@ theorem direction_bounds (u v : Ground → K) (r a b : Ground) (hab : a ≠ b) :
           _ ≤ _ := sum_le_sum_of_subset_of_nonneg (erase_subset _ _) (fun _ _ _ => Nat.zero_le _)
       omega
     · omega
-  · by_cases ha : missed u v a = 0
+  · intro hab
+    by_cases ha : missed u v a = 0
     · have h := zero_direction u v hab ha
       omega
     · by_cases hb : missed u v b = 0
@@ -974,7 +976,8 @@ theorem simultaneous_sharpness (r : Ground) :
       (successfulSets u v).card = 31 ∧ (successfulEdges u v r).card = 42 ∧
       (∑ i ∈ univ.erase r, missed u v i) = 8 ∧
       (∑ i ∈ univ.erase r, missed u v i) + 3 * missed u v a = 11 ∧
-      missed u v a + missed u v b = 2 := by
+      missed u v a + missed u v b = 2 ∧
+      (∃ p : Ground, r ≠ p ∧ ∀ i, missed u v i = if i = r ∨ i = p then 4 else 1) := by
   classical
   let p := r + 1
   have hp : r ≠ p := by
@@ -1002,6 +1005,6 @@ theorem simultaneous_sharpness (r : Ground) :
     rw [hs, he]
   have hdiff := sum_missed u v r
   rw [hsum] at hdiff
-  exact ⟨u,v,a,b,hab,count_sharp_sets r p hp,by omega,hsum,by rw [hsum,ha'],by rw [ha',hb']⟩
+  exact ⟨u,v,a,b,hab,count_sharp_sets r p hp,by omega,hsum,by rw [hsum,ha'],by rw [ha',hb'],⟨p,hp,hdir⟩⟩
 
 end D5.S3.Combinatorics.SubsetSums.SignedSubsetBounds
