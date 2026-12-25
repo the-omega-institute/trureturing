@@ -1,4 +1,5 @@
 import D5.S3.Combinatorics.Polycubes.GroupedFillTick
+import D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
@@ -13,39 +14,41 @@ open _root_.D5.S3.Combinatorics.Polycubes.GroupedFillTick
 open _root_.D5.S3.Combinatorics.Polycubes.MembershipParityFill
 open _root_.D5.S3.Combinatorics.Polycubes.OddBoundaryCapacity
 open _root_.D5.S3.Combinatorics.Polycubes.OrderedFillProbe
+open _root_.D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 noncomputable section
 
-private structure TickInput where
-  axes : ℕ
-  otherRows : ℕ
-  radius : ℕ
-  cover : Finset (Finset (Fin axes))
-  rows : Fin (otherRows + 1) → ↥cover
-
 private abbrev tickSignature :=
-  Reg.Support.SingleDependentReadout.signature TickInput (fun _ => ℕ) (fun _ => Option ℕ)
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ)
 
-private def observeTick : Realization tickSignature :=
-  realize tickSignature
-    (fun _ c D => rectangleTick D c.radius c.cover c.rows) (fun e => nomatch e)
+private def actualDistance : Realization tickSignature :=
+  realize tickSignature (fun _ _ D => D) (fun e => nomatch e)
 
-private def noTick : Realization tickSignature :=
-  realize tickSignature (fun _ _ _ => none) (fun e => nomatch e)
+private def zeroDistance : Realization tickSignature :=
+  realize tickSignature (fun _ _ _ => 0) (fun e => nomatch e)
 
-private def emptyCover : Finset (Finset (Fin 0)) := {∅}
-
-private def emptyRows (_ : Fin 1) : ↥emptyCover := ⟨∅, by simp [emptyCover]⟩
-
-private def emptyInput : TickInput := ⟨0, 0, 0, emptyCover, emptyRows⟩
-
-private theorem tick_depends : ObservationalDependence tickSignature observeTick := by
+private theorem tick_depends : ObservationalDependence tickSignature actualDistance := by
   intro _
-  refine ⟨emptyInput, 0, 1, ?_⟩
-  change rectangleTick 0 0 emptyCover emptyRows ≠ rectangleTick 1 0 emptyCover emptyRows
-  decide +kernel
+  refine ⟨(), 0, 1, ?_⟩
+  exact Nat.zero_ne_one
+
+private def singletonRow (j : Fin 4) : Finset (Fin 4) := {j}
+
+private def singletonCover : Finset (Finset (Fin 4)) := Finset.univ.image singletonRow
+
+private def singletonRows (j : Fin 4) : ↥singletonCover :=
+  ⟨singletonRow j, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
+
+private def leftMargins : Fin 4 → ℕ := fun _ => 1
+private def rightMargins : Fin 4 → ℕ := fun _ => 2
+
+private def axisNumbering : Fin 4 ≃ Axis leftMargins rightMargins where
+  toFun i := ⟨i, by simp [bilateralAxes, leftMargins, rightMargins]⟩
+  invFun i := i.val
+  left_inv _ := rfl
+  right_inv _ := rfl
 
 private abbrev tickArena : Arena where
   signature := tickSignature
@@ -59,55 +62,57 @@ private abbrev tickArena : Arena where
       ∃ U ∈ M, U ⊆ S)
     (_hn : AttainableBy L R (r + 1) D n)
     (_hmin : ∀ s, AttainableBy L R (r + 1) D s → n ≤ s),
-    T.readout () ⟨k, m, r, M, rows⟩ D = some n
+    rectangleTick (T.readout () () D) r M rows = some n
 
-private theorem reject_tick_none : ¬ tickArena.Law noTick := by
+private theorem reject_tick_zero : ¬ tickArena.Law zeroDistance := by
   intro law
   classical
-  let L : Fin 0 → ℕ := Fin.elim0
-  let e : Fin 0 ≃ Axis L L := Equiv.equivOfIsEmpty _ _
-  let σ : Fin 0 → Bool := Fin.elim0
-  have hs : (signFamily L L 0).Nonempty :=
-    ⟨reversedSign L L σ, mem_signFamily.mpr ⟨σ, Nat.zero_le _, rfl⟩⟩
-  have hk : (bilateralAxes L L).card ≤ 0 := by simp [bilateralAxes]
-  have complete : Function.Surjective emptyRows := by
-    intro s
-    exact ⟨0, Subtype.ext (Finset.mem_singleton.mp s.property).symm⟩
-  have hsub : emptyCover ⊆
-      (thresholdSigns (marginGap L L ∘ e) (2 * (0 : ℤ) - baseCapacity L L)).image posSet := by
-    intro S hS
-    have hzero : S = ∅ := Finset.mem_singleton.mp hS
-    subst S
-    let s : Fin 0 → ℤ := Fin.elim0
-    refine Finset.mem_image.mpr ⟨s, (mem_thresholdSigns _ _ _).mpr ⟨?_, ?_⟩, ?_⟩
-    · intro i
-      exact i.elim0
-    · simp [baseCapacity, weighted]
-    · simp [posSet]
-  have hcover : ∀ S ∈
-      (thresholdSigns (marginGap L L ∘ e) (2 * (0 : ℤ) - baseCapacity L L)).image posSet,
-        ∃ U ∈ emptyCover, U ⊆ S :=
-    fun _ _ => ⟨∅, by simp [emptyCover], Finset.empty_subset _⟩
-  have level : gridLevel (signFamily L L 0) hs 0 = 0 := by
-    obtain ⟨t, _, ht⟩ := Finset.mem_image.mp
-      (Finset.max'_mem _ (Finset.univ_nonempty.image (probeMin (signFamily L L 0) hs (r := 0))))
-    change probeMin (signFamily L L 0) hs t = gridLevel (signFamily L L 0) hs 0 at ht
-    have bound := probeMin_bound _ hs (signFamily_coeff L L 0) t
-    rw [← ht]
-    apply abs_eq_zero.mp
-    exact le_antisymm (by simpa using bound) (abs_nonneg _)
-  have attainable : AttainableBy L L 1 0 0 :=
-    (exact_timing_inequality L L 0 0 0 hk hs).mpr (by simp [level])
-  have bad := law L L 0 0 0 e hs hk emptyCover emptyRows complete hsub hcover attainable
-    (fun _ _ => Nat.zero_le _)
-  change (none : Option ℕ) = some 0 at bad
-  contradiction
+  let e := coverNumbering leftMargins rightMargins axisNumbering
+  let F := (thresholdSigns (marginGap leftMargins rightMargins ∘ e)
+    (2 * (5 : ℤ) - baseCapacity leftMargins rightMargins)).image posSet
+  let found := (findCover leftMargins rightMargins 5 axisNumbering).1.toFinset
+  have rowsFound : found = singletonCover := by decide +kernel
+  have rowsCount : singletonCover.card = 4 := by decide +kernel
+  have decision := (rectangle_cover_search leftMargins rightMargins 5 axisNumbering).2
+  change (found.card ≤ 4 ∧ found ⊆ F ∧ ∀ S ∈ F, ∃ U ∈ found, U ⊆ S) ∨
+    (found.card = 5 ∧ ∀ K ⊆ F, (∀ S ∈ F, ∃ U ∈ K, U ⊆ S) → 5 ≤ K.card) at decision
+  rw [rowsFound] at decision
+  have cover : singletonCover ⊆ F ∧ ∀ S ∈ F, ∃ U ∈ singletonCover, U ⊆ S := by
+    rcases decision with small | large
+    · exact small.2
+    · have impossible := large.1
+      omega
+  have complete : Function.Surjective singletonRows := by
+    intro S
+    obtain ⟨j, _, eqn⟩ := Finset.mem_image.mp S.property
+    exact ⟨j, Subtype.ext eqn⟩
+  let σ : Fin 4 → Bool := fun _ => true
+  have feasibleDirection : feasible leftMargins rightMargins 5 σ := by
+    unfold feasible
+    decide +kernel
+  have hne : (feasibleVectors leftMargins rightMargins 5).Nonempty :=
+    ⟨signVector leftMargins rightMargins σ, σ, feasibleDirection, rfl⟩
+  have hs := signFamily_nonempty leftMargins rightMargins 5 hne
+  have hk : (bilateralAxes leftMargins rightMargins).card ≤ 5 := by decide +kernel
+  obtain ⟨_, _, _, N, goal, _⟩ := eventual_optimal_fill_period leftMargins rightMargins 5 hk hne
+  have minimum := goal 2 (by omega)
+  have actual := rectangle_tick_eq leftMargins rightMargins 5 1 (N 2) e hs hk
+    singletonCover singletonRows complete cover.1 cover.2 minimum.1 minimum.2
+  have seven : rectangleTick 5 1 singletonCover singletonRows = some 7 :=
+    four_singletons_tick_two
+  have tick : N 2 = 7 := Option.some.inj (actual.symm.trans seven)
+  have bad := law leftMargins rightMargins 5 1 (N 2) e hs hk singletonCover singletonRows
+    complete cover.1 cover.2 minimum.1 minimum.2
+  change rectangleTick 0 1 singletonCover singletonRows = some (N 2) at bad
+  rw [tick] at bad
+  have rejects : rectangleTick 0 1 singletonCover singletonRows ≠ some 7 := by decide +kernel
+  exact rejects bad
 
 def tickFamily : Registration tickArena (type_of% @rectangle_tick_eq) where
-  actual := observeTick
+  actual := actualDistance
   bridge := Iff.rfl
-  variation := ⟨@rectangle_tick_eq, noTick, reject_tick_none⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ reject_tick_none
+  variation := ⟨@rectangle_tick_eq, zeroDistance, reject_tick_zero⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ reject_tick_zero
   dependence := tick_depends
 
 def tickRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -123,8 +128,7 @@ def tickRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   realization := .source tickArena ⟨tickFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize tickSignature
-    (fun _ c D => rectangleTick D c.radius c.cover c.rows) (fun e => nomatch e))
+  readout := some (realize tickSignature (fun _ _ D => D) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -135,42 +139,52 @@ def tickRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     coordinates := #[]
     readouts := #[{
       path := #[ "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 12
+        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "fn", "fn", "arg"]
+      stateBinder := 5
       functionOperand := false
-      stateOperand := some #["fn", "fn", "fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
 
-private def singletonRow (j : Fin 4) : Finset (Fin 4) := {j}
+private abbrev fixtureSignature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => Option ℕ)
 
-private def singletonCover : Finset (Finset (Fin 4)) := Finset.univ.image singletonRow
+private def actualFixture : Realization fixtureSignature :=
+  realize fixtureSignature (fun _ _ tick => some tick) (fun e => nomatch e)
 
-private def singletonRows (j : Fin 4) : ↥singletonCover :=
-  ⟨singletonRow j, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
+private def noFixture : Realization fixtureSignature :=
+  realize fixtureSignature (fun _ _ _ => none) (fun e => nomatch e)
 
-private def fixtureInput : TickInput := ⟨4, 3, 1, singletonCover, singletonRows⟩
+private theorem fixture_depends : ObservationalDependence fixtureSignature actualFixture := by
+  intro _
+  refine ⟨(), 0, 1, ?_⟩
+  change (some 0 : Option ℕ) ≠ some 1
+  decide
 
 private abbrev fixtureArena : Arena where
-  signature := tickSignature
-  Law T := T.readout () fixtureInput 5 = some 7
+  signature := fixtureSignature
+  Law T := rectangleTick 5 1 singletonCover singletonRows = T.readout () () 7
 
-private theorem reject_fixture_none : ¬ fixtureArena.Law noTick := by
+private theorem reject_fixture_none : ¬ fixtureArena.Law noFixture := by
   intro bad
-  change (none : Option ℕ) = some 7 at bad
+  change rectangleTick 5 1 singletonCover singletonRows = (none : Option ℕ) at bad
+  have exactTick : rectangleTick 5 1 singletonCover singletonRows = some 7 :=
+    four_singletons_tick_two
+  rw [exactTick] at bad
   contradiction
 
 def fixtureFamily : Registration fixtureArena (type_of% four_singletons_tick_two) where
-  actual := observeTick
+  actual := actualFixture
   bridge := Iff.rfl
-  variation := ⟨four_singletons_tick_two, noTick, reject_fixture_none⟩
+  variation := ⟨four_singletons_tick_two, noFixture, reject_fixture_none⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ reject_fixture_none
-  dependence := tick_depends
+  dependence := fixture_depends
 
 def fixtureRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    four_singletons_tick_two (Realization tickSignature) Unit Unit where
+    four_singletons_tick_two (Realization fixtureSignature) Unit Unit where
   unitName := `D5.S3.Combinatorics.Polycubes.GroupedFillTick.four_singletons_tick_two.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.GroupedFillTick.fixtureFamily
   realizationSource := none
@@ -182,8 +196,7 @@ def fixtureRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   realization := .source fixtureArena ⟨fixtureFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize tickSignature
-    (fun _ c D => rectangleTick D c.radius c.cover c.rows) (fun e => nomatch e))
+  readout := some (realize fixtureSignature (fun _ _ tick => some tick) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -193,10 +206,10 @@ def fixtureRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["fn", "arg"]
+      path := #["arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "fn", "fn", "arg"]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

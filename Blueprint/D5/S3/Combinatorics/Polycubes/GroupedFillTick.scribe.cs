@@ -21,8 +21,8 @@ internal sealed class GroupedFillTickDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Fix a reachable wall-free whole-block rectangle with nearest distance at least "
                         + "the bilateral-axis count. Supply a nonempty cover of feasible positive sets "
-                        + "that includes a subset of every feasible positive set. The evaluator uses an "
-                        + "axis numbering and an enumeration that includes every cover row.")),
+                        + "that includes a subset of every feasible positive set in the given axis "
+                        + "numbering. The evaluator takes an enumeration that includes every cover row.")),
                     Paragraph(Text(
                         "The least aggregate in a membership group is its size times the radius parity. "
                         + "Add twice a bounded integer to this aggregate. The signs of the group in "
@@ -38,6 +38,7 @@ internal sealed class GroupedFillTickDocument : IScribeDocumentDefinition
                         "The least-tick identity converts the optimum to the returned tick. For k axes "
                         + "and m enumerated rows, the table contains one entry per integer point in "
                         + "the m-coordinate box of radius k times the integer part of half the radius. "
+                        + "Each group scans exactly that many cells, independently of its window length. "
                         + "Arithmetic bit complexity and measured running time are separate."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -49,11 +50,14 @@ internal sealed class GroupedFillTickDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "The supplied cover of four axes contains each singleton. The coarse distance "
-                        + "is five and the radius is one. All parity aggregates are one. Every row "
-                        + "score is minus two, and the tick formula gives seven."))),
+                        + "is five and the radius is one. Left margins one and right margins two give "
+                        + "unit gaps and quota one, so the four singletons are precisely the minimal "
+                        + "feasible sets. All parity aggregates are one. Every row score is minus two, "
+                        + "and the tick formula gives seven."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ComplementaryFillShift"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ComplementaryFillShift")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoverSearch"))
         ]));
 }
