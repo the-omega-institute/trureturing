@@ -1,4 +1,4 @@
-# Source 0769a643769d0d75bd69b1ceaac9b9749f13b6c0
+# Worker artifact adapter source 0769a643769d0d75bd69b1ceaac9b9749f13b6c0
 [tools."http:trureturing-omega-audit-profile"]
 version = "0.1.0-alpha.25.pr.865"
 bin = "trureturing-omega-audit-profile"
