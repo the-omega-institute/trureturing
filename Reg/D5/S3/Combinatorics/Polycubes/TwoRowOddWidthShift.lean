@@ -92,7 +92,7 @@ def oddShiftRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   realization := .source arena ⟨oddShiftFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ F b => F b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
