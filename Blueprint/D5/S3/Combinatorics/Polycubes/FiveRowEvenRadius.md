@@ -1,0 +1,34 @@
+# Five-Row Rounding at Even Radius
+
+## Abstract
+
+At even radius, the best rectangular grid score for a cover of at most five rows is the even floor of the real optimum.
+
+**Theorem 1.1 (Exact score on the original grid).**
+
+$$\begin{aligned}\operatorname{Cover}\left(M, D\right) \land \operatorname{Even}\left(r\right) \Rightarrow \operatorname{Reachable}\left(D\right) \land \exists x, \operatorname{MaxVertex}\left(x\right)\\\land U=\operatorname{Score}\left(x\right) \land P=2\left\lfloor\frac{U}{2}\right\rfloor \land \operatorname{LossValues}\left(U-P\right)\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/FiveRowEvenRadius.rectangle_even_floor` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take a rectangle at natural distance D and even natural radius r. Number its bilateral axes by a finite index set. Cover means that M consists of one to five feasible positive sets, and every feasible positive set contains a member of M.
+
+Use the occupied mixed membership patterns as coordinates, with aggregate box endpoints, signed row coefficients and the contribution from fixed unanimous patterns. Reachable means the original sign family is nonempty. MaxVertex means that x is an extreme point maximizing the score in the mixed box. U is its real score and P is the best score on the original parity grid. LossValues means that the difference is zero, two thirds, one or four thirds.
+
+At even radius the mixed endpoints and the common unanimous contribution are even. Subtract that contribution from the score and halve the score and mixed coordinates. The new box has integer endpoints and signed rows of zero offset. Every normalized vertex has a common denominator at most three.
+
+Orient each fractional coordinate so its scaled residue is one. A tight row now gives a congruence on its signs, and differences between tight rows act injectively on the fractional coordinates. Thirds require four fractional coordinates and five tight rows. Their two sign residues give two adjacent corner choices. Halves have either three or four fractional coordinates, for which a counting argument gives a corner avoiding the prohibited sign patterns. In each case a single corner reaches the floor in every row. Integral vertices already provide that corner.
+
+Doubling the selected corner and restoring the fixed coordinates gives legal aggregate parities. The exact rectangle threshold test transfers the resulting score to the original grid. Every grid score is even and at most U, so the score equals the even floor. The denominator bound gives the four possible losses. The even-radius assumption supplies the integer normalized endpoints and the common even grid scores.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/FiveRowEvenRadius.rectangle_even_floor`
+- Dependency: [D5/S3/Combinatorics/Polycubes/FiveRowVertex](FiveRowVertex.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/FourRowEvenRadius](FourRowEvenRadius.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/FourRowParityFill](FourRowParityFill.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/FourRowVertex](FourRowVertex.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/MembershipParityFill](MembershipParityFill.md)
