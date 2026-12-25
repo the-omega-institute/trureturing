@@ -33,8 +33,10 @@ def successes (p : Perm I) (S : Finset I) (b : I → Bool) : Finset I :=
 private def independent (p : Perm I) (T : Finset I) : Prop :=
   ∀ i ∈ T, p i ∉ T
 
+omit [DecidableEq I] in
 private theorem independent_feasible_iff (p : Perm I) (S T : Finset I) (h : T ⊆ S) :
     (∃ b : I → Bool, successes p S b = T) ↔ independent p T := by
+  classical
   constructor
   · rintro ⟨b,hb⟩ i hi hj
     have h₁ : i ∈ successes p S b := hb.symm ▸ hi
@@ -59,14 +61,23 @@ private theorem independent_iff_disjoint (p : Perm I) (T : Finset I) :
   · intro h i hi hh
     exact h hh (Finset.mem_map.mpr ⟨i,hi,rfl⟩)
 
-/-- All requested origins can be made to rise exactly when no origin is a requested successor. -/
-theorem feasible_iff (p : Perm I) (S T : Finset I) (h : T ⊆ S) :
-    (∃ b : I → Bool, successes p S b = T) ↔ Disjoint T (T.map p.toEmbedding) :=
-  (independent_feasible_iff p S T h).trans (independent_iff_disjoint p T)
+omit [DecidableEq I] in
+/-- The prescribed origins can be the entire rising edge set precisely when they lie in
+the selection and no origin is also a prescribed successor. -/
+theorem feasible_iff (p : Perm I) (S T : Finset I) :
+    (∃ b : I → Bool, successes p S b = T) ↔ T ⊆ S ∧ Disjoint T (T.map p.toEmbedding) := by
+  constructor
+  · rintro ⟨b,hb⟩
+    have ht : T ⊆ S := by rw [← hb]; exact Finset.filter_subset _ _
+    exact ⟨ht,(independent_iff_disjoint p T).mp
+      ((independent_feasible_iff p S T ht).mp ⟨b,hb⟩)⟩
+  · rintro ⟨ht,hd⟩
+    exact (independent_feasible_iff p S T ht).mpr ((independent_iff_disjoint p T).mpr hd)
 
+omit [DecidableEq I] in
 private theorem independent_of_successes (p : Perm I) (S : Finset I) (b : I → Bool) :
     independent p (successes p S b) :=
-  (independent_iff_disjoint p _).mpr ((feasible_iff p S _ (Finset.filter_subset _ _)).mp ⟨b,rfl⟩)
+  (independent_iff_disjoint p _).mpr ((feasible_iff p S _).mp ⟨b,rfl⟩).2
 
 private theorem card_bound_of_closed (p : Perm I) (T U : Finset I)
     (hU : ∀ i ∈ U, p i ∈ U) (ht : T ⊆ U) (hi : independent p T) :

@@ -30,16 +30,16 @@ private def rejected : Realization sig.{u} :=
 
 private abbrev arena : Arena where
   signature := sig.{u}
-  Law R := ∀ {I : Type u} [DecidableEq I] (p : Perm I) (S T : Finset I),
-    T ⊆ S → ((∃ b, successes p S b = T) ↔ Disjoint T (R.readout () ⟨I,p⟩ T))
+  Law R := ∀ {I : Type u} (p : Perm I) (S T : Finset I),
+    (∃ b, successes p S b = T) ↔ T ⊆ S ∧ Disjoint T (R.readout () ⟨I,p⟩ T)
 
 private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro hf
   let I := ULift.{u} (Fin 1)
   let x : I := ⟨0⟩
-  obtain ⟨b,hb⟩ := (hf (1 : Perm I) {x} {x} le_rfl).mpr (by
+  obtain ⟨b,hb⟩ := (hf (1 : Perm I) {x} {x}).mpr ⟨le_rfl, by
     change Disjoint ({x} : Finset I) ∅
-    simp)
+    simp⟩
   have hr := (Finset.mem_filter.mp (hb.symm ▸ Finset.mem_singleton_self x : x ∈ successes (1 : Perm I) {x} b)).2
   exact Bool.false_ne_true (hr.1.symm.trans hr.2)
 
@@ -77,10 +77,10 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutations.BinaryRiseBound
     definition := none
-    coordinates := #[0,2]
+    coordinates := #[0,1]
     readouts := #[{
-      path := #["body","body","body","body","body","body","arg","arg"]
-      stateBinder := 4
+      path := #["body","body","body","body","arg","arg","arg"]
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

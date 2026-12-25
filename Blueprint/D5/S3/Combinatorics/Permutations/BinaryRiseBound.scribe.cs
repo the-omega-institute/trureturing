@@ -24,7 +24,7 @@ internal sealed class BinaryRiseBoundDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "feasible_iff"), H("Exact Boolean realization"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("A prescribed subset of selected origins is the exact set of successes for some Boolean labeling if and only if it is disjoint from its image under the permutation.")),
+                    Paragraph(Text("A set is the exact set of successes for some Boolean labeling if and only if it lies in the selection and is disjoint from its image under the permutation.")),
                     Paragraph(Text("A common element would require both labels at one point. For a disjoint set and image, give the prescribed origins label false and every other point label true."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("first-selected-orbit-exit"),
