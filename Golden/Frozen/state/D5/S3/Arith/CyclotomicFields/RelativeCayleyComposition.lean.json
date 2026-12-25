@@ -1,0 +1,1 @@
+{"statement_id":"sha256:2c6d706ad1fac148087a244229770e957df2c9fafb1fe9fd3a69e026a5def021","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),16:CyclotomicFields),25:RelativeCayleyComposition),34:relative_cayley_composition_kernel)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
