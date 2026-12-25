@@ -338,9 +338,8 @@ private theorem boxRoot_onLine {m Q : Nat} (active : Finset (Fin m))
   funext j
   apply Fin.ext
   change backAlong active (fun i => (x i).val) (boxLinePosition active nonempty x) j = _
-  rw [boxLinePosition_onLine active nonempty root p x start line, ← line,
-    backAlong_onLine _ _ _ _ le_rfl, Nat.sub_self]
-  simp [onLine]
+  unfold boxLinePosition
+  rw [← line, backAlong_root active nonempty start]
 
 private theorem stepHeights_lookup_line {m Q : Nat} (index : Box m Q ≃ Fin ((Q + 1)^m))
     (active : Finset (Fin m)) (nonempty : active.Nonempty) (cap : Nat)
@@ -873,9 +872,10 @@ private theorem sumColumnVisitBudget_le {m : Nat} (Q : Nat) (cols : List (Differ
       Nat.add_mul, Nat.add_comm (6 * rest.length * (Q + 1) ^ m)]
     omega
 
-/-- The visit budget counts line directories and output entries, four passes over line
-positions, and the initial and final tables. Each positional visit can involve several
-coordinates. -/
+/-- Count table initialization, each group's directory and output entries, four passes
+over each nonzero group's lines, and one final read of each height. For a zero direction,
+count its one update pass. Group construction, index generation, candidate collection and
+reduction, coordinate work, and arithmetic bit costs are outside this budget. -/
 noncomputable def compactVisitBudget {k m : Nat} (r : Nat)
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) : Nat :=
   let Q := k * (r / 2)
@@ -883,8 +883,8 @@ noncomputable def compactVisitBudget {k m : Nat} (r : Nat)
     SignedColumn.orient
   2 * (Q + 1) ^ m + (cols.map (fun c => columnVisitBudget Q c.active)).sum
 
-/-- The smaller table returns the reference tick. The bound counts positional visits
-in the table passes at radius `r`, for `m + 1` enumerated rows. -/
+/-- The smaller table returns the reference tick. The bound applies to the passes
+specified by `compactVisitBudget` at radius `r`, for `m + 1` enumerated rows. -/
 theorem compact_rectangle_tick_spec {k m : Nat} (D r : Nat)
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) :
     compactRectangleTick D r M rows = rectangleTick D r M rows ∧

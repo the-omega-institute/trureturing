@@ -20,7 +20,7 @@ Orient each signed column to make its first entry positive. A reversed column co
 
 For each nonzero difference step, partition the box into lines parallel to the step. Subtract the old height from its position and take the clipped window minimum on each line. Subtracting this value from the new position gives the greatest predecessor height plus its legal step count.
 
-Let Q be the number of bilateral axes times the integer part of half the radius. For m plus one enumerated rows the box has (Q + 1) to the power m positions. A nonzero group uses four passes over the partitioned lines, one directory and one output pass over the box. A zero difference step adds the capacity at each stored state. The bound also includes the initial table and the final score pass. It counts table positions. Integer bit costs and measured elapsed time are separate.
+Let Q be the number of bilateral axes times the integer part of half the radius. For m plus one enumerated rows the box has (Q + 1) to the power m positions. A nonzero group uses four passes over the partitioned lines, one directory and one output pass over the box. A zero difference step adds the capacity at each stored state in one pass. The bound includes initialization and one final read of each height. Group construction, index generation, collection and reduction of candidate scores, coordinate work, and integer bit costs are accounted for separately.
 
 **Theorem 1.2 (The compact evaluator returns tick seven for the four singletons).**
 

@@ -38,9 +38,10 @@ internal sealed class CompactGroupedFillTickDocument : IScribeDocumentDefinition
                         + "radius. For m plus one enumerated rows the box has (Q + 1) to the power m "
                         + "positions. A nonzero group uses four passes over the partitioned lines, "
                         + "one directory and one output pass over the box. A zero difference step "
-                        + "adds the capacity at each stored state. The bound also includes the "
-                        + "initial table and the final score pass. It counts table positions. "
-                        + "Integer bit costs and measured elapsed time are separate."))),
+                        + "adds the capacity at each stored state in one pass. The bound includes "
+                        + "initialization and one final read of each height. Group construction, "
+                        + "index generation, collection and reduction of candidate scores, "
+                        + "coordinate work, and integer bit costs are accounted for separately."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("four-singletons-tick-two"),
