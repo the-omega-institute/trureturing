@@ -14,7 +14,7 @@ $$\begin{aligned}\operatorname{Cover}\left(M, D\right) \land \operatorname{Even}
 
 *Commentary.*
 
-Take a rectangle at natural distance D and even natural radius r. Number its bilateral axes by a finite index set. A cover M consists of one to four feasible positive sets, and every feasible positive set contains one of them. The number of occupied mixed membership patterns is arbitrary.
+Take a rectangle at natural distance D and even natural radius r. Number its bilateral axes by a finite index set. A cover M consists of one to four feasible positive sets, and every feasible positive set contains one of them. Each mixed pattern is a nonempty proper subset of the cover, so at most fourteen can occur with four rows.
 
 Use one coordinate for each mixed pattern, with the aggregate coordinate bounds, the membership signs and the unanimous endpoint contributions. Reachable says the original sign family is nonempty. MaxVertex says x is an extreme point maximizing the score in this real polyhedron. Its score is Score(x), P is the original grid optimum and Coordinates(x,z) identifies the mixed coordinates with an integer vector z.
 

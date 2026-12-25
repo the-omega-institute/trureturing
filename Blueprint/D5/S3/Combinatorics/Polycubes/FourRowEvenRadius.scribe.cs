@@ -22,8 +22,8 @@ internal sealed class FourRowEvenRadiusDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Take a rectangle at natural distance D and even natural radius r. Number its bilateral "
                     + "axes by a finite index set. A cover M consists of one to four feasible positive sets, "
-                    + "and every feasible positive set contains one of them. The number of occupied mixed "
-                    + "membership patterns is arbitrary.")),
+                    + "and every feasible positive set contains one of them. Each mixed pattern is a nonempty "
+                    + "proper subset of the cover, so at most fourteen can occur with four rows.")),
                 Paragraph(Text(
                     "Use one coordinate for each mixed pattern, with the aggregate coordinate bounds, "
                     + "the membership signs and the unanimous endpoint contributions. Reachable says "
