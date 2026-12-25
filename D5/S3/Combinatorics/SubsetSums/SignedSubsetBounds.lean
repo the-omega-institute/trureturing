@@ -859,14 +859,9 @@ theorem direction_bounds (u v : Ground → K) (r a b : Ground) :
   · by_cases ha : missed u v a = 0
     · let J := (univ.erase r).erase a
       have hJ : 4 ≤ J.card := by
-        dsimp only [J]
-        have h₀ : (univ.erase r).card = 5 := by
-          rw [card_erase_of_mem (mem_univ r),card_univ]
-          decide
-        by_cases hm : a ∈ univ.erase r
-        · rw [card_erase_of_mem hm,h₀]
-        · rw [erase_eq_of_notMem hm,h₀]
-          decide
+        have h₀ : (univ.erase r : Finset Ground).card = 5 := by simp
+        have h : (univ.erase r : Finset Ground).card - 1 ≤ J.card := pred_card_le_card_erase
+        omega
       have hc : J.card * 3 ≤ ∑ i ∈ univ.erase r, missed u v i := by
         calc
           J.card * 3 = ∑ _ ∈ J, 3 := by simp
@@ -877,12 +872,10 @@ theorem direction_bounds (u v : Ground → K) (r a b : Ground) :
     · omega
   · intro hab
     by_cases ha : missed u v a = 0
-    · have h := zero_direction u v hab ha
-      omega
-    · by_cases hb : missed u v b = 0
-      · have h := zero_direction u v hab.symm hb
-        omega
-      · omega
+    · exact le_trans (by decide : 2 ≤ 3) (by simpa [ha] using zero_direction u v hab ha)
+    by_cases hb : missed u v b = 0
+    · exact le_trans (by decide : 2 ≤ 3) (by simpa [hb] using zero_direction u v hab.symm hb)
+    omega
 
 private def sharpU (a b : Ground) (i : Ground) : K :=
   2 - (if i = a then 7 else 0) + (if i = b then 2 else 0)
@@ -980,9 +973,7 @@ theorem simultaneous_sharpness (r : Ground) :
       (∃ p : Ground, r ≠ p ∧ ∀ i, missed u v i = if i = r ∨ i = p then 4 else 1) := by
   classical
   let p := r + 1
-  have hp : r ≠ p := by
-    have h : ∀ i : Ground, i ≠ i+1 := by decide
-    exact h r
+  have hp : r ≠ p := (by decide : ∀ i : Ground, i ≠ i+1) r
   let D : Finset Ground := univ \ ({r,p} : Finset Ground)
   have hc := outside_pair_card r p hp
   have h2 : 2 ≤ D.card := by dsimp only [D]; omega
@@ -997,12 +988,11 @@ theorem simultaneous_sharpness (r : Ground) :
   have hd : (univ.erase r).erase p = D := by ext i; simp [D]; grind
   have hsum : (∑ i ∈ univ.erase r, missed u v i) = 8 := by
     rw [← sum_erase_add _ _ (mem_erase.mpr ⟨hp.symm,mem_univ p⟩), hd,hp']
-    have he : (∑ _ ∈ D, (1 : ℕ)) = 4 := by simp [D,hc]
-    have hs : (∑ i ∈ D, missed u v i) = ∑ _ ∈ D, (1 : ℕ) := by
-      apply sum_congr rfl
-      intro i hi
-      rw [hdir,ite_eq_right (by simpa [D] using hi)]
-    rw [hs, he]
+    calc
+      (∑ i ∈ D, missed u v i) + 4 = (∑ _ ∈ D, (1 : ℕ)) + 4 := by
+        congr 1
+        exact sum_congr rfl fun i hi => (hdir i).trans (ite_eq_right (by simpa [D] using hi))
+      _ = 8 := by simp [D,hc]
   have hdiff := sum_missed u v r
   rw [hsum] at hdiff
   exact ⟨u,v,a,b,hab,count_sharp_sets r p hp,by omega,hsum,by rw [hsum,ha'],by rw [ha',hb'],⟨p,hp,hdir⟩⟩
