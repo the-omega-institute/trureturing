@@ -208,5 +208,80 @@ def roundingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   familyRecord := none
   options := #[]
 
+universe u
+
+private abbrev fixedSignature := Reg.Support.SingleDependentReadout.signature Unit
+  (fun _ => ℕ) (fun _ => ℕ)
+
+private def fixedActual : Realization fixedSignature :=
+  realize fixedSignature (fun _ _ r => r) (fun e => nomatch e)
+
+private def fixedZero : Realization fixedSignature :=
+  realize fixedSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem fixedDepends : ObservationalDependence fixedSignature fixedActual := by
+  intro i
+  exact ⟨(), 0, 1, by simp [fixedActual, fixedSignature, realize]⟩
+
+private abbrev fixedArena : Arena where
+  signature := fixedSignature
+  Law T := ∀ {ι : Type u} [Fintype ι] [DecidableEq ι]
+    (M : Finset (Finset ι)) (r : ℕ) (S : Finset ι) (_ : S ∈ M)
+    (y : Finset (Finset ι) → ℤ)
+    (_ : ∀ W ∈ groups M, low M r W ≤ y W ∧ y W ≤ high M r W),
+    (∑ W ∈ groups M, coefficient S W * y W) ≤
+      (∑ W ∈ mixed M, coefficient S W * y W) +
+        ∑ W ∈ groups M \ mixed M, coefficient S W * fixedValue M (T.readout () () r) W
+
+private theorem fixedZeroFails : ¬ fixedArena.{u}.Law fixedZero := by
+  intro h
+  let S : Finset (ULift.{u} Unit) := {⟨()⟩}
+  let M : Finset (Finset (ULift.{u} Unit)) := {S}
+  have hg : groups M = {M} := by decide
+  have hm : mixed M = ∅ := by decide
+  have hy : ∀ W ∈ groups M, low M 2 W ≤ 2 ∧ 2 ≤ high M 2 W := by decide
+  have he := h M 2 S (by simp [M]) (fun _ => 2) hy
+  norm_num [fixedZero, fixedSignature, realize, hg, hm, fixedValue, high, coefficient, M] at he
+
+def fixedFamily : Registration fixedArena.{u} (type_of% @fixed_mono.{u}) where
+  actual := fixedActual
+  bridge := Iff.rfl
+  variation := ⟨@fixed_mono.{u}, fixedZero, fixedZeroFails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ fixedZeroFails
+  dependence := fixedDepends
+
+def fixedRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fixed_mono.{u}) (Realization fixedSignature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.Polycubes.MembershipParityFill.fixed_mono.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.MembershipParityFill.fixedFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨fixedArena.{u}⟩
+  objectArena := .source ⟨fixedArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source fixedArena.{u} ⟨fixedFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize fixedSignature (fun _ _ r => r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.MembershipParityFill
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "arg", "body", "arg", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Combinatorics.Polycubes.MembershipParityFill

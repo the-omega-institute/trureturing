@@ -22,7 +22,8 @@ namespace D5.S3.Combinatorics.Polycubes.MembershipParityFill
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-private def mask (M : Finset (Finset ι)) (i : ι) : Finset (Finset ι) :=
+/-- The rows in the family containing a given axis. -/
+def mask (M : Finset (Finset ι)) (i : ι) : Finset (Finset ι) :=
   M.filter (fun S => i ∈ S)
 
 /-- Occupied membership patterns of the numbered axes. -/
@@ -361,7 +362,7 @@ def fixedValue (M : Finset (Finset ι)) (r : ℕ) (W : Finset (Finset ι)) : ℤ
 
 private lemma mixed_subset (M : Finset (Finset ι)) : mixed M ⊆ groups M := filter_subset _ _
 
-private lemma fixed_mono (M : Finset (Finset ι)) (r : ℕ) (S : Finset ι) (hS : S ∈ M)
+lemma fixed_mono (M : Finset (Finset ι)) (r : ℕ) (S : Finset ι) (hS : S ∈ M)
     (y : Finset (Finset ι) → ℤ)
     (hy : ∀ W ∈ groups M, low M r W ≤ y W ∧ y W ≤ high M r W) :
     (∑ W ∈ groups M, coefficient S W * y W) ≤
