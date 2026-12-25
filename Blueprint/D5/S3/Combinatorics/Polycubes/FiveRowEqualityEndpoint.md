@@ -26,9 +26,9 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityEndpoint.recognize
 
 *Commentary.*
 
-Consider a maximizing tight point of a box with integer endpoints. The four fractional coordinates have nearest-integer distances one sixth, one third, one third, and one third. Oriented from the nearest integers toward the fractional coordinates, their five rows have signs --++, -+-+, -++-, +---, and ++++. Every other coordinate is at an endpoint of a positive-width interval and has a signed inward column.
+Consider a box with integer endpoints and five affine rows with integer constant terms. The point maximizes the minimum of the five rows, and all five rows attain that minimum at the point. The four fractional coordinates have nearest-integer distances one sixth, one third, one third, and one third. Oriented from the nearest integers toward the fractional coordinates, their five rows have signs --++, -+-+, -++-, +---, and ++++. Every other coordinate is at an endpoint of a positive-width interval and has a signed inward column.
 
-A threshold is at most the original grid optimum exactly when some legal integer point in the normalized box reaches it on every row, after doubling the row value and adding the original score offset.
+Assume the original grid optimum and the original score offset are integers. For every integer threshold, that threshold is at most the original grid optimum exactly when some integer point of the box reaches it on every row after the row value is doubled and the original score offset is added.
 
 At the nearest integer point for the four fractional coordinates, the row offsets relative to the floor of the normalized optimum are zero, zero, zero, one, and minus one. Row weights one, one, one, two, and one annihilate the four fractional columns. A positive-weight inward move could be combined with changes in the fractional coordinates to increase every row, contradicting optimality.
 
