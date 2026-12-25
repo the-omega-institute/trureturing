@@ -94,7 +94,7 @@ internal sealed class FiveRowSharpRoundingDocument : IScribeDocumentDefinition
             Seq(Apply("Cover", m, d), Sp, Land, Sp, Apply("Radius", r), Sp, Rightarrow, Sp,
                 Apply("Reachable", d), Sp, Land, Sp, Exists, Sp, x, Comma, Sp, Apply("MaxVertex", x)),
             Seq(Land, Sp, u, Eq, Apply("Score", x), Sp, Land, Sp,
-                D(0), Le, u, Minus, p, Le, new Formula.Fraction(D(7), D(3)))
+                D(0), Sp, Le, Sp, u, Minus, p, Sp, Le, Sp, new Formula.Fraction(D(7), D(3)))
         ]));
     }
 
@@ -102,7 +102,7 @@ internal sealed class FiveRowSharpRoundingDocument : IScribeDocumentDefinition
     {
         var u = F.Id("U");
         var p = F.Id("P");
-        return Disp(Seq(u, Eq, new Formula.Fraction(D(10), D(3)), Sp,
+        return Disp(Seq(u, Eq, new Formula.Fraction(D(1, 0), D(3)), Sp,
             Land, Sp, p, Eq, D(1)));
     }
 }
