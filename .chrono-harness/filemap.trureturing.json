@@ -236,6 +236,7 @@
     {"path": "Meta/ci-compute-run/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/ci-path-selection/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/ci-selected-jobs/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},
+    {"path": "Meta/ci-source-paths.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/ci-unit-definition/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/ci-units.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/clean-lanes/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},

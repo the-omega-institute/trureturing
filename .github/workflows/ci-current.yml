@@ -140,17 +140,21 @@ jobs:
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
         run: |
-          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" bash -euo pipefail <<'BASH'
+          chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
-      - name: Select the generation transport tests
-        id: generation_tests
-        shell: bash
-        run: |
-          if grep -zEq '^(Meta/(publisher-dispatch|report-publisher-facts|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(bind-compiler-checkpoints|test-scoped-report-entry)\.sh$|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
-            echo "selected=true" >> "$GITHUB_OUTPUT"
-          fi
+          chrono-ci select-path-units "$CI_CHANGED_PATHS_FILE" < Meta/ci-source-paths.json |
+            jq -ers '
+              if length == 1 and (.[0] | type == "object"
+                and keys == ["cleanup", "generation", "omega", "overlay", "unit-worker"]
+                and all(.[]; type == "boolean"))
+              then .[0] | to_entries[] | "\(.key)=\(.value)"
+              else error("invalid source selection")
+              end
+            ' >> "$GITHUB_OUTPUT"
+          BASH
       - name: Check out the pinned Release test fixture
-        if: steps.generation_tests.outputs.selected == 'true'
+        if: steps.entry.outputs.generation == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-harness-lean
@@ -164,9 +168,13 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         env:
-          GENERATION_TESTS: ${{ steps.generation_tests.outputs.selected }}
+          CLEANUP_TESTS: ${{ steps.entry.outputs.cleanup }}
+          OMEGA_TESTS: ${{ steps.entry.outputs.omega }}
+          UNIT_WORKER_TESTS: ${{ steps.entry.outputs.unit-worker }}
+          OVERLAY_TESTS: ${{ steps.entry.outputs.overlay }}
+          GENERATION_TESTS: ${{ steps.entry.outputs.generation }}
         run: |
-          if grep -zEq '^\.github/(scripts/(test-)?release-asset-cleanup\.py|workflows/(ci-current|ci-report-deployment)\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+          if [[ "$CLEANUP_TESTS" == true ]]; then
             python3 -B .github/scripts/test-release-asset-cleanup.py
           fi
           if [[ "$GENERATION_TESTS" == true ]]; then (
@@ -189,7 +197,7 @@ jobs:
             bash .github/scripts/test-scoped-report-entry.sh "$workspace"
             python3 -B .github/scripts/test-seed-final-reports.py
           ); fi
-          if grep -zEq '^(Meta/compiler-ready/mise\.toml|Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-artifacts|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-(worker-charge|prepare-allowance|final-balance|worker-seal|audit-(upload|collection|restore))/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_command|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if [[ "$OMEGA_TESTS" == true ]]; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
@@ -197,10 +205,10 @@ jobs:
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$RUNNER_TEMP/omega-product-toolchain-path"
             PATH="$(tail -n 1 "$RUNNER_TEMP/omega-product-toolchain-path"):$PATH" python3 -B .github/scripts/test-omega-current-products.py
           fi
-          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake|omega_package)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if [[ "$UNIT_WORKER_TESTS" == true ]]; then
             python3 -B src/D5Checks/test_unit_worker.py
           fi
-          if grep -zEq '^(src/D5Checks/(host_lake|omega_package|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+          if [[ "$OVERLAY_TESTS" == true ]]; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Read the pinned .NET SDK version
