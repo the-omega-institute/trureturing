@@ -99,7 +99,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutations.SharedScoreCycleBound
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
       stateBinder := 4
@@ -114,7 +114,7 @@ end Feasibility
 
 namespace SharpBound
 
-private abbrev sig := signature Inputs.{u} Rows (fun _ => ℕ)
+private abbrev sig := signature (Type u) Finset (fun _ => ℕ)
 
 private def actual : Realization sig.{u} :=
   realize sig (fun _ _ S => S.card) (fun e => nomatch e)
@@ -124,12 +124,12 @@ private def rejected : Realization sig.{u} :=
 
 private abbrev arena : Arena where
   signature := sig.{u}
-  Law R := ∀ {I : Type u} [F : Fintype I] [L : LinearOrder I] (σ : Perm I)
+  Law R := ∀ {I : Type u} [Fintype I] [LinearOrder I] (σ : Perm I)
     (S : Finset I) (_hm : S ⊆ σ.support),
     (∀ b : I → I → ℝ, ∀ v : I → ℝ,
       (successes σ S b v).card ≤ S.card - (fullCycles σ S).card) ∧
     ∃ b : I → I → ℝ, ∃ v : I → ℝ,
-      (successes σ S b v).card = R.readout () ⟨I, F, L, σ⟩ S - (fullCycles σ S).card
+      (successes σ S b v).card = R.readout () I S - (fullCycles σ S).card
 
 private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro h
@@ -144,7 +144,7 @@ def source : Registration arena.{u} (type_of% @sharp_success_bound.{u}) where
   sensitivity := sensitivity arena.Law actual rejected bad
   dependence := by
     intro _
-    refine ⟨⟨Test.{u}, inferInstance, inferInstance, testSwap⟩, ∅, {⟨0⟩}, ?_⟩
+    refine ⟨Test.{u}, ∅, {⟨0⟩}, ?_⟩
     change (∅ : Finset Test.{u}).card ≠ ({⟨0⟩} : Finset Test.{u}).card
     simp
 
@@ -170,7 +170,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutations.SharedScoreCycleBound
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg", "arg", "body",
         "arg", "body", "arg", "fn", "arg"]
