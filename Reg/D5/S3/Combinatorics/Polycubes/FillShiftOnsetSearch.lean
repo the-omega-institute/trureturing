@@ -2,6 +2,8 @@ import D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
+/-! Observations of the positive first stable width selected by the search. -/
+
 namespace Reg.D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch
 
 open _root_.D5.S3.Combinatorics.Polycubes.CooperativeFillTime
@@ -28,6 +30,7 @@ private def zeroWidth : Realization widthSignature :=
 private theorem width_depends : ObservationalDependence widthSignature firstWidth := by
   intro _
   refine ⟨(), (1, 0), (2, 0), ?_⟩
+  change (1 : ℕ) ≠ 2
   decide
 
 private abbrev rectangleArena : Arena where
@@ -67,7 +70,8 @@ def rectangleFamily : Registration rectangleArena (type_of% @rectangle_four_onse
 
 def rectangleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@rectangle_four_onset) (Realization widthSignature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch.rectangle_four_onset.__information_unit
+  unitName := Lean.Name.str
+    `D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch.rectangle_four_onset "__information_unit"
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch.rectangleFamily
   realizationSource := none
   generated := false
@@ -116,7 +120,8 @@ def starFamily : Registration starArena (type_of% @star_and_triple_onset) where
 
 def starRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     star_and_triple_onset (Realization widthSignature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch.star_and_triple_onset.__information_unit
+  unitName := Lean.Name.str
+    `D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch.star_and_triple_onset "__information_unit"
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch.starFamily
   realizationSource := none
   generated := false
@@ -136,10 +141,17 @@ def starRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     owner := `D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch
     definition := none
     coordinates := #[]
-    readouts := #[{path := #["fn", "arg"], stateBinder := 0, functionOperand := false,
-      stateOperand := some #["arg"], booleanPredicate := false}] }
+    readouts := #[{
+      path := #["fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+end
+
 
 end Reg.D5.S3.Combinatorics.Polycubes.FillShiftOnsetSearch
