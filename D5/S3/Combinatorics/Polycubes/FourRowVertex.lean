@@ -42,7 +42,9 @@ private theorem det3_parity :
   decide
 
 
-private theorem integer_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (b : Fin n → ℤ)
+/-- Any multiple of the determinant clears an integer matrix solution and scales
+the integer equation by the same factor. -/
+theorem integer_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (b : Fin n → ℤ)
     (x : Fin n → ℝ) (hx : (A.map (Int.castRingHom ℝ)) *ᵥ x = fun i => (b i : ℝ))
     (m : ℤ) (hd : A.det ∣ m) :
     ∃ z : Fin n → ℤ, (∀ i, (m:ℝ)*x i = z i) ∧ A *ᵥ z = fun i => m*b i := by
@@ -121,8 +123,8 @@ open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- The active normals of the lower, upper and score inequalities annihilate the displacement. -/
-private theorem active_kernel_zero
+/-- A displacement vanishes if it fixes the endpoints and preserves the tight score rows. -/
+theorem active_kernel_zero
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (x : Option ι → ℝ) (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ)
     (d : Option ι → ℝ)
@@ -175,7 +177,9 @@ private theorem active_kernel_zero
     rw [hscore] at hj ⊢
     exact sub_eq_zero.mpr (htight j (by linarith))
 
-private theorem active_row_differences
+/-- On the interior coordinates, the differences between tight rows and a reference
+row act injectively at an extreme point. -/
+theorem active_row_differences
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (x : Option ι → ℝ) (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ)
     (j₀ : κ) :
