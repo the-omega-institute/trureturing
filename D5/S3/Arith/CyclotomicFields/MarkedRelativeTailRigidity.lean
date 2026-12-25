@@ -35,7 +35,7 @@ private theorem power_comm {A : Type*} [AddCommGroup A]
     change H (Y (powerHom Y n a))=Y (powerHom Y n (H a))
     rw [hc,ih]
 
-private theorem orbit_intertwine {A : Type*} [AddCommGroup A]
+theorem orbit_intertwine {A : Type*} [AddCommGroup A]
     (S H : A →+ A) (hc : ∀ a, H (S a)=S (H a))
     (b : A) (w : List (ℕ × ℤ)) :
     H (orbitWord S b w)=orbitWord S (H b) w := by
