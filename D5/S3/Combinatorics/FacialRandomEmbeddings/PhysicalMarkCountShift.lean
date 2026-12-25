@@ -42,7 +42,7 @@ private theorem multinomial_factorial (s c b a z : ℕ) (hs : c+b+a+z=s) :
           (((s-c-b).choose a:ℚ)*a.factorial*z.factorial)) := by ring
     _ = _ := by rw [h3,h2,h1]
 
-private theorem countMass_factorial (s c b a z : ℕ) (hs : c+b+a+z=s) :
+theorem countMass_factorial (s c b a z : ℕ) (hs : c+b+a+z=s) :
     countMass s c b a z=
       (s.factorial:ℚ)*(8:ℚ)^c*16^b*8^a*14^z/
         ((c.factorial:ℚ)*(b.factorial:ℚ)*(a.factorial:ℚ)*(z.factorial:ℚ)) := by
@@ -53,7 +53,7 @@ private theorem countMass_factorial (s c b a z : ℕ) (hs : c+b+a+z=s) :
 /-- Replacing two excess-one marks by one excess-two and one zero mark
 transports the exact physical count weight. The denominator is the
 number of zero marks in the destination class. -/
-private theorem double_count_shift (s c b a z : ℕ) (hs : c+b+(a+2)+z=s) :
+theorem double_count_shift (s c b a z : ℕ) (hs : c+b+(a+2)+z=s) :
     (b+1:ℚ)*countMass s c (b+1) a (z+1)=
       (7/2:ℚ)*(a+2)*(a+1)*countMass s c b (a+2) z/(z+1) := by
   rw [countMass_factorial s c (b+1) a (z+1) (by omega),
