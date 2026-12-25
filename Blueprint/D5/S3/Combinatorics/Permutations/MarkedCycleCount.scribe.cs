@@ -69,6 +69,6 @@ internal sealed class MarkedCycleCountDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("For a carrier of size at least four, sum over the cycle length and the positive directed gap in the common-cycle case, or over the two ordered lengths in the distinct-cycle case. Every class contributes n!.")),
                     Paragraph(Text("The common-cycle keys are increasing pairs of positions, with the unique key for a cycle of length two removed. The separated common-cycle keys shift to increasing pairs with four fewer available positions. The ordered lengths in distinct cycles also index increasing pairs on that smaller set, by recording the first length and the total length with the respective offsets.")),
-                    Paragraph(Text("The two separated counts are equal. Six distinct neighborhood entries require at least six ambient labels. The total formula starts at four labels. On three labels the two oriented three-cycles give twelve ordered marked permutations, while the displayed coefficient would give eighteen."))),
+                    Paragraph(Text("The two separated counts are equal. Six distinct neighborhood entries require at least six ambient labels. The total n! times (n² + 9 − 5n) holds for n at least four. At n equal to three it gives eighteen, while the two oriented three-cycles give twelve ordered marked permutations."))),
                 DescribeRole.Theorem))));
 }
