@@ -15,7 +15,6 @@ open LeanInformationAudit
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-open private Scalar from D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
 open private ResetWreathSubmonoid ResetWreathInclusion ResetWreathQuotient from
   D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
 
@@ -430,4 +429,81 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 end ChapterDivisor
 
 end
+
+namespace AffineEvaluation
+
+open private axes affineCoordinates from D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
+
+private abbrev axisSignature : Signature :=
+  signature FiniteAffine.Affine (fun _ => Cell) (fun _ => Fin 3 → Fin 4)
+
+private def actual : Realization axisSignature :=
+  realize axisSignature (fun _ f x => axes (FiniteAffine.eval f x)) (fun e => nomatch e)
+
+private def erased : Realization axisSignature :=
+  realize axisSignature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := axisSignature
+  Law R := ∀ (f : FiniteAffine.Affine) (x : Cell) (i : Fin 3),
+    affineCoordinates f i (fieldDigit (axes x i)) = fieldDigit (R.readout () f x i)
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have eq := (h FiniteAffine.identity (1, 0, 0) 0).symm.trans
+    (affineCoordinates_eval FiniteAffine.identity (1, 0, 0) 0)
+  rw [FiniteAffine.eval_identity] at eq
+  exact Fin.zero_ne_one (fieldDigit.injective (show fieldDigit 0 = fieldDigit 1 from eq))
+
+private theorem actual_dependence : ObservationalDependence axisSignature actual := by
+  rintro ⟨⟩
+  refine ⟨FiniteAffine.identity, (0, 0, 0), (1, 0, 0), ?_⟩
+  intro eq
+  change axes (FiniteAffine.eval FiniteAffine.identity (0, 0, 0)) =
+    axes (FiniteAffine.eval FiniteAffine.identity (1, 0, 0)) at eq
+  simp only [FiniteAffine.eval_identity] at eq
+  exact Fin.zero_ne_one (congrFun eq 0)
+
+def family : Registration arena (type_of% @affineCoordinates_eval) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@affineCoordinates_eval, erased, erased_fails⟩
+  sensitivity := sensitivity arena.Law actual erased erased_fails
+  dependence := actual_dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@affineCoordinates_eval) (Realization axisSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.affineCoordinates_eval.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder.AffineEvaluation.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize axisSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "arg", "fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[{ name := `autoImplicit, value := .bool false },
+    { name := `relaxedAutoImplicit, value := .bool false }]
+
+end AffineEvaluation
+
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.AffineGroupOrder
