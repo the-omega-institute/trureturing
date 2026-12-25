@@ -1,5 +1,6 @@
 """Selection and dispatch tests with a mocked portable adapter."""
 
+from fnmatch import fnmatchcase
 import importlib.util
 import json
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import Mock, call, patch
 
@@ -642,25 +644,50 @@ jobs:
         self.assertEqual(result.returncode, expected, result.stdout)
 
     def test_release_and_shared_inputs_are_registered_for_omega(self):
-        # The detector owns pattern matching. Each shared input has an explicit host registration.
+        # Check host data against independent input examples. Chrono owns the classifier.
         registry = json.loads((consumer.ROOT / "Meta/ci-units.json").read_bytes())
         self.assertIn("omega-consumer", registry["units"])
         self.assertNotIn("omega", registry["units"])
-        registered = set()
+        included, excluded = set(), set()
         section = None
         for rule in registry["CI_UNITS"]:
             if rule.startswith("["):
                 section = rule
             elif section in {"[*]", "[omega-consumer]"}:
-                registered.add(rule)
-        self.assertFalse((consumer.RELEASE_INPUTS | consumer.SHARED) - registered)
-        self.assertIn("!src/D5Checks/test_*.py", registered)
-        self.assertNotIn(".github/scripts/test-omega-ci-workers.py", registered)
+                if rule.startswith("!"):
+                    excluded.add(rule[1:])
+                else:
+                    included.add(rule)
+        inputs = consumer.RELEASE_INPUTS | consumer.SHARED
+        self.assertFalse(inputs - included)
+        self.assertTrue({"D5/*.lean", "Reg/*.lean", "Trureturing.lean", "src/D5Checks/*.py"} <= included)
+        for path in sorted(inputs | {"D5/Pure.lean", "Reg/Example.lean", "Trureturing.lean",
+                                     "src/D5Checks/pure_mathlib.py"}):
+            with self.subTest(path=path):
+                self.assertFalse([rule for rule in excluded if fnmatchcase(path, rule)])
+        self.assertIn("src/D5Checks/test_*.py", excluded)
+        for path in (".github/scripts/test-omega-ci-workers.py", "Blueprint/Example.md"):
+            with self.subTest(path=path):
+                self.assertFalse([rule for rule in included if fnmatchcase(path, rule)])
         self.assertIn("Meta/omega-worker-artifacts/mise.toml", consumer.SHARED)
         for path in sorted(consumer.SHARED):
             with self.subTest(path=path):
                 self.assertEqual(consumer.select(self.graph, self.eligible, [path]),
                                  consumer.select(self.graph, self.eligible, None))
+
+    def test_omega_selection_requires_filemap_and_matching_unit_identity(self):
+        with (consumer.ROOT / "Meta/ci-selected-jobs/mise.toml").open("rb") as profile:
+            policy = json.loads(tomllib.load(profile)["env"]["CHRONO_JOB_POLICY"])
+        self.assertEqual(policy["detector"], "detect")
+        self.assertEqual(policy["identity_output"], "unit")
+        self.assertIn("chrono-filemap", policy["required"])
+        self.assertIn("rust-verification", policy["required"])
+        self.assertNotIn("omega-consumer", policy["required"])
+        self.assertNotIn("omega-consumer", policy["prerequisites"])
+        self.assertFalse({"omega-consumer", "chrono-filemap", "rust-verification"} &
+                         set(policy.get("excluded", [])))
+        self.assertEqual(policy["prerequisites"]["source"], {
+            "unit": "current", "outputs": {"source_status": "accepted", "continuation": "true"}})
 
     def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
         paths = ["D5/Pure.lean"]
