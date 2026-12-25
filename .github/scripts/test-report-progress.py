@@ -2292,6 +2292,51 @@ class ProgressTest(unittest.TestCase):
                     self.assertEqual(error.exception.returncode, 12)
                     self.assertEqual(error.exception.cmd, command)
 
+    def test_prebuilt_transcript(self):
+        runtime = progress._standalone_wave_reader()
+        commands = progress.subprocess.check_output([runtime, "--help"], text=True).split()
+        if ("report-prebuilt-misses" not in commands
+                and not progress.os.environ.get("TRURETURING_REPORT_PREBUILT_MISSES")):
+            self.skipTest("The pinned publisher uses legacy Python classification")
+        self.assertIn("report-prebuilt-misses", commands)
+        reader = progress._archive_checks(runtime)
+        failure = "error: target is out-of-date and needs to be rebuilt\n"
+        header = "".join(f"✖ [٢/३] Building {n}\n{failure}" for n in ("A", "A", "B"))
+        summary = "Some required targets logged failures:\n- B\n- A\n- A\nerror: build failed\n"
+        transcript = header + summary
+        self.assertEqual(reader("report-prebuilt-misses", transcript), ["B", "A", "A"])
+        command = [sys.executable, "-c",
+                   "import sys; sys.stdout.buffer.write(b'\\xff' + sys.stdin.buffer.read()); sys.exit(12)"]
+        limit = 2 * 1024**2
+        with patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=runtime):
+            for text, size, hit in [
+                ("error: other\n" + transcript, None, False),
+                (header + summary.replace("- B", "- C"), None, False),
+                (header + summary.replace("- A", "- B", 1), None, False),
+                (transcript, limit - 1, True),
+                (transcript, limit, True),
+                (transcript, limit + 1, False),
+                (transcript, None, True),
+            ]:
+                # Include the invalid byte and LF in the raw Inspector byte count.
+                padding = 0 if size is None else size - len(text.encode()) - 2
+                request = "x" * padding + "\n" + text
+                captured = io.StringIO()
+                calls = progress._archive_checks.cache_info().hits
+                expected = progress.PrebuiltMiss if hit else progress.subprocess.CalledProcessError
+                with self.subTest(text=text, size=size):
+                    with redirect_stdout(captured), self.assertRaises(expected) as error:
+                        progress.run_inspector(self.root, command, request)
+                    self.assertEqual(captured.getvalue(), "\ufffd" + request)
+                    queries = progress._archive_checks.cache_info().hits - calls
+                    self.assertEqual(queries, int(size is None or size <= limit))
+                    if hit:
+                        self.assertEqual(str(error.exception), "B, A, A")
+                    else:
+                        self.assertEqual(error.exception.returncode, 12)
+                        self.assertEqual(error.exception.cmd, command)
+        self.assertIs(progress._archive_checks(runtime), reader)
+
     def test_prebuilt_reader_pipe_failure(self):
         output = ("✖ [1/1] Building A\nerror: target is out-of-date and needs to be rebuilt\n"
                   "Some required targets logged failures:\n- A\nerror: build failed\n")
