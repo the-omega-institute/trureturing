@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Polycubes/TwoRowWidthOnset
-    generality: I
-    mirror-B: D5/B/S3/Combinatorics/Polycubes/TwoRowWidthOnset
-    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-    anchors: []
-    utility: none
-    digest: Exact width recurrence onset for incomparable two-row covers. -/
+   generality: I
+   mirror-B: D5/B/S3/Combinatorics/Polycubes/TwoRowWidthOnset
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Exact width recurrence onset for incomparable two-row covers. -/
 import D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill
 import D5.S3.Combinatorics.Polycubes.FourRowEvenRadius
 import D5.S3.Combinatorics.Polycubes.ComplementaryFillShift
