@@ -1,15 +1,15 @@
-# Source 79006d8e81771b7f43a7230e9c91316ad9fab62a
+# Source ed6b88fabb34f8cd7907a3fe91410b22c9af3841
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.1.pr.1005"
+version = "0.1.0-alpha.1.pr.1013"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1005/trureturing-research-header-check-linux-x86_64.tar.gz"
-checksum = "sha256:a8c4468ebb1dda32e395b24667ee6560c0507d556fdedaf25082ccc00e63be20"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1013/trureturing-research-header-check-linux-x86_64.tar.gz"
+checksum = "sha256:e0697db6719fbd851b4d6549513cd6e3b39c184d2bd5d9fd844afb917fe8cb36"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1005/trureturing-research-header-check-linux-aarch64.tar.gz"
-checksum = "sha256:879382e8991dc4885746952e068be6dccc934a3008ff3ba05f3a63e81653b1de"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1013/trureturing-research-header-check-linux-aarch64.tar.gz"
+checksum = "sha256:cf59cf1a3d12bf39e9b7b0ec87f5e3cc8ff9a5d61cc9eda62ad1924694c51e48"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1005/trureturing-research-header-check-macos-aarch64.tar.gz"
-checksum = "sha256:23cccb43430041be8926cb00646d2118ce7f29355825b5c8bd870ff65c987363"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-header-check-v0.1.0-alpha.1.pr.1013/trureturing-research-header-check-macos-aarch64.tar.gz"
+checksum = "sha256:bd0fd98a71af2124a7289a11c09ecfd7ae5722b4a81c56d90f0e90676182b75a"
