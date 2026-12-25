@@ -6,17 +6,18 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
 {
     private const string Directory = "D5/S3/Combinatorics/Polycubes/";
     private const string Module = Directory + "ThresholdCoverSearch";
+    private const string Literature = "D5/L/Combinatorics/staudacher2021computing";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A search for at most five minimal feasible sets determines whether a rectangle admits a four-row inclusion cover.",
+        "A search for at most five minimal feasible sets determines whether a rectangle admits an inclusion cover with at most four rows.",
         H("Finding a Four-Row Inclusion Cover"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("rectangle-cover-search"),
                 DeclarationHandle.Create(Module + ".rectangle_cover_search"),
-                H("The threshold search supplies a cover or excludes every four-row cover"),
+                H("The threshold search decides whether at most four rows cover the family"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create(Literature)),
                 Blocks(
                     Paragraph(Text(
                         "Number the bilateral axes in decreasing order of their nonnegative margin gaps. "
@@ -29,7 +30,8 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
                         + "crossing, the last selected axis has a least gap among those selected. Removing "
                         + "any selected axis therefore makes the sum fall below the quota. For a positive "
                         + "quota every minimal feasible set has a unique first-crossing path. A zero quota "
-                        + "returns the empty set immediately.")),
+                        + "returns the empty set immediately. The cited work uses the last-item test with "
+                        + "positive integer weights in a recurrence that counts minimal coalitions.")),
                     Paragraph(Text(
                         "If the search exhausts its branches before collecting five sets, the returned sets "
                         + "cover the feasible family by inclusion. Every feasible inclusion cover contains "
@@ -41,14 +43,16 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("equal-gap-five-rows"),
                 DeclarationHandle.Create(Module + ".equal_gap_five_rows"),
-                H("Five equal gaps give five minimal feasible sets"),
+                H("Five unit gaps at quota one give five minimal feasible sets"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
                         "All five left margins are one, all five right margins are two, and the coarse "
                         + "distance is six. The quota is one. The five minimal feasible sets are the five "
-                        + "singletons, so the search returns five rows."))),
+                        + "singletons, so the search returns five rows. In the general checker theorem for "
+                        + "these margins and distance, cardinality five eliminates the at-most-four branch. "
+                        + "The remaining branch gives a lower bound of five on every feasible inclusion cover."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
