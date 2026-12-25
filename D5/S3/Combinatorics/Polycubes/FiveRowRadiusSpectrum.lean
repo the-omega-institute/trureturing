@@ -65,17 +65,29 @@ private theorem grid_radius_five_mod_six (n p : ℤ) (hn : 0 ≤ n) :
   · rintro ⟨a, b, c, d, e, ⟨_, _, ha⟩, ⟨_, _, hb⟩, ⟨_, _, hc⟩, ⟨_, _, hd⟩,
       ⟨_, heR, he⟩, hA, hB, hC, hD, hE⟩
     by_contra! hp
-    have hA' : 4 * n + 3 ≤ a + b + c + d - e := by omega
-    have hB' : 4 * n + 3 ≤ -a + b + c - d + e := by omega
-    have hC' : 4 * n + 3 ≤ a - b + c - d + e := by omega
-    have hD' : 4 * n + 3 ≤ a + b - c - d + e := by omega
-    have hE' : 4 * n + 3 ≤ -a - b - c + d + e := by omega
-    have hd' : d = 4 * n + 3 := by omega
-    have hs : a + b + c = e := by omega
-    have ha' : a ≤ e - (4 * n + 4) := by omega
-    have hb' : b ≤ e - (4 * n + 4) := by omega
-    have hc' : c ≤ e - (4 * n + 4) := by omega
-    omega
+    have raise (score : ℤ) (hscore : p ≤ score) (hodd : score % 2 = 1) :
+        4 * n + 3 ≤ score := by
+      clear * - hp hscore hodd
+      omega
+    have hA' := raise _ hA (by clear * - ha hb hc hd he; omega)
+    have hB' := raise _ hB (by clear * - ha hb hc hd he; omega)
+    have hC' := raise _ hC (by clear * - ha hb hc hd he; omega)
+    have hD' := raise _ hD (by clear * - ha hb hc hd he; omega)
+    have hE' := raise _ hE (by clear * - ha hb hc hd he; omega)
+    have hdLower : 4 * n + 3 ≤ d := by linarith only [hA', hE']
+    have hdUpper : d ≤ 4 * n + 4 := by linarith only [hB', hC', hD', hE', heR]
+    have hd' : d = 4 * n + 3 := by
+      clear * - hdLower hdUpper hd
+      omega
+    have hs : a + b + c = e := by linarith only [hA', hE', hd']
+    have tighten (v : ℤ) (hodd : v % 2 = 1) (hupper : v ≤ e - (4 * n + 3)) :
+        v ≤ e - (4 * n + 4) := by
+      clear * - hodd hupper he
+      omega
+    have ha' := tighten a ha (by linarith only [hs, hd', hB'])
+    have hb' := tighten b hb (by linarith only [hs, hd', hC'])
+    have hc' := tighten c hc (by linarith only [hs, hd', hD'])
+    linarith only [hs, ha', hb', hc', heR]
   · intro hp
     refine ⟨2 * n + 3, 2 * n + 3, 2 * n + 3, 4 * n + 5, 6 * n + 5,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
