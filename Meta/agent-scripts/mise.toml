@@ -1,7 +1,7 @@
-# Source a45b96c8a13b8842a204a3370815b4c33af877b8
+# Source a85cc89a792a8800465fdb91cb95d7d0b0ef2e6e
 [tools."http:trureturing-agent-scripts"]
-version = "0.1.8"
+version = "0.1.9"
 strip_components = 0
 bin_path = "tools/scripts/agent"
-url = "https://github.com/the-omega-institute/trureturing-agent-scripts/releases/download/v0.1.8/trureturing-agent-scripts.tar.gz"
-checksum = "sha256:039c5fe15e424fede352c2a02fdb7069d83b6326e24f19eb9d8783c09766172b"
+url = "https://github.com/the-omega-institute/trureturing-agent-scripts/releases/download/v0.1.9/trureturing-agent-scripts.tar.gz"
+checksum = "sha256:6f20e06ed26765252ce71a4822a6db9ec5c2ee116e8d0974340e91b9c2735220"
