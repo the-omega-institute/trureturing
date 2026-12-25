@@ -6,6 +6,7 @@
    utility: none
    digest: Rigidity of the two-unit parity rounding loss for four signed rows. -/
 import D5.S3.Combinatorics.Polycubes.ParityScoreRounding
+import Mathlib.InformationTheory.Hamming
 
 /-! Omega original. The equality case of the two-unit loss forces a square of signed rows. -/
 
@@ -18,20 +19,16 @@ open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 private abbrev Corner (n : ℕ) := Fin n → Bool
 
-private def distance {n : ℕ} (p q : Corner n) : ℕ :=
-  ∑ i, if p i = q i then 0 else 1
-
-private theorem distance_pos {n : ℕ} {p q : Corner n} (hne : p ≠ q) : 1 ≤ distance p q := by
-  classical
-  obtain ⟨i, hi⟩ : ∃ i, p i ≠ q i := by
-    by_contra! h
-    exact hne (funext h)
-  simpa only [distance, ite_eq_right hi] using
-    (single_le_sum (f := fun k => if p k = q k then 0 else 1)
-      (fun k _ => Nat.zero_le _) (mem_univ i))
+private theorem hammingDist_indicator {n : ℕ} (p q : Corner n) :
+    hammingDist p q = ∑ i, if p i = q i then 0 else 1 := by
+  calc
+    _ = ∑ i, if p i ≠ q i then 1 else 0 := by
+      simpa only [hammingDist, Nat.cast_id] using
+        (Finset.sum_boole (R := ℕ) (fun i => p i ≠ q i) univ).symm
+    _ = _ := sum_congr rfl (fun i _ => by by_cases h : p i = q i <;> simp [h])
 
 private def outside (p : Corner 3) : Finset (Corner 3) :=
-  Finset.univ.filter fun q => 1 < distance p q
+  Finset.univ.filter fun q => 1 < hammingDist p q
 
 private theorem outside_card : ∀ p : Corner 3, (outside p).card = 4 := by decide
 
@@ -40,8 +37,8 @@ set_option maxRecDepth 2048 in
 /-- Two adjacent centers have two common outside corners. The centers and these two
 corners obey a common relation between the two columns transverse to the edge. -/
 private theorem adjacent_geometry :
-    ∀ p q : Corner 3, p ≠ q → distance p q ≤ 1 →
-      (∀ v, distance p v ≤ 1 → distance q v ≤ 1 → v = p ∨ v = q) ∧
+    ∀ p q : Corner 3, p ≠ q → hammingDist p q ≤ 1 →
+      (∀ v, hammingDist p v ≤ 1 → hammingDist q v ≤ 1 → v = p ∨ v = q) ∧
       ∃ i k : Fin 3, ∃ b : Bool, i ≠ k ∧
         p i = (b ^^ p k) ∧ q i = (b ^^ q k) ∧
         ∃ v w : Corner 3, v ≠ w ∧
@@ -50,8 +47,8 @@ private theorem adjacent_geometry :
   decide +kernel
 
 private theorem cube_cover (p : Fin 4 → Corner 3) (heavy : Fin 4 → Prop)
-    (hnear : ∀ j k, heavy j → heavy k → distance (p j) (p k) ≤ 1)
-    (hcover : ∀ q, ∃ j, p j = q ∨ heavy j ∧ distance (p j) q ≤ 1) :
+    (hnear : ∀ j k, heavy j → heavy k → hammingDist (p j) (p k) ≤ 1)
+    (hcover : ∀ q, ∃ j, p j = q ∨ heavy j ∧ hammingDist (p j) q ≤ 1) :
     ∃ i k : Fin 3, ∃ b : Bool, i ≠ k ∧ ∀ j, p j i = (b ^^ p j k) := by
   classical
   have hpair : ∃ r s, heavy r ∧ heavy s ∧ p r ≠ p s := by
@@ -64,10 +61,10 @@ private theorem cube_cover (p : Fin 4 → Corner 3) (heavy : Fin 4 → Prop)
     obtain ⟨r, hr⟩ := hAnchor
     have hsub : outside (p r) ⊆ (Finset.univ.erase r).image p := by
       intro v hv
-      have hfar : 1 < distance (p r) v := (mem_filter.mp hv).2
+      have hfar : 1 < hammingDist (p r) v := (mem_filter.mp hv).2
       have hne : p r ≠ v := by
         rintro rfl
-        simp [distance] at hfar
+        simp at hfar
       obtain ⟨s, hs | ⟨hs, hd⟩⟩ := hcover v
       · exact mem_image.mpr ⟨s, mem_erase.mpr ⟨fun h => hne (h ▸ hs), mem_univ _⟩, hs⟩
       · rw [← hr s hs] at hd
@@ -80,10 +77,10 @@ private theorem cube_cover (p : Fin 4 → Corner 3) (heavy : Fin 4 → Prop)
     adjacent_geometry (p r) (p s) hrs (hnear r s hr hs)
   have hout (q : Corner 3) (hqr : q ∈ outside (p r)) (hqs : q ∈ outside (p s)) :
       ∃ j, p j = q ∧ j ≠ r ∧ j ≠ s := by
-    have hfar₁ : 1 < distance (p r) q := (mem_filter.mp hqr).2
-    have hfar₂ : 1 < distance (p s) q := (mem_filter.mp hqs).2
-    have hne₁ : p r ≠ q := by rintro rfl; simp [distance] at hfar₁
-    have hne₂ : p s ≠ q := by rintro rfl; simp [distance] at hfar₂
+    have hfar₁ : 1 < hammingDist (p r) q := (mem_filter.mp hqr).2
+    have hfar₂ : 1 < hammingDist (p s) q := (mem_filter.mp hqs).2
+    have hne₁ : p r ≠ q := by rintro rfl; simp at hfar₁
+    have hne₂ : p s ≠ q := by rintro rfl; simp at hfar₂
     obtain ⟨j, hj | ⟨hj, hd⟩⟩ := hcover q
     · exact ⟨j, hj, fun h => hne₁ (h ▸ hj), fun h => hne₂ (h ▸ hj)⟩
     · rcases hcommon (p j) (hnear r j hr hj) (hnear s j hs hj) with h | h
@@ -125,8 +122,8 @@ private theorem worst_lt {n : ℕ} (t : Fin n → ℝ) (ht : ∀ i, |t i| < 1)
 
 private theorem worst_pair {n : ℕ} (t : Fin n → ℝ) (ht : ∀ i, |t i| < 1)
     (p q : Corner n) :
-    worst t p + worst t q ≤ 4 * n - 2 * (distance p q : ℝ) ∧
-    (p ≠ (fun i => !q i) → worst t p + worst t q < 4 * n - 2 * (distance p q : ℝ)) := by
+    worst t p + worst t q ≤ 4 * n - 2 * (hammingDist p q : ℝ) ∧
+    (p ≠ (fun i => !q i) → worst t p + worst t q < 4 * n - 2 * (hammingDist p q : ℝ)) := by
   have hpoint (i : Fin n) :
       let L := (1 + sign (p i) * t i) + (1 + sign (q i) * t i)
       L ≤ (if p i = q i then 4 else 2) ∧ (p i = q i → L < 4) := by
@@ -144,8 +141,8 @@ private theorem worst_pair {n : ℕ} (t : Fin n → ℝ) (ht : ∀ i, |t i| < 1)
         simp only [hp, hq, sign, Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte]
           at heq ⊢ <;> first | contradiction | linarith
   have hsum : (∑ i : Fin n, if p i = q i then (4 : ℝ) else 2) =
-      4 * n - 2 * (distance p q : ℝ) := by
-    unfold distance
+      4 * n - 2 * (hammingDist p q : ℝ) := by
+    rw [hammingDist_indicator]
     push_cast
     have hconst : (∑ _i : Fin n, (4 : ℝ)) = 4 * n := by simp [mul_comm]
     rw [mul_sum, ← hconst, ← sum_sub_distrib]
@@ -163,17 +160,17 @@ private theorem worst_pair {n : ℕ} (t : Fin n → ℝ) (ht : ∀ i, |t i| < 1)
 
 private theorem cube_three (p : Fin 4 → Corner 3) (t : Fin 3 → ℝ) (ht : ∀ i, |t i| < 1)
     (s : Fin 4 → ℝ) (hs : ∀ j, 0 ≤ s j)
-    (hcover : ∀ q : Corner 3, ∃ j, 2 + s j ≤ worst t (p j) - 2 * (distance (p j) q : ℝ)) :
+    (hcover : ∀ q : Corner 3, ∃ j, 2 + s j ≤ worst t (p j) - 2 * (hammingDist (p j) q : ℝ)) :
     ∃ i k : Fin 3, ∃ b : Bool, i ≠ k ∧ ∀ j, p j i = (b ^^ p j k) := by
   classical
   refine cube_cover p (fun j => 4 ≤ worst t (p j)) ?_ ?_
   · intro j k hj hk
     have h := (worst_pair t ht (p j) (p k)).1
     by_contra! hd
-    have hd' : (2 : ℝ) ≤ distance (p j) (p k) := by exact_mod_cast (show 2 ≤ _ from hd)
+    have hd' : (2 : ℝ) ≤ hammingDist (p j) (p k) := by exact_mod_cast (show 2 ≤ _ from hd)
     by_cases hneg : p j = fun i => !(p k i)
-    · have hall : distance (p j) (p k) = 3 := by
-        simp [distance, hneg]
+    · have hall : hammingDist (p j) (p k) = 3 := by
+        simp [hammingDist_indicator, hneg]
       rw [hall] at h
       norm_num at h
       linarith
@@ -183,28 +180,30 @@ private theorem cube_three (p : Fin 4 → Corner 3) (t : Fin 3 → ℝ) (ht : �
   · intro q
     obtain ⟨j, hj⟩ := hcover q
     refine ⟨j, or_iff_not_imp_left.mpr fun hne => ⟨?_, ?_⟩⟩
-    · have hn : (1 : ℝ) ≤ distance (p j) q := by exact_mod_cast distance_pos hne
+    · have hn : (1 : ℝ) ≤ hammingDist (p j) q := by
+        exact_mod_cast (show 1 ≤ hammingDist (p j) q from hammingDist_pos.mpr hne)
       linarith [hs j]
     · have hw := worst_lt t ht (p j) (by decide)
       by_contra! hd
-      have hd' : (2 : ℝ) ≤ distance (p j) q := by exact_mod_cast (show 2 ≤ _ from hd)
+      have hd' : (2 : ℝ) ≤ hammingDist (p j) q := by exact_mod_cast (show 2 ≤ _ from hd)
       norm_num at hw
       linarith [hs j]
 
 private theorem cube_two (p : Fin 4 → Corner 2) (t : Fin 2 → ℝ) (ht : ∀ i, |t i| < 1)
     (s : Fin 4 → ℝ) (hs : ∀ j, 0 ≤ s j)
-    (hcover : ∀ q : Corner 2, ∃ j, 2 + s j ≤ worst t (p j) - 2 * (distance (p j) q : ℝ)) :
+    (hcover : ∀ q : Corner 2, ∃ j, 2 + s j ≤ worst t (p j) - 2 * (hammingDist (p j) q : ℝ)) :
     Function.Surjective p ∧ (∀ j, s j = 0) ∧ ∀ i, t i = 0 := by
   classical
   have hcenters (q : Corner 2) : ∃ j, p j = q ∧ 2 + s j ≤ worst t (p j) := by
     obtain ⟨j, hj⟩ := hcover q
     have he : p j = q := by
       by_contra hne
-      have hd : (1 : ℝ) ≤ distance (p j) q := by exact_mod_cast distance_pos hne
+      have hd : (1 : ℝ) ≤ hammingDist (p j) q := by
+        exact_mod_cast (show 1 ≤ hammingDist (p j) q from hammingDist_pos.mpr hne)
       have hw := worst_lt t ht (p j) (by decide)
       norm_num at hw
       linarith [hs j]
-    exact ⟨j, he, by simpa [he, distance] using hj⟩
+    exact ⟨j, he, by simpa [he] using hj⟩
   have hsurj : Function.Surjective p := fun q => (hcenters q).imp fun _ h => h.1
   have hinj : Function.Injective p :=
     (Finite.injective_iff_surjective_of_equiv
@@ -406,7 +405,7 @@ theorem four_row_parity_equality (l u : ι → ℤ) (a : Fin 4 → ι → ℝ) (
       let p (j : Fin 4) (k : Fin n) := decide (a j (f k).val = -1)
       (∀ k, |t k| < 1) ∧
       (∀ j k, a j (f k).val = sign (p j k)) ∧
-      (∀ q : Corner n, ∃ j, 2 + slack j ≤ worst t (p j) - 2 * (distance (p j) q : ℝ)) := by
+      (∀ q : Corner n, ∃ j, 2 + slack j ≤ worst t (p j) - 2 * (hammingDist (p j) q : ℝ)) := by
     intro t p
     have ht (k : Fin n) : |t k| < 1 := by
       apply abs_lt.mpr
@@ -440,9 +439,9 @@ theorem four_row_parity_equality (l u : ι → ℤ) (a : Fin 4 → ι → ℝ) (
         simp [v, hk]
       rw [hval]
       cases p j k <;> cases q k <;> simp [sign, t] <;> ring
-    have hread : ∑ i, loss i = worst t (p j) - 2 * (distance (p j) q : ℝ) := by
+    have hread : ∑ i, loss i = worst t (p j) - 2 * (hammingDist (p j) q : ℝ) := by
       rw [hsum]
-      simp only [hpoint, sum_sub_distrib, worst, distance, Nat.cast_sum, Nat.cast_ite,
+      simp only [hpoint, sum_sub_distrib, worst, hammingDist_indicator, Nat.cast_sum, Nat.cast_ite,
         Nat.cast_zero, Nat.cast_one, mul_sum]
     refine ⟨j, ?_⟩
     rw [← hread]
