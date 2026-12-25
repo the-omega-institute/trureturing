@@ -859,7 +859,7 @@ open DiamondDirectedJoin in
 private def actualInventory (t k : Kind) (b : Fin 7) : Nat :=
   (Finset.univ.filter fun w : Fin 64 => returnType w=t ∧ tileScore w k=b.val).card
 
-private def table : Kind → Kind → Fin 7 → Nat :=
+def table : Kind → Kind → Fin 7 → Nat :=
   ![![![9,10,2,2,0,0,0],![2,5,8,8,0,0,0],![0,7,4,8,0,0,4]],
     ![![2,5,8,8,0,0,0],![9,10,2,2,0,0,0],![0,7,4,8,0,0,4]],
     ![![0,3,5,10,0,0,0],![0,3,5,10,0,0,0],![0,18,0,0,0,0,0]]]
@@ -869,7 +869,7 @@ private theorem table_check : ∀ t k b, actualInventory t k b = table t k b := 
   fin_cases t <;> fin_cases k <;> fin_cases b <;> decide
 
 /-- Exact literal joint census of center return type, exterior type and mark multiplicity. -/
-private theorem inventory (t k : Kind) (b : Fin 7) :
+theorem inventory (t k : Kind) (b : Fin 7) :
     (Finset.univ.filter fun w : Fin 64 => returnType w=t ∧ ownedMarkCount w (state k)=b.val).card =
       table t k b := by
   classical
