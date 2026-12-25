@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Algebra/AffineWalsh/WalshUnitarySectors
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Algebra/AffineWalsh/WalshUnitarySectors
    mirror-E: none(waiver:matrix-transformations)
    anchors: []
