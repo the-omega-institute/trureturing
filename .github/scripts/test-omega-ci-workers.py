@@ -204,16 +204,36 @@ class WorkerTests(unittest.TestCase):
         for name in ("workers.json", "origin.json", "output"):
             self.assertFalse((self.dir / name).exists(), name)
 
-    def test_final_wave_weights_include_distinct_audit_imports(self):
+    def publish_final_wave(self, rows, groups, seconds, allocation):
+        units = dict(rows)
+        workers.dump(self.plan, {"compiler_dag": {"units": units}})
+        waves = [[], [], groups]
+        with (patch.object(workers, "batches", return_value=waves) as batches,
+              patch.object(workers.subprocess, "check_output", return_value=json.dumps(allocation).encode()) as run):
+            workers.publish_plan(self.plan, seconds)
+        batches.assert_called_once_with(units)
+        run.assert_called_once_with(
+            ["mise", "-C", str(ROOT / "Meta/omega-audit-profile"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "allocate", str(self.plan.resolve()), str(seconds)],
+            input=json.dumps(waves).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
+        published = workers.compiler.read(self.dir / "workers.json")
+        self.assertEqual(published, {batch: dict(row, inputs=[], exports=[]) for batch, row in allocation.items()})
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        self.assertEqual([fields[f"used{i}"] for i in range(3)], ["false", "false", "true"])
+        return json.loads(fields["wave2"])
+
+    def test_final_wave_preserves_allocated_seconds_and_peers(self):
         rows = [unit(i, []) for i in range(4)]
         for _, row in rows[2:]:
             row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
                        comparisons=["strict", "hosted"])
-        self.write_plan(rows)
-        with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
-            layout = workers.layout(self.plan, seconds=1200)
-        self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
-        self.assertEqual(sum(item["seconds"] for item in layout.values()), 1200)
+        groups = [[key(0), key(1)], [key(2), key(3)]]
+        matrix = self.publish_final_wave(rows, groups, 1200, {
+            "2-0": dict(wave=2, keys=groups[0], seconds=282),
+            "2-1": dict(wave=2, keys=groups[1], seconds=918),
+        })
+        self.assertEqual(matrix, {"peers": {"include": [{"batch": "2-0"}, {"batch": "2-1"}]}, "tail": ""})
 
     def test_two_heavy_worker_profiles_take_the_final_surplus(self):
         rows = [unit(i, []) for i in range(13)]
@@ -239,16 +259,19 @@ class WorkerTests(unittest.TestCase):
             workers.dump(self.plan, {"compiler_dag": {"units": self.units}})
             self.assertEqual(workers.phase(workers.layout(self.plan)["2-0"]), (2, 3))
 
-    def test_hosted_audits_select_their_own_stages(self):
+    def test_hosted_audits_publish_the_allocated_stages(self):
         rows = [unit(i, []) for i in range(4)]
         for slot, size in [(1, 39), (3, 70)]:
             rows[slot][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(size)],
                                  basis=[], comparisons=["strict", "hosted"])
-        self.write_plan(rows)
-        with patch.object(workers, "batches", return_value=[[], [], [[key(i)] for i in range(4)]]):
-            workers.publish_plan(self.plan, 7200)
-        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
-        matrix = json.loads(fields["wave2"])
+        groups = [[key(i)] for i in range(4)]
+        matrix = self.publish_final_wave(rows, groups, 7200, {
+            "2-0": dict(wave=2, keys=groups[0], seconds=42),
+            "2-1": dict(wave=2, keys=groups[1], seconds=2558, audit_stage=1),
+            "2-2": dict(wave=2, keys=groups[2], seconds=43),
+            "2-3": dict(wave=2, keys=groups[3], seconds=4557, audit_stage=2),
+        })
+        self.assertEqual(matrix["tail"], "")
         self.assertEqual(matrix["peers"], {"include": [{"batch": "2-0"}, {"batch": "2-2"}]})
         self.assertEqual(matrix["audits"], {"include": [{"batch": "2-1"}]})
         self.assertEqual(matrix["large_audits"], {"include": [{"batch": "2-3"}]})
