@@ -204,7 +204,7 @@ class WorkerTests(unittest.TestCase):
         for name in ("workers.json", "origin.json", "output"):
             self.assertFalse((self.dir / name).exists(), name)
 
-    def test_final_wave_allowances_weigh_distinct_audit_imports(self):
+    def test_final_wave_weights_include_distinct_audit_imports(self):
         rows = [unit(i, []) for i in range(4)]
         for _, row in rows[2:]:
             row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
@@ -213,7 +213,7 @@ class WorkerTests(unittest.TestCase):
         with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
             layout = workers.layout(self.plan, seconds=1200)
         self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
-        self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
+        self.assertEqual(sum(item["seconds"] for item in layout.values()), 1200)
 
     def test_two_heavy_worker_profiles_take_the_final_surplus(self):
         rows = [unit(i, []) for i in range(13)]
