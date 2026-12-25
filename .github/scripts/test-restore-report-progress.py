@@ -883,5 +883,152 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.requests, [])
 
 
+    if os.environ.get("INSPECTOR_READER"):
+        def test_bound_archive(self):
+            name = "Demo.Root"
+            self.write_report(self.root, name)
+            archive = self.destination / report_paths(name)[0]
+            original = archive.read_bytes()
+            module = self.modules[name]
+            with patch.dict(os.environ, TRURETURING_REPORT_SOURCE=os.environ["INSPECTOR_READER"]):
+                reader._verify_report_source(self.root, archive, name, module)
+                with self.assertRaisesRegex(ValueError, "report differs from its current source"):
+                    reader._verify_report_source(self.root, archive, "Demo.Other", module)
+                archive.write_bytes(original[:-4])
+                with self.assertRaisesRegex(ValueError, "report differs from its current source"):
+                    reader._verify_report_source(self.root, archive, name, module)
+                archive.write_bytes(original)
+                reader._verify_report_source(self.root, archive, name, module)
+                self.assertEqual(reader._archive_checks.cache_info().hits, 3)
+            self.assertEqual(archive.read_bytes(), original)
+
+
+if os.environ.get("TRURETURING_REPORT_WORKER_RUNTIME"):
+    class PreparedMembersTest(unittest.TestCase):
+        def test_prebuilt_request(self):
+            import lean_generation_facets as facets
+
+            root = Path.cwd()
+            program = Path(os.environ["TRURETURING_REPORT_WORKER_RUNTIME"]).with_name("trureturing-compiler-publication")
+            run = subprocess.run
+            calls = []
+
+            def observe(command, **options):
+                if command[0] == "bash":
+                    self.assertEqual(command[-2], "leanInspector/shardModuleReports")
+                    request = Path(command[-1])
+                    calls.append(request)
+                    self.assertEqual(request.read_bytes(), b'{"reports": ["A", "Z"], "inputs": ["A", "M", "Z"], "prebuilt": true}')
+                    return subprocess.CompletedProcess(command, 0)
+                self.assertEqual(command, [program, "report-facet-members"])
+                calls.append(command[1])
+                return run(command, **options)
+
+            with patch.object(subprocess, "run", side_effect=observe):
+                facets.materialize(root, ["Z", "A", "A"], {"M", "A"}, prebuilt=True)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0], "report-facet-members")
+            self.assertFalse(calls[1].exists())
+
+        def test_inspector_first_error(self):
+            program = Path(os.environ["TRURETURING_REPORT_WORKER_RUNTIME"]).with_name(
+                "trureturing-compiler-publication")
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                declaration = root / "lean-report-inputs.json"
+                declaration.write_text('{"雪": tru', encoding="utf-8")
+                result = subprocess.run([program, "inspector-prepare", root], capture_output=True)
+                self.assertEqual((result.returncode, result.stdout), (1, b""))
+                self.assertEqual(result.stderr, (
+                    b"lean-inspector-native: lean-report-inputs.json: declaration: "
+                    b"Expecting value: line 1 column 7 (char 6)\n"))
+
+                empty = {"include": [], "exclude": []}
+                paths = ["lean-report-inputs.json", "tools/scripts/report/lean-report-selection.py"]
+                producer_scope = {"include": [{"pattern": x, "optional": False} for x in paths],
+                                  "exclude": []}
+                declaration.write_text(json.dumps({
+                    "schema_version": 1, "report_modules": empty, "inspector_sources": empty,
+                    "config_inputs": empty, "producer_scopes": {
+                        "lean-report": producer_scope, "scribe-content": empty},
+                }))
+                name = "Demo"
+                source = root / "Demo.lean"
+                source.write_text("def demo := 1\n")
+                utility = root / "utility.json"
+                utility.write_text(json.dumps({"utilities": [], "source_path": "Demo.lean"}))
+                (root / "utility.json.sources.json").write_text("[]")
+                projection = root / ".lake/build/lean-inspector/judge-inputs"
+                projection.mkdir(parents=True)
+                (projection / "Demo.json").write_text(json.dumps({
+                    "schema": "stratalint-judge-input-projection-v1", "module": name, "inputs": [],
+                }))
+                producer = root / "producer"
+                producer.write_text('#!/bin/sh\ncat sample > "$2"\n')
+                producer.chmod(0o755)
+                output = root / "prior.zip"
+                output.write_bytes(b"original")
+                for text, pos in [("invalid\n", 0), ('{"雪": invalid}', 6), ("invalid\n", 0)]:
+                    with self.subTest(text=text):
+                        (root / "sample").write_text(text, encoding="utf-8")
+                        result = subprocess.run([program, "inspector-module", root, name,
+                                                 source, utility, producer, output], capture_output=True)
+                        self.assertEqual((result.returncode, result.stdout), (1, b""))
+                        self.assertEqual(result.stderr, (
+                            f"lean-inspector-native: Expecting value: line 1 column {pos+1} (char {pos})\n"
+                        ).encode())
+                        self.assertEqual(output.read_bytes(), b"original")
+                        self.assertFalse(list(root.glob(".module.*")))
+
+
+        def test_inspector_batch_order(self):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                request = root / "batch.json"
+                output = root / "kept.zip"
+                output.write_bytes(b"original")
+                producer = root / "producer"
+                producer.write_text("#!/bin/sh\nexit 99\n")
+                producer.chmod(0o755)
+                row = [str(root), "Demo", "Demo.lean", "inputs", str(producer), str(output)]
+
+                def check(rows, reason=None):
+                    request.write_text(json.dumps([["produce", r] for r in rows]))
+                    result = subprocess.run(
+                        ["python3", Path.cwd() / "tools/lean-inspector/native.py", "batch", request],
+                        capture_output=True)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertEqual(result.returncode, int(reason is not None))
+                    self.assertEqual(result.stderr, (
+                        f"lean-inspector-native: {reason}\n".encode() if reason else b""))
+                    self.assertEqual(output.read_bytes(), b"original")
+
+                for malformed in [row[:5], row + ["extra"]]:
+                    check([malformed, row], "duplicate native batch module")
+                    check([malformed, ["other", *row[1:]]], "mixed native batch owners")
+                projection = root / ".lake/build/lean-inspector/judge-inputs/Demo.json"
+                check([row[:5]], f"[Errno 2] No such file or directory: '{projection}'")
+                declaration = root / "lean-report-inputs.json"
+                empty = {"include": [], "exclude": []}
+                paths = ["lean-report-inputs.json", "tools/scripts/report/lean-report-selection.py"]
+                producer_scope = {"include": [{"pattern": x, "optional": False} for x in paths],
+                                  "exclude": []}
+                declaration.write_text(json.dumps({
+                    "schema_version": 1, "report_modules": empty, "inspector_sources": empty,
+                    "config_inputs": empty, "producer_scopes": {
+                        "lean-report": producer_scope, "scribe-content": empty},
+                }))
+                selector = root / paths[1]
+                selector.parent.mkdir(parents=True)
+                selector.touch()
+                projection.parent.mkdir(parents=True)
+                projection.write_text(json.dumps({
+                    "schema": "stratalint-judge-input-projection-v1", "module": "Demo", "inputs": [],
+                }))
+                check([row[:5]], "not enough values to unpack (expected 6, got 5)")
+                check([row + ["extra"]], "too many values to unpack (expected 6)")
+                check([])
+
+
 if __name__ == "__main__":
     unittest.main()
