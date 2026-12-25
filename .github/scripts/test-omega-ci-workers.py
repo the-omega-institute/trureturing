@@ -54,6 +54,83 @@ class WorkerTests(unittest.TestCase):
         workers.save_usage(self.plan, batch, budget, allocation, root / "usage.json")
         return root / "usage.json"
 
+    def test_charge_forwards_the_worker_and_preserves_failure(self):
+        timer, allocation = self.dir / "timer", self.dir / "allocation"
+        destination = self.dir / "usage.json"
+        destination.write_bytes(b"prior receipt")
+        refused = subprocess.CalledProcessError(2, ["charge"], stderr=b"invalid remaining time")
+        with (patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}, clear=True),
+              patch.object(workers.subprocess, "run", side_effect=refused) as charge,
+              self.assertRaises(subprocess.CalledProcessError) as failure):
+            workers.save_usage(self.plan, "1-2", timer, allocation, destination)
+        self.assertIs(failure.exception, refused)
+        charge.assert_called_once_with(
+            ["mise", "-C", str(ROOT / "Meta/omega-worker-charge"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "charge", self.plan.resolve(), "1-2",
+             timer.resolve(), allocation.resolve(), destination.resolve()],
+            env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"}, check=True,
+        )
+        self.assertEqual(destination.read_bytes(), b"prior receipt")
+
+    def test_refused_allowance_stops_before_assignment(self):
+        workers.dump(self.plan, {"compiler_dag": {"units": dict([unit(0, [])])}})
+        workers.dump(self.dir / "workers.json", {"2-1": {"keys": [key(0)], "inputs": []}})
+        usage, destination = self.dir / "usage", self.dir / "assignment"
+        refused = subprocess.CalledProcessError(2, ["prepare-allowance"], stderr=b"missing charges")
+        with (patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}, clear=True),
+              patch.object(workers.subprocess, "check_output", side_effect=refused) as allowance,
+              patch.object(workers.subprocess, "run") as environment,
+              patch.object(workers, "complete") as receipts,
+              self.assertRaises(subprocess.CalledProcessError) as failure):
+            workers.prepare(self.plan, "2-1", self.parts, destination, usage=usage)
+        self.assertIs(failure.exception, refused)
+        allowance.assert_called_once_with(
+            ["mise", "-C", str(ROOT / "Meta/omega-prepare-allowance"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "prepare-allowance", self.plan.resolve(), "2-1", usage.resolve()],
+            env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        receipts.assert_not_called()
+        environment.assert_not_called()
+        self.assertFalse(destination.exists())
+
+    def test_collect_requires_final_balance_before_verifying_nonempty_results(self):
+        args = ["workers", "collect", str(self.plan), str(self.parts)]
+        workers.dump(self.dir / "workers.json", {"1-2": {"seconds": 61}})
+        refused = subprocess.CalledProcessError(2, ["final-balance"], stderr=b"invalid charge")
+        with (patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}, clear=True),
+              patch.object(sys, "argv", args),
+              patch.object(workers.subprocess, "check_output", side_effect=refused) as balance,
+              patch.object(workers.subprocess, "run") as verify,
+              patch("builtins.print") as output):
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                workers.main()
+            self.assertIs(failure.exception, refused)
+            verify.assert_not_called()
+            output.assert_not_called()
+            balance.assert_called_once_with(
+                ["mise", "-C", str(ROOT / "Meta/omega-final-balance"), "exec",
+                 "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+                 "trureturing-omega-audit-profile", "final-balance", self.plan.resolve(), self.parts.resolve()],
+                text=True, env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"},
+            )
+            balance.side_effect = None
+            balance.return_value = "0\n"
+            workers.main()
+            output.assert_called_once_with("Omega compute remaining after all workers: 0s")
+            verify.assert_called_once_with(
+                ["mise", "-C", str(ROOT / "Meta/omega-result-collection"), "exec",
+                 "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+                 "trureturing-omega-audit-profile", "verify-results", self.plan.resolve(), self.parts.resolve()],
+                env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"}, check=True,
+            )
+            workers.dump(self.dir / "workers.json", {})
+            workers.main()
+            self.assertEqual(balance.call_count, 2)
+            self.assertEqual(verify.call_count, 2)
+            output.assert_called_once()
+
     def test_ready_wave_borrows_future_time_and_returns_unspent_time(self):
         self.write_plan([unit(0, [])])
         # Stage estimates from the failed Linux run, plus two downstream waves.
