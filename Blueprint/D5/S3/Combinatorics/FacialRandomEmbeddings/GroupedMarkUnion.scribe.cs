@@ -5,6 +5,12 @@ internal sealed class GroupedMarkUnionDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Actual fixed-excess groups with a shared physical mask",
         H("Actual fixed-excess groups with a shared physical mask"), Blocks(
+            Describe.Lean(DescribeId.Create("true-weight-pos"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/GroupedMarkUnion.trueWeight_pos"),
+                H("Positive physical true-mask coefficient weight"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The existing positive true-mask normalizer is exposed without changing its statement or proof, enabling exact decision-theory prior normalization."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("history-weight-pos"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/GroupedMarkUnion.historyWeight_pos"),
+                H("Positive physical support-history coefficient weight"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The existing proof is unchanged. Summing these positive history weights supplies nonnegative physical union weights for the exact guessing decoder."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("actual-grouped-history-likelihood"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/GroupedMarkUnion.actual_grouped_history_likelihood"),
                 H("Exactly factored grouped support history"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Multiplying actual frozen fixed-excess conditional support likelihoods with one shared through mask gives a single union containment condition, times a product of source support coefficients divided by the true mask normalizer to the group size. Resampling the mask per observation is a different experiment."))), DescribeRole.Theorem),

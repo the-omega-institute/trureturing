@@ -42,12 +42,12 @@ private theorem supportWeight_pos {m δ : ℕ} {R : Finset (Fin (m+2))}
   unfold supportWeight
   exact div_pos (by exact_mod_cast B.property.2) (by positivity)
 
-private theorem trueWeight_pos {m δ : ℕ} {R : Finset (Fin (m+2))}
+theorem trueWeight_pos {m δ : ℕ} {R : Finset (Fin (m+2))}
     (S : Cols R δ) : 0<trueWeight S := by
   unfold trueWeight
   exact div_pos (by exact_mod_cast S.property.2) (by positivity)
 
-private theorem historyWeight_pos {m δ r : ℕ} {R : Finset (Fin (m+2))}
+theorem historyWeight_pos {m δ r : ℕ} {R : Finset (Fin (m+2))}
     (z : History R δ r) : 0<historyWeight z := by
   unfold historyWeight
   exact Finset.prod_pos (fun j _=>supportWeight_pos (z j))
