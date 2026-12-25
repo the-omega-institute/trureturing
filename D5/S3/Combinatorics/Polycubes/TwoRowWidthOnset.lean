@@ -107,21 +107,12 @@ private theorem axesAt_absent {ι : Type*} [Fintype ι] [DecidableEq ι]
   intro i hi
   exact hW (mem_image.mpr ⟨i,mem_univ _,(mem_filter.mp hi).2⟩)
 
-private theorem full_aggregate_parity {ι : Type*} [Fintype ι] [DecidableEq ι]
+private theorem aggregate_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Finset (Finset ι)) (r : ℕ) (W : Finset (Finset ι)) :
-    (high M r W - low M r W) % 2 = 0 := by
-  have h : (r : ℤ) - (r : ℤ)%2 = 2 * ((r : ℤ)/2) := by omega
-  dsimp [high, low]
-  rw [← mul_sub, h, show ((axesAt M W).card : ℤ) * (2 * ((r : ℤ)/2)) =
-    ((axesAt M W).card : ℤ) * ((r : ℤ)/2) * 2 by ring]
-  omega
-
-private theorem aggregate_lo_le_hi {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Finset (Finset ι)) (r : ℕ) (W : Finset (Finset ι)) : low M r W ≤ high M r W := by
-  dsimp [low, high]
-  apply mul_le_mul_of_nonneg_left
-  · omega
-  · positivity
+    low M r W ≤ high M r W ∧ (high M r W - low M r W) % 2 = 0 := by
+  unfold low high
+  rw [span (axesAt M W).card r]
+  exact ⟨le_add_of_nonneg_right (by positivity), by omega⟩
 
 private theorem even_grid_by_two_rows {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     (e : Fin k ≃ Axis L R) (hA : (signFamily L R D).Nonempty)
@@ -139,7 +130,7 @@ private theorem even_grid_by_two_rows {d k : ℕ} (L R : Fin d → ℕ) (D r : �
   have hS : S ∈ M := by simp [M]
   have hT : T ∈ M := by simp [M]
   have hnonneg : 0 ≤ high M r M := by
-    simpa only [hlo] using aggregate_lo_le_hi M r M
+    simpa only [hlo] using (aggregate_bounds M r M).1
   rw [← hcap]
   apply le_antisymm
   · obtain ⟨f, hf, hrows⟩ := (test _).mp le_rfl
@@ -189,9 +180,9 @@ private theorem even_grid_by_two_rows {d k : ℕ} (L R : Fin d → ℕ) (D r : �
       · subst W
         simpa only [f, ite_eq_left rfl] using
           (show parityOK (low M r M) (high M r M) (high M r M) from
-            ⟨aggregate_lo_le_hi M r M, le_rfl, full_aggregate_parity M r M⟩)
+            ⟨(aggregate_bounds M r M).1, le_rfl, (aggregate_bounds M r M).2⟩)
       · rw [hlo]
-        have hupper := aggregate_lo_le_hi M r W
+        have hupper := (aggregate_bounds M r W).1
         rw [hlo] at hupper
         simpa [f, h, parityOK] using hupper
     · intro U hU
