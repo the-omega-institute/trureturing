@@ -15,7 +15,6 @@
 /.chrono-harness/pr-reminders.sqlite3-*
 /.lake/
 /.chrono-harness/state/
-/docs/instructions/.chrono-harness/handbook.md
 /.judge-binaries/
 /Papers/build/
 /build/

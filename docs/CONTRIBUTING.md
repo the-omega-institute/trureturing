@@ -165,11 +165,10 @@ the build step.
 
 Ask the agent to read [AGENTS.md](../AGENTS.md), [README.md](../README.md) and
 this guide. In this repository, `AGENTS.md` points to `CLAUDE.md`; both names
-lead to the same rules. For a reference such as `CLAUDE.md §3.2`, open chapter 3
-in the [project index](instructions/CLAUDE.md) and follow the numbered section.
-Edit the [registered sources](instructions/.chrono-harness/instructions/host-context.md)
-when changing project rules. The root subscription and the project catalog each
-own a separate guide.
+lead to the same generated rules. Edit the [registered sources](../.chrono-harness/USAGE.en.md)
+under `.chrono-harness/instructions/`, then run
+`mise exec -- chrono-instructions generate --host-root .` and commit the root guide
+with its sources.
 Those rules select [formal-thinking-and-answer](../skills/formal-thinking-and-answer/SKILL.md)
 as the default thinking and answering workflow; you do not need to invoke it explicitly.
 Work that produces or checks proofs needs the [build prerequisites](#prerequisites).

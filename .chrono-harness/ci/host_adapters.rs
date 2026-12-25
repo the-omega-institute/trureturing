@@ -552,6 +552,10 @@ mod native {
         let selected = true;
         assert!(setup_matches(original, selected));
         assert!(!setup_matches(
+            &original.replace("chrono-instructions generate", "chrono-instructions sync-rules"),
+            selected
+        ));
+        assert!(!setup_matches(
             &original.replace(
                 "sh .chrono-harness/install-tools.sh",
                 "sh .chrono-harness/install-tools.sh --dry-run"
@@ -577,7 +581,7 @@ mod native {
 
         assert!(setup_matches(install_only, false));
         assert!(!setup_matches(install_only, true));
-        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions sync-rules --host-root .','sh .chrono-harness/install-tools.sh']";
+        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions generate --host-root .','sh .chrono-harness/install-tools.sh']";
         assert!(!setup_matches(reverse, true));
         let extra = "[tools]\n[tasks.harness-setup]\nrun = ['sh .chrono-harness/install-tools.sh', 'another-command']";
         assert!(!setup_matches(extra, false));

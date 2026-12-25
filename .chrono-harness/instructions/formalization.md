@@ -4,14 +4,14 @@
 
 **先库后证**:任何 Lean 形式化前默认可出网查第三方库(loogle/leansearch/Reservoir/GitHub/arXiv 等非封闭示例),判卷门永远离线(第 3.7 条、spec A12/A17)。本款仅管本仓派出的形式化 worker;codex-cli worker 搜索是宿主默认能力,仓库无法强制,禁止改宿主 `~/.codex` 全局配置。
 先查 D5 是否已有对应冻结声明。构造证明优先检索已钉版的 `.lake/packages/omegamath/src/OmegaMath/` 及其 `OmegaInit` 基础，再查钉版 Mathlib 和 spec A17 可准入的第三方 Lean 生态。已有结果用尽后才本地证明，仍无法证明则记 `AxiomDebt`/`open` 并开 upstream issue。精确命中必须 import+直接应用,只在真实 content 证明内适配参数与规范化,不重证,也不新增无消费者的 bind-only 包装/伴随定理/模块(第 3.2 条);上游已证者是唯一真源。brief/PR 保留最小检索结论:查何名、何处、命中与否,不存过程(第 2.10 条)。
-需要钉版 Mathlib 已有的结果时，消费模块可按[后端选择](entry.md#写-lean-时怎样选择-omega-与-mathlib-后端)使用官方后端并直接引用。目标要求严格实现时，在独立的 OmegaMath 仓库将标准库对应移植到 `strict/OmegaMathlib/`，保留上游定义模块的目录与文件名，并在原声明全名前加 `Omega.`。可用独立基础编译的数学放在上游 `src/OmegaMath/`，引用 Mathlib 定理、实例或 tactics 的证明放在 D5。原创结果就近放在数学专题目录，模块文档首行写 `Omega original.`。D5 只导入所需模块并承接具体结论的冻结引用。模块归位和定向审计见 [Omega 数学模块指南](../../../src/README.md)。
+需要钉版 Mathlib 已有的结果时，消费模块可按[后端选择](entry.md#写-lean-时怎样选择-omega-与-mathlib-后端)使用官方后端并直接引用。目标要求严格实现时，在独立的 OmegaMath 仓库将标准库对应移植到 `strict/OmegaMathlib/`，保留上游定义模块的目录与文件名，并在原声明全名前加 `Omega.`。可用独立基础编译的数学放在上游 `src/OmegaMath/`，引用 Mathlib 定理、实例或 tactics 的证明放在 D5。原创结果就近放在数学专题目录，模块文档首行写 `Omega original.`。D5 只导入所需模块并承接具体结论的冻结引用。模块归位和定向审计见 [Omega 数学模块指南](src/README.md)。
 检索须覆盖已有的私有定义、引理与定理;仓内命中因 `private` 无法跨模块复用时,按第 4.3 条公开原声明并直接引用,不得视为缺失而重证。
 派发时实测搜索可用性并报结果;能力缺失记具名 `open(wait-for-capability)`,不得报 search-complete。恢复后完成第三方检索,该检索与本地证明均失败才记 `AxiomDebt`/`open`。
 
 ### 3.2 bind-only 禁令、逃逸见证与 atom 终结
 
 **严格禁止新增或交付 bind-only 数学声明；全部为 bind-only 的 atom 复用既有结果，不再作为新形式化靶，零新增 Lean。消化结算按第 1.2 条从简，不以账目终态作为转向实质形式化的前提。** 本禁令逐声明适用,公开定理、私有包装、别名、伴随定理与独立模块均无例外;同模块另有 content、API 便利、覆盖需求、任务终点或反驳用途均不能豁免;有消费的辅助声明、下文具名开放问题的结算结论和以下出版引用情形按各自条件处理。现有定理的直接应用是 content 证明内部的正常步骤,可以写在证明内部,也可以按下款写成有消费的辅助声明,但不得另立为无消费者的绑定声明或冒称形式化成果。
-**严格 Omega Math 迁移。** 采用 [omega-math-migration](../../../skills/omega-math-migration/SKILL.md) 原地迁移既有 D5 声明及受影响消费者。凡声称对应 Mathlib 的表示、运算或谓词，须指明钉版声明，并随交付保留可编译的 Lean 对应证明。类型或陈述改变时，在混合核验或消费侧核对原命题的量词、前提与结论。Omega 原创构造以明确规格及其已证性质为依据，尚未建立的对应在 PR 明列。依赖由 D5 消费者指向所需数学库。库源码与库指南只描述库自身数学，D5 名称、路径、链接与迁移证据归消费侧。定向报告逐声明测量库来源和公理。仅对实际完成严格编译和导出对照的声明记录配对证据，冻结记录使用规范 writer。
+**严格 Omega Math 迁移。** 采用 [omega-math-migration](skills/omega-math-migration/SKILL.md) 原地迁移既有 D5 声明及受影响消费者。凡声称对应 Mathlib 的表示、运算或谓词，须指明钉版声明，并随交付保留可编译的 Lean 对应证明。类型或陈述改变时，在混合核验或消费侧核对原命题的量词、前提与结论。Omega 原创构造以明确规格及其已证性质为依据，尚未建立的对应在 PR 明列。依赖由 D5 消费者指向所需数学库。库源码与库指南只描述库自身数学，D5 名称、路径、链接与迁移证据归消费侧。定向报告逐声明测量库来源和公理。仅对实际完成严格编译和导出对照的声明记录配对证据，冻结记录使用规范 writer。
 
 **OmegaMath 的 D5 出版引用。** 已有通用证明位于已钉版的 `.lake/packages/omegamath/src/OmegaMath/`，书中有具体条目需要冻结 GID 且 D5 尚无相同冻结项时，可以为该条目首冻一个直接应用原证明的 D5 声明。PR 标出书中位置与原声明，判形记 `bind-only`，数学成果归于原证明。此条只提供出版引用的准入依据。
 **有消费的辅助声明(τ=0 owner 2026-10-05 裁决,原话「没必要为了解决bind-only 降低性能, 只要有消费也没问题」)**:一条 bind-only 声明(公开或私有)若有真实消费者——同一交付或既有树上另一声明在其活推导路径上实际使用它,判断标准同「逃逸见证」第 (iv) 项——即可新增并随宿主模块冻结,不必为规避本禁令而内联、合并声明或牺牲构建性能。它只是证明的组织方式:不构成新增数学内容,不为宿主模块提供逃逸见证或准入依据,宿主模块仍须由其他声明取得 `escape-witness` 或 `open-problem-resolution`;报告逐声明照实写 `proof_shape: bind-only` 并点名消费者。只为 import、覆盖、登记、API 便利或未来消费者而存在的 bind-only 声明不算有消费,仍按本条禁止。
@@ -100,7 +100,7 @@
 
 `reportInspector` 与 `compiledJudgeTests` 的传递 Lean import 闭包不含 D5、Reg 或 Mathlib。原生程序只静态导入无数学依赖的契约基础类型；数学契约头使用全限定常量名，运行期由现有 RawArtifacts 读取接口、登记与数学的编译产物。判官测试从实现的编译表达式枚举契约常量名，逐个核对接口编译产物，并检查两个程序的实际导入闭包。根 `make compiled-judge-test` 通过 `Meta/compiled-judge-test/mise.toml` 和 `.config/mise/conf.d/compiled-judge.toml` 固定独立判官运行时与驱动，经 `make lean` 构建测试库与程序，再运行判官和 typed-capacity 测试。缺任一配置时停止。测试库目录闭包包含 `LeanInformationAuditRegTests/Fixtures/CompiledInputs.lean`，其 imports 是运行期被检 Reg 输入的构建登记处；fixture 产物及其依赖由 Lake 构建，入口不手抄 Reg 模块表。被检数据不成为程序的原生链接依赖。缺失产物、未知常量或不符结构保持具名失败。
 
-`Reg` 包准入规范见 [仓库规范 A5.6](../../../docs/develop/spec/golden-ledger-repo-spec.md):声明 Lean 文件进入报告与 kernel/axiom 检查,不承担数学 GID、Scribe、header、deposit 或 SL-031 utility 义务。包配置属 judge 面,声明源码属 content 面。
+`Reg` 包准入规范见 [仓库规范 A5.6](docs/develop/spec/golden-ledger-repo-spec.md):声明 Lean 文件进入报告与 kernel/axiom 检查,不承担数学 GID、Scribe、header、deposit 或 SL-031 utility 义务。包配置属 judge 面,声明源码属 content 面。
 **现役报告读取边界**：生产报告的所有模块均由 `RawArtifacts.Store` 读取编译部件，不建 Environment、不初始化扩展、不调用 elaborator、Meta、类型检查器或内核。判官只对编译产物中的声明、常量引用和契约构造器树做有界计算；需要求值的契约值、缺件、未知格式和读失败按具名 `contract.decode_failed` 或原始读取错误失败，不回退旧路径。契约中的数学义务在 Reg 编译期由内核检查，报告期不新造或复核证明。seal 保留非退化、bundle 非空、逐登记 lowering/triviality 与 closure membership、catalog 冗余性和 kernel collision 的数学义务，由 Reg 编译期内核检查；判官核对 seal 的 arena、catalog 与完整有序 unit vector 恰好对应导入闭包内的登记，不输出计数、状态划分、primitive 或角色桶统计。utility 关系逐字核对 claim 类型为 `Prop`、result 类型为 `Not claim`，不展开定义、化简或使用 Reg 证书。
 *成熟锚*:显式优于隐式、delta-only 门先立后补账(第 6.2、6.4 条)、允许表判官(第 3.4 条)、数学真值冻结与独立声明包(第 1.3 条)。〔守护:**硬(告警)**·`DeclaredTemplateBindingRule`(SL-031 派发)判选中模块的登记与新增公开定理,四个判词均为 Observe、不阻断准入,效果由变异测试钉住;**软**·模板对登记的忠实性(是否真是该定理的读出)与「新模板而非硬套」由内容评审判;不可 lint 不豁免〕
 

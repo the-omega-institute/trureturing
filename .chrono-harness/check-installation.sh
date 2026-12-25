@@ -1,25 +1,21 @@
 #!/bin/sh
 set -eu
 
-# Rebuild from source without touching either checked-in guide or a local handbook.
-project=docs/instructions
-if [ -L "$project" ] || [ -L "$project/.chrono-harness" ] ||
-    [ -L "$project/CLAUDE.md" ] || [ ! -f "$project/CLAUDE.md" ] ||
-    [ ! -L "$project/AGENTS.md" ]; then
-    echo "Expected $project/AGENTS.md -> CLAUDE.md and a regular project guide" >&2
+# Rebuild the only guide from registered sources without modifying the checkout.
+test -L AGENTS.md && test -f CLAUDE.md && test ! -L CLAUDE.md || {
+    echo "Expected AGENTS.md -> CLAUDE.md and a regular root guide" >&2
     exit 1
-fi
+}
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/chrono-guide.XXXXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 trap 'exit 1' HUP INT TERM
-# Let Chrono validate the actual alias against an empty guide, including raw target bytes.
-cp -RP "$project/.chrono-harness" "$project/AGENTS.md" "$scratch/"
+mkdir "$scratch/.chrono-harness"
+cp -RP .chrono-harness/instructions .chrono-harness/USAGE.md "$scratch/.chrono-harness/"
+cp -RP AGENTS.md "$scratch/"
 : > "$scratch/CLAUDE.md"
-rm -f "$scratch/.chrono-harness/handbook.md"
 .chrono-harness/bin/chrono-instructions generate --host-root "$scratch"
-test -s "$scratch/.chrono-harness/handbook.md"
-cmp "$scratch/CLAUDE.md" "$project/CLAUDE.md" || {
-    echo "Regenerate the project index with mise exec -- chrono-instructions generate --host-root $project" >&2
+cmp "$scratch/CLAUDE.md" CLAUDE.md || {
+    echo "Regenerate CLAUDE.md with mise exec -- chrono-instructions generate --host-root ." >&2
     exit 1
 }
 

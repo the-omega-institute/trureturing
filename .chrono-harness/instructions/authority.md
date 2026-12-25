@@ -4,7 +4,7 @@
 
 > 好坐标系是变换下的不动标架(GICT 定理 7.3)。模型是作用于本库的变换;本仓项目指令给出工作的不动标架,库内上下文见 `agents/CONTEXT.md`。所引成熟理论与最佳实践并非本项目发明。
 **硬/软分栏**:机器强制、违则 lint 红的是硬不动点;不可机器判、靠评审与自觉的是软不动点,须对手官与人类门守护。各条〔守护〕不得超报保证强度(第 2.4、5.7 条)。
-**一名一址**:根 `AGENTS.md` 只指向同级 `CLAUDE.md`。通用规则按根订阅的 ID 维护，项目条款以项目目录登记的各章原文为准。文件/目录的相对 symlink 仅在 `Meta/FILEMAP.toml` 对应字面路径条目声明 `symlink = { target = "相对目标", kind = "file 或 directory" }`,并遵守 registry/path policy。目标须在同仓同快照:文件为常规文件,目录含非空且完整保留的 Git 可发现常规文件集合。harness 保存链接目标的原始字节,不沿目录别名重复收正文;历史修订使用自身 FILEMAP。拒绝未声明、目标不符、绝对/越界路径、链接链及目录循环;`.git`、`.lake` 不得作为链接或目标。常规指针文件仍可用;agent/skills 别名目标只在 FILEMAP 声明,各 worktree 的相对链接指向本地真源。
+**一名一址**:根 `AGENTS.md` 只指向同级 `CLAUDE.md`。通用规则和项目条款由根清单统一生成，按 ID 维护。文件/目录的相对 symlink 仅在 `Meta/FILEMAP.toml` 对应字面路径条目声明 `symlink = { target = "相对目标", kind = "file 或 directory" }`,并遵守 registry/path policy。目标须在同仓同快照:文件为常规文件,目录含非空且完整保留的 Git 可发现常规文件集合。harness 保存链接目标的原始字节,不沿目录别名重复收正文;历史修订使用自身 FILEMAP。拒绝未声明、目标不符、绝对/越界路径、链接链及目录循环;`.git`、`.lake` 不得作为链接或目标。常规指针文件仍可用;agent/skills 别名目标只在 FILEMAP 声明,各 worktree 的相对链接指向本地真源。
 
 ### 1.2 架构三分与唯一真源
 

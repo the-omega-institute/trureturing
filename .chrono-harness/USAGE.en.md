@@ -16,7 +16,9 @@ On first checkout, run `mise trust` and `mise run harness-setup`. The default in
 When setup needs GitHub release metadata, it uses the supplied CI credentials or your existing `gh` login for github.com. Check it with `gh auth status --hostname github.com`. Without credentials, public queries share GitHub's anonymous rate limit. Keep tokens out of template answers and version files.
 
 
-Refresh the root guide with `mise run harness-setup`. In `.chrono-harness/rules.json`, select `all` with optional `exclude`, `only` with `include`, or `off` to disable inheritance.
+The [root manifest](instructions/manifest.json) selects project files and pinned shared rules from the [catalog](instructions/catalog.json). It generates only `CLAUDE.md`. `AGENTS.md` is its relative alias. Edit the Markdown file for the corresponding `project.*` rule. Links resolve from the generated guide at the repository root. Run `mise exec -- chrono-instructions generate --host-root .` and commit the sources and guide together. `mise run harness-setup` runs the same generator after installing the tools.
+
+When upgrading, compare IDs, text and attribution against `mise exec -- chrono-instructions publish-rules --locale zh-CN`. Review changes before updating the catalog and manifest. Keep project exceptions and license notices. Local catalogs exclude `sync-rules`. Check the setup and test commands after template updates.
 
 
 On the primary checkout, setup installs user maintenance every 7200 seconds from the committed Worktree pin. CI and linked checkouts skip installation. Commit new maintenance files before running setup again. After 21600 continuous idle seconds, eligible managed checkouts are preserved on local branches under `retained/` before removal. Active or uncertain work stays protected.

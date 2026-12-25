@@ -201,7 +201,7 @@ description = "Install this repository's selected tools"
 run = [
     "sh .chrono-harness/install-tools.sh",
 
-    "mise exec -- chrono-instructions sync-rules --host-root .",
+    "mise exec -- chrono-instructions generate --host-root .",
 
 
 
