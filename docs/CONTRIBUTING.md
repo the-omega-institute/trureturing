@@ -555,8 +555,7 @@ destination="$(cd .. && pwd -P)/trureturing-SESSION-ID" &&
 if test "$(git rev-parse origin/dev)" != "$base"; then
   echo "Sync the fork's dev branch with upstream before continuing." >&2
   false
-elif mise exec -- chrono-worktree start --host-root . --config .chrono-harness/worktree.json \
-    --kind feature --name governance/first-docs --path "$destination" &&
+elif make worktree KIND=governance NAME=first-docs DEST="$destination" BASE="$base" &&
     test "$(git -C "$destination" rev-parse HEAD)" = "$base"; then
   cd "$destination"
 else
@@ -565,18 +564,21 @@ else
 fi
 ```
 
-The managed command creates `lane/governance/first-docs` from the configured
-remote's default branch. The example checks the base before changing directories.
-Explicit base selection and reuse under automatic cleanup are tracked in
+With automatic cleanup, both allocator settings use Chrono's managed
+`start` to create `lane/governance/first-docs` and register it for cleanup.
+The destination must be unused. Without `DEST` the path defaults to
+`../trureturing-<NAME>`. The requested `BASE` (default `origin/dev`) must
+resolve to the current commit on the remote's `dev` branch. If it moves
+during creation, check the reported checkout before retrying. Other bases
+and automatic reuse under managed cleanup are tracked in
 [#46242](https://github.com/the-omega-institute/trureturing/issues/46242).
 
-Only checkouts without automatic cleanup can use
-`make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../trureturing-SESSION-ID`.
-This allocator reports the chosen `path`. Omit `DEST` to allow another
-compatible location. A matching task branch can resume with existing changes.
-Reassigning another branch requires a clean tree and the reuse conditions in
-§6.1. Set `WORKTREE_ALLOCATOR=legacy` to try contributor
-routes before falling back to Chrono with the same destination, base and disk policy.
+Read the chosen `path` from the JSON result. Without automatic cleanup,
+omit `DEST` to allow another compatible location. A matching task branch
+can resume with existing changes. Reassigning another branch requires a
+clean tree and the reuse conditions in §6.1. In this mode, set
+`WORKTREE_ALLOCATOR=legacy` to try contributor routes before falling back
+to Chrono with the same destination, base and disk policy.
 
 To inspect a fixed local revision in a separate worktree, run
 `make worktree-historical COMMIT=<full-commit-id> DEST=<unused-directory>`.
@@ -620,7 +622,7 @@ unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
 and create the next topic branch from it in the same worktree.
 [§6.1](../CLAUDE.md#61-reusable-collaborative-worktrees-and-merged-delivery)
 Other branch kinds are `math` and `theory`; file-level checks still apply.
-For the non-managed Make command, maintainers use `BASE=origin/dev`.
+Maintainers use `BASE=origin/dev`.
 
 The worktree starts without a Lean cache. Ordinary tasks need no full Lean
 build or full project cache. If a change needs Lean verification, run
