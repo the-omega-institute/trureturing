@@ -181,48 +181,6 @@ def phase(item):
     return item["wave"], item.get("audit_stage", 0)
 
 
-def wave_allowances(assignments, wave, remaining, *, stage=0):
-    """Divide verified remaining time among this stage and its later stages."""
-    selected = {key: item for key, item in assignments.items()
-                if phase(item)[0] == wave and phase(item)[1] >= stage}
-    weight = sum(item["seconds"] for item in selected.values())
-    shares = {}
-    prefix = 0
-    for batch, item in sorted(selected.items()):
-        nominal = item["seconds"]
-        share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
-        if share <= 0:
-            raise ValueError("Omega compute allowance exhausted before the next wave")
-        if phase(item) == (wave, stage):
-            shares[batch] = share
-        prefix += nominal
-    return shares
-
-
-def available(plan, usage, wave, *, stage=0):
-    assignments = compiler.read(plan.parent / "workers.json")
-    origin = plan_identity(plan)
-    current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
-    remaining = sum(item["seconds"] for item in assignments.values())
-    if not 0 < remaining <= 7200:
-        raise ValueError("invalid Omega plan compute allowance")
-    expected = {key for key, item in assignments.items() if phase(item) < (wave, stage)}
-    found = {p.parent.name for p in usage.glob("*/usage.json")}
-    if found != expected:
-        raise ValueError(f"missing or unexpected Omega compute charges: {expected ^ found}")
-    for previous, previous_stage in sorted({phase(assignments[key]) for key in expected}):
-        shares = wave_allowances(assignments, previous, remaining, stage=previous_stage)
-        for key, limit in shares.items():
-            record = compiler.read(usage / key / "usage.json")
-            attempt, left = record.get("attempt"), record.get("remaining")
-            if (type(attempt) is not int or not origin["plan_attempt"] <= attempt <= current_attempt
-                    or type(left) is not int or not 0 <= left <= limit
-                    or record != dict(origin, attempt=attempt, batch=key, limit=limit, remaining=left)):
-                raise ValueError(f"invalid Omega compute charge for {key}")
-            remaining -= limit - left
-    return remaining
-
-
 def save_usage(plan, batch, budget, allocation, destination):
     pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-charge"
     subprocess.run(
