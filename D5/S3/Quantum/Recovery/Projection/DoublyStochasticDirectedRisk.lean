@@ -98,7 +98,7 @@ private theorem score_denom (B : I→I→ℝ) (p q : I→ℝ) (hq : prob q) (t :
 
 /-- Weighted Cauchy converts the exact finite reciprocal residual
 into the actual rowProbability inequality for arbitrary p,q. -/
-private theorem reciprocal_row (B : I→I→ℝ) (p q : I→ℝ) (hq : prob q)
+theorem reciprocal_row (B : I→I→ℝ) (p q : I→ℝ) (hq : prob q)
     (hp : prob p) (t : ℝ)
     (ha : ∀ i,0<t+∑ j,B i j*p j)
     (h : ∑ i,p i/(t+∑ j,B i j*p j)≤1) :
@@ -239,7 +239,7 @@ private theorem incidence_support (j : Option I) :
     simp only [Finset.mem_univ,true_and,directedIncidence]
     by_cases h : i=j <;> simp [h]
 
-private theorem singleton_mass (p : I→ℝ) (i : I)
+theorem singleton_mass (p : I→ℝ) (i : I)
     (hp : supportedProb ({i}:Finset I) (Fintype.card I) p) :
     p i=1 ∧ ∀ j,j≠i→p j=0 := by
   obtain ⟨h,U,hU,_,hzero⟩ := hp

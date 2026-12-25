@@ -5,6 +5,16 @@ internal sealed class DoublyStochasticDirectedRiskDocument : IScribeDocumentDefi
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact quantum recovery risk for doubly stochastic directed routes",
         H("Exact asymmetric fixed-route incidence recovery"), Blocks(
+            Describe.Lean(DescribeId.Create("reciprocal-row"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/DoublyStochasticDirectedRisk.reciprocal_row"),
+                H("Existing exact reciprocal conversion to the full probability row gate"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This existing frozen weighted Cauchy conversion is exposed for the stationary weighted directed-route consumer. A positive row denominator and a nonnegative reciprocal sum bounded by one imply the full actual rowProbability gate for arbitrary source and destination probabilities. The original statement and proof are unchanged."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("singleton-mass"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/DoublyStochasticDirectedRisk.singleton_mass"),
+                H("Existing exact mass of a supported singleton probability"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A probability vector supported on the actual singleton label has unit mass at that label and zero mass at every other label. This already frozen proof is exposed for the heterogeneous shared/private incidence consumer; the original statement and proof remain unchanged."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("actual-directed-shared-threshold"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/DoublyStochasticDirectedRisk.actual_directed_shared_threshold"),
                 H("Sharp full probability cone of a doubly stochastic directed shared row"),
