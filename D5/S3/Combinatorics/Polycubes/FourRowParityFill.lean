@@ -586,7 +586,8 @@ private theorem even_exact_with_separating_pair {d k : ℕ} (L R : Fin d → ℕ
   linarith only [ha,hb,hsums,haoff,hboff,hgridR]
 
 
-private theorem all_feasible_at_floor {d : ℕ} (L R : Fin d → ℕ) (σ : Fin d → Bool) :
+/-- Every oriented sign is feasible at the bilateral capacity floor. -/
+theorem all_feasible_at_floor {d : ℕ} (L R : Fin d → ℕ) (σ : Fin d → Bool) :
     OddBoundaryCapacity.feasible L R (bilateralAxes L R).card σ := by
   classical
   unfold OddBoundaryCapacity.feasible
