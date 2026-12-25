@@ -134,7 +134,7 @@ Lean LSP 内置 `lean --server`,无需另装;C# 由官方 `csharp-lsp`(`lspServe
 
 **每个 PR 的当前 head 只用一个等待作业。** 非草稿 `make pr` 自带固定 head 的 required checks 等待。确认 PR 的当前 head 后，若同一 PR、同一 SHA 已有 `make pr` 或 `pr-watch` 等待作业，按第 8.8 条续接其宿主原生句柄并收取退出结果。若该 PR 和 SHA 没有等待作业，用一个宿主后台作业运行 `make pr-watch PR=<编号> HEAD_SHA=<40 位提交 SHA>`。换 head 时先确认新的当前 SHA，再按同一规则续接或启动。终态只适用于作业固定的 head。
 
-**每小时恢复巡检读取一次队列快照，取完所有页。** 快照用于发现待恢复项，逐 PR 的 required checks 仍按上述作业等待。作业终止后可按固定 head、事件、run ID 和 attempt 核验结论。实际合并和该合并提交的首次 `dev` push 按第 6.1 条单独核验，首次 push 的 workflow 按第 8.7 条等待其确切 run。
+**每小时恢复巡检读取一次队列快照，取完所有页。** 快照用于发现待恢复项，逐 PR 的 required checks 仍按上述作业等待。作业终止后取得实际 check ID、run ID 和 attempt，核对事件、固定 head 与检查归属后再确认结论。实际合并和该合并提交的首次 `dev` push 按第 6.1 条单独核验，首次 push 的 workflow 按第 8.7 条等待其确切 run。
 
 GNU Make 把失败配方映射为退出码 2。受保护的 `chrono-pr pr-watch` 退出码 1 表示失败或冲突，4 表示 head 过期或 PR 关闭，69 表示缺证或 API 错误，124 表示等待超时。核对 `PR_WATCH_RESULT` 的 PR 编号、固定提交和判词。指定 `PR_WATCH_RUN` 时先读 PR，仅在待定时等待该运行。首步退出 0 或 3 后用剩余预算核对同一 head 的受保护检查。其他失败或预算耗尽可能提前结束，缺少终态行不得报绿。单独钉版的 `PR_WATCH_EVENTS=legacy` 忽略运行编号，仅对固定 head 接受 SUCCESS、NEUTRAL 和 SKIPPED，在临时 head 不匹配时继续等待。
 

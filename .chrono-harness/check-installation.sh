@@ -5,14 +5,16 @@ set -eu
 project=docs/instructions
 if [ -L "$project" ] || [ -L "$project/.chrono-harness" ] ||
     [ -L "$project/CLAUDE.md" ] || [ ! -f "$project/CLAUDE.md" ] ||
-    [ ! -L "$project/AGENTS.md" ] || [ "$(readlink "$project/AGENTS.md")" != CLAUDE.md ]; then
+    [ ! -L "$project/AGENTS.md" ]; then
     echo "Expected $project/AGENTS.md -> CLAUDE.md and a regular project guide" >&2
     exit 1
 fi
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/chrono-guide.XXXXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 trap 'exit 1' HUP INT TERM
-cp -RP "$project/.chrono-harness" "$scratch/"
+# Let Chrono validate the actual alias against an empty guide, including raw target bytes.
+cp -RP "$project/.chrono-harness" "$project/AGENTS.md" "$scratch/"
+: > "$scratch/CLAUDE.md"
 rm -f "$scratch/.chrono-harness/handbook.md"
 .chrono-harness/bin/chrono-instructions generate --host-root "$scratch"
 test -s "$scratch/.chrono-harness/handbook.md"
