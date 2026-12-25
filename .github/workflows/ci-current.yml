@@ -328,6 +328,28 @@ jobs:
         run: |
           remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
           echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
+      - name: Prepare pinned readers for the Lake member probe
+        id: prepared
+        uses: ./.github/actions/lean-report-cache/readers
+      - name: Verify the Lake request and Inspector error positions
+        env:
+          PYTHONPATH: ${{ steps.prepared.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.prepared.outputs.runtime }}
+        run: |
+          "$TRURETURING_REPORT_WORKER_RUNTIME" --host-root "$GITHUB_WORKSPACE" report-worker run .github/scripts/test-restore-report-progress.py -v PreparedMembersTest
+      - name: Install the pinned publisher for the Inspector probe
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts
+        run: |
+          mise -C Meta/report-publisher-facts install http:trureturing-compiled-judge-runtime
+          reader=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)
+          echo "INSPECTOR_READER=$reader" >> "$GITHUB_ENV"
+      - name: Check the native Inspector binding through restoration
+        env:
+          PYTHONPATH: ${{ steps.prepared.outputs.readers }}
+        run: python3 -B .github/scripts/test-restore-report-progress.py -v ReportProgressTests.test_bound_archive
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
