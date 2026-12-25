@@ -189,34 +189,6 @@ theorem permission_counts (phase : Control ≃ Control) (e : Frame) (h : Cell) :
   simp only [Nat.card_prod, bitVec_card]
   decide
 
-/-- When each cell has its own independently commanded rewrite, the fiber count factors. -/
-theorem independent_permission_counts
-    (K : Nat) (phase : Control ≃ Control)
-    (mix : (Fin K → Frame) → Fin K → Frame) (h : World (Fin K)) :
-    let forward := worldStep phase mix
-    Nat.card {s : World (Fin K) //
-      ∃ δ : Fin K → Control, forward δ h = s} = 64 ^ K := by
-  classical
-  dsimp only
-  let forward := worldStep phase mix
-  let field := mix (fun j => current (h j))
-  let P (i : Fin K) (s : Cell) := ∃ δ : Control, cellStep phase (field i) δ (h i) = s
-  let e₁ : {s : World (Fin K) //
-      ∃ δ : Fin K → Control, forward δ h = s} ≃
-      {s : World (Fin K) // ∀ i, P i (s i)} :=
-    Equiv.subtypeEquivRight fun s => by
-      constructor
-      · rintro ⟨δ, eq⟩ i
-        exact ⟨δ i, congrFun eq i⟩
-      · intro hs
-        exact ⟨fun i => (hs i).choose, funext fun i => (hs i).choose_spec⟩
-  let e₂ : (∀ i, {s : Cell // P i s}) ≃ (Fin K → Control) :=
-    Equiv.piCongrRight fun i => (Equiv.subtypeEquivRight (permission_exact phase (field i) (h i))).trans
-      (controlSlots (current (h i)) (current (cellStep phase (field i) 0 (h i))))
-  rw [Nat.card_congr (e₁.trans (Equiv.subtypePiEquivPi.trans e₂)), Nat.card_fun,
-    bitVec_card, Nat.card_fin]
-  rfl
-
 private def modePacking (m : Fin 3 → BitVec 2) : Control := (m 2 ++ m 1) ++ m 0
 
 private def modeAt (u : Control) (axis : Fin 3) : BitVec 2 :=

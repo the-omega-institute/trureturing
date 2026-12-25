@@ -62,14 +62,9 @@ internal sealed class UniformBathRowsDocument : IScribeDocumentDefinition
                     + "A visit to an already selected row cannot change it again in the fresh horizon. "
                     + "Sum the one-row distances over the three four-row tables and the first n steps."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("uniform-bath-total-flips-complete-rows"),
-                DeclarationHandle.Create(Owner + "uniformBath_total_gate_flips_of_all_rows"),
-                H("With complete row coverage the total flips equal the initial distance to the bath-adjusted law"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("When every row has been visited, the row law identifies every endpoint bit. "
-                    + "Combining this with the previous theorem gives the Hamming distance to the adjusted target."))),
-                DescribeRole.Theorem),
+            Paragraph(Text(
+                "With complete row coverage, the row law identifies every endpoint bit with its "
+                + "bath-adjusted target. The endpoint theorem then gives the distance to that target.")),
             Describe.Lean(DescribeId.Create("cold-ring-weight-equals-gate-flips"),
                 DeclarationHandle.Create(Owner + "cold_ring_weight_eq_gate_flips"),
                 H("A fresh initially empty ring stores one set bit per gate flip"),

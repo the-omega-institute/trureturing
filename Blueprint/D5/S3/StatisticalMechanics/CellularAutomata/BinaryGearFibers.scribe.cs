@@ -20,14 +20,8 @@ internal sealed class BinaryGearFibersDocument : IScribeDocumentDefinition
                     "Choose the two past frames and the outer current frame independently. The inner "
                     + "current frame is uniquely determined by its parity with the outer current frame."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("coarse-depth-fiber-card"),
-                DeclarationHandle.Create(Gid + ".coarse_depth_fiber_card"),
-                H("Each independent layer contributes one factor of 512"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The preimage of a list of prescribed coarse outputs is the dependent product of "
-                    + "the single-layer fibers. The outputs can differ between layers."))),
-                DescribeRole.Theorem))));
+            Paragraph(Text(
+                "For independent layers with independently prescribed outputs, take the "
+                + "product of the corresponding single-layer fibers. Each contributes "
+                + "512 possibilities, and zero layers give the empty product of size one.")))));
 }

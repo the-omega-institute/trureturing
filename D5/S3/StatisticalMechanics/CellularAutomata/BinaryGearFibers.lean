@@ -45,18 +45,5 @@ theorem coarse_fiber_card (target : Word) : Fintype.card {gear : Gear // coarse 
   rw [Fintype.card_congr (fiberEquiv target), Fintype.card_prod, Fintype.card_prod]
   simp
 
-/-- Independent gears at depth `K` have one `512` factor per target, even when the
-chosen target differs from layer to layer. The empty product has one state. -/
-theorem coarse_depth_fiber_card (K : Nat) (target : Fin K → Word) :
-    Fintype.card {gear : Fin K → Gear // (fun k => coarse (gear k)) = target} = 512^K := by
-  let e : {gear : Fin K → Gear // (fun k => coarse (gear k)) = target} ≃
-      (∀ k : Fin K, {gear : Gear // coarse gear = target k}) :=
-    { toFun := fun w k => ⟨w.1 k, congrFun w.2 k⟩
-      invFun := fun w => ⟨fun k => (w k).1, funext fun k => (w k).2⟩
-      left_inv := fun w => Subtype.ext (by rfl)
-      right_inv := fun w => funext fun k => Subtype.ext (by rfl) }
-  rw [Fintype.card_congr e, Fintype.card_pi]
-  simp [coarse_fiber_card]
-
 
 end D5.S3.StatisticalMechanics.CellularAutomata.BinaryGearFibers

@@ -82,16 +82,9 @@ internal sealed class FixedCellReconstructionDocument : IScribeDocumentDefinitio
                     + "successors indexed by the new control. A static snapshot that fixes only "
                     + "the current frame has a different 512-state fiber."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("boolean-world-independent-permission-counts"),
-                DeclarationHandle.Create(Owner + "independent_permission_counts"),
-                H("Independent commanded rewrites across a finite world"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a fixed starting world the mixer sees only the old "
-                    + "current-frame function, so the field at each site is fixed as commands vary. "
-                    + "A command specifies each site's rewrite independently. The product of the "
-                    + "64-element local successor sets has cardinality 64 to the number of sites."))),
-                DescribeRole.Theorem),
+            Paragraph(Text(
+                "Fix the old world so that the mixer computes the same field as commands vary. "
+                + "Independent rewrites give the product of the local 64-element successor sets.")),
             Describe.Lean(DescribeId.Create("boolean-cell-next-target-fiber-card"),
                 DeclarationHandle.Create(Owner + "nextTarget_fiber_card"),
                 H("Exact multiplicities for second-step public targets"),

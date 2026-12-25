@@ -340,46 +340,6 @@ def countFamily : Registration countArena (type_of% permission_counts) where
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased count_erased_fails
   dependence := dependence_witness
 
-private abbrev WorldParameters :=
-  Σ K : Nat, Σ _phase : Control ≃ Control, (Fin K → Frame) → Fin K → Frame
-
-private abbrev worldSignature :=
-  _root_.Reg.Support.SingleDependentReadout.signature WorldParameters
-    (fun p => Fin p.1 → Control) (fun p => World (Fin p.1) → World (Fin p.1))
-
-private def actualWorld : Realization worldSignature :=
-  realize worldSignature (fun _ p => worldStep p.2.1 p.2.2) (fun e => nomatch e)
-
-private def erasedWorld : Realization worldSignature :=
-  realize worldSignature (fun _ _ _ _ _ => zeroCell) (fun e => nomatch e)
-
-private abbrev worldArena : Arena where
-  signature := worldSignature
-  Law R := ∀ (K : Nat) (phase : Control ≃ Control)
-    (mix : (Fin K → Frame) → Fin K → Frame) (h : World (Fin K)),
-    let forward := R.readout () ⟨K, phase, mix⟩
-    Nat.card {s : World (Fin K) // ∃ δ : Fin K → Control, forward δ h = s} =
-      64 ^ K
-
-private theorem world_erased_fails : ¬ worldArena.Law erasedWorld := by
-  intro law
-  have hc := law 1 (Equiv.refl _) (fun _ _ => 0) (fun _ => zeroCell)
-  exact (by decide : (1 : Nat) ≠ 64 ^ 1)
-    ((constant_range_card (fun _ : Fin 1 => (0 : Control)) (fun _ : Fin 1 => zeroCell)).symm.trans hc)
-
-def independentFamily : Registration worldArena (type_of% independent_permission_counts) where
-  actual := actualWorld
-  bridge := Iff.rfl
-  variation := ⟨independent_permission_counts, erasedWorld, world_erased_fails⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity _ actualWorld erasedWorld world_erased_fails
-  dependence := by
-    intro role
-    cases role
-    refine ⟨⟨1, Equiv.refl _, fun _ _ => 0⟩, (fun _ => 0), (fun _ => 1), fun h => ?_⟩
-    have same := congrArg (fun f : World (Fin 1) → World (Fin 1) =>
-      control (f (fun _ => zeroCell) 0)) h
-    exact (by decide : (0 : Control) ≠ 1) same
-
 private abbrev targetSignature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Control ≃ Control) (fun _ => Frame)
     (fun _ => Control → Cell → Cell)
@@ -486,39 +446,6 @@ noncomputable def countAudit :
     coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "value"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-noncomputable def independentAudit :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      independent_permission_counts (Realization worldSignature) Unit Unit where
-  unitName := `FixedCellReconstruction.independent_permission_counts.__information_unit
-  realizationName := `Reg.D5.S3.StatisticalMechanics.CellularAutomata.FixedCellReconstruction.RewritePermission.independentFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨worldArena⟩
-  objectArena := .source ⟨worldArena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source worldArena ⟨independentFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize worldSignature actualWorld.readout actualWorld.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.StatisticalMechanics.CellularAutomata.FixedCellReconstruction
-    definition := none
-    coordinates := #[0, 1, 2]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

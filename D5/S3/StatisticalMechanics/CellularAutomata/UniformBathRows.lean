@@ -320,21 +320,6 @@ theorem uniformBath_total_gate_flips (law : Gates) (st : State) (bath : BitVec 3
     · simp [prev, visited_mono_succ prev]
     · simp [prev]
 
-/-- With complete row coverage, the flip count can be read directly on the
-initial tables and the bath-adjusted target tables. -/
-theorem uniformBath_total_gate_flips_of_all_rows (law : Gates) (st : State) (bath : BitVec 3)
-    (hBath : ∀ i : Fin 16, chunk st.ring i.val = bath) (n : Nat) (hn : n ≤ 16)
-    (hAll : ∀ a : Axis, ∀ j : BitVec 2, Visited st.e n a j) :
-    (∑ k ∈ Finset.range n,
-      hammingDist (gateRows (run law st k).g) (gateRows (run law st (k + 1)).g)) =
-      hammingDist (gateRows st.g) (fun r : Row => gateRows law r ^^^ lane bath r.1) := by
-  rw [uniformBath_total_gate_flips _ _ _ hBath n hn]
-  congr 1
-  funext r
-  simp [gateRows, uniformBath_row _ _ _ hBath n hn, hAll r.1 (BitVec.ofFin r.2)]
-
-
-
 /-- Number of set bits in a three-bit ring chunk. -/
 def chunkWeight (word : BitVec 3) : Nat := ∑ a : Axis, (lane word a).toNat
 
