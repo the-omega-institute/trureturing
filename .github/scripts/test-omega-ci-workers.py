@@ -112,47 +112,37 @@ class WorkerTests(unittest.TestCase):
         next_balance = workers.available(self.plan, self.dir / "usage", 1)
         self.assertEqual(next_balance, 7017 - 474 - 3000)
         self.assertEqual(sum(workers.wave_allowances(assignments, 1, next_balance).values()), next_balance)
-        for batch, suffix, needed in [("0-0", "{0-1,0-2}", "true"), ("0-1", "", "true"),
-                                      ("1-0", "{0-0,0-1,0-2}", "true"), ("2-1", "{0-0,0-1,0-2,1-0,1-1}", "true"),
-                                      ("2-0", "{0-0,0-1,0-2,1-0,1-1,2-1}", "false")]:
-            with self.subTest(batch=batch):
-                self.assertEqual(self.artifact_inputs(batch).stdout,
-                                 f"suffix=\nusage-suffix={suffix}\nusage-needed={needed}\nreceipts-needed=false\n")
 
-    def artifact_inputs(self, batch, *, check=True):
-        return subprocess.run(
-            ["mise", "-C", str(ROOT / "Meta/omega-audit-restore"), "exec",
-             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
-             "trureturing-omega-audit-profile", "worker-artifact-inputs", self.plan, batch],
-            env=os.environ | {"MISE_CEILING_PATHS": str(ROOT / "Meta"), "MISE_OVERRIDE_CONFIG_FILENAMES": "mise.toml",
-                              "MISE_ACTIVATE_AGGRESSIVE": "1"},
-            check=check, text=True, capture_output=True,
-        )
-
-    def test_artifact_patterns_keep_plan_order_and_distinguish_receipts_from_charges(self):
-        schedule = {
-            "1-2": {"wave": 1, "inputs": []},
-            "1-0": {"wave": 1, "inputs": []},
-            "1-1": {"wave": 1, "audit_stage": 1, "inputs": ["1-0"]},
-            "1-3": {"wave": 1, "deferred": True, "inputs": ["1-0", "1-2"]},
+    def test_worker_plan_carries_receipt_inputs_and_deferred_stage(self):
+        units = dict([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2, 1])])
+        workers.dump(self.plan, {"compiler_dag": {"units": units}})
+        groups = [[[key(0)], [key(1)]], [[key(2)]], [[key(3)]]]
+        allocation = {
+            "0-1": {"wave": 0, "keys": [key(1)]},
+            "0-0": {"wave": 0, "keys": [key(0)], "deferred": True},
+            "1-0": {"wave": 1, "keys": [key(2)]},
+            "2-0": {"wave": 2, "keys": [key(3)], "audit_stage": 1},
         }
-        (self.dir / "workers.json").write_text(json.dumps(schedule))
-        for batch, suffix, usage, later, receipts in [
-            ("1-2", "", "", "true", "true"),
-            ("1-1", "1-0", "{1-2,1-0}", "true", "false"),
-            ("1-3", "{1-0,1-2}", "{1-2,1-0,1-1}", "false", "false"),
-        ]:
-            with self.subTest(batch=batch):
-                self.assertEqual(self.artifact_inputs(batch).stdout,
-                                 f"suffix={suffix}\nusage-suffix={usage}\nusage-needed={later}\nreceipts-needed={receipts}\n")
+        with (patch.object(workers, "batches", return_value=groups),
+              patch.object(workers.subprocess, "check_output", return_value=json.dumps(allocation).encode()) as run):
+            workers.publish_plan(self.plan)
+        self.assertEqual(run.call_args.args[0][-3:], ["allocate", str(self.plan.resolve()), "7200"])
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), groups)
+        published = workers.compiler.read(self.dir / "workers.json")
+        self.assertEqual(list(published), ["0-0", "0-1", "1-0", "2-0"])
+        self.assertEqual([row["inputs"] for row in published.values()], [[], [], ["0-0"], ["0-0", "0-1", "1-0"]])
+        self.assertTrue(published["0-0"]["deferred"])
+        self.assertEqual(published["2-0"]["audit_stage"], 1)
 
-    def test_artifact_selection_fails_without_partial_outputs(self):
-        for schedule in ('{"0-0":{"wave":0,"inputs":[]}}', '{"1-0":{"wave":1}}', '{'):
-            with self.subTest(schedule=schedule):
-                (self.dir / "workers.json").write_text(schedule)
-                failed = self.artifact_inputs("1-0", check=False)
-                self.assertEqual(failed.returncode, 1, failed.stderr)
-                self.assertEqual(failed.stdout, "")
+    def test_allocator_failure_publishes_no_worker_inputs(self):
+        workers.dump(self.plan, {"compiler_dag": {"units": {}}})
+        error = subprocess.CalledProcessError(1, ["mise"], stderr=b"allocation refused")
+        with (patch.object(workers.subprocess, "check_output", side_effect=error),
+              self.assertRaises(subprocess.CalledProcessError) as failed):
+            workers.publish_plan(self.plan)
+        self.assertIs(failed.exception, error)
+        for name in ("workers.json", "origin.json", "output"):
+            self.assertFalse((self.dir / name).exists(), name)
 
     def test_final_wave_allowances_weigh_distinct_audit_imports(self):
         rows = [unit(i, []) for i in range(4)]
@@ -257,7 +247,6 @@ class WorkerTests(unittest.TestCase):
         paths = {
             "Meta/compiler-ready/mise.toml": True,
             "Meta/omega-product-restore/mise.toml": True,
-            "Meta/omega-audit-restore/mise.toml": True,
             ".github/actions/lean-compile-checkpoint/action.yml": True,
             ".github/actions/lean-compile-checkpoint/run.mjs": True,
             ".github/scripts/test-omega-current-products.py": False,
