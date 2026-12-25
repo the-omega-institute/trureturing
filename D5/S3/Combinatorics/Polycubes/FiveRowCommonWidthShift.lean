@@ -336,7 +336,7 @@ private theorem gain_from_score_ray {d : ℕ} (L R : Fin d → ℕ) (D : ℕ)
   push_cast at h
   exact h
 
-private theorem star_step_dvd (N : ℕ → ℕ) (hN : IsFirstTick L R 7 N) (q : ℕ) (c : ℤ)
+theorem star_step_dvd (N : ℕ → ℕ) (hN : IsFirstTick L R 7 N) (q : ℕ) (c : ℤ)
     (hstep : ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℤ) = N w + c) : 4 ∣ q := by
   have ray (m : ℕ) : (N (1 + m*4) : ℤ) = 7 + (m : ℤ)*21 := by
     let w := 1 + m*4
