@@ -25,3 +25,4 @@ A displacement preserving the tight rows and the endpoint coordinates must vanis
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/FourRowVertex.half_grid_vertex`
 - Dependency: [D5/S3/Combinatorics/Polycubes/EffectiveFillPeriod](EffectiveFillPeriod.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/ParityScoreRounding](ParityScoreRounding.md)
+- Dependency: [D5/S3/Observer/Separation/FixedSkeletonWeightedInclusion/RowCertificates](../../Observer/Separation/FixedSkeletonWeightedInclusion/RowCertificates.md)

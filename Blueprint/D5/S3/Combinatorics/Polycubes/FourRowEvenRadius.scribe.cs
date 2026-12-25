@@ -33,7 +33,7 @@ internal sealed class FourRowEvenRadiusDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "AllEven means all entries of z are even. ThreeOddInterior means exactly three "
                     + "coordinates are strictly interior and all three are odd, with every remaining coordinate "
-                    + "at an even endpoint. Both alternatives hold as a disjunction at each maximizing vertex.")),
+                    + "at an even endpoint. One of these alternatives holds at each maximizing vertex.")),
                 Paragraph(Text(
                     "Subtract the common unanimous offset from the score and halve the score and "
                     + "mixed coordinates. The transformed box has integer endpoints, signed rows and zero offsets. "

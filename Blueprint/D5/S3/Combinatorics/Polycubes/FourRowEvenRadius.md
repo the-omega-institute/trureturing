@@ -18,7 +18,7 @@ Take a rectangle at natural distance D and even natural radius r. Number its bil
 
 Use one coordinate for each mixed pattern, with the aggregate coordinate bounds, the membership signs and the unanimous endpoint contributions. Reachable says the original sign family is nonempty. MaxVertex says x is an extreme point maximizing the score in this real polyhedron. Its score is Score(x), P is the original grid optimum and Coordinates(x,z) identifies the mixed coordinates with an integer vector z.
 
-AllEven means all entries of z are even. ThreeOddInterior means exactly three coordinates are strictly interior and all three are odd, with every remaining coordinate at an even endpoint. Both alternatives hold as a disjunction at each maximizing vertex.
+AllEven means all entries of z are even. ThreeOddInterior means exactly three coordinates are strictly interior and all three are odd, with every remaining coordinate at an even endpoint. One of these alternatives holds at each maximizing vertex.
 
 Subtract the common unanimous offset from the score and halve the score and mixed coordinates. The transformed box has integer endpoints, signed rows and zero offsets. The half-integral vertex result gives an integral branch and an odd-half branch. Doubling back makes the first branch a legal even grid vector. Exact membership compression extends it to the original grid, so the loss is zero.
 

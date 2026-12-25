@@ -39,7 +39,9 @@ internal sealed class FourRowVertexDocument : IScribeDocumentDefinition
             DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ParityScoreRounding")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "EffectiveFillPeriod"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "EffectiveFillPeriod")),
+            DocumentEdge.Dependency.Create(GidRef.Create(
+                "D5/S3/Observer/Separation/FixedSkeletonWeightedInclusion/RowCertificates"))
         ]));
 
     private static Formula Apply(string name, params Formula[] arguments) =>

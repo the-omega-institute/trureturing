@@ -7,6 +7,7 @@
    digest: Half-integrality of extreme signed score points with at most four rows. -/
 import D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 import D5.S3.Combinatorics.Polycubes.EffectiveFillPeriod
+import D5.S3.Observer.Separation.FixedSkeletonWeightedInclusion.RowCertificates
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
 
@@ -115,12 +116,12 @@ private theorem half_integral_three (A : Fin 3 → Fin 3 → Bool) (b : Fin 3 �
     exact heq.symm ▸ (hv i).2
 
 
-open Finset Set Metric
+open Finset Set
 open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- A displacement fixing the endpoints and agreeing with all tight rows must vanish. -/
+/-- The active normals of the lower, upper and score inequalities annihilate the displacement. -/
 private theorem active_kernel_zero
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (x : Option ι → ℝ) (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ)
@@ -129,62 +130,50 @@ private theorem active_kernel_zero
     (htight : ∀ j, x none = c j + ∑ i, a j i * x (some i) →
       d none = ∑ i, a j i * d (some i)) :
     d = 0 := by
-  classical
-  obtain ⟨hfeas,hext⟩ := mem_extremePoints_iff_left.mp hx
-  let box := ⋂ i : interiorAxes lo hi x, {s : ℝ |
-    x (some i.val) + s * d (some i.val) ∈ Ioo (lo i.val) (hi i.val)}
-  let slack := {j : κ // x none < c j + ∑ i, a j i * x (some i)}
-  let rows := ⋂ j : slack, {s : ℝ |
-    x none + s * d none < c j.val + ∑ i, a j.val i * (x (some i) + s * d (some i))}
-  have hbox : IsOpen box := by
-    apply isOpen_iInter_of_finite
-    intro i
-    exact isOpen_Ioo.preimage (by fun_prop)
-  have hrows : IsOpen rows := by
-    apply isOpen_iInter_of_finite
-    intro j
-    exact isOpen_lt (by fun_prop) (by fun_prop)
-  have hzero : (0:ℝ) ∈ box ∩ rows := by
+  let coord (i : Option ι) : ((Option ι → ℝ) →ₗ[ℝ] ℝ) := LinearMap.proj i
+  let normal : ι ⊕ (ι ⊕ κ) → ((Option ι → ℝ) →ₗ[ℝ] ℝ)
+    | .inl i => -coord (some i)
+    | .inr (.inl i) => coord (some i)
+    | .inr (.inr j) => coord none - ∑ i, a j i • coord (some i)
+  let bound : ι ⊕ (ι ⊕ κ) → ℝ
+    | .inl i => -lo i
+    | .inr (.inl i) => hi i
+    | .inr (.inr j) => c j
+  have hscore (v : Option ι → ℝ) (j : κ) :
+      normal (.inr (.inr j)) v = v none - ∑ i, a j i * v (some i) := by
+    simp [normal, coord, LinearMap.sum_apply]
+  have hbox : boundedScore lo hi a c = {v | ∀ j, normal j v ≤ bound j} := by
+    ext v
     constructor
-    · simp [box]
-    · simpa [rows] using fun j : slack => j.property
-  obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp (hbox.inter hrows) 0 hzero
-  have hs (s : ℝ) (h : s ∈ Metric.ball (0 : ℝ) ε) :
-      x + s • d ∈ boundedScore lo hi a c := by
-    obtain ⟨hb,hr⟩ := hball h
-    constructor
-    · intro i
-      by_cases hi' : x (some i) ∈ Ioo (lo i) (hi i)
-      · exact Ioo_subset_Icc_self (mem_iInter.mp hb ⟨i,hi'⟩)
-      · simpa [Pi.add_apply,Pi.smul_apply,hfixed i hi'] using hfeas.1 i
-    · intro j
-      by_cases hj : x none = c j + ∑ i, a j i * x (some i)
-      · change x none + s*d none ≤ c j + ∑ i, a j i * (x (some i) + s*d (some i))
-        have he : (∑ i, a j i * (x (some i) + s*d (some i))) =
-            (∑ i, a j i * x (some i)) + s * (∑ i, a j i * d (some i)) := by
-          rw [mul_sum,← sum_add_distrib]
-          apply sum_congr rfl
-          intro i _
-          ring
-        rw [he,htight j hj]
-        linarith
-      · have hj' := lt_of_le_of_ne (hfeas.2 j) hj
-        exact (mem_iInter.mp hr ⟨j,hj'⟩).le
-  let s := ε/2
-  have hs' : 0 < s := half_pos hε
-  have hsε : s < ε := by dsimp [s]; linarith
-  have hp := hs s (by rw [mem_ball_zero_iff,Real.norm_eq_abs,abs_of_pos hs']; exact hsε)
-  have hn := hs (-s) (by rw [mem_ball_zero_iff,Real.norm_eq_abs,abs_neg,abs_of_pos hs']; exact hsε)
-  have hmid : x ∈ openSegment ℝ (x+s•d) (x+(-s)•d) := by
-    have hm : midpoint ℝ (x+s•d) (x+(-s)•d) = x := by
-      ext i
-      simp [midpoint_eq_smul_add,invOf_eq_inv]
-      ring
-    simpa only [hm] using midpoint_mem_openSegment (𝕜 := ℝ) (x+s•d) (x+(-s)•d)
-  ext i
-  have he := congrFun (hext _ hp _ hn hmid) i
-  change x i + s*d i = x i at he
-  simpa using (mul_eq_zero.mp (show s*d i = 0 by linarith)).resolve_left hs'.ne'
+    · intro hv j
+      rcases j with i | (i | j)
+      · simpa [normal, bound, coord] using (hv.1 i).1
+      · simpa [normal, bound, coord] using (hv.1 i).2
+      · change normal (.inr (.inr j)) v ≤ c j
+        rw [hscore]
+        exact sub_le_iff_le_add.mpr (hv.2 j)
+    · intro hv
+      have hr (j : ι ⊕ (ι ⊕ κ)) := hv j
+      refine ⟨fun i => ⟨?_, ?_⟩, fun j => ?_⟩
+      · simpa [normal, bound, coord] using hr (.inl i)
+      · simpa [normal, bound, coord] using hr (.inr (.inl i))
+      · have h := hr (.inr (.inr j))
+        change normal (.inr (.inr j)) v ≤ c j at h
+        rw [hscore] at h
+        exact sub_le_iff_le_add.mp h
+  rw [hbox] at hx
+  apply D5.S3.Observer.Separation.FixedSkeletonWeightedInclusion.RowCertificates.active_constraint_kernel_zero
+    normal bound x hx
+  intro j hj
+  rcases j with i | (i | j)
+  · change -x (some i) = -lo i at hj
+    change -d (some i) = 0
+    rw [hfixed i (fun h => by linarith [h.1]), neg_zero]
+  · change x (some i) = hi i at hj
+    exact hfixed i (fun h => (ne_of_lt h.2) hj)
+  · change normal (.inr (.inr j)) x = c j at hj
+    rw [hscore] at hj ⊢
+    exact sub_eq_zero.mpr (htight j (by linarith))
 
 private theorem active_row_differences
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)

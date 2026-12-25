@@ -95,7 +95,7 @@ def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "arg", "body", "arg",
         "body", "fn", "arg", "body", "arg"]
-      stateBinder := 2
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
       booleanPredicate := false }] }
