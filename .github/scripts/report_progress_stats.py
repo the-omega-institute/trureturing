@@ -1,4 +1,4 @@
-"""Publish small source-bound counters in an existing protected Report assignment's name."""
+"""Encode and read source-bound progress counters in protected Report artifact names."""
 
 import re
 
