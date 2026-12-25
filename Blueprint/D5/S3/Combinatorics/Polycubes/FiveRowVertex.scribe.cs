@@ -36,8 +36,9 @@ internal sealed class FiveRowVertexDocument : IScribeDocumentDefinition
                     "Full column rank gives a nonsingular square row minor. Identity padding reduces its "
                     + "determinant bound to order four. Border the corresponding sign matrix by a row and "
                     + "column of ones. The bordered determinant is sixteen times the binary determinant. "
-                    + "The squared Gram determinant bound is five to the fifth power, smaller than "
-                    + "the square of sixty-four. The integer determinant magnitude is therefore at most three.")),
+                    + "The Gram determinant equals the square of the bordered determinant. Hadamard's inequality "
+                    + "bounds it by five to the fifth power, smaller than the square of sixty-four. "
+                    + "The binary determinant magnitude is therefore at most three.")),
                 Paragraph(Text(
                     "The adjugate identity clears the interior coordinates by that determinant magnitude. "
                     + "The endpoint coordinates are integral. Substituting in the reference equality "

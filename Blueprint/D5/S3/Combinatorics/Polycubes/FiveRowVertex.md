@@ -20,7 +20,7 @@ The single natural multiplier d clears the score and every box coordinate. Integ
 
 Fix the endpoint coordinates. Subtract a tight reference row from the other tight rows to eliminate the score. Division by two and column orientation give a zero-one system on at most four strictly interior coordinates. The common offset parity and integer endpoints make the right-hand side integral. The active differences are injective.
 
-Full column rank gives a nonsingular square row minor. Identity padding reduces its determinant bound to order four. Border the corresponding sign matrix by a row and column of ones. The bordered determinant is sixteen times the binary determinant. The squared Gram determinant bound is five to the fifth power, smaller than the square of sixty-four. The integer determinant magnitude is therefore at most three.
+Full column rank gives a nonsingular square row minor. Identity padding reduces its determinant bound to order four. Border the corresponding sign matrix by a row and column of ones. The bordered determinant is sixteen times the binary determinant. The Gram determinant equals the square of the bordered determinant. Hadamard's inequality bounds it by five to the fifth power, smaller than the square of sixty-four. The binary determinant magnitude is therefore at most three.
 
 The adjugate identity clears the interior coordinates by that determinant magnitude. The endpoint coordinates are integral. Substituting in the reference equality clears the score by the same multiplier.
 
