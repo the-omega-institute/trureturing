@@ -525,39 +525,4 @@ theorem necessary_fraction_pattern {ι κ : Type*} [Fintype ι] [Fintype κ]
     exfalso
     linarith only [hs j, hloss j v, hb j, hgain, hj']
 
-/-- Four fractional coordinates exhaust the possible interior axes of a five-row vertex. -/
-theorem outside_fractional_axes_at_endpoint {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (l u : ι → ℤ) (a : κ → ι → ℝ) (c : κ → ℝ) (x : Option ι → ℝ)
-    (hx : x ∈ (boundedScore (fun i => l i) (fun i => u i) a c).extremePoints ℝ)
-    (hrows : Fintype.card κ ≤ 5)
-    (hfrac : Fintype.card {i : ι // (⌊x (some i)⌋ : ℝ) < x (some i)} = 4)
-    (i : ι) (hi : ¬ (⌊x (some i)⌋ : ℝ) < x (some i)) :
-    x (some i) = (l i : ℝ) ∨ x (some i) = (u i : ℝ) := by
-  classical
-  let I := {i : ι // (⌊x (some i)⌋ : ℝ) < x (some i)}
-  let J := interiorAxes (fun i => (l i : ℝ)) (fun i => (u i : ℝ)) x
-  have hbox := (mem_extremePoints_iff_left.mp hx).1
-  have hstrict (k : I) : (l k.val : ℝ) < x (some k.val) ∧ x (some k.val) < (u k.val : ℝ) := by
-    have hlow := Int.le_floor.mpr (hbox.1 k.val).1
-    have hlowR : (l k.val : ℝ) ≤ (⌊x (some k.val)⌋ : ℝ) := by exact_mod_cast hlow
-    have huR : (⌊x (some k.val)⌋ : ℝ) < (u k.val : ℝ) := k.property.trans_le (hbox.1 k.val).2
-    have hu : ⌊x (some k.val)⌋ < u k.val := by exact_mod_cast huR
-    have hu' : (⌊x (some k.val)⌋ : ℝ) + 1 ≤ (u k.val : ℝ) := by exact_mod_cast (show ⌊x (some k.val)⌋ + 1 ≤ u k.val from by omega)
-    exact ⟨hlowR.trans_lt k.property, (Int.lt_floor_add_one _).trans_le hu'⟩
-  let embed (k : I) : J := ⟨k.val, hstrict k⟩
-  have he : Function.Injective embed := fun _ _ h =>
-    Subtype.ext (congrArg (fun k : J => k.val) h)
-  have hupper := vertex_interior_card (fun i => (l i : ℝ)) (fun i => (u i : ℝ)) a c x hx
-  change Fintype.card J + 1 ≤ Fintype.card κ at hupper
-  have hlower := Fintype.card_le_of_injective embed he
-  change Fintype.card I = 4 at hfrac
-  have hsame : Fintype.card I = Fintype.card J := by omega
-  have hs := ((Fintype.bijective_iff_injective_and_card embed).mpr ⟨he, hsame⟩).2
-  by_contra! hh
-  have hl : (l i : ℝ) < x (some i) := lt_of_le_of_ne (hbox.1 i).1 (Ne.symm hh.1)
-  have hu : x (some i) < (u i : ℝ) := lt_of_le_of_ne (hbox.1 i).2 hh.2
-  obtain ⟨k, hk⟩ := hs ⟨i, hl, hu⟩
-  have hki : k.val = i := congrArg Subtype.val hk
-  exact hi (by simpa only [← hki] using k.property)
-
 end D5.S3.Combinatorics.Polycubes.FiveRowEqualityCorner

@@ -12,7 +12,7 @@ internal sealed class FiveRowEqualityEndpointDocument : IScribeDocumentDefinitio
         H("The exceptional face and its integer optimum"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("boxDirection-sign"),
+                DescribeId.Create("box-direction-sign"),
                 DeclarationHandle.Create(Module + ".boxDirection_sign"),
                 H("The translated box coordinate has a sign for its direction"),
                 StatementSource.WithoutFormula(),
