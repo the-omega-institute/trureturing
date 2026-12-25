@@ -3,14 +3,13 @@
    mirror-B: D5/B/S3/Combinatorics/Polycubes/FiveRowSharpRounding
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
-   digest: The sharp loss over all radii for a rectangular cover of at most five rows is seven thirds. -/
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Polycubes/FiveRowSharpRounding.rectangle_sharp_loss; instance=D5/S3/Combinatorics/Polycubes/FiveRowSharpRounding.fourCoordinateSigns
+   digest: A rectangular cover of at most five rows loses at most seven thirds over all radii. -/
 import D5.S3.Combinatorics.Polycubes.FiveRowEvenRadius
 import Mathlib.Data.Fin.VecNotation
 
-/-! The maximum loss of the original parity grid for five covering rows is
-attained at odd radius. The finite corner check treats the integer row offsets
-of the normalized box without a common-parity condition. -/
+/-! The finite corner check treats the integer row offsets of the normalized
+score box without a common-parity condition. -/
 
 set_option autoImplicit false
 
@@ -28,15 +27,16 @@ private def residue (row : Pattern) (r : Fin 4 → ℤ) : ℤ :=
 private def loss (d : ℤ) (r : Fin 4 → ℤ) (row corner : Pattern) : ℤ :=
   ∑ i, sign row i * (r i - (if corner i then d else 0))
 
-private def patterns : List Pattern :=
+/-- The sixteen sign patterns and neighboring corners on four fractional coordinates. -/
+def fourCoordinateSigns : List Pattern :=
   List.ofFn (fun k : Fin 16 => fun i => k.val.testBit i.val)
 
-private theorem mem_patterns (row : Pattern) : row ∈ patterns := by
+private theorem mem_patterns (row : Pattern) : row ∈ fourCoordinateSigns := by
   revert row
   decide
 
 private def forbidden (d : ℤ) (r : Fin 4 → ℤ) (p : ℤ) (corner : Pattern) : List Pattern :=
-  patterns.filter (fun row => decide (residue row r % d = p ∧ 7 * d < 6 * loss d r row corner))
+  fourCoordinateSigns.filter (fun row => decide (residue row r % d = p ∧ 7 * d < 6 * loss d r row corner))
 
 private def canCover : ℕ → List (List Pattern) → Bool
   | 0, pending => pending.isEmpty
@@ -73,7 +73,7 @@ private theorem canCover_of_cover (k : ℕ) (pending : List (List Pattern))
         simpa [hts] using hm.2
 
 private def families (d : ℕ) (r : Fin 4 → Fin d) (p : Fin (2*d)) : List (List Pattern) :=
-  patterns.map (forbidden (2*d) (fun i => (r i : ℕ) + 1) p.val)
+  fourCoordinateSigns.map (forbidden (2*d) (fun i => (r i : ℕ) + 1) p.val)
 
 private def checked (d : ℕ) : Prop :=
   ∀ (r : Fin 4 → Fin d) (p : Fin (2*d)), canCover 5 (families d r p) = false
@@ -110,7 +110,7 @@ private theorem choose_corner (d : ℕ) (hd : 0 < d) (hm : d ≤ 3)
   by_contra! h
   have hc' := canCover_of_cover 5 (families d r p) rows hr (by
     intro s hs
-    change s ∈ patterns.map (forbidden (2*d) (fun i => (r i : ℕ) + 1) p.val) at hs
+    change s ∈ fourCoordinateSigns.map (forbidden (2*d) (fun i => (r i : ℕ) + 1) p.val) at hs
     obtain ⟨corner, _, rfl⟩ := List.mem_map.mp hs
     obtain ⟨row, hrow, hbad⟩ := h corner
     exact ⟨row, hrow, List.mem_filter.mpr ⟨mem_patterns _, decide_eq_true
@@ -646,157 +646,5 @@ open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 /-- Left margins of the rectangle attaining the five-row loss bound. -/
-def exampleLeftMargins : Fin 5 → ℕ := fun _ => 1
-/-- Right margins of the rectangle attaining the five-row loss bound. -/
-def exampleRightMargins : Fin 5 → ℕ := ![2, 2, 2, 3, 4]
-/-- Its five axes have bilateral margins in the natural order. -/
-def exampleAxes : Fin 5 ≃ Axis exampleLeftMargins exampleRightMargins where
-  toFun i := ⟨i, by fin_cases i <;> decide⟩
-  invFun := Subtype.val
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-private def A : Finset (Fin 5) := {0, 1, 2, 3}
-private def B₀ : Finset (Fin 5) := {1, 2, 4}
-private def B₁ : Finset (Fin 5) := {0, 2, 4}
-private def B₂ : Finset (Fin 5) := {0, 1, 4}
-private def C : Finset (Fin 5) := {3, 4}
-/-- The five minimal feasible positive sets of the attaining rectangle. -/
-def exampleCover : Finset (Finset (Fin 5)) := {A, B₀, B₁, B₂, C}
-private def F : Finset (Finset (Fin 5)) :=
-  (thresholdSigns (marginGap exampleLeftMargins exampleRightMargins ∘ exampleAxes) (2 * (10 : ℤ) - baseCapacity exampleLeftMargins exampleRightMargins)).image posSet
-
-private theorem hsub : exampleCover ⊆ F := by decide
-private theorem hgen : ∀ S ∈ F, ∃ U ∈ exampleCover, U ⊆ S := by decide
-
-private theorem no_grid_above_one {a b c d e : ℤ}
-    (ha : parityOK 1 5 a) (hb : parityOK 1 5 b) (hc : parityOK 1 5 c)
-    (hd : parityOK 1 5 d) (he : parityOK 1 5 e)
-    (hA : 2 ≤ a + b + c + d - e)
-    (hB₀ : 2 ≤ -a + b + c - d + e) (hB₁ : 2 ≤ a - b + c - d + e)
-    (hB₂ : 2 ≤ a + b - c - d + e) (hC : 2 ≤ -a - b - c + d + e) : False := by
-  simp only [parityOK] at ha hb hc hd he
-  have ha' : 3 ≤ a + b + c + d - e := by omega
-  have hb₀' : 3 ≤ -a + b + c - d + e := by omega
-  have hb₁' : 3 ≤ a - b + c - d + e := by omega
-  have hb₂' : 3 ≤ a + b - c - d + e := by omega
-  have hc' : 3 ≤ -a - b - c + d + e := by omega
-  have hd' : d = 3 := by omega
-  have hs : a + b + c = e := by omega
-  have he' : e = 5 := by omega
-  omega
-
-private theorem read_axes (w : Finset (Finset (Fin 5)) → ℤ) (S : Finset (Fin 5)) (hS : S ∈ exampleCover) :
-    (∑ W ∈ groups exampleCover, coefficient S W * w W) =
-      ∑ i : Fin 5, (if i ∈ S then (1 : ℤ) else -1) * w (mask exampleCover i) := by
-  have hm : Function.Injective (mask exampleCover) := by decide
-  rw [groups, Finset.sum_image (fun i _ j _ h => hm h)]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp [coefficient, mask, hS]
-
-private theorem rectangle_grid_is_one : ∃ hS : (signFamily exampleLeftMargins exampleRightMargins 10).Nonempty,
-    gridLevel (signFamily exampleLeftMargins exampleRightMargins 10) hS 5 = 1 := by
-  have hS : (signFamily exampleLeftMargins exampleRightMargins 10).Nonempty := by
-    obtain ⟨s, hs, _⟩ := mem_image.mp (hsub (show A ∈ exampleCover by decide))
-    obtain ⟨q, hq, _⟩ := exists_originalSign exampleAxes hs
-    exact ⟨q, hq⟩
-  refine ⟨hS, le_antisymm ?_ ?_⟩
-  · by_contra! h
-    have h2 : 2 ≤ gridLevel (signFamily exampleLeftMargins exampleRightMargins 10) hS 5 := by omega
-    obtain ⟨w, hlegal, hs⟩ := (rectangle_score_test exampleLeftMargins exampleRightMargins 10 5 exampleAxes exampleCover hS hsub hgen 2).mp h2
-    let y (i : Fin 5) := w (mask exampleCover i)
-    have hp (i : Fin 5) : parityOK 1 5 (y i) := by
-      have hp' : ∀ i : Fin 5, mask exampleCover i ∈ groups exampleCover ∧
-          low exampleCover 5 (mask exampleCover i) = 1 ∧ high exampleCover 5 (mask exampleCover i) = 5 := by decide
-      have h := hlegal _ (hp' i).1
-      rw [(hp' i).2.1, (hp' i).2.2] at h
-      exact h
-    have hs' (S : Finset (Fin 5)) (hS : S ∈ exampleCover) :
-        2 ≤ ∑ i : Fin 5, (if i ∈ S then (1 : ℤ) else -1) * y i := by
-      rw [← read_axes w S hS]
-      exact hs S hS
-    refine no_grid_above_one (hp 0) (hp 1) (hp 2) (hp 3) (hp 4) ?_ ?_ ?_ ?_ ?_
-    · have h := hs' A (by decide)
-      norm_num [A, Fin.sum_univ_succ] at h
-      linarith
-    · have h := hs' B₀ (by decide)
-      norm_num [B₀, Fin.sum_univ_succ] at h
-      linarith
-    · have h := hs' B₁ (by decide)
-      norm_num [B₁, Fin.sum_univ_succ] at h
-      linarith
-    · have h := hs' B₂ (by decide)
-      norm_num [B₂, Fin.sum_univ_succ] at h
-      linarith
-    · have h := hs' C (by decide)
-      norm_num [C, Fin.sum_univ_succ] at h
-      linarith
-  · apply (rectangle_score_test exampleLeftMargins exampleRightMargins 10 5 exampleAxes exampleCover hS hsub hgen 1).mpr
-    let w (W : Finset (Finset (Fin 5))) : ℤ :=
-      if W = mask exampleCover 0 ∨ W = mask exampleCover 1 ∨ W = mask exampleCover 2 then 3 else 5
-    have hl : ∀ i : Fin 5, parityOK (low exampleCover 5 (mask exampleCover i)) (high exampleCover 5 (mask exampleCover i))
-        (w (mask exampleCover i)) := by
-      simp only [parityOK]
-      decide
-    have hr : ∀ S : exampleCover, (1 : ℤ) ≤ ∑ W ∈ groups exampleCover, coefficient S.val W * w W := by
-      decide
-    refine ⟨w, ?_, fun S hS => hr ⟨S, hS⟩⟩
-    intro W hW
-    obtain ⟨i, _, rfl⟩ := mem_image.mp hW
-    exact hl i
-
-private def pointNumer (o : Option (mixed exampleCover)) : ℤ :=
-  o.elim 10 (fun W => if W.val = mask exampleCover 4 then 15
-    else if W.val = mask exampleCover 3 then 10 else 5)
-
-theorem rectangle_loss_attained :
-    let lo (W : mixed exampleCover) : ℝ := low exampleCover 5 W.val
-    let hi (W : mixed exampleCover) : ℝ := high exampleCover 5 W.val
-    let a (S : exampleCover) (W : mixed exampleCover) : ℤ := coefficient S.val W.val
-    let c (S : exampleCover) : ℤ := ∑ W ∈ groups exampleCover \ mixed exampleCover, coefficient S.val W * fixedValue exampleCover 5 W
-    let K := boundedScore lo hi (fun j i => a j i) (fun j => c j)
-    ∃ hS : (signFamily exampleLeftMargins exampleRightMargins 10).Nonempty,
-      ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
-        (gridLevel (signFamily exampleLeftMargins exampleRightMargins 10) hS 5 : ℝ) = 1 ∧ x none = 10 / 3 := by
-  intro lo hi a c K
-  have hM : exampleCover.Nonempty := by decide
-  have hcard : exampleCover.card ≤ 5 := by decide
-  obtain ⟨hS, x, hx, hmax, _, hu⟩ :=
-    rectangle_sharp_loss exampleLeftMargins exampleRightMargins 10 5 exampleAxes exampleCover hM hcard hsub hgen
-  obtain ⟨_, hp⟩ := rectangle_grid_is_one
-  have hp' : gridLevel (signFamily exampleLeftMargins exampleRightMargins 10) hS 5 = 1 := hp
-  have hbox : ∀ W : mixed exampleCover, 3 * low exampleCover 5 W.val ≤ pointNumer (some W) ∧
-      pointNumer (some W) ≤ 3 * high exampleCover 5 W.val := by decide
-  have hrows : ∀ S : exampleCover, pointNumer none ≤ 3 * c S + ∑ W, a S W * pointNumer (some W) := by
-    dsimp [a, c]
-    decide
-  have hw : (fun o => (pointNumer o : ℝ) / 3) ∈ K := by
-    constructor
-    · intro W
-      have h₁ : (3 : ℝ) * (low exampleCover 5 W.val : ℝ) ≤ (pointNumer (some W) : ℝ) := by
-        exact_mod_cast (hbox W).1
-      have h₂ : (pointNumer (some W) : ℝ) ≤ (3 : ℝ) * (high exampleCover 5 W.val : ℝ) := by
-        exact_mod_cast (hbox W).2
-      change (low exampleCover 5 W.val : ℝ) ≤ (pointNumer (some W) : ℝ) / 3 ∧
-        (pointNumer (some W) : ℝ) / 3 ≤ (high exampleCover 5 W.val : ℝ)
-      exact ⟨by linarith only [h₁], by linarith only [h₂]⟩
-    · intro S
-      have h : (pointNumer none : ℝ) ≤ 3 * (c S : ℝ) +
-          ∑ W, (a S W : ℝ) * (pointNumer (some W) : ℝ) := by exact_mod_cast hrows S
-      change (pointNumer none : ℝ) / 3 ≤ (c S : ℝ) +
-        ∑ W, (a S W : ℝ) * ((pointNumer (some W) : ℝ) / 3)
-      have hs : (∑ W, (a S W : ℝ) * ((pointNumer (some W) : ℝ) / 3)) =
-          (∑ W, (a S W : ℝ) * (pointNumer (some W) : ℝ)) / 3 := by
-        simp only [div_eq_mul_inv, mul_assoc, Finset.sum_mul]
-      rw [hs]
-      linarith only [h]
-  have hlo : (10 / 3 : ℝ) ≤ x none := by
-    simpa [pointNumer] using hmax _ hw
-  have hup : x none ≤ (10 / 3 : ℝ) := by
-    rw [hp', Int.cast_one] at hu
-    linarith only [hu]
-  exact ⟨hS, x, hx, hmax, by exact_mod_cast hp', le_antisymm hup hlo⟩
-
 
 end D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
