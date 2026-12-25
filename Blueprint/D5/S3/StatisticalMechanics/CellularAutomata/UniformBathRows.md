@@ -32,7 +32,35 @@ Visited means that the stimulus s.e, advanced by three modulo eight, selects row
 
 Induct on the number of steps. At a fresh step, compare the selected row with j. If they agree the row-read law gives the required value directly. Otherwise the row is unchanged and the induction hypothesis gives the result. The bound includes n = 0 and n = 16. Further steps may read bits previously inserted at the high end of the ring, so the fresh-horizon premise is required.
 
+**Theorem 1.3 (The sum of successive gate changes equals the endpoint Hamming distance).**
+
+Lean statement: `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.uniformBath_total_gate_flips`
+
+*Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.uniformBath_total_gate_flips` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each selected row is written to the law bit XOR the corresponding uniform bath bit. A visit to an already selected row cannot change it again in the fresh horizon. Sum the one-row distances over the three four-row tables and the first n steps.
+
+With complete row coverage, the row law identifies every endpoint bit with its bath-adjusted target. The endpoint theorem then gives the distance to that target.
+
+**Theorem 1.4 (A fresh initially empty ring stores one set bit per gate flip).**
+
+Lean statement: `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.cold_ring_weight_eq_gate_flips`
+
+*Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.cold_ring_weight_eq_gate_flips` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The outgoing chunk records exactly the three selected-row changes. During the first sixteen steps, every incoming chunk from an initially zero ring is zero. No earlier outgoing bit has reached the incoming position yet. The ring weight therefore accumulates exactly the successive Hamming distances.
+
 ## References
 
+- Truth anchor: `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.cold_ring_weight_eq_gate_flips`
 - Truth anchor: `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.reversible_step`
 - Truth anchor: `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.uniformBath_row`
+- Truth anchor: `D5/S3/StatisticalMechanics/CellularAutomata/UniformBathRows.uniformBath_total_gate_flips`

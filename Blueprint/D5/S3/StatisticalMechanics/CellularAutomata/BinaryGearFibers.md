@@ -16,19 +16,8 @@ Lean statement: `D5/S3/StatisticalMechanics/CellularAutomata/BinaryGearFibers.co
 
 Choose the two past frames and the outer current frame independently. The inner current frame is uniquely determined by its parity with the outer current frame.
 
-**Theorem 1.2 (Each independent layer contributes one factor of 512).**
-
-Lean statement: `D5/S3/StatisticalMechanics/CellularAutomata/BinaryGearFibers.coarse_depth_fiber_card`
-
-*Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/CellularAutomata/BinaryGearFibers.coarse_depth_fiber_card` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The preimage of a list of prescribed coarse outputs is the dependent product of the single-layer fibers. The outputs can differ between layers.
+For independent layers with independently prescribed outputs, take the product of the corresponding single-layer fibers. Each contributes 512 possibilities, and zero layers give the empty product of size one.
 
 ## References
 
-- Truth anchor: `D5/S3/StatisticalMechanics/CellularAutomata/BinaryGearFibers.coarse_depth_fiber_card`
 - Truth anchor: `D5/S3/StatisticalMechanics/CellularAutomata/BinaryGearFibers.coarse_fiber_card`
