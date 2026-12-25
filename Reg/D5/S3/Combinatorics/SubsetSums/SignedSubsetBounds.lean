@@ -5,7 +5,7 @@ import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Algebra.Ring.ULift
 import Mathlib.Order.Lattice
 
-/-! Source-bound audits of the successful-set count and the retained directions. -/
+/-! Source-bound audits of the retained directions in the size, failure, and attainment claims. -/
 
 open _root_.D5.S3.Combinatorics.SubsetSums.SignedSubsetBounds
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -25,85 +25,6 @@ private instance liftedIntOrder : IsStrictOrderedRing (ULift.{u} ℤ) :=
   Function.Injective.isStrictOrderedRing ULift.down rfl rfl
     (fun _ _ => rfl) (fun _ _ => rfl) Iff.rfl Iff.rfl
 
-namespace Bounds
-
-private abbrev Params := Σ K : Type u, Σ _ : CommRing K, Σ _ : LinearOrder K, Ground → K
-
-private abbrev sig := signature Params.{u} (fun p => Ground → p.1) (fun _ => ℕ)
-
-private def actual : Realization sig.{u} :=
-  realize sig (fun _ p v =>
-    letI := p.2.1
-    letI := p.2.2.1
-    (successfulSets p.2.2.2 v).card) (fun e => nomatch e)
-
-private def rejected : Realization sig.{u} :=
-  realize sig (fun _ _ _ => 32) (fun e => nomatch e)
-
-private abbrev arena : Arena where
-  signature := sig.{u}
-  Law R := ∀ {K : Type u} [C : CommRing K] [O : LinearOrder K]
-    [IsStrictOrderedRing K] (u v : Ground → K) (r : Ground),
-    R.readout () ⟨K, C, O, u⟩ v ≤ 31 ∧ (successfulEdges u v r).card ≤ 42
-
-private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
-  intro h
-  have hp := (h (0 : Ground → ULift.{u} ℤ) 0 0).1
-  exact (by decide : ¬ (32 : ℕ) ≤ 31) hp
-
-def source : Registration arena.{u} (type_of% @success_bounds.{u}) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨success_bounds, rejected, bad⟩
-  sensitivity := sensitivity arena.Law actual rejected bad
-  dependence := by
-    intro _
-    obtain ⟨w, v, a, b, hab, hcount, _⟩ := simultaneous_sharpness (K := ULift.{u} ℤ) 0
-    refine ⟨⟨ULift.{u} ℤ, inferInstance, inferInstance, w⟩, v, 0, ?_⟩
-    change (successfulSets w v).card ≠ (successfulSets w 0).card
-    have he : successfulSets w 0 = ∅ := by
-      ext S
-      simp [successfulSets, Success]
-    rw [hcount, he]
-    decide
-
-def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@success_bounds.{u}) (Realization sig.{u}) Unit Unit where
-  unitName := .str ``success_bounds "audit"
-  realizationName := ``source
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize sig (fun _ p v =>
-    letI := p.2.1
-    letI := p.2.2.1
-    (successfulSets p.2.2.2 v).card) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.SubsetSums.SignedSubsetBounds
-    definition := none
-    coordinates := #[0, 4]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 5
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end Bounds
-
 private abbrev dirSig := signature Unit (fun _ => Ground) (fun _ => Finset Ground)
 
 private def dirs : Realization dirSig :=
@@ -116,6 +37,66 @@ private theorem dirs_change :
     ∃ x y : Ground, Finset.univ.erase x ≠ Finset.univ.erase y := by
   refine ⟨0, 1, ?_⟩
   decide
+
+namespace Bounds
+
+private abbrev arena : Arena where
+  signature := dirSig
+  Law R := ∀ {K : Type u} [CommRing K] [LinearOrder K]
+    [IsStrictOrderedRing K] (u v : Ground → K) (r : Ground),
+    (successfulSets u v).card ≤ 31 ∧ (successfulEdges u v r).card ≤ 42 ∧
+    layers.card = 35 ∧ ((R.readout () () r).sigma starts).card = 50
+
+private theorem bad : ¬ arena.{u}.Law noDirs := by
+  intro h
+  have hp := (h (0 : Ground → ULift.{u} ℤ) 0 0).2.2.2
+  change ((∅ : Finset Ground).sigma starts).card = 50 at hp
+  simp at hp
+
+def source : Registration arena.{u} (type_of% @success_bounds.{u}) where
+  actual := dirs
+  bridge := Iff.rfl
+  variation := ⟨success_bounds, noDirs, bad⟩
+  sensitivity := sensitivity arena.Law dirs noDirs bad
+  dependence := by
+    intro ⟨⟩
+    obtain ⟨x, y, h⟩ := dirs_change
+    exact ⟨(), x, y, h⟩
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@success_bounds.{u}) (Realization dirSig) Unit Unit where
+  unitName := .str ``success_bounds "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize dirSig (fun _ _ r => Finset.univ.erase r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.SubsetSums.SignedSubsetBounds
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "arg", "fn", "arg", "arg", "fn", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Bounds
 
 namespace Directions
 

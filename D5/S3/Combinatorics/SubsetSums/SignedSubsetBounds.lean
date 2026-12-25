@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/SubsetSums/SignedSubsetBounds
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/SubsetSums/SignedSubsetBounds
+   mirror-E: none(waiver:symbolic-two-weight-sign-bounds)
+   anchors: []
+   utility: none
+   digest: Sharp failure counts for two strict sign tests on the triple and quadruple layers. -/
+
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -385,36 +393,38 @@ noncomputable def successfulEdges (u v : Ground → K) (r : Ground) :
 
 /-- The set bound and the excluded-direction edge bound hold simultaneously. -/
 theorem success_bounds (u v : Ground → K) (r : Ground) :
-    (successfulSets u v).card ≤ 31 ∧ (successfulEdges u v r).card ≤ 42 := by
+    (successfulSets u v).card ≤ 31 ∧ (successfulEdges u v r).card ≤ 42 ∧
+      layers.card = 35 ∧ ((univ.erase r).sigma starts).card = 50 := by
   classical
   obtain ⟨F,hF,hmem,hanti⟩ := failure_antichain u v
-  have hFS : F ⊆ layers \ successfulSets u v := by
-    intro S hS
-    exact mem_sdiff.mpr ⟨(mem_layers _).mpr (hmem _ hS).1,
-      fun hs => (hmem _ hS).2 (mem_filter.mp hs).2⟩
-  have hsets := hF.trans (card_le_card hFS)
-  have hsubset : successfulSets u v ⊆ layers := filter_subset _ _
-  rw [card_sdiff_of_subset hsubset,card_layers] at hsets
-  refine ⟨by omega, ?_⟩
-  have hFE : F.biUnion (incident r) ⊆ edges r \ successfulEdges u v r := by
-    intro e he
-    obtain ⟨S,hS,hI⟩ := mem_biUnion.mp he
-    obtain ⟨he,hi⟩ := mem_filter.mp hI
-    refine mem_sdiff.mpr ⟨he,fun h => (hmem S hS).2 ?_⟩
-    have good := (mem_filter.mp h).2
-    rcases hi with rfl | rfl
-    · exact good.1
-    · exact good.2
-  have hcard : 8 ≤ (F.biUnion (incident r)).card := by
-    rw [card_biUnion (fun S hS T hT hne => disjoint_incident r F hanti hS hT hne)]
-    calc
-      8 ≤ F.card * 2 := by omega
-      _ = ∑ _ ∈ F, 2 := by simp
-      _ ≤ _ := sum_le_sum (fun S hS => incident_lower r S ((mem_layers _).mpr (hmem _ hS).1))
-  have hedges := hcard.trans (card_le_card hFE)
-  have hesub : successfulEdges u v r ⊆ edges r := filter_subset _ _
-  rw [card_sdiff_of_subset hesub,card_edges] at hedges
-  omega
+  refine ⟨?_, ?_, card_layers, card_edges r⟩
+  · have hFS : F ⊆ layers \ successfulSets u v := by
+      intro S hS
+      exact mem_sdiff.mpr ⟨(mem_layers _).mpr (hmem _ hS).1,
+        fun hs => (hmem _ hS).2 (mem_filter.mp hs).2⟩
+    have hsets := hF.trans (card_le_card hFS)
+    have hsubset : successfulSets u v ⊆ layers := filter_subset _ _
+    rw [card_sdiff_of_subset hsubset,card_layers] at hsets
+    omega
+  · have hFE : F.biUnion (incident r) ⊆ edges r \ successfulEdges u v r := by
+      intro e he
+      obtain ⟨S,hS,hI⟩ := mem_biUnion.mp he
+      obtain ⟨he,hi⟩ := mem_filter.mp hI
+      refine mem_sdiff.mpr ⟨he,fun h => (hmem S hS).2 ?_⟩
+      have good := (mem_filter.mp h).2
+      rcases hi with rfl | rfl
+      · exact good.1
+      · exact good.2
+    have hcard : 8 ≤ (F.biUnion (incident r)).card := by
+      rw [card_biUnion (fun S hS T hT hne => disjoint_incident r F hanti hS hT hne)]
+      calc
+        8 ≤ F.card * 2 := by omega
+        _ = ∑ _ ∈ F, 2 := by simp
+        _ ≤ _ := sum_le_sum (fun S hS => incident_lower r S ((mem_layers _).mpr (hmem _ hS).1))
+    have hedges := hcard.trans (card_le_card hFE)
+    have hesub : successfulEdges u v r ⊆ edges r := filter_subset _ _
+    rw [card_sdiff_of_subset hesub,card_edges] at hedges
+    omega
 
 /-- Count failures among all pairs with this added index. -/
 noncomputable def missed (u v : Ground → K) (b : Ground) : ℕ := by
@@ -842,7 +852,7 @@ theorem direction_bounds (u v : Ground → K) (r a b : Ground) (hab : a ≠ b) :
   classical
   have hl : 8 ≤ ∑ i ∈ univ.erase r, missed u v i := by
     rw [sum_missed]
-    have h := (success_bounds u v r).2
+    have h := (success_bounds u v r).2.1
     omega
   constructor
   · by_cases ha : missed u v a = 0
