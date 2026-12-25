@@ -17,19 +17,13 @@
 /.chrono-harness/state/
 /.judge-binaries/
 /Papers/build/
-/.chrono-harness/state/worktrees/
 /build/
-/build/scribe-sdk/
 __pycache__/
 /Generated/truth-graph.v1.json
 /Generated/DAG.md
 /Generated/FILEMAP.md
 /Generated/scribe-release/
 /Generated/scribe-resources/
-/tools/Generated/scribe-emissions.v1.json
-/tools/lean-inspector/.lake/
-/tools/lean-inspector-interface/.lake/
-/tools/lean-inspector-reg/.lake/
 
 /Reg/.lake/
 /.reg-inventory-*/
