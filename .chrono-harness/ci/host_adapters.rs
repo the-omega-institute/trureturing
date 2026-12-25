@@ -13,9 +13,10 @@ const _: () = assert!(
     setup_sequence::root_guide(
         include_bytes!("../../CLAUDE.md"),
         b"<!-- chrono-instructions:begin -->\n",
+        b"\n# trureturing\n",
         b"\n<!-- chrono-instructions:end -->\n",
     ),
-    "CLAUDE.md must fit in 32 KiB and contain only the Chrono projection"
+    "CLAUDE.md needs the Chrono guide followed by a trureturing section of at most 32 KiB"
 );
 
 verus! {

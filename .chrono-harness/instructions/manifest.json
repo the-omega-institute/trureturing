@@ -11,18 +11,6 @@
       "format": "root-guide",
       "locale": "zh-CN",
       "roots": [
-        "project.entry",
-        "project.authority",
-        "project.evidence",
-        "project.formalization",
-        "project.structure",
-        "project.collaboration",
-        "project.delivery",
-        "project.governance",
-        "project.operations",
-        "project.verification",
-        "project.capacity",
-        "project.attribution",
         "goal.deliverable",
         "action.autonomy",
         "communication.plain-language",
@@ -54,8 +42,20 @@
         "collaboration.github-contribution",
         "candidate.landing",
         "artifact.results",
-        "artifact.cleanup"
-      ]
+        "artifact.cleanup",
+        "project.entry",
+        "project.authority",
+        "project.evidence",
+        "project.formalization",
+        "project.structure",
+        "project.collaboration",
+        "project.delivery",
+        "project.governance",
+        "project.operations",
+        "project.verification",
+        "project.capacity"
+      ],
+      "layout": "workflow"
     }
   ]
 }

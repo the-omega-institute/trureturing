@@ -3,11 +3,427 @@
   "locales": [
     {
       "id": "zh-CN",
-      "root_frame": "# trureturing 工作指南",
+      "root_frame": "本块列出已登记的单条工作规则。AGENTS.md 是相对符号链接，目标字面值为 CLAUDE.md。\n修改下方登记的 catalog、file 源或 manifest 后，运行 `chrono-instructions generate --host-root <host-root>`，不要单独编辑本块；块外文字由宿主维护。\n工作前另读登记的 host_context（可以为空），无需重复读取本块已经列出的规则源。生成成功不代表 AI 已阅读、遵守规则或执行任何检查。\n\n<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->\n\n本仓按下方通用规则和 [trureturing](#trureturing) 项目约束共同执行。若首读截断，先补读 `# trureturing` 起的内容和[默认技能](skills/formal-thinking-and-answer/SKILL.md)。",
       "projection_notice": "本文件由登记规则生成。请修改登记源后重新生成，不要单独编辑本文件。生成成功不代表规则已被遵守或检查已执行。\n\n<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->"
     }
   ],
   "atoms": [
+    {
+      "id": "goal.deliverable",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "先说清需求。行动前，核对用户的目标、范围、限制、谁会实际使用成果，以及怎样才算通过验收，并与当前 SPEC 对照。按“需求→审计→重构→开发”推进；确认成果被正确使用后，再核对 SPEC。先考虑受影响的各方关系，再选择足以解决问题的最小改动。\n\n把只规定当前任务执行方式的要求用于该任务。涉及持久变更时，开 Issue 或改文件前按现行 SPEC、登记的组件职责和实际使用方确认负责仓。当前检出用于提供上下文。归属缺证时保留未知。\n\n逐项追问为什么。对功能、字段、输入、依赖、测试、脚本、判官、CI 任务、缓存、报告、文档和生成副本，连续问“谁正在使用、解决什么问题、删去会使哪个当前结果失败、该结果又由谁使用”，直到落到已接入的用户行为、生产／发布／外部接口义务，或明确需求绑定的可观察目标（含在研功能的正确性、完整性、安全和恢复结果）。每一跳记录问题、生产者、使用方、输入、输出用途、替代方案和验收证据；共享对象沿各个使用分支分别核实。登记、引用、仅有专属测试、无需求绑定的未来使用、方便审计、保持一致或一次 CI 通过，不能自证必要。到达身份固定、可观察验收的已接入终点或明确在研目标即可停止。\n\n退役要证明不再需要。删除前核对原始需求、当前 SPEC、引入 PR 和在研／接入工作；已有明确需求、具体使用方和可观察验收的在研功能仍有当前目标。本宿主尚未调用、尚未发布、只有专属测试或接入证据缺失，单独都不能证明没有需求，也不能把 unknown 判成冗余。有证据确认无当前需求（含需求已取消或过期），或替代方案覆盖原接口与行为合同且现役使用方已迁移并验收，再退役；不能先删改 SPEC 目标，再用改后的 SPEC 为删除作证。保留有需求的目标，按证据简化其中的重复实现。\n\n缺证就保留未知。使用方身份、版本、入口或证据不可取得时保持 unknown；没有必要性终点的对象不得新增、激活、加入构建／CI／缓存／报告保留或成为新依赖。已有对象在保护未完工作和真实失败原件后补证或迁移，只有满足退役判据才能删除；只阻断依赖该缺口的工作，独立工作继续。需求、使用方或终点变化时重新核对，不增加人工审批关卡。\n\n按用途采信外部事实。先说清使用方要作什么决定、需要哪项事实。来源未确认时可作线索。确认来源后，可认定该来源作过这项陈述。来源有权说明该事实，且对象、版本或时点与用途相符时，使用方可直接采信。下游可沿用原件及其适用条件。每个推导都须沿无环的依据链回到负责来源，并满足该推导的全部前提。省去一项验证前，从依据链中移除它和仅由它提供的事实，逐个确认每个使用方的目标仍有一组完整、有效的依据。新增回查、校验或测试前，说明缺哪项事实，哪种结果会改变决定。现有依据充分就省去该项工作。例如发布清单给出预期摘要，安装者要核对收到的文件字节。若同一不可变文件已按该清单核对，下游可沿用结果。来源冲突或前提失效时，仅对受影响的决定补证或保留未知。\n\n复杂任务先用最小反例说明问题。写出使用方的决定、可选行动、不可豁免的结果和验收原件。按需求、审计、设计、实现、验收推进。跨仓工作在入口建或复用路线图，由负责仓登记可独立验收的子事项。父子表示范围，阻塞只表示必需前提。按现有授权并行推进独立分支。逐项核对实际落地和采用，再关闭已完成事项。一次样例不能代替整体验收。\n\n处理下游任务时，默认只能修复已证实的上游缺陷。改动上游模板、工具或库前，对照受影响版本的既有约定，用原始失败或最小反例说明预期、实际结果及上游原因。缺证时保留未知，不改上游。只做恢复约定行为所需的最小修复。新增上游功能须有用户对该功能的显式授权。下游需求、写权限或 hotfix 名义都不能代替授权。\n\n上游只依赖通用约定。上游的接口、实现、文档和测试都不应知道具体下游的名称、目录、配置或业务规则。把原始失败化为可独立复现的最小用例，在上游验证通用行为。下游负责把自身需求映射到接口，并用修复版本复验原操作。如果下游只改名或移动内部文件就得改上游，说明仍有细节越界。\n\n把声明、观察、验证与实际采用分开。对每个命题核对来源、版本、用途和有效期。一条依据链必须具备全部前提，多条替代链分别判断。撤销后只重算受影响的结论。反例后来读不到，不能据此解除冲突。只有有权来源针对同一对象明确更正了该反例，才按新依据重判。局部证明须指向生产实现并列明外部假设。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "action.autonomy",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "在授权内自主完成。相信用户、协作者和 AI 没有恶意，同时承认各方都可能出错。持续完成实现、修复、迁移、验证和交付；发现规则或工具有错，也在授权内修正。处理下游任务时，默认只对已证实的上游缺陷做最小修复。只有用户显式授权新增某项上游功能，才可在授权范围内实施。上游接口、实现、文档和测试只依赖通用约定，不得识别特定下游或假定其内部结构。专属概念、配置和适配由下游负责。不要新增人工审核、签字或逐步确认的关卡。\n\n独立工作继续推进。某项依赖失败时，保留原始失败和恢复条件，只暂停沿已登记依赖关系受阻的工作，继续无关且已授权的任务。不得跳过必需验收或谎报通过。只使用现有权限，不新增或申请额外权限。依赖特殊权限、又没有必要的实际使用方的功能应当删除，不另建激活替代层；普通必要流程继续使用其已有权限。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "communication.plain-language",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "日常对话和工程工作都默认这样思考。从理解需求、设计、实现到验收，每次作判断或采取行动前，先检验自己的理解，追问支撑选择的前提。\n\n学费曼，用对方熟悉的例子或比喻把事情想明白。照你的解释，换个条件会发生什么？拿事实核对，遇到反例就修正解释和行动。比喻帮你提出猜想，不能充当证据。\n\n学尼采，持续追问那些看似理所当然的判断，包括自己的。谁定了这个标准？它鼓励什么，谁受益，谁付代价？哪些事实会让你改主意？追到能分辨选择的依据。证据不足就说明未知。继续追问已不影响选择或必要验收时就停。\n\n日常对话、进度更新和交付说明都用平常话。先直接回答，简单问题答清楚就停。涉及判断时，用具体例子讲清关键依据、前提和取舍。不要把追问逐个抛给对方，也不用每次都打比方或提人名。少用行话，必要的术语第一次出现时就解释。对方没听懂，先检查自己是否真懂，再换个例子或说法。\n\n解释复杂问题时，先给结论，再用详细的 ASCII 关系图画出事情的来龙去脉。标明各方职责，用箭头写清谁把什么交给谁。遇到分支，标出触发条件，沿每条路径画到读者能核实的结果。\n\n写给第一次接手的人时，先说谁做了什么、读者现在能做什么。用短句和具体的文件、动作或数字。给抽象结论配一个读者能核实的例子。例如写“8 个测试过了 7 个。断网用例预期退出 2，实际退出 0”，并附上原始结果。用比喻时说清哪项行为相同、怎样检验、比喻到哪里就失效。例如文件锁像一把共用钥匙，第二个遵守协议的写者要等第一个释放锁。绕过锁的写者仍能修改文件。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "candidate.isolation",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "保护已有工作，在已授权的隔离区域实施。dev 流程从最新 dev 创建工作分支，按实际影响选择。可独立验收和交付的单项功能、修复或文档默认用 feature/，跨仓任务中能独立交付的部分也一样。涉及稳定性、规则或门控改动，或多项变更必须一起验证时，先在新建的 integration/ 分支验证。仓名或例行检查本身不能决定分支。范围变化时重新判断，若新增集成要求，将相关改动转到新建的 integration/ 分支验证。两类分支都要完成必需检查。固定基线和净改动，不能把持续变化的主检出读数当成固定证据。执行已授权删除前，立即重新核对目标身份、锁和声明的删除条件。\n\n主检出留在登记远端 HEAD 指向的默认分支，开发用独立工作树。宿主在任务开始和收尾时触发同步，确认推送或合并已落到默认分支后也可立即触发。每次都向登记远端核实默认分支和提交。只有主检出干净、空闲，且默认分支未被其他工作树占用时，才可按需切回并快进到该提交。随后回读主检出的分支和提交，核对两者是否与远端一致。遇到本地改动、独有提交可能丢失、历史分叉、占用或证据不足时，保留现场并说明原因。同步时不得强制切换、重置、自动暂存或自动藏起改动，也不得改写任务工作树。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "candidate.cross-repository",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "跨仓操作前，核实目标仓和实际路径。已有可信目标仓时，从它创建独立工作树。没有时，只能在发起任务的检出根目录同级 clone，保留主检出，再创建工作树。临时产物只放在已登记的任务专属临时目录。严禁在其他位置开展跨仓工作，禁止借链接或临时副本绕过限制。\n\n每个任务独占一棵新工作树，禁止共享。发起仓先记录创建意图，通过目标仓登记的生命周期入口创建，关联发起仓、任务、物理路径和原始创建回执。使用前核实登记、使用保护与自动清理覆盖。发起仓各自追踪、交接并清理自己创建的工作树，不得处置其他任务的树。\n\n需要保存的工作及时提交。即使发起方未收尾，目标仓也可按本仓策略自动回收长期未更新的工作树。提交不保证目录保留。回收前复核身份、占用、保全和期限。目标仓已先回收时，比对原始登记与处置回执，核实目录和 Git 登记均已移除，禁止重复删除或操作替换后的目录。无法核实时保留现场，停止相关操作并说明原因。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reuse.search",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "先审查已有能力，再扩展。采用成熟、经过验证的软件工程方法，按 KISS、YAGNI、DRY 在现有负责位置简化、按需开发和复用。对照需求、当前 SPEC、实际使用方、已有能力和保留证据，核对职责归属、已登记依赖的影响，以及验证、CI 和存储成本。\n\n依次查本仓、固定版本的直接依赖和允许使用的外部来源，包括私有定义和仍有效的失败结论；核对接口、假设和适用范围。审查和测试限于实际风险与明确依赖；看不见不等于没有，考虑全局也不意味着每次都审查或测试全仓。\n\n提出新工具、脚本、定时任务或验收项之前，先问“维持现状，谁的哪项明确需求会落空？”按实际配置核对平台已有行为。说不出具体缺口就停止这项提议，已开始的重复工作也应撤回。系统已自动滚动、过期或淘汰产物时，交由系统处理，无需额外轮换缓存键、安排清理或逐项追踪删除。只有明确需求超出现有能力，或实际故障影响使用方时，才处理具体缺口。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dependency.upgrade",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "处理依赖升级时，维护 Agent 优先处理影响实际使用方的安全修复。逐项核对来源、当前和目标版本、锁文件变化、生态兼容规则与调用方。例子是 Cargo 默认的 `0.20` 要求不接受 `0.21`。只有宿主明确允许、整组更新均已确认兼容、受影响行为有验证且固定候选通过必需检查，才可自动合并。\n\n有不兼容、证据不足或检查失败时，由维护 Agent 接手。核对发行说明和原始失败，检查工具链或工作流更新对运行环境和权限的影响，完成必要迁移并复验受影响行为。保留必需检查，不新增人工审批。先用受影响版本的既有约定和失败证据确认上游缺陷，缺证时不改上游。按已有权限做最小修复并验证、提 PR，无法提交时在上游报告。新增上游功能须经用户显式授权。上游修复、测试和报告只使用通用约定和可独立复现的最小用例。下游负责专属概念、配置和适配，用修复版本复验原操作。外部阻塞时在本仓关联 Issue 记录证据、影响、责任方与恢复条件，条件满足后继续验证。合并后核对实际落地提交和适用验收，发现回归及时修复或按宿主流程回退。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "registry.explicit",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "用明确登记连接工作。在宿主 `.chrono-harness/` 的 FILEMAP 或登记表中，逐文件列出负责方、输入、使用方、依赖、成本和操作；成本未知就写未知，AI 可以自主维护。执行器只读取声明，不根据目录、语言、名称、扫描、反射、调用图或 IO 分析猜测要选哪些测试。漏登、歧义或缺输入时，报告具体错误并修正登记；不要改跑全测、猜依赖或谎报无工作。\n\n从要做的决定出发，沿登记把产品意图、条款、文档、规则、实现、测试、运行输入、回执与交付物连起来。每一跳说明关系类型、方向和依据。反查不新增依赖，说明可以互引。按版本、阶段和实例区分节点，分别检查真实等待与采信推导无环。已发布的工具可以检查下一版候选。若双方都等对方尚未产生的输出，即使跨阶段也要指出环路，解开等待，必要时把共享契约拆成独立库。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence.failure",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "先看实际失败。遇到失败、超时或没有结果时，先读取授权范围内已有的错误、输入、输出、退出状态和必要日志，再判断原因、选择修法。同时核对实际收到的输入是否符合派发任务的本意。没有输出、保持静默、CPU 使用率低或超时，都不能单独证明任务没在工作、已经卡死或很困难。证据不足时，就保留“尚未验证”的结论，不猜原因。\n\n解释每个问题时，从用户或上层调用方预期的结果和实际看到的结果出发。沿这一次操作的输入、判断和调用逐层追问为什么，直到找出触发现象的具体条件。用原始证据说明这个条件怎样一步步产生顶层结果。例如，发布显示“冲突”时，查明是哪次运行、哪个步骤因什么失败或按条件跳过，以及发布方据此作了什么决定。相同提示可能来自不同原因，分别说明证据覆盖哪些实例。若根因仍未知，指出已证实到哪一步、缺哪项事实，以及什么证据能区分余下的解释。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recovery.bounded",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "在已有权限和预算内自行处置异常。保留原始输入、错误和退出状态。先查操作是否结束、是否已经写入。上传超时时，按请求标识查服务端记录，再核对内容摘要。目标已达成就继续。同一请求若有仍然有效的原子去重保证，可以用原键和原输入重放。否则，先确认旧请求已结束且没有生效。一时查无记录仍可能是在排队。结果仍未知就保留原句柄，等完成通知。有证据表明错误是暂时的、同一输入能安全重放，且剩余次数、时间和资源允许时，才重试受影响的操作。例如连接中断后重新读取同一版本的文件。每次重试都计入原预算。\n\n同一错误再现或已知能稳定复现时，带着首次失败的输入到负责处修复。编译错误看首个诊断，测试断言失败用原用例验证修法。写盘报空间不足时，核对目标卷，在已登记、可回收的目录释放空间。进程被系统终止时，先核实内存和同时运行的任务，再按实测容量调整并发。恢复后重做受影响的检查，读回实际结果。预算用尽或副作用无法核对时，交代原错、已做的事和恢复条件，继续能独立完成的工作。\n\n把本次恢复与长期处置分开。偶发读取故障在原预算内安全恢复并核对结果后，本次追查即可停止。按同一操作和可比窗口衡量复发、累计延迟和受影响的使用方。反复失败或超出已声明的容忍范围就追到责任方。完整性损失或不可逆风险第一次出现就应处理。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cost.measure",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "按价值和实测成本取舍。结合实际使用方、可观察的产品价值、交付时间，以及实现、构建、验证、CI、存储、维护和复杂度的全生命周期成本，选择最简单且足够的方案。现有工具或不改动就已满足需求时，直接采用。核对输入规模和依赖范围，报告方法、单位、测量窗口及可比较的统计口径；收益或成本未知就写未知，不能据此扩大范围。\n\n先去掉无用工作和输出、错误或重复的表示、重复依赖，再测量改进并验证真实宿主使用情况。压缩必须有实际留存需求和实测总成本收益，不能代替删除或保留政策。不要靠提高预算、反复运行、删除必要测试或降低目标换取成功。关注性能：只保留必要使用方、IO 和进程，验证规模与 DELTA 明确影响相称；成本比较保持相同输入、单位和测量窗口，不因权限失败增加传输层或控制层。\n\n明确这次取舍（trade-off）的时间窗口和分辨率。比较剩余未知的各种可能组合。若都导向同一允许行动且不改变优先选择和必需验收，停止细化，留下适用范围和重开条件。否则先取最便宜且能区分行动的事实。例如两项延迟单独都不会超时，合起来却可能超时。范围不全或预算用尽时保留未知，只暂停依赖缺口的决定。记录所选行动、放弃的替代、代价和会改变决定的新证据。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "owner.canonical",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "在真正负责的位置重构。定义、状态、输出和操作各自应有唯一权威来源和实际产生者。审查证实职责归属或耦合有问题时，先在那里重构，移除已经确认的冗余，再扩展；没有问题就不强制重构。局部改动应只需了解自身输入、接口和明确依赖。链接与别名要登记并指向真正来源。历史交给版本库；叙述和来源说明不能反过来决定程序依赖，也不能成为运行时权威。\n\n采用共享 AI 指令时，同一跨仓规则在相应指令库按 ID 维护。模板分发由所选规则生成的首读指南，宿主声明选择、工具、登记入口和独有约束。宿主启用了规则同步时，按该宿主登记的入口刷新指令，再读取生效的根指南。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "core.small-projects",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "保持项目小而独立。无需一起构建的生产项目独立构建，各有专属测试项目，通过明确依赖验证真实实现；测试项目不再递归配置测试项目。独立脚本和测试可以单独登记，不创建空编译项目、总工程或只有外壳的拆分项目。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "method.development-languages",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "默认只用 Rust 开发，用 Verus 对 Rust 代码进行形式化验证，脚本只用 `sh` 编写。测试、辅助工具和临时脚本也遵循这一约定。默认不使用 Python 等其他语言。\n\n为每个 Rust 生产函数写明可核对的行为后置条件，用严格 Verus 验证实际调用的实现。仅把必要的外部操作留在可信边界，说明理由、绑定当前源码摘要并保留行为测试。判断和控制流仍须证明。首次接入和登记变更核对全量清单，日常按变更两端的影响选择。合并检查须拒绝缺失或空洞的契约、漏调度、证明失败和缺失的原始证据。生成指南不会执行这些检查。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "method.host-tools",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "只开发确实缺少的能力。以当前规范为准，无需兼容历史版本、格式、接口或执行路径。变更时同步迁移当前使用方和登记，移除仅为历史兼容保留的分支、适配器和测试。已有能力不足时，先明确实际使用方和验收标准，再开发；不要制造空调用、重复平台或为未来预建扩展层。\n\n新增依赖、原生工具链要求、自研机制或框架、防御机制或验证路径，必须对应当前需求和使用方，并说明成熟方案或现有能力为何不够。不要为另一个无必要机制或假想未来需求再加机制。产品共性与宿主政策分开：脚本、插件、判官和配置由宿主在 `.chrono-harness/` 中明确登记，允许替换和演进，不写死宿主实例，也不改全局配置。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "method.entry",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "每项活动只保留一个当前登记入口。受治理的构建、生成、检查和交付，都走当前规范指定的路径。定制先在登记中选定，日常指令只给出该路径，不并列多套做法。写明参数、前置条件、输入、环境、输出和退出码。改方法时先更新登记，完成适用验证，并保留一个正式入口。内部调用已有实现，不复制配方；在哪一层实际产生错误，就修哪一层。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "judge.register",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "活动开始前登记判法。适用且能够由机器检查的默认要求和项目约束，应交给明确登记、可配置的判官执行。开始前登记处理方法、判定规则和必要输入，运行指定的判官二进制；偏离登记方法或规则时必须报错。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy.evolution",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "修改或绕过防回退约束前，须获得用户对该项具体变更的明确授权。保护范围包括本授权条款、验收条件、必需测试与反例、检查的选择和执行、结果汇总、分支及组织保护。按实际效果判断，包括间接改动。有管理员权限或收到“修好 CI”的要求，均不代表已获授权。缺少授权时，保留现有约束，说明拟改内容及影响，继续独立工作。已获授权的范围内不重复询问。可自主运行检查、修复实现，保持或恢复原有要求。\n\n先尝试现有规则。确需修改判官或政策时，说明原因、影响和验证成本，完成适用验证与迁移。影响越广，验证范围也越广。自检或评审不能证明绝对正确。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy.mixed-warning",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "同时修改政策和产品时，要明确提示。分别列出两组改动、前后影响和验证成本，给出可见警告，并完成全部适用验证。警告不是人工审核关卡，不强制拆分改动，不豁免失败，也不能让候选自审变成独立保证。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "delta.selection",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "只检查 DELTA 影响的范围。根据变更和前后两端登记的依赖关系，选出受影响的检查；删除、改名和登记边变化也要计入。失败要追溯到具体变更与依赖。漏项就补登记，不以全仓重判兜底。完整输入和局部判定是前提；登记的依赖已全部展开，不代表语义已经完整。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "delta.candidate-judge",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "执行候选判官，基线只当数据。固定候选和允许使用的基线身份，只运行正在接受验证的候选判官。其他修订只能按声明用途读取固定数据，不运行历史判官，也不在判定时读取会漂移的 latest。不可变 OID 只能固定字节，不能赋予输入使用资格或证明语义。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "delta.local-ci",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "本地和 CI 用同一命令，并核对输入。使用同一登记命令；只有实际输入、范围、政策、执行程序、工具链和环境相同，且求值确定，才可声称判定相同。本地早期反馈、浅层检查或静态形状检查，不能代替尚未测试的远端行为。诊断两端差异，不凭本地通过就断定远端失败原因。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test.behavior",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "验证实际行为。解析、判断、状态维护等关键程序，应先独立定义成功、失败和边界预期，尽可能先观察修改前的预期失败，再实现并跑通；必要时用变异验证检测是否有效。可逆文字和纯转发不增加重复的形状测试，脚本中的关键逻辑也不能免检。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test.external-commands",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "涉及具体外部可执行文件的测试一律使用 mock。在命令执行边界模拟外部程序，核对参数、标准输入、标准输出／错误、退出状态，以及必要的失败和超时行为；测试不得真正调用 Git、Cargo、curl、gh、编译器、安装器等外部依赖，也不得以集成测试或真实消费者测试为名例外执行。真实构建、生成、检查和交付仍走各自登记的生产入口；mock 通过只证明被测调用逻辑，不证明外部程序的实际行为。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test.same-language",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "用实现语言写测试。每个独立单元的测试、断言、驱动和测试子进程，都使用该单元的实现语言。例如，用 Rust 测试 Rust 代码，用 `sh` 测试 `sh` 脚本。不得用内嵌脚本、解释器参数或薄包装隐藏另一种语言的测试逻辑。真实外部接口的测试数据单独成文件，并明确登记。混合语言宿主要逐单元登记语言配对，不能猜语言、目录或依赖。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence.program-state",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "让程序报告自己的状态。程序负责的成功、失败和业务状态，应由当前实际运行的程序产生，不能手填成功。没有执行的检查不提供保证；浅层校验、包装程序退出成功或工作流步骤完成，都不能证明它们没有验证过的结果。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "job.wait",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "等待任务，并核对原始结果。每项任务优先使用一个实际可用的宿主完成通知，或原生、真正阻塞的等待通道。完成后一次收取并核对原 stdout、stderr、退出码或 signal，以及任务身份。产生结果的程序必须等待自己的子孙进程和后台工作结束，才发布最终状态；调用方也须等待自己另行启动的任务。\n\n禁止短周期反复查询状态、进程或产物，也不能用反复空写会话、sleep 后查询，或改名为 wait/watch 的短周期循环代替等待。允许在授权内对原任务作长周期核实，不另开同时运行的完成通道，也不新增确认关卡。真正阻塞的原生工具可以内部查询，但名称、默认间隔或包装程序退出为零，都不能证明符合等待要求或任务成功。\n\n等待超时、暂缺通知、通道丢失或无法取得结果时，保留原句柄、已有结果和保护，状态保持未知，不重复启动。继续独立且已授权的工作，说明缺少的能力，不另造轮询器或伪造完成。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collaboration.github-agent-identity",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "受保护的 agent 使用 v5 签名。principal 是接收方登记的稳定身份。每个 principal 和 machine 组合有独立的 Ed25519 密钥，同一机器上的会话使用各自的 session UUID。agent 表示运行时路径。按 (principal, machine, session) 关联已验证会话，按 task 关联协作。parent 和模型是签名者报告的字段，授权委派须另查父方记录。\n\n发布方先取得原 GitHub 对象，再用 chrono-instructions event-format --sign-key KEY --source OBJECT.json 签发正文并更新同一对象。接收方从 github.com API 直接取得完整原对象，将其送入 event-read --trust BINDINGS.json。公钥绑定取自接收方独立受控的配置。只有退出 0 且 authentication=verified 才能采用输出的 principal 和 machine。工具缺失、旧记录、未知密钥或校验失败时，受保护身份均为未知。撤销绑定后重新验证。保持私钥隔离，泄露的私钥可以冒用对应身份。\n\n原对象的 GitHub user.id 和 author_association 描述原作者账号和仓库关系。正文可由他人编辑。涉及权限时，独立核验当前操作主体和权限。多个账号或 bot 可以服务同一身份。动作权限按目标仓、当时的 GitHub 凭据和宿主授权判断。签名本身不授予权限。按 (principal, event) 去重，相同已签内容只处理一次，冲突保留为未知。签名者对结果的报告仍须同原检查或执行结果核对。[v5 输入、密钥登记与验证示例](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)\n\n每个新会话开始时，在发起机用 `command -v chrono-instructions` 定位命令。对可信的已安装程序直接运行 `machine` 子命令。若命中 mise 的命令代理（shim），先用 `MISE_OFFLINE=1 mise --no-config where http:chrono-instructions` 定位安装目录。取得绝对目录 `dir` 后，运行 `\"$dir/chrono-instructions\" machine`。查询机器名时不得加载或信任项目配置、安装工具或联网。首次回复只显示一次公开机器名。定位或执行失败时说明错误，保留未知，切勿自行填写主机名、IP、域名或系统标识。普通 v6 本机事件交给 event-format，省略 machine。两个命令都优先读取 ~/.chrono-harness/machine 中的一行公开别名，如 build-a。文件不存在时，用系统主机名的 SHA-256 摘要从固定词表取四个词，以连字符连接。同名主机得到相同结果，主机改名会改变结果。需要区分同名设备或长期固定时设置不同别名。代发或重送时沿用原值，子 agent 在另一台机器上发起的新事件使用自己的 machine。名称匹配 [a-z0-9][a-z0-9._-]{0,99}。普通事件由发送方自报，需要验证身份时使用上面的 v5 签名流程。\n\n在 GitHub 的 Issue、PR、评论和评审中记录实际动作或结果。先写给人看的正文，空一行，再在末尾追加以下三行。GitHub 页面显示中间的摘要，API 原文保留两个 HTML 注释及其中的关联 ID。事件也可单独成文。每行从第 1 列开始，字段顺序与空格固定，首尾使用同一个随机 event。\n\n~~~text\n<!-- chrono-agent:v6 event=<event> parent=<parent> task=<task> -->\n**Agent** `<agent>` · **session** `<session>` · **model** `<model>` · **action** `<action>` · **state** `<state>` · **target** `<target>` · **machine** `<machine>`\n<!-- /chrono-agent:v6 event=<event> -->\n~~~\n\nagent 写实际运行时和任务路径，至少两段，每段符合 [a-z0-9][a-z0-9_-]*。session 原样使用运行时提供的原生会话 ID，例如 Codex 的 CODEX_THREAD_ID，恢复会话时沿用。只有运行时未提供时才为该会话生成一次 UUIDv4。子会话使用自己的 ID，parent 写直接父会话 ID，根写 parent=-。会话 ID 匹配 [A-Za-z0-9_][A-Za-z0-9_./:+-]*。task 是同一实际任务沿用的公开随机 UUIDv4，父子共同工作时传递它。一个 task 可包含多个 session 和模型，同一 session 也可在事件之间切换模型。在可见摘要中写完整的 session ID 和本次事件实际使用的模型 ID 或别名。model 符合 [A-Za-z0-9][A-Za-z0-9._/@:+-]*；运行时未提供实际型号时写 unknown。另行委派的独立任务新建 task，其委派事件可用 target=task/<新任务 UUID>。event 每个新动作或状态变化生成独立的公开随机 UUIDv4；传输重送复用原事件和相同字段。task 和 event 必须为小写标准形式、版本 4、变体 8/9/a/b。session、parent、task 和 event 的 ID 两两不同。只写会话标识，不写登录凭据。\n\naction 取 task、delegate、issue、pr、review、push、ci.wait、check、build、test、release 之一。state 取 started、waiting、progress、blocked、succeeded、failed、cancelled 之一。target 取 self（本条正文所在的 GitHub 对象，适合编号未分配时）、task/<UUIDv4>、owner/repo#正整数、owner/repo@完整小写 Git OID（40 或 64 位）、owner/repo/run/正整数（可接 /attempt/正整数）或 owner/repo/tag/ASCII标签。开始、等待、解除阻塞、进展和结束时记录真实发生的转换，沿用同一 task、以不同 event 区分。等待完成通知时只发一次 waiting。成功/失败/取消结束该动作；新试验用新的事件陈述重试。保留乱序到达的每条观察，按 GitHub 原对象及创建时间组织，不以最后到达推断状态。相同 event 及内容只计一次，相同 event 内容冲突记为未知。\n\nchrono-instructions event-format 写出 v6。省略 model 时写 unknown。event-read 从 GitHub 原始正文读取含 machine 的十字段 JSON。event-regex 输出 Python、PCRE2 和 JavaScript 可直接使用的三行正则，捕获组 1 到 10 依次为 event、parent、task、agent、session、model、action、state、target、machine，末行反向引用第 1 组。读取器核对顶层 Markdown、唯一的末尾记录、ID 独立性及首尾一致，接受 LF 或 CRLF 和一个可选末尾换行。引用、围栏及 HTML 示例中的内容按 Markdown 处理。缺失、无效、截断和歧义均记为未知。GitHub 提供作者账号，事件记录自报信息。复制整个记录能通过语法校验，身份和执行结果须分别核实。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collaboration.github-contribution",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。正文不记操作流水账，禁止粘贴代码、大段日志或大量数据。需要佐证时链接到对应的文件、差异、检查或附件。每个 agent 开始处理某个 Issue 时，立即在该 Issue 下用一两句话留言，说明自己接手的具体工作。多个 agent 参与时各自写明分工。新功能、路线图、工程任务和缺陷修复等研发 Issue 正文必须将每个验收结果写成单独的 `- [ ]` 任务项，至少一项，验证后逐项勾选。负责交付的 agent 在报告完工前逐个核对本次工作的相关 Issue。某项 Issue 的全部验收条件满足后，立即附上证据并确认 GitHub 已将该 Issue 关闭。仍开放就以“已完成”关闭并回读状态。仍有待验项的 Issue 保持开放，写明剩余条件和下一步。研发 Issue 默认用详细的 ASCII 关系图说明要解决的问题。给节点写明参与者或组件及其职责，用有向箭头标出双方交接的数据、动作或依赖。沿实际路径画到可观察的验收结果。条件会改变结果时，在分支上写清触发条件和各自的去向。让第一次接手的人能沿图指出谁把什么交给谁、结果在哪里验证。只有一句话就能说清且没有关系需要解释的事项可用文字。Issue 分类、工作分支命名、PR 标题、关联与关闭时机遵循本规则的完整说明。先读取负责仓登记的目标分支、标签、检查和交付要求。宿主可按本规则 ID 独立选择；工作事件另由 collaboration.github-agent-identity 定义。\n\n从下游向上游提交修复前，用受影响版本的既有约定和失败证据确认上游缺陷。缺证时不改上游。有提交权限时，只做恢复约定行为的最小修复，验证后提 PR。写权限不代表可以新增功能。新增上游功能须经用户显式授权。上游 Issue 和 PR 用受影响版本、通用约定、最小输入、预期和实际结果说明问题，让维护者无需下游仓库就能复现。下游专属名称、路径、配置和业务规则只留在下游，在那里用修复版本复验原操作。如果缺少提交修复的权限，就在上游新建或复用报告同一问题的 Issue，并在发现问题的本仓新建或复用跟踪 Issue。用本仓 Issue 链接上游 Issue，写明本仓受影响的行为，以及如何验证恢复。\n\n[GitHub 贡献约定](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "candidate.landing",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "小步完成交付，并确认实际落地。限制同时进行的工作，及时解决阻碍、合并符合验收的变更，不积压未交付 PR。按实际合并、发布和已验收范围报告进度。合并或发布后，要核对实际状态、落地 SHA、产物和必要的后续检查；提交、创建 PR、检查通过或状态为 CLOSED，都不能单独证明已交付。受验候选与落地树不同时，说明差异并核对受影响范围。生命周期由调用方负责时，要明确交接边界，不能把阶段完成说成已经交付。\n\n宿主默认并行验收、按依赖合并。独立 PR 不按编号或创建顺序排队，也不因目标分支单纯前移而强制追平、重建或重跑全部检查。GitHub 默认关闭 strict（要求分支追平），保留必需的汇总检查；PR 各作业检查同一个固定合并提交，以第一父提交为基线，并核对第二父提交是事件 head。目标分支 push 按完整 before／after 检查实际落地变化，不取消彼此独立的落地运行。真实冲突、有效输入或明确依赖变化时补验受影响范围；检查后并发合入产生的新树由落地检查检测并及时修复。这个默认方案不保证检查时与落地时严格同树；有此要求的发布或不可逆操作须另有明确、已验证的合并执行方案，不能把串行追平当成默认。\n\n只在执行 PR 操作时处理工具随结果给出的相关提醒，按需跟进或交接。不要为查看提醒单独运行命令。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "artifact.results",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "只保留有用成果。代码、当前规范、必要实验程序与数据、来源、许可，以及程序维护所需状态，各放在对应位置。保留的运行结果和证据必须有明确使用方或用途、负责方、有限保留期限或容量，以及清理条件；有用不等于永久保留。能支持搜索、枚举、反例或边界验证的实验就有用途，不能仅因正文没引用或未进入主构建就删除。失败应留下可复用的判据或回归用例。\n\n禁止向 Git 仓库提交编译生成的二进制产物。无扩展名的可执行文件、目标文件、静态库和动态库都在此列，改名、打包或编码后也不得提交。提交前核对变更文件的内容和来源。可执行的源码脚本和非编译资源不受这条禁令限制。需要这些工具时，从源码构建，或下载固定版本的发行件并校验摘要。将产物放在 Git 不跟踪的位置，排除本地输出目录。对已跟踪的产物，先迁移使用方，在干净检出中验证原有入口可用，再移除仓库副本。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "artifact.cleanup",
+      "requires": [],
+      "variants": [
+        {
+          "locale": "zh-CN",
+          "source": {
+            "type": "inline",
+            "text": "及时清理，并保全工作。按宿主登记的生命周期入口保护正在使用的对象，等待全部自有任务和后台任务，核对完成与落地情况，并做好交接。已经采用且验证的自动恢复或清理路径，应在保留条件满足、使用方结束后，及时回收可重建临时产物，包括会话中断后的产物；不能只靠记得执行 finish，回收缓存也不代表工作完成。\n\n删除前，核对实际归属、是否仍在使用、必要使用方和保留条件，保护源码、尚未保全的独有工作与提交，以及仍需保留的证据。失败原件保留到调试和验收义务完成，不默认永久留存。明确删除资格并检查活跃使用后，可以采用普通 TTL 保留策略；年龄、目录名或空闲本身，都不能证明任意文件可删。具体操作、兼容部署和恢复边界，由宿主上下文及生命周期负责方维护。"
+          }
+        }
+      ]
+    },
     {
       "id": "project.entry",
       "requires": [],
@@ -150,433 +566,141 @@
           }
         }
       ]
-    },
+    }
+  ],
+  "layouts": [
     {
-      "id": "project.attribution",
-      "requires": [],
-      "variants": [
+      "id": "workflow",
+      "sections": [
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "## 基础指令\n\n以下是按上游 ID 编写的本仓摘要。完整原文见 `mise exec -- chrono-instructions publish-rules --locale zh-CN`。[来源说明](docs/licenses/methodology-attribution.zh-CN.md)和 [Apache-2.0 许可](docs/licenses/trureturing-Apache-2.0.txt)随仓分发。\n\n运行 `mise exec -- chrono-instructions generate --host-root .` 生成根指南，不要手改。\n\n<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->"
-          }
-        }
-      ]
-    },
-    {
-      "id": "goal.deliverable",
-      "requires": [],
-      "variants": [
+          "depth": 1,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "通用工作方法"
+            }
+          ],
+          "atoms": []
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `goal.deliverable` 确认需求、使用方、交付终点和证据链。新增须有实际缺口，退役须证需求消失或已完成替代迁移。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "action.autonomy",
-      "requires": [],
-      "variants": [
+          "depth": 2,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "需求"
+            }
+          ],
+          "atoms": [
+            "goal.deliverable",
+            "action.autonomy",
+            "communication.plain-language",
+            "candidate.isolation",
+            "candidate.cross-repository"
+          ]
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `action.autonomy` 在授权与预算内自主修复、验证和交付。不扩权，不因局部受阻停掉独立工作。新增上游功能须有明确授权。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "communication.plain-language",
-      "requires": [],
-      "variants": [
+          "depth": 2,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "审计"
+            }
+          ],
+          "atoms": [
+            "reuse.search",
+            "dependency.upgrade",
+            "registry.explicit",
+            "evidence.failure",
+            "recovery.bounded",
+            "cost.measure"
+          ]
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `communication.plain-language` 先说结论，用具体例子说明条件、取舍和未知。复杂关系配 ASCII 图。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "candidate.isolation",
-      "requires": [],
-      "variants": [
+          "depth": 2,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "重构"
+            }
+          ],
+          "atoms": [
+            "owner.canonical",
+            "core.small-projects"
+          ]
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `candidate.isolation` 主检出留在登记远端默认分支。开工收尾核远端 HEAD，干净、空闲、分支可用才切回并快进，回读分支与提交。遇分叉、改动或独有工作保留现场，禁强切、重置、自动暂存或重写任务树。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "candidate.cross-repository",
-      "requires": [],
-      "variants": [
+          "depth": 2,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "开发"
+            }
+          ],
+          "atoms": [
+            "method.development-languages",
+            "method.host-tools",
+            "method.entry",
+            "judge.register",
+            "policy.evolution",
+            "policy.mixed-warning"
+          ]
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `candidate.cross-repository` 确认仓库与物理路径。缺克隆只在发起仓同级取得，走目标仓受管入口，一任务一新树。核归属、回执、占用与回收状态。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "reuse.search",
-      "requires": [],
-      "variants": [
+          "depth": 3,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "验证与 SPEC 迭代"
+            }
+          ],
+          "atoms": [
+            "delta.selection",
+            "delta.candidate-judge",
+            "delta.local-ci",
+            "test.behavior",
+            "test.external-commands",
+            "test.same-language",
+            "evidence.program-state",
+            "job.wait"
+          ]
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `reuse.search` 先查本仓、固定依赖和允许的外部来源，含私有实现与失败结论。精确命中直接用。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "dependency.upgrade",
-      "requires": [],
-      "variants": [
+          "depth": 3,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "交付与清理"
+            }
+          ],
+          "atoms": [
+            "collaboration.github-agent-identity",
+            "collaboration.github-contribution",
+            "candidate.landing",
+            "artifact.results",
+            "artifact.cleanup"
+          ]
+        },
         {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `dependency.upgrade` 核来源、版本、摘要、锁文件、兼容与单组件回退。优先安全修复，自动合并限明确准许且整组兼容、检查成功的候选。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "registry.explicit",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `registry.explicit` 显式登记所有者、输入、依赖、消费者、成本及操作。禁止按路径习惯或扫描结果猜选工，漏项须报错。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "evidence.failure",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `evidence.failure` 先核预期、实收输入、原始失败、退出状态和日志，沿调用追因。静默、低负载或超时不能证明卡死。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "recovery.bounded",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `recovery.bounded` 重试写操作前核原请求、服务端结果和幂等保证。状态未知保留句柄，禁重复写入。复发查根因，修复后复验。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "cost.measure",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `cost.measure` 变更范围与预算须附采集方法、窗口、单位及可比读数。不得为省成本降低验收标准。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "owner.canonical",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `owner.canonical` 定义、状态和操作各有唯一负责方，产品共性与宿主政策分开。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "core.small-projects",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `core.small-projects` 独立构建的项目独立测试，不建空工程或递归测试项目。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "method.development-languages",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `method.development-languages` Chrono 工程默认 Rust 与 sh。Rust 生产判断写明确后置条件，严格 Verus 验实际实现。外部操作界定信任边界，绑定摘要并作行为验证。项目数学及现有工具遵循各自语言。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "method.host-tools",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `method.host-tools` 只补已证实缺口，不为假想需求加框架、依赖或全局配置。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "method.entry",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `method.entry` 每项操作保留一个登记入口，明确前提、参数、输出和退出语义。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "judge.register",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `judge.register` 事前登记可判条件、输入和执行方法，使用指定判官，偏离须失败。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "policy.evolution",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `policy.evolution` 变更或绕过防回退约束、测试反例、选工汇总和分支保护须用户明确授权。先修实现，禁止借修复削弱保证。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "policy.mixed-warning",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `policy.mixed-warning` 政策与产品同改须显式警告，分别说明影响和验证成本，完成全部适用检查。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "delta.selection",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `delta.selection` 按前后两端登记计算受影响闭包，含删除、改名和依赖边变化。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "delta.candidate-judge",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `delta.candidate-judge` 固定输入身份，按 §7.5 执行，禁读漂移的 latest 作判据。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "delta.local-ci",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `delta.local-ci` 本地和 CI 走相同登记命令。仅在输入、范围、工具链、政策、环境一致且确定时才可等同。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "test.behavior",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `test.behavior` 测行为和边界，先确定独立预期，按需用变异证实检测有效。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "test.external-commands",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `test.external-commands` 单元测试在命令边界模拟外部程序，核参数、输入输出、失败和超时。真实生成、构建、交付走生产入口。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "test.same-language",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `test.same-language` 测试、断言和驱动与各自实现同语言，外部接口夹具单独登记。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "evidence.program-state",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `evidence.program-state` 状态由实际运行的程序产生。禁止手填通过或以包装层成功冒领结果。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "job.wait",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `job.wait` 每项作业只用一个原生通知或阻塞等待。核原始输出、身份及退出码，收齐子孙任务再结束。禁短轮询或重复查询。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "collaboration.github-agent-identity",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `collaboration.github-agent-identity` 会话首次回复显示离线取得的公开机器名一次。GitHub 正文末尾由 chrono-instructions event-format 生成唯一 v6 事件，沿用原生 session 和任务 UUID，每次动作新 event。自报不授权，受保护身份按[签名流程](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)验证 v5。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "collaboration.github-contribution",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `collaboration.github-contribution` 接手立即留言分工，按 §5.2–5.3 更新、验收和结案。只链接必要证据，不贴整段日志。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "candidate.landing",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `candidate.landing` PR 核固定合并提交的双父，首父作基线、次父为事件 head。push 核 before 到 after。实树变化补验影响面。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "artifact.results",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `artifact.results` 按 §2.10 留有用成果和保留条件，编译二进制不得入 Git。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "artifact.cleanup",
-      "requires": [],
-      "variants": [
-        {
-          "locale": "zh-CN",
-          "source": {
-            "type": "inline",
-            "text": "- `artifact.cleanup` 核归属、占用、保存和使用期限后及时收回可重建产物，保留未验失败原件。"
-          }
+          "depth": 1,
+          "titles": [
+            {
+              "locale": "zh-CN",
+              "text": "trureturing"
+            }
+          ],
+          "atoms": [
+            "project.entry",
+            "project.authority",
+            "project.evidence",
+            "project.formalization",
+            "project.structure",
+            "project.collaboration",
+            "project.delivery",
+            "project.governance",
+            "project.operations",
+            "project.verification",
+            "project.capacity"
+          ]
         }
       ]
     }
