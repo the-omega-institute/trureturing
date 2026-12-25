@@ -4,12 +4,15 @@
    mirror-E: none
    anchors: []
    utility: none
-   digest: Twelve is the least positive common width shift for rectangles with five covering rows. -/
-import D5.S3.Combinatorics.Polycubes.FourPatternParityFill
+   digest: Twelve is the least positive common width shift for five-row covers. -/
+import D5.S3.Combinatorics.Polycubes.FamilyFillParity
+import D5.S3.Combinatorics.Polycubes.FourPatternIncidence
 import D5.S3.Combinatorics.Polycubes.FiveRowRadiusSpectrum
-import D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
+import D5.S3.Combinatorics.Polycubes.FiveRowEvenRadius
 import D5.S3.Combinatorics.Polycubes.EffectiveFillPeriod
 import D5.S3.Combinatorics.Polycubes.ComplementaryFillShift
+
+/-! Even-radius scores give a common exact increment and two sharp necessity witnesses. -/
 
 set_option autoImplicit false
 
@@ -18,8 +21,6 @@ namespace D5.S3.Combinatorics.Polycubes.FiveRowCommonWidthShift
 open Finset
 open D5.S3.Combinatorics.Polycubes.MembershipParityFill
 open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
-open D5.S3.Combinatorics.Polycubes.FiveRowVertex
-open D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
 
 private def offset {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Finset (Finset ι)) (r : ℕ) (S : M) : ℤ :=
@@ -32,7 +33,7 @@ private def scoreBox {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private theorem even_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Finset (Finset ι))
     (m : ℕ) (hm : 0 < m) (x : Option (mixed M) → ℝ) :
-    (fun o => ((m : ℝ)) * x o) ∈ scoreBox M (2 * m) ↔ x ∈ scoreBox M 2 := by
+    (fun o => (m : ℝ) * x o) ∈ scoreBox M (2 * m) ↔ x ∈ scoreBox M 2 := by
   let t : ℝ := (m : ℝ)
   have ht : 0 < t := by dsimp [t]; positivity
   have hr : (2 * m) % 2 = 0 := by omega
@@ -61,51 +62,6 @@ private theorem even_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Finse
   simp only [scoreBox, boundedScore, Set.mem_ofPred_eq, Set.mem_Icc, hlo, hlotwo,
     Int.cast_zero, hhi, hrow, mul_nonneg_iff_of_pos_left ht, mul_le_mul_iff_of_pos_left ht]
 
-private theorem grouped_half_denominator {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Finset (Finset ι)) (hm : M.card ≤ 5) (x : Option (mixed M) → ℝ)
-    (hx : x ∈ (scoreBox M 2).extremePoints ℝ) :
-    ∃ d : ℕ, 0 < d ∧ d ≤ 3 ∧ ∃ z : ℤ, (d : ℝ) * (x none / 2) = z := by
-  let b : ℤ := ∑ W ∈ groups M \ mixed M, if W = M then (axesAt M W).card else 0
-  let u (W : mixed M) : ℤ := (axesAt M W.val).card
-  let a (S : M) (W : mixed M) : ℤ := coefficient S.val W.val
-  let B := boundedScore (fun _ : mixed M => 0) (fun W => (u W : ℝ))
-    (fun S W => (a S W : ℝ)) (fun _ : M => (b : ℝ))
-  have hb (S : M) : offset M 2 S = 2 * b := by
-    dsimp only [offset, b]
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro W _
-    by_cases hW : W = M
-    · simp [fixedValue, hW, coefficient, S.property, high, mul_comm]
-    · simp [fixedValue, hW, low]
-  have hbR (S : M) : (offset M 2 S : ℝ) = 2 * (b : ℝ) := by
-    exact_mod_cast hb S
-  have hu (W : mixed M) : (high M 2 W.val : ℝ) = 2 * (u W : ℝ) := by
-    simp [high, u, mul_comm]
-  have hrow (y : Option (mixed M) → ℝ) (S : M) :
-      (offset M 2 S : ℝ) + ∑ W : mixed M, (a S W : ℝ) * (2 * y (some W)) =
-        2 * ((b : ℝ) + ∑ W : mixed M, (a S W : ℝ) * y (some W)) := by
-    rw [hbR, mul_add, Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl (fun _ _ => by ring)
-  have hmap (y : Option (mixed M) → ℝ) :
-      (fun o => 2 * y o + (0 : ℝ)) ∈ scoreBox M 2 ↔ y ∈ B := by
-    simp only [add_zero, scoreBox, B, boundedScore, Set.mem_ofPred_eq, Set.mem_Icc,
-      low, Nat.mod_self, Nat.cast_zero, mul_zero, Int.cast_zero, hu]
-    change ((∀ i, 0 ≤ 2 * y (some i) ∧ 2 * y (some i) ≤ 2 * (u i : ℝ)) ∧
-      (∀ j, 2 * y none ≤ (offset M 2 j : ℝ) + ∑ i, (a j i : ℝ) * (2 * y (some i)))) ↔ _
-    simp only [hrow, mul_nonneg_iff_of_pos_left (by norm_num : (0 : ℝ) < 2),
-      mul_le_mul_iff_of_pos_left (by norm_num : (0 : ℝ) < 2)]
-  have hy : (fun o => x o / 2) ∈ B.extremePoints ℝ := by
-    simpa using translated_half_vertex (scoreBox M 2) B (fun _ => 0) x hx hmap
-  have hsign (S : M) (W : mixed M) : a S W = 1 ∨ a S W = -1 := by
-    dsimp [a, coefficient]
-    split <;> simp
-  have hrows : Fintype.card M ≤ 5 := (Fintype.card_coe M).trans_le hm
-  obtain ⟨d, hd, hd3, z, hz⟩ := common_denominator_vertex (fun _ => 0) u a (fun _ => b)
-    hsign (by simp) hrows (fun o => x o / 2) (by simpa [B] using hy)
-  exact ⟨d, hd, hd3, z none, hz none⟩
-
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.FiveRowEvenRadius
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
@@ -121,16 +77,26 @@ private theorem even_radius_grid_shift_twelve {d k : ℕ} (L R : Fin d → ℕ) 
     ∀ m : ℕ,
       gridLevel (signFamily L R D) hS (2 * m + 12) =
         gridLevel (signFamily L R D) hS (2 * m) + gridLevel (signFamily L R D) hS 12 := by
-  obtain ⟨_, x, hx, hmax, _, _⟩ := rectangle_even_floor L R D 2 e M hM hm (by decide) hsub hcover
+  obtain ⟨hA, x, hx, hmax, _, hgap⟩ :=
+    rectangle_even_floor L R D 2 e M hM hm (by decide) hsub hcover
   have hx' : x ∈ (scoreBox M 2).extremePoints ℝ := hx
-  obtain ⟨q, hq, hq3, z, hz⟩ := grouped_half_denominator M hm x hx'
-  have hdiv : q ∣ 6 := by interval_cases q <;> decide
-  obtain ⟨g, hg⟩ := hdiv
-  have hgR : (6 : ℝ) = (q : ℝ) * (g : ℝ) := by exact_mod_cast hg
-  have hgain : (6 : ℝ) * (x none / 2) = ((g : ℤ) * z : ℤ) := by
-    rw [hgR, mul_comm (q : ℝ), mul_assoc, hz]
-    push_cast
-    ring
+  let z := gridLevel (signFamily L R D) hA 2
+  change x none - (z : ℝ) = 0 ∨ x none - (z : ℝ) = 2 / 3 ∨ x none - (z : ℝ) = 1 ∨
+    x none - (z : ℝ) = 4 / 3 at hgap
+  obtain ⟨gain, hgain⟩ : ∃ gain : ℤ, (6 : ℝ) * (x none / 2) = (gain : ℝ) := by
+    rcases hgap with h | h | h | h
+    · refine ⟨3 * z, ?_⟩
+      push_cast
+      linarith only [h]
+    · refine ⟨3 * z + 2, ?_⟩
+      push_cast
+      linarith only [h]
+    · refine ⟨3 * z + 3, ?_⟩
+      push_cast
+      linarith only [h]
+    · refine ⟨3 * z + 4, ?_⟩
+      push_cast
+      linarith only [h]
   have hscale (m : ℕ) : gridLevel (signFamily L R D) hS (2 * m) =
       2 * ⌊(m : ℝ) * (x none / 2)⌋ := by
     by_cases hm0 : m = 0
@@ -308,19 +274,11 @@ theorem common_step_twelve {d k : ℕ} (L R : Fin d → ℕ) (D : ℕ) (e : Fin 
   have hK : 0 < K := by dsimp [K]; omega
   exact transfer_period_from_ray F 12 Q K a gain (by decide) hq increase rayF known w hw (by omega)
 
-
-open Finset
-open D5.S3.Combinatorics.Polycubes.CooperativeFillTime
-open D5.S3.Combinatorics.Polycubes.ConvexFillRate
-open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.FourPatternIncidence
-open D5.S3.Combinatorics.Polycubes.FourPatternParityFill
-open D5.S3.Combinatorics.Polycubes.FourPatternStar
-open D5.S3.Combinatorics.Polycubes.MembershipParityFill
-open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
+open D5.S3.Combinatorics.Polycubes.FamilyFillParity
 
 private def L : Fin 4 → ℕ := fun _ => 1
-private def R : Fin 4 → ℕ := ![3, 2, 2, 2]
+private def R : Fin 4 → ℕ := Fin.cons 3 (fun _ : Fin 3 => 2)
 private def axes : Fin 4 ≃ Axis L R where
   toFun i := ⟨i, by fin_cases i <;> decide⟩
   invFun := Subtype.val
@@ -329,50 +287,31 @@ private def axes : Fin 4 ≃ Axis L R where
 
 private abbrev M := FourPatterns.starAndTriple
 
-private def groupOf (i : Fin 4) : mixed M := ⟨mask M i, by fin_cases i <;> decide⟩
-private def groupIndex (W : mixed M) : Fin 4 :=
-  if W = groupOf 0 then 0 else if W = groupOf 1 then 1 else if W = groupOf 2 then 2 else 3
-private theorem groupIndex_groupOf (i : Fin 4) : groupIndex (groupOf i) = i := by
-  fin_cases i <;> decide
-private def groupChart : Fin 4 ≃ mixed M where
-  toFun := groupOf
-  invFun := groupIndex
-  left_inv := groupIndex_groupOf
-  right_inv W := by
-    obtain ⟨i, _, hi⟩ := mem_image.mp (mem_filter.mp W.property).1
-    have hW : groupOf i = W := Subtype.ext hi
-    rw [← hW, groupIndex_groupOf]
-
-private theorem star_grid (r : ℕ) :
-    ∃ hS : (signFamily L R 7).Nonempty, gridLevel (signFamily L R 7) hS r = 2 * ((r/4 : ℕ) : ℤ) := by
-  have hanti : ∀ S ∈ M, ∀ T ∈ M, S ⊆ T → S = T := by decide
-  have hsub : M ⊆ (thresholdSigns (marginGap L R ∘ axes)
-      (2 * (7 : ℤ) - baseCapacity L R)).image posSet := by decide
-  have hcover : ∀ S ∈ (thresholdSigns (marginGap L R ∘ axes)
-      (2 * (7 : ℤ) - baseCapacity L R)).image posSet, ∃ U ∈ M, U ⊆ S := by decide
-  have isStar : M.image (fun S => (rowOf M S).map groupChart.symm.toEmbedding) =
-      FourPatterns.starAndTriple := by decide
-  have hcount (i : Fin 4) : (axesAt M (groupChart i).val).card = 1 := by
-    fin_cases i <;> decide
-  have hoffset : groups M \ mixed M = ∅ := by decide
-  obtain ⟨_, _, hS, x, hx, hmax, hlo, hhi, hsharp, hnot, hsmall, hes, hs, heven, ht⟩ :=
-    rectangle_four_patterns L R 7 r axes M (by decide) (by decide) hanti hsub hcover
-  have hread := (hes groupChart.symm isStar ⟨{0, 1}, by decide⟩).2
-  change (gridLevel (signFamily L R 7) hS r : ℝ) =
-    (∑ W ∈ groups M \ mixed M, coefficient ({0, 1} : Finset (Fin 4)) W * fixedValue M r W : ℤ) +
-      (starGrid r (leafFloor r (fun i => (axesAt M (groupChart i).val).card)) : ℝ) at hread
-  simp only [hoffset, sum_empty, Int.cast_zero, zero_add, leafFloor, hcount, max_self,
-    Nat.cast_one, one_mul] at hread
-  have hGrid : gridLevel (signFamily L R 7) hS r = starGrid r (r % 2 : ℕ) := by
-    exact_mod_cast hread
-  refine ⟨hS, ?_⟩
-  rw [hGrid]
-  unfold starGrid
-  push_cast
-  split <;> omega
-
 private def IsFirstTick {d : ℕ} (L R : Fin d → ℕ) (D : ℕ) (N : ℕ → ℕ) : Prop :=
   ∀ w > 0, AttainableBy L R w D (N w) ∧ ∀ n, AttainableBy L R w D n → N w ≤ n
+
+private theorem gain_from_tick_ray (N : ℕ → ℕ) (p : ℕ) (hp : 0 < p)
+    (initial gain : ℤ) (ray : ∀ m : ℕ, (N (1 + m*p) : ℤ) = initial + (m : ℤ)*gain)
+    (q : ℕ) (c : ℤ) (hstep : ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℤ) = N w + c) :
+    (p : ℤ)*c = (q : ℤ)*gain := by
+  obtain ⟨K, hK⟩ := hstep
+  have repeatStep (w m : ℕ) (hw : K ≤ w) : (N (w+m*q) : ℤ) = N w + (m : ℤ)*c := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [Nat.succ_mul, ← Nat.add_assoc, hK _ (by omega), ih, Nat.cast_succ]
+      ring
+  let m := K+1
+  have hm : K ≤ 1+m*p := by
+    have h := Nat.mul_le_mul_left m (show 1 ≤ p from hp)
+    simp only [Nat.mul_one] at h
+    dsimp [m] at h ⊢
+    omega
+  have h := repeatStep (1+m*p) p hm
+  rw [Nat.mul_comm p q, Nat.add_assoc, ← Nat.add_mul, ray, ray, Nat.cast_add] at h
+  push_cast at h
+  change (p : ℤ)*c = (q : ℤ)*gain
+  linarith only [h]
 
 private theorem gain_from_score_ray {d : ℕ} (L R : Fin d → ℕ) (D : ℕ)
     (hk : (bilateralAxes L R).card ≤ D) (hA : (signFamily L R D).Nonempty)
@@ -397,37 +336,39 @@ private theorem gain_from_score_ray {d : ℕ} (L R : Fin d → ℕ) (D : ℕ)
     rw [hG, Nat.add_comm r 1] at h
     change (N (1 + r) : ℤ) = (D : ℤ) + (m : ℤ) * gain
     omega
-  obtain ⟨K, hK⟩ := hstep
-  have repeatStep (w m : ℕ) (hw : K ≤ w) : (N (w+m*q) : ℤ) = N w + (m : ℤ)*c := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.succ_mul, ← Nat.add_assoc, hK _ (by omega), ih, Nat.cast_succ]
-      ring
-  let m := K+1
-  have hm : K ≤ 1+m*(2*u) := by
-    have h := Nat.mul_le_mul_left m (show 1 ≤ 2*u by omega)
-    simp only [Nat.mul_one] at h
-    dsimp [m] at h ⊢
-    omega
-  have h := repeatStep (1+m*(2*u)) (2*u) hm
-  rw [Nat.mul_comm (2*u) q, Nat.add_assoc, ← Nat.add_mul, ray, ray, Nat.cast_add] at h
+  have h := gain_from_tick_ray N (2*u) (by omega) D gain ray q c hstep
   push_cast at h
-  change (2*(u : ℤ))*c = (q : ℤ)*gain
-  linarith only [h]
+  exact h
 
 private theorem star_step_dvd (N : ℕ → ℕ) (hN : IsFirstTick L R 7 N) (q : ℕ) (c : ℤ)
     (hstep : ∃ K : ℕ, ∀ w ≥ K, (N (w+q) : ℤ) = N w + c) : 4 ∣ q := by
-  obtain ⟨hA, _⟩ := star_grid 0
-  have hRay (m : ℕ) : gridLevel (signFamily L R 7) hA (m*(2*2)) = 2 * (m : ℤ) * 1 := by
-    obtain ⟨_, h⟩ := star_grid (m*(2*2))
-    have hidx : m * (2*2) / 4 = m := by omega
-    rw [hidx] at h
-    simpa using h
-  have h := gain_from_score_ray L R 7 (by decide) hA N hN 2 (by decide) 1 hRay
-    q c hstep
-  have hk : (bilateralAxes L R).card = 4 := by decide
-  rw [hk] at h
+  have ray (m : ℕ) : (N (1 + m*4) : ℤ) = 7 + (m : ℤ)*21 := by
+    let w := 1 + m*4
+    have hw : 0 < w := by dsimp [w]; omega
+    have hExact := family_exact_tick (m := 3) (by decide) hw
+    have hmin := hN w hw
+    have hsame : N w = tickFormula 3 w :=
+      le_antisymm (hmin.2 _ hExact.1) (hExact.2 _ hmin.1)
+    have he : Even (w-1) := by refine ⟨2*m, ?_⟩; dsimp [w]; omega
+    have hp : parityLevel 3 (w-1) = 2 * (m : ℤ) := by
+      have hdiv : ((w-1)/2)/(3-1) = m := by dsimp [w]; omega
+      rw [parityLevel, ite_eq_left he, hdiv]
+    have hsave : (4 * ((w : ℤ) - 1) - parityLevel 3 (w - 1)).toNat = 14 * m := by
+      rw [hp]
+      dsimp [w]
+      push_cast
+      omega
+    have htick : tickFormula 3 w = 7+21*m := by
+      unfold tickFormula
+      norm_num only [Nat.cast_ofNat]
+      rw [hsave]
+      dsimp [w]
+      omega
+    change (N w : ℤ) = _
+    rw [hsame, htick]
+    push_cast
+    ring
+  have h := gain_from_tick_ray N 4 (by decide) 7 21 ray q c hstep
   norm_num at h
   omega
 

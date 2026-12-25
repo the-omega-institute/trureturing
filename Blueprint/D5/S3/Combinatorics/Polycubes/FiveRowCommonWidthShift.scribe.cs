@@ -31,9 +31,10 @@ internal sealed class FiveRowCommonWidthShiftDocument : IScribeDocumentDefinitio
                         + "multiple of the positive integers through (k+1) factorial. The gain may depend on the rectangle and distance.")),
                     Paragraph(Text(
                         "At even radius, the mixed-coordinate box and its signed row offsets scale from radius two. "
-                        + "After division by two, a maximizing vertex has denominator at most three. Thus a "
-                        + "radius shift of twelve changes the normalized continuous score by an integer, which "
-                        + "passes unchanged through the grid floor. The least-tick grid identity yields the "
+                        + "At radius two the frozen floor theorem gives the loss as zero, two thirds, one, or four thirds. "
+                        + "Three times the continuous score is therefore integral. A radius shift of twelve changes "
+                        + "half the continuous score by an integer, which passes unchanged through the grid floor. "
+                        + "The least-tick grid identity yields the "
                         + "recurrence at odd widths. Appending an optimal radius-twelve probe gives the matching "
                         + "one-sided inequality at every positive width. Comparing repeated shifts with the "
                         + "dimension-only recurrence makes the inequality an equality from its established cutoff."))),
@@ -48,8 +49,9 @@ internal sealed class FiveRowCommonWidthShiftDocument : IScribeDocumentDefinitio
                     Paragraph(Text(
                         "A natural width shift has an eventual constant integer gain on every rectangle in the "
                         + "stated class exactly when twelve divides the shift. The cutoff and gain may vary "
-                        + "independently with the instance. A four-row star and the sharp five-row rectangle give "
-                        + "the necessary divisibilities by four and six through their exact grid scores. Iteration "
+                        + "independently with the instance. The frozen exact tick formula for the four-row star "
+                        + "and the exact grid scores for the sharp five-row rectangle force divisibility by four "
+                        + "and by six, respectively. Iteration "
                         + "of the twelve-width recurrence proves sufficiency."))),
                 DescribeRole.Theorem)),
         [
@@ -57,7 +59,6 @@ internal sealed class FiveRowCommonWidthShiftDocument : IScribeDocumentDefinitio
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "EffectiveFillPeriod")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FiveRowEvenRadius")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FiveRowRadiusSpectrum")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FiveRowVertex")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourPatternParityFill"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FamilyFillParity"))
         ]));
 }
