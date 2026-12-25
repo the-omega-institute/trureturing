@@ -545,25 +545,42 @@ create one only when isolation is needed. Builds that write are not read-only.
 From your `dev` checkout, run `git worktree list --porcelain`; check registration,
 repository identity, branch/commit and pin compatibility, existing material and
 the HEAD-age/stale-marker policy under CLAUDE.md §6.1 before reuse. Reuse can cross sessions.
-When isolation requires a new tree, replace `SESSION-ID` with your actual
-session ID and run the following, adding `upstream` only if absent:
+
+For a fresh worktree with [automatic cleanup](../.chrono-harness/worktree.json),
+start from a clean primary checkout. Sync your fork's `dev` branch with
+upstream and replace `SESSION-ID` with your session ID.
 
 ```sh
-git remote add upstream https://github.com/the-omega-institute/trureturing.git
-git fetch upstream dev
-make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../trureturing-SESSION-ID
-cd ../trureturing-SESSION-ID
+(git remote get-url upstream >/dev/null 2>&1 ||
+  git remote add upstream https://github.com/the-omega-institute/trureturing.git) &&
+git fetch upstream dev && git fetch origin dev &&
+base=$(git rev-parse upstream/dev) &&
+destination="$(cd .. && pwd -P)/trureturing-SESSION-ID" &&
+if test "$(git rev-parse origin/dev)" != "$base"; then
+  echo "Sync the fork's dev branch with upstream before continuing." >&2
+  false
+elif mise exec -- chrono-worktree start --host-root . --config .chrono-harness/worktree.json \
+    --kind feature --name governance/first-docs --path "$destination" &&
+    test "$(git -C "$destination" rev-parse HEAD)" = "$base"; then
+  cd "$destination"
+else
+  echo "No verified worktree on upstream/dev. Check the allocation report." >&2
+  false
+fi
 ```
 
-This creates `lane/governance/first-docs`.
-The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
-With `DEST`, selection is limited to that path. Without `DEST`, a compatible
-registered worktree can be selected elsewhere. A matching task branch can
-resume with existing changes. Reassigning a different branch requires a clean
-tree and the HEAD-age or stale-marker condition from §6.1. Set
-`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the contributor
-routes. When no route accepts the request, the pinned Chrono allocator handles
-it with the same destination, base and disk policy.
+The managed command creates `lane/governance/first-docs` from the configured
+remote's default branch. The example checks the base before changing directories.
+Explicit base selection and reuse under automatic cleanup are tracked in
+[#46242](https://github.com/the-omega-institute/trureturing/issues/46242).
+
+Only checkouts without automatic cleanup can use
+`make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../trureturing-SESSION-ID`.
+This allocator reports the chosen `path`. Omit `DEST` to allow another
+compatible location. A matching task branch can resume with existing changes.
+Reassigning another branch requires a clean tree and the reuse conditions in
+§6.1. Set `WORKTREE_ALLOCATOR=legacy` to try contributor
+routes before falling back to Chrono with the same destination, base and disk policy.
 
 To inspect a fixed local revision in a separate worktree, run
 `make worktree-historical COMMIT=<full-commit-id> DEST=<unused-directory>`.
@@ -607,7 +624,7 @@ unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
 and create the next topic branch from it in the same worktree.
 [§6.1](../CLAUDE.md#61-reusable-collaborative-worktrees-and-merged-delivery)
 Other branch kinds are `math` and `theory`; file-level checks still apply.
-Maintainers use `BASE=origin/dev`.
+For the non-managed Make command, maintainers use `BASE=origin/dev`.
 
 The worktree starts without a Lean cache. Ordinary tasks need no full Lean
 build or full project cache. If a change needs Lean verification, run
