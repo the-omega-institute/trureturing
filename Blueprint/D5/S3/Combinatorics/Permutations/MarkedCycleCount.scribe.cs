@@ -7,7 +7,7 @@ internal sealed class MarkedCycleCountDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Combinatorics/Permutations/MarkedCycleCount.";
 
     private static LibraryNoteRef MarkedReturns =>
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/gonczarowski2014spannedcycles");
+        LibraryNoteRef.Create("D5/L/PermutationCycles/gonczarowski2014spannedcycles");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Counts permutations with two ordered marks by cycle lengths, directed gap and separation of the marked neighborhoods.",
