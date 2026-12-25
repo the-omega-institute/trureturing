@@ -2249,7 +2249,9 @@ class ProgressTest(unittest.TestCase):
 
         popen = progress.subprocess.Popen
 
-        def fixture(command, *, cwd, stdin, **kwargs):
+        def fixture(command, *, cwd=None, stdin, **kwargs):
+            if command[-1] == "report-archive-checks":
+                return popen(command, cwd=cwd, stdin=stdin, **kwargs)
             self.assertEqual(cwd, self.root)
             self.assertEqual(command[-1], "extract")
             self.assertEqual(json.load(stdin), dict(reports=["D5.A"], inputs=["Reg.Claim"]))
@@ -2265,6 +2267,30 @@ class ProgressTest(unittest.TestCase):
                   redirect_stdout(captured), self.assertRaises(error)):
                 progress.materialize(self.root, ["D5.A"], {"Reg.Claim"})
             self.assertEqual(captured.getvalue(), output)
+
+    def test_pinned_prebuilt_reader_keeps_the_inspector_failure_on_refusal(self):
+        output = ("✖ [1/1] Building A.B\nerror: target is out-of-date and needs to be rebuilt\n"
+                  "Some required targets logged failures:\n- A.B\nerror: build failed\n")
+        command = [sys.executable, "-c", "import sys; print(sys.stdin.read(), end=''); sys.exit(12)"]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES="/pinned"),
+              patch.object(progress, "_archive_checks") as open_reader):
+            check = open_reader.return_value
+            for result in ([], None, "A.B", [None], [""], ["a..b"], ["a-b"], ["A.C"], ["A.B", "A.B"],
+                           OSError(), ValueError(), ["A.B"]):
+                check.reset_mock()
+                check.side_effect = [result]
+                expected = progress.PrebuiltMiss if result == ["A.B"] else progress.subprocess.CalledProcessError
+                captured = io.StringIO()
+                with self.subTest(result=result), redirect_stdout(captured), self.assertRaises(expected) as error:
+                    progress.run_inspector(self.root, command, output)
+                open_reader.assert_called_with("/pinned")
+                check.assert_called_once_with("report-prebuilt-misses", output)
+                self.assertEqual(captured.getvalue(), output)
+                if expected is progress.PrebuiltMiss:
+                    self.assertEqual(str(error.exception), "A.B")
+                else:
+                    self.assertEqual(error.exception.returncode, 12)
+                    self.assertEqual(error.exception.cmd, command)
 
     def test_inspector_stream_is_visible_before_exit_and_preserves_large_diagnostics(self):
         marker = self.root / "observed"

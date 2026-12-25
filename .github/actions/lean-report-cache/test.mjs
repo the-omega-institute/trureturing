@@ -598,6 +598,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PREBUILT_MISSES" = "$PREBUILT_MISSES" || exit 1\n' +
     'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
@@ -629,7 +630,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_LANES: 'ambient',
     TRURETURING_REPORT_OWNER_LANES: 'ambient',
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
-    TRURETURING_REPORT_REPAIR: 'ambient',
+    TRURETURING_REPORT_REPAIR: 'ambient', TRURETURING_REPORT_PREBUILT_MISSES: 'ambient',
     TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
     TRURETURING_REPORT_READY_WAVE: 'ambient',
@@ -651,7 +652,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   };
   const current = [...new Set(Object.values(required).flat()), 'report-worker-owner', 'report-unit-writes',
     'report-backfill-units', 'report-lanes', 'report-owner-lanes', 'report-paired-shard',
-    'report-repair-missing', 'report-repair-members'];
+    'report-repair-missing', 'report-repair-members', 'report-prebuilt-misses'];
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
     ['finalize-lane', '', 'report_progress.py cache-final-lane'],
@@ -677,6 +678,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
         REPAIR: commands === current && op === 'finalize-lane' ? runtime : '',
+        PREBUILT_MISSES: commands === current && op === 'publish' ? runtime : '',
         UNIT_WRITES: commands.includes('report-unit-writes') && ['publish', 'reuse', 'backfill'].includes(op) ? runtime : '',
         BACKFILL_UNITS: commands === current && op === 'backfill' ? runtime : '',
         LANES: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
