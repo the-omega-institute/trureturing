@@ -53,6 +53,25 @@ a question.
 
 ## Branch, PR and Issue format
 
+### Issue and PR bodies
+
+Aim for **500 characters or fewer per Issue** and **800 characters or fewer per PR**
+when writing or editing. Count Unicode code points in the final Markdown body,
+including whitespace, links, hidden comments and the required agent event.
+Count each line break as one LF and exclude the title. Authors and reviewers apply these
+[targets](../CLAUDE.md#52-工件产地与独立性披露) without a CI check.
+
+Delete template hints, unused sections and repeated background. Link the planning
+Issue from the PR. Use durable links for extra detail. Exceed the target
+only for required fields or evidence readers need to verify the result.
+
+Start both bodies with the skills used (or none), contributors and roles,
+including AI assistance and model families, and the scope of firsthand checks.
+Identify reviewer reports separately. Give the review method, votes and how
+disagreements were resolved, or state that you self-checked. For agent sessions,
+include `claude --resume <id>` or `codex resume <id>`. Append new sessions on
+handoff and keep earlier entries.
+
 ### Branch names
 
 Use `lane/<kind>/<task-slug>` for new implementation branches. Write the slug
@@ -80,17 +99,27 @@ verb and a short lowercase scope that names the affected area. PR types are
 `chore`. Ordinary contributions target `dev`. Release PRs follow the `main`
 release workflow.
 
-Start with the provenance fields. State the result and its dependencies, report
-the verification scope, commands, exit codes, relevant failed findings and open
-cases, and complete the applicable mathematical or freeze fields. Check the
-statement about previously closed results only when it holds.
+After the [shared fields](#issue-and-pr-bodies), state the result, its purpose,
+source and dependencies. For theory, give the literature context and claim limits.
+Report verification scope, commands, exit codes, relevant failures and open cases.
+Check the statement about previously closed results only when it holds.
+If a result was overturned, identify it and link the correction.
 [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
+
+For each new Lean declaration, give `proof_shape`, `escape_witness`,
+`admission_basis` and `utility` under CLAUDE.md §§3.2–3.3. For
+`open-problem-resolution`, link the preregistration Issue. For computational
+results, include `question_answered` with its preregistration and
+`dominating_theorem_search` with scope, method and result. For freeze or
+coverage work, give the operation, `source_id`, atom → GID mapping (or no atom)
+and frozen state path or state transition under §4.7.
 
 For every change that will reach `dev`, open or complete a planning issue before
 implementation. Describe the problem, proposed change and verifiable acceptance
-criteria, and draw the affected architecture or workflow before and after the
-change in ASCII. Any language is welcome. Link the issue in the final PR and
-check the criteria for that delivery before merging. Use `Refs #123` for a related or
+criteria. Give each criterion its own `- [ ]` checkbox. Draw the affected
+architecture or workflow before and after the change in ASCII. Any language
+is welcome. Link the issue in the final PR and check the criteria for that
+delivery before merging. Use `Refs #123` for a related or
 partial change and `Closes #123` for a full resolution. The `Closes` keyword
 takes effect at merge when the PR targets the base repository's default branch
 (`dev` here). For an Issue in another repository, use `Refs owner/repo#123` or
@@ -124,7 +153,8 @@ and the relevant research workflow's body fields.
 
 When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
 
-Start with provenance and identify the affected path, declaration or workflow.
+After the [shared fields](#issue-and-pr-bodies), identify the affected path,
+declaration or workflow.
 For a bug, include the commit, environment, smallest reproducing command or input,
 expected behavior and observed output or exit code. For a mathematical mismatch,
 quote the statement and identify a missing hypothesis or give a counterexample.
@@ -147,11 +177,6 @@ Issue open. For a full implementation, record the PR merged into `dev`, its
 merge SHA and the verified result of the first applicable `dev` push, then
 close the Issue. If GitHub closes it at merge, add the push result once verified.
 [Open a pull request](#open-a-pull-request)
-
-Follow the repository's provenance requirements for skills, producers, review
-scope and agent session recovery. When an agent takes over and updates an Issue
-or PR, append its session ID and resume command and retain the original entries.
-[AGENTS.md §5.2](../CLAUDE.md#52-工件产地与独立性披露)
 
 ## Use Claude Code or Codex
 
