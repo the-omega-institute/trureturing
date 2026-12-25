@@ -16,6 +16,8 @@ triage: anchor
 
 ## Verified locator
 
+https://arxiv.org/abs/2412.00254v2
+
 Version 2 was posted on 19 April 2025. Theorem 3.1 on page 5 gives the
 four-agent result. Section 4, Theorem 4.1, gives the three-agent algorithm.
 The Lean4Human statement is the additive existence result cited on page 24
@@ -39,8 +41,9 @@ on both sides. This covers empty bundles and zero-valued goods.
 
 The Lean development adapts the additive extremal proof shared by
 AlyciaBHZ under CC BY 4.0 on 22 December 2026. The proof uses the
-threshold-bisection idea in the same discussion and combines it with
+threshold-bisection idea supplied by chronoai-shining in the same discussion and combines it with
 Hall matching and cardinality-preserving exchanges. The Lean terms were
 written independently for the formalization.
 [Public argument](https://github.com/lean4human/L4H-20261222-082522-9CBB-EnvyFreeUpToAnyTwoGoodsForAtMostFourAgents/issues/2#issuecomment-7944571671)
+[Threshold bisection](https://github.com/lean4human/L4H-20261222-082522-9CBB-EnvyFreeUpToAnyTwoGoodsForAtMostFourAgents/issues/2#issuecomment-7947496398)
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

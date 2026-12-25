@@ -44,14 +44,6 @@ def allocBundle {n m : ℕ} (A : Fin m → Fin n) (i : Fin n) : Finset (Fin m) :
 def goodsValue {n m : ℕ} (v : Fin n → Fin m → ℝ) (i : Fin n) (S : Finset (Fin m)) : ℝ :=
   ∑ g ∈ S, v i g
 
-/-- Envy-freeness up to one good (Definition 2.1 with `ρ = 1`): for every pair of agents
-`i, j` with a nonempty bundle for `j`, some good of `j` can be removed so that `i` no longer
-envies the rest. -/
-def IsEF1 {n m : ℕ} (v : Fin n → Fin m → ℝ) (A : Fin m → Fin n) : Prop :=
-  ∀ i j : Fin n, (allocBundle A j).Nonempty →
-    ∃ g ∈ allocBundle A j,
-      goodsValue v i (allocBundle A j \ {g}) ≤ goodsValue v i (allocBundle A i)
-
 /-- Envy-freeness up to any `k` goods (Definition 2.1 with `ρ = 1`): for every pair of agents
 `i, j` and every set `D` of `min k |A_j|` goods of `j`, possibly of value zero to `i`, agent `i`
 values her own bundle at least as much as the rest of the bundle of `j`. For `k = 1` this is
