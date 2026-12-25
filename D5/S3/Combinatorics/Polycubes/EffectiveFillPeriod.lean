@@ -27,7 +27,8 @@ open scoped Matrix
 
 variable {d : ℕ}
 
-private theorem exists_square_rows {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+/-- An injective real matrix has a nonsingular square row minor of full column size. -/
+theorem exists_square_rows {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (A : Matrix m n ℝ) (hinj : Function.Injective A.mulVec) :
     ∃ e : n → m, (A.submatrix e id).det ≠ 0 := by
   classical
