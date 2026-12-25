@@ -197,7 +197,7 @@ tools-help:
 help:
 	@printf '%s\n' 'make tools-help  Show the pinned command reference for a tools source checkout'
 	@printf '%s\n' 'make formalization-setup  Install the pinned Lean build runtime and Reg interface inventory'
-	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a PR and report its head' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
+	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a PR and report its head' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Create from current origin/dev under automatic cleanup; otherwise reuse compatible trees' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
@@ -473,13 +473,44 @@ endif
 # A missing profile would let mise select the checkout's other Chrono release.
 require_worktree_pin = test -f "$(1)" && test -s "$(1)" || { echo "missing or empty worktree pin: $(1)" >&2; exit 2; }
 
-worktree: export ALLOCATE_KIND := $(value KIND)
-worktree: export ALLOCATE_NAME := $(value NAME)
-worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
-worktree: export ALLOCATE_BASE := $(value BASE)
-worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
-ifneq ($(WORKTREE_ALLOCATOR),legacy)
-worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree: override export ALLOCATE_KIND := $(value KIND)
+worktree: override export ALLOCATE_NAME := $(value NAME)
+worktree: override export ALLOCATE_PATH := $(if $(value DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: override export ALLOCATE_BASE := $(value BASE)
+worktree: override export ALLOCATE_SELECTION := $(if $(value DEST),exact,any)
+# Automatic cleanup requires a birth receipt, including for callers requesting legacy allocation.
+ifneq ($(filter worktree,$(MAKECMDGOALS)),)
+override managed_worktree := $(shell jq -r 'select(.automatic_cleanup != null) | "yes"' .chrono-harness/worktree.json 2>/dev/null)
+endif
+override worktree_low_disk := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+ifeq ($(managed_worktree),yes)
+worktree: override export ALLOCATE_LOW_DISK := $(worktree_low_disk)
+worktree:
+	@set -eo pipefail; config=.chrono-harness/worktree.json; \
+	  case "$$ALLOCATE_NAME" in ''|*/*) echo 'Expected a single worktree NAME' >&2; exit 2;; esac; \
+	  task="$$ALLOCATE_KIND/$$ALLOCATE_NAME"; git check-ref-format "refs/heads/lane/$$task"; \
+	  minimum=$$(jq -er --arg kind "$$ALLOCATE_KIND" 'select(.remote == "origin" and .allocation.namespace == "lane" and (.allocation.kinds | index($$kind))) | .allocation.minimum_available_percent' "$$config") || { echo 'Invalid host allocation policy or KIND' >&2; exit 2; }; \
+	  case "$$ALLOCATE_BASE" in ''|-*) echo 'Invalid worktree BASE' >&2; exit 2;; esac; \
+	  base=$$(git rev-parse --verify --end-of-options "$$ALLOCATE_BASE^{commit}"); \
+	  tip=$$(GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --refs origin refs/heads/dev | awk '$$2 == "refs/heads/dev" {print $$1}'); \
+	  test "$$base" = "$$tip" || { echo 'Managed creation requires BASE at the current origin/dev. Fetch and check your base.' >&2; exit 2; }; \
+	  case "$$(uname -s)/$$(uname -m)" in \
+	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator; tool=http:chrono-worktree ;; \
+	    *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	  esac; \
+	  $(call require_worktree_pin,$$profile/mise.toml); \
+	  export MISE_ACTIVATE_AGGRESSIVE=1; \
+	  allocator=(mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$$PWD" chrono-worktree); \
+	  "$${allocator[@]}" check-disk --minimum-available-percent "$$minimum" --low-disk-remedy 'free disk space or explicitly pass ALLOW_LOW_DISK=1' \
+	    --allow-low-disk "$$ALLOCATE_LOW_DISK" --path . --path "$$ALLOCATE_PATH" >/dev/null; \
+	  report=$$("$${allocator[@]}" start --host-root . --config "$$config" --kind feature --name "$$task" --path "$$ALLOCATE_PATH") || { printf '%s\n' "$$report" >&2; exit 2; }; \
+	  head=$$(git -C "$$ALLOCATE_PATH" rev-parse HEAD); \
+	  path=$$(cd -P -- "$$ALLOCATE_PATH" && pwd -P); \
+	  test "$$(git -C "$$path" symbolic-ref HEAD)" = "refs/heads/lane/$$task"; \
+	  jq -ce --arg path "$$path" --arg base "$$base" --arg head "$$head" --arg branch "lane/$$task" \
+	    'if .status == "created" and .cleanup_enrollment.kind == "birth" and .destination == $$path and .branch_ref == $$branch and .base == $$base and $$head == $$base then . + {path: .destination, branch: .branch_ref, base_revision: .base} else error("Unexpected managed worktree, inspect " + .report_path) end' <<<"$$report"
+else ifneq ($(WORKTREE_ALLOCATOR),legacy)
+worktree: override export ALLOCATE_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@$(call require_worktree_pin,Meta/worktree-allocator/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
@@ -496,7 +527,7 @@ worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTR
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FALLBACK_PROFILE := Meta/worktree-allocator/initialization$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
-worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree: override export WORKTREE_ALLOW_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@case "$$(uname -s)/$$(uname -m)" in \
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
