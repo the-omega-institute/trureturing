@@ -1,17 +1,17 @@
-# Source c6b0b88bbebf986ab3fac56eb8c0ff82dc664ae9
+# Source 05317e6d01214ecd6ed2d34976f8cb7256be149a
 [tools."http:trureturing-research-amend"]
-version = "0.1.0-alpha.1.pr.386"
+version = "0.1.0-alpha.2.pr.981"
 bin = "trureturing-research-amend"
 headers = { "Cache-Control" = "no-cache" }
 
 [tools."http:trureturing-research-amend".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-amend-v0.1.0-alpha.1.pr.386/trureturing-research-amend-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:fe3d749e88a9932b2d2ae7a66a3887814d1de6136eb44e0b52fcb089549ba44a"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-amend-v0.1.0-alpha.2.pr.981/trureturing-research-amend-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:f183c5faf8c6871e25320ca703bcc37c05f35cd5381e02594323e44d8756233f"
 
 [tools."http:trureturing-research-amend".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-amend-v0.1.0-alpha.1.pr.386/trureturing-research-amend-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:6236d1d1595efdc77b103dea213d12579ea4204f7291b3ebb2c341786f6e6c73"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-amend-v0.1.0-alpha.2.pr.981/trureturing-research-amend-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:86a3d44f8c0c0aa2d483070a6e727c64c796f5153e9b18c5c19a179c6b7e0c2f"
 
 [tools."http:trureturing-research-amend".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-amend-v0.1.0-alpha.1.pr.386/trureturing-research-amend-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:fa0de7ce5d233290b9cc880353c46f5dcc344ed4ef048441316c1b93fc4902f8"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-amend-v0.1.0-alpha.2.pr.981/trureturing-research-amend-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:fa2e1b47b0349cbe2d244b2d65e83ff6da765064d74f2508b9338e59ba769f93"
