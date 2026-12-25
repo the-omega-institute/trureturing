@@ -66,7 +66,7 @@ private theorem no_grid_above_one {a b c d e : ℤ}
   have he' : e = 5 := by omega
   omega
 
-private theorem read_axes (w : Finset (Finset (Fin 5)) → ℤ) (S : Finset (Fin 5)) (hS : S ∈ exampleCover) :
+theorem read_axes (w : Finset (Finset (Fin 5)) → ℤ) (S : Finset (Fin 5)) (hS : S ∈ exampleCover) :
     (∑ W ∈ groups exampleCover, coefficient S W * w W) =
       ∑ i : Fin 5, (if i ∈ S then (1 : ℤ) else -1) * w (mask exampleCover i) := by
   have hm : Function.Injective (mask exampleCover) := by decide

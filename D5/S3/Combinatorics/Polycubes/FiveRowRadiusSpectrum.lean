@@ -129,15 +129,6 @@ private theorem singleton_group (i : Fin 5) : axesAt exampleCover (mask exampleC
   simp only [axesAt, mem_filter, mem_univ, true_and, mem_singleton]
   exact masks_injective.eq_iff
 
-private theorem row_values (w : Finset (Finset (Fin 5)) → ℤ) (S : Finset (Fin 5))
-    (hs : S ∈ exampleCover) :
-    (∑ W ∈ groups exampleCover, coefficient S W * w W) =
-      ∑ i : Fin 5, (if i ∈ S then (1 : ℤ) else -1) * w (mask exampleCover i) := by
-  rw [groups, sum_image (fun i _ j _ h => masks_injective h)]
-  apply sum_congr rfl
-  intro i _
-  simp [coefficient, mask, hs]
-
 private abbrev rowA : Finset (Fin 5) := {0, 1, 2, 3}
 private abbrev rowB : Finset (Fin 5) := {1, 2, 4}
 private abbrev rowC : Finset (Fin 5) := {0, 2, 4}
@@ -179,7 +170,7 @@ private theorem original_odd_grid (r : ℕ) (hr : r % 2 = 1) :
     have hz (i : Fin 5) : 1 ≤ z i ∧ z i ≤ r ∧ z i % 2 = 1 :=
       (hlegal_all i _).mp (hw _ (mem_image_of_mem _ (mem_univ i)))
     have hs := (scores_equiv p z).mp (fun S hS' => by
-      rw [← row_values w S hS']
+      rw [← read_axes w S hS']
       exact hrow S hS')
     exact ⟨z 0, z 1, z 2, z 3, z 4, hz 0, hz 1, hz 2, hz 3, hz 4, hs⟩
   · rintro ⟨a, b, c, d, e, ha, hb, hc, hd, he, hrows⟩
@@ -196,7 +187,7 @@ private theorem original_odd_grid (r : ℕ) (hr : r % 2 = 1) :
       obtain ⟨i, _, rfl⟩ := mem_image.mp hW
       rw [hread, hlegal_all]
       exact hbounds i
-    · rw [row_values w S hS']
+    · rw [read_axes w S hS']
       simpa only [hread] using hs S hS'
 
 private theorem real_row_scores (p : ℝ) (z : Fin 5 → ℝ) :
