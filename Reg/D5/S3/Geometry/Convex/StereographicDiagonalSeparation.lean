@@ -30,10 +30,10 @@ private abbrev State (p : Inputs.{u}) : Type u :=
 private abbrev sig := signature Inputs.{u} State (fun _ => ℝ)
 
 private def actual : Realization sig.{u} :=
-  realize sig (fun _ p a =>
+  realize sig (fun _ p d =>
     letI := p.2.1
     letI := p.2.2.1
-    ‖a - p.2.2.2.2‖ ^ 2) (fun e => nomatch e)
+    ‖p.2.2.2.2 - d‖ ^ 2) (fun e => nomatch e)
 
 private def rejected : Realization sig.{u} :=
   realize sig (fun _ _ _ => 1) (fun e => nomatch e)
@@ -45,7 +45,7 @@ private abbrev arena : Arena where
     (∃ F : E →ᵃ[ℝ] ℝ,
       0 < F (stereoInvFun hv ((2 : ℝ) • a)) ∧ 0 < F (stereoInvFun hv ((2 : ℝ) • d)) ∧
       F (stereoInvFun hv ((2 : ℝ) • b)) ≤ 0 ∧ F (stereoInvFun hv ((2 : ℝ) • c)) ≤ 0) ↔
-      R.readout () ⟨E, N, P, v, d⟩ a ≠ ‖b - c‖ ^ 2
+      R.readout () ⟨E, N, P, v, a⟩ d ≠ ‖b - c‖ ^ 2
 
 private abbrev Test := EuclideanSpace ℝ (ULift.{u} (Fin 2))
 private def pole : Test.{u} := EuclideanSpace.single ⟨0⟩ 1
@@ -78,8 +78,8 @@ def source : Registration arena.{u} (type_of% @separates_iff_diagonal_sq_ne.{u})
   dependence := by
     intro _
     refine ⟨⟨Test.{u}, inferInstance, inferInstance, pole, 0⟩, 0, axis, ?_⟩
-    change ‖(0 : (ℝ ∙ pole.{u})ᗮ) - 0‖ ^ 2 ≠ ‖axis.{u} - 0‖ ^ 2
-    simp only [sub_zero]
+    change ‖(0 : (ℝ ∙ pole.{u})ᗮ) - 0‖ ^ 2 ≠ ‖0 - axis.{u}‖ ^ 2
+    simp only [zero_sub, norm_neg]
     rw [norm_axis]
     simp
 
@@ -96,10 +96,10 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ p a =>
+  readout := some (realize sig (fun _ p d =>
     letI := p.2.1
     letI := p.2.2.1
-    ‖a - p.2.2.2.2‖ ^ 2) (fun e => nomatch e))
+    ‖p.2.2.2.2 - d‖ ^ 2) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -107,11 +107,11 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.Convex.StereographicDiagonalSeparation
     definition := none
-    coordinates := #[0, 3, 8]
+    coordinates := #[0, 3, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "arg", "fn", "arg"]
-      stateBinder := 5
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
