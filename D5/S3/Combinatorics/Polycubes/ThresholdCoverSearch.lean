@@ -7,6 +7,7 @@
    digest: A bounded prefix search supplies a four-row cover or excludes all such covers. -/
 
 import D5.S3.Combinatorics.Polycubes.MembershipParityFill
+import D5.S3.Combinatorics.Polycubes.OddClassBoundaryFill
 import Mathlib.Data.Fin.Tuple.Sort
 
 set_option autoImplicit false
@@ -18,51 +19,24 @@ The executable traversal prunes impossible suffixes and stops after five results
 
 namespace D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 
-open ConvexFillRate MembershipParityFill OrderedFillProbe
-
-private theorem thresholdComparison {k : ℕ} (weight sign : Fin k → ℤ) (quota : ℤ)
-    (valid : ∀ i, sign i = 1 ∨ sign i = -1) :
-    sign ∈ thresholdSigns weight quota ↔
-      quota + ∑ i, weight i ≤ 2 * ∑ i ∈ posSet sign, weight i := by
-  rw [mem_thresholdSigns, and_iff_right valid]
-  have total : weighted weight sign =
-      2 * (∑ i ∈ posSet sign, weight i) - ∑ i, weight i := by
-    unfold weighted
-    calc
-      (∑ i, weight i * sign i) =
-          ∑ i, ((if sign i = 1 then 2 * weight i else 0) - weight i) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rcases valid i with hi | hi
-        · norm_num [hi]
-          ring
-        · norm_num [hi]
-      _ = 2 * (∑ i ∈ posSet sign, weight i) - ∑ i, weight i := by
-        rw [Finset.sum_sub_distrib, Finset.mul_sum, posSet, Finset.sum_filter]
-  rw [total]
-  omega
+open ConvexFillRate MembershipParityFill OddClassBoundaryFill OrderedFillProbe
 
 private theorem positiveSetQuota {k : ℕ} (weight : Fin k → ℕ) (height : ℤ)
     (S : Finset (Fin k)) :
     S ∈ (thresholdSigns (fun i => (weight i : ℤ)) height).image posSet ↔
       ((height + ∑ i, (weight i : ℤ) + 1) / 2).toNat ≤ ∑ i ∈ S, weight i := by
+  have representative (U : Finset (Fin k)) : posSet (coalSign U) = U := by
+    ext i
+    by_cases hi : i ∈ U <;> simp [posSet, coalSign, hi]
   constructor
   · intro member
     obtain ⟨sign, admissible, rfl⟩ := Finset.mem_image.mp member
-    have valid := (mem_thresholdSigns _ _ _).mp admissible |>.1
-    have comparison := (thresholdComparison _ _ _ valid).mp admissible
-    rw [Int.toNat_le, Nat.cast_sum]
+    obtain ⟨U, rfl⟩ := every_coalSign _ _ admissible
+    have comparison := (coalSign_threshold _ _ U).mp admissible
+    rw [representative, Int.toNat_le, Nat.cast_sum]
     omega
   · intro meets
-    let sign (i : Fin k) : ℤ := if i ∈ S then 1 else -1
-    have valid (i : Fin k) : sign i = 1 ∨ sign i = -1 := by
-      by_cases hi : i ∈ S <;> simp [sign, hi]
-    have realization : posSet sign = S := by
-      ext i
-      by_cases hi : i ∈ S <;> simp [posSet, sign, hi]
-    refine Finset.mem_image.mpr ⟨sign, ?_, realization⟩
-    apply (thresholdComparison _ _ _ valid).mpr
-    rw [realization]
+    refine Finset.mem_image.mpr ⟨coalSign S, (coalSign_threshold _ _ S).mpr ?_, representative S⟩
     rw [Int.toNat_le, Nat.cast_sum] at meets
     omega
 

@@ -6,7 +6,7 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
 {
     private const string Directory = "D5/S3/Combinatorics/Polycubes/";
     private const string Module = Directory + "ThresholdCoverSearch";
-    private const string Literature = "D5/L/Combinatorics/staudacher2021computing";
+    private const string Literature = "D5/L/SetFamilies/staudacher2021computing";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A search for at most five minimal feasible sets determines whether a rectangle admits an inclusion cover with at most four rows.",
@@ -23,14 +23,17 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
                         "Number the bilateral axes in decreasing order of their nonnegative margin gaps. "
                         + "For an aligned sign vector, the weighted score is twice the sum of the gaps "
                         + "on the positive axes minus the sum of all gaps. A positive set is feasible "
-                        + "exactly when its gap sum reaches the corresponding integer quota.")),
+                        + "exactly when its gap sum reaches the integer quota. Add the sum of all gaps "
+                        + "to the signed threshold, divide by two, round up, and take the maximum with zero.")),
                     Paragraph(Text(
                         "The search branches on selecting or omitting each axis. It prunes a prefix when "
                         + "its sum plus the weight of every remaining axis is below the quota. At the first "
                         + "crossing, the last selected axis has a least gap among those selected. Removing "
                         + "any selected axis therefore makes the sum fall below the quota. For a positive "
                         + "quota every minimal feasible set has a unique first-crossing path. A zero quota "
-                        + "returns the empty set immediately. The cited work uses the last-item test with "
+                        + "returns a single row, the empty set. If the quota exceeds the sum of all gaps, "
+                        + "the feasible family and the returned cover are both empty. Each boundary case "
+                        + "visits one node. The cited work uses the last-item test with "
                         + "positive integer weights in a recurrence that counts minimal coalitions.")),
                     Paragraph(Text(
                         "If the search exhausts its branches before collecting five sets, the returned sets "
@@ -56,6 +59,7 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "OddClassBoundaryFill")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "OrderedFillProbe"))
         ]));
 }
