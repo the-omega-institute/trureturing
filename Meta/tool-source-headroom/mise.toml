@@ -1,16 +1,16 @@
-# Source 7a63e764b06adfa44db2a6a9c946aad88c0f5088
+# Source bad4891e6b90ca61b6b7a362d17b4e9da74023ff
 [tools."http:trureturing-tool-headroom"]
-version = "0.1.0-alpha.2.pr.530"
+version = "0.1.0-alpha.2.pr.878"
 bin = "trureturing-tool-headroom"
 
 [tools."http:trureturing-tool-headroom".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tool-headroom-v0.1.0-alpha.2.pr.530/trureturing-tool-headroom-linux-aarch64.tar.gz"
-checksum = "sha256:4089ef26e4ae8b30fc3e9f868ccb425e4fb827b6c4293f92aabe53d2cfea34e6"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tool-headroom-v0.1.0-alpha.2.pr.878/trureturing-tool-headroom-linux-aarch64.tar.gz"
+checksum = "sha256:bf12cd321aec242830e1f1ed8803285a2d8ef0344d9431dc381188e2e9562fe9"
 
 [tools."http:trureturing-tool-headroom".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tool-headroom-v0.1.0-alpha.2.pr.530/trureturing-tool-headroom-linux-x86_64.tar.gz"
-checksum = "sha256:c801c1daf1ff7dab965a236edf7636ff6791a2aa450eee92a58d13b820390795"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tool-headroom-v0.1.0-alpha.2.pr.878/trureturing-tool-headroom-linux-x86_64.tar.gz"
+checksum = "sha256:353ffac19b853d298093099d21b17b67f6e3cbc8b9a18309d942d0db7b06e9a7"
 
 [tools."http:trureturing-tool-headroom".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tool-headroom-v0.1.0-alpha.2.pr.530/trureturing-tool-headroom-macos-aarch64.tar.gz"
-checksum = "sha256:c3f390658cd56076b3f18b45b84c4d50f233910d4259167a99dda7bc050d0905"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tool-headroom-v0.1.0-alpha.2.pr.878/trureturing-tool-headroom-macos-aarch64.tar.gz"
+checksum = "sha256:b0b5f0b8d6027d6adb1c687c4fc21bf57d023ee00b83db775e4730b21c110930"
