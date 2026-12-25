@@ -165,7 +165,9 @@ private theorem firstTrue_query_bound (budget : ℕ) (test : ℕ → Bool) (lo h
         omega
     · exact Nat.zero_le _
 
-/-- Search starts at width one and returns the first stable width and the number of block tests. -/
+/-- Return the first stable width and the number of block tests. Correctness requires a
+positive shift, the given gain as a lower bound for every positive-width increment,
+and equality with that gain at all widths at or above the cutoff. -/
 def onset (F : ℕ → ℤ) (K q : ℕ) (a : ℤ) : ℕ × ℕ :=
   firstTrue (fun b => (0 < b) && blockStable F K q a b) 1 (max 1 K)
 

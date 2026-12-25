@@ -22,7 +22,8 @@ internal sealed class FillShiftOnsetSearchDocument : IScribeDocumentDefinition
                         "Fix a wall-free whole-block rectangle with reachable nearest distance D at least "
                         + "the bilateral axis count k. Take a nonempty inclusion cover by at most four "
                         + "feasible positive sets. Let F be the exact least full-target tick, a the "
-                        + "difference F(5) minus F(1), and K the common cutoff 3kM+1.")),
+                        + "difference F(5) minus F(1), and K the common cutoff 3kM+1, where M is the least "
+                        + "common multiple of 1 through (k+1) factorial.")),
                     Paragraph(Text(
                         "The known tail determines one reference value at each earlier width by moving "
                         + "forward a multiple of four and subtracting the gain for each step. The same "
@@ -32,8 +33,8 @@ internal sealed class FillShiftOnsetSearchDocument : IScribeDocumentDefinition
                         + "the recurrence holds from the first width onward.")),
                     Paragraph(Text(
                         "Bisection returns the first stable positive width with at most the ceiling "
-                        + "of the base-two logarithm of K block tests. Each block test compares four "
-                        + "exact ticks with four references. The count leaves the cost of evaluating "
+                        + "of the base-two logarithm of K block tests. Each block test compares up to four "
+                        + "exact ticks with their references. The count leaves the cost of evaluating "
                         + "an exact tick as a separate input."))),
                 DescribeRole.Theorem),
             Describe.Lean(
