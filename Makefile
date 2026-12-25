@@ -473,22 +473,17 @@ endif
 # A missing profile would let mise select the checkout's other Chrono release.
 require_worktree_pin = test -f "$(1)" && test -s "$(1)" || { echo "missing or empty worktree pin: $(1)" >&2; exit 2; }
 
-ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_KIND := $(value KIND)
 worktree: export ALLOCATE_NAME := $(value NAME)
 worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
 worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
+ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
 	@$(call require_worktree_pin,Meta/worktree-allocator/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
-worktree: export ALLOCATE_KIND := $(value KIND)
-worktree: export ALLOCATE_NAME := $(value NAME)
-worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
-worktree: export ALLOCATE_BASE := $(value BASE)
-worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_SUBMAKE := $(MAKE)
 worktree: export CHRONO_WORKTREE_REFUSAL_ROUTES := Meta/worktree-allocator/contributors.json
 worktree: export CHRONO_WORKTREE_BASE_RECOVERY := rerun make worktree with the same KIND/NAME/DEST; or reclaim the registered target with make worktree-remove
