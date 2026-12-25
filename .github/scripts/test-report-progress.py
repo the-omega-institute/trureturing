@@ -2698,4 +2698,8 @@ class PhysicalWaveBatchTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    reader = progress._standalone_wave_reader()
+    if "0.1.0-alpha.68.pr.860" not in Path(reader).parts:
+        raise RuntimeError("Expected the protected #860 publisher")
+    with patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=reader):
+        unittest.main(verbosity=2)
