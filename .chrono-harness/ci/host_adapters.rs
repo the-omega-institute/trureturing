@@ -234,7 +234,13 @@ mod native {
         for option in ["--run", "--legacy-receipt", "--protected-receipt", "--watch-receipt", "--subscribe"] {
             assert_eq!(makefile.contains(option), supported_watch_option(option), "{option}");
         }
-        assert!(makefile.contains(r#"$${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"}"#));
+        let run = makefile.lines().find(|line| line.contains(r#"--run "$$PR_WATCH_RUN""#)).unwrap();
+        for incompatible in ["--protected-receipt", "--legacy-receipt", "--interval-seconds"] {
+            assert!(!run.contains(incompatible), "{incompatible} conflicts with --run");
+        }
+        assert!(makefile.contains("pr-open pr-watch: export WATCH_INTERVAL"));
+        assert!(makefile.contains("$(value PR_WATCH_INTERVAL_SECONDS),60))"));
+        assert!(makefile.contains(r#"--protected-receipt --interval-seconds "$$WATCH_INTERVAL""#));
     }
 
     #[test]

@@ -1018,27 +1018,33 @@ If neither exists, start a single watcher.
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
 
-The watcher uses mise’s pinned chrono-pr. For a pending check, provide the
-Actions run ID in `PR_WATCH_RUN` or supply one raw GitHub webhook payload per
-line on stdin. Subscribe before invoking Make. Set `PR_OPEN_BASE` to the
-protected target branch for integration PRs.
+The pinned Chrono PR client queries GitHub directly and ignores stdin.
+The default interval is 60 seconds. Set `WATCH_INTERVAL_SECONDS` to a value
+from 60 to 3600 to change the interval for required checks. Set `PR_OPEN_BASE`
+to the protected target branch for integration PRs.
+
+If you have an Actions run ID, you can pass it in `PR_WATCH_RUN`.
 
 ```sh
 PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_RUN="$run_id"
-PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" < "$notification_stream"
 ```
 
-The protected target must have a nonempty set of required contexts. Green
-requires SUCCESS for every context at the expected head. The adapter returns
-1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
-incomplete evidence or a stream or API failure, and 124 for an observed pending
-check at the notification deadline. GNU Make maps a failing recipe to exit 2.
-Use `PR_WATCH_EVENTS=legacy` for the independently pinned Chrono PR legacy receipt.
-It accepts SUCCESS, NEUTRAL and SKIPPED for the exact head, and waits across a
-temporary head mismatch for a matching notification. Connect the event stream
-before invoking Make. Closing it while the watcher still needs an event returns
-69. An open input at the deadline returns 124. Linux x86-64 and macOS arm64
-install the published binary. Other supported Unix hosts build the locked source.
+With a run ID, the client first reads the PR. It waits for that run only if
+the PR is pending, using the interval in the client configuration. This step
+prints JSON. Exit 0 or 3 (pending or changed) starts the protected check for
+the same head with the remaining time. Other failures or an exhausted time
+budget can stop the command before it prints `PR_WATCH_RESULT`.
+
+The protected check requires a nonempty set of required contexts and SUCCESS
+for every context. Only this check can make the default watcher succeed.
+The protected client returns 1 for failure or conflict, 4 for a stale head or a
+closed PR, 69 for missing evidence or an API failure, and 124 for a deadline
+after a pending check. GNU Make maps a failing recipe to exit 2.
+
+`PR_WATCH_EVENTS=legacy` selects the separately pinned legacy receipt. It
+accepts SUCCESS, NEUTRAL and SKIPPED for the exact head and waits across a
+temporary head mismatch. It ignores `PR_WATCH_RUN`. Linux x86-64 and macOS
+arm64 use the published binary. Other supported Unix hosts build the locked source.
 
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the
