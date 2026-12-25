@@ -2,6 +2,7 @@
 
 import argparse
 import atexit
+from contextlib import suppress
 from functools import cache
 import hashlib
 import importlib.util
@@ -39,18 +40,24 @@ def _archive_checks(runtime):
     # Reuse one reader per worker, including large restores with many tiny archives.
     child = subprocess.Popen([runtime, "report-archive-checks"], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    # Preserve line endings so a bare CR at EOF cannot stand in for the writer's LF.
+    child.stdout.reconfigure(newline="")
     lock = Lock()
 
     @atexit.register
     def close():
-        child.stdin.close()
+        with suppress(BrokenPipeError):
+            child.stdin.close()
         child.stdout.close()
         child.wait()
 
     def check(operation, request):
         with lock:
             print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
-            return json.loads(child.stdout.readline())
+            reply = child.stdout.readline()
+            if operation == "report-prebuilt-misses" and not reply.endswith("\n"):
+                return None
+            return json.loads(reply)
     return check
 
 

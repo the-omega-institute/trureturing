@@ -2292,6 +2292,51 @@ class ProgressTest(unittest.TestCase):
                     self.assertEqual(error.exception.returncode, 12)
                     self.assertEqual(error.exception.cmd, command)
 
+    def test_prebuilt_reader_pipe_failure(self):
+        output = ("✖ [1/1] Building A\nerror: target is out-of-date and needs to be rebuilt\n"
+                  "Some required targets logged failures:\n- A\nerror: build failed\n")
+        command = [sys.executable, "-c", "import sys; print(sys.stdin.read(), end=''); sys.exit(12)"]
+        popen = progress.subprocess.Popen
+        for i, reply in enumerate([b'["A"]\n', b'["A"]', b'["A"]\r', b'["A"', b'']):
+            runtime = str(self.root / f"reader-{i}")
+            writer = ("import sys; sys.stdin.readline(); "
+                      f"sys.stdout.buffer.write({reply!r}); sys.exit(7)")
+            children = []
+
+            def start(args, **kwargs):
+                if args == command:
+                    return popen(args, **kwargs)
+                self.assertEqual(args, [runtime, "report-archive-checks"])
+                child = popen([sys.executable, "-c", writer], **kwargs)
+                children.append(child)
+                return child
+
+            with (patch.object(progress.subprocess, "Popen", side_effect=start),
+                  patch("report_backlog.atexit.register", side_effect=self.addCleanup),
+                  patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=runtime)):
+                for attempt in range(2):
+                    captured = io.StringIO()
+                    hit = attempt == 0 and reply == b'["A"]\n'
+                    expected = progress.PrebuiltMiss if hit else progress.subprocess.CalledProcessError
+                    with self.subTest(reply=reply, attempt=attempt):
+                        with redirect_stdout(captured), self.assertRaises(expected) as error:
+                            progress.run_inspector(self.root, command, output)
+                        self.assertEqual(captured.getvalue(), output)
+                        if not hit:
+                            self.assertEqual(error.exception.returncode, 12)
+                            self.assertEqual(error.exception.cmd, command)
+                    self.assertEqual(len(children), 1)
+                    self.assertEqual(children[0].wait(), 7)
+
+    def test_other_archive_requests_keep_their_final_json_without_lf(self):
+        runtime = str(self.root / "reader")
+        popen = progress.subprocess.Popen
+        writer = "import sys; sys.stdin.readline(); sys.stdout.write('true')"
+        with (patch.object(progress.subprocess, "Popen",
+                           side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
+              patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
+            self.assertIs(progress._archive_checks(runtime)("report-paired-shard", [[True, False], [False, True]]), True)
+
     def test_inspector_stream_is_visible_before_exit_and_preserves_large_diagnostics(self):
         marker = self.root / "observed"
         class Captured(io.StringIO):
