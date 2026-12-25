@@ -3,6 +3,7 @@
 from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 from graphlib import CycleError
+from importlib import import_module
 import gzip
 import hashlib
 from http.client import BadStatusLine, RemoteDisconnected
@@ -328,6 +329,11 @@ class ProgressTest(unittest.TestCase):
                 self.assertIs(raised.exception, failure)
                 api.assert_called_once()
                 sleep.assert_not_called()
+
+    def write_report(self, root, name):
+        source = self.modules[name].source
+        (root / source).write_text("def exampleValue := 0\n")
+        import_module("test-restore-report-progress").write_module_report(root, name, source)
 
     def make_remote(self, *, kind, lane=None, lanes=1):
         remote = progress.Remote(self.root, kind=kind, lane=lane, lanes=lanes)
@@ -788,7 +794,6 @@ class ProgressTest(unittest.TestCase):
                 self.assertEqual(composed, [])
 
     def test_parent_facts_materialize_in_a_fresh_consumer_from_one_root_archive(self):
-        from importlib import import_module
         from inspect import signature
         helpers = progress.report_units
         if "report_facts" not in signature(helpers.pack_shard).parameters:
@@ -1664,10 +1669,7 @@ class ProgressTest(unittest.TestCase):
         self.remote.latest = lambda *_: None
         def extract(root, names, _):
             for name in names:
-                for path in report_paths(name):
-                    file = root / progress.PROJECT_BUILD / path
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_bytes(name.encode())
+                self.write_report(root, name)
         with (patch.object(progress, "compiler_status", return_value=None),
               patch.object(progress, "install_compilers"), patch.object(progress, "materialize", side_effect=extract),
               patch("lean_module_shards.verify_backend_hashes"),
@@ -1738,10 +1740,7 @@ class ProgressTest(unittest.TestCase):
         def extract(root, names, inputs):
             built.update({name: set(inputs) for name in names})
             for name in names:
-                for path in report_paths(name):
-                    file = root / progress.PROJECT_BUILD / path
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_bytes(name.encode())
+                self.write_report(root, name)
 
         def restore(root, modules, targets, index, names, remote, destination, kind, **_):
             return set(names) if kind == "compiler" else set()
@@ -2132,10 +2131,7 @@ class ProgressTest(unittest.TestCase):
         plan = progress.partial_plan(layout, tag, layout["groups"])
         group = "D5.A-early-1"
         base = {"kind": None}
-        for path in report_paths("D5.A"):
-            file = self.root / progress.PROJECT_BUILD / path
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_bytes(b"previous report")
+        self.write_report(self.root, "D5.A")
 
         def restore(root, modules, targets, index, names, remote, destination, kind, *, restored):
             self.assertIs(index, base)
@@ -2162,11 +2158,8 @@ class ProgressTest(unittest.TestCase):
         old, current = row("Before"), row("After")
         path = self.root / "published.tar.gz"
         files = {n: set(report_paths(n)) for n in names}
-        for n, paths in files.items():
-            for rel in paths:
-                file = self.root / progress.PROJECT_BUILD / rel
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(n.encode())
+        for name in names:
+            self.write_report(self.root, name)
         with patch("lean_module_shards.checked_shard_files", return_value=(files, {})):
             archive = progress.pack_shard(self.root, self.modules, names, path,
                                           gzip_fingerprint or old["fingerprint"], kind="report")
@@ -2380,10 +2373,7 @@ sys.exit(12)
         bad.write_bytes(b"interrupted report transport")
         self.remote.stage(version, rejected, bad, progress.host.archive_sha(bad, None))
         for target in ("D5.A", "D5.B"):
-            for name in report_paths(target):
-                path = self.root / progress.PROJECT_BUILD / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(target.encode())
+            self.write_report(self.root, target)
         tracker = progress.ReportProgress(0, len(groups))
         tracker.inventory(ready=len(groups))
         with (patch.object(progress, "restore_artifacts"), patch.object(progress, "materialize"),

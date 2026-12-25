@@ -165,7 +165,10 @@ the build step.
 
 Ask the agent to read [AGENTS.md](../AGENTS.md), [README.md](../README.md) and
 this guide. In this repository, `AGENTS.md` points to `CLAUDE.md`; both names
-lead to the same rules.
+lead to the same generated rules. Edit the [registered sources](../.chrono-harness/USAGE.en.md)
+under `.chrono-harness/instructions/`, then run
+`mise exec -- chrono-instructions generate --host-root .` and commit the root guide
+with its sources.
 Those rules select [formal-thinking-and-answer](../skills/formal-thinking-and-answer/SKILL.md)
 as the default thinking and answering workflow; you do not need to invoke it explicitly.
 Work that produces or checks proofs needs the [build prerequisites](#prerequisites).
@@ -698,9 +701,11 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
-Use `make help` for host commands and `make tools-help` for the pinned tools
-command reference. The reference lists commands for a checkout of the tools
-repository. Choose focused checks while editing:
+Use `make help` for host commands. Run `make tools-help` to see which commands
+belong to the host, a standalone solution, a prepared contributor checkout or
+Scribe. The reference also lists the original experiments. For cleanup previews,
+pass `FORCE=0` on the command line even if your environment sets `FORCE`.
+Choose focused checks while editing:
 
 ```sh
 git diff --check
