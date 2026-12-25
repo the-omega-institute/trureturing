@@ -37,16 +37,13 @@ private theorem three_row_attainment {d k : ℕ} (L R : Fin d → ℕ) (D r : �
     let K := boundedScore lo hi (fun j i => a j i) (fun j => c j)
     ∃ hS : (signFamily L R D).Nonempty,
       ∃ x ∈ K.extremePoints ℝ, (∀ y ∈ K, y none ≤ x none) ∧
-        x none = (gridLevel (signFamily L R D) hS r : ℝ) ∧
-        ∃ z : mixed M → ℤ, ∀ i, x (some i) = 2 * (z i : ℝ) := by
+        x none = (gridLevel (signFamily L R D) hS r : ℝ) := by
   classical
   intro F hsub hcover a c lo hi K
   obtain ⟨hS, ⟨x, hx, hxmax⟩, hcert⟩ :=
     rectangle_even_radius L R D r e M hM (hm.trans (by decide)) hr hsub hcover
-  obtain ⟨z, hz, even | loss⟩ := hcert x hx hxmax
-  · refine ⟨hS, x, hx, hxmax, even.1, fun i => z i / 2, fun i => ?_⟩
-    rw [hz]
-    exact_mod_cast (show z i = 2 * (z i / 2) by have := even.2 i; omega)
+  obtain ⟨_, _, even | loss⟩ := hcert x hx hxmax
+  · exact ⟨hS, x, hx, hxmax, even.1⟩
   · have hnecessary := tight_rows_outnumber_interior lo hi
         (fun j i => (a j i : ℝ)) (fun j => (c j : ℝ)) x hx
     have hbound : Fintype.card {j : M // x none = c j + ∑ i, a j i * x (some i)} ≤ M.card := by
@@ -54,7 +51,6 @@ private theorem three_row_attainment {d k : ℕ} (L R : Fin d → ℕ) (D r : �
         {j : M // x none = c j + ∑ i, a j i * x (some i)} → M) Subtype.val_injective)
     have hinterior : Fintype.card (interiorAxes lo hi x) = 3 := loss.2.1
     omega
-
 
 open D5.S3.Combinatorics.Polycubes.FiveRowCommonWidthShift
 
@@ -67,9 +63,9 @@ private theorem three_row_grid {d k : ℕ} (L R : Fin d → ℕ) (D : ℕ)
     gridLevel (signFamily L R D) hA (2 * j) = j * gridLevel (signFamily L R D) hA 2 := by
   classical
   by_cases hj : 0 < j
-  · obtain ⟨hA₂, x, hx, hxmax, hxval, _⟩ :=
+  · obtain ⟨hA₂, x, hx, hxmax, hxval⟩ :=
       three_row_attainment L R D 2 e M hM hm (by decide) hsub hcover
-    obtain ⟨hAj, y, hy, hymax, hyval, _⟩ :=
+    obtain ⟨hAj, y, hy, hymax, hyval⟩ :=
       three_row_attainment L R D (2*j) e M hM hm (by omega) hsub hcover
     have hjR : 0 < (j : ℝ) := by exact_mod_cast hj
     have hscale := (even_scale M j hj x).mpr (mem_extremePoints_iff_left.mp hx).1
@@ -115,7 +111,7 @@ theorem common_step_two {d k : ℕ} (L R : Fin d → ℕ) (D : ℕ) (e : Fin k �
   classical
   obtain ⟨N, hN, b, hodd12, hstep12⟩ := common_step_twelve L R D e hk M hM
     (hm.trans (by decide)) hsub hcover
-  obtain ⟨hA, _, _, _, _, _⟩ := three_row_attainment L R D 2 e M hM hm (by decide) hsub hcover
+  obtain ⟨hA, _, _, _, _⟩ := three_row_attainment L R D 2 e M hM hm (by decide) hsub hcover
   let A := signFamily L R D
   let P := gridLevel A hA
   let K := 3 * (bilateralAxes L R).card *
@@ -215,7 +211,9 @@ private def starAxes : Fin 3 ≃ Axis starLeft starRight where
   right_inv _ := rfl
 private def starRows : Finset (Finset (Fin 3)) := {{0},{1,2}}
 
-theorem common_width_shift_iff (q : ℕ) : IsThreeRowCommonWidthShift q ↔ 2 ∣ q := by
+theorem common_width_shift_iff (q : ℕ) :
+    IsThreeRowCommonWidthShift q ↔ ∃ n : ℕ, q = 2 * n := by
+  change IsThreeRowCommonWidthShift q ↔ 2 ∣ q
   constructor
   · intro h
     by_cases hq : 0 < q
