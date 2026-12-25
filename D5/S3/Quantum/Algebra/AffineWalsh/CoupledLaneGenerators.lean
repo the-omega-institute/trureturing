@@ -351,7 +351,7 @@ private noncomputable def diagonalCoordsEquiv : DiagonalCoordinates ι K ≃ dia
         subst c
         rfl
 
-private def shearEquiv : State ι K ≃ State ι K where
+def shearEquiv : State ι K ≃ State ι K where
   toFun := shear
   invFun x := (x.1 - x.2.1, x.2.1, x.2.2)
   left_inv x := by simp [shear]

@@ -24,10 +24,11 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 namespace D5.S3.Quantum.Algebra.AffineWalsh
 private instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
-private abbrev Scalar := QuadraticAlgebra (ZMod 2) 1 1
+abbrev Scalar := QuadraticAlgebra (ZMod 2) 1 1
 
-private instance : Fact (∀ r : ZMod 2, r ^ 2 ≠ 1 + 1 * r) :=
+scoped instance scalarIrreducible : Fact (∀ r : ZMod 2, r ^ 2 ≠ 1 + 1 * r) :=
   ⟨by decide +kernel⟩
+
 
 private def fromDigit (d : Fin 4) : Scalar := ⟨(d.val % 2 : ℕ), (d.val / 2 : ℕ)⟩
 
@@ -178,7 +179,7 @@ private noncomputable def affineCoordinates : FiniteAffine.Affine ≃ (Fin 3 →
        axes (axes.symm (fun i => (scalarAffineCode.symm (f i)).2)) i) = f i
     simp
 
-private theorem affineCoordinates_eval (f : FiniteAffine.Affine) (x : Cell) (i : Fin 3) :
+theorem affineCoordinates_eval (f : FiniteAffine.Affine) (x : Cell) (i : Fin 3) :
     (affineCoordinates f i) (fieldDigit (axes x i)) = fieldDigit (axes (FiniteAffine.eval f x) i) := by
   fin_cases i <;> exact scalarAffineCode_apply _ _ _
 
