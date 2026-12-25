@@ -181,24 +181,6 @@ def phase(item):
     return item["wave"], item.get("audit_stage", 0)
 
 
-def wave_allowances(assignments, wave, remaining, *, stage=0):
-    """Divide verified remaining time among this stage and its later stages."""
-    selected = {key: item for key, item in assignments.items()
-                if phase(item)[0] == wave and phase(item)[1] >= stage}
-    weight = sum(item["seconds"] for item in selected.values())
-    shares = {}
-    prefix = 0
-    for batch, item in sorted(selected.items()):
-        nominal = item["seconds"]
-        share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
-        if share <= 0:
-            raise ValueError("Omega compute allowance exhausted before the next wave")
-        if phase(item) == (wave, stage):
-            shares[batch] = share
-        prefix += nominal
-    return shares
-
-
 def save_usage(plan, batch, budget, allocation, destination):
     pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-charge"
     subprocess.run(
