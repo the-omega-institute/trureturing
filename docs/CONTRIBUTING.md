@@ -694,7 +694,26 @@ generation uses its separate full-corpus path.
 
 Keep each PR focused. [Current policy](../CLAUDE.md#75-base-判官永久禁令与-sl-030-边界)
 
-After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
+After changing the SL-030 revision scanner, build the candidate in your
+`trureturing-harness-ci` checkout. From the root of the main repository,
+set `CI_REPO` to the absolute path of that checkout and run
+
+```sh
+(cd "$CI_REPO/ci-detect" && cargo build --locked --release --target-dir target \
+  --bin trureturing-judge-surface-engine) &&
+mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" \
+  trureturing-judge-surface "$PWD" --engine "$CI_REPO/ci-detect/target/release/trureturing-judge-surface-engine"
+```
+
+The driver runs the selected program. Choose a trusted native candidate.
+Omit `--engine` only when the scanned tree contains that build under
+`ci-detect/target/release/`. The candidate scans tracked working files,
+including unstaged edits. The scanner rejects a legacy
+`Meta/tools-release.json` in either the Git index or the working tree.
+A complete scan lists each finding and ends with `REAL_SURFACE_RESULT files=N findings=M`.
+Exit 0 means clean, 1 means findings or an incomplete scan, and 64 means
+the native candidate is missing or a DLL was selected. Treat a missing
+summary as an incomplete scan.
 
 To refresh the Git option tables used by SL-030, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE` with `TREE` set to the rule's source checkout. To compare the checked-in C# table with this machine's Git, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE --check`. A difference prints a unified diff and exits with status 1.
 permits a coherent PR to include both content and its checking rules. FILEMAP
