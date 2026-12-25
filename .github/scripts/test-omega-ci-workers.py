@@ -115,11 +115,44 @@ class WorkerTests(unittest.TestCase):
         for batch, suffix, needed in [("0-0", "{0-1,0-2}", "true"), ("0-1", "", "true"),
                                       ("1-0", "{0-0,0-1,0-2}", "true"), ("2-1", "{0-0,0-1,0-2,1-0,1-1}", "true"),
                                       ("2-0", "{0-0,0-1,0-2,1-0,1-1,2-1}", "false")]:
-            with patch.object(workers.sys, "argv", ["workers", "inputs", str(self.plan), batch]):
-                workers.main()
-            lines = (self.dir / "output").read_text().splitlines()
-            self.assertIn("usage-suffix=" + suffix, lines[-4:])
-            self.assertIn("usage-needed=" + needed, lines[-4:])
+            with self.subTest(batch=batch):
+                self.assertEqual(self.artifact_inputs(batch).stdout,
+                                 f"suffix=\nusage-suffix={suffix}\nusage-needed={needed}\nreceipts-needed=false\n")
+
+    def artifact_inputs(self, batch, *, check=True):
+        return subprocess.run(
+            ["mise", "-C", str(ROOT / "Meta/omega-audit-restore"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "worker-artifact-inputs", self.plan, batch],
+            env=os.environ | {"MISE_CEILING_PATHS": str(ROOT / "Meta"), "MISE_OVERRIDE_CONFIG_FILENAMES": "mise.toml",
+                              "MISE_ACTIVATE_AGGRESSIVE": "1"},
+            check=check, text=True, capture_output=True,
+        )
+
+    def test_artifact_patterns_keep_plan_order_and_distinguish_receipts_from_charges(self):
+        schedule = {
+            "1-2": {"wave": 1, "inputs": []},
+            "1-0": {"wave": 1, "inputs": []},
+            "1-1": {"wave": 1, "audit_stage": 1, "inputs": ["1-0"]},
+            "1-3": {"wave": 1, "deferred": True, "inputs": ["1-0", "1-2"]},
+        }
+        (self.dir / "workers.json").write_text(json.dumps(schedule))
+        for batch, suffix, usage, later, receipts in [
+            ("1-2", "", "", "true", "true"),
+            ("1-1", "1-0", "{1-2,1-0}", "true", "false"),
+            ("1-3", "{1-0,1-2}", "{1-2,1-0,1-1}", "false", "false"),
+        ]:
+            with self.subTest(batch=batch):
+                self.assertEqual(self.artifact_inputs(batch).stdout,
+                                 f"suffix={suffix}\nusage-suffix={usage}\nusage-needed={later}\nreceipts-needed={receipts}\n")
+
+    def test_artifact_selection_fails_without_partial_outputs(self):
+        for schedule in ('{"0-0":{"wave":0,"inputs":[]}}', '{"1-0":{"wave":1}}', '{'):
+            with self.subTest(schedule=schedule):
+                (self.dir / "workers.json").write_text(schedule)
+                failed = self.artifact_inputs("1-0", check=False)
+                self.assertEqual(failed.returncode, 1, failed.stderr)
+                self.assertEqual(failed.stdout, "")
 
     def test_final_wave_allowances_weigh_distinct_audit_imports(self):
         rows = [unit(i, []) for i in range(4)]
@@ -224,6 +257,7 @@ class WorkerTests(unittest.TestCase):
         paths = {
             "Meta/compiler-ready/mise.toml": True,
             "Meta/omega-product-restore/mise.toml": True,
+            "Meta/omega-audit-restore/mise.toml": True,
             ".github/actions/lean-compile-checkpoint/action.yml": True,
             ".github/actions/lean-compile-checkpoint/run.mjs": True,
             ".github/scripts/test-omega-current-products.py": False,
