@@ -361,7 +361,8 @@ open D5.S3.Combinatorics.Polycubes.FourRowVertex
 open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 open Finset Set
 
-private theorem tight_rows_outnumber_interior {ι κ : Type*} [Fintype ι] [Fintype κ]
+/-- An extreme point needs more tight rows than strictly interior coordinates. -/
+theorem tight_rows_outnumber_interior {ι κ : Type*} [Fintype ι] [Fintype κ]
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ) (x : Option ι → ℝ)
     (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ) :
     Fintype.card (interiorAxes lo hi x) + 1 ≤
