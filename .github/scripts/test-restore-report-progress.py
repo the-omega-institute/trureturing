@@ -9,18 +9,50 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import DEFAULT, Mock, patch
 import zipfile
 
 import restore_report_progress as reader
 from lean_artifact_inventory import Module, PROJECT_BUILD
 import lean_cache_release as host
+import lean_module_shards as shards
 from lean_generation_objects import GitHubHTTP
 from lean_module_shards import inspector_publication, pack_shard, report_paths
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def native_packer(root):
+    resolve = getattr(shards, "_worker_publication", None)
+    return resolve is not None and resolve(root) is not None
+
+
+def write_module_report(root, name, source):
+    public = inspector_publication()
+    archive, sidecar, trace = [root / PROJECT_BUILD / path for path in report_paths(name)]
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    row = dict(module=name, source_path=source.as_posix(),
+               source_sha256="sha256:" + digest((root / source).read_bytes()), imports=[], declarations=[])
+    with tempfile.TemporaryDirectory(dir=root) as temporary:
+        report = Path(temporary) / public.RAW
+        report.write_bytes(public.materials.canonical_json(dict(modules=[row], schema=public.materials.REPORT_SCHEMA)))
+        with zipfile.ZipFile(public.member(report, ".materials.zip"), "w"):
+            pass
+        public.write_origin(report, name, dict(inspector_executable_sha256="a" * 64,
+                                               producer_sources_sha256="b" * 64),
+                            dict(schema="stratalint-judge-input-projection-v1", module=name, inputs=[]))
+        public.zip_files(archive, [(public.RAW + suffix, public.member(report, suffix))
+                                   for suffix in ("", ".materials.zip", ".provenance.json")])
+    if native_packer(root):
+        # The worker checks the archive with Lake in a separate process.
+        hash_value, = shards.read_artifact_hashes(root, dict(files=[str(archive)], traces=[], localTraces=[]))
+    else:
+        hash_value = digest(archive.read_bytes())[:16]
+    sidecar.write_text(hash_value)
+    trace.write_text(json.dumps(dict(schemaVersion="2025-09-10", synthetic=True, inputs=[], log=[],
+                                     outputs=hash_value + ".zip", depHash="00000000000006bb")))
 
 
 class ReportProgressTests(unittest.TestCase):
@@ -65,7 +97,8 @@ class ReportProgressTests(unittest.TestCase):
         self.enterContext(patch.object(host, "gh", side_effect=self.gh))
         self.enterContext(patch.object(GitHubHTTP, "api", side_effect=self.api))
         self.enterContext(patch.object(GitHubHTTP, "asset", side_effect=self.asset))
-        self.enterContext(patch("lean_module_shards.subprocess.run", side_effect=self.read_lake_hashes))
+        if not native_packer(self.root):
+            self.enterContext(patch.object(shards, "read_artifact_hashes", side_effect=self.read_lake_hashes))
         self.enterContext(patch.dict(os.environ, {"LEAN_MODULE_ACTIONS_CACHE": "0"}))
 
     def checkout(self, root, *, kind, requested, restore_only, scope_roots):
@@ -180,32 +213,12 @@ class ReportProgressTests(unittest.TestCase):
                                                       size=len(payload), digest="sha256:" + digest(payload))
         self.payloads[tag, name] = payload
 
-    def read_lake_hashes(self, command, *, cwd, input, **_):
-        self.assertEqual(command[:2], ["lean", "--run"])
-        request = json.loads(input)
+    def read_lake_hashes(self, root, request):
         hashes = [digest(Path(path).read_bytes())[:16] for path in request["files"]]
-        return subprocess.CompletedProcess(command, 0, "\n".join(hashes + ["valid"] * len(request["localTraces"])))
+        return hashes + ["valid"] * len(request["localTraces"])
 
     def write_report(self, root, name):
-        public = inspector_publication()
-        archive, sidecar, trace = [root / PROJECT_BUILD / path for path in report_paths(name)]
-        archive.parent.mkdir(parents=True, exist_ok=True)
-        source = self.modules[name].source
-        row = dict(module=name, source_path=source.as_posix(),
-                   source_sha256="sha256:" + digest((root / source).read_bytes()), imports=[], declarations=[])
-        with tempfile.TemporaryDirectory(dir=self.root) as temporary:
-            report = Path(temporary) / public.RAW
-            report.write_bytes(public.materials.canonical_json(dict(modules=[row], schema=public.materials.REPORT_SCHEMA)))
-            with zipfile.ZipFile(public.member(report, ".materials.zip"), "w"):
-                pass
-            public.write_origin(report, name, dict(inspector_executable_sha256="a" * 64,
-                                                   producer_sources_sha256="b" * 64),
-                                dict(schema="stratalint-judge-input-projection-v1", module=name, inputs=[]))
-            public.zip_files(archive, [(public.RAW + suffix, public.member(report, suffix))
-                                       for suffix in ("", ".materials.zip", ".provenance.json")])
-        hash_value = digest(archive.read_bytes())[:16]
-        sidecar.write_text(hash_value)
-        trace.write_text(json.dumps(dict(outputs=hash_value + ".zip", depHash="0" * 16)))
+        write_module_report(root, name, self.modules[name].source)
 
     def stage_group(self, group, names, *, changed=(), overflow=False, uploaded=True):
         members = {name: digest(name.encode()) if name in changed else self.targets[name]["key"] for name in names}
@@ -406,8 +419,9 @@ class ReportProgressTests(unittest.TestCase):
         facet_key = self.targets[fallback]["key"]
         cache, operations = {facet_key: self.payloads[tag, asset]}, []
         def bridge(command, **options):
-            if command[0] == "lean":
-                return self.read_lake_hashes(command, **options)
+            if command[0] != "node":
+                return DEFAULT
+            self.assertIn(command[1], ("bridge", "bridge.mjs"))
             _, _, operation, request, output = command
             operations.append(operation)
             inputs = json.loads(Path(request).read_text())
@@ -430,7 +444,7 @@ class ReportProgressTests(unittest.TestCase):
                 (Path(output) / "unfinished").write_bytes(b"partial retry")
                 raise subprocess.CalledProcessError(-6, command)
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
-              patch.object(subprocess, "run", side_effect=bridge)):
+              patch.object(subprocess, "run", wraps=subprocess.run, side_effect=bridge)):
             self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan,
                                               {"Demo.Local"}), set())
             self.assertEqual(operations, [])
@@ -570,8 +584,8 @@ class ReportProgressTests(unittest.TestCase):
         payload = self.payloads[tag, asset]
 
         def run(command, **kwargs):
-            if command[0] == "lean":
-                return self.read_lake_hashes(command, **kwargs)
+            if command[:2] != ["node", "bridge.mjs"]:
+                return DEFAULT
             _, bridge, operation, request, destination = command
             if operation == "get-catalog":
                 (Path(destination) / "hits.json").write_text("{}")
@@ -584,7 +598,7 @@ class ReportProgressTests(unittest.TestCase):
             (directory / "hits.json").write_text(json.dumps(metadata))
 
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
-              patch.object(subprocess, "run", side_effect=run)):
+              patch.object(subprocess, "run", wraps=subprocess.run, side_effect=run)):
             result = self.restore(name, with_published=True)
         self.assertEqual(result["actions_cache_module_names"], [name])
         self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 0, 0))
@@ -602,6 +616,7 @@ class ReportProgressTests(unittest.TestCase):
         for received in ({dependency}, set(), TimeoutError("cache offline")):
             with self.subTest(received=received):
                 with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+                      patch("report_progress_units.discover_units", return_value=({}, set())),
                       patch.object(reader, "restore_actions", return_value=received,
                                    side_effect=received if isinstance(received, Exception) else None),
                       patch.object(reader, "promoted_reports") as promoted,
@@ -618,6 +633,7 @@ class ReportProgressTests(unittest.TestCase):
     def test_cache_unavailable_falls_back_to_a_verified_release(self):
         self.stage_group("release", ["Demo.Dependency"])
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch("report_progress_units.discover_units", return_value=({}, set())),
               patch.object(reader, "restore_actions", side_effect=TimeoutError)):
             result = self.restore("Demo.Root")
         self.assertEqual((result["actions_cache_restored"], result["release_restored"]), (0, 1))
@@ -634,6 +650,7 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(wanted, {promoted, current, "Demo.Changed"})
             restored.add(promoted)
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch("report_progress_units.discover_units", return_value=({}, set())),
               patch.object(reader, "restore_actions", return_value={hit}),
               patch.object(reader, "promoted_reports", side_effect=published)):
             result = self.restore(current, with_published=True)
@@ -825,6 +842,14 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
         self.assertNotIn((tag, name, None), self.downloads)
         self.assert_present({"Demo.Dependency"})
+
+    def test_pack_rejects_invalid_report_trace(self):
+        name = "Demo.Root"
+        self.write_report(self.producer, name)
+        trace = self.producer / PROJECT_BUILD / report_paths(name)[2]
+        trace.write_bytes(b"previous report")
+        with self.assertRaises(json.JSONDecodeError):
+            pack_shard(self.producer, self.modules, [name], self.root / "invalid.tar.gz", "a" * 64, kind="report")
 
     def test_corrupt_archive_leaves_other_shards_available(self):
         corrupt = self.stage_group("corrupt", ["Demo.Root"])
