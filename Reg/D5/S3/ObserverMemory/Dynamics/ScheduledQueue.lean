@@ -201,10 +201,10 @@ private def rejected : Realization sig.{u} :=
 
 private abbrev arena : Arena where
   signature := sig.{u}
-  Law R := ∀ {I : Type u} {A : Type v} [AddCommGroup A] {n : ℕ} [Finite I] [Finite A]
+  Law R := ∀ {I : Type u} {A : Type v} [AddCommGroup A] {n : ℕ} [Finite A]
     [Nontrivial A] (d : Bool) (addr : ℕ → I) (t h : ℕ), h ≤ n + 1 →
     ((∃ q : Fin (n + 1) → A, Good d addr t h q) ↔ Good (A := A) (n := n) d addr t h 0) ∧
-    (Good (A := A) (n := n) d addr t h 0 → Nat.card I + h ≤ n + 1 ∧
+    (Good (A := A) (n := n) d addr t h 0 → Finite I ∧ Nat.card I + h ≤ n + 1 ∧
       Nat.card {q : Fin (n + 1) → A // Good d addr t h q} =
         Nat.card A ^ R.readout () ⟨I,n⟩ h) ∧
     (¬ Good (A := A) (n := n) d addr t h 0 →
@@ -216,12 +216,12 @@ private def addr : ℕ → Label := fun _ => ⟨()⟩
 
 private theorem bad : ¬ arena.{u,v}.Law rejected.{u} := by
   intro H
-  have ht := (@card_good Label Value _ 1 _ _ _ false addr 1 0 (by decide))
+  have ht := (@card_good Label Value _ 1 _ _ false addr 1 0 (by decide))
   have he := (@exists_good_before_return_iff Label Value _ 1 _ false addr 1 0
     (by decide)).mpr (fun j => ⟨0, by decide, Subsingleton.elim _ _⟩)
   have hz := ht.1.mp he
-  have actualCard := (ht.2.1 hz).2
-  have wrong := ((H (A := Value) (n := 1) false addr 1 0 (by decide)).2.1 hz).2
+  have actualCard := (ht.2.1 hz).2.2
+  have wrong := ((H (A := Value) (n := 1) false addr 1 0 (by decide)).2.1 hz).2.2
   rw [actualCard] at wrong
   change Nat.card Value ^ (1 + 1 - Nat.card Label - 0) = 1 at wrong
   simp at wrong
@@ -261,8 +261,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[0,3]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body",
-        "body","body","arg","fn","arg","body","arg","arg","arg"]
-      stateBinder := 10
+        "body","arg","fn","arg","body","arg","arg","arg","arg"]
+      stateBinder := 9
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

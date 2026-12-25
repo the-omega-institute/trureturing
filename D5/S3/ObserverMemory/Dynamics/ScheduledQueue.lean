@@ -235,11 +235,33 @@ theorem exists_good_before_return_iff [Nontrivial A] (subtract : Bool) (schedule
     obtain ⟨l, hl, e⟩ := H j
     exact ite_eq_left ⟨l, by omega, e⟩
 
+private theorem unvisited_row (subtract : Bool) (schedule : ℕ → I)
+    (s : State I A n) (t : ℕ) (j : I) (hj : ∀ k < t, schedule k ≠ j) :
+    (evolve subtract schedule t s).1 j = s.1 j := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    change (step subtract (schedule t) (evolve subtract schedule t s)).1 j = _
+    rw [step_row, ite_eq_right (Ne.symm (hj t (Nat.lt_succ_self t)))]
+    exact ih (fun k hk => hj k (Nat.lt_succ_of_lt hk))
+
+private theorem finite_of_good [Nontrivial A] (subtract : Bool) (schedule : ℕ → I)
+    (t h : ℕ) (q : Fin (n + 1) → A) (H : Good subtract schedule t h q) : Finite I := by
+  have surj : Function.Surjective (fun k : Fin t => schedule k.val) := by
+    intro j
+    by_contra! hj
+    obtain ⟨a, ha⟩ := exists_ne (0 : A)
+    have hrow := congrFun (H (fun _ => a) 0 (Nat.zero_le _)) j
+    change (evolve subtract schedule t (fun _ => a, q)).1 j = 0 at hrow
+    rw [unvisited_row subtract schedule _ t j (fun k hk => hj ⟨k,hk⟩)] at hrow
+    exact ha hrow
+  exact Finite.of_surjective _ surj
+
 /-- Exact count of initial queues that work for every initial row vector. -/
-theorem card_good [Finite I] [Finite A] [Nontrivial A] (subtract : Bool) (schedule : ℕ → I)
+theorem card_good [Finite A] [Nontrivial A] (subtract : Bool) (schedule : ℕ → I)
     (t h : ℕ) (hh : h ≤ n + 1) :
     ((∃ q : Fin (n + 1) → A, Good subtract schedule t h q) ↔ Good (A := A) (n := n) subtract schedule t h 0) ∧
-    (Good (A := A) (n := n) subtract schedule t h 0 → Nat.card I + h ≤ n + 1 ∧
+    (Good (A := A) (n := n) subtract schedule t h 0 → Finite I ∧ Nat.card I + h ≤ n + 1 ∧
       Nat.card {q : Fin (n + 1) → A // Good subtract schedule t h q} = Nat.card A ^ (n + 1 - Nat.card I - h)) ∧
     (¬ Good (A := A) (n := n) subtract schedule t h 0 → Nat.card {q : Fin (n + 1) → A // Good subtract schedule t h q} = 0) := by
   classical
@@ -247,6 +269,7 @@ theorem card_good [Finite I] [Finite A] [Nontrivial A] (subtract : Bool) (schedu
   · exact ⟨fun ⟨q, H⟩ => ((good_iff subtract schedule t h hh q).mp H).1, fun H => ⟨0, H⟩⟩
   constructor
   · intro H
+    let finite := finite_of_good subtract schedule t h (0 : Fin (n + 1) → A) H
     let ob := observation (A := A) subtract schedule t h hh
     let f : (Fin (n + 1) → A) →+ (I → A) × (Fin h → A) :=
       ob.comp (AddMonoidHom.inr _ _)
@@ -276,7 +299,7 @@ theorem card_good [Finite I] [Finite A] [Nontrivial A] (subtract : Bool) (schedu
       Equiv.subtypeEquivRight fun q => by
         change Good subtract schedule t h q ↔ f q = 0
         rw [hf, good_iff, and_iff_right H]
-    exact ⟨hle, (Nat.card_congr equiv).trans (by simpa only [Nat.sub_add_eq] using hke)⟩
+    exact ⟨finite, hle, (Nat.card_congr equiv).trans (by simpa only [Nat.sub_add_eq] using hke)⟩
   · intro H
     let empty : IsEmpty {q : Fin (n + 1) → A // Good subtract schedule t h q} :=
       ⟨fun q => H ((good_iff subtract schedule t h hh q.1).mp q.2).1⟩

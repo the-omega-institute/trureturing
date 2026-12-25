@@ -7,7 +7,7 @@ internal sealed class ScheduledQueueDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/ObserverMemory/Dynamics/ScheduledQueue.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A scheduled additive queue admits either no universal zero window or an exact power of the alphabet size in initial queues.",
+        "Over a nontrivial finite additive alphabet, with at most one queue length of steps in the window, the number of initial queues that make all rows vanish throughout the window is zero or an exact power of the alphabet size.",
         H("Universal Zero Windows in an Additive Queue"),
         Blocks(
             Describe.Lean(DescribeId.Create("additive-queue-update"),
@@ -38,13 +38,13 @@ internal sealed class ScheduledQueueDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("zero-queue-first-pass"),
                 DeclarationHandle.Create(Owner + "exists_good_before_return_iff"), H("First-pass criterion"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("If t+h is at most the queue length, a good initial queue exists exactly when every row has already been selected before time t. With the zero initial queue, every such write sends zero. If a row has not been selected, a nonzero initial value on that row is still present at time t. This uses a nontrivial additive group."))),
+                Blocks(Paragraph(Text("If t+h is at most the queue length, a good initial queue exists exactly when every row has already been selected before time t. With the zero initial queue, every such write places zero in the selected row. If a row has not been selected, a nonzero initial value on that row is still present at time t. This uses a nontrivial additive group."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("zero-queue-count"),
                 DeclarationHandle.Create(Owner + "card_good"), H("Exact finite count"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("A good initial queue exists exactly when the zero initial queue is good. The observation separates additively into an initial-row term and an initial-queue term. Universal success forces the row term to vanish, and the good queues are then the kernel of the remaining surjective homomorphism.")),
-                    Paragraph(Text("Over a nontrivial finite group with q elements, if the zero queue is good, the queue length L is at least the number of rows plus h. The number of good queues is q to the power L minus the number of rows minus h. Otherwise the count is zero. These conclusions apply at arbitrary t with h at most L. The visit coverage test specifically uses the first-pass assumption of the preceding theorem."))),
+                    Paragraph(Text("Over a nontrivial finite group with q elements, if the zero queue is good, the first t addresses cover the row type, which is therefore finite. The queue length L is at least the number of rows plus h. The number of good queues is q to the power L minus the number of rows minus h. Otherwise the count is zero. These conclusions apply at arbitrary t with h at most L. The visit coverage test specifically uses the first-pass assumption of the preceding theorem."))),
                 DescribeRole.Theorem))));
 }
