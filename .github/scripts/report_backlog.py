@@ -55,9 +55,18 @@ def _archive_checks(runtime):
         with lock:
             print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
             reply = child.stdout.readline()
-            if operation == "report-prebuilt-misses" and not reply.endswith("\n"):
+            if operation != "report-prebuilt-misses":
+                return json.loads(reply)
+            if not reply.endswith("\n"):
+                # A bare CR splits readline(), but the writer frames replies with LF.
+                # Drain the rest of this rejected reply before releasing the lock.
+                while reply.endswith("\r"):
+                    reply = child.stdout.readline()
                 return None
-            return json.loads(reply)
+            try:
+                return json.loads(reply)
+            except RecursionError:
+                return None
     return check
 
 

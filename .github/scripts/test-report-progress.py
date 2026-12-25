@@ -2373,6 +2373,58 @@ class ProgressTest(unittest.TestCase):
                     self.assertEqual(len(children), 1)
                     self.assertEqual(children[0].wait(), 7)
 
+    def test_prebuilt_reader_resynchronizes_after_invalid_reply(self):
+        output = ("✖ [1/1] Building A\nerror: target is out-of-date and needs to be rebuilt\n"
+                  "Some required targets logged failures:\n- A\nerror: build failed\n")
+        command = [sys.executable, "-c", "import sys; print(sys.stdin.read(), end=''); sys.exit(12)"]
+        popen = progress.subprocess.Popen
+        deep = b"[" * 10000 + b"0" + b"]" * 10000 + b"\n"
+        for i, bad in enumerate([b'["A"]\r["A"]\n', b'["A"]\r["A"]\r["A"]\n', deep]):
+            runtime = str(self.root / f"persistent-reader-{i}")
+            writer = f"""import sys
+for reply in (b'["A"]\\n', {bad!r}, b'[]\\n', b'["A"]\\n', b'true\\n'):
+    if not sys.stdin.buffer.readline():
+        sys.exit(1)
+    sys.stdout.buffer.write(reply)
+    sys.stdout.buffer.flush()
+"""
+            with (patch.object(progress.subprocess, "Popen",
+                               side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
+                  patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
+                reader = progress._archive_checks(runtime)
+            with patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=runtime):
+                for step, text in enumerate([output, output, "error: other\n" + output, output]):
+                    expected = progress.PrebuiltMiss if step in (0, 3) else progress.subprocess.CalledProcessError
+                    captured = io.StringIO()
+                    with self.subTest(fault=i, step=step):
+                        with redirect_stdout(captured), self.assertRaises(expected) as error:
+                            progress.run_inspector(self.root, command, text)
+                        self.assertEqual(captured.getvalue(), text)
+                        if expected is progress.PrebuiltMiss:
+                            self.assertEqual(str(error.exception), "A")
+                        else:
+                            self.assertEqual(error.exception.returncode, 12)
+                            self.assertEqual(error.exception.cmd, command)
+                self.assertIs(progress._archive_checks(runtime), reader)
+                self.assertIs(reader("report-paired-shard", [[True, False], [False, True]]), True)
+
+    def test_other_archive_requests_keep_cr_and_json_errors(self):
+        runtime = str(self.root / "legacy-reader")
+        popen = progress.subprocess.Popen
+        writer = r"""import sys
+sys.stdin.readline()
+sys.stdout.write("true\r" + "[" * 10000 + "0" + "]" * 10000 + "\n")
+sys.stdout.flush()
+sys.stdin.readline()
+"""
+        with (patch.object(progress.subprocess, "Popen",
+                           side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
+              patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
+            reader = progress._archive_checks(runtime)
+        self.assertIs(reader("report-paired-shard", [[True, False], [False, True]]), True)
+        with self.assertRaises(RecursionError):
+            reader("report-paired-shard", [])
+
     def test_other_archive_requests_keep_their_final_json_without_lf(self):
         runtime = str(self.root / "reader")
         popen = progress.subprocess.Popen
