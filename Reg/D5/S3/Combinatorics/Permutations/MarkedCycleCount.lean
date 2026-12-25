@@ -159,16 +159,18 @@ end DifferentCycles
 
 namespace Aggregate
 
-private abbrev sig := signature Unit (fun _ => ℕ) (fun _ => ℕ)
+private abbrev Inputs := Σ I : Type u, Fintype I
 
-private def actual : Realization sig := realize sig (fun _ _ n => n.factorial) (fun e => nomatch e)
-private def rejected : Realization sig := realize sig (fun _ _ _ => 0) (fun e => nomatch e)
+private abbrev sig := signature Inputs.{u} (fun _ => ℕ) (fun _ => ℕ)
+
+private def actual : Realization sig.{u} := realize sig.{u} (fun _ _ n => n.factorial) (fun e => nomatch e)
+private def rejected : Realization sig.{u} := realize sig.{u} (fun _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
-  signature := sig
-  Law R := ∀ {I : Type u} [Fintype I], 6 ≤ Fintype.card I →
+  signature := sig.{u}
+  Law R := ∀ {I : Type u} [Fintype I], 4 ≤ Fintype.card I →
     let n := Fintype.card I
-    Nat.card {w : MarkedPerm I // Legal w} = R.readout () () n * (n*n - 5*n + 9) ∧
+    Nat.card {w : MarkedPerm I // Legal w} = R.readout () ⟨I, inferInstance⟩ n * (n*n + 9 - 5*n) ∧
     Nat.card {w : MarkedPerm I // Legal w ∧ Separate w} = n.factorial * (n-5) * (n-4) ∧
     Nat.card {w : MarkedPerm I // Legal w ∧ InSameCycle w} = (n.choose 2 - 1) * n.factorial ∧
     Nat.card {w : MarkedPerm I // Legal w ∧ ¬ InSameCycle w} = (n-4).choose 2 * n.factorial ∧
@@ -177,26 +179,30 @@ private abbrev arena : Arena where
     Nat.card {w : MarkedPerm I // (Legal w ∧ ¬ InSameCycle w) ∧ Separate w} =
       (n-4).choose 2 * n.factorial
 
-private theorem bad : ¬ arena.{u}.Law rejected := by
+private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro h
   let I := ULift.{u} (Fin 6)
-  have hn : 6 ≤ Fintype.card I := by decide
+  have hn : 4 ≤ Fintype.card I := by decide
   have h0 := (h (I := I) hn).1
   have h1 := (total_counts (I := I) hn).1
   change Nat.card {w : MarkedPerm I // Legal w} = 0 at h0
   rw [h0] at h1
-  change 0 = Nat.factorial 6 * (6 * 6 - 5 * 6 + 9) at h1
+  change 0 = Nat.factorial 6 * (6 * 6 + 9 - 5 * 6) at h1
   exact (Nat.mul_pos (Nat.factorial_pos 6) (by decide)).ne h1
 
 def source : Registration arena.{u} (type_of% @total_counts.{u}) where
-  actual := actual
+  actual := actual.{u}
   bridge := Iff.rfl
-  variation := ⟨total_counts, rejected, bad⟩
-  sensitivity := sensitivity arena.Law actual rejected bad
-  dependence := fun r => ⟨(), 1, 2, by cases r; decide⟩
+  variation := ⟨total_counts, rejected.{u}, bad.{u}⟩
+  sensitivity := sensitivity arena.Law actual.{u} rejected.{u} bad.{u}
+  dependence := by
+    intro r
+    refine ⟨⟨ULift.{u} (Fin 6), inferInstance⟩, 1, 2, ?_⟩
+    cases r
+    decide
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@total_counts.{u}) (Realization sig) Unit Unit where
+    (@total_counts.{u}) (Realization sig.{u}) Unit Unit where
   unitName := .str ``total_counts "audit"
   realizationName := ``source
   realizationSource := none
@@ -208,7 +214,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ _ n => n.factorial) (fun e => nomatch e))
+  readout := some (realize sig.{u} (fun _ _ n => n.factorial) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -216,7 +222,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutations.MarkedCycleCount
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg", "arg", "fn", "arg"]
       stateBinder := 0

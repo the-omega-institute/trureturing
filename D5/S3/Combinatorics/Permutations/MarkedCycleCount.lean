@@ -619,28 +619,30 @@ private theorem choose_twice (n : ℕ) : 2 * n.choose 2 = n * (n-1) := by
     rw [Nat.mul_comm]
     exact even_iff_two_dvd.mp (Nat.even_mul_succ_self n)
 
-private theorem count_arithmetic (n : ℕ) (hn : 6 ≤ n) :
-    n.choose 2 - 1 + (n-4).choose 2 = n*n - 5*n + 9 := by
-  obtain ⟨m,rfl⟩ := Nat.exists_eq_add_of_le hn
-  have h := choose_twice (6+m)
-  have h' := choose_twice (6+m-4)
-  have ha : 6 + m - 1 = m + 5 := by omega
-  have hb : 6 + m - 4 = m + 2 := by omega
+private theorem count_arithmetic (n : ℕ) (hn : 4 ≤ n) :
+    n.choose 2 - 1 + (n-4).choose 2 = n*n + 9 - 5*n := by
+  rcases eq_or_lt_of_le hn with rfl | h
+  · decide
+  obtain ⟨m,rfl⟩ := Nat.exists_eq_add_of_le (by omega : 5 ≤ n)
+  have h := choose_twice (5+m)
+  have h' := choose_twice (5+m-4)
+  have ha : 5 + m - 1 = m + 4 := by omega
+  have hb : 5 + m - 4 = m + 1 := by omega
   rw [ha] at h
-  rw [hb, show m+2-1=m+1 by omega] at h'
+  rw [hb, show m+1-1=m by omega] at h'
   rw [hb]
-  have hpos : 1 ≤ (6+m).choose 2 := by
-    have he : (6+m)*(m+5) = m*m+11*m+30 := by ring
+  have hpos : 1 ≤ (5+m).choose 2 := by
+    have he : (5+m)*(m+4) = m*m+9*m+20 := by ring
     omega
-  have hmul : 5*(6+m) ≤ (6+m)*(6+m) := Nat.mul_le_mul_right _ (by omega)
+  have hmul : 5*(5+m) ≤ (5+m)*(5+m) := Nat.mul_le_mul_right _ (by omega)
   have hpoly :
-      (6+m)*(m+5) + (m+2)*(m+1) + 10*(6+m) = 2*((6+m)*(6+m)) + 20 := by ring
+      (5+m)*(m+4) + (m+1)*m + 10*(5+m) = 2*((5+m)*(5+m)) + 20 := by ring
   omega
 
 /-- Counts all legal pairs and the separated same-cycle and distinct-cycle pairs. -/
-theorem total_counts (hn : 6 ≤ Fintype.card I) :
+theorem total_counts (hn : 4 ≤ Fintype.card I) :
     let n := Fintype.card I
-    Nat.card {w : MarkedPerm I // Legal w} = n.factorial * (n*n - 5*n + 9) ∧
+    Nat.card {w : MarkedPerm I // Legal w} = n.factorial * (n*n + 9 - 5*n) ∧
     Nat.card {w : MarkedPerm I // Legal w ∧ Separate w} = n.factorial * (n-5) * (n-4) ∧
     Nat.card {w : MarkedPerm I // Legal w ∧ InSameCycle w} = (n.choose 2 - 1) * n.factorial ∧
     Nat.card {w : MarkedPerm I // Legal w ∧ ¬ InSameCycle w} = (n-4).choose 2 * n.factorial ∧
