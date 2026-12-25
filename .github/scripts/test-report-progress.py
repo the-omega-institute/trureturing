@@ -2413,17 +2413,24 @@ for reply in (b'["A"]\\n', {bad!r}, b'[]\\n', b'["A"]\\n', b'true\\n'):
         popen = progress.subprocess.Popen
         writer = r"""import sys
 sys.stdin.readline()
-sys.stdout.write("true\r" + "[" * 10000 + "0" + "]" * 10000 + "\n")
+sys.stdout.write("true\rfalse\n")
 sys.stdout.flush()
 sys.stdin.readline()
+sys.stdin.readline()
+print('["A"]')
 """
         with (patch.object(progress.subprocess, "Popen",
                            side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
               patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
             reader = progress._archive_checks(runtime)
         self.assertIs(reader("report-paired-shard", [[True, False], [False, True]]), True)
-        with self.assertRaises(RecursionError):
-            reader("report-paired-shard", [])
+        # The nesting depth accepted by json.loads varies across Python versions.
+        with patch("report_backlog.json.loads", side_effect=RecursionError) as decode:
+            with self.assertRaises(RecursionError):
+                reader("report-paired-shard", [])
+            decode.assert_called_once_with("false\n")
+            self.assertIsNone(reader("report-prebuilt-misses", "transcript"))
+            decode.assert_called_with('["A"]\n')
 
     def test_other_archive_requests_keep_their_final_json_without_lf(self):
         runtime = str(self.root / "reader")
