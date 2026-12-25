@@ -6,7 +6,7 @@ internal sealed class CayleyReachabilityDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Geometry/UnitQuaternions/Cayley/Reachability.";
     private static LibraryNoteRef CapProduct =>
-        LibraryNoteRef.Create("D5/L/Geometry/faroukigentilimoonstoppato2019quaternioncaps");
+        LibraryNoteRef.Create("D5/L/LieTheory/faroukigentilimoonstoppato2019quaternioncaps");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact round-distance budgets for signed quaternion Cayley steps.",
