@@ -355,6 +355,11 @@
             "kind": "runtime-input"
           },
           {
+            "from": "tool:jq",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
             "from": "tool:chrono-instructions",
             "to": "script:installer",
             "kind": "runtime-input"
@@ -706,6 +711,11 @@
           },
           {
             "from": "tool:sh",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:jq",
             "to": "script:installer",
             "kind": "runtime-input"
           },

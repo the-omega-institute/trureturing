@@ -14,22 +14,42 @@ mock_instructions() {
         *) exit 94 ;;
     esac
     calls=$((calls + 1))
-    if test "$calls" = "$stop"; then return 17; fi
+    IFS= read -r input && test "$input" = "request $calls" || exit 95
+    printf '%s\n' "$calls" >&2
+    if test "$calls" = "$stop"; then return "$failure"; fi
     printf '%s\n' "$1"
 }
 
+# Keep the diagnostic stream separate from the published JSON channel.
 for stop in 1 2 3 4; do
-    output=$(
-        calls=0
-        status=0
-        render_guides mock_instructions 'empty host' || status=$?
-        if test "$stop" = 4; then
-            test "$calls" = 3 && test "$status" = 0 || exit 95
-        else
-            test "$calls" = "$stop" && test "$status" = 17 || exit 96
-        fi
-    )
-    if test "$stop" = 4; then test "$output" = publish-rules
-    else test -z "$output"
-    fi
+    for failure in 1 17; do
+        diagnostics=$(
+            exec 3>&1
+            output=$(
+                calls=0
+                status=0
+                render_guides mock_instructions 'empty host' 2>&3 <<'INPUT' || status=$?
+request 1
+request 2
+request 3
+INPUT
+                if test "$stop" = 4; then
+                    test "$calls" = 3 && test "$status" = 0 || exit 96
+                else
+                    test "$calls" = "$stop" && test "$status" = "$failure" || exit 97
+                fi
+            ) || exit $?
+            if test "$stop" = 4; then test "$output" = publish-rules
+            else test -z "$output"
+            fi
+        )
+        case "$stop" in
+            1) test "$diagnostics" = 1 ;;
+            2) test "$diagnostics" = '1
+2' ;;
+            *) test "$diagnostics" = '1
+2
+3' ;;
+        esac
+    done
 done

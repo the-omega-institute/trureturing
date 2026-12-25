@@ -254,6 +254,7 @@
     "kind": "installed-tools",
     "inputs": [
       "tool:sh",
+      "tool:jq",
       "tool:chrono-instructions",
       "input:chrono-instructions",
       "tool:chrono-pr",
@@ -291,6 +292,7 @@
 ]
   },
   "tools": [
+    {"id": "jq", "program": "jq", "resolution": "PATH-once", "version_argv": ["--version"]},
     {"id": "git", "program": "git", "resolution": "PATH-once", "version_argv": ["--version"]},
     {"id": "mise", "program": "mise", "resolution": "PATH-once", "version_argv": ["--version"]},
     {"id": "sh", "program": "/bin/sh", "resolution": "PATH-once", "version_argv": ["--version"]},
