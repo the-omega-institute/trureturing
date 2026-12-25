@@ -46,7 +46,7 @@ namespace PrescribedAnswer
 
 private abbrev arena : Arena where
   signature := labelSig.{u}
-  Law R := ∀ {I : Type u} [Fintype I] [DecidableEq I] (_hN : 5 ≤ Fintype.card I)
+  Law R := ∀ {I : Type u} [Fintype I] (_hN : 5 ≤ Fintype.card I)
     (d e x a b u v : I) (_hdx : d ≠ x),
     (∃ w : Input I, readings x w = (a, b, u, v) ∧ Admissible d e x w) ↔
       Compatible x a b u v ∧ e ≠ u ∧ e ≠ R.readout () ⟨I, e⟩ v ∧
@@ -79,7 +79,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some value
+  readout := some (realize labelSig (fun _ _ x => x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -87,10 +87,10 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.DemonstratedPermutationReadouts
     definition := none
-    coordinates := #[0, 5]
+    coordinates := #[0, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg", "arg"]
-      stateBinder := 10
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg", "arg"]
+      stateBinder := 9
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -104,7 +104,7 @@ namespace VariableAnswer
 
 private abbrev arena : Arena where
   signature := labelSig.{u}
-  Law R := ∀ {I : Type u} [Fintype I] [DecidableEq I] (_hN : 5 ≤ Fintype.card I)
+  Law R := ∀ {I : Type u} [Fintype I] (_hN : 5 ≤ Fintype.card I)
     (d x a b u v : I) (_hdx : d ≠ x),
     (∃ e : I, ∃ w : Input I, readings x w = (a, b, u, v) ∧ Admissible d e x w) ↔
       Compatible x a b u (R.readout () ⟨I, u⟩ v)
@@ -136,7 +136,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some value
+  readout := some (realize labelSig (fun _ _ x => x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -144,10 +144,10 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.DemonstratedPermutationReadouts
     definition := none
-    coordinates := #[0, 8]
+    coordinates := #[0, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg"]
-      stateBinder := 9
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg"]
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -159,12 +159,12 @@ end VariableAnswer
 
 namespace ImageCard
 
-private abbrev Inputs := Σ I : Type u, Σ _ : Fintype I, Σ _ : DecidableEq I, I
+private abbrev Inputs := Σ I : Type u, Σ _ : Fintype I, I
 
 private abbrev cardSig := signature Inputs.{u} (fun p => p.1) (fun _ => ℕ)
 
 private def count (p : Inputs.{u}) (x : p.1) : ℕ :=
-  (@image p.1 p.2.1 p.2.2.1 p.2.2.2 x).card
+  (@image p.1 p.2.1 p.2.2 x).card
 
 private def actual : Realization cardSig.{u} :=
   realize cardSig (fun _ => count) (fun e => nomatch e)
@@ -174,9 +174,9 @@ private def rejected : Realization cardSig.{u} :=
 
 private abbrev arena : Arena where
   signature := cardSig.{u}
-  Law R := ∀ {I : Type u} [F : Fintype I] [D : DecidableEq I] (_hN : 5 ≤ Fintype.card I)
+  Law R := ∀ {I : Type u} [F : Fintype I] (_hN : 5 ≤ Fintype.card I)
     (d x : I) (_hdx : d ≠ x),
-    R.readout () ⟨I, F, D, d⟩ x = (Fintype.card I - 1) * (Fintype.card I - 2) *
+    R.readout () ⟨I, F, d⟩ x = (Fintype.card I - 1) * (Fintype.card I - 2) *
       (Fintype.card I ^ 2 - 2 * Fintype.card I + 4)
 
 private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
@@ -187,7 +187,7 @@ private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
     (Fintype.card Test.{u} ^ 2 - 2 * Fintype.card Test.{u} + 4) at hh
   norm_num [Test] at hh
 
-private theorem zero_image {I : Type u} [Fintype I] [DecidableEq I] (d : I) :
+private theorem zero_image {I : Type u} [Fintype I] (d : I) :
     image d d = ∅ := by
   classical
   apply Finset.eq_empty_iff_forall_notMem.mpr
@@ -198,11 +198,10 @@ private theorem zero_image {I : Type u} [Fintype I] [DecidableEq I] (d : I) :
   exact he.1 rfl
 
 private theorem count_ne (p : Inputs.{u}) (x : p.1)
-    (hN : 5 ≤ @Fintype.card p.1 p.2.1) (hd : p.2.2.2 ≠ x) :
-    actual.readout () p p.2.2.2 ≠ actual.readout () p x := by
-  obtain ⟨I, F, D, d⟩ := p
+    (hN : 5 ≤ @Fintype.card p.1 p.2.1) (hd : p.2.2 ≠ x) :
+    actual.readout () p p.2.2 ≠ actual.readout () p x := by
+  obtain ⟨I, F, d⟩ := p
   let _ : Fintype I := F
-  let _ : DecidableEq I := D
   change 5 ≤ Fintype.card I at hN
   change (image d d).card ≠ (image d x).card
   rw [zero_image, Finset.card_empty, card_image hN d x hd]
@@ -216,7 +215,7 @@ private theorem card_varies (_ : Unit) :
     ∃ (p : Inputs.{u}) (a b : p.1), actual.readout () p a ≠ actual.readout () p b := by
   let d : Test.{u} := ⟨4⟩
   let x : Test.{u} := ⟨0⟩
-  let p : Inputs.{u} := ⟨Test.{u}, inferInstance, inferInstance, d⟩
+  let p : Inputs.{u} := ⟨Test.{u}, inferInstance, d⟩
   exact ⟨p, d, x, count_ne p x enough.{u} (by decide)⟩
 
 def source : Registration arena.{u} (type_of% @card_image.{u}) where
@@ -239,7 +238,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize cardSig (fun _ p x => (@image p.1 p.2.1 p.2.2 x).card)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -247,10 +247,10 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.DemonstratedPermutationReadouts
     definition := none
-    coordinates := #[0, 4]
+    coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 5
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

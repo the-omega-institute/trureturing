@@ -25,7 +25,8 @@ internal sealed class DemonstratedPermutationReadoutsDocument : IScribeDocumentD
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("The carrier has at least five labels. The demonstration and query inputs differ, and the four composition endpoints must be pairwise distinct. The prescribed answer must occur at one of the demonstration endpoints. Realizability holds exactly when the four query observations are compatible, the prescribed answer differs from both query endpoints, and the following obstruction is absent. The answer, demonstration input and two first values coincide, while both query endpoints differ from the query input.")),
-                    Paragraph(Text("Construct two partial tables by choosing the intermediate and final values at the demonstration input. Keep equality of row addresses equivalent to equality of assigned values in each table. Pinned Mathlib's extension theorem turns each finite compatible table into a permutation."))),
+                    Paragraph(Text("Construct two partial tables by choosing the intermediate and final values at the demonstration input. Keep equality of row addresses equivalent to equality of assigned values in each table. Pinned Mathlib's extension theorem turns each finite compatible table into a permutation.")),
+                    Paragraph(Text("The distinct-input hypothesis prevents repeated endpoints. On a four-label carrier with distinct labels x,d,u,v, prescribe both first values to be d and the two query endpoints to be u,v. At d, each composition would have to avoid u,v by admissibility and avoid d by injectivity. Both would then have to equal x."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("variable-demonstration-answer"),
                 DeclarationHandle.Create(Owner + "variable_answer_readings_iff"), H("Variable demonstration answer"),

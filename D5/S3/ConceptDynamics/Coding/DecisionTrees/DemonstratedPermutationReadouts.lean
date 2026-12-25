@@ -93,13 +93,16 @@ private theorem realized_swap {d e x a b u v : I} (h : Realized d e x a b u v) :
     exact ⟨ha.2.2.2.2.2.1, ha.2.1.symm, ha.2.2.2.1.symm, ha.2.2.1.symm,
       ha.2.2.2.2.1.symm, ha.1, ha.2.2.2.2.2.2.symm⟩
 
-variable [Fintype I] [DecidableEq I]
+variable [Fintype I]
 
-omit [DecidableEq I] in
 private theorem fresh {S : Finset I} (h : S.card < Fintype.card I) : ∃ z : I, z ∉ S := by
   obtain ⟨z, _, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card (t := Finset.univ)
     (by simpa using h)
   exact ⟨z, hz⟩
+
+section
+
+variable [DecidableEq I]
 
 private theorem no_fresh_five (hN : 5 ≤ Fintype.card I) (a b c d e : I)
     (h : ¬ ∃ z : I, z ∉ ({a,b,c,d,e} : Finset I)) :
@@ -248,12 +251,15 @@ private theorem at_both_rows (hN : 5 ≤ Fintype.card I) (d e x u v : I)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hq
       apply realize_rows d e x d d u v v u e q hdx hc <;> grind [Compatible]
 
+end
+
 /-- The four observations come from a legal fixed demonstration exactly under
 the partial-permutation consistency conditions and the single extra obstruction. -/
 theorem fixed_readings_iff (hN : 5 ≤ Fintype.card I) (d e x a b u v : I) (hdx : d ≠ x) :
     (∃ w : Input I, readings x w = (a, b, u, v) ∧ Admissible d e x w) ↔
       Compatible x a b u v ∧ e ≠ u ∧ e ≠ v ∧
         ¬ (e = d ∧ d = a ∧ d = b ∧ u ≠ x ∧ v ≠ x) := by
+  classical
   constructor
   · rintro ⟨⟨A, B⟩, hr, ha⟩
     simp only [readings, target, Prod.swap_prod_mk, Prod.mk.injEq] at hr
@@ -301,6 +307,7 @@ choice of the distinct demonstration input. -/
 theorem variable_answer_readings_iff (hN : 5 ≤ Fintype.card I) (d x a b u v : I) (hdx : d ≠ x) :
     (∃ e : I, ∃ w : Input I, readings x w = (a, b, u, v) ∧ Admissible d e x w) ↔
       Compatible x a b u v := by
+  classical
   constructor
   · rintro ⟨e, h⟩
     exact ((fixed_readings_iff hN d e x a b u v hdx).mp h).1
@@ -323,6 +330,10 @@ noncomputable def image (d x : I) : Finset (I × I × I × I) := by
 private noncomputable def fiber (x a b : I) : Finset (I × I) := by
   classical
   exact Finset.univ.filter fun q : I × I => Compatible x a b q.1 q.2
+
+section
+
+variable [DecidableEq I]
 
 private theorem erase_two_card {a b : I} (hab : a ≠ b) :
     ((Finset.univ.erase a).erase b).card = Fintype.card I - 2 := by
@@ -408,6 +419,8 @@ private theorem diagonal_fiber_card (hN : 5 ≤ Fintype.card I) (x a : I) (ha : 
     (Fintype.card I - 1) * (Fintype.card I - 1) =
         (Fintype.card I - 1) * ((Fintype.card I - 2) + 1) := congrArg _ ht
     _ = _ := by ring
+
+end
 
 private theorem arithmetic_card (n : ℕ) (hn : 5 ≤ n) :
     (n - 1) * (n - 2) +
