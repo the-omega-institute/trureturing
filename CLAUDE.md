@@ -1,4 +1,13 @@
+<!-- chrono-instructions:begin -->
 # trureturing — 不动点(所有 agent 的必读标架)
+
+根指南由 Chrono Instructions 生成。修改 `.chrono-harness/instructions/` 中的登记源后在仓库根运行 `mise exec -- chrono-instructions generate --host-root .`。根 `AGENTS.md` 指向本文件。
+
+先读默认技能及项目边界。研究和冻结见第 1–4 章，协作和交付见第 5–6 章，工具和验证见第 7–10 章。复杂开发从[需求与验收](#53-issue-留痕的判决节点)开始。若客户端截断，按节号补读原文和文末[基础指令](#基础指令)。
+
+manifest: `.chrono-harness/instructions/manifest.json`
+catalog: `.chrono-harness/instructions/catalog.json`
+host_context: `.chrono-harness/USAGE.md`
 
 **文件系统搜索边界**：文件发现限于仓库或明确已知的有界目录。禁止以 `$HOME`、`~`、`/Users/<user>`、`/`、`~/Library` 为根递归使用 `find`、`rg`、`fd`、`du`、`ls -R`、递归 glob 或等价遍历；按展开后的路径、实际 cwd 和符号链接目标判定，不能用别名或排除过滤绕过。HOME 仅允许深度 1 列举，例如 `find "$HOME" -mindepth 1 -maxdepth 1 -print`，不下钻。使用以下有界替代；路径缺失也不构成扩大到上述根扫描的理由：
 
@@ -108,19 +117,20 @@ Git 性能与跨机器初始化遵守第 6.1.1 条；本机 Git 配置、缓存�
 
 工具源码和测试在负责该能力的组件仓库维护。更新工具时，按目标的 mise 配置核对发行来源、版本和资产摘要，验证主仓入口及单组件回退。组件采用步骤见[贡献指南](docs/CONTRIBUTING.md#adopting-a-tools-release)。
 
+
 ## 1. 权威、本体与不可逆真值 DAG
 
 ### 1.1 权威原文与守护强度
 
-> 好坐标系是变换下的不动标架(GICT 定理 7.3)。模型是作用于本库的变换;本文件给出工作的不动标架,库内上下文见 `agents/CONTEXT.md`。所引成熟理论与最佳实践并非本项目发明。
+> 好坐标系是变换下的不动标架(GICT 定理 7.3)。模型是作用于本库的变换;本仓项目指令给出工作的不动标架,库内上下文见 `agents/CONTEXT.md`。所引成熟理论与最佳实践并非本项目发明。
 **硬/软分栏**:机器强制、违则 lint 红的是硬不动点;不可机器判、靠评审与自觉的是软不动点,须对手官与人类门守护。各条〔守护〕不得超报保证强度(第 2.4、5.7 条)。
-**一名一址**:本文件是权威原文,`AGENTS.md` 只指向它。文件/目录的相对 symlink 仅在 `Meta/FILEMAP.toml` 对应字面路径条目声明 `symlink = { target = "相对目标", kind = "file 或 directory" }`,并遵守 registry/path policy。目标须在同仓同快照:文件为常规文件,目录含非空且完整保留的 Git 可发现常规文件集合。harness 保存链接目标的原始字节,不沿目录别名重复收正文;历史修订使用自身 FILEMAP。拒绝未声明、目标不符、绝对/越界路径、链接链及目录循环;`.git`、`.lake` 不得作为链接或目标。常规指针文件仍可用;agent/skills 别名目标只在 FILEMAP 声明,各 worktree 的相对链接指向本地真源。
+**一名一址**:根 `AGENTS.md` 只指向同级 `CLAUDE.md`。通用规则和项目条款由根清单统一生成，按 ID 维护。文件/目录的相对 symlink 仅在 `Meta/FILEMAP.toml` 对应字面路径条目声明 `symlink = { target = "相对目标", kind = "file 或 directory" }`,并遵守 registry/path policy。目标须在同仓同快照:文件为常规文件,目录含非空且完整保留的 Git 可发现常规文件集合。harness 保存链接目标的原始字节,不沿目录别名重复收正文;历史修订使用自身 FILEMAP。拒绝未声明、目标不符、绝对/越界路径、链接链及目录循环;`.git`、`.lake` 不得作为链接或目标。常规指针文件仍可用;agent/skills 别名目标只在 FILEMAP 声明,各 worktree 的相对链接指向本地真源。
 
 ### 1.2 架构三分与唯一真源
 
 **形式化优先，消化从简。** 只有经 Lean kernel 验证的形式化代码——声明、证明项及其 axiom 闭包——承载本库的数学真值；百分之百可信指该形式系统内已验证的陈述，不包括理论散文、消化状态或模型解释。工作的最高优先级是高效推进实质形式化、复用已有证明并扩展真值 DAG。
 
-**消化系统只是辅助追踪，不承担数学真值。** 其索引、覆盖路由和账目状态的一致性偏差，在相关现有记录中简短注明原因即可；不要求另立案、立即结算、全局对齐或专门派席反复审计，不为账本完美而扩建工具、重跑验证或占用形式化主线。能够随手完成的 canonical 结算照做；其余允许暂存偏差，继续真正缺失的数学内容。若现役机器门实际阻断形式化提交，只做恢复该提交所需的最小处理。不得伪报覆盖、证明或检查通过；Lean 核验、公理边界和冻结真值保护仍须严格执行。本款优先于本文件其他条款对消化记账、结算及修器的投入要求，但不豁免下款。
+**消化系统只是辅助追踪，不承担数学真值。** 其索引、覆盖路由和账目状态的一致性偏差，在相关现有记录中简短注明原因即可；不要求另立案、立即结算、全局对齐或专门派席反复审计，不为账本完美而扩建工具、重跑验证或占用形式化主线。能够随手完成的 canonical 结算照做；其余允许暂存偏差，继续真正缺失的数学内容。若现役机器门实际阻断形式化提交，只做恢复该提交所需的最小处理。不得伪报覆盖、证明或检查通过；Lean 核验、公理边界和冻结真值保护仍须严格执行。本款优先于本仓项目指令各章其他条款对消化记账、结算及修器的投入要求，但不豁免下款。
 
 纯消化任务在[理论源仓](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev)中由对应 writer 和该仓的 required checks 结算。第 4.3 条只去 `private` 的公开化仍由本仓 required checks 验证消费者。
 本款优先于第 5.6、5.7 条与第 6.1 条对独立评审的要求。只要交付新增或首冻 D5 声明，就是实质形式化，判形、准入、探针、冻结前判形与三席评审照旧。
@@ -158,6 +168,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 > **我们是在寻找因陀罗网的珍珠**:证明节点以全部前置哈希内容寻址,Merkle DAG 使每颗珠映照全网;变一颗则后继映像皆变。“一即一切”对应冻结/保守扩展的可判结构,C0 机器为 inactive;内化塔层层判前层,顶上 Gödel 标 open。
 素数是筛的方法论,因陀罗网是网的本体论。〔守护:**软**·本体注是罗盘非证明(第 2.3 条);结构同构各按既有边界承担:冻结当前态有硬门,保守扩展数学义务不冒充已退役重放/C0/证书机器〕
 
+
 ## 2. 认识论与科学方法
 
 ### 2.1 账必须平
@@ -177,7 +188,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 ### 2.4 状态语法与不冒领
 
-**状态即语法,不冒领。** 可验证者验到底(`lake build`/`StrataLint` 绿);不能验证者显式标 `open`/`ASSUMED-UNVERIFIED`/`deferred`+案号。账上没有的不冒领;报现役须真执法,否则报延后,禁浅校验冒充绿灯。
+**状态即语法,不冒领。** 可验证者验到底(`lake build`/`StrataLint` 绿);不能验证者显式标 `open`/`ASSUMED-UNVERIFIED`/`deferred`+案号。现役状态按 `evidence.program-state` 核对，未执法的规则注明延后。
 *成熟锚*:可证伪性、可复现性(种子/环境钉版)、policy-as-code。〔守护:**硬**·SL-006 禁手写状态、Lean 语义状态、coverage active/deferred 分列〕
 
 ### 2.5 门槛与最小权威
@@ -207,7 +218,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 ### 2.8 成本感与数据核验
 
-**觉得贵,先查数据;查完是真贵就照做,不降质;没查清不开干。** 成本感只触发重新量仓内实测计数、diff、日志、判词原文,不能拿记忆、旧面板结论代替现场数据。若确实贵,保持原质量,不得缩范围、跳测试、绕门、留垫层;若形态错,改形态再量。先问主要成本项是否必须,再考虑分批、重试或抢窗口;命名重写等非必要工作不得冒充迁移必然。旧结算保留,新读数可开新结算(第 2.7 条)。
+按 `cost.measure` 先核对仓内计数、diff、日志和原判词。实测成本高仍须保证质量与验证范围，先排除非必要工作，再决定是否拆分、重试或调整顺序。保留原结算，新读数按第 2.7 条另行结算。
 *成熟锚*:实事求是、measure before optimize、Amdahl、前提核对、根因分析、现地现物。〔守护:**软+硬投影**·量没量靠对手官/反思;凡因成本改变计划(拆层/改序/缩规模/补偿机制),PR/issue 说明须附实测读数与采集命令,计数带索引/窗口/口径(第 8.4 条),只称“大/慢/多”无效〕
 
 ### 2.9 测量、未知与排除项
@@ -218,21 +229,20 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 ### 2.10 记录律：整个系统只留结果，不留过程
 
-**整个系统只保留正式成果、必要的实验程序与结果数据、来源和许可证，以及承担裁决的机器状态。冻结状态片、账本和检查结论由验证程序维护，叙事不作第二真源。**
+按 `artifact.results` 判断成果与实验的保留价值。冻结状态片、账本和检查结论由验证程序维护，叙事不作第二真源。
 
-- **成果归入项目对应位置**：代码、理论正文、文献条目和现役规范各归其位。实验程序、数据和配套报告统一放入私有仓库 [`the-omega-institute/trureturing-experiments`](https://github.com/the-omega-institute/trureturing-experiments)，默认本地路径为主仓库同级的 `../trureturing-experiments`；禁止向主仓库新增实验材料或挪到其他主仓库目录规避。主仓库只保留实验入口说明、正式源码引用的许可证及承担裁决的机器状态；路径准入边界见 spec §11.13。
-- **按实际用途判断实验价值**：能支持数据搜索、候选枚举、反例发现、数值边界验证或后续研究的独立程序与数据可以保留；没有正文引用或未进入主构建不构成删除理由。
+- **实验材料归属**　实验程序、数据和配套报告统一放入私有仓库 [`the-omega-institute/trureturing-experiments`](https://github.com/the-omega-institute/trureturing-experiments)，默认本地路径为主仓库同级的 `../trureturing-experiments`；禁止向主仓库新增实验材料或挪到其他主仓库目录规避。主仓库只保留实验入口说明、正式源码引用的许可证及承担裁决的机器状态；路径准入边界见 spec §11.13。
 - **不保存过程材料，也不以链接或搬家保留**：思考转录、实施日记、评审对话、命令流水、回执副本和重复快照不进入仓库、规范、拉取请求或议题正文；已有过程引用随清理删除，不另建历史索引或归档目录。第 5.2 条要求的会话 ID 只是恢复指针，不在此列。
-- **正文只写当前结果与边界**：保留结论、必要读数、验证状态及未解决的问题；失败只留下可复用的判据或回归用例。不复述机器状态，不为记录本身派席。
+- **正文只写当前结果与边界**：保留结论、必要读数、验证状态及未解决的问题。不复述机器状态，不为记录本身派席。
 - **文件正文不写日期与变更缘由**：代码、注释、技能、模板、规范和文档只陈述现行规则、定义与结论，不写修改日期、变更原因、事故经过、判例清单或「某次评审因此被拒」一类说明；何时改、为何改、由哪次失败引起，只写在提交信息与拉取请求正文，历史由 git 查证。承担结论的日期（文献版本日期、数据采集时点等读数）属于结果，不在此列。修改含此类叙述的段落时一并删去。
-- 本条优先于本文件其他条款对留痕数量、形式和历史保存的要求；检索、验证、评审和异常处理仍须完成，产物只保留有用的结果。
+- 本条优先于本仓项目指令各章其他条款对留痕数量、形式和历史保存的要求；检索、验证、评审和异常处理仍须完成，产物只保留有用的结果。
 〔守护：**软**·靠评审与本条；过程叙述及其归档链接不予接纳。机器状态和实验文件登记仍由各自检查执行。〕
 
 ### 2.11 关系优先的研究与类比迁移
 
 **以目标所需的关系组织研究：消化项目积累，定位实际缺口，连接跨模块结果，主动搜索与类比，验证迁移条件，再检验所得结论。** 搜索也用于打开更大的问题地图、发现新表述和新路线；类比提供候选路线，能否借用结论由下面的对应与证据决定。
 
-- **优先复用，不重复做**：先核对文献、仓内与第三方库、协作者既有成果的来源、版本、假设、适用范围和证据状态；已有结果满足当前所需结论及条件时，直接引用或调用，不重复推导、计算或证明，也不将改写、包装或重复核验计作新成果。新增工作只处理真实未覆盖的缺口、必要的接口验证或明确要求的复现，写清参数对应与未证桥梁。文献引用或协作者报告不自动等于 Lean 核验；复用仍遵守第 1.2 条的 Lean 真源与 TheoryIsolation 边界，以及第 3.1、3.2 条的检索与准入规则。
+- **数学成果复用**　按 `reuse.search` 核对文献、第三方库、协作者和仓内成果的来源、版本、假设与证据。改写、包装或重复核验不计作新成果。新增工作只处理真实未覆盖的缺口、必要的接口验证或明确要求的复现，写清参数对应与未证桥梁。文献引用或协作者报告不自动等于 Lean 核验；复用仍遵守第 1.2 条的 Lean 真源与 TheoryIsolation 边界，以及第 3.1、3.2 条的检索与准入规则。
 - **先定关系与目标**：按问题涉及的层次，写清对象怎样生成、是否有共同来源、观察保留什么、允许哪些操作，以及结论的量词、精度和资源范围。区分相关的存在、可识别、可取得与可认证问题，从目标倒推当前缺的是信息、联合约束还是估计强度。按需寻找简洁可证明的辅助结构，如分解、引理、不变量或接口；在相同目标、适用范围和资源要求下比较足够的结构，以减少重复、简化推导或降低取得与验证成本。
 - **用成对实例定位信息缺口**：寻找“现有读数相同，目标答案或操作合法性不同”的两个实际实现。找到即可证伪当前表示的充分性，找不到不等于已证充分；声称充分须证明目标及相关操作的合法性在观察纤维上不变。仅对旧读数作后处理不能补回被合并的区别；应增加能够切开该纤维的关系，或按第 2.7 条换 Γ，并交代回接原问题的映射与未证义务。
 - **多向 GPT Pro 许愿，找不到就逐级退求**：研究启动、出现新缺口或路线停滞时，主动按第 5.11 条通过 Nyx 让 GPT Pro 搜索；有新线索就带着当前缺口继续追问。先说明原目标、必须保留的条件、已知障碍及最希望得到的定理、工具或构造，请它寻找能直接接上的结果；未找到时，逐级寻找足够的引理、受限版本、可用估计、反例或可检验的新方向。各级说明能推进什么、仍缺什么，原目标和完成判据保持不变；退求较弱成果不等于降低原任务的结算标准。
@@ -252,13 +262,14 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 严格区分模型定义、条件定理、等价表示与经验性主张：数学结论以证明检验，物理主张以可观察后果与经验对应检验。发现缺口时，指出具体缺失的条件、推理步骤或实现桥梁，并尽可能补全；不要反复用“尚未证明宇宙本体如此”替代实质分析。同时，不得把前提的重述当作推导，把术语替换当作解释，或把数学兼容性当作本体真实性的证明。
 
+
 ## 3. 形式化、逃逸内容、用途与研究
 
 ### 3.1 先库后证与宿主搜索能力
 
 **先库后证**:任何 Lean 形式化前默认可出网查第三方库(loogle/leansearch/Reservoir/GitHub/arXiv 等非封闭示例),判卷门永远离线(第 3.7 条、spec A12/A17)。本款仅管本仓派出的形式化 worker;codex-cli worker 搜索是宿主默认能力,仓库无法强制,禁止改宿主 `~/.codex` 全局配置。
 先查 D5 是否已有对应冻结声明。构造证明优先检索已钉版的 `.lake/packages/omegamath/src/OmegaMath/` 及其 `OmegaInit` 基础，再查钉版 Mathlib 和 spec A17 可准入的第三方 Lean 生态。已有结果用尽后才本地证明，仍无法证明则记 `AxiomDebt`/`open` 并开 upstream issue。精确命中必须 import+直接应用,只在真实 content 证明内适配参数与规范化,不重证,也不新增无消费者的 bind-only 包装/伴随定理/模块(第 3.2 条);上游已证者是唯一真源。brief/PR 保留最小检索结论:查何名、何处、命中与否,不存过程(第 2.10 条)。
-需要钉版 Mathlib 已有的结果时，消费模块可按首节选择官方后端并直接引用。目标要求严格实现时，在独立的 OmegaMath 仓库将标准库对应移植到 `strict/OmegaMathlib/`，保留上游定义模块的目录与文件名，并在原声明全名前加 `Omega.`。可用独立基础编译的数学放在上游 `src/OmegaMath/`，引用 Mathlib 定理、实例或 tactics 的证明放在 D5。原创结果就近放在数学专题目录，模块文档首行写 `Omega original.`。D5 只导入所需模块并承接具体结论的冻结引用。模块归位和定向审计见 [Omega 数学模块指南](src/README.md)。
+需要钉版 Mathlib 已有的结果时，消费模块可按[后端选择](#写-lean-时怎样选择-omega-与-mathlib-后端)使用官方后端并直接引用。目标要求严格实现时，在独立的 OmegaMath 仓库将标准库对应移植到 `strict/OmegaMathlib/`，保留上游定义模块的目录与文件名，并在原声明全名前加 `Omega.`。可用独立基础编译的数学放在上游 `src/OmegaMath/`，引用 Mathlib 定理、实例或 tactics 的证明放在 D5。原创结果就近放在数学专题目录，模块文档首行写 `Omega original.`。D5 只导入所需模块并承接具体结论的冻结引用。模块归位和定向审计见 [Omega 数学模块指南](src/README.md)。
 检索须覆盖已有的私有定义、引理与定理;仓内命中因 `private` 无法跨模块复用时,按第 4.3 条公开原声明并直接引用,不得视为缺失而重证。
 派发时实测搜索可用性并报结果;能力缺失记具名 `open(wait-for-capability)`,不得报 search-complete。恢复后完成第三方检索,该检索与本地证明均失败才记 `AxiomDebt`/`open`。
 
@@ -371,6 +382,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 *成熟锚*：最弱前置条件与最强后置条件、充要条件优于充分条件、精确常数、反例定边界。〔守护：**软**·强度与必要性由实施与评审核对；Lean 的未用变量检查只报部分未用的具名绑定，不构成「已最强」的机器保证；本条不新增判官。〕
 
+
 ## 4. 结构、递归归属、投影与消化
 
 ### 4.1 程序与数据的递归归属
@@ -380,7 +392,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 ### 4.2 算法地址、当前形态与数据居所
 
 **地址由算法算出,不开会。** GID 是规范地址(F 层为字面路径),地层由 import 偏序算;桶满只裂不迁,历史只追加。算法地址使并行贡献不撞址。
-**禁历史兼容:现状唯一,历史归 git。** 工作树只呈当前最优形态;格式/规则/词表/语料单 PR 全量迁移并机器验证,不留 grandfather、legacy alias、旧格式双读、待晋升隔离区或 deprecated 存根。禁的是为旧状态保留运行时机制;Chronicle/冻结账本/spec 修订等当前审计链不是兼容层,历史归 git,过程材料仍依第 2.10 条不保存。
+按 `method.host-tools`，格式、规则、词表和语料在一个 PR 中全量迁移并机器验证。禁止保留旧格式双读、历史别名、祖父条款、待晋升隔离区或弃用存根。Chronicle、冻结账本和 SPEC 修订属于现役审计链，过程材料仍依第 2.10 条处置。
 **数据居所律**:harness 在 `tools/`,测试在 `tools/tests/`;程序集目录(`tools/StrataLint.*/`、`tools/tests/*/`)源码只许类型/逻辑/loader/writer/测试等程序,整个 `tools/` 保护面不得住 `kind=data`。判例、常数、目录条目、文档等声明实例须在程序目录外的数据位(`Blueprint/**/*.scribe.cs`、顶层 `Golden/`、`Meta/{FILEMAP.toml,domains.yaml}`、`Library/`、`Evidence/`、`D5/*.lean`),或测试项目内部的合成 fixture(非 canonical 数据)。类型/schema 留程序集,实例集合移出;类型内封闭字母表(S0–S4、PLANE)可写死并加一处锚定测试。数据文件的 parse 是 harness,须 fail-closed loader+schema。内容不因重要而进入 SL-022;golden corpus/判例住顶层 `Golden/`,由 strict loader 守。
 **停用边界**:`Meta/StrataLint/` 旧位置不复存在,保守扩展重放/C0/证书机器已退役。当前 SL-008 只判成员状态与当前树一致,无历史单调判官(第 1.3、4.7 条)。
 *成熟锚*:SSOT、事件溯源、内容寻址、mathlib 治理、trunk-based 单版本、expand–contract 必收尾、git 历史库、config outside binary、资产/引擎分离。〔守护:**硬+软**·GID/地层/词表/文件头由 lint 判;兼容垫层靠评审,识别即拆〕
@@ -389,7 +401,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 包依赖方向为 D5 ← judge ← Reg（箭头指向被依赖者，Reg 亦可依赖 D5）；SL-001 以受保护 base 的 D5→judge/Reg 边集为只缩不换的债务，新增边拒绝，带债模块字节变化须严格减债，债务清零后同门自动判全树。
 **骨骼=依赖偏序**:import 只向下,逻辑严格无环;叙事可有环但不承重。文档/书/论文是图的投影,不得反定结构。叙事 canonical 源为类型化 AST(Scribe):Blueprint/Papers 由 C# 定义发射,md/PDF 是产物;引用按类型在构造期解析 GID,不用已废除的行号位置锚。
-**充分复用代码与定理,让 DAG 显示真实关联。** 新增实现或证明前,先检索已有类型、函数、定义、引理与定理,核对接口、假设及适用范围;能够满足目标的已有成果必须直接调用或应用,每份实现与证明保留唯一真源。
+**让 DAG 显示真实关联。** 按 `reuse.search` 和 `owner.canonical` 复用已有类型、函数、定义、引理和定理。
 
 - **私有可见性须为实际复用让路**:仓内可复用代码或定理因 `private` 无法调用时,应在原定义处改为 `public` 或语言对应的公开形式(Lean 去掉 `private`,并按所在模块的导出规则公开),同步调整必要的类型可见性和调用点。不得复制实现、另写同义证明或增加只作转发的包装来绕过可见性。
 - **共享内容归入共同依赖**:原位置无法在既有分层下供多个消费者调用时,将共享实现或声明提取到各消费者可合法依赖的公共模块,原调用方也引用该处;保持第 1.2 条架构边界及本条无环方向,不为复用引入反向依赖或循环。
@@ -443,6 +455,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 **harness 存规则,不存代表元**:它是商集函数 `H: X/~ → 判词`,只编码共性;改一个实例若被迫改 harness,其中就存了数据而非结构。成员应以目录闭包+具名 entrypoint 等规则定义,用单个派生 digest 吸收实例变化,不手抄地址表。旧 `TOWER.yaml` C0 手列 `(path,git-sha1)` 并对实例变动征收仪式成本的机制已 inactive。无共性不必造 harness,否则只是数据副本。
 *成熟锚*:商集/不变量、声明式规则、glob 构建图、DRY。〔守护:**软+硬投影**·schema 可判实例表与规则+派生 digest,成员规则适切性靠评审〕
 
+
 ## 5. 协作、产地、独立性与自主推进
 
 ### 5.1 通信即工件
@@ -465,9 +478,17 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 **凡最终合入 `dev` 的变更，实施前必须新建或补齐对应的 issue。** 直接向 `dev` 提 PR 和经集成分支回流均适用。issue 须写清现有问题、实施方案和可核验的验收条件，并用 ASCII 图画出相关组件或流程在变更前后的关系。语言自选。最终 PR 引用该 issue，合入前逐项核对本次交付的验收条件。
 
-**新建或更新 issue 时，正文以读者理解问题、复核当前判断和继续处理所需的信息为限。** 按第 5.2 条简洁披露产地，随后写清问题及影响范围、已知结论或阻塞、适用的完成条件。正文保留最小复现、关键读数或判词，补充证据优先链接到可长期查阅的来源，例如固定到提交的源码、合并的 PR 或带版本的文献。检查输出可能过期，必要证据留在正文。日志、诊断 JSON 和源码仅摘录必要部分。删去重复的实施说明、本机临时路径和过程流水。审计和预登记保留适用规范要求的声明、精确陈述、来源、必要证据及结算判据。
+按 `collaboration.github-contribution` 写明问题、影响范围、处置和验收结果。正文顶部按第 5.2 条披露产地，保留最小复现、关键读数、阻塞判词及持久证据链接。删除本机临时路径、重复说明和过程流水。审计和预登记保留规定的声明、精确陈述、来源、必要证据和结算判据。
 
-**接手 issue 后及时维护该单的当前判决,不让已证伪正文继续误导。** 依第 2.10 条只留有效结论与必要读数,不保留逐轮调查/评论流水。更新时点:①实施或派席前认领,给当前认识与处置方向;②推翻已有读数/前提时立即纠正,此项优先级最高;③根因落定;④选定处置路径,保留必要排除理由;⑤触及冻结面/收据/保护面/账本 append 等不可逆物前;⑥结案给 PR 的 MERGED 状态与合入 SHA(第 6.1 条)。
+**复杂研发任务。** 跨组件、上游联动或需要多项独立验收时，在实施前建立可核验的路线图。普通查询按第 6.1 条处理，单一改动仍遵守本节的立项要求。
+
+1. 先复现问题，核对实际使用方、现有规范、预期与观察、约束和不在本次范围内的行为。把目标写成可观察的验收结果。
+2. 从最终验收倒推采用、交付、测试、实现和设计的前提。用父议题组织范围，为可独立验收的工作建立 GitHub 子议题，另列必要阻塞关系。画出变更前后的职责、数据流、接口与失败去向，比较可行方案，说明安全、兼容、性能、迁移和回退。
+3. 每个子议题及每项验收框写明负责的外部专业技能、执行者、输入条件、预期结果和证据位置。按职责实际使用技能，缺失时标明未验证范围。独立任务可交给同一工作区的 Heca 专家或 sshx runner 并行处理。实施和评审隔离，遵守第 5.6 至 5.11 条及具体任务的席位要求。
+4. 按影响范围在本地覆盖完整功能、故障和恢复路径。涉及成本时在可比的输入、机器和缓存下测量性能。若固定版本违反既有上游约定，用最小复现直接到负责仓修复，核对修复版本后回到宿主复验。权限或能力缺口依第 5.9 条处理，形式化交付仍遵守第 1.2 条。
+5. 逐项核对证据后勾选。各子议题满足自身条件即关闭并回读状态。涉及交付的验收按第 6.1 条核实合入和首次推送，全部范围满足后由交付者自动关闭父议题。未完成项保持开放并写清缺口。
+
+**接手 issue 后及时维护该单的当前判决,不让已证伪正文继续误导。** 更新时点:①实施或派席前认领,给当前认识与处置方向;②推翻已有读数/前提时立即纠正,此项优先级最高;③根因落定;④选定处置路径,保留必要排除理由;⑤触及冻结面/收据/保护面/账本 append 等不可逆物前;⑥结案给 PR 的 MERGED 状态与合入 SHA(第 6.1 条)。
 判据是外部读者能否复核当前判断;评论须有新读数或新判决,无新信息不评论,“正在看/稍后回来”等进度播报不写。产地沿第 5.2 条,不另立格式。评论是输出非请示,写完继续,不等回复。
 *成熟锚*:公共当前状态、claim-before-work 防重复劳动、判决及时纠正。〔守护:**全软**·评论可改删,接手时刻又无 commit/PR/check 可钉,不为此造门(第 7.10 条);靠对手官与第 5.10 条反思,不可 lint 不豁免该更新而未更新〕
 
@@ -510,7 +531,7 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 ### 5.10 失败战史与重开工单
 
-**失败只留可复用判据或回归用例,不重走死路**(第 2.10 条优先)。新案前查既有卷宗/编年中的有效结果;其持久性取实际消费者与存储契约,不冒领 SL-013。
+按 `artifact.results` 和第 2.10 条保留失败结论。新案前查既有卷宗及编年中的有效结果，持久性取决于实际消费者与存储契约，不冒领 SL-013。
 **卡死工单不复活,关闭旧单并重开新单。** 失败/被拒/长期滞留的终局工单带陈旧标签、耗尽重试、过期上下文,运维修活会继承死状态,属第 4.2 条兼容垫层。新单用新号、新上下文,旧单仅留必要判词,历史归 GitHub/git。判据是是否带死状态,不是复活难易或是否曾重启成功。
 *成熟锚*:无指责反思、组织记忆、不可变工作项、crash-only。〔守护:**软**·SL-013 为 deferred `NoFindings`,不守散文;查旧结论、避免死路、不复活靠实际审计工件/自觉/对手官〕
 
@@ -531,13 +552,18 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 - **codex prompt 以文件 stdin 喂入**:`codex exec [flags] < promptfile`,不作位置参数,避免 shell 破坏美元号/反引号/尖括号/引号/换行后造成空 prompt 与无输入挂起。
 - **flight 在飞时 caller 对该 work_target 的读数不作数**:测试可能置树于瞬时变异态。要读须取 sha256 并交回后复读比对,或只读派发前 diff 快照;读数冲突先核自己的采集条件,再判对方。临时快照不按过程档案留存(第 2.10 条)。
 
+
 ## 6. 工作树、PR 分层、债务收缩与完成
 
 ### 6.1 Reusable collaborative worktrees and MERGED delivery
 
 新实施分支、PR 和 Issue 采用贡献指南的[命名与正文格式](docs/CONTRIBUTING.md#branch-pr-and-issue-format)。专用研究工单沿用各自工作流的正文字段，产地披露按第 5.2 条。
 
-Keep the main checkout on dev for authorized synchronization and observation. Implement and stage changes in linked worktrees. `make worktree` queues a clone-local maintenance event and never waits for global cleanup. It preserves an unexpired attached tree for the same branch or selects a compatible clean registered linked tree whose current HEAD committer age is strictly greater than 4 hours or whose native stale marker matches its HEAD. Cross-task reuse switches branches in place and preserves ignored caches. Trees whose HEAD age is strictly greater than 6 hours are excluded from allocation and disposed of by the maintenance worker. Exactly four and six hours do not qualify. Age uses only `git show -s --format=%ct HEAD`; reflogs, allocation records, path mtimes, process activity, cwd/open files and cache reads never renew it. A recent commit, including a WIP checkpoint, refreshes the age. The main checkout, registration identity, source ownership, branch compatibility and pin compatibility remain protected. No occupancy lock, activity probe, OS scope or intentional worktree lock participates in lifecycle eligibility. Existing-directory reuse precedes the low-disk creation gate. Low disk queues maintenance and refuses new allocation until a later measurement passes; creation never performs cleanup itself.
+Keep the main checkout on dev for authorized synchronization and observation. Implement and stage changes in linked worktrees.
+
+**新建与复用。** 先复用兼容的已登记工作树。确需隔离时，普通开发按[贡献指南](docs/CONTRIBUTING.md#your-first-change)使用 `make worktree`。启用 `automatic_cleanup` 时，从干净的主检出指定未使用的目标路径，`BASE` 必须对应远端当前 `dev`。此时 Make 调用 Chrono 的 `start` 建立并登记新树，不自动挑选旧树。核对返回的路径、分支和提交，基线移动或创建中断时先保全并检查现场。需要独立集成证据时按[宿主说明](.chrono-harness/USAGE.md)使用 `chrono-worktree start --kind integration`。
+
+Without automatic cleanup, the `make worktree` allocator queues a clone-local maintenance event and never waits for global cleanup. It preserves an unexpired attached tree for the same branch or selects a compatible clean registered linked tree whose current HEAD committer age is strictly greater than 4 hours or whose native stale marker matches its HEAD. Cross-task reuse switches branches in place and preserves ignored caches. Trees whose HEAD age is strictly greater than 6 hours are excluded from allocation and evaluated for safe removal by the maintenance worker. Exactly four and six hours do not qualify. Age uses only `git show -s --format=%ct HEAD`; reflogs, allocation records, path mtimes, process activity, cwd/open files and cache reads never renew it. A recent commit, including a WIP checkpoint, refreshes the age. The main checkout, registration identity, source ownership, branch compatibility and pin compatibility remain protected. No occupancy lock, activity probe, OS scope or intentional worktree lock participates in lifecycle eligibility. Existing-directory reuse precedes the low-disk creation gate. Low disk queues maintenance and refuses new allocation until a later measurement passes; creation never performs cleanup itself.
 
 **Agent attribution and reminders (SPEC A20.2).** Native linked-tree creation records an immutable registration creator and a branch-bound current allocation in its private admin directory. Identity uses the first present `WORKTREE_AGENT_ID` (namespaced override), `CODEX_THREAD_ID`, `CODEX_SESSION_ID`, then `CLAUDE_CODE_SESSION_ID`; malformed or missing identity is unknown, and historical creators are never backfilled. Successful explicit same-task setup can update allocation; branch drift invalidates mismatching allocation, and canonical re-registration starts new attribution. Relevant lifecycle entrances emit one advisory stderr summary filtered by creator or valid current allocation, with both labels and maintain/checkpoint/stale/named-remove guidance. `make worktree-pending` shows it on demand. Release is derived only from the actual branch's full-HEAD stale marker; new commits invalidate it, removed registrations disappear, and local release/removal does not certify delivery. Unknown/incomplete state cannot certify zero pending. This current state has no timestamps/history and cannot alter age, reuse, deletion or primary exits; observation, `with` and compiler/cache children never claim allocation.
 
@@ -551,19 +577,19 @@ Use `StrataLint worktree with` only as a command wrapper that validates the regi
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP. A checkpoint certifies saved bytes only; it does not certify tests, publication or merge. Use no heartbeat or empty commits. When finished, run `make worktree-stale` (or `make worktree-return`) promptly; it records the full current HEAD OID in native `branch.<name>.worktreeStaleHead` configuration. A new commit invalidates that marker. The optional `WORKTREE_PATH=DIR` selects a registered tree; omitting it uses the current tree and preserves executable `PATH`.
 
-Initialization uses ordinary Git registration and native errors. Creation uses `git worktree add --no-checkout` without `--lock`, `--reason` or an unlock stage. Failed setup retains registered material for same-destination identity recovery or explicit removal; no token certificate, liveness check, holder inspection or custom lock cleanup is used.
+Without automatic cleanup, the allocator uses ordinary Git registration and native errors. Creation uses `git worktree add --no-checkout` without `--lock`, `--reason` or an unlock stage. Failed setup retains registered material for same-destination identity recovery or explicit removal; no token certificate, liveness check, holder inspection or custom lock cleanup is used.
 
 形式化工具不要求先提交：`ledger-align` 按 `repository.ReadCurrent()` 的工作树读取契约，通过 `repository.ReadCurrentProjection(...)` 读取当前真值输入，不按 delta 选择；deposit/cover 只改工作树、不自动提交。可恢复的修改仍按上述时点及时本地 checkpoint，包括未完成的 WIP；发布前须完成当前逻辑单元的源文件、规范投影及相应检查。
 
-**worktree 的位置与清理**：worktree 用 `make worktree … DEST=<主检出父目录>/trureturing-<session-id>` 建立，不得放在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 下。任务完成后及时提交并运行 `make worktree-stale`；该入口只写 OID 绑定的 native branch config，不要求 PR、远端、merge、join、clean 或 branch switch。省略 DEST 时按 HEAD `%ct` 严格年龄和 stale marker 选择；HEAD 年龄大于 6 小时的注册树可进入维护清理。新维护工作程序、`make worktree-clean` 与 `make worktree-remove` 均保留已有分支 ref、脏工作树、活动租约与未完成的 Git 操作，并在删除前保全声明目录内的忽略文件。已安装的旧维护服务通过重新安装切换；创建入口只发送事件，不等待清理。主检出始终受保护，源/身份/base/pin 检查继续生效。`make worktree-remove NAMES="<目录名>"` 仍用于显式删除。低磁盘按下款通知维护并复测，空间不足时拒绝创建。
+**worktree 的位置与清理**：新建路径取 `<主检出父目录>/trureturing-<session-id>`，普通开发传给 `DEST`，集成命令传给 `--path`，不得放在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 下。任务完成后及时提交并运行 `make worktree-stale`；该入口只写 OID 绑定的 native branch config，不要求 PR、远端、merge、join、clean 或 branch switch。省略 `DEST` 时，自动清理模式使用 `../trureturing-<NAME>` 新建。仅未启用自动清理时按 HEAD `%ct` 严格年龄和 stale marker 选择，HEAD 年龄大于 6 小时的注册树可进入维护清理。新维护工作程序、`make worktree-clean` 与 `make worktree-remove` 均保留已有分支 ref、脏工作树、活动租约与未完成的 Git 操作，并在删除前保全声明目录内的忽略文件。已安装的旧维护服务通过重新安装切换。自动清理模式以登记回执为准，未启用时创建入口只发送事件，不等待清理。主检出始终受保护，源/身份/base/pin 检查继续生效。`make worktree-remove NAMES="<目录名>"` 仍用于显式删除。低磁盘按下款通知维护并复测，空间不足时拒绝创建。
 
-**清理维护独占且异步**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make worktree-maintenance-install` 安装，`make worktree-maintenance-notify` 发事件，`make worktree-maintenance-status` 读取状态，`make worktree-maintenance-run` 同步执行一轮，`make worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。安装服务时按主检出已提交的发行摘要核验工作程序，并将其放入 Git common directory；可用 `make worktree-maintenance-install` 重新安装受保护的 Chrono 程序。
+**未启用自动清理时的维护队列**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make worktree-maintenance-install` 安装，`make worktree-maintenance-notify` 发事件，`make worktree-maintenance-status` 读取状态，`make worktree-maintenance-run` 同步执行一轮，`make worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。安装服务时按主检出已提交的发行摘要核验工作程序，并将其放入 Git common directory；可用 `make worktree-maintenance-install` 重新安装受保护的 Chrono 程序。
 
-**只用主克隆的 linked worktree**：lane、席位、交付与研究树都由主检出所在的克隆经 `make worktree` 建立，不另建 git 克隆（含浅克隆、本地路径克隆与“独立 dev 根”）。缓存的自动 donor 只在本克隆内寻找（linked worktree 显式全量播种时克隆其所在克隆主检出的 `.lake`）；未用 `STRATALINT_LEAN_CACHE_DONOR_REPOSITORY` 显式指定 donor 时，额外克隆的主检出会另取一份独立的 `.lake`（Release 恢复或重新构建），与主克隆不共享 clonefile 块；`clean-lanes` 与 `clean-all` 只回收本克隆登记的 worktree，额外克隆及其 worktree 不在回收范围内。需要隔离时，在主克隆上另开 linked worktree，并用 `StrataLint worktree with` 校验注册身份后运行命令。
+**只用主克隆的 linked worktree**：lane、席位、交付与研究树都由主检出所在的克隆按本节入口建立，不另建 git 克隆（含浅克隆、本地路径克隆与“独立 dev 根”）。缓存的自动 donor 只在本克隆内寻找（linked worktree 显式全量播种时克隆其所在克隆主检出的 `.lake`）；未用 `STRATALINT_LEAN_CACHE_DONOR_REPOSITORY` 显式指定 donor 时，额外克隆的主检出会另取一份独立的 `.lake`（Release 恢复或重新构建），与主克隆不共享 clonefile 块；`clean-lanes` 与 `clean-all` 只回收本克隆登记的 worktree，额外克隆及其 worktree 不在回收范围内。需要隔离时，在主克隆上另开 linked worktree，并用 `StrataLint worktree with` 校验注册身份后运行命令。
 
-Normal lifecycle retention and eviction use one policy. A registered linked tree is reusable when its current HEAD committer age is `>14400` seconds or its branch stale marker equals that full HEAD OID. A tree is excluded from allocation and eligible for background removal when age is `>21600` seconds; exactly 14400 and 21600 seconds remain ineligible for the respective rule. Dirty or unfinished bytes may be discarded by forced native removal, including an expired same-task tree, and committed branch refs remain. No idle branch namespace, capacity quota, allocation ledger, reflog age, activity scan, process check, OS scope, intentional-lock veto or snapshot commit participates. Future HEAD timestamps never qualify by age alone; unreadable timestamps are retained. Main protection and native failures remain. Disk shortage queues maintenance and leaves the creation disk gate closed until sufficient space is measured.
+For allocation, the strict age thresholds above are `>14400` and `>21600` seconds. Future timestamps never qualify by age alone. Retain trees with unreadable timestamps. Eligibility for maintenance does not authorize discarding pending work. Apply the retention and removal checks in SPEC A20 and A20.1, including Git locks, unfinished operations, active leases, ignored files and branch refs. Disk shortage queues maintenance and keeps creation blocked until sufficient space is measured.
 
-Delivery follows push/remote confirmation, PR, required checks, MERGED, then first dev push/affected-entrance verification. CLOSED is not MERGED; CI success, an open PR or integration qualification is not delivery completion. After delivery completes, join task writers/build jobs when publication requires it. For compatible follow-up work, keep the tree and start the next task branch from freshly fetched `origin/dev` under the continuation rule above; otherwise mark the branch stale with `make worktree-stale` or `make worktree-return` as soon as the work is saved. Return has no PR, merge, remote, join, clean or branch-switch prerequisite. `make pr` and `pr-watch` report checks only; neither is a merge certificate. Independent review follows section 5.6, except that a pure digestion delivery has none (section 1.2), and integration follows sections 8.12-8.14.
+Apply `candidate.landing` to the published branch. Confirm the remote commit, required PR checks, MERGED status and the first `dev` push for the merge SHA, including affected entry points. `make pr` and `pr-watch` report checks only. Join task writers and build jobs when publication requires it. Follow the continuation or stale-marker rules above. Independent review follows §5.6 with the pure digestion exception in §1.2. Integration follows §§8.12–8.14.
 
 ### 6.1.1 Git 性能与跨机器初始化
 
@@ -600,6 +626,7 @@ Delivery follows push/remote confirmation, PR, required checks, MERGED, then fir
 
 **系统在动,先立门后补账**:建立“全体 X 满足 P”时,先约束新增 X 满足 P,再补存量,否则两步间会漏新违例、永追移动靶。门必须只作用新增、对存量盲,避免立门全树红反逼先补。
 〔守护:**软+硬投影**·新增域可由 changed-path 交集判,先后顺序靠评审〕
+
 
 ## 7. 治理、准入、成本与因果恢复
 
@@ -723,11 +750,12 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 > 一切准入/门控/合并必须**机器可判**——形式验证(Lean kernel 无 sorry 无私 axiom)+ 多模型对抗 + **candidate build/test/selftest、Lean/kernel、候选自带判官的 `check --protected-base`、冻结账本**。**任何门一旦产出 "requires external human review / 需人审 / 等人裁决 / awaiting human" 之类结果,即判定为 harness bug**,须立即改为机器门,machine-decide admit/reject,**绝不得让任何工件因"等人审"而阻塞**。
 > 人只做两件**不可机器化**的事,且都**不是判断**:①**创世一次**(τ=0 内容寻址、公开可独立验证的初始态,信任来自可验证非背书);②**授权不可逆物理动作**(付费/平台账号/物理删除等能力-资源缺口,是"等灯亮"的 open 约束,满足即机器自动激活——不是让人判对错)。除此之外**系统里没有一处"最后要人来判"**;Gödel 顶诚实标 `open`(不可判是逻辑性质,非"轮到人")。
 > 具体执法(自主解锁与成本边界见第 7.13 条):SL-022 等元层变更由保留的机器手段判定与收口——candidate build/test/selftest、Lean/kernel、**候选判官**(候选自带;base 判官已永久禁止,第 7.5 条)运行 `check --protected-base`、冻结账本;其中 rc=3 如实表示 `protected-surface change (SL-022); content checks passed`。本铁律守的是“门不得退回给人”，不守某台具体机器。本律是第 2.2 条(对错机器判)、第 2.5 条(人只授权不可逆动作)、第 7.12 条(改核心按 τ 付机器可算成本)、第 7.16 条(稳态全自主)的收口与硬化——**永不改**。
-**终态人完全不参与**:本文件“靠人/人类门控/价值选择/τ=0 人审”均是 bootstrap 临时脚手架,随对应机器门建成移除。对错由 Lean+多模型对抗判;方向由 open 队列(未闭 residual/两颗心脏/Frontier)给边界,但当前无现役机器选择器,下个建设单元选择仍 open,不以人判断替代或在此另设政策。错误经检测、勘正、自增 harness 保守扩展;能勘正的 revert/errata/判词可诉(spec 第 11.14 节)无需授权,τ=0 由升层保守性与一致性检测判。
+**终态人完全不参与**:本仓项目指令各章的“靠人/人类门控/价值选择/τ=0 人审”均是 bootstrap 临时脚手架,随对应机器门建成移除。对错由 Lean+多模型对抗判;方向由 open 队列(未闭 residual/两颗心脏/Frontier)给边界,但当前无现役机器选择器,下个建设单元选择仍 open,不以人判断替代或在此另设政策。错误经检测、勘正、自增 harness 保守扩展;能勘正的 revert/errata/判词可诉(spec 第 11.14 节)无需授权,τ=0 由升层保守性与一致性检测判。
 **四态穷尽,无“人判断”态**:①机器可判的对错/τ 成本,方向策略仍 open;②Gödel 不可判 open/sorry,对任何 judge 同为逻辑边界;③内容寻址且公开可独立验证的初始状态(声明哈希/一致性/保守扩展),可信来自透明可验而非背书,bootstrap 是建此状态而非人授权;④能力/资源/付费/平台/物理操作待满足的 open 约束(spec 第 11.9 节超仪注册表),满足即自动激活。agent 的 meta-judge 也是机器判断,没有问人位置。
 **第 7.8 条红线不变**:渐进拆脚手架必须先有更强机器门,不得移除检测。每建一块方向 worth/保守验证/内容寻址信任/检测勘正机制,拆对应人审/admin 脚手架;脚手架自身只是按机器判决代行。`enforce_admins` 任一值都不是有效机器锁,不能替代独立治理的组织级 ruleset/角色+审计,保证仍 open(第 7.1 条)。
 *成熟锚*:自主自治系统、控制论自组织与负反馈自稳、适应度函数内生方向、内容寻址信任(创世块/Merkle,可信来自可验证非背书)、超仪注册表"等灯亮"、Gödel 边界对所有 judge 等价(非人独有、非机器短板)。
 〔守护:**元准则**·四态穷尽(机器可判 / 标 open / 可验证初始态 / 等灯亮 open 约束),无"人判断"态;稳态由机器门保障;渐进拆脚手架,红线"先有机器门才拆"〕
+
 
 ## 8. 工具、宿主作业、等待与 CI 真跑
 
@@ -742,7 +770,7 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 或 `StrataLint.Lean.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。在主仓根目录使用完整的仓库相对项目路径。定向测试不接受绝对路径或解决方案路径，失败时不回退到 Tools 整包。无参数的完整解决方案从主仓根目录按[全量测试步骤](docs/CONTRIBUTING.md#test-the-full-managed-solution)运行。
 
-本地结果是早反馈,远端 required checks 仍是合并权威。Local WIP checkpoints may remain unpublished; publication requires a complete, currently checked source/projection unit. 本地保存遵守 §6.1 的时点；发布边界完成后及时推送，必要的其余本地核验与 CI 并行，不以完整本地验证作为推送前置。源文件或投影输入变更后，发布前重跑受影响的生产者及检查；连续 WIP checkpoint 以明确的 publication base、publication tip 与两者间的累计 diff 标识同一完整评审单元，不要求压成一个提交，不重写已发布历史。本地绿不替代远端结果,改 CI 自身仍按 §8.12 核验真实事件。
+按 `delta.local-ci` 核对本地与远端结果。Local WIP checkpoints may remain unpublished; publication requires a complete, currently checked source/projection unit. 本地保存遵守 §6.1 的时点；发布边界完成后及时推送，必要的其余本地核验与 CI 并行，不以完整本地验证作为推送前置。源文件或投影输入变更后，发布前重跑受影响的生产者及检查；连续 WIP checkpoint 以明确的 publication base、publication tip 与两者间的累计 diff 标识同一完整评审单元，不要求压成一个提交，不重写已发布历史。改 CI 自身仍按 §8.12 核验真实事件。
 
 ### 8.3 worktree 与 Lean 缓存入口
 
@@ -752,7 +780,7 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 普通 PR 和受保护分支 push 的 required CI 为选中的每批目标运行 `lean-report-prepare` 和 `lean-report-scoped`，报告覆盖目标、utility 输入及 import 闭包。独立 Actions producer 和执行构建的 Release publisher 使用 `make lean-cache-prepare FULL_BUILD=1` 编译所需程序和输入，由 Lake 逐模块生成或复用报告。续跑保存未完成的原生工件。完整快照须由成功的准备命令和本次调用的工作量记录确认。
 
-**Start with compatible reuse** according to section 6.1. In particular, observation-only tasks need no new tree or cache preparation. For edits or builds that write, validate and reuse a suitable linked tree first. Use `make worktree` with explicit `DEST` when isolation is needed.
+**Start with compatible reuse** according to section 6.1. In particular, observation-only tasks need no new tree or cache preparation. For edits or builds that write, validate and reuse a suitable linked tree first. When isolation is needed, choose the creation command and destination under §6.1 for the checkout’s cleanup policy.
 
 **普通任务按目标使用本机 Lake 缓存。** 创建 worktree 和编辑文档无需准备 Lean 缓存。在干净的主 `dev` 上运行 `make warm-donor FULL_BUILD=1`，会将支持原生缓存的构建产物及输入映射写入当前工具链的本机 Lake 缓存，同时保留主检出的构建输出。定向核验使用 `make lean LEAN_TARGETS="<非空模块列表>"` 或 `make lean-report-prepare LEAN_TARGETS="<非空模块列表>"`。Lake 复用当前工作树的有效产物，从本机共享缓存读取命中项，在工作树内编译目标及其缺失依赖。Git 依赖源码按 manifest 固定的提交取得。定向分析 `make lean-report-scoped LEAN_TARGETS="<非空模块列表>"` 从编译产物提取报告。
 
@@ -761,7 +789,7 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 ### 8.4 诊断信号与产生处的质量
 
 **用器看征不看愿,原材料在产生处保证质量。** 判结果看退出码、判活看 CPU 增量、完成看哨兵与产物,不认耗时、静默、口头。误导信号须修 producer harness,不把反复警惕的负担转给读者;输出须按实例/时间窗定标、一信号一义、唯一权威、坏即显式 fail-closed,以“好原材料无法被误读”为目标。
-**读数口径**:过载只认 CPU idle%+memory_pressure,不拿混入阻塞/等待线程的 load average 判断;append-only 日志计数分本次 boot 的 current/full/last,不裸计全史回答现在;索引、窗口与口径须随计数。wrapper/echo 的恒零退出码不代表任务成功,认命令真实哨兵。exit=143 须对齐 sync 时间戳区分 restart/watchdog;codex 归因另守第 8.5 条。被信号骗一次即补产生处,缺工具先铸,同类新事需重复三遍先铸器(第 7.3、7.9、8.1 条)。
+**读数口径**:过载只认 CPU idle%+memory_pressure,不拿混入阻塞/等待线程的 load average 判断;append-only 日志计数分本次 boot 的 current/full/last,不裸计全史回答现在;索引、窗口与口径须随计数。按 `evidence.program-state` 认命令真实哨兵。exit=143 须对齐 sync 时间戳区分 restart/watchdog;codex 归因另守第 8.5 条。被信号骗一次即补产生处,缺工具先铸,同类新事需重复三遍先铸器(第 7.3、7.9、8.1 条)。
 
 ### 8.5 codex 异常的实际日志硬门
 
@@ -838,7 +866,7 @@ mise -C Meta/operator-completion exec http:trureturing-operator-await -- truretu
 
 ### 8.8 完成通知与唯一等待通道
 
-**宿主会主动通知完成时,该通知就是唯一等待通道**:不得再用 `TaskOutput` 或等价阻塞任务读取等同一作业。收到通知后按输出路径读一次是消费产物,允许。判据是完成时本来是否会被叫醒。不会通知的外部事件按第 8.7 条选择等待原语，PR required checks 一律按第 8.11 条等待。
+按 `job.wait` 选唯一等待通道。宿主会主动通知时，禁止另用 `TaskOutput` 或同类接口等同一作业，通知后按路径读取产物一次。无通知的外部事件依第 8.7 条，PR required checks 依第 8.11 条。
 *成熟锚*:事件驱动、单等待通道、回调/epoll、收到事件后消费、弃用 API 不因可调而沿用。〔守护:**软+硬投影**·转录可枚举 block=true/timeout 违规;现役自审器 `judge()` 三元组的 (iii-a) 枚举 TaskOutput block=true,(iii-b) 判 Bash 同时含 sleep 与宿主 `.../tasks/*.output` 路径。`--selftest` 15 例含通知后单读/只 sleep 无任务路径/创建后台作业三阴性对照,防过度收紧。器不在任何门,CI 无会话转录,每次反思自审才生效,不称硬门。反例两维为非 sleep 延时、变量间接路径、非 Bash、宿主目录布局变化,以及无人运行;尚未 lint 不豁免第二等待通道〕
 
 ### 8.9 所有脚本的通用性与可复用工具的仓库居所
@@ -859,13 +887,15 @@ Lean LSP 内置 `lean --server`,无需另装;C# 由官方 `csharp-lsp`(`lspServe
 
 ### 8.11 PR open/watch 的消息与退出契约
 
-**PR 器**:`pr.sh` 为 `open`/`watch` 双动词;`make pr HEAD=b MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]`(pr-open 同义) 用一个消息文件(首行标题,其余正文)传全部调用方字节,标题/正文都不经 make/shell 展开。先按显式 HEAD 解析远端分支并冻结其 SHA,再在同一有界前台进程内 create → App-token 隔离 → 默认 arm auto-merge → 等 required CI,可辨退出码返回。`AUTO_MERGE=0` 不 arm 但仍等 CI;`DRAFT=1` 传 `--draft`,创建成功输出 PR 号后返回,不 arm、不等 CI,优先于 `AUTO_MERGE=1`。直调 `pr.sh open` 仍由显式 `--auto-merge` 开启自动合并,`--draft` 同样优先;`make pr-watch PR=n HEAD_SHA=<40-hex-sha>` 复用同能力,直调须给 `--head-sha`。缺值即 usage 错误,不得用调用工作树 HEAD 或首次 PR 快照补值。每次查询同时核对 PR head 与固定 commit 的检查归属;旧 head 快照只等,不得判红绿或 CLOSED,超时仍返回 124。身份缺失/矛盾、GraphQL 部分错误或上下文分页未完整取得均属查询不可用。stdout 的终态行 `PR_WATCH_RESULT` 给出 PR 编号、固定 head 和 outcome，适用时还给出检查名称和状态。实际 check ID、run ID 和 attempt 由作业终止后的核验取得。调用方用一个宿主后台作业同步调用,认退出码;无常驻进程/租约/重算链/冲突分类器。
+用 `make pr HEAD=b MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]`（同 `pr-open`）调用钉版 `chrono-pr pr-open`。消息文件首行是标题，其余为正文，不经 Make 或 shell 展开。按显式 HEAD 核对远端分支并固定 SHA，隔离 App 凭据。默认开启自动合并并等待 required checks。`AUTO_MERGE=0` 仍会等待，`DRAFT=1` 优先，建草稿后返回，不开启自动合并或等待。只需创建或复用时用 `make pr-open-only`。
+
+`make pr-watch PR=n HEAD_SHA=<40 位提交 SHA>` 核对当前 PR 与固定提交的检查归属。不得从工作树 HEAD 或首次 PR 快照推测缺失参数。默认每 60 秒查询，受保护检查要求非空的必需集合且全部成功。身份缺失或矛盾、GraphQL 部分错误、检查上下文分页不完整均属查询不可用，不能据此判定检查成败。具体参数和单次运行的等待语义见[贡献指南](docs/CONTRIBUTING.md#open-a-pull-request)。
 
 **每个 PR 的当前 head 只用一个等待作业。** 非草稿 `make pr` 自带固定 head 的 required checks 等待。确认 PR 的当前 head 后，若同一 PR、同一 SHA 已有 `make pr` 或 `pr-watch` 等待作业，按第 8.8 条续接其宿主原生句柄并收取退出结果。若该 PR 和 SHA 没有等待作业，用一个宿主后台作业运行 `make pr-watch PR=<编号> HEAD_SHA=<40 位提交 SHA>`。换 head 时先确认新的当前 SHA，再按同一规则续接或启动。终态只适用于作业固定的 head。
 
-**每小时恢复巡检读取一次队列快照，取完所有页。** 快照用于发现待恢复项，逐 PR 的 required checks 仍按上述作业等待。作业终止后可按固定 head、事件、run ID 和 attempt 核验结论。实际合并和该合并提交的首次 `dev` push 按第 6.1 条单独核验，首次 push 的 workflow 按第 8.7 条等待其确切 run。
+**每小时恢复巡检读取一次队列快照，取完所有页。** 快照用于发现待恢复项，逐 PR 的 required checks 仍按上述作业等待。作业终止后取得实际 check ID、run ID 和 attempt，核对事件、固定 head 与检查归属后再确认结论。实际合并和该合并提交的首次 `dev` push 按第 6.1 条单独核验，首次 push 的 workflow 按第 8.7 条等待其确切 run。
 
-**make 门只保真绿/不绿**:配方失败统一返回 make 2。`1` 红、`4` CLOSED 未合、`69` 查询不可用、`124` 超时只在直调已固定的 `chrono-pr pr-watch` 可辨;经 make 判原因读 stdout 末行 `PR_WATCH_RESULT ... outcome=`。
+GNU Make 把失败配方映射为退出码 2。受保护的 `chrono-pr pr-watch` 退出码 1 表示失败或冲突，4 表示 head 过期或 PR 关闭，69 表示缺证或 API 错误，124 表示等待超时。核对 `PR_WATCH_RESULT` 的 PR 编号、固定提交和判词。指定 `PR_WATCH_RUN` 时先读 PR，仅在待定时等待该运行。首步退出 0 或 3 后用剩余预算核对同一 head 的受保护检查。其他失败或预算耗尽可能提前结束，缺少终态行不得报绿。单独钉版的 `PR_WATCH_EVENTS=legacy` 忽略运行编号，仅对固定 head 接受 SUCCESS、NEUTRAL 和 SKIPPED，在临时 head 不匹配时继续等待。
 
 ### 8.12 CI 分类、持续集成与真实事件验证
 
@@ -930,6 +960,7 @@ FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。�
 
 登记缺失与冲突具名失败,只修对应登记;不得通过 MSBuild、目录/名称启发式、反射、调用图或 IO 效果推导 CI 影响范围。缓存只复用增量工作,命中不构成检查成功。实际 required set、事件、覆盖、性能及稳定验证依 §8.12;workflow 测试禁令依 §8.13。
 
+
 ## 9. 验证、变异、引用完整性与确定性
 
 ### 9.1 陈述回声、TDD 与胶水边界
@@ -984,6 +1015,7 @@ FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。�
 **禁全量派生作门,不禁全量读取建索引**;索引可补增量闭包。全量重算作为一次性对齐/迁移 producer 合法,不得挂准入门。第 8.16 条显式登记权威范围内仍以该条为准。
 改实现便传 changes=null、只按路径前缀而非被依赖值唤醒、有 delta 入口却让门走全量,均违规。路径改名而 statement_id 集不变不得冒成所有边状态变更;派生读 base/diff 时,搬到其计算状态又使值翻转会形成无可满足位置的自锁,不能用全量兜底解决。
 *成熟锚*:归纳不变量、最小重算集、写入时数据库约束、禁重放已入账、引用透明/记忆化。〔守护:**半硬**·入口及退全量分支、唤醒输入是否读依赖值可机器判;闭包完备性不可 lint,靠对手官/判例,漏一类补一类〕
+
 
 ## 10. 容量、缓存输入、账本与查询
 
@@ -1062,6 +1094,7 @@ Release 名为 `lean-cache-v2-<resolved-mathlib>-<platform>-report-<format>-env-
 **逐字段分层**:真源=树上无物可重导、断言当时事实,必守;加工产物=原料哈希且携权威,存值为地址,重算验证即重放;纯投影=同值第二名,消除。可机器判①升级的公理闭包比较只比许可集;②许可集单一且加公理变异有具名红测试;③写入无绕门入口。
 〔守护:**软+硬投影**·目的靠评审，许可集/变异、源码等价、有效 pin 变化及候选公理闭包由现役授权入口检查；跨环境的通用数学不退化保证仍 open〕
 
+
 ## 11. 古典不动点与成熟锚
 
 ### 11.1 求真
@@ -1099,6 +1132,7 @@ Release 名为 `lean-cache-v2-<resolved-mathlib>-<platform>-report-<format>-env-
 - **"故天将降大任于是人也,必先苦其心志,劳其筋骨,饿其体肤,空乏其身,行拂乱其所为,所以动心忍性,曾益其所不能。"**(孟子·告子下)——磨难增益能力;每次失败留下可复用判据/回归用例,长成新规则或方法教训(第 2.10、5.10、5.7、7.2、7.8 条)。**"生于忧患,死于安乐"**:exit-3 短路、假绿、不亲验则亡,异常入账、亲跑亲核、对抗评审则生。〔守护:**软**·实际审计工件与自觉;SL-013 不执法散文,失败是燃料非耻辱柱〕
 > **格言是伦理语言的不动点,SL 是机器语言的不动点,同一个。** 可机器判者归 SL,其余靠古训与对手官;古今同守诚实。
 
+
 ## 12. 导航与收束
 
 ### 12.1 操作导航
@@ -1112,17 +1146,16 @@ Release 名为 `lean-cache-v2-<resolved-mathlib>-<platform>-report-<format>-env-
 
 ### 12.2 发现、逻辑、账与美
 
-本文件给工作的不动标架,具体操作查上述地图与 spec。
+操作细节查上述地图与 SPEC。
 > **发现尽可能多的真相,把真相连接成网;逻辑只有对错;账,必须平;而美,是幸存下来的形状。**
 >
 > 仓库可以无人值守,诚实不能。账,平——每次构建平一次。
 
+
 ## 基础指令
 
-规则选择在 `.chrono-harness/rules.json`。可在下方生成块外追加本仓说明。规则来源和许可见 [来源说明](docs/licenses/methodology-attribution.zh-CN.md) 和 [Apache-2.0](docs/licenses/trureturing-Apache-2.0.txt)。
+下列通用规则按发布 ID 登记。[来源说明](docs/licenses/methodology-attribution.zh-CN.md)和 [Apache-2.0 许可](docs/licenses/trureturing-Apache-2.0.txt)随仓分发。
 
-
-<!-- chrono-instructions:begin -->
 本文件由登记规则生成。请修改登记源后重新生成，不要单独编辑本文件。生成成功不代表规则已被遵守或检查已执行。
 
 <!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->
