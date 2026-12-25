@@ -170,7 +170,7 @@ install-base-reg-interface:
 	  [[ "$$blob" != "$$current" ]] || exit 0; \
 	  case "$$blob" in \
 	    eee8817441f53218219a5846994eb42a47cd9f3e) blob=964f24b7913370dd0a4c539c7c68f0382bdb5048 ;; \
-	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8) ;; \
+	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8|2813d0b18479b20cf01f39a17e4306782fa2c83f) ;; \
 	    *) echo "unregistered base Reg inventory pin: $$blob" >&2; exit 2 ;; \
 	  esac; \
 	  work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
@@ -301,13 +301,7 @@ else ifneq ($(filter 1,$(lean_custom_v4) $(lean_candidate_v4)),)
 else ifeq ($(lean_publish_with_tools),)
 	@MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/public-cache-preflight exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" trureturing-compiler-publication public-production-preflight "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
 else
-	@if [[ "$$LEAN_CACHE_MODE" == verification && "$$LEAN_CACHE_PUBLISH_ONLY" == 1 && "$$LEAN_CACHE_INDEXED" == 1 && "$$LEAN_CACHE_PUBLISHER" != bundle ]]; then \
-	  MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
-	    exec mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" \
-	      trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; \
-	fi; \
-	exec /bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
-
+	$(error $(component_required))
 endif
 
 ifeq ($(LEAN_COMPILER_CACHE),bundle)
@@ -337,22 +331,14 @@ else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
 
-ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
-lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- $(env_in_directory) "$(CURDIR)" trureturing-lean-slot run
-endif
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped: report_inspector := $(if $(protected_report_inspector),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
 ifneq ($(or $(protected_report_inspector),$(report_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(report_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
-else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
-	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@$(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
-		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
-		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
-		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
+	$(error $(component_required))
 endif
 
 ifneq ($(strip $(LEAN_TARGETS)),)
@@ -693,11 +679,12 @@ pr_open_command = mise exec http:chrono-pr -- chrono-pr pr-open --config .chrono
   $${PR_OPEN_REPO:+--repository "$$PR_OPEN_REPO"} $${PR_OPEN_BASE:+--base "$$PR_OPEN_BASE"} \
   $${PR_OPEN_TIMEOUT_SECONDS:+--api-timeout-seconds "$$PR_OPEN_TIMEOUT_SECONDS"}
 
+pr-open pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),60))
 pr-open:
 	@$(pr_open_command) --watch-receipt \
 	  $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge)) \
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
-	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
+	  --interval-seconds "$$WATCH_INTERVAL"
 
 define pr_open_only_filter
 import json
@@ -734,7 +721,6 @@ pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
 pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
 pr-watch: export WATCH_BASE := $(if $(PR_OPEN_BASE),$(value PR_OPEN_BASE),dev)
 pr-watch: export WATCH_REPOSITORY := $(if $(PR_OPEN_REPO),$(value PR_OPEN_REPO),the-omega-institute/trureturing)
-pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
 pr-watch: export WATCH_API_TIMEOUT := $(if $(PR_OPEN_TIMEOUT_SECONDS),$(value PR_OPEN_TIMEOUT_SECONDS),60)
 ifeq ($(PR_WATCH_EVENTS),legacy)
 pr-watch:
@@ -745,7 +731,16 @@ pr-watch:
 	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 else
 pr-watch:
-	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"} --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+	@args=(--pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --api-timeout-seconds "$$WATCH_API_TIMEOUT"); \
+	if [[ -n "$$PR_WATCH_RUN" ]]; then \
+	  [[ "$$WATCH_TIMEOUT" =~ ^[0-9]+$$ ]] || { echo "Invalid PR watch timeout" >&2; exit 2; }; \
+	  SECONDS=0; status=0; \
+	  mise exec http:chrono-pr -- chrono-pr pr-watch "$${args[@]}" --run "$$PR_WATCH_RUN" --timeout-seconds "$$WATCH_TIMEOUT" || status=$$?; \
+	  case $$status in 0|3) ;; *) exit "$$status" ;; esac; \
+	  WATCH_TIMEOUT=$$((10#$$WATCH_TIMEOUT - SECONDS)); \
+	  (( WATCH_TIMEOUT > 0 )) || exit 124; \
+	fi; \
+	mise exec http:chrono-pr -- chrono-pr pr-watch "$${args[@]}" --protected-receipt --interval-seconds "$$WATCH_INTERVAL" --timeout-seconds "$$WATCH_TIMEOUT"
 endif
 
 gate: | install-base-reg-interface

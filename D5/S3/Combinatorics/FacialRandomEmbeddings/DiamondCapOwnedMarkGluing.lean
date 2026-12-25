@@ -142,7 +142,7 @@ private theorem cyclic_ownedMarkCount_of_zero_caps {n : ℕ} (word : Fin (n + 2)
   simp [exteriorKind, h]
 
 /-- Exterior type arranged by cap sector for factoring the weighted sum. -/
-private def sectorExteriorKind {n : ℕ} (word : Fin (n + 2) → Fin 64)
+def sectorExteriorKind {n : ℕ} (word : Fin (n + 2) → Fin 64)
     (center : Fin (n + 2)) : Kind :=
   if (typePositions word 2).card = 0 then
     encoded 0 ((typePositions word 1).card - (if returnType (word center) = 1 then 1 else 0))
@@ -151,7 +151,7 @@ private def sectorExteriorKind {n : ℕ} (word : Fin (n + 2) → Fin 64)
   else
     2
 
-private theorem cyclic_ownedMarkCount_eq_sector {n : ℕ} (word : Fin (n + 2) → Fin 64)
+theorem cyclic_ownedMarkCount_eq_sector {n : ℕ} (word : Fin (n + 2) → Fin 64)
     (center : Fin (n + 2)) :
     cyclicOwnedMarkCount word center = ownedMarkCount (word center) (state (sectorExteriorKind word center)) := by
   by_cases noCaps : (typePositions word 2).card = 0
@@ -217,7 +217,7 @@ private theorem weighted_sum_eq_sector_products (n : ℕ) (y : ℝ) (s : ℂ) :
   exact Finset.sum_congr rfl fun word _ => weighted_summand_eq_sector_product n word y s
 
 /-- Group a product of literal flag weights by the full labelled return-type word. -/
-private theorem sum_flags_eq_sum_return_type_words {R : Type*} [CommSemiring R] (N : ℕ)
+theorem sum_flags_eq_sum_return_type_words {R : Type*} [CommSemiring R] (N : ℕ)
     (A : (Fin N → Fin 3) → Fin N → Fin 64 → R) :
     (∑ f : Fin N → Fin 64, ∏ i, A (returnType ∘ f) i (f i)) =
       ∑ τ : Fin N → Fin 3, ∏ i, ∑ w ∈ Finset.univ with returnType w = τ i, A τ i w := by
@@ -343,7 +343,7 @@ end TileWeights
 namespace TypeSum
 
 /-- Number of positions of a given type in a type word. -/
-private def typeCount {m : ℕ} (τ : Fin m → Fin 3) (kind : Fin 3) : ℕ :=
+def typeCount {m : ℕ} (τ : Fin m → Fin 3) (kind : Fin 3) : ℕ :=
   (Finset.univ.filter fun i => τ i = kind).card
 
 /-- Site weight with the cap coefficient fixed across cap sectors. -/
@@ -356,7 +356,7 @@ private noncomputable def sectorWeight {m : ℕ} (T P O Bs Cs : ℂ)
   if typeCount τ 2 = 0 then (if Even (typeCount τ 1) then P else O) / 2
   else capWeight T (if typeCount τ 2 = 1 then Cs else Bs) (τ i)
 
-private theorem typeCount_eq_zero_iff {m : ℕ} (τ : Fin m → Fin 3) (kind : Fin 3) :
+theorem typeCount_eq_zero_iff {m : ℕ} (τ : Fin m → Fin 3) (kind : Fin 3) :
     typeCount τ kind = 0 ↔ ∀ i, τ i ≠ kind := by
   simp [typeCount]
 
@@ -466,7 +466,7 @@ private theorem sum_cons {m : ℕ} (f : (Fin (m + 1) → Fin 3) → ℂ) :
     _ = _ := by rw [Fintype.sum_prod_type, Finset.sum_comm]
 
 /-- A fixed first position pairs the zero-cap words of opposite switch parity. -/
-private theorem zero_cap_parity_sum (m : ℕ) (P O : ℂ) :
+theorem zero_cap_parity_sum (m : ℕ) (P O : ℂ) :
     (∑ τ : Fin (m + 1) → Fin 3,
       if typeCount τ 2 = 0 then
         ((if Even (typeCount τ 1) then P else O) / 2) ^ (m + 1)
@@ -549,7 +549,7 @@ namespace CyclicFlags
 open DiamondExterior DiamondDirectedJoin DiamondLiteralPartition
 open TileWeights TypeSum
 
-private def typeSectorExteriorKind {n : ℕ} (τ : Fin (n + 2) → Kind)
+def typeSectorExteriorKind {n : ℕ} (τ : Fin (n + 2) → Kind)
     (i : Fin (n + 2)) : Kind :=
   if typeCount τ 2 = 0 then
     encoded 0 (typeCount τ 1 - (if τ i = 1 then 1 else 0))
@@ -558,14 +558,14 @@ private def typeSectorExteriorKind {n : ℕ} (τ : Fin (n + 2) → Kind)
   else
     2
 
-private theorem encoded_zero_ne_cap (swapCount : ℕ) : encoded 0 swapCount ≠ 2 := by
+theorem encoded_zero_ne_cap (swapCount : ℕ) : encoded 0 swapCount ≠ 2 := by
   intro h
   have hval := congrArg Fin.val h
   simp [encoded] at hval
   omega
 
 /-- In a cap-free word, removing the center gives its own exterior kind exactly at even parity. -/
-private theorem encoded_without_center_eq_iff_even (swapCount : ℕ) (center : Kind)
+theorem encoded_without_center_eq_iff_even (swapCount : ℕ) (center : Kind)
     (noncap : center ≠ 2) (swap_pos : center = 1 → 0 < swapCount) :
     center = encoded 0 (swapCount - (if center = 1 then 1 else 0)) ↔ Even swapCount := by
   rw [Nat.even_iff]

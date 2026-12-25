@@ -1,4 +1,4 @@
-_commit: v0.2.8
+_commit: v0.2.10
 _src_path: gh:chrono-harness/chrono-harness-copier
 check_command: chrono-harness check
 check_landed_dependencies: false
@@ -63,18 +63,19 @@ tool_versions:
     chrono-harness: v0.2.1
     chrono-host-bootstrap: v0.2.0
     chrono-host-release: v0.2.3
-    chrono-inputs: v0.2.1
-    chrono-instructions: v0.1.25
+    chrono-inputs: v0.2.2
+    chrono-instructions: v0.1.28
     chrono-judge-ci: v0.2.0
     chrono-judge-cost: v0.1.11
     chrono-judge-filemap: v0.1.24
     chrono-judge-mixed: v0.1.13
-    chrono-judge-projects: v0.2.0
-    chrono-judge-registration: v0.2.3
-    chrono-judge-routes: v0.2.0
+    chrono-judge-projects: v0.2.1
+    chrono-judge-registration: v0.2.6
+    chrono-judge-routes: v0.2.1
     chrono-judge-workflow: v0.1.21
-    chrono-pr: v0.2.3
+    chrono-pr: v0.3.0
     chrono-test-git: v0.1.9
     chrono-test-git-profile: v0.1.9
-    chrono-worktree: v0.2.2
+    chrono-worktree: v0.2.3
 worktree_maintenance: true
+worktree_operations: []
