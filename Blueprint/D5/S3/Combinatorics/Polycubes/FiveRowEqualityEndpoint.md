@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityEndpoint.boxDirect
 
 *Commentary.*
 
-The coordinate direction is always plus or minus one. For a fractional coordinate the positive direction goes from the nearer integer to the fractional coordinate. At an integral endpoint of a positive-width interval it goes into the box.
+The coordinate direction is always plus or minus one. For a fractional coordinate, choose its nearest integer, choosing the upper integer at a tie. The positive direction points from that integer toward the coordinate. At an integral endpoint of a positive-width interval it goes into the box.
 
 **Theorem 1.2 (The exceptional maximizing face has sharp grid loss).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityEndpoint.recognize
 
 *Commentary.*
 
-Consider a box with integer endpoints and five affine rows with integer constant terms. The point maximizes the minimum of the five rows, and all five rows attain that minimum at the point. The four fractional coordinates have nearest-integer distances one sixth, one third, one third, and one third. Oriented from the nearest integers toward the fractional coordinates, their five rows have signs --++, -+-+, -++-, +---, and ++++. Every other coordinate is at an endpoint of a positive-width interval and has a signed inward column.
+Consider five affine rows on a box with integer endpoints. Each row constant is an integer and every coordinate coefficient equals one or minus one. A point in the box maximizes the minimum row value, with all five rows tight at the point. The four fractional coordinates have nearest-integer distances one sixth, one third, one third, and one third. Orient these coordinates from their nearest integers toward the point. In this coordinate order, the five oriented coefficient rows are --++, -+-+, -++-, +---, and ++++, where plus denotes exactly one and minus denotes exactly minus one. Every remaining coordinate lies at an endpoint of a positive-width interval. Its inward column has all five entries in the set consisting of one and minus one.
 
 Assume the original grid optimum and the original score offset are integers. For every integer threshold, that threshold is at most the original grid optimum exactly when some integer point of the box reaches it on every row after the row value is doubled and the original score offset is added.
 

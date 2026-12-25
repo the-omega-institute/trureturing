@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityCorner.necessary_f
 
 *Commentary.*
 
-Take a signed score box with integer endpoints and integer row offsets, at most five rows, and an extreme score point. A common positive denominator for the point is twice an integer at most three. Suppose every integer point in the box has a row with score at most the extreme score minus seven sixths.
+Take a score box with integer endpoints and integer row offsets, at most five rows, and an extreme score point. Every row coefficient equals one or minus one. Twice a positive integer at most three makes every coordinate of the point, including its score, an integer. Suppose every integer point in the box has a row with score at most the extreme score minus seven sixths.
 
-Exactly four coordinates are fractional. Orient each from its nearest integer toward the fractional point. Up to a permutation, their distances are one sixth, one third, one third, and one third. There are five rows, with signs --++, -+-+, -++-, +---, and ++++ in that coordinate order.
+Exactly four coordinates are fractional. Orient each from its nearest integer toward the fractional point. Up to a permutation, their distances are one sixth, one third, one third, and one third. After relabeling the five rows, their oriented coefficients are --++, -+-+, -++-, +---, and ++++ in that coordinate order, where plus denotes one and minus denotes minus one.
 
 With at most three fractional coordinates, nearest rounding or a corner distinct from every row's opposite corner gives a strictly better threshold. With four fractional coordinates, all rows are tight. Their scaled signed fractional parts have a common residue. The finite cover test leaves only the exceptional residue, and an isolating corner forces each of its five rows to occur.
 
