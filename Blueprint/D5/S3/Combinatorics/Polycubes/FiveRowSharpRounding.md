@@ -20,7 +20,7 @@ Translate every mixed coordinate by its lower endpoint and translate the score b
 
 At most four coordinates can be fractional. Nearest rounding suffices when the sum of the nearest integer distances is at most one. With three fractional coordinates and a greater sum, each row has one opposite corner to avoid. The available corners give a simultaneous normalized loss below one.
 
-With four fractional coordinates all five rows are tight. Orient the coordinates toward the nearest integer. The signed sums of their fractional numerators have a common residue. For each corner record the rows that would lose more than seven sixths. An exact finite check rules out a selection of at most five rows that meets every one of those forbidden sets. A surviving corner therefore reaches the common normalized score threshold. Doubling and restoring the fixed groups transfers a score within seven thirds of U to the original grid.
+With four fractional coordinates all five rows are tight. Orient the coordinates from their nearest integers toward the fractional point. The signed sums of their fractional numerators have a common residue. For each corner record the rows that would lose more than seven sixths. An exact finite check rules out a selection of at most five rows that meets every one of those forbidden sets. A surviving corner therefore reaches the common normalized score threshold. Doubling and restoring the fixed groups transfers a score within seven thirds of U to the original grid.
 
 ## References
 

@@ -232,7 +232,7 @@ private theorem rectangle_necessary_fraction_pattern {d k : ℕ} (L R : Fin d �
         push_cast
         exact hrows j
       have h' : ⌊y none - 7 / 6⌋ < off j + ∑ i, a j i * z i := Int.floor_lt.mpr h
-      exact Int.add_one_le_iff.mpr h' 
+      exact Int.add_one_le_iff.mpr h'
     have hwitness : b + 2 * thresh ≤ P :=
       (hGrid _).mpr ⟨z, hz, fun j => by have h := hthreshold j; omega⟩
     have hyx : x none = (b : ℝ) + 2 * y none := by dsimp [y, T]; ring

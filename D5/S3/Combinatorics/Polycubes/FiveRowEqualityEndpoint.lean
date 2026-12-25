@@ -187,32 +187,6 @@ private def intScore {m : ℕ} (columns : Fin m → Pattern)
     (x : Fin 4 → ℤ) (q : Fin m → ℕ) (j : Fin 5) : ℤ :=
   motion (x 0) (x 1) (x 2) (x 3) j + bias j + ∑ i, (q i : ℤ) * column (columns i) j
 
-private theorem realMotion_weight (x : Fin 4 → ℝ) : realWeight (realMotion x) = 0 := by
-  simp [realWeight, realMotion]
-  ring
-
-private theorem weighted_realScore {m : ℕ} (columns : Fin m → Pattern)
-    (x : Fin 4 → ℝ) (q : Fin m → ℝ) :
-    realWeight (realScore columns x q) =
-      1 + ∑ i, q i * (weighted (column (columns i)) : ℝ) := by
-  have hmotion := realMotion_weight x
-  have hbias : realWeight (fun j => bias j) = 1 := by
-    norm_num [realWeight, bias, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three]
-  have hsum :
-      realWeight (fun j => ∑ i, q i * (column (columns i) j : ℝ)) =
-        ∑ i, q i * (weighted (column (columns i)) : ℝ) := by
-    simp only [realWeight, weighted, Int.cast_add, Int.cast_mul, Int.cast_ofNat, mul_add,
-      Finset.sum_add_distrib, Finset.mul_sum]
-    congr 1
-    congr 1
-    congr 1
-    funext i
-    ring
-  unfold realScore
-  unfold realWeight at *
-  linarith only [hmotion, hbias, hsum]
-
 private theorem total_map_apply {κ : Type*} (xs : List κ)
     (q : κ → ℕ) (cols : κ → Pattern) (j : Fin 5) :
     total (xs.map fun i => (q i, cols i)) j =
@@ -220,21 +194,6 @@ private theorem total_map_apply {κ : Type*} (xs : List κ)
   induction xs with
   | nil => rfl
   | cons i is ih => simp [total, move, ih]
-
-private theorem normalized_real_optimum {m : ℕ} (columns : Fin m → Pattern)
-    (hn : ∀ i, weighted (column (columns i)) ≤ 0) :
-    (∀ (x : Fin 4 → ℝ) (q : Fin m → ℝ), (∀ i, 0 ≤ q i) → ∃ j, realScore columns x q j ≤ 1 / 6) ∧
-      (∀ j, realScore columns (![1/6, 1/3, 1/3, 1/3]) (fun _ => 0) j = 1 / 6) := by
-  constructor
-  · intro x q hq
-    by_contra! hall
-    have ht := weighted_realScore columns x q
-    have hsum : (∑ i, q i * (weighted (column (columns i)) : ℝ)) ≤ 0 := by
-      exact sum_nonpos fun i _ => mul_nonpos_of_nonneg_of_nonpos (hq i) (by exact_mod_cast hn i)
-    unfold realWeight at ht
-    linarith only [ht, hsum, hall 0, hall 1, hall 2, hall 3, hall 4]
-  · intro j
-    fin_cases j <;> simp [realScore, realMotion, bias] <;> norm_num
 
 private theorem normalized_integer_optimum {m : ℕ} (columns : Fin m → Pattern)
     (hn : ∀ i, weighted (column (columns i)) ≤ 0) :
@@ -342,32 +301,6 @@ private theorem sharp_grid_from_affine_normal_form {ι : Type*} [Fintype ι] {m 
   have h := hnorm.2 j
   omega
 
-private theorem sharp_real_from_affine_normal_form {ι : Type*} [Fintype ι] {m : ℕ}
-    (a : Fin 5 → ι → ℤ) (c : Fin 5 → ℤ) (anchor direction : ι → ℤ)
-    (axes : Fin 4 ⊕ Fin m ≃ ι) (columns : Fin m → Pattern)
-    (originalOffset scoreFloor : ℤ) (optimalScore : ℝ)
-    (hRows : ∀ j i, a j (axes (Sum.inl i)) * direction (axes (Sum.inl i)) = basisCoeff j i)
-    (hCols : ∀ j k, a j (axes (Sum.inr k)) * direction (axes (Sum.inr k)) = column (columns k) j)
-    (hBias : ∀ j, c j + ∑ i, a j i * anchor i = scoreFloor + bias j)
-    (hn : ∀ i, weighted (column (columns i)) ≤ 0) (Q : (Fin 4 → ℝ) → (Fin m → ℝ) → Prop)
-    (hNonnegative : ∀ x q, Q x q → ∀ i, 0 ≤ q i)
-    (hVertex : Q (![1/6, 1/3, 1/3, 1/3]) (fun _ => 0))
-    (testScore : ∀ p : ℝ, p ≤ optimalScore ↔ ∃ x q, Q x q ∧ ∀ j,
-      p ≤ (originalOffset : ℝ) + 2 * ((c j : ℝ) + ∑ i, (a j i : ℝ) *
-        ((anchor i : ℝ) + (direction i : ℝ) * Sum.elim x q (axes.symm i)))) :
-    optimalScore = (originalOffset : ℝ) + 2 * ((scoreFloor : ℝ) + 1 / 6) := by
-  have hnorm := normalized_real_optimum columns hn
-  obtain ⟨x, q, hx, hgrid⟩ := (testScore optimalScore).mp le_rfl
-  obtain ⟨j, hj⟩ := hnorm.1 x q (hNonnegative x q hx)
-  have hRow := hgrid j
-  rw [exceptional_real_affine_score axes a c anchor direction columns scoreFloor
-    hRows hCols hBias x q j] at hRow
-  apply le_antisymm (by linarith only [hRow, hj])
-  apply (testScore _).mpr
-  refine ⟨![1/6, 1/3, 1/3, 1/3], fun _ => 0, hVertex, fun j => ?_⟩
-  rw [exceptional_real_affine_score axes a c anchor direction columns scoreFloor
-    hRows hCols hBias, hnorm.2 j]
-
 noncomputable def fractionalPoint : Fin 4 → ℝ := ![1 / 6, 1 / 3, 1 / 3, 1 / 3]
 
 private theorem offsets_of_tight_face (offset : Fin 5 → ℤ) (score : ℝ)
@@ -375,8 +308,7 @@ private theorem offsets_of_tight_face (offset : Fin 5 → ℤ) (score : ℝ)
     ∃ floor : ℤ, score = (floor : ℝ) + 1 / 6 ∧
       ∀ j, offset j = floor + bias j := by
   have hmodel (j : Fin 5) : realMotion fractionalPoint j + (bias j : ℝ) = 1 / 6 := by
-    simpa [realScore, fractionalPoint] using
-      (normalized_real_optimum (fun i : Fin 0 => i.elim0) (fun i => i.elim0)).2 j
+    fin_cases j <;> simp [fractionalPoint, realMotion, bias] <;> norm_num
   have hfloor : score = (offset 0 : ℝ) + 1 / 6 := by
     have hb : bias 0 = 0 := rfl
     have hh := hmodel 0
@@ -524,24 +456,6 @@ private theorem reconstruct_lattice_point {ι : Type*} {m : ℕ}
     have he : axes (Sum.inr k) = i := (Equiv.eq_symm_apply axes).1 h.symm
     change (↑(displacement (axes (Sum.inr k))).toNat : ℤ) = displacement i
     rw [Int.toNat_of_nonneg (hin k), he]
-
-private theorem reconstruct_real_point {ι : Type*} {m : ℕ}
-    (axes : Fin 4 ⊕ Fin m ≃ ι) (anchor dir : ι → ℤ) (w : ι → ℝ)
-    (hsign : ∀ i, dir i = 1 ∨ dir i = -1) :
-    ∃ (v : Fin 4 → ℝ) (q : Fin m → ℝ),
-      (∀ k, q k = (dir (axes (Sum.inr k)) : ℝ) * (w (axes (Sum.inr k)) - (anchor (axes (Sum.inr k)) : ℝ))) ∧
-      ∀ i, (anchor i : ℝ) + (dir i : ℝ) * Sum.elim v q (axes.symm i) = w i := by
-  let displacement (i : ι) := (dir i : ℝ) * (w i - (anchor i : ℝ))
-  refine ⟨fun j => displacement (axes (Sum.inl j)), fun k => displacement (axes (Sum.inr k)),
-    fun _ => rfl, fun i => ?_⟩
-  have translate : (anchor i : ℝ) + (dir i : ℝ) * displacement i = w i := by
-    rcases hsign i with h | h <;> simp [displacement, h]
-  rw [← translate]
-  congr 1
-  congr 1
-  cases h : axes.symm i with
-  | inl j => exact congrArg displacement ((Equiv.eq_symm_apply axes).1 h.symm)
-  | inr k => exact congrArg displacement ((Equiv.eq_symm_apply axes).1 h.symm)
 
 private theorem optimal_face_inward_columns_nonpositive {m : ℕ} (columns : Fin m → Pattern)
     (width : Fin m → ℝ) (hw : ∀ i, 0 < width i)

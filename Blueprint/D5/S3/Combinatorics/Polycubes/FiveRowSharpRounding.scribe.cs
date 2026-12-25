@@ -40,7 +40,7 @@ internal sealed class FiveRowSharpRoundingDocument : IScribeDocumentDefinition
                         + "corners give a simultaneous normalized loss below one.")),
                     Paragraph(Text(
                         "With four fractional coordinates all five rows are tight. Orient the coordinates "
-                        + "toward the nearest integer. The signed sums of their fractional numerators have "
+                        + "from their nearest integers toward the fractional point. The signed sums of their fractional numerators have "
                         + "a common residue. For each corner record the rows that would lose more than "
                         + "seven sixths. An exact finite check rules out a selection of at most five rows that "
                         + "meets every one of those forbidden sets. A surviving corner therefore reaches "
