@@ -8,6 +8,17 @@ use vstd::prelude::*;
 mod setup_sequence;
 pub use self::setup_sequence::setup_sequence;
 
+// Bind the verified predicate to the actual candidate at compile time.
+const _: () = assert!(
+    setup_sequence::root_guide(
+        include_bytes!("../../CLAUDE.md"),
+        b"<!-- chrono-instructions:begin -->\n",
+        b"\n# trureturing\n",
+        b"\n<!-- chrono-instructions:end -->\n",
+    ),
+    "CLAUDE.md needs the Chrono guide followed by a trureturing section of at most 32 KiB"
+);
+
 verus! {
 pub fn host_makefile() -> &'static str {
     include_str!("../../Makefile")
@@ -165,8 +176,12 @@ pub fn deployed_ci_bootstrap() -> (&'static str, &'static str, &'static str) {
     )
 }
 
-pub fn deployed_installation_check() -> (source: &'static str) {
-    include_str!("../check-installation.sh")
+pub fn deployed_installation_check() -> [&'static str; 3] {
+    [
+        include_str!("../check-installation.sh"),
+        include_str!("guide-commands.sh"),
+        include_str!("test-installation.sh"),
+    ]
 }
 
 
@@ -552,6 +567,10 @@ mod native {
         let selected = true;
         assert!(setup_matches(original, selected));
         assert!(!setup_matches(
+            &original.replace("chrono-instructions generate", "chrono-instructions sync-rules"),
+            selected
+        ));
+        assert!(!setup_matches(
             &original.replace(
                 "sh .chrono-harness/install-tools.sh",
                 "sh .chrono-harness/install-tools.sh --dry-run"
@@ -577,7 +596,7 @@ mod native {
 
         assert!(setup_matches(install_only, false));
         assert!(!setup_matches(install_only, true));
-        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions sync-rules --host-root .','sh .chrono-harness/install-tools.sh']";
+        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions generate --host-root .','sh .chrono-harness/install-tools.sh']";
         assert!(!setup_matches(reverse, true));
         let extra = "[tools]\n[tasks.harness-setup]\nrun = ['sh .chrono-harness/install-tools.sh', 'another-command']";
         assert!(!setup_matches(extra, false));

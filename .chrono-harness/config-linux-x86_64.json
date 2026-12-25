@@ -250,19 +250,28 @@
   },
   {
     "id": "verify-host-installation",
-    "consumer": "script:host-installation",
+    "consumer": "script:installer",
     "kind": "installed-tools",
     "inputs": [
       "tool:sh",
+      "tool:jq",
       "tool:chrono-instructions",
       "input:chrono-instructions",
       "tool:chrono-pr",
       "input:chrono-pr",
       "tool:chrono-ci",
       "input:chrono-ci",
+      "environment:TMPDIR"
+    ]
+  },
+  {
+    "id": "test-installation-commands",
+    "consumer": "script:host-installation",
+    "kind": "shell-tests",
+    "inputs": [
+      "tool:sh",
       "environment:PATH",
       "environment:HOME",
-      "environment:TMPDIR",
       "tool:chrono-judge-registration",
       "input:chrono-judge-registration"
     ]
@@ -283,6 +292,7 @@
 ]
   },
   "tools": [
+    {"id": "jq", "program": "jq", "resolution": "PATH-once", "version_argv": ["--version"]},
     {"id": "git", "program": "git", "resolution": "PATH-once", "version_argv": ["--version"]},
     {"id": "mise", "program": "mise", "resolution": "PATH-once", "version_argv": ["--version"]},
     {"id": "sh", "program": "/bin/sh", "resolution": "PATH-once", "version_argv": ["-c", "printf '%s\\n' \"${BASH_VERSION:-${KSH_VERSION:-POSIX sh}}\""]},
