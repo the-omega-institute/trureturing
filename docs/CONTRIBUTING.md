@@ -279,231 +279,60 @@ selected linked worktree. This installs the Lean build runtime and Reg interface
 inventory selected by that commit. Scoped builds and later operations resolve
 their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
 
-### Test the Configuration project
+### Test a single project
 
-Run the installed Configuration tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
-```
-
-### Test the Runtime project
-
-Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+From the repository root, set `project` to a name in the table and run the
+published tests against your checkout. For example, to test configuration:
 
 ```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+project=StrataLint.Configuration.Tests
+make test-project TEST_PROJECT="tools/tests/$project/$project.csproj"
 ```
 
-### Test the FileMap project
-
-Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=…` to select individual cases.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
-```
-
-### Test the RepositoryFileMap project
-
-From the repository root, run the installed suite against this checkout's file registrations, Reg paths and CI check materials. Use `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryFileMap.Tests/StrataLint.RepositoryFileMap.Tests.csproj
-```
-
-### Test the RepositoryConfiguration project
-
-Run the repository policy and routing tests against this checkout. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryConfiguration.Tests/StrataLint.RepositoryConfiguration.Tests.csproj
-```
-
-### Test the Rules project
-
-Run the installed rule tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Rules.Tests/StrataLint.Rules.Tests.csproj
-```
-
-### Test the Engine project
-
-Run the installed Engine tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Engine.Tests/StrataLint.Engine.Tests.csproj
-```
-
-### Test the RepositoryContract project
-
-Run the installed RepositoryContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryContract.Tests/StrataLint.RepositoryContract.Tests.csproj
-```
-
-### Test the ResourceObservation project
-
-Run the installed ResourceObservation tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.ResourceObservation.Tests/StrataLint.ResourceObservation.Tests.csproj
-```
-
-### Test the RepositoryTopology project
-
-Run the installed RepositoryTopology tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryTopology.Tests/StrataLint.RepositoryTopology.Tests.csproj
-```
-
-### Test the ReportSupervisor project
-
-Run the installed ReportSupervisor tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.ReportSupervisor.Tests/StrataLint.ReportSupervisor.Tests.csproj
-```
-
-### Test the InstructionContract project
-
-Run the installed InstructionContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.InstructionContract.Tests/StrataLint.InstructionContract.Tests.csproj
-```
-
-### Test the Cache project
-
-Run the installed Cache tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Tests/StrataLint.Cache.Tests.csproj
-```
-
-### Test the Cache.Native project
-
-Run the installed Cache.Native tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Native.Tests/StrataLint.Cache.Native.Tests.csproj
-```
-
-### Test the Cache.Release project
-
-Run the installed Cache.Release tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj
-```
-
-### Test the PlaybookScript project
-
-Run the installed PlaybookScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj
-```
-
-### Test the DeclaredTemplate project
-
-Run the installed DeclaredTemplate tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.DeclaredTemplate.Tests/StrataLint.DeclaredTemplate.Tests.csproj
-```
-
-### Test the CliIntegration project
-
-Run the installed CliIntegration tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.CliIntegration.Tests/StrataLint.CliIntegration.Tests.csproj
-```
-
-### Test the LeanReportScript project
-
-Run the installed LeanReportScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.LeanReportScript.Tests/StrataLint.LeanReportScript.Tests.csproj
-```
-
-### Test the WorktreeContract project
-
-Run the installed WorktreeContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.WorktreeContract.Tests/StrataLint.WorktreeContract.Tests.csproj
-```
-
-### Test the Truth project
-
-Run Scribe’s released Truth tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/Trureturing.Truth.Tests/Trureturing.Truth.Tests.csproj
-```
-
-### Test the LeanCacheScript project
-
-Run the installed LeanCacheScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj
-```
-
-### Test the ArchitectureTests project
-
-Run the installed ArchitectureTests tests from the repository root. The project uses the independent Admission pin in `Meta/architecture-test-project/mise.toml`. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj
-```
-
-### Test the WorkflowScript project
-
-Run the installed WorkflowScript tests from the repository root. The historical suite returns nonzero with 23 failing cases. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj
-```
-
-### Test the Scribe project
-
-The release-verification tests compile Scribe's embedded manifest verifier. Install the pinned compiler with `rustup toolchain install 1.95.0 --profile minimal`. Run the released Scribe renderer tests against the calling checkout. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Scribe.Tests/StrataLint.Scribe.Tests.csproj
-```
-
-To update the expected digest after intentionally changing the Markdown renderer, check out the Scribe repository at the tag in `Meta/scribe-test-project/mise.toml` and run `make -C tools update-renderer-contract` there. Review the changed digest with the renderer change.
-
-### Test the ScriptTests project
-
-Run the installed ScriptTests tests from the repository root. The historical suite returns nonzero with eight failing cases. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj
-```
-
-### Test the CoreTests project
-
-Run the full installed StrataLint.Tests project from the repository root. The full suite runs 1,737 cases and preserves the source test exit status. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
-```
-
-### Test the Lean project
-
-Run the full installed StrataLint.Lean.Tests project from the repository root. The full suite runs 111 cases and preserves the source test exit status. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean.Tests.csproj
-```
+The command runs the whole project by default. Append `TEST_FILTER='…'` to
+the Make command to select cases. Use the exact repository-relative project
+path. Absolute paths, solution files, unsupported projects, missing components
+and filters that match no tests fail without falling back to the Tools bundle.
+
+| Area | Project | Notes |
+| --- | --- | --- |
+| Test evidence | `StrataLint.TestEvidence.Tests` | |
+| Engineering | `StrataLint.Engineering.Tests` | |
+| Configuration | <a name="test-the-configuration-project"></a>`StrataLint.Configuration.Tests` | |
+| Runtime | <a name="test-the-runtime-project"></a>`StrataLint.Runtime.Tests` | |
+| File map | <a name="test-the-filemap-project"></a>`StrataLint.FileMap.Tests` | Reads `Meta/FILEMAP.toml` and its included policies. |
+| File registrations | <a name="test-the-repositoryfilemap-project"></a>`StrataLint.RepositoryFileMap.Tests` | Includes Reg paths and CI check materials. |
+| Repository policy | <a name="test-the-repositoryconfiguration-project"></a>`StrataLint.RepositoryConfiguration.Tests` | Includes routing. |
+| Rules | <a name="test-the-rules-project"></a>`StrataLint.Rules.Tests` | |
+| Engine | <a name="test-the-engine-project"></a>`StrataLint.Engine.Tests` | |
+| Repository contract | <a name="test-the-repositorycontract-project"></a>`StrataLint.RepositoryContract.Tests` | |
+| Resource observation | <a name="test-the-resourceobservation-project"></a>`StrataLint.ResourceObservation.Tests` | |
+| Repository topology | <a name="test-the-repositorytopology-project"></a>`StrataLint.RepositoryTopology.Tests` | |
+| Report supervisor | <a name="test-the-reportsupervisor-project"></a>`StrataLint.ReportSupervisor.Tests` | |
+| Instructions | <a name="test-the-instructioncontract-project"></a>`StrataLint.InstructionContract.Tests` | |
+| Cache | <a name="test-the-cache-project"></a>`StrataLint.Cache.Tests` | |
+| Native cache | <a name="test-the-cachenative-project"></a>`StrataLint.Cache.Native.Tests` | |
+| Release cache | <a name="test-the-cacherelease-project"></a>`StrataLint.Cache.Release.Tests` | |
+| Playbooks | <a name="test-the-playbookscript-project"></a>`StrataLint.PlaybookScript.Tests` | |
+| Declared templates | <a name="test-the-declaredtemplate-project"></a>`StrataLint.DeclaredTemplate.Tests` | |
+| CLI integration | <a name="test-the-cliintegration-project"></a>`StrataLint.CliIntegration.Tests` | |
+| Lean reports | <a name="test-the-leanreportscript-project"></a>`StrataLint.LeanReportScript.Tests` | |
+| Worktrees | <a name="test-the-worktreecontract-project"></a>`StrataLint.WorktreeContract.Tests` | |
+| Truth | <a name="test-the-truth-project"></a>`Trureturing.Truth.Tests` | Published by Scribe. |
+| Lean cache | <a name="test-the-leancachescript-project"></a>`StrataLint.LeanCacheScript.Tests` | |
+| Architecture | <a name="test-the-architecturetests-project"></a>`StrataLint.ArchitectureTests` | Uses a [separate Admission pin](../Meta/architecture-test-project/mise.toml). |
+| Workflow scripts | <a name="test-the-workflowscript-project"></a>`StrataLint.WorkflowScript.Tests` | The historical suite exits nonzero with 23 failures. |
+| Scribe | <a name="test-the-scribe-project"></a>`StrataLint.Scribe.Tests` | Install the Rust compiler described below first. |
+| Scripts | <a name="test-the-scripttests-project"></a>`StrataLint.ScriptTests` | The historical suite exits nonzero with eight failures. |
+| Core | <a name="test-the-coretests-project"></a>`StrataLint.Tests` | 1,737 cases. Preserves the source test exit status. |
+| Lean | <a name="test-the-lean-project"></a>`StrataLint.Lean.Tests` | 111 cases. Preserves the source test exit status. |
+
+Scribe's release tests compile the embedded manifest verifier. Run
+`rustup toolchain install 1.95.0 --profile minimal` before testing the renderer.
+After an intentional Markdown renderer change, check out the Scribe repository
+at the [pinned tag](../Meta/scribe-test-project/mise.toml) and run
+`make -C tools update-renderer-contract` there. Review the new expected digest
+alongside the renderer change.
 
 ### Test the full managed solution
 
@@ -863,21 +692,10 @@ git diff --check
 make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 ```
 
-The second command is a targeted Lean build; use your changed module. For harness
-iteration use `make check-fast` and the affected test project:
-
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests`, `StrataLint.PlaybookScript.Tests`, `StrataLint.DeclaredTemplate.Tests`, `StrataLint.CliIntegration.Tests`, `StrataLint.LeanReportScript.Tests`, `StrataLint.WorktreeContract.Tests`, `Trureturing.Truth.Tests`, `StrataLint.LeanCacheScript.Tests`, `StrataLint.ArchitectureTests`, `StrataLint.WorkflowScript.Tests`, `StrataLint.Scribe.Tests`, `StrataLint.ScriptTests`, `StrataLint.Tests` or `StrataLint.Lean.Tests`, use the published project from the repository root.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
-```
-
-Use the exact repository-relative path for a listed project. Omit `TEST_FILTER`
-to run the full project or set it to select cases. The command rejects absolute
-paths and solution files. A missing component, an unsupported project or a
-filter that matches no tests causes the command to fail. It never falls back
-to the Tools bundle. To run the full solution, follow the
-[full solution test instructions](#test-the-full-managed-solution).
+Replace the example Lean module with the one you changed. For harness changes,
+run `make check-fast` and [test the affected project](#test-a-single-project).
+To run all projects together, follow the
+[full solution instructions](#test-the-full-managed-solution).
 
 For local validation of cross-tree constraints, resolve an explicit base and preview
 the checks selected for your diff.
