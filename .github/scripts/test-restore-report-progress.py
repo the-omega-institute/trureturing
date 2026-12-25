@@ -848,8 +848,13 @@ class ReportProgressTests(unittest.TestCase):
         self.write_report(self.producer, name)
         trace = self.producer / PROJECT_BUILD / report_paths(name)[2]
         trace.write_bytes(b"previous report")
-        with self.assertRaises(json.JSONDecodeError):
+        with (patch.object(subprocess, "run", wraps=subprocess.run) as launch,
+              self.assertRaises(json.JSONDecodeError) as caught):
             pack_shard(self.producer, self.modules, [name], self.root / "invalid.tar.gz", "a" * 64, kind="report")
+        self.assertEqual(caught.exception.doc, "previous report")
+        if runtime := os.environ.get("TRURETURING_REPORT_WORKER_RUNTIME"):
+            publisher = Path(runtime).resolve().with_name("trureturing-compiler-publication")
+            self.assertIn([publisher, "pack-report-shard"], [call.args[0] for call in launch.call_args_list])
 
     def test_corrupt_archive_leaves_other_shards_available(self):
         corrupt = self.stage_group("corrupt", ["Demo.Root"])
