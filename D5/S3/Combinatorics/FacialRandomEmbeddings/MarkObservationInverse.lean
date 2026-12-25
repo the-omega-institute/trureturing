@@ -35,7 +35,7 @@ private theorem totalCoeff_step_pos (d δ : ℕ) (h : 0 < totalCoeff d δ) :
     (fun _ _ => Nat.zero_le _) hm
   exact lt_of_lt_of_le (Nat.mul_pos h (by rw [hz]; decide)) hle
 
-private theorem totalCoeff_pos_mono (a b δ : ℕ) (hab : a≤b)
+theorem totalCoeff_pos_mono (a b δ : ℕ) (hab : a≤b)
     (h : 0<totalCoeff a δ) : 0<totalCoeff b δ := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hab
   induction k with

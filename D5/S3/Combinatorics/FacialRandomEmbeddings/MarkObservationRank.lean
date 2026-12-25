@@ -35,7 +35,7 @@ private theorem positive_le_total (d δ : ℕ) : positiveCoeff d δ≤totalCoeff
     (fun j _ => Nat.zero_le _) (show d∈Finset.range (d+1) by simp)
   simpa using h
 
-private def rowColumn {n : ℕ} (R : Finset (Fin (n+2))) (δ : ℕ) (B : Rows R δ) : Cols R δ :=
+def rowColumn {n : ℕ} (R : Finset (Fin (n+2))) (δ : ℕ) (B : Rows R δ) : Cols R δ :=
   ⟨B.val,B.property.1,B.property.2.trans_le (positive_le_total _ _)⟩
 
 /-- The observation matrix is defined by the actual number of literal
