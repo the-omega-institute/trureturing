@@ -18,6 +18,10 @@ Take five left margins equal to one, right margins (2,2,2,3,4), and distance ten
 
 Exact membership compression transfers original-grid score thresholds to five parity coordinates. A weighted combination of the five row inequalities gives the real upper bound. At radius 6n+5, a proposed higher odd score would force the sum of the light coordinates to equal the heavier coordinate and contradict the individual light-coordinate bounds.
 
+The grid spectrum also determines the exact width shift in the wall-free whole-block source model of [Quantum Geometry §38.48.2](https://github.com/the-omega-institute/trureturing-books/blob/bf8cca94eedc77f7385283255eaabf206737c38d/books/quantum-geometry/en/ch38-s48-fractal-isomorphic-hierarchy-and-1to2-spatiotemporal-renormalization.md#L202). The distance ten is the nearest coarse Manhattan distance from the target to an admissible source family. Let F be the minimum tick at which such a family can fill the entire target. At width r+1, the frozen least-tick grid identity gives twice F equal to fifteen times r plus twenty plus the original-grid score. The score increases by four when r increases by six, including at radius zero. Thus F increases by forty-seven from every positive width under that shift.
+
+If a positive width shift q gives an integer gain c at every width beyond a positive cutoff, compare six q-shifts with q six-shifts from any width in the tail. Their common endpoint gives six times c equal to forty-seven times q. Coprimality forces q to be a multiple of six. Conversely, iteration of the six-width recurrence gives the required gain for each such multiple already from width one. The affine shift certificate expresses the same comparison and propagation for general natural-valued fill times.
+
 **Theorem 1.2 (Six residue classes of rounding loss).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowRadiusSpectrum.original_rectangle_loss`
@@ -34,7 +38,9 @@ For the same rectangle, subtracting the original-grid optimum from the real opti
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/FiveRowRadiusSpectrum.original_rectangle_loss`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/FiveRowRadiusSpectrum.original_rectangle_optima`
+- Dependency: [D5/S3/Combinatorics/Polycubes/ComplementaryFillShift](ComplementaryFillShift.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/FiveRowEvenRadius](FiveRowEvenRadius.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/FiveRowSharpRounding](FiveRowSharpRounding.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/FiveRowSharpness](FiveRowSharpness.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/FourRowEvenRadius](FourRowEvenRadius.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/OptimalFillShiftCertificate](OptimalFillShiftCertificate.md)
