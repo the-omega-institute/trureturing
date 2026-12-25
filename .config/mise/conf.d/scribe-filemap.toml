@@ -1,8 +1,8 @@
-# Source 13537bd6ab4953111cfe6e60b38a14d3b277bbbb
+# Source 613e963102d4846453ddf53e8d7434c1dc090d5c
 [tools."http:trureturing-scribe-filemap"]
-version = "0.1.0-alpha.1"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-filemap-v0.1.0-alpha.1/trureturing-scribe.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:24b85ffb6864c13f9a664880792698b4f533d20034d190099fea5161a9fa3259"
+version = "0.1.0-alpha.2"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-filemap-v0.1.0-alpha.2/trureturing-scribe.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:00b4a223fe736c464c3fbdb2b02b53c14db13b1e2c8c8c40f6b3067ad51ea842"
 headers = { "Cache-Control" = "no-cache" }
 strip_components = 1
 bin_path = "bin"
