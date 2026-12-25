@@ -17,7 +17,9 @@
 
 根 `CLAUDE.md` 是唯一生成的指南，`AGENTS.md` 为相对链接。[根清单](instructions/manifest.json)按顺序选择[规则目录](instructions/catalog.json)中的项目原文和通用规则。编辑项目条款时修改 `project.*` 对应的 Markdown 文件，链接以生成后的仓库根为准。运行 `mise exec -- chrono-instructions generate --host-root .` 并提交来源及指南。`mise run harness-setup` 安装工具后执行同一生成命令。
 
-通用规则按版本固定。升级时用 `mise exec -- chrono-instructions publish-rules --locale zh-CN` 核对 ID、正文与来源声明，审阅变化后更新目录及清单。保留项目例外和许可。使用本地清单时不运行 `sync-rules`。模板更新后核对安装命令和检查入口。
+通用规则是按发布 ID 维护的本仓摘要。升级时用 `mise exec -- chrono-instructions publish-rules --locale zh-CN` 核对 ID、正文与来源声明，审阅变化后更新目录及清单。保留项目例外和许可。使用本地清单时不运行 `sync-rules`。模板更新后核对安装命令和检查入口。
+
+`mise run harness-rust` 在编译时把根文件的实际字节交给 Verus 验证过的函数，要求生成标记位于首尾、正文非空、文件不超过 32 KiB。`test:host-installation` 核对单一输出、登记源、通用 ID 和顺序，在隔离目录从空文件再生并逐字节比对。摘要是否忠实、命令是否仍适用须独立复核。数学陈述按项目的 Lean 和冻结流程验证。
 
 
 主检出的安装流程用已提交的 Worktree 配方安装用户定时服务，每 7200 秒维护一次。CI 和关联检出跳过安装。新生成的维护配置先提交，再运行安装。受管检出连续空闲满 21600 秒且满足处置条件后，先在本地 `retained/` 分支保全，再移除。活跃或不确定的工作留在原处。

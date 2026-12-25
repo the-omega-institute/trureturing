@@ -8,6 +8,16 @@ use vstd::prelude::*;
 mod setup_sequence;
 pub use self::setup_sequence::setup_sequence;
 
+// Bind the verified predicate to the actual candidate at compile time.
+const _: () = assert!(
+    setup_sequence::root_guide(
+        include_bytes!("../../CLAUDE.md"),
+        b"<!-- chrono-instructions:begin -->\n",
+        b"\n<!-- chrono-instructions:end -->\n",
+    ),
+    "CLAUDE.md must fit in 32 KiB and contain only the Chrono projection"
+);
+
 verus! {
 pub fn host_makefile() -> &'static str {
     include_str!("../../Makefile")
