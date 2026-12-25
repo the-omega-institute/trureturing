@@ -142,6 +142,18 @@ jobs:
         run: |
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
+      - name: Prepare pinned readers for the Lake member probe
+        id: prepared
+        uses: ./.github/actions/lean-report-cache/readers
+      - name: Install the pinned publisher for the Inspector probe
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts
+        run: |
+          mise -C Meta/report-publisher-facts install http:trureturing-compiled-judge-runtime
+          reader=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)
+          echo "INSPECTOR_READER=$reader" >> "$GITHUB_ENV"
       - name: Select the generation transport tests
         id: generation_tests
         shell: bash
@@ -328,18 +340,6 @@ jobs:
         run: |
           remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
           echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
-      - name: Prepare pinned readers for the Lake member probe
-        id: prepared
-        uses: ./.github/actions/lean-report-cache/readers
-      - name: Install the pinned publisher for the Inspector probe
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts
-        run: |
-          mise -C Meta/report-publisher-facts install http:trureturing-compiled-judge-runtime
-          reader=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)
-          echo "INSPECTOR_READER=$reader" >> "$GITHUB_ENV"
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
