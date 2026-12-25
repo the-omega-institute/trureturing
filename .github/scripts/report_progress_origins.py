@@ -1,4 +1,4 @@
-"""Follow protected physical compiler seeds for explicit Report demand."""
+"""Follow physical compiler seeds for explicitly requested Report roots."""
 
 import json
 import os
