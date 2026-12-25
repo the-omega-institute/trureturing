@@ -1,16 +1,16 @@
-# Source 27d6adcfcf0746a90c7ded42c09017eae4976a29
+# Source 7a853a0ad58ee969f18b98775c427246c32cc3a9
 [tools."http:trureturing-research-deposit"]
-version = "0.1.0-alpha.4.pr.518"
+version = "0.1.0-alpha.5.pr.882"
 bin = "trureturing-research-deposit"
 
 [tools."http:trureturing-research-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.4.pr.518/trureturing-research-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:fd6001246b306c3e7d95cfbd1fdbf4702d6524eb2a782f24d0b0ffd3bc0f258d"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.5.pr.882/trureturing-research-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:09c3895b9df3009bf116c029d842ca21364663d539ab893498e20f08c1c20fa5"
 
 [tools."http:trureturing-research-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.4.pr.518/trureturing-research-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:ae800d69e6c3ff45a86e0bba814a9685566c90889756f6ab62466ebefc7042c3"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.5.pr.882/trureturing-research-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:f63a21bf464ad1d328dd81a3683cf71f1d02d54a2a1b9eac4b4f698f3aa6d02e"
 
 [tools."http:trureturing-research-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.4.pr.518/trureturing-research-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:e30750a53fcbc5a10ffd710dee995a1cfd603b5ac33d9e83a8aae937291f16dc"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.5.pr.882/trureturing-research-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:70dc0cab9b795baae80662c57ff87e239f3436da29e5d42ef7f8dbfe3aacc15e"
