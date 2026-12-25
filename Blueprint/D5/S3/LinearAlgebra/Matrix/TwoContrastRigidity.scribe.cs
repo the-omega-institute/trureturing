@@ -23,7 +23,7 @@ internal sealed class TwoContrastRigidityDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("two-contrast-six-orderings"),
                 DeclarationHandle.Create(Owner + "six_orderings"), H("Six-ordering obstruction"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Keep t and z fixed and order x, y and w in six ways. The six sums of the two contrasts total zero. If all six orderings succeed, the sum at each ordering must vanish. Conversely, if each sum vanishes and each first contrast is strictly positive, all six succeed. If even one ordering has unequal magnitudes, at most five can succeed."))),
+                Blocks(Paragraph(Text("Keep t and z fixed and order x, y and w in six ways. The six sums of the two contrasts total zero. If all six orderings succeed, the sum at each ordering must vanish and its first contrast must be strictly positive. Conversely, if each sum vanishes and each first contrast is strictly positive, all six succeed. If even one ordering has unequal magnitudes, at most five can succeed."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("two-contrast-rigidity-one-order"),
                 DeclarationHandle.Create(Owner + "uniform_iff"), H("Classification in one table order"),
