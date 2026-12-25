@@ -1,0 +1,33 @@
+# Source 0769a643769d0d75bd69b1ceaac9b9749f13b6c0
+[tools."http:trureturing-omega-audit-profile"]
+version = "0.1.0-alpha.25.pr.865"
+bin = "trureturing-omega-audit-profile"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.25.pr.865/trureturing-omega-audit-profile-linux-aarch64"
+checksum = "sha256:e57e7a54fbf8d68523739a6eeccf56f2413774a2c4d998c534e8567425b8a569"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.25.pr.865/trureturing-omega-audit-profile-linux-x86_64"
+checksum = "sha256:743d01926c98df374b38df5da5cba644a728acd5c3893ec94f54f35aaca6e695"
+
+[tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.25.pr.865/trureturing-omega-audit-profile-macos-aarch64"
+checksum = "sha256:a87e021a369649a03d413c77b3b0d339cd7f62ba419b95c250c1f5931c4e47d9"
+
+# Source c2e1dcc1e648d197e2cda6370a9acacdd04e9285
+[tools."http:chrono-ci"]
+version = "0.2.2"
+bin = "chrono-ci"
+
+[tools."http:chrono-ci".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-aarch64"
+checksum = "sha256:b0763988b76a73e6261515b46b9f0dd3185329ccbf9b2fcb3fc18225511d5695"
+
+[tools."http:chrono-ci".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-x86_64"
+checksum = "sha256:86aa22e81608b8b8d367694951310e1b79fcca3f15ee50dfcf1e349077ba5544"
+
+[tools."http:chrono-ci".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-macos-aarch64"
+checksum = "sha256:485d0e56a2d849f3f1d76aaadb36eed75dbe8e52c070673485649a45e5cea8b9"

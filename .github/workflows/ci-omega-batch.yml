@@ -51,7 +51,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
-          working_directory: Meta/omega-audit-restore
+          working_directory: Meta/omega-worker-artifacts
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
           cache: false
           env: false
@@ -61,7 +61,7 @@ jobs:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          mise -C Meta/omega-audit-restore exec http:trureturing-omega-audit-profile http:chrono-ci -- \
+          mise -C Meta/omega-worker-artifacts exec http:trureturing-omega-audit-profile http:chrono-ci -- \
             trureturing-omega-audit-profile worker-artifact-inputs "$RUNNER_TEMP/omega-plan/plan.json" "$BATCH" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
         if: steps.inputs.outputs.suffix != ''
