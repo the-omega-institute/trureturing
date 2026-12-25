@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Polycubes/FiveRowEqualityCorner
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: checker; basis=terminal=gid:D5/S3/Combinatorics/Polycubes/FiveRowEquality.rectangle_exceptional_shape_iff; instance=D5.S3.Combinatorics.Polycubes.FiveRowEqualityCorner.distinguishedResidue
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Polycubes/FiveRowEquality.rectangle_exceptional_shape_iff; instance=D5/S3/Combinatorics/Polycubes/FiveRowEqualityCorner.distinguishedResidue
    digest: The strict five-row corner test identifies the only fractional sign pattern at the sharp threshold. -/
 import D5.S3.Combinatorics.Polycubes.FiveRowSharpRounding
 import Mathlib.Data.Fin.VecNotation

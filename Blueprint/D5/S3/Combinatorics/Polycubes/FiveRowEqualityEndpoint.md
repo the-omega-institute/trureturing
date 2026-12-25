@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityEndpoint.boxDirect
 
 *Commentary.*
 
-The coordinate direction is always plus or minus one. For a fractional coordinate the positive direction goes from the nearer integer to the fractional coordinate. For an integral endpoint it goes into the box.
+The coordinate direction is always plus or minus one. For a fractional coordinate the positive direction goes from the nearer integer to the fractional coordinate. At an integral endpoint of a positive-width interval it goes into the box.
 
 **Theorem 1.2 (The exceptional maximizing face has sharp grid loss).**
 
@@ -26,7 +26,9 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityEndpoint.recognize
 
 *Commentary.*
 
-Consider a maximizing tight point of a box with integer endpoints. Four fractional coordinates have the exceptional signed pattern. Every other coordinate is at an endpoint of a positive-width interval and has a signed inward column. The integer threshold in the original score is attained exactly when a point in this normalized integer box attains the converted threshold.
+Consider a maximizing tight point of a box with integer endpoints. The four fractional coordinates have nearest-integer distances one sixth, one third, one third, and one third. Oriented from the nearest integers toward the fractional coordinates, their five rows have signs --++, -+-+, -++-, +---, and ++++. Every other coordinate is at an endpoint of a positive-width interval and has a signed inward column.
+
+A threshold is at most the original grid optimum exactly when some legal integer point in the normalized box reaches it on every row, after doubling the row value and adding the original score offset.
 
 At the nearest integer point for the four fractional coordinates, the row offsets relative to the floor of the normalized optimum are zero, zero, zero, one, and minus one. Row weights one, one, one, two, and one annihilate the four fractional columns. A positive-weight inward move could be combined with changes in the fractional coordinates to increase every row, contradicting optimality.
 

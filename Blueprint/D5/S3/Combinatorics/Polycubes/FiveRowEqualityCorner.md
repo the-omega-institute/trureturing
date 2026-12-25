@@ -4,7 +4,7 @@
 
 Fractional coordinates at the sharp five-row threshold
 
-**Theorem 1.1 (Every corner has a row at the sharp threshold).**
+**Theorem 1.1 (Failure to beat the sharp threshold forces the exceptional oriented pattern).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityCorner.necessary_fraction_pattern`
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/FiveRowEqualityCorner.necessary_f
 
 *Commentary.*
 
-Take a signed score box with integer endpoints and integer row offsets, at most five rows, and an extreme score point. A common positive denominator for the point is twice an integer at most three. Suppose every integer point has a row with score at most the extreme score minus seven sixths.
+Take a signed score box with integer endpoints and integer row offsets, at most five rows, and an extreme score point. A common positive denominator for the point is twice an integer at most three. Suppose every integer point in the box has a row with score at most the extreme score minus seven sixths.
 
 Exactly four coordinates are fractional. Orient each from its nearest integer toward the fractional point. Up to a permutation, their distances are one sixth, one third, one third, and one third. There are five rows, with signs --++, -+-+, -++-, +---, and ++++ in that coordinate order.
 
