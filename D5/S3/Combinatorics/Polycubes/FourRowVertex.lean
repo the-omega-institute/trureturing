@@ -121,8 +121,8 @@ open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- The active normals of the lower, upper and score inequalities annihilate the displacement. -/
-private theorem active_kernel_zero
+/-- A displacement vanishes if it fixes the endpoints and preserves the tight score rows. -/
+theorem active_kernel_zero
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (x : Option ι → ℝ) (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ)
     (d : Option ι → ℝ)
@@ -175,7 +175,9 @@ private theorem active_kernel_zero
     rw [hscore] at hj ⊢
     exact sub_eq_zero.mpr (htight j (by linarith))
 
-private theorem active_row_differences
+/-- On the interior coordinates, the differences between tight rows and a reference
+row act injectively at an extreme point. -/
+theorem active_row_differences
     (lo hi : ι → ℝ) (a : κ → ι → ℝ) (c : κ → ℝ)
     (x : Option ι → ℝ) (hx : x ∈ (boundedScore lo hi a c).extremePoints ℝ)
     (j₀ : κ) :
