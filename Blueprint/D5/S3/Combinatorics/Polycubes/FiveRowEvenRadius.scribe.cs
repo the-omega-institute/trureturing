@@ -39,10 +39,14 @@ internal sealed class FiveRowEvenRadiusDocument : IScribeDocumentDefinition
                     "Orient each fractional coordinate so its scaled residue is one. A tight row now gives "
                     + "a congruence on its signs, and differences between tight rows act injectively on the "
                     + "fractional coordinates. Thirds require four fractional coordinates and five tight "
-                    + "rows. Their two sign residues give two adjacent corner choices. Halves have either "
-                    + "three or four fractional coordinates, for which a counting argument gives a corner "
-                    + "avoiding the prohibited sign patterns. In each case a single corner reaches the floor "
-                    + "in every row. Integral vertices already provide that corner.")),
+                    + "rows. Their two sign residues give two adjacent corner choices.")),
+                Paragraph(Text(
+                    "For three half-integral coordinates there are eight adjacent corners. Each row excludes "
+                    + "at most the corner opposite its own signs, including a possible slack fifth row. "
+                    + "For four half-integral coordinates every row is tight, and the common parity restricts "
+                    + "the forbidden corners to a counting argument within a single parity class. The chosen "
+                    + "corner gives a score at least the floor of the normalized optimum in every row. "
+                    + "An integral vertex already gives that lower bound.")),
                 Paragraph(Text(
                     "Doubling the selected corner and restoring the fixed coordinates gives legal aggregate "
                     + "parities. The exact rectangle threshold test transfers the resulting score to the "

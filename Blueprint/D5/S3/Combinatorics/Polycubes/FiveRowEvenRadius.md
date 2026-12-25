@@ -20,7 +20,9 @@ Use the occupied mixed membership patterns as coordinates, with aggregate box en
 
 At even radius the mixed endpoints and the common unanimous contribution are even. Subtract that contribution from the score and halve the score and mixed coordinates. The new box has integer endpoints and signed rows of zero offset. Every normalized vertex has a common denominator at most three.
 
-Orient each fractional coordinate so its scaled residue is one. A tight row now gives a congruence on its signs, and differences between tight rows act injectively on the fractional coordinates. Thirds require four fractional coordinates and five tight rows. Their two sign residues give two adjacent corner choices. Halves have either three or four fractional coordinates, for which a counting argument gives a corner avoiding the prohibited sign patterns. In each case a single corner reaches the floor in every row. Integral vertices already provide that corner.
+Orient each fractional coordinate so its scaled residue is one. A tight row now gives a congruence on its signs, and differences between tight rows act injectively on the fractional coordinates. Thirds require four fractional coordinates and five tight rows. Their two sign residues give two adjacent corner choices.
+
+For three half-integral coordinates there are eight adjacent corners. Each row excludes at most the corner opposite its own signs, including a possible slack fifth row. For four half-integral coordinates every row is tight, and the common parity restricts the forbidden corners to a counting argument within a single parity class. The chosen corner gives a score at least the floor of the normalized optimum in every row. An integral vertex already gives that lower bound.
 
 Doubling the selected corner and restoring the fixed coordinates gives legal aggregate parities. The exact rectangle threshold test transfers the resulting score to the original grid. Every grid score is even and at most U, so the score equals the even floor. The denominator bound gives the four possible losses. The even-radius assumption supplies the integer normalized endpoints and the common even grid scores.
 
