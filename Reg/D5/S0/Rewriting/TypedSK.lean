@@ -280,24 +280,26 @@ noncomputable def registration_same_type_application :
 
 namespace Audit_erasure_boundary
 
-abbrev arena : Arena where
+abbrev arena.{w} : Arena where
   signature := signature
   Law F := ∀ (Γ : List Ty) (a : Ty),
     F.readout () Γ (identity a) = some (arr a a) ∧
-    ∃ u v, erase u = erase (identity a) ∧ erase v = erase (identity a) ∧
+    ∃ u v, (∀ (O : Sort w) (observe : Raw → O),
+        observe (erase u) = observe (erase (identity a)) ∧
+        observe (erase v) = observe (erase (identity a))) ∧
       infer Γ u = some (arr (arr a a) (arr a a)) ∧ arr a a ≠ arr (arr a a) (arr a a) ∧
       infer Γ v = none
 
-theorem rejected : ¬ arena.Law constantAtom := by
+theorem rejected.{w} : ¬ arena.{w}.Law constantAtom := by
   intro h
   have heq := (h [] (atom 0)).1
   cases heq
 
-def registration :
-    Registration arena (type_of% (@_root_.D5.S0.Rewriting.TypedSK.erasure_boundary)) where
+def registration.{w} :
+    Registration arena.{w} (type_of% (@_root_.D5.S0.Rewriting.TypedSK.erasure_boundary.{w})) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@_root_.D5.S0.Rewriting.TypedSK.erasure_boundary, constantAtom, rejected⟩
+  variation := ⟨@_root_.D5.S0.Rewriting.TypedSK.erasure_boundary.{w}, constantAtom, rejected⟩
   sensitivity := by
     constructor
     · intro i
@@ -308,21 +310,21 @@ def registration :
 
 end Audit_erasure_boundary
 
-noncomputable def registration_erasure_boundary :
+noncomputable def registration_erasure_boundary.{w} :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-      (@_root_.D5.S0.Rewriting.TypedSK.erasure_boundary)
+      (@_root_.D5.S0.Rewriting.TypedSK.erasure_boundary.{w})
       (type_of% (realize signature (fun _ Γ t => infer Γ t) (fun e => nomatch e)))
       Unit Unit := {
   unitName := `Reg.D5.S0.Rewriting.TypedSK.Audit_erasure_boundary.unit,
   realizationName := `Reg.D5.S0.Rewriting.TypedSK.Audit_erasure_boundary.registration,
   realizationSource := none,
   generated := false,
-  arena := .source ⟨Audit_erasure_boundary.arena⟩,
-  objectArena := .source ⟨Audit_erasure_boundary.arena⟩,
+  arena := .source ⟨Audit_erasure_boundary.arena.{w}⟩,
+  objectArena := .source ⟨Audit_erasure_boundary.arena.{w}⟩,
   catalog := Lean.Name.anonymous,
   localNames := false,
-  realization := .source Audit_erasure_boundary.arena
-    ⟨Audit_erasure_boundary.registration⟩,
+  realization := .source Audit_erasure_boundary.arena.{w}
+    ⟨Audit_erasure_boundary.registration.{w}⟩,
   correspondence := { stage := .evidence, objectStage := .evidence },
   bundleNonempty := .absent,
   readout := some (realize signature (fun _ Γ t => infer Γ t) (fun e => nomatch e)),

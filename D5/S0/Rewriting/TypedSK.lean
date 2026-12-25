@@ -185,15 +185,17 @@ theorem same_type_application (Γ : List Ty) (f x : Term) :
     | arr a b => simp [not_domain]
 
 /-- Erasing the annotations of SKK loses both the result type and acceptance. -/
-theorem erasure_boundary (Γ : List Ty) (a : Ty) :
+theorem erasure_boundary.{w} (Γ : List Ty) (a : Ty) :
     infer Γ (identity a) = some (arr a a) ∧
-    ∃ u v, erase u = erase (identity a) ∧ erase v = erase (identity a) ∧
+    ∃ u v, (∀ (O : Sort w) (observe : Raw → O),
+        observe (erase u) = observe (erase (identity a)) ∧
+        observe (erase v) = observe (erase (identity a))) ∧
       infer Γ u = some (arr (arr a a) (arr a a)) ∧ arr a a ≠ arr (arr a a) (arr a a) ∧
       infer Γ v = none := by
   have hi (b : Ty) : infer Γ (identity b) = some (arr b b) := by
     simp [identity, infer]
   refine ⟨hi a, identity (arr a a), app (app (s a (arr a a) a) (k a (arr a a)))
-    (k a (arr a a)), rfl, rfl, hi _, not_domain _ _, ?_⟩
+    (k a (arr a a)), fun _ _ => ⟨rfl, rfl⟩, hi _, not_domain _ _, ?_⟩
   simp [infer, not_domain]
 
 example : HasType [] closedIdentity (arr (atom 0) (atom 0)) :=
@@ -205,4 +207,3 @@ example : infer [atom 0] (app (var 0) (var 0)) = none :=
 example : infer [arr (atom 0) (atom 0), atom 1] (app (var 0) (var 1)) = none := rfl
 
 end D5.S0.Rewriting.TypedSK
-
