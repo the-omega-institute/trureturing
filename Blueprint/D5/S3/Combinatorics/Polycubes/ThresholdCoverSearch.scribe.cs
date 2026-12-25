@@ -1,0 +1,57 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Polycubes;
+
+internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
+{
+    private const string Directory = "D5/S3/Combinatorics/Polycubes/";
+    private const string Module = Directory + "ThresholdCoverSearch";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A search for at most five minimal feasible sets determines whether a rectangle admits a four-row inclusion cover.",
+        H("Finding a Four-Row Inclusion Cover"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("rectangle-cover-search"),
+                DeclarationHandle.Create(Module + ".rectangle_cover_search"),
+                H("The threshold search supplies a cover or excludes every four-row cover"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Number the bilateral axes in decreasing order of their nonnegative margin gaps. "
+                        + "For an aligned sign vector, the weighted score is twice the sum of the gaps "
+                        + "on the positive axes minus the sum of all gaps. A positive set is feasible "
+                        + "exactly when its gap sum reaches the corresponding integer quota.")),
+                    Paragraph(Text(
+                        "The search branches on selecting or omitting each axis. It prunes a prefix when "
+                        + "its sum plus the weight of every remaining axis is below the quota. At the first "
+                        + "crossing, the last selected axis has a least gap among those selected. Removing "
+                        + "any selected axis therefore makes the sum fall below the quota. For a positive "
+                        + "quota every minimal feasible set has a unique first-crossing path. A zero quota "
+                        + "returns the empty set immediately.")),
+                    Paragraph(Text(
+                        "If the search exhausts its branches before collecting five sets, the returned sets "
+                        + "cover the feasible family by inclusion. Every feasible inclusion cover contains "
+                        + "each minimal feasible set, so five distinct outputs certify that every cover "
+                        + "has at least five rows. With k bilateral axes and r returned sets the search visits "
+                        + "at most 1 + 2kr nodes, including rejected children. This count begins after sorting "
+                        + "and excludes the bit cost of arithmetic and the cost of evaluating a least fill tick."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("equal-gap-five-rows"),
+                DeclarationHandle.Create(Module + ".equal_gap_five_rows"),
+                H("Five equal gaps give five minimal feasible sets"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "All five left margins are one, all five right margins are two, and the coarse "
+                        + "distance is six. The quota is one. The five minimal feasible sets are the five "
+                        + "singletons, so the search returns five rows."))),
+                DescribeRole.Theorem)),
+        [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "MembershipParityFill")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "OrderedFillProbe"))
+        ]));
+}
