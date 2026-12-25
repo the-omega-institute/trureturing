@@ -130,13 +130,13 @@ Lean LSP 内置 `lean --server`,无需另装;C# 由官方 `csharp-lsp`(`lspServe
 
 用 `make pr HEAD=b MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]`（同 `pr-open`）调用钉版 `chrono-pr pr-open`。消息文件首行是标题，其余为正文，不经 Make 或 shell 展开。按显式 HEAD 核对远端分支并固定 SHA，隔离 App 凭据。默认开启自动合并并等待 required checks。`AUTO_MERGE=0` 仍会等待，`DRAFT=1` 优先，建草稿后返回，不开启自动合并或等待。只需创建或复用时用 `make pr-open-only`。
 
-`make pr-watch PR=n HEAD_SHA=<40 位提交 SHA>` 核对当前 PR 与固定提交的检查归属。不得从工作树 HEAD 或首次 PR 快照推测缺失参数。默认每 60 秒查询，受保护检查要求非空的必需集合且全部成功。身份缺失、矛盾或分页不完整不能判绿。具体参数和单次运行的等待语义见[贡献指南](../../../docs/CONTRIBUTING.md#open-a-pull-request)。
+`make pr-watch PR=n HEAD_SHA=<40 位提交 SHA>` 核对当前 PR 与固定提交的检查归属。不得从工作树 HEAD 或首次 PR 快照推测缺失参数。默认每 60 秒查询，受保护检查要求非空的必需集合且全部成功。身份缺失或矛盾、GraphQL 部分错误、检查上下文分页不完整均属查询不可用，不能据此判定检查成败。具体参数和单次运行的等待语义见[贡献指南](../../../docs/CONTRIBUTING.md#open-a-pull-request)。
 
 **每个 PR 的当前 head 只用一个等待作业。** 非草稿 `make pr` 自带固定 head 的 required checks 等待。确认 PR 的当前 head 后，若同一 PR、同一 SHA 已有 `make pr` 或 `pr-watch` 等待作业，按第 8.8 条续接其宿主原生句柄并收取退出结果。若该 PR 和 SHA 没有等待作业，用一个宿主后台作业运行 `make pr-watch PR=<编号> HEAD_SHA=<40 位提交 SHA>`。换 head 时先确认新的当前 SHA，再按同一规则续接或启动。终态只适用于作业固定的 head。
 
 **每小时恢复巡检读取一次队列快照，取完所有页。** 快照用于发现待恢复项，逐 PR 的 required checks 仍按上述作业等待。作业终止后可按固定 head、事件、run ID 和 attempt 核验结论。实际合并和该合并提交的首次 `dev` push 按第 6.1 条单独核验，首次 push 的 workflow 按第 8.7 条等待其确切 run。
 
-GNU Make 把失败配方映射为退出码 2。受保护的 `chrono-pr pr-watch` 退出码 1 表示失败或冲突，4 表示 head 过期或 PR 关闭，69 表示缺证或 API 错误，124 表示等待超时。核对 `PR_WATCH_RESULT` 的 PR 编号、固定提交和判词。指定 `PR_WATCH_RUN` 时先读运行结果，失败或预算耗尽可能提前结束，缺少终态行不得报绿。
+GNU Make 把失败配方映射为退出码 2。受保护的 `chrono-pr pr-watch` 退出码 1 表示失败或冲突，4 表示 head 过期或 PR 关闭，69 表示缺证或 API 错误，124 表示等待超时。核对 `PR_WATCH_RESULT` 的 PR 编号、固定提交和判词。指定 `PR_WATCH_RUN` 时先读 PR，仅在待定时等待该运行。首步退出 0 或 3 后用剩余预算核对同一 head 的受保护检查。其他失败或预算耗尽可能提前结束，缺少终态行不得报绿。单独钉版的 `PR_WATCH_EVENTS=legacy` 忽略运行编号，仅对固定 head 接受 SUCCESS、NEUTRAL 和 SKIPPED，在临时 head 不匹配时继续等待。
 
 ### 8.12 CI 分类、持续集成与真实事件验证
 

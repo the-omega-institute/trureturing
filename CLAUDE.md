@@ -12,7 +12,7 @@
 
 ## 项目指令怎么读
 
-根 `AGENTS.md` 指向本文件。先读[上下文地图](agents/CONTEXT.md)，再按任务打开[项目指令索引](docs/instructions/CLAUDE.md)中的适用章节。仓库中提到的 `CLAUDE.md §N.M` 都指第 N 章的对应小节。跨章引用和例外同样适用。规范以 [SPEC](docs/develop/spec/golden-ledger-repo-spec.md) 为准，检查结果以实际运行证据为准。
+根 `AGENTS.md` 指向本文件。先读[上下文地图](agents/CONTEXT.md)，再按任务打开[项目指令索引](docs/instructions/CLAUDE.md)中的适用章节。仓库中提到的 `CLAUDE.md §N.M` 都指第 N 章的对应小节。跨章引用和例外同样适用。若客户端截断首读内容，先按任务补读下方完整的[基础指令](#基础指令)，尤其是协作、等待、交付与清理规则。规范以 [SPEC](docs/develop/spec/golden-ledger-repo-spec.md) 为准，检查结果以实际运行证据为准。
 
 - **开始工作**　先核对[权威与冻结边界 §1](docs/instructions/.chrono-harness/authority.md)和[证据与成果 §2](docs/instructions/.chrono-harness/evidence.md)。只读调查和议题操作使用现有检出。主检出留在默认分支 `dev`，修改或有写入的测试使用兼容的 linked worktree。
 - **研发与协作**　在实施前按 [§5](docs/instructions/.chrono-harness/collaboration.md) 立项。复杂任务从验收结果倒推路线图，把子议题、每个验收框的专业技能、责任人和证据写清。按 [§6](docs/instructions/.chrono-harness/delivery.md) 发布和收尾，核实合并及首次 `dev` 推送。
