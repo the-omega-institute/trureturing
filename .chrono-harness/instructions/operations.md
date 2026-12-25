@@ -24,7 +24,7 @@
 
 ### 8.4–8.6 宿主作业
 
-异常核原始日志和首个诊断，长任务用宿主后台作业，保存句柄。禁无等待的后台进程、按命令模式批量终止或处理归属不明的作业。
+异常核原始日志和首个诊断，长任务用宿主后台作业，保存句柄。禁无等待的后台进程、按命令模式批量终止或处理归属不明的作业。每次反思运行 `mise --quiet exec http:trureturing-transcript-selfaudit -- trureturing-transcript-selfaudit`，核长任务、裸后台和重复等待。仅在授权转录上自审，不保存副本，不作为 CI 证明。
 
 ### 8.7 等待与交接
 
@@ -46,6 +46,6 @@
 
 ### 8.15–8.16 内容交付与选工
 
-dev 因判官红时，仅新增 D5、Blueprint 及冻结状态的纯内容线可改投 `integration-theory-<date>`，不减检查，恢复即整体回流。
+核实 dev 因判官、工作流或准入面失败且本线自身未红，PR 引具名判词。Lean、SL-008 和覆盖失败自行修复。仅新增 D5、Blueprint 及冻结状态的纯内容线才可改投 `integration-theory-<date>`，不减检查，恢复即整体回流。
 
 `Meta/ci-units.json` 管单元选工，detect 初选，source 核 Omega 影响后更新命中与绑定。required 核作业、收据和独立 Rust 验证。FILEMAP 管路径归属。缺登记就修登记。
