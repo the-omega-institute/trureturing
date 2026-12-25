@@ -883,5 +883,53 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.requests, [])
 
 
+    if os.environ.get("INSPECTOR_READER"):
+        def test_bound_archive(self):
+            name = "Demo.Root"
+            self.write_report(self.root, name)
+            archive = self.destination / report_paths(name)[0]
+            original = archive.read_bytes()
+            module = self.modules[name]
+            with patch.dict(os.environ, TRURETURING_REPORT_SOURCE=os.environ["INSPECTOR_READER"]):
+                reader._verify_report_source(self.root, archive, name, module)
+                with self.assertRaisesRegex(ValueError, "report differs from its current source"):
+                    reader._verify_report_source(self.root, archive, "Demo.Other", module)
+                archive.write_bytes(original[:-4])
+                with self.assertRaisesRegex(ValueError, "report differs from its current source"):
+                    reader._verify_report_source(self.root, archive, name, module)
+                archive.write_bytes(original)
+                reader._verify_report_source(self.root, archive, name, module)
+                self.assertEqual(reader._archive_checks.cache_info().hits, 3)
+            self.assertEqual(archive.read_bytes(), original)
+
+
+if os.environ.get("TRURETURING_REPORT_WORKER_RUNTIME"):
+    class PreparedMembersTest(unittest.TestCase):
+        def test_prebuilt_request(self):
+            import lean_generation_facets as facets
+
+            root = Path.cwd()
+            program = Path(os.environ["TRURETURING_REPORT_WORKER_RUNTIME"]).with_name("trureturing-compiler-publication")
+            run = subprocess.run
+            calls = []
+
+            def observe(command, **options):
+                if command[0] == "bash":
+                    self.assertEqual(command[-2], "leanInspector/shardModuleReports")
+                    request = Path(command[-1])
+                    calls.append(request)
+                    self.assertEqual(request.read_bytes(), b'{"reports": ["A", "Z"], "inputs": ["A", "M", "Z"], "prebuilt": true}')
+                    return subprocess.CompletedProcess(command, 0)
+                self.assertEqual(command, [program, "report-facet-members"])
+                calls.append(command[1])
+                return run(command, **options)
+
+            with patch.object(subprocess, "run", side_effect=observe):
+                facets.materialize(root, ["Z", "A", "A"], {"M", "A"}, prebuilt=True)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0], "report-facet-members")
+            self.assertFalse(calls[1].exists())
+
+
 if __name__ == "__main__":
     unittest.main()
