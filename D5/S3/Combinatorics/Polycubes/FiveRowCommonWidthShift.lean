@@ -31,7 +31,7 @@ private def scoreBox {ι : Type*} [Fintype ι] [DecidableEq ι]
   boundedScore (fun i => low M r i.val) (fun i => high M r i.val)
     (fun j i => coefficient j.val i.val) (fun j => offset M r j)
 
-private theorem even_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Finset (Finset ι))
+theorem even_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Finset (Finset ι))
     (m : ℕ) (hm : 0 < m) (x : Option (mixed M) → ℝ) :
     (fun o => (m : ℝ) * x o) ∈ scoreBox M (2 * m) ↔ x ∈ scoreBox M 2 := by
   let t : ℝ := (m : ℝ)
