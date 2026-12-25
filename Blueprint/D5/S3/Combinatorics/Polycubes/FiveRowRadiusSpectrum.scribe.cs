@@ -31,6 +31,7 @@ internal sealed class FiveRowRadiusSpectrumDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FiveRowSharpness")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FiveRowSharpRounding")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FiveRowEvenRadius")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FourRowEvenRadius"))
         ]));

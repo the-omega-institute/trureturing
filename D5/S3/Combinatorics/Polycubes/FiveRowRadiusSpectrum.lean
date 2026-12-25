@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Polycubes/FiveRowRadiusSpectrum
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/FiveRowRadiusSpectrum
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The sharp five-row rectangle has exact real and lattice scores at each radius. -/
