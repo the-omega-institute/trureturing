@@ -1,0 +1,1 @@
+{"statement_id":"sha256:e416c6191971ff350c2da4eb9261549f670a462cc54dade80fa0632eb72bf395","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),14:FourierCircuit),27:BargmannTransportCompletion),18:fourierFlatClosure)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
