@@ -24,7 +24,8 @@ open D5.S3.Combinatorics.Polycubes.MembershipParityFill
 open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
 open D5.S3.Combinatorics.Polycubes.ParityScoreRounding
 
-private theorem half_vertex {ι κ : Type*} [Fintype ι]
+/-- Translate the common score offset and halve a vertex of a doubled score box. -/
+theorem half_vertex {ι κ : Type*} [Fintype ι]
     (u : ι → ℤ) (a : κ → ι → ℝ) (b : ℤ) (x : Option ι → ℝ)
     (hx : x ∈ (boundedScore (fun _ => 0) (fun i => 2 * (u i : ℝ))
       a (fun _ => b)).extremePoints ℝ) :
@@ -93,7 +94,8 @@ private theorem half_vertex {ι κ : Type*} [Fintype ι]
   change y o = v o
   linarith
 
-private theorem rectangle_score_test {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
+/-- Test an integer score on the grouped parity grid for a rectangular cover. -/
+theorem rectangle_score_test {d k : ℕ} (L R : Fin d → ℕ) (D r : ℕ)
     (e : Fin k ≃ Axis L R) (M : Finset (Finset (Fin k))) (hS : (signFamily L R D).Nonempty)
     (hsub : M ⊆ (thresholdSigns (marginGap L R ∘ e)
       (2 * (D : ℤ) - baseCapacity L R)).image posSet)
