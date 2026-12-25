@@ -1,21 +1,21 @@
-# Scribe source 69bdade72f522c85a130f1ffafb6580de12661a7
+# Scribe source 80b0cdea763d10467198a76e2182ce90305cd46b
 [tools."http:trureturing-scribe-fetch"]
-version = "0.1.0-alpha.5.pr.41"
+version = "0.1.0-alpha.6.pr.41"
 headers = { "Cache-Control" = "no-cache" }
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-scribe-fetch".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.5.pr.41/trureturing-scribe-fetch-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:f1f12b77a421a370a153e51f47e81d95bfa8912fb342beabc19e07e97fe9151a"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.6.pr.41/trureturing-scribe-fetch-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:d0fbe12d8b47eb399061972e941e865df3e77f11c948fdd3eba7688c4a7884c5"
 
 [tools."http:trureturing-scribe-fetch".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.5.pr.41/trureturing-scribe-fetch-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:18b352e23be7c83b6717299fdc9b77c2ce26499731e7af9ebafa9a0db562c615"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.6.pr.41/trureturing-scribe-fetch-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:2689aedd42c94f690695980df802e1e20ada46afd5400763757909fe49afb7a5"
 
 [tools."http:trureturing-scribe-fetch".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.5.pr.41/trureturing-scribe-fetch-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:6d2441b375c03460ec02113925f9a63a6275c53fe75f605c20b7698f411c2c10"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.6.pr.41/trureturing-scribe-fetch-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:888c421267bb3f34a59ce360cc0fe8aa1ec6633b1b189cd3f0047c57ff49ca08"
 
 # Distribution source 26885bba35c883cbe2d0cb289c2c592da3976d1d
 [tools."http:chrono-distribution"]
