@@ -14,8 +14,10 @@ triage: anchor
 
 # Minkowski products of unit quaternion sets
 
+## Verified locator
+
 Farouki, Gentili, Moon, and Stoppato, *Advances in Computational Mathematics*
-45 (2019), 1607–1629. [Journal article](https://doi.org/10.1007/s10444-019-09687-9)
+45 (2019), 1607–1629. [Journal article](https://doi.org/10.1007/s10444-019-09687-9) · [arXiv edition](https://arxiv.org/abs/1901.07349)
 
 Section 6, Lemma 2 and Theorem 1 give the product of signed spherical caps on
 the real unit quaternions. For caps at the identity the product is the cap
