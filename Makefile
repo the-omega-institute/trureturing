@@ -473,18 +473,29 @@ endif
 # A missing profile would let mise select the checkout's other Chrono release.
 require_worktree_pin = test -f "$(1)" && test -s "$(1)" || { echo "missing or empty worktree pin: $(1)" >&2; exit 2; }
 
-worktree: override export ALLOCATE_KIND := $(value KIND)
-worktree: override export ALLOCATE_NAME := $(value NAME)
-worktree: override export ALLOCATE_PATH := $(if $(value DEST),$(value DEST),../trureturing-$(value NAME))
-worktree: override export ALLOCATE_BASE := $(value BASE)
-worktree: override export ALLOCATE_SELECTION := $(if $(value DEST),exact,any)
+# GNU Make 3.81 accepts only one target-specific modifier. Clear any
+# caller overrides here and export the derived values only on worktree.
+override ALLOCATE_KIND :=
+override ALLOCATE_NAME :=
+override ALLOCATE_PATH :=
+override ALLOCATE_BASE :=
+override ALLOCATE_SELECTION :=
+override ALLOCATE_LOW_DISK :=
+override WORKTREE_ALLOW_LOW_DISK :=
+unexport ALLOCATE_KIND ALLOCATE_NAME ALLOCATE_PATH ALLOCATE_BASE ALLOCATE_SELECTION ALLOCATE_LOW_DISK WORKTREE_ALLOW_LOW_DISK
+
+worktree: export ALLOCATE_KIND := $(value KIND)
+worktree: export ALLOCATE_NAME := $(value NAME)
+worktree: export ALLOCATE_PATH := $(if $(value DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_BASE := $(value BASE)
+worktree: export ALLOCATE_SELECTION := $(if $(value DEST),exact,any)
 # Automatic cleanup requires a birth receipt, including for callers requesting legacy allocation.
 ifneq ($(filter worktree,$(MAKECMDGOALS)),)
 override managed_worktree := $(shell jq -r 'select(.automatic_cleanup != null) | "yes"' .chrono-harness/worktree.json 2>/dev/null)
 endif
 override worktree_low_disk := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 ifeq ($(managed_worktree),yes)
-worktree: override export ALLOCATE_LOW_DISK := $(worktree_low_disk)
+worktree: export ALLOCATE_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@set -eo pipefail; config=.chrono-harness/worktree.json; \
 	  case "$$ALLOCATE_NAME" in ''|*/*) echo 'Expected a single worktree NAME' >&2; exit 2;; esac; \
@@ -510,7 +521,7 @@ worktree:
 	  jq -ce --arg path "$$path" --arg base "$$base" --arg head "$$head" --arg branch "lane/$$task" \
 	    'if .status == "created" and .cleanup_enrollment.kind == "birth" and .destination == $$path and .branch_ref == $$branch and .base == $$base and $$head == $$base then . + {path: .destination, branch: .branch_ref, base_revision: .base} else error("Unexpected managed worktree, inspect " + .report_path) end' <<<"$$report"
 else ifneq ($(WORKTREE_ALLOCATOR),legacy)
-worktree: override export ALLOCATE_LOW_DISK := $(worktree_low_disk)
+worktree: export ALLOCATE_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@$(call require_worktree_pin,Meta/worktree-allocator/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
@@ -527,7 +538,7 @@ worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTR
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FALLBACK_PROFILE := Meta/worktree-allocator/initialization$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
-worktree: override export WORKTREE_ALLOW_LOW_DISK := $(worktree_low_disk)
+worktree: export WORKTREE_ALLOW_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@case "$$(uname -s)/$$(uname -m)" in \
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
