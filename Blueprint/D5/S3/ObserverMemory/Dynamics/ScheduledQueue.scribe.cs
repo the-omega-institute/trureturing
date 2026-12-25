@@ -7,7 +7,7 @@ internal sealed class ScheduledQueueDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/ObserverMemory/Dynamics/ScheduledQueue.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Over a nontrivial finite additive alphabet, with at most one queue length of steps in the window, the number of initial queues that make all rows vanish throughout the window is zero or an exact power of the alphabet size.",
+        "Over a nontrivial finite additive alphabet, with at most one queue length of steps in the window, the number of initial queues that make all rows vanish throughout the window for every initial row vector is zero or an exact power of the alphabet size.",
         H("Universal Zero Windows in an Additive Queue"),
         Blocks(
             Describe.Lean(DescribeId.Create("additive-queue-update"),
