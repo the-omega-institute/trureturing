@@ -176,8 +176,12 @@ pub fn deployed_ci_bootstrap() -> (&'static str, &'static str, &'static str) {
     )
 }
 
-pub fn deployed_installation_check() -> (source: &'static str) {
-    include_str!("../check-installation.sh")
+pub fn deployed_installation_check() -> [&'static str; 3] {
+    [
+        include_str!("../check-installation.sh"),
+        include_str!("guide-commands.sh"),
+        include_str!("test-installation.sh"),
+    ]
 }
 
 

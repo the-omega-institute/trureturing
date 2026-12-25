@@ -5,7 +5,7 @@
 
 <!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->
 
-本仓按下方通用规则和 [trureturing](#trureturing) 项目约束共同执行。若首读截断，先补读 `# trureturing` 起的内容和[默认技能](skills/formal-thinking-and-answer/SKILL.md)。
+本仓按下方通用规则和 [trureturing](#trureturing) 项目约束共同执行。若首读截断，从断点续读至文件末尾，读全通用规则和项目约束，并使用[默认技能](skills/formal-thinking-and-answer/SKILL.md)。
 
 manifest: `.chrono-harness/instructions/manifest.json`
 catalog: `.chrono-harness/instructions/catalog.json`

@@ -250,7 +250,7 @@
   },
   {
     "id": "verify-host-installation",
-    "consumer": "script:host-installation",
+    "consumer": "script:installer",
     "kind": "installed-tools",
     "inputs": [
       "tool:sh",
@@ -260,9 +260,17 @@
       "input:chrono-pr",
       "tool:chrono-ci",
       "input:chrono-ci",
+      "environment:TMPDIR"
+    ]
+  },
+  {
+    "id": "test-installation-commands",
+    "consumer": "script:host-installation",
+    "kind": "shell-tests",
+    "inputs": [
+      "tool:sh",
       "environment:PATH",
       "environment:HOME",
-      "environment:TMPDIR",
       "tool:chrono-judge-registration",
       "input:chrono-judge-registration"
     ]

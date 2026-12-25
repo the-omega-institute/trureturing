@@ -18,8 +18,12 @@ fi
 
 # Inherit the pinned release in full, then append the registered project files.
 mkdir "$scratch/default"
-"$tool" init --host-root "$scratch/default" --locale zh-CN
-"$tool" publish-rules --locale zh-CN > "$scratch/published.json"
+mkdir "$scratch/.chrono-harness"
+cp -RP .chrono-harness/instructions .chrono-harness/USAGE.md "$scratch/.chrono-harness/"
+cp -RP AGENTS.md "$scratch/"
+: > "$scratch/CLAUDE.md"
+. .chrono-harness/ci/guide-commands.sh
+render_guides "$tool" "$scratch" > "$scratch/published.json"
 jq -e --slurpfile catalog "$instructions/catalog.json" \
       --slurpfile registry .chrono-harness/filemap.trureturing.json \
       --slurpfile published "$scratch/published.json" \
@@ -50,11 +54,6 @@ jq -e --slurpfile catalog "$instructions/catalog.json" \
     echo "Expected the complete published Chrono rules followed by all registered project files in one guide" >&2
     exit 1
 }
-mkdir "$scratch/.chrono-harness"
-cp -RP .chrono-harness/instructions .chrono-harness/USAGE.md "$scratch/.chrono-harness/"
-cp -RP AGENTS.md "$scratch/"
-: > "$scratch/CLAUDE.md"
-"$tool" generate --host-root "$scratch"
 cmp "$scratch/CLAUDE.md" CLAUDE.md || {
     echo "Regenerate CLAUDE.md with mise exec -- chrono-instructions generate --host-root ." >&2
     exit 1

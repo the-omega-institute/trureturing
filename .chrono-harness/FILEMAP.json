@@ -351,36 +351,46 @@
           },
           {
             "from": "tool:sh",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "tool:chrono-instructions",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "input:chrono-instructions",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "tool:chrono-pr",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "input:chrono-pr",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "tool:chrono-ci",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "input:chrono-ci",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:sh",
             "to": "script:host-installation",
             "kind": "runtime-input"
           },
@@ -391,11 +401,6 @@
           },
           {
             "from": "environment:HOME",
-            "to": "script:host-installation",
-            "kind": "runtime-input"
-          },
-          {
-            "from": "environment:TMPDIR",
             "to": "script:host-installation",
             "kind": "runtime-input"
           },
@@ -701,36 +706,46 @@
           },
           {
             "from": "tool:sh",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "tool:chrono-instructions",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "input:chrono-instructions",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "tool:chrono-pr",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "input:chrono-pr",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "tool:chrono-ci",
-            "to": "script:host-installation",
+            "to": "script:installer",
             "kind": "runtime-input"
           },
           {
             "from": "input:chrono-ci",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:sh",
             "to": "script:host-installation",
             "kind": "runtime-input"
           },
@@ -741,11 +756,6 @@
           },
           {
             "from": "environment:HOME",
-            "to": "script:host-installation",
-            "kind": "runtime-input"
-          },
-          {
-            "from": "environment:TMPDIR",
             "to": "script:host-installation",
             "kind": "runtime-input"
           },

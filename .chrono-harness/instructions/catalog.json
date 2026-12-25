@@ -3,7 +3,7 @@
   "locales": [
     {
       "id": "zh-CN",
-      "root_frame": "本块列出已登记的单条工作规则。AGENTS.md 是相对符号链接，目标字面值为 CLAUDE.md。\n修改下方登记的 catalog、file 源或 manifest 后，运行 `chrono-instructions generate --host-root <host-root>`，不要单独编辑本块；块外文字由宿主维护。\n工作前另读登记的 host_context（可以为空），无需重复读取本块已经列出的规则源。生成成功不代表 AI 已阅读、遵守规则或执行任何检查。\n\n<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->\n\n本仓按下方通用规则和 [trureturing](#trureturing) 项目约束共同执行。若首读截断，先补读 `# trureturing` 起的内容和[默认技能](skills/formal-thinking-and-answer/SKILL.md)。",
+      "root_frame": "本块列出已登记的单条工作规则。AGENTS.md 是相对符号链接，目标字面值为 CLAUDE.md。\n修改下方登记的 catalog、file 源或 manifest 后，运行 `chrono-instructions generate --host-root <host-root>`，不要单独编辑本块；块外文字由宿主维护。\n工作前另读登记的 host_context（可以为空），无需重复读取本块已经列出的规则源。生成成功不代表 AI 已阅读、遵守规则或执行任何检查。\n\n<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->\n\n本仓按下方通用规则和 [trureturing](#trureturing) 项目约束共同执行。若首读截断，从断点续读至文件末尾，读全通用规则和项目约束，并使用[默认技能](skills/formal-thinking-and-answer/SKILL.md)。",
       "projection_notice": "本文件由登记规则生成。请修改登记源后重新生成，不要单独编辑本文件。生成成功不代表规则已被遵守或检查已执行。\n\n<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->"
     }
   ],
