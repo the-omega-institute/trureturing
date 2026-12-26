@@ -24,5 +24,5 @@ internal sealed class BiTagTerminalReadoutDocument : IScribeDocumentDefinition
                 "The decoder scans from the far end and consumes the final three zero bits. Each "
                 + "preceding letter block is read at its delimiter. The paired delimiter separates "
                 + "the payload from the program text. The returned tag is the distinguished last "
-                + "tag. The proof requires the stated tape shape.")))));
+                + "tag. The proof requires the stated tape shape."))));
 }
