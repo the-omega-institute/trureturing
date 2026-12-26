@@ -11,6 +11,30 @@ internal sealed class ThresholdComplementRowsDocument : IScribeDocumentDefinitio
         "A complementary pair obstructs a same-parity optimum formed by small intersecting rows.",
         H("Complementary anchors in a two-change threshold listing"),
         Blocks(
+            Describe.Lean(DescribeId.Create("toward-complement"),
+                DeclarationHandle.Create(Module + ".towardComplement"),
+                H("Order rows by disagreement with an anchor"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Inside the anchor compare by reverse inclusion. Outside the anchor compare by inclusion. " +
+                    "Together these compare the sets of axes on which the rows disagree with the anchor."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("covering-anchors-avoid-three-incomparable"),
+                DeclarationHandle.Create(Module + ".covering_anchors_avoid_three_incomparable"),
+                H("Covering anchors force a comparison"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let two distinct minimal winning rows cover all axes. In a complete two-change listing, " +
+                    "three minimal winners all containing their common axes cannot be pairwise incomparable " +
+                    "in the disagreement order. On common axes the anchors and all three other rows agree. " +
+                    "On the remaining axes the anchors disagree, and the order of the five selected rows " +
+                    "forces a directed comparison common to those axes."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("minimal-same-of-subset"),
+                DeclarationHandle.Create(Module + ".minimal_same_of_subset"),
+                H("Winning subset of a minimal winner"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every winning subset of a minimal winner is the entire row."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("complementary-boundary-obstruction"),
                 DeclarationHandle.Create(Module + ".complementary_boundary_obstruction"),
                 H("No small optimal pair of the opposite parity"),

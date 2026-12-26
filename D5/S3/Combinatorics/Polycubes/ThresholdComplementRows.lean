@@ -71,25 +71,64 @@ private theorem comparable_on_complement_anchors {n : ℕ} {C : Type}
   have valid : admissibleBits perm bits := ⟨by simp [bits], by simp [bits, (opposite c).symm], r⟩
   exact of_decide_eq_true (cmp bits valid (decide_eq_true ha))
 
-private def towardComplement {k : ℕ} (B S T : Finset (Fin k)) : Prop :=
+/-- Comparison by disagreement with the first anchor. -/
+def towardComplement {k : ℕ} (B S T : Finset (Fin k)) : Prop :=
   T ∩ B ⊆ S ∩ B ∧ S \ B ⊆ T \ B
 
-private theorem threshold_anchors_compare {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
+private theorem comparison_on_anchor_disagreements {n : ℕ} {C : Type}
+    (member : Fin (n + 1) → C → Bool) (p : Fin 5 ↪ Fin (n + 1))
+    (bound : ∀ c, (changes member c).card ≤ 2) :
+    ∃ a b : Fin 3, a ≠ b ∧ ∀ c, member (p 0) c ≠ member (p 1) c →
+      member (p (a.castLE (by decide) + 2)) c ≠ member (p 0) c →
+        member (p (b.castLE (by decide) + 2)) c ≠ member (p 0) c := by
+  let C' := {c : C // member (p 0) c ≠ member (p 1) c}
+  let oriented : Fin (n + 1) → C' → Bool := fun i c => member i c.val
+  obtain ⟨a,b,distinct,comparison⟩ := comparable_on_complement_anchors oriented p
+    (fun c => c.property) (fun c => bound c.val)
+  exact ⟨a,b,distinct,fun c hc => comparison ⟨c,hc⟩⟩
+
+private theorem common_core_three_row_comparison {k n : ℕ}
+    (rows : Fin (n + 1) → Finset (Fin k))
+    (bound : ∀ x, (changes (fun i j => decide (j ∈ rows i)) x).card ≤ 2)
+    (pos : Fin 5 ↪ Fin (n + 1)) (coverAxes : rows (pos 0) ∪ rows (pos 1) = univ)
+    (coreInRows : ∀ j : Fin 3, rows (pos 0) ∩ rows (pos 1) ⊆
+      rows (pos (j.castLE (by decide) + 2))) :
+    ∃ a b : Fin 3, a ≠ b ∧
+      ∀ x : Fin k,
+        decide (x ∈ rows (pos (a.castLE (by decide) + 2))) ≠ decide (x ∈ rows (pos 0)) →
+        decide (x ∈ rows (pos (b.castLE (by decide) + 2))) ≠ decide (x ∈ rows (pos 0)) := by
+  let member := fun i j => decide (j ∈ rows i)
+  obtain ⟨a,b,distinct,compare⟩ := comparison_on_anchor_disagreements member pos bound
+  refine ⟨a,b,distinct,fun x diff => ?_⟩
+  change member (pos (a.castLE (by decide) + 2)) x ≠ member (pos 0) x at diff
+  apply compare x _ diff
+  by_contra same
+  have all : x ∈ rows (pos 0) ∪ rows (pos 1) := coverAxes.symm ▸ mem_univ x
+  have both : x ∈ rows (pos 0) ∩ rows (pos 1) := by
+    dsimp [member] at same
+    have e := decide_eq_decide.mp same
+    rcases mem_union.mp all with h | h
+    · exact mem_inter.mpr ⟨h,e.mp h⟩
+    · exact mem_inter.mpr ⟨e.mpr h,h⟩
+  exact diff (by simp [member, coreInRows a both, (mem_inter.mp both).1])
+
+private theorem shared_core_threshold_anchors_compare {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    (B : Finset (Fin k)) (P : Fin 3 → Finset (Fin k))
-    (allMin : ∀ S ∈ ({B, Bᶜ} ∪ (Finset.univ.image P) : Finset (Finset (Fin k))),
+    (B D : Finset (Fin k)) (P : Fin 3 → Finset (Fin k))
+    (cover : B ∪ D = univ) (core : ∀ i, B ∩ D ⊆ P i)
+    (allMin : ∀ S ∈ ({B, D} ∪ (Finset.univ.image P) : Finset (Finset (Fin k))),
       minimalWinner w q S)
-    (distinct : Function.Injective (Fin.cases B (Fin.cases Bᶜ P) : Fin 5 → Finset (Fin k))) :
+    (distinct : Function.Injective (Fin.cases B (Fin.cases D P) : Fin 5 → Finset (Fin k))) :
     ∃ a b : Fin 3, a ≠ b ∧ towardComplement B (P a) (P b) := by
   classical
-  let five : Fin 5 → Finset (Fin k) := Fin.cases B (Fin.cases Bᶜ P)
+  let five : Fin 5 → Finset (Fin k) := Fin.cases B (Fin.cases D P)
   have members (i : Fin 5) :
-      five i ∈ ({B, Bᶜ} ∪ (Finset.univ.image P) : Finset (Finset (Fin k))) := by
+      five i ∈ ({B, D} ∪ (Finset.univ.image P) : Finset (Finset (Fin k))) := by
     fin_cases i
     · simp [five]
-    · change Bᶜ ∈ ({B, Bᶜ} ∪ (Finset.univ.image P) : Finset (Finset (Fin k)))
+    · change D ∈ ({B, D} ∪ (Finset.univ.image P) : Finset (Finset (Fin k)))
       simp
     · exact mem_union_right _ (mem_image.mpr ⟨0, mem_univ _, rfl⟩)
     · exact mem_union_right _ (mem_image.mpr ⟨1, mem_univ _, rfl⟩)
@@ -99,14 +138,17 @@ private theorem threshold_anchors_compare {k n : ℕ} {w : Fin k → ℕ} {q : �
     intro i j equality
     exact distinct ((eq i).symm.trans ((congrArg rows equality).trans (eq j)))
   let p : Fin 5 ↪ Fin (n + 1) := ⟨pos, injective⟩
-  have opposite (x : Fin k) :
-      decide (x ∈ rows (p 0)) ≠ decide (x ∈ rows (p 1)) := by
-    change decide (x ∈ rows (pos 0)) ≠ decide (x ∈ rows (pos 1))
-    rw [eq, eq]
-    change decide (x ∈ B) ≠ decide (x ∈ Bᶜ)
-    by_cases hx : x ∈ B <;> simp [hx]
+  have full : rows (p 0) ∪ rows (p 1) = univ := by
+    change rows (pos 0) ∪ rows (pos 1) = univ
+    rwa [eq, eq]
+  have common (i : Fin 3) : rows (p 0) ∩ rows (p 1) ⊆
+      rows (p (i.castLE (by decide) + 2)) := by
+    change rows (pos 0) ∩ rows (pos 1) ⊆
+      rows (pos (i.castLE (by decide) + 2))
+    rw [eq,eq,eq]
+    fin_cases i <;> exact core _
   obtain ⟨a, b, ne, comparison⟩ :=
-    comparable_on_complement_anchors (fun i c => decide (c ∈ rows i)) p opposite bound
+    common_core_three_row_comparison rows bound p full common
   have propCompare (x : Fin k) :
       decide (x ∈ P a) ≠ decide (x ∈ B) → decide (x ∈ P b) ≠ decide (x ∈ B) := by
     have h := comparison x
@@ -132,12 +174,16 @@ private theorem threshold_anchors_compare {k n : ℕ} {w : Fin k → ℕ} {q : �
     have bad := propCompare x (by simp [ha, hB])
     exact bad (by simp [hb, hB])
 
-private theorem avoids_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
+/-- Three minimal winners containing the common anchor axes cannot be pairwise incomparable
+in a complete two-change order if the two anchors cover all axes. -/
+theorem covering_anchors_avoid_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    {B : Finset (Fin k)} (minB : minimalWinner w q B) (minD : minimalWinner w q Bᶜ)
+    {B D : Finset (Fin k)} (minB : minimalWinner w q B) (minD : minimalWinner w q D)
+    (cover : B ∪ D = univ) (anchorNe : B ≠ D)
     (P : Fin 3 → Finset (Fin k)) (hp : ∀ i, minimalWinner w q (P i))
+    (core : ∀ i, B ∩ D ⊆ P i)
     (h : ∀ i j, i ≠ j → ¬ towardComplement B (P i) (P j)) : False := by
   classical
   have ineB (i : Fin 3) : B ≠ P i := by
@@ -145,30 +191,25 @@ private theorem avoids_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : �
     apply h i (i + 1) (by omega)
     rw [← equality]
     simp [towardComplement]
-  have ineD (i : Fin 3) : Bᶜ ≠ P i := by
+  have ineD (i : Fin 3) : D ≠ P i := by
     intro equality
     apply h (i + 1) i (by omega)
     rw [← equality]
     constructor
     · intro x hx
-      exact ((mem_compl.mp (mem_inter.mp hx).1) (mem_inter.mp hx).2).elim
-    · exact fun x hx => mem_sdiff.mpr ⟨mem_compl.mpr (mem_sdiff.mp hx).2, (mem_sdiff.mp hx).2⟩
-  have bd : B ≠ Bᶜ := by
-    intro equality
-    exact ineB 0 (by
-      have neither (x : Fin k) : False := by
-        by_cases mem : x ∈ B
-        · exact (mem_compl.mp (equality ▸ mem)) mem
-        · exact mem (equality.symm ▸ mem_compl.mpr mem)
-      ext x
-      exact (neither x).elim)
+      have h := mem_inter.mp hx
+      exact mem_inter.mpr ⟨core (i + 1) (mem_inter.mpr ⟨h.2,h.1⟩),h.2⟩
+    · intro x hx
+      obtain ⟨pos,neg⟩ := mem_sdiff.mp hx
+      have all : x ∈ B ∪ D := cover.symm ▸ mem_univ x
+      exact mem_sdiff.mpr ⟨(mem_union.mp all).resolve_left neg,neg⟩
   have pinj : Function.Injective P := by
     intro i j equality
     by_contra ne
     apply h i j ne
     rw [equality]
     exact ⟨Subset.rfl, Subset.rfl⟩
-  have five : Function.Injective (Fin.cases B (Fin.cases Bᶜ P) : Fin 5 → Finset (Fin k)) := by
+  have five : Function.Injective (Fin.cases B (Fin.cases D P) : Fin 5 → Finset (Fin k)) := by
     intro i j equality
     cases i using Fin.cases with
     | zero =>
@@ -176,13 +217,13 @@ private theorem avoids_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : �
       | zero => rfl
       | succ j =>
         cases j using Fin.cases with
-        | zero => exact (bd equality).elim
+        | zero => exact (anchorNe equality).elim
         | succ j => exact (ineB j equality).elim
     | succ i =>
       cases j using Fin.cases with
       | zero =>
         cases i using Fin.cases with
-        | zero => exact (bd equality.symm).elim
+        | zero => exact (anchorNe equality.symm).elim
         | succ i => exact (ineB i equality.symm).elim
       | succ j =>
         cases i using Fin.cases with
@@ -196,7 +237,7 @@ private theorem avoids_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : �
           | succ j =>
             have e : i = j := pinj equality
             exact congrArg (fun t : Fin 3 => t.succ.succ) e
-  have min (S) (hs : S ∈ ({B, Bᶜ} ∪ (Finset.univ.image P) : Finset (Finset (Fin k)))) :
+  have min (S) (hs : S ∈ ({B, D} ∪ (Finset.univ.image P) : Finset (Finset (Fin k)))) :
       minimalWinner w q S := by
     rcases mem_union.mp hs with two | someRow
     · rcases mem_insert.mp two with rfl | other
@@ -205,10 +246,30 @@ private theorem avoids_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : �
         exact minD
     · obtain ⟨i, _, rfl⟩ := mem_image.mp someRow
       exact hp i
-  obtain ⟨a, b, ne, cmp⟩ := threshold_anchors_compare rows complete bound B P min five
+  obtain ⟨a, b, ne, cmp⟩ := shared_core_threshold_anchors_compare rows complete bound B D P cover core min five
   exact h a b ne cmp
 
-private theorem minimal_same_of_subset {k : ℕ} {w : Fin k → ℕ} {q : ℕ}
+private theorem avoids_three_incomparable {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
+    (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    {B : Finset (Fin k)} (minB : minimalWinner w q B) (minD : minimalWinner w q Bᶜ)
+    (P : Fin 3 → Finset (Fin k)) (hp : ∀ i, minimalWinner w q (P i))
+    (h : ∀ i j, i ≠ j → ¬ towardComplement B (P i) (P j)) : False := by
+  classical
+  have bd : B ≠ Bᶜ := by
+    intro eq
+    have noAxis (x : Fin k) : False := by
+      by_cases hx : x ∈ B
+      · exact (mem_compl.mp (eq ▸ hx)) hx
+      · exact hx (eq.symm ▸ mem_compl.mpr hx)
+    apply h 0 1 (by decide)
+    exact ⟨fun x _ => (noAxis x).elim, fun x _ => (noAxis x).elim⟩
+  exact covering_anchors_avoid_three_incomparable rows complete bound minB minD
+    (union_compl B) bd P hp (by simp) h
+
+/-- A winning subset of a minimal winner must be the whole row. -/
+theorem minimal_same_of_subset {k : ℕ} {w : Fin k → ℕ} {q : ℕ}
     {S T : Finset (Fin k)} (minT : minimalWinner w q T)
     (sub : S ⊆ T) (winS : winning w q S) : S = T := by
   by_contra ne
