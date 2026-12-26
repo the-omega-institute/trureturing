@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringOneGain.covering
 
 *Commentary.*
 
-Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let two minimal winning anchors cover k axes with common core K. Two distinct minimal winners intersect in K and one axis outside it. They cannot have equal row-size parity opposite to both anchors and attain the global minimum k+r|K| for positive r. Singleton private parts use the smaller-witness obstruction. Larger private parts use a crossed replacement, or a trade whose cost forces the replacement to retain the core.
+Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let two minimal winning anchors cover k axes with common core K. Two distinct minimal winners intersect in K and one axis outside it. They cannot have equal row-size parity opposite to both anchors and attain the global minimum k+r|K| for positive r. If both private parts are singletons, the singleton-carrier obstruction applies. If exactly one is a singleton, use the smaller-witness obstruction. Larger private parts use a crossed replacement, or a trade whose cost forces the replacement to retain the core.
 
 ## References
 
