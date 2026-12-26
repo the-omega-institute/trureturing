@@ -28,7 +28,19 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.two_pr
 
 Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let two distinct minimal winning anchors cover the axes, and two further minimal winners contain the common anchor axes. If each further row has two distinct private axes and all four lie on the same side of one anchor, their pair cannot attain the global carrier-cost minimum for positive r. Replace the lightest of these axes by either of the two private axes in the other row.
 
-**Theorem 1.3 (Exchange with a single outside axis).**
+**Theorem 1.3 (Exchange with a single outside axis and a shared core).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.single_outside_axis_exchange_with_shared_core_excluded`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.single_outside_axis_exchange_with_shared_core_excluded` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In a complete nonempty two-change order of natural threshold minimal winners, let covering anchors B and D share core K. The intersection L of witnesses A and C equals A intersected with B, contains K, and contains a selected axis outside K. If C has one axis outside B, D has an axis outside A and C, and for nonempty K the global pair-cost lower bound is k+r|K|, replacing the single outside axis or making a threshold trade forces three incomparable rows. In the direct replacement, compare the new row with D. Their union omits an axis and their intersection outside K contains at most the replacement axis. The cost bound forces the shared core to remain in the new row.
+
+**Theorem 1.4 (Exchange with a single outside axis).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.single_outside_axis_exchange_excluded`
 
@@ -44,6 +56,7 @@ In a complete nonempty two-change order of natural threshold minimal winners, le
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.crossing_pairs_excluded_on_shared_anchor`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.single_outside_axis_exchange_excluded`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.single_outside_axis_exchange_with_shared_core_excluded`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.two_private_axes_on_same_side_excluded`
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction](IntervalThresholdObstruction.md)
