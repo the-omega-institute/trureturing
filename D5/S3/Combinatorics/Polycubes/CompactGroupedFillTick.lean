@@ -231,12 +231,12 @@ private theorem existing_clipped_max_spec {w : Nat} (hw : 0 < w)
   push Not
   simp only [reaches_dual]
 
-private def stepHeightLine (cap n : Nat) (height : Nat → Option Int) : Array (Option Int) :=
+def stepHeightLine (cap n : Nat) (height : Nat → Option Int) : Array (Option Int) :=
   let minima := clippedWindow (cap + 1) n (fun i => (height i).map (fun h => (i : Int) - h))
   Array.ofFn fun pos : Fin n =>
     (minima[pos.val]?).join.map (fun a => (pos.val : Int) - a)
 
-private theorem stepHeightLine_threshold (cap n : Nat) (height : Nat → Option Int)
+theorem stepHeightLine_threshold (cap n : Nat) (height : Nat → Option Int)
     (e : Nat) (he : e < n) (z : Int) :
     (∃ h, ((stepHeightLine cap n height)[e]?).join = some h ∧ z ≤ h) ↔
       ∃ t : Nat, t ≤ cap ∧ t ≤ e ∧
@@ -416,7 +416,7 @@ private theorem stepHeights_threshold {m Q : Nat} (index : Box m Q ≃ Fin ((Q +
     · rintro ⟨t, small, _, h, result, score⟩
       exact ⟨h + cap, by simp [result], by omega⟩
 
-private structure DifferenceColumn (m : Nat) where
+structure DifferenceColumn (m : Nat) where
   active : Finset (Fin m)
   cap : Nat
 
@@ -493,10 +493,10 @@ private theorem allHeightTable_get {m Q : Nat} (index : Box m Q ≃ Fin ((Q + 1)
     simp only [allHeightTable, stepHeightTable_get, allHeights]
     rw [funext ih]
 
-private def normalizedColumn {m : Nat} (c : DifferenceColumn m) : Fin (m + 1) → Int :=
+def normalizedColumn {m : Nat} (c : DifferenceColumn m) : Fin (m + 1) → Int :=
   Fin.cases 1 (fun j => if j ∈ c.active then -1 else 1)
 
-private def normalizedReachable {m : Nat} : List (DifferenceColumn m) → (Fin (m + 1) → Int) → Prop
+def normalizedReachable {m : Nat} : List (DifferenceColumn m) → (Fin (m + 1) → Int) → Prop
   | [], score => score = 0
   | c :: rest, score => ∃ t : Nat, t ≤ c.cap ∧ normalizedReachable rest
       (fun j => score j - (t : Int) * normalizedColumn c j)
@@ -638,19 +638,19 @@ private theorem optimal_threshold {m Q : Nat} (cols : List (DifferenceColumn m))
       have hj := hs j
       omega⟩
 
-private structure SignedColumn (m : Nat) where
+structure SignedColumn (m : Nat) where
   value : Fin (m + 1) → Int
   cap : Nat
   sign : ∀ j, value j = 1 ∨ value j = -1
 
-private def SignedColumn.orient {m : Nat} (c : SignedColumn m) : DifferenceColumn m where
+def SignedColumn.orient {m : Nat} (c : SignedColumn m) : DifferenceColumn m where
   active := Finset.univ.filter (fun j => c.value j.succ ≠ c.value 0)
   cap := c.cap
 
 private def SignedColumn.shift {m : Nat} (c : SignedColumn m) (j : Fin (m + 1)) : Int :=
   if c.value 0 = 1 then 0 else (c.cap : Int) * c.value j
 
-private def orientationOffset {m : Nat} : List (SignedColumn m) → Fin (m + 1) → Int
+def orientationOffset {m : Nat} : List (SignedColumn m) → Fin (m + 1) → Int
   | [] => 0
   | c :: rest => fun j => c.shift j + orientationOffset rest j
 
@@ -693,7 +693,7 @@ private theorem orientCount_contribution {m : Nat} (c : SignedColumn m) {k : Nat
       normal_value_negative c h, Int.ofNat_sub bound]
     ring
 
-private theorem orientation_exact {m : Nat} (cols : List (SignedColumn m))
+theorem orientation_exact {m : Nat} (cols : List (SignedColumn m))
     (y : Fin (m + 1) → Int) :
     originalReachable cols y ↔
       normalizedReachable (cols.map SignedColumn.orient) (fun j => y j - orientationOffset cols j) := by
@@ -720,10 +720,10 @@ private theorem orientation_exact {m : Nat} (cols : List (SignedColumn m))
       dsimp [orientationOffset]
       omega
 
-private def asSigned {m : Nat} (c : ScoreColumn m) : SignedColumn m :=
+def asSigned {m : Nat} (c : ScoreColumn m) : SignedColumn m :=
   ⟨c.vector, c.cap, c.isSign⟩
 
-private theorem same_reachable {m : Nat} (cs : List (ScoreColumn m))
+theorem same_reachable {m : Nat} (cs : List (ScoreColumn m))
     (x : Fin (m + 1) → Int) :
     originalReachable (cs.map asSigned) x ↔ reachable cs x := by
   induction cs generalizing x with
@@ -819,7 +819,7 @@ private theorem compactBest_spec {k m : Nat} (M : Finset (Finset (Fin k))) (r : 
       dsimp [off, row] at *
       omega
 
-private theorem option_eq_of_achieves {x y : Option Int}
+theorem option_eq_of_achieves {x y : Option Int}
     (h : ∀ z, achieves x z ↔ achieves y z) : x = y := by
   cases x with
   | none =>
