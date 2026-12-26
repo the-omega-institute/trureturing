@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/IntervalThresholdObstruction
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber]
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Intervals]
    utility: none
    digest: Three one-axis extensions force membership changes in threshold covers. -/
 
