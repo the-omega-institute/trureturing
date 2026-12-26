@@ -9,7 +9,7 @@ internal sealed class StieltjesDoublingRangeDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Analytic/Convexity/StieltjesDoublingRange.";
 
     private static readonly LibraryNoteRef Grabovsky =
-        LibraryNoteRef.Create("D5/L/Analytic/grabovsky2022stieltjes");
+        LibraryNoteRef.Create("D5/L/Convexity/grabovsky2022stieltjes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact set of pairs of values of a normalised finite Stieltjes mixture at a point and at a fixed multiple of it, with its equality case.",
