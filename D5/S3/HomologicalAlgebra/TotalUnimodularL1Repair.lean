@@ -172,7 +172,7 @@ private theorem eliminate_support_coordinate [Fintype N] (A : Matrix M N ℝ)
       ⟨k, mem_nonzeroSupport.mpr (ne_of_gt hwk), fun h => (mem_nonzeroSupport.mp h) hyk⟩
 
 /-- An integral inner inverse recovers the unique solution on independent columns. -/
-private theorem integer_solution_of_kernel_zero [Fintype M] [Fintype N]
+theorem integer_solution_of_kernel_zero [Fintype M] [Fintype N]
     (A : Matrix M N ℤ) (hA : A.IsTotallyUnimodular) (b : M → ℤ) (v : N → ℝ)
     (hsol : A.map (Int.castRingHom ℝ) *ᵥ v = fun i => (b i : ℝ))
     (hker : ∀ d : N → ℝ, A.map (Int.castRingHom ℝ) *ᵥ d = 0 → d = 0) :
