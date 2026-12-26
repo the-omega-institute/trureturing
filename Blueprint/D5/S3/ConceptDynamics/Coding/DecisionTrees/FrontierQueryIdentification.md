@@ -64,7 +64,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentif
 
 *Commentary.*
 
-With q+1 symbols and q>0, the minimum fixed budget for K≥1 is (q+1)^(K−1). One focus per length-(K−1) prefix attains the bound. For a single-symbol alphabet, the hidden word is unique and the budget is zero.
+With q+1 symbols and q>0, the minimum fixed budget for K≥1 is (q+1)^(K−1). One focus per length-(K−1) prefix attains the bound. The budget is zero when the word is empty or the alphabet has one symbol.
 
 **Theorem 1.6 (Minimum fixed depth-only budget).**
 
@@ -76,7 +76,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentif
 
 *Commentary.*
 
-With q+1 symbols and K≥1, the minimum fixed depth-only budget is q(q+1)^(K−1). Omit one word from each prefix class. With K=0, the empty word is already known.
+With q+1 symbols and K≥1, the minimum fixed depth-only budget is q(q+1)^(K−1). Omit one word from each prefix class. The budget is zero when the word is empty or the alphabet has one symbol.
 
 **Theorem 1.7 (Minimum adaptive depth-only budget).**
 
