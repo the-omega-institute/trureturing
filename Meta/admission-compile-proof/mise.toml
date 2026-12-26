@@ -3,13 +3,13 @@
 version = "0.1.0-alpha.1.pr.954"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/admission-compile-proof-v0.1.0-alpha.1.pr.954/trureturing-admission-linux-x86_64.tar.gz"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.1.pr.954/trureturing-admission-linux-x86_64.tar.gz"
 checksum = "sha256:cc3b274288f508c27875bee9c5a621e5492e4c6ec3328cedfe868c0b28bea936"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/admission-compile-proof-v0.1.0-alpha.1.pr.954/trureturing-admission-linux-aarch64.tar.gz"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.1.pr.954/trureturing-admission-linux-aarch64.tar.gz"
 checksum = "sha256:c6b9e8d8a0d72e02238bd7971875dc151cbfcbc7f476669d452df329ef71952c"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/admission-compile-proof-v0.1.0-alpha.1.pr.954/trureturing-admission-macos-aarch64.tar.gz"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.1.pr.954/trureturing-admission-macos-aarch64.tar.gz"
 checksum = "sha256:2a3b57829c9efc304820ec005c67fd53484b28bd6b73c74f7d69a5bfadc3af5b"
