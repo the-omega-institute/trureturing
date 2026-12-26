@@ -21,7 +21,6 @@ open IntervalThresholdObstruction IntervalRowFiber ThresholdPairCarriers Thresho
 open ThresholdPairOptima ThresholdExtendedTick ThresholdBoundaryTick ThresholdRelaxedTick
 open IntervalGroupedScore GroupedFillTick ThresholdSevenCommonAxes
 
-private abbrev weight {k : ℕ} (w : Fin k → ℕ) (S : Finset (Fin k)) := ∑ i ∈ S, w i
 private theorem against_inside {k : ℕ} {B S T : Finset (Fin k)} {i : Fin k}
     (inB : i ∈ B) (inT : i ∈ T) (outS : i ∉ S) : ¬ towardComplement B S T :=
   fun h => outS (mem_inter.mp (h.1 (mem_inter.mpr ⟨inT, inB⟩))).1
