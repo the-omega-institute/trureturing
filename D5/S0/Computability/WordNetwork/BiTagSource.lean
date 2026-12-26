@@ -28,10 +28,16 @@ private theorem positive_letters {q h : Nat} (p : Input q h) : 0 < q := by
 private def produce {q h : Nat} (p : Input q h) (tail : List (Fin q)) :
     Production q h → Input q h
   | .one a e =>
-    { p with beforeTag := tail ++ [a], tag := e, afterTag := [],
+    { p with
+      beforeTag := tail ++ [a]
+      tag := e
+      afterTag := []
       hasLetter := Or.inl (by simp) }
   | .two a a' e =>
-    { p with beforeTag := tail ++ [a, a'], tag := e, afterTag := [],
+    { p with
+      beforeTag := tail ++ [a, a']
+      tag := e
+      afterTag := []
       hasLetter := Or.inl (by simp) }
 
 /-- A letter rotates. A leading terminal tag halts. A leading nonterminal
@@ -39,7 +45,9 @@ tag consumes the first letter and appends exactly its production. -/
 def sourceStep {q h : Nat} (p : Input q h) : Dataword q h ⊕ Input q h :=
   match hb : p.beforeTag with
   | a :: xs =>
-    .inr { p with beforeTag := xs, afterTag := p.afterTag ++ [a],
+    .inr { p with
+      beforeTag := xs
+      afterTag := p.afterTag ++ [a]
       hasLetter := Or.inr (by simp) }
   | [] =>
     if ht : p.tag.val + 1 = h then .inl (dataword p)
@@ -71,7 +79,9 @@ theorem source_step_spec {q h : Nat} (p : Input q h) :
       | nil => exact (nonempty.elim (fun hne => hne rfl) (fun hne => hne rfl)).elim
       | cons a xs =>
         let j : Fin (h - 1) := ⟨e.val, by have := e.isLt; omega⟩
-        cases hr : rules j a <;> simp [sourceStep, StepSpec, ht, produce, j, hr]
+        simp only [sourceStep, dif_neg ht]
+        change StepSpec _ (.inr (produce _ xs (rules j a)))
+        cases rules j a <;> simp [StepSpec, produce, ht]
 
 /-- Restrict the two-sided loader to a nonempty nonterminal production
 segment. The source itself still permits a single terminal tag. -/
@@ -116,6 +126,9 @@ private theorem scan_run (n k : Nat) (xs : List Complexity.Symbol) :
     simp only [List.replicate_succ, List.cons_append, scan, ih]
     rw [show k + 1 + n = k + (n + 1) by omega]
 
+private theorem scan_end (k : Nat) : scan k [b] = some ([], k) := by
+  simp [scan]
+
 private def letterSize {q : Nat} (a : Fin q) : Nat := 8 * a.val + 3
 
 private theorem scan_letters {q : Nat} (letters : List (Fin q)) (xs : List Complexity.Symbol) :
@@ -123,6 +136,7 @@ private theorem scan_letters {q : Nat} (letters : List (Fin q)) (xs : List Compl
       (scan 0 xs).map fun (blocks, tail) => (letters.map letterSize ++ blocks, tail) := by
   induction letters with
   | nil =>
+    simp only [List.flatMap_nil, List.nil_append, List.map_nil]
     cases scan 0 xs with
     | none => rfl
     | some result => cases result; rfl
@@ -163,8 +177,7 @@ private theorem tag_index {h : Nat} (e : Fin h) (he : e.val + 1 ≠ h) :
     tagIndex h (e.val + 1) = some e := by
   have := e.isLt
   unfold tagIndex
-  rw [dif_pos (by omega)]
-  exact congrArg some (Fin.ext (by dsimp; omega))
+  simp [show 0 < e.val + 1 ∧ e.val + 1 < h by omega]
 
 private def finish (q h : Nat) (tail : Nat) : Option (Dataword q h) := do
   if tail % 8 ≠ 0 ∨ (tail / 8) % q ≠ 0 then none
@@ -172,16 +185,21 @@ private def finish (q h : Nat) (tail : Nat) : Option (Dataword q h) := do
     let e ← tagIndex h ((tail / 8) / q)
     pure ([], e, [])
 
+private def remainder (q n : Nat) (hq : 0 < q) : Fin q :=
+  ⟨n % q, Nat.mod_lt _ hq⟩
+
 private def taggedBlock (q h n : Nat) (rest : List Nat) (tail : Nat) :
     Option (Dataword q h) := do
   if tail ≠ 0 then none
   else if he : n = 8 * q * (h + 1) + 5 ∧ 0 < h then
     let xs ← lettersOnly q rest
     pure ([], ⟨h - 1, by omega⟩, xs)
-  else if hn : n % 8 = 3 ∧ 0 < q then
-    let e ← tagIndex h ((n / 8) / q)
-    let xs ← lettersOnly q rest
-    pure ([], e, ⟨(n / 8) % q, Nat.mod_lt _ hn.2⟩ :: xs)
+  else if n % 8 = 3 then
+    if hq : 0 < q then
+      let e ← tagIndex h ((n / 8) / q)
+      let xs ← lettersOnly q rest
+      pure ([], e, remainder q (n / 8) hq :: xs)
+    else none
   else none
 
 private def parseBlocks (q h : Nat) (tail : Nat) : List Nat → Option (Dataword q h)
@@ -189,14 +207,15 @@ private def parseBlocks (q h : Nat) (tail : Nat) : List Nat → Option (Dataword
   | n :: ns =>
     match letter q n with
     | none => taggedBlock q h n ns tail
-    | some a => (parseBlocks q h tail ns).map fun (prefix, tag, suffix) =>
-        (a :: prefix, tag, suffix)
+    | some a => (parseBlocks q h tail ns).map fun (before, tag, after) =>
+        (a :: before, tag, after)
 
 private theorem parse_prefix {q h : Nat} (xs : List (Fin q)) (rest : List Nat) (tail : Nat) :
     parseBlocks q h tail (xs.map letterSize ++ rest) =
-      (parseBlocks q h tail rest).map fun (prefix, tag, suffix) => (xs ++ prefix, tag, suffix) := by
+      (parseBlocks q h tail rest).map fun (before, tag, after) => (xs ++ before, tag, after) := by
   induction xs with
   | nil =>
+    simp only [List.map_nil, List.nil_append]
     cases parseBlocks q h tail rest with
     | none => rfl
     | some result => rcases result with ⟨_, _, _⟩; rfl
@@ -214,8 +233,14 @@ private theorem parse_terminal {q h : Nat} (e : Fin h) (he : e.val + 1 = h)
     rw [dif_neg (by rw [Nat.mul_assoc]; omega)]
   rw [parseBlocks, hb]
   have hp : 0 < h := by omega
-  have htag : (⟨h - 1, by omega⟩ : Fin h) = e := Fin.ext (by omega)
-  simp [taggedBlock, hp, letters_only, htag]
+  have hj : h - 1 < h := by omega
+  have htag : (⟨h - 1, hj⟩ : Fin h) = e := by
+    apply Fin.ext
+    change h - 1 = e.val
+    omega
+  simp only [taggedBlock, ne_self_iff_false, if_false,
+    dif_pos (show 8 * q * (h + 1) + 5 = 8 * q * (h + 1) + 5 ∧ 0 < h from ⟨rfl, hp⟩),
+    letters_only, Option.bind_some, htag] <;> rfl
 
 private theorem parse_merged {q h : Nat} (hq : 0 < q) (e : Fin h) (he : e.val + 1 ≠ h)
     (a : Fin q) (xs : List (Fin q)) :
@@ -243,15 +268,17 @@ private theorem parse_merged {q h : Nat} (hq : 0 < q) (e : Fin h) (he : e.val + 
     rw [Nat.mul_assoc 8 q (h + 1)]
     omega
   have hres : (8 * (a.val + q * (e.val + 1)) + 3) % 8 = 3 := by omega
-  simp only [taggedBlock, ne_self_iff_false, if_false, dif_neg hnot, dif_pos ⟨hres, hq⟩]
-  rw [hdiv, hd, tag_index e he, letters_only]
-  have hletter : (⟨(a.val + q * (e.val + 1)) % q, Nat.mod_lt _ hq⟩ : Fin q) = a := Fin.ext hm
-  simp [hletter]
+  have hletter : remainder q (a.val + q * (e.val + 1)) hq = a := Fin.ext hm
+  simp only [taggedBlock, ne_self_iff_false, if_false, dif_neg hnot, if_pos hres, dif_pos hq,
+    hdiv, hd, tag_index e he, letters_only, Option.bind_some, hletter] <;> rfl
 
 private theorem parse_last {q h : Nat} (hq : 0 < q) (e : Fin h) (he : e.val + 1 ≠ h) :
     parseBlocks q h (8 * q * (e.val + 1)) [] = some ([], e, []) := by
-  rw [parseBlocks, finish, Nat.mul_assoc, Nat.mul_div_cancel_left _ (by decide : 0 < 8)]
-  simp [Nat.mul_div_cancel_left _ hq, tag_index e he]
+  have hdiv : (8 * q * (e.val + 1)) / 8 = q * (e.val + 1) := by
+    rw [Nat.mul_assoc, Nat.mul_div_cancel_left _ (by decide : 0 < 8)]
+  have hmod : (8 * q * (e.val + 1)) % 8 = 0 := by rw [Nat.mul_assoc]; simp
+  have hd : (q * (e.val + 1)) / q = e.val + 1 := Nat.mul_div_cancel_left _ hq
+  simp [parseBlocks, finish, hdiv, hmod, hd, tag_index e he]
 
 private theorem decode_tail {q h : Nat} (hq : 0 < q) (e : Fin h) (xs : List (Fin q)) :
     ∃ blocks tail,
@@ -260,22 +287,23 @@ private theorem decode_tail {q h : Nat} (hq : 0 < q) (e : Fin h) (xs : List (Fin
   unfold eData
   split
   · rename_i he
-    refine ⟨_, 0, ?_, parse_terminal e he xs⟩
+    refine ⟨(8 * q * (h + 1) + 5) :: xs.map letterSize, 0, ?_, parse_terminal e he xs⟩
     simp only [List.append_assoc]
     rw [scan_run, Nat.zero_add, List.singleton_append, scan, scan_letters]
-    rfl
+    simp only [scan_end, Option.map_some, List.append_nil]
   · rename_i he
     cases xs with
     | nil =>
-      refine ⟨[], _, ?_, parse_last hq e he⟩
+      refine ⟨[], 8 * q * (e.val + 1), ?_, parse_last hq e he⟩
       rw [List.flatMap_nil, List.append_nil, scan_run, Nat.zero_add]
-      simp [scan, b]
+      exact scan_end _
     | cons a rest =>
-      refine ⟨_, 0, ?_, parse_merged hq e he a rest⟩
+      refine ⟨(8 * q * (e.val + 1) + letterSize a) :: rest.map letterSize,
+        0, ?_, parse_merged hq e he a rest⟩
       simp only [List.flatMap_cons, aData, List.append_assoc]
       rw [← List.append_assoc (List.replicate (8 * q * (e.val + 1)) b),
         List.replicate_append_replicate, scan_run, Nat.zero_add, List.singleton_append, scan, scan_letters]
-      rfl
+      simp only [scan_end, Option.map_some, List.append_nil, letterSize]
 
 /-- Parse only the payload, using the alphabet sizes and the actual right
 list. A parsed tag alone is not a valid dataword. -/
@@ -294,7 +322,12 @@ theorem decode_loaded {q h : Nat} (p : Input q h) :
   simp only [List.append_assoc] at hs ⊢
   unfold decodeRight
   rw [scan_letters, hs]
-  simp only [Option.map_some, List.append_nil, Option.bind_some, parse_prefix, hp]
+  change (parseBlocks q h tail (p.beforeTag.map letterSize ++ blocks)).bind
+    (fun (xs, e, ys) => if xs.isEmpty && ys.isEmpty then none else some (xs, e, ys)) = _
+  rw [parse_prefix, hp]
+  simp only [Option.map_some, List.append_nil]
+  change (if p.beforeTag.isEmpty && p.afterTag.isEmpty then none
+    else some (p.beforeTag, p.tag, p.afterTag)) = _
   cases hb : p.beforeTag with
   | nil =>
     have ha : p.afterTag ≠ [] := by simpa [hb] using p.hasLetter

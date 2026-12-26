@@ -18,7 +18,10 @@ private def atFront : Input 1 1 where
   spacerBlocks := 0
 
 private def atRear : Input 1 1 :=
-  { atFront with beforeTag := [0], afterTag := [], hasLetter := Or.inl (by decide) }
+  { atFront with
+    beforeTag := [0]
+    afterTag := []
+    hasLetter := Or.inl (by decide) }
 
 private def withRules : Input 1 2 where
   productions := fun _ _ => .one 0 1
@@ -72,7 +75,7 @@ def family : Registration arena sourceScope where
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨(1, 1), (load atFront).tape.right, (load atRear).tape.right, ?_⟩
+    refine ⟨((1, 1) : Nat × Nat), (load atFront).tape.right, (load atRear).tape.right, ?_⟩
     change decodeRight 1 1 (load atFront).tape.right ≠ decodeRight 1 1 (load atRear).tape.right
     rw [decode_loaded, decode_loaded]
     decide +kernel
@@ -156,7 +159,7 @@ def family : Registration arena sourceScope where
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨(1, 1), atFront, atRear, ?_⟩
+    refine ⟨((1, 1) : Nat × Nat), atFront, atRear, ?_⟩
     change sourceStep atFront ≠ sourceStep atRear
     intro same
     have impossible :
@@ -243,7 +246,7 @@ def family : Registration arena sourceScope where
   dependence := by
     intro i
     let spaced : Input 1 2 := { withRules with spacerBlocks := 1 }
-    refine ⟨(1, 2), withRules, spaced, ?_⟩
+    refine ⟨((1, 2) : Nat × Nat), withRules, spaced, ?_⟩
     change loadInitial withRules ≠ loadInitial spaced
     intro same
     have observed := congrArg (Option.map fun (c : Complexity.Config biTagReference) =>
