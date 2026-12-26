@@ -61,6 +61,18 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("right-scan-writes-two", "right_scan_writes_two", "Begin printing at the far end",
                 "The rightward scan marks zeros and separators as it crosses the suffix. It then "
                 + "writes two cells and returns to the new green cell in state u3."),
+            Result("right-scan-writes-separator", "right_scan_writes_separator",
+                "Append a separator and a zero",
+                "The parallel scanner makes the same marks from state u4, then writes a separator "
+                + "followed by a zero. The head then scans the previous cell in state u3."),
+            Result("print-marker-select", "print_marker_select", "Select the scanner from the marker",
+                "Four local transitions at the printing marker choose one of the two scanners. "
+                + "The selectors distinguish the zero and green cells immediately beyond the "
+                + "two other green cells."),
+            Result("print-zero-pair-cycle", "print_zero_pair_cycle", "Return after appending a zero pair",
+                "The leftward marker read starts a rightward scan, adds two zeros, marks the "
+                + "selected production cells as processed and restores the original delimited "
+                + "data region on its leftward return."),
             Result("terminal-print-return", "terminal_print_return", "Preserve the delimited terminal region",
                 "When the rightward pass starts just to the right of the left sentinel, the "
                 + "return scan restores every marked bit and delimiter. The resulting tape "

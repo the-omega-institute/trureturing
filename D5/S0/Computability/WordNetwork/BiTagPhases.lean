@@ -68,7 +68,7 @@ theorem run_none_before {n fuel : Nat} {c next : Configuration}
   | none => rfl
   | some observation =>
     have hall := Complexity.run_add biTagReference fuel (n - fuel) c observation hv
-rw [Nat.add_sub_of_le le, completes] at hall
+    rw [Nat.add_sub_of_le le, completes] at hall
     cases hall
 
 private def ConfigEquivalent (a b : Configuration) : Prop :=
@@ -84,9 +84,10 @@ private theorem step_equivalent {a b c : Configuration}
   subst qb
   change ta.Equivalent tb at tape
   unfold Complexity.step at hs ⊢
-  change (match biTagReference.code qa ta.read with
-    | .halt flag => .inl (flag, ta)
-    | .step a d q => .inr ⟨q, (ta.write a).move d⟩) = .inr c at hs
+  change ((match biTagReference.code qa ta.read with
+    | .halt flag => Sum.inl (flag, ta)
+    | .step a d q => Sum.inr ⟨q, (ta.write a).move d⟩) :
+      (Bool × Complexity.Tape) ⊕ Configuration) = Sum.inr c at hs
   rw [← tape.read]
   cases op : biTagReference.code qa ta.read with
   | halt flag => simp [op] at hs
@@ -426,8 +427,9 @@ theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) 
 private def soundEdge (symbols : List Complexity.Symbol) : Prop :=
   ∀ a ∈ symbols, a = b ∨ a = sep
 
-private def atPrintRight (left right : List Complexity.Symbol) : Configuration :=
-  ⟨1, ⟨left, right⟩⟩
+private def atPrintRight (left right : List Complexity.Symbol)
+    (separator : Bool := false) : Configuration :=
+  ⟨if separator then 3 else 1, ⟨left, right⟩⟩
 
 private def scanRightLeft (left : List Complexity.Symbol) :
     List Complexity.Symbol → List Complexity.Symbol
@@ -436,10 +438,10 @@ private def scanRightLeft (left : List Complexity.Symbol) :
   | .sep :: rest => scanRightLeft (.blank :: left) rest
   | _ :: rest => scanRightLeft left rest
 
-private theorem print_right_prefix (symbols left : List Complexity.Symbol)
+private theorem print_right_prefix (symbols left : List Complexity.Symbol) (separator : Bool)
     (valid : soundEdge symbols) :
-    afterMoves symbols.length (atPrintRight left (symbols ++ [.blank])) =
-      some (atPrintRight (scanRightLeft left symbols) [.blank]) := by
+    afterMoves symbols.length (atPrintRight left (symbols ++ [.blank]) separator) =
+      some (atPrintRight (scanRightLeft left symbols) [.blank] separator) := by
   induction symbols generalizing left with
   | nil => rfl
   | cons a rest ih =>
@@ -447,13 +449,16 @@ private theorem print_right_prefix (symbols left : List Complexity.Symbol)
     have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
     rcases head with rfl | rfl
     · have op :
-          Complexity.step biTagReference (atPrintRight left ((b :: rest) ++ [.blank])) =
-            .inr (atPrintRight (g :: left) (rest ++ [.blank])) := rfl
+          Complexity.step biTagReference (atPrintRight left ((b :: rest) ++ [.blank]) separator) =
+            .inr (atPrintRight (g :: left) (rest ++ [.blank]) separator) := by
+        cases separator <;> rfl
       rw [List.length_cons, afterMoves, op]
       exact ih (g :: left) tail
     · have op :
-          Complexity.step biTagReference (atPrintRight left ((sep :: rest) ++ [.blank])) =
-            .inr (atPrintRight (.blank :: left) (rest ++ [.blank])) := rfl
+          Complexity.step biTagReference
+              (atPrintRight left ((sep :: rest) ++ [.blank]) separator) =
+            .inr (atPrintRight (.blank :: left) (rest ++ [.blank]) separator) := by
+        cases separator <;> rfl
       rw [List.length_cons, afterMoves, op]
       exact ih (.blank :: left) tail
 
@@ -464,11 +469,38 @@ theorem right_scan_writes_two (symbols left : List Complexity.Symbol)
     (valid : soundEdge symbols) :
     afterMoves (symbols.length + 2) (atPrintRight left (symbols ++ [.blank])) =
       some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := by
-  have scan := print_right_prefix symbols left valid
+  have scan := print_right_prefix symbols left false valid
   have writes :
       afterMoves 2 (atPrintRight (scanRightLeft left symbols) [.blank]) =
         some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := rfl
   exact afterMoves_add scan writes
+
+/-- A separator marker makes the fourth state append a separator and a zero.
+The return leaves the head on the last cell of the marked suffix. -/
+theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    afterMoves (symbols.length + 3) (atPrintRight left (symbols ++ [.blank]) true) =
+      some (match scanRightLeft left symbols with
+        | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
+        | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
+  have scan := print_right_prefix symbols left true valid
+  have writes (marked : List Complexity.Symbol) :
+      afterMoves 3 (atPrintRight marked [.blank] true) =
+        some (match marked with
+          | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
+          | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
+    cases marked <;> rfl
+  exact afterMoves_add scan (writes _)
+
+/-- The leftward scan uses the same four-instruction path at either a zero
+or a separator when the preceding two cells are green. The third cell
+selects the scanner that will append two zeros or a separator and a zero. -/
+theorem print_marker_select (left right : List Complexity.Symbol)
+    (marker : Complexity.Symbol) (valid : marker = b ∨ marker = sep) (separator : Bool) :
+    afterMoves 4 ⟨2, ⟨g :: g :: (if separator then b else g) :: left, marker :: right⟩⟩ =
+      some (atPrintRight ((if separator then g else b) :: left)
+        (b :: b :: marker :: right) separator) := by
+  rcases valid with rfl | rfl <;> cases separator <;> rfl
 
 private def markedRightLetter : Complexity.Symbol → Complexity.Symbol
   | .bit false => g
@@ -512,6 +544,37 @@ private theorem restore_markedRightLetter (symbols : List Complexity.Symbol)
     have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
     rcases head with rfl | rfl <;>
       simp [printLeftLetter, markedRightLetter, b, g, sep, ih tail]
+
+/-- One complete return through a three-green marker appends two bits to
+the data and restores the old data symbols under the same left scan. -/
+theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
+    (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep)
+    (valid : soundEdge data) :
+    afterMoves (4 + ((b :: b :: marker :: data).length + 2) + 1 +
+      (b :: b :: marker :: data).length)
+        ⟨2, ⟨g :: g :: g :: left, marker :: (data ++ [.blank])⟩⟩ =
+      some ⟨2, ⟨left, b :: b :: b :: marker :: (data ++ [b, b])⟩⟩ := by
+  let region := b :: b :: marker :: data
+  have clean : soundEdge region := by
+    intro a ha
+    simp only [region, List.mem_cons] at ha
+    rcases ha with rfl | rfl | rfl | ha
+    · exact Or.inl rfl
+    · exact Or.inl rfl
+    · exact hm
+    · exact valid a ha
+  let marked := region.reverse.map markedRightLetter
+  have enter := print_marker_select left (data ++ [.blank]) marker hm false
+  have scan := right_scan_writes_two region (b :: left) clean
+  rw [scanRightLeft_eq region _ clean] at scan
+  have turn (xs : List Complexity.Symbol) :
+      afterMoves 1 ⟨2, ⟨xs ++ b :: left, [g, b]⟩⟩ =
+        some (printLeftStart xs left b [b, b]) := by
+    cases xs <;> rfl
+  have restore := print_left_prefix marked left b [b, b] (markedRightLetter_scannable region clean)
+  have path := afterMoves_add (afterMoves_add (afterMoves_add enter scan) (turn marked)) restore
+  simpa [marked, region, List.reverse_map, List.reverse_reverse, List.map_map,
+    Function.comp_def, restore_markedRightLetter _ clean] using path
 
 /-- If there is no further production marker, the right printing pass
 and its left return preserve the complete delimited data region up to
