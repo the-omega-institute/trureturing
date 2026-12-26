@@ -18,10 +18,10 @@ open LeanInformationAudit
 noncomputable section
 
 private abbrev signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ)
+  Reg.Support.SingleDependentReadout.signature ℕ (fun n => Finset (Fin n)) (fun _ => ℕ)
 
 private def actualReadout : Realization signature :=
-  realize signature (fun _ _ count => count) (fun e => nomatch e)
+  realize signature (fun _ _ indices => indices.card) (fun e => nomatch e)
 
 private def relaxedReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -30,7 +30,7 @@ private abbrev arena : Arena where
   signature := signature
   Law T := ∀ {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ} (rows : Fin (n + 1) → Finset (Fin k))
     (_ : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
-    (_ : ∀ j, T.readout () () (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    (_ : ∀ j, T.readout () n (changes (fun i c => decide (c ∈ rows i)) j) ≤ 2)
     {A B C D : Finset (Fin k)} {g t : Fin k}
     (_ : minimalWinner w q A) (_ : minimalWinner w q B)
     (_ : minimalWinner w q C) (_ : minimalWinner w q D)
@@ -58,6 +58,7 @@ local instance (S : Finset (Fin 11)) : Decidable (minimalWinner w 17 S) := by
   infer_instance
 
 set_option maxHeartbeats 1200000 in
+-- The size bound checks every subset of the eleven-axis witness.
 private theorem sizes :
     ∀ S : Finset (Fin 11), winning w 17 S → 5 ≤ S.card ∧ (g ∉ S → 9 ≤ S.card) := by
   decide +kernel
@@ -128,14 +129,14 @@ private lemma relaxed_listing :
 
 private theorem observation_matches_source
     (T : Realization signature)
-    (observe : ∀ j : ℕ, T.readout () () j = j) :
+    (observe : ∀ (n : ℕ) (indices : Finset (Fin n)), T.readout () n indices = indices.card) :
     arena.Law T ↔ (type_of% @wide_pair_single_common_axis_excluded) := by
   simp only [observe]
 
 private theorem rejects_relaxed_readout : ¬ arena.Law relaxedReadout := by
   intro law
   obtain ⟨n, rows, complete⟩ := relaxed_listing
-  exact law (r := 3) rows complete (fun _ => by change 0 ≤ 2; decide)
+  exact law (r := 3) rows complete (fun _ => Nat.zero_le _)
     (A := A) (B := B) (C := C) (D := D) (g := g) (t := 0)
     sample_A sample_B sample_C sample_D
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
@@ -145,15 +146,15 @@ private theorem rejects_relaxed_readout : ¬ arena.Law relaxedReadout := by
 
 def columnChanges : Registration arena (type_of% @wide_pair_single_common_axis_excluded) where
   actual := actualReadout
-  bridge := (observation_matches_source actualReadout (fun _ => rfl)).symm
-  variation := ⟨(observation_matches_source actualReadout (fun _ => rfl)).mpr
+  bridge := (observation_matches_source actualReadout (fun _ _ => rfl)).symm
+  variation := ⟨(observation_matches_source actualReadout (fun _ _ => rfl)).mpr
     (@wide_pair_single_common_axis_excluded), relaxedReadout, rejects_relaxed_readout⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rejects_relaxed_readout
   dependence := by
     intro _
-    refine ⟨(), 0, 3, ?_⟩
-    intro eq
-    exact (by decide : (0 : ℕ) ≠ 3) eq
+    refine ⟨1, ∅, {0}, ?_⟩
+    change (0 : ℕ) ≠ 1
+    exact Nat.zero_ne_one
 
 def changeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@wide_pair_single_common_axis_excluded) (Realization signature) Unit Unit where
@@ -170,7 +171,7 @@ def changeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   realization := .source arena ⟨columnChanges⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ count => count) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ indices => indices.card) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -178,12 +179,13 @@ def changeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Polycubes.ThresholdEightSingleAxis
     definition := none
-    coordinates := #[]
+    coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "domain", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
