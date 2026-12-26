@@ -181,48 +181,6 @@ def phase(item):
     return item["wave"], item.get("audit_stage", 0)
 
 
-def wave_allowances(assignments, wave, remaining, *, stage=0):
-    """Divide verified remaining time among this stage and its later stages."""
-    selected = {key: item for key, item in assignments.items()
-                if phase(item)[0] == wave and phase(item)[1] >= stage}
-    weight = sum(item["seconds"] for item in selected.values())
-    shares = {}
-    prefix = 0
-    for batch, item in sorted(selected.items()):
-        nominal = item["seconds"]
-        share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
-        if share <= 0:
-            raise ValueError("Omega compute allowance exhausted before the next wave")
-        if phase(item) == (wave, stage):
-            shares[batch] = share
-        prefix += nominal
-    return shares
-
-
-def available(plan, usage, wave, *, stage=0):
-    assignments = compiler.read(plan.parent / "workers.json")
-    origin = plan_identity(plan)
-    current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
-    remaining = sum(item["seconds"] for item in assignments.values())
-    if not 0 < remaining <= 7200:
-        raise ValueError("invalid Omega plan compute allowance")
-    expected = {key for key, item in assignments.items() if phase(item) < (wave, stage)}
-    found = {p.parent.name for p in usage.glob("*/usage.json")}
-    if found != expected:
-        raise ValueError(f"missing or unexpected Omega compute charges: {expected ^ found}")
-    for previous, previous_stage in sorted({phase(assignments[key]) for key in expected}):
-        shares = wave_allowances(assignments, previous, remaining, stage=previous_stage)
-        for key, limit in shares.items():
-            record = compiler.read(usage / key / "usage.json")
-            attempt, left = record.get("attempt"), record.get("remaining")
-            if (type(attempt) is not int or not origin["plan_attempt"] <= attempt <= current_attempt
-                    or type(left) is not int or not 0 <= left <= limit
-                    or record != dict(origin, attempt=attempt, batch=key, limit=limit, remaining=left)):
-                raise ValueError(f"invalid Omega compute charge for {key}")
-            remaining -= limit - left
-    return remaining
-
-
 def save_usage(plan, batch, budget, allocation, destination):
     pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-charge"
     subprocess.run(
@@ -377,14 +335,10 @@ def seal(plan, batch, result):
     )
 
 
-def artifact_suffix(names):
-    return "{" + ",".join(names) + "}" if len(names) > 1 else "".join(names)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
-    for name in ("plan", "inputs", "prepare", "seal", "charge", "collect"):
+    for name in ("plan", "prepare", "seal", "charge", "collect"):
         sub = commands.add_parser(name)
         sub.add_argument("plan", type=Path)
         if name == "plan":
@@ -394,7 +348,7 @@ def main():
         if name == "charge":
             sub.add_argument("--budget", type=Path, required=True)
             sub.add_argument("--allocation", type=Path, required=True)
-        if name in ("inputs", "prepare", "seal", "charge"):
+        if name in ("prepare", "seal", "charge"):
             sub.add_argument("batch")
         if name in ("prepare", "collect"):
             sub.add_argument("parts", type=Path)
@@ -403,17 +357,6 @@ def main():
     args = parser.parse_args()
     if args.operation == "plan":
         publish_plan(args.plan, args.remaining)
-    elif args.operation == "inputs":
-        assignments = compiler.read(args.plan.parent / "workers.json")
-        item = assignments[args.batch]
-        prior = [key for key, other in assignments.items() if phase(other) < phase(item)]
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
-            print(f"suffix={artifact_suffix(item['inputs'])}", file=stream)
-            print(f"usage-suffix={artifact_suffix(prior)}", file=stream)
-            later = any(phase(other) > phase(item) for other in assignments.values())
-            print(f"usage-needed={str(later).lower()}", file=stream)
-            needed = any(args.batch in other["inputs"] for other in assignments.values())
-            print(f"receipts-needed={str(needed).lower()}", file=stream)
     elif args.operation == "prepare":
         prepare(args.plan, args.batch, args.parts, args.destination, usage=args.usage)
     elif args.operation == "charge":

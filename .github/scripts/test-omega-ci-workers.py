@@ -54,83 +54,186 @@ class WorkerTests(unittest.TestCase):
         workers.save_usage(self.plan, batch, budget, allocation, root / "usage.json")
         return root / "usage.json"
 
-    def test_ready_wave_borrows_future_time_and_returns_unspent_time(self):
-        self.write_plan([unit(0, [])])
-        # Stage estimates from the failed Linux run, plus two downstream waves.
-        baseline = (233, 221, 127, 96, 92, 85)
-        layout = {f"0-{i}": {"wave": 0, "seconds": n} for i, n in enumerate(baseline)}
-        layout.update({"1-0": {"wave": 1, "seconds": 2825}, "2-0": {"wave": 2, "seconds": 3505}})
-        workers.dump(self.dir / "workers.json", layout)
-        limits = workers.wave_allowances(layout, 0, 7184)
-        self.assertEqual(sum(limits.values()), 7184)
-        self.assertGreater(limits['0-4'], 92)
-        spent = 0
-        for batch, limit in limits.items():
-            used = layout[batch]["seconds"] + 20
-            self.write_charge(batch, limit, limit - used + 0.5)
-            spent += used
-        balance = workers.available(self.plan, self.dir / "usage", 1)
-        self.assertEqual(balance, 7184 - spent)
-        self.write_charge("1-0", balance, 0.5)
-        exhausted = workers.available(self.plan, self.dir / "usage", 2)
-        self.assertEqual(exhausted, 0)
-        with self.assertRaisesRegex(ValueError, "exhausted"):
-            workers.wave_allowances(layout, 2, exhausted)
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.write_charge("1-0", balance, balance + 1)
+    def test_charge_forwards_the_worker_and_preserves_failure(self):
+        timer, allocation = self.dir / "timer", self.dir / "allocation"
+        destination = self.dir / "usage.json"
+        destination.write_bytes(b"prior receipt")
+        refused = subprocess.CalledProcessError(2, ["charge"], stderr=b"invalid remaining time")
+        with (patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}, clear=True),
+              patch.object(workers.subprocess, "run", side_effect=refused) as charge,
+              self.assertRaises(subprocess.CalledProcessError) as failure):
+            workers.save_usage(self.plan, "1-2", timer, allocation, destination)
+        self.assertIs(failure.exception, refused)
+        charge.assert_called_once_with(
+            ["mise", "-C", str(ROOT / "Meta/omega-worker-charge"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "charge", self.plan.resolve(), "1-2",
+             timer.resolve(), allocation.resolve(), destination.resolve()],
+            env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"}, check=True,
+        )
+        self.assertEqual(destination.read_bytes(), b"prior receipt")
 
-    def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
-        rows = [unit(i, []) for i in range(40)]
-        self.write_plan(rows)
-        # Two equally large components exercise the deterministic tie break.
+    def test_refused_allowance_stops_before_assignment(self):
+        workers.dump(self.plan, {"compiler_dag": {"units": dict([unit(0, [])])}})
+        workers.dump(self.dir / "workers.json", {"2-1": {"keys": [key(0)], "inputs": []}})
+        usage, destination = self.dir / "usage", self.dir / "assignment"
+        refused = subprocess.CalledProcessError(2, ["prepare-allowance"], stderr=b"missing charges")
+        with (patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}, clear=True),
+              patch.object(workers.subprocess, "check_output", side_effect=refused) as allowance,
+              patch.object(workers.subprocess, "run") as environment,
+              patch.object(workers, "complete") as receipts,
+              self.assertRaises(subprocess.CalledProcessError) as failure):
+            workers.prepare(self.plan, "2-1", self.parts, destination, usage=usage)
+        self.assertIs(failure.exception, refused)
+        allowance.assert_called_once_with(
+            ["mise", "-C", str(ROOT / "Meta/omega-prepare-allowance"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "prepare-allowance", self.plan.resolve(), "2-1", usage.resolve()],
+            env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        receipts.assert_not_called()
+        environment.assert_not_called()
+        self.assertFalse(destination.exists())
+
+    def test_collect_requires_final_balance_before_verifying_nonempty_results(self):
+        args = ["workers", "collect", str(self.plan), str(self.parts)]
+        workers.dump(self.dir / "workers.json", {"1-2": {"seconds": 61}})
+        refused = subprocess.CalledProcessError(2, ["final-balance"], stderr=b"invalid charge")
+        with (patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}, clear=True),
+              patch.object(sys, "argv", args),
+              patch.object(workers.subprocess, "check_output", side_effect=refused) as balance,
+              patch.object(workers.subprocess, "run") as verify,
+              patch("builtins.print") as output):
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                workers.main()
+            self.assertIs(failure.exception, refused)
+            verify.assert_not_called()
+            output.assert_not_called()
+            balance.assert_called_once_with(
+                ["mise", "-C", str(ROOT / "Meta/omega-final-balance"), "exec",
+                 "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+                 "trureturing-omega-audit-profile", "final-balance", self.plan.resolve(), self.parts.resolve()],
+                text=True, env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"},
+            )
+            balance.side_effect = None
+            balance.return_value = "0\n"
+            workers.main()
+            output.assert_called_once_with("Omega compute remaining after all workers: 0s")
+            verify.assert_called_once_with(
+                ["mise", "-C", str(ROOT / "Meta/omega-result-collection"), "exec",
+                 "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+                 "trureturing-omega-audit-profile", "verify-results", self.plan.resolve(), self.parts.resolve()],
+                env={"GITHUB_RUN_ATTEMPT": "3", "MISE_ACTIVATE_AGGRESSIVE": "1"}, check=True,
+            )
+            balance.return_value = "17\n"
+            workers.main()
+            output.assert_called_with("Omega compute remaining after all workers: 17s")
+            self.assertEqual(output.call_count, 2)
+            output.reset_mock()
+            workers.dump(self.dir / "workers.json", {})
+            workers.main()
+            self.assertEqual(balance.call_count, 3)
+            self.assertEqual(verify.call_count, 3)
+            output.assert_not_called()
+
+    def test_deferred_worker_receives_the_verified_allowance_on_retry(self):
+        workers.dump(self.plan, {"compiler_dag": {"units": dict(unit(i, []) for i in range(40))}})
         groups = [[[key(i) for i in range(12)], [key(i) for i in range(12, 24)], [key(24)]],
                   [[key(25)], [key(26)]], [[key(i) for i in range(27, 39)], [key(39)]]]
-        with patch.object(workers, "batches", return_value=groups):
+        allocation = {}
+        for wave, limits in enumerate(((1540, 1540, 599), (599, 599), (1540, 600))):
+            for slot, seconds in enumerate(limits):
+                allocation[f"{wave}-{slot}"] = dict(wave=wave, keys=groups[wave][slot], seconds=seconds)
+        allocation["0-0"]["deferred"] = allocation["2-0"]["deferred"] = True
+        with (patch.object(workers, "batches", return_value=groups),
+              patch.object(workers.subprocess, "check_output", return_value=json.dumps(allocation).encode()) as run):
             workers.publish_plan(self.plan, 7017)
+        self.assertEqual(run.call_args.args[0][-3:], ["allocate", str(self.plan.resolve()), "7017"])
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), groups)
         assignments = workers.compiler.read(self.dir / "workers.json")
         fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
         self.assertEqual(json.loads(fields["wave0"]),
                          {"peers": {"include": [{"batch": "0-1"}, {"batch": "0-2"}]}, "tail": "0-0"})
         self.assertEqual(json.loads(fields["wave1"])["tail"], "")
-        # The two peers' verified limits are exactly what the original simultaneous wave supplied.
-        original = {key: {k: v for k, v in item.items() if k != "deferred"} for key, item in assignments.items()}
-        former = workers.wave_allowances(original, 0, 7017)
-        peers = workers.wave_allowances(assignments, 0, 7017)
-        self.assertEqual(peers, {name: former[name] for name in ("0-1", "0-2")})
-        self.write_charge("0-1", peers["0-1"], peers["0-1"] - 268)
-        with self.assertRaisesRegex(ValueError, "missing"):
-            workers.available(self.plan, self.dir / "usage", 0, stage=3)
-        self.write_charge("0-2", peers["0-2"], peers["0-2"] - 206)
-        # A retry accepts exactly the completed siblings from the same run and plan.
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
-            workers.prepare(self.plan, "0-0", self.parts, self.dir / "tail", usage=self.dir / "usage")
-        tail_limit = int((self.dir / "tail/allowance").read_text())
-        self.assertEqual(tail_limit, 7017 - 474)
-        self.assertGreater(tail_limit, former["0-0"])
-        self.assertCountEqual(workers.compiler.read(self.dir / "tail/assignment.json"), assignments["0-0"]["keys"])
-        self.write_charge("0-0", tail_limit, tail_limit - 3000)
-        next_balance = workers.available(self.plan, self.dir / "usage", 1)
-        self.assertEqual(next_balance, 7017 - 474 - 3000)
-        self.assertEqual(sum(workers.wave_allowances(assignments, 1, next_balance).values()), next_balance)
-        for batch, suffix, needed in [("0-0", "{0-1,0-2}", "true"), ("0-1", "", "true"),
-                                      ("1-0", "{0-0,0-1,0-2}", "true"), ("2-1", "{0-0,0-1,0-2,1-0,1-1}", "true"),
-                                      ("2-0", "{0-0,0-1,0-2,1-0,1-1,2-1}", "false")]:
-            with patch.object(workers.sys, "argv", ["workers", "inputs", str(self.plan), batch]):
-                workers.main()
-            lines = (self.dir / "output").read_text().splitlines()
-            self.assertIn("usage-suffix=" + suffix, lines[-4:])
-            self.assertIn("usage-needed=" + needed, lines[-4:])
+            tail = assignments["0-0"]["keys"]
+            responses = [b"6543\n", b"[[]]", json.dumps([["units", tail]]).encode()]
+            with (patch.object(workers.compiler, "ready_publisher", return_value="/mock/publisher"),
+                  patch.object(workers.subprocess, "check_output", side_effect=responses) as query,
+                  patch.object(workers.subprocess, "run") as environment):
+                workers.prepare(self.plan, "0-0", self.parts, self.dir / "tail", usage=self.dir / "usage")
+            self.assertEqual(query.call_args_list[0].args[0][-4:],
+                             ["prepare-allowance", self.plan.resolve(), "0-0", (self.dir / "usage").resolve()])
+            self.assertEqual([c.args[0][1] for c in query.call_args_list[1:]],
+                             ["compiler-receipt-scopes", "ready-compiler-batches"])
+            self.assertEqual(environment.call_args.args[0][-5:],
+                             ["worker-environment", self.plan, self.dir / "tail/assignment.json",
+                              "6543", self.dir / "tail/targets.txt"])
+            self.assertTrue(environment.call_args.kwargs["check"])
+            self.assertEqual((self.dir / "tail/allowance").read_text(), "6543")
+            self.assertCountEqual(workers.compiler.read(self.dir / "tail/assignment.json"), tail)
 
-    def test_final_wave_allowances_weigh_distinct_audit_imports(self):
+    def test_worker_plan_carries_receipt_inputs_and_deferred_stage(self):
+        units = dict([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2, 1])])
+        workers.dump(self.plan, {"compiler_dag": {"units": units}})
+        groups = [[[key(0)], [key(1)]], [[key(2)]], [[key(3)]]]
+        allocation = {
+            "0-1": {"wave": 0, "keys": [key(1)]},
+            "0-0": {"wave": 0, "keys": [key(0)], "deferred": True},
+            "1-0": {"wave": 1, "keys": [key(2)]},
+            "2-0": {"wave": 2, "keys": [key(3)], "audit_stage": 1},
+        }
+        with (patch.object(workers, "batches", return_value=groups),
+              patch.object(workers.subprocess, "check_output", return_value=json.dumps(allocation).encode()) as run):
+            workers.publish_plan(self.plan)
+        self.assertEqual(run.call_args.args[0][-3:], ["allocate", str(self.plan.resolve()), "7200"])
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), groups)
+        published = workers.compiler.read(self.dir / "workers.json")
+        self.assertEqual(list(published), ["0-0", "0-1", "1-0", "2-0"])
+        self.assertEqual([row["inputs"] for row in published.values()], [[], [], ["0-0"], ["0-0", "0-1", "1-0"]])
+        self.assertTrue(published["0-0"]["deferred"])
+        self.assertEqual(published["2-0"]["audit_stage"], 1)
+
+    def test_allocator_failure_publishes_no_worker_inputs(self):
+        workers.dump(self.plan, {"compiler_dag": {"units": {}}})
+        error = subprocess.CalledProcessError(1, ["mise"], stderr=b"allocation refused")
+        with (patch.object(workers.subprocess, "check_output", side_effect=error),
+              self.assertRaises(subprocess.CalledProcessError) as failed):
+            workers.publish_plan(self.plan)
+        self.assertIs(failed.exception, error)
+        for name in ("workers.json", "origin.json", "output"):
+            self.assertFalse((self.dir / name).exists(), name)
+
+    def publish_final_wave(self, rows, groups, seconds, allocation):
+        units = dict(rows)
+        workers.dump(self.plan, {"compiler_dag": {"units": units}})
+        waves = [[], [], groups]
+        with (patch.object(workers, "batches", return_value=waves) as batches,
+              patch.object(workers.subprocess, "check_output", return_value=json.dumps(allocation).encode()) as run):
+            workers.publish_plan(self.plan, seconds)
+        batches.assert_called_once_with(units)
+        run.assert_called_once_with(
+            ["mise", "-C", str(ROOT / "Meta/omega-audit-profile"), "exec",
+             "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+             "trureturing-omega-audit-profile", "allocate", str(self.plan.resolve()), str(seconds)],
+            input=json.dumps(waves).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
+        published = workers.compiler.read(self.dir / "workers.json")
+        self.assertEqual(published, {batch: dict(row, inputs=[], exports=[]) for batch, row in allocation.items()})
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        self.assertEqual([fields[f"used{i}"] for i in range(3)], ["false", "false", "true"])
+        return json.loads(fields["wave2"])
+
+    def test_final_wave_preserves_allocated_seconds_and_peers(self):
         rows = [unit(i, []) for i in range(4)]
         for _, row in rows[2:]:
             row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
                        comparisons=["strict", "hosted"])
-        self.write_plan(rows)
-        with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
-            layout = workers.layout(self.plan, seconds=1200)
-        self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
-        self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
+        groups = [[key(0), key(1)], [key(2), key(3)]]
+        matrix = self.publish_final_wave(rows, groups, 1200, {
+            "2-0": dict(wave=2, keys=groups[0], seconds=282),
+            "2-1": dict(wave=2, keys=groups[1], seconds=918),
+        })
+        self.assertEqual(matrix, {"peers": {"include": [{"batch": "2-0"}, {"batch": "2-1"}]}, "tail": ""})
 
     def test_two_heavy_worker_profiles_take_the_final_surplus(self):
         rows = [unit(i, []) for i in range(13)]
@@ -156,45 +259,22 @@ class WorkerTests(unittest.TestCase):
             workers.dump(self.plan, {"compiler_dag": {"units": self.units}})
             self.assertEqual(workers.phase(workers.layout(self.plan)["2-0"]), (2, 3))
 
-    def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
+    def test_hosted_audits_publish_the_allocated_stages(self):
         rows = [unit(i, []) for i in range(4)]
         for slot, size in [(1, 39), (3, 70)]:
             rows[slot][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(size)],
                                  basis=[], comparisons=["strict", "hosted"])
-        self.write_plan(rows)
-        with patch.object(workers, "batches", return_value=[[], [], [[key(i)] for i in range(4)]]):
-            workers.publish_plan(self.plan, 7200)
-        assignments = workers.compiler.read(self.dir / "workers.json")
-        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
-        self.assertEqual(json.loads(fields["wave2"])["audits"], {"include": [{"batch": "2-1"}]})
-        peers = workers.wave_allowances(assignments, 2, 7200)
-        self.assertEqual(set(peers), {"2-0", "2-2"})
-        for batch, limit in peers.items():
-            self.write_charge(batch, limit, limit - 20)
-        balance = workers.available(self.plan, self.dir / "usage", 2, stage=1)
-        self.assertEqual(balance, 7160)
-        audits = workers.wave_allowances(assignments, 2, balance, stage=1)
-        self.assertEqual(set(audits), {"2-1"})
-        self.write_charge("2-1", audits["2-1"], audits["2-1"] - 100)
-        recent = workers.available(self.plan, self.dir / "usage", 2, stage=2)
-        self.assertEqual(workers.wave_allowances(assignments, 2, recent, stage=2), {"2-3": 7060})
-
-    def test_unverified_prior_charge_cannot_grant_time(self):
-        self.write_plan([unit(0, [])])
-        layout = {"0-0": {"wave": 0, "seconds": 50}, "1-0": {"wave": 1, "seconds": 50}}
-        workers.dump(self.dir / "workers.json", layout)
-        with self.assertRaisesRegex(ValueError, "missing"):
-            workers.available(self.plan, self.dir / "usage", 1)
-        charge = self.write_charge("0-0", 100, 61.8)
-        record = workers.compiler.read(charge)
-        for fields in ({"remaining": 101}, {"limit": 101}, {"attempt": 3}, {"run": 87}):
-            with self.subTest(fields=fields):
-                workers.dump(charge, {**record, **fields})
-                with self.assertRaisesRegex(ValueError, "invalid Omega compute charge"):
-                    workers.available(self.plan, self.dir / "usage", 1)
-        workers.dump(charge, record)
-        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
-            self.assertEqual(workers.available(self.plan, self.dir / "usage", 1), 61)
+        groups = [[key(i)] for i in range(4)]
+        matrix = self.publish_final_wave(rows, groups, 7200, {
+            "2-0": dict(wave=2, keys=groups[0], seconds=42),
+            "2-1": dict(wave=2, keys=groups[1], seconds=2558, audit_stage=1),
+            "2-2": dict(wave=2, keys=groups[2], seconds=43),
+            "2-3": dict(wave=2, keys=groups[3], seconds=4557, audit_stage=2),
+        })
+        self.assertEqual(matrix["tail"], "")
+        self.assertEqual(matrix["peers"], {"include": [{"batch": "2-0"}, {"batch": "2-2"}]})
+        self.assertEqual(matrix["audits"], {"include": [{"batch": "2-1"}]})
+        self.assertEqual(matrix["large_audits"], {"include": [{"batch": "2-3"}]})
 
     def test_empty_plan_schedules_no_worker(self):
         workers.dump(self.plan, {"verify_release": True, "compiler_dag": {"units": {}}})

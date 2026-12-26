@@ -1,5 +1,6 @@
 """Selection and dispatch tests with a mocked portable adapter."""
 
+from fnmatch import fnmatchcase
 import importlib.util
 import json
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import Mock, call, patch
 
@@ -150,16 +152,26 @@ class ConsumerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, markers):
                 consumer.host_source_impact(["D5/Markers.lean"])
 
-    def test_only_source_hits_need_headers_and_test_changes_skip_consumers(self):
+    def test_activation_forwards_the_whole_manifest_and_classifier_result(self):
         tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py"]
-        for purpose in ("pull-request", "push"):
-            self.assertFalse(selected_hits(consumer.ROOT, tests, purpose)["omega-consumer"])
-        self.assertEqual(consumer.activation(tests), "skip")
         source = ["Reg/Example.lean", "Blueprint/Example.md", *tests]
-        self.assertEqual(consumer.activation(source), "headers")
-        for shared in consumer.RELEASE_INPUTS | consumer.SHARED:
-            with self.subTest(shared=shared):
-                self.assertEqual(consumer.activation(source + [shared]), "run")
+        cases = [(tests, "skip"), (source, "headers")]
+        cases.extend((source + [path], "run") for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED))
+        for paths, route in cases:
+            with self.subTest(paths=paths), patch.object(consumer.subprocess, "run") as run:
+                run.return_value.stdout = (route + "\n").encode()
+                self.assertEqual(consumer.activation(paths), route)
+                run.assert_called_once_with(
+                    ["mise", "-C", str(consumer.ROOT / "Meta/ci-path-selection"), "exec",
+                     "http:trureturing-ci-detect", "http:chrono-ci", "--", *consumer.ENV_IN_DIRECTORY,
+                     str(consumer.ROOT), "trureturing-ci-detect", "--omega-activation"],
+                    input=consumer_manifest(paths), stdout=subprocess.PIPE, check=True,
+                    env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
+        failure = subprocess.CalledProcessError(2, "trureturing-ci-detect", stderr=b"invalid manifest")
+        with patch.object(consumer.subprocess, "run", side_effect=failure), \
+             self.assertRaises(subprocess.CalledProcessError) as caught:
+            consumer.activation(source)
+        self.assertIs(caught.exception, failure)
 
     def test_selector_changes_preserve_activation_and_discovery_for_real_inputs(self):
         selector_paths = [consumer.SELECTOR_PATH, ".github/scripts/test-omega-consumer.py"]
@@ -631,26 +643,54 @@ jobs:
         )
         self.assertEqual(result.returncode, expected, result.stdout)
 
-    def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
-        cases = [(path,) for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED)]
-        cases.extend([("D5/Pure.lean", "Meta/omegamath-release.json"),
-                      ("D5/Pure.lean", ".github/workflows/ci-omega-batch.yml")])
-        for changed in cases:
-            for purpose in ("pull-request", "push"):
-                with self.subTest(paths=changed, purpose=purpose):
-                    self.assertEqual(consumer.activation(changed), "run")
-                    hits = selected_hits(consumer.ROOT, changed, purpose)
-                    self.assertTrue(hits["omega-consumer"])
-                    self.assertNotIn("omega", hits)
-                    needs = {"detect": {"result": "success"}, "chrono-filemap": {"result": "success"},
-                             "rust-verification": {"result": "success"},
-                             "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}}}
-                    needs.update({name: {"result": "success" if hit else "skipped", "outputs": {"unit": name} if hit else {}}
-                                  for name, hit in hits.items()})
-                    self.assert_required(needs, hits, 0)
-                    self.assert_required(needs | {"chrono-filemap": {"result": "skipped"}}, hits, 1)
-                    needs["omega-consumer"]["result"] = "skipped"
-                    self.assert_required(needs, hits, 1)
+    def test_release_and_shared_inputs_are_registered_for_omega(self):
+        # Check host data against independent input examples. Chrono owns the classifier.
+        registry = json.loads((consumer.ROOT / "Meta/ci-units.json").read_bytes())
+        self.assertIn("omega-consumer", registry["units"])
+        self.assertNotIn("omega", registry["units"])
+        included, excluded = set(), set()
+        section = None
+        for line in "\n".join(registry["CI_UNITS"]).splitlines():
+            rule = line.strip()
+            if not rule or rule.startswith("#"):
+                continue
+            if rule.startswith("["):
+                section = rule
+            elif section in {"[*]", "[omega-consumer]"}:
+                if rule.startswith("!"):
+                    excluded.add(rule[1:])
+                else:
+                    included.add(rule)
+        inputs = consumer.RELEASE_INPUTS | consumer.SHARED
+        self.assertFalse(inputs - included)
+        self.assertTrue({"D5/*.lean", "Reg/*.lean", "Trureturing.lean", "src/D5Checks/*.py"} <= included)
+        for path in sorted(inputs | {"D5/Pure.lean", "Reg/Example.lean", "Trureturing.lean",
+                                     "src/D5Checks/pure_mathlib.py"}):
+            with self.subTest(path=path):
+                self.assertFalse([rule for rule in excluded if fnmatchcase(path, rule)])
+        self.assertIn("src/D5Checks/test_*.py", excluded)
+        for path in (".github/scripts/test-omega-ci-workers.py", "Blueprint/Example.md"):
+            with self.subTest(path=path):
+                self.assertFalse([rule for rule in included if fnmatchcase(path, rule)])
+        self.assertIn("Meta/omega-worker-artifacts/mise.toml", consumer.SHARED)
+        for path in sorted(consumer.SHARED):
+            with self.subTest(path=path):
+                self.assertEqual(consumer.select(self.graph, self.eligible, [path]),
+                                 consumer.select(self.graph, self.eligible, None))
+
+    def test_omega_selection_requires_filemap_and_matching_unit_identity(self):
+        with (consumer.ROOT / "Meta/ci-selected-jobs/mise.toml").open("rb") as profile:
+            policy = json.loads(tomllib.load(profile)["env"]["CHRONO_JOB_POLICY"])
+        self.assertEqual(policy["detector"], "detect")
+        self.assertEqual(policy["identity_output"], "unit")
+        self.assertIn("chrono-filemap", policy["required"])
+        self.assertIn("rust-verification", policy["required"])
+        self.assertNotIn("omega-consumer", policy["required"])
+        self.assertNotIn("omega-consumer", policy["prerequisites"])
+        self.assertFalse({"omega-consumer", "chrono-filemap", "rust-verification"} &
+                         set(policy.get("excluded", [])))
+        self.assertEqual(policy["prerequisites"]["source"], {
+            "unit": "current", "outputs": {"source_status": "accepted", "continuation": "true"}})
 
     def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
         paths = ["D5/Pure.lean"]
