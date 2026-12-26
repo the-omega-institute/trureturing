@@ -38,5 +38,5 @@ internal sealed class TypedSKCodecDocument : IScribeDocumentDefinition
                 "The result codec has distinct representations for malformed syntax, rejected "
                 + "terms and a type payload. The result decoder only parses the payload."),
             Result("canonical-result", "decodeResult_exact", "Successful result parsing is exact",
-                "Returning a result requires the complete matching status code and payload.")))));
+                "Returning a result requires the complete matching status code and payload."))));
 }
