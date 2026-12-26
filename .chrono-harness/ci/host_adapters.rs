@@ -44,11 +44,12 @@ pub fn required_job_tests() -> &'static str {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 14] {
+pub fn report_inventory_sources() -> [&'static str; 15] {
     [
         include_str!("../../.github/actions/lean-report-cache/readers/action.yml"),
         include_str!("../../.github/actions/lean-report-cache/readers/worker-profile.sh"),
         include_str!("../../.github/scripts/test-report-scheduling.py"),
+        include_str!("../../.github/scripts/report_schedule.py"),
         include_str!("../../.github/workflows/report-release-publish.yml"),
         include_str!("../../.github/actions/lean-report-cache/run.mjs"),
         include_str!("../../.github/actions/lean-report-cache/test.mjs"),
@@ -65,7 +66,7 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
 
 // Include the component-only paths and their regression tests in the host
 // adapter dependency inventory. Their command behavior is tested by CI.
-pub fn component_sources() -> [&'static str; 15] {
+pub fn component_sources() -> [&'static str; 18] {
     [
         include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
         include_str!("../../.github/actions/lean-cache-shards/run.mjs"),
@@ -76,8 +77,11 @@ pub fn component_sources() -> [&'static str; 15] {
         include_str!("../../.github/actions/lean-release-base/action.yml"),
         include_str!("../../.github/scripts/bind-compiler-checkpoints.sh"),
         include_str!("../../.github/scripts/compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/omega-ci-workers.py"),
+        include_str!("../../.github/scripts/omega-consumer.py"),
         include_str!("../../.github/scripts/report_progress_origins.py"),
         include_str!("../../.github/scripts/test-compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/test-omega-ci-workers.py"),
         include_str!("../../.github/scripts/test-restore-report-progress.py"),
         include_str!("../../.github/scripts/test-scoped-report-entry.sh"),
         include_str!("../../.github/scripts/test-truth-mirror.py"),
