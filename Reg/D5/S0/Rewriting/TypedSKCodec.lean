@@ -105,6 +105,7 @@ private abbrev arena : Arena where
   Law O := ∀ (Γ : List Ty) (t : Term), O.readout () Γ t = some (Γ, t)
 
 private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
   have h := law [] (.var 0)
   change none = some ([], Term.var 0) at h
   cases h
@@ -175,6 +176,7 @@ private abbrev arena : Arena where
   Law O := ∀ (result : Result), O.readout () () result = some result
 
 private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
   have h := law .rejected
   change none = some Result.rejected at h
   cases h
@@ -248,6 +250,7 @@ private abbrev arena : Arena where
       | some a => .accepted a)
 
 private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
   have h := law [] (.var 0)
   change Result.malformed = Result.rejected at h
   cases h
@@ -319,6 +322,7 @@ private abbrev arena : Arena where
   Law O := ∀ (input : Bits) (Γ : List Ty) (t : Term), O.readout () () input = some (Γ, t) ↔ input = encodeInput Γ t
 
 private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
   have h := (law (encodeInput [] (.var 0)) [] (.var 0)).mpr rfl
   change none = some ([], Term.var 0) at h
   cases h
@@ -389,6 +393,7 @@ private abbrev arena : Arena where
   Law O := ∀ (output : Bits) (result : Result), O.readout () () output = some result ↔ output = encodeResult result
 
 private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
   have h := (law (encodeResult .rejected) .rejected).mpr rfl
   change none = some Result.rejected at h
   cases h
