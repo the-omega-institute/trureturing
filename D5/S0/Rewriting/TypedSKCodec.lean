@@ -322,7 +322,10 @@ theorem decodeInput_exact (input : Bits) (Γ : List Ty) (t : Term) :
     cases ht : readTokens input.length input with
     | none => simp [ht] at h
     | some tokens =>
-      simp only [ht, Option.bind_some] at h
+      rw [ht] at h
+      change (match buildAll tokens [] with
+        | some [.term term, .context context] => some (context, term)
+        | _ => none) = some (Γ, t) at h
       split at h
       next tm ctx hb =>
         have eq : (ctx, tm) = (Γ, t) := Option.some.inj h
@@ -458,7 +461,10 @@ theorem decodeResult_exact (output : Bits) (result : Result) :
       cases ht : readTokens payload.length payload with
       | none => simp [ht] at h
       | some tokens =>
-        simp only [ht, Option.bind_some] at h
+        rw [ht] at h
+        change (match buildAll tokens [] with
+          | some [.type a] => some (.accepted a)
+          | _ => none) = some result at h
         split at h
         next ty hb =>
           cases Option.some.inj h
