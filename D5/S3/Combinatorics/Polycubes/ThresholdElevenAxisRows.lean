@@ -24,7 +24,7 @@ theorem eleven_axis_two_gained_axes_excluded {n : ℕ} {w : Fin 11 → ℕ} {q :
     (core : B ∩ D = {z}) (cover : B ∪ D = univ)
     (meet : A ∩ C = {z,t,x}) (zt : z ≠ t) (zx : z ≠ x) (tx : t ≠ x)
     (aSize : A.card = 4) (cSize : C.card = 4)
-    (bOdd : B.card % 2 = 1) (_dOdd : D.card % 2 = 1)
+    (bOdd : B.card % 2 = 1) (dOdd : D.card % 2 = 1)
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D) : False := by
   have gained : A ∩ C = insert t (insert x ({z} : Finset (Fin 11))) := by

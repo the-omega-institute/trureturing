@@ -268,18 +268,20 @@ private theorem matchOutsideSource
     outsideArena.Law T ↔ (type_of% @single_outside_axis_exchange_excluded) := by
   simp only [observe]
 
+private def sampleA : Finset (Fin 7) := {0,3,4}
+private def sampleB : Finset (Fin 7) := {0,1,2}
+private def sampleC : Finset (Fin 7) := {0,1,5}
+private def sampleD : Finset (Fin 7) := {3,4,5,6}
+
+local instance (S : Finset (Fin 7)) : Decidable (minimalWinner outsideWeights 6 S) := by
+  unfold minimalWinner winning
+  infer_instance
+
 private theorem rejectOutsideRelaxation : ¬ outsideArena.Law relaxedReadout := by
   intro law
-  let A : Finset (Fin 7) := {0,3,4}
-  let B : Finset (Fin 7) := {0,1,2}
-  let C : Finset (Fin 7) := {0,1,5}
-  let D : Finset (Fin 7) := {3,4,5,6}
   let Winning := {S : Finset (Fin 7) // minimalWinner outsideWeights 6 S}
-  letI (S : Finset (Fin 7)) : Decidable (minimalWinner outsideWeights 6 S) := by
-    unfold minimalWinner winning
-    infer_instance
-  have mA : minimalWinner outsideWeights 6 A := by decide +kernel
-  let _ : Nonempty Winning := ⟨⟨A, mA⟩⟩
+  have mA : minimalWinner outsideWeights 6 sampleA := by decide +kernel
+  let _ : Nonempty Winning := ⟨⟨sampleA, mA⟩⟩
   classical
   have positive := Fintype.card_pos (α := Winning)
   let n := Fintype.card Winning - 1
@@ -294,7 +296,8 @@ private theorem rejectOutsideRelaxation : ¬ outsideArena.Law relaxedReadout := 
     · rintro ⟨i,rfl⟩
       exact (e i).property
   exact law (r := 7) (fun i => (e i).val) complete (fun _ => Nat.zero_le _)
-    (A := A) (B := B) (C := C) (D := D) (K := ∅) (L := {0}) (t := 0) (z := 5) (d := 6)
+    (A := sampleA) (B := sampleB) (C := sampleC) (D := sampleD)
+    (K := ∅) (L := {0}) (t := 0) (z := 5) (d := 6)
     mA (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (empty_subset _) (mem_singleton_self _) (notMem_empty _)
     (by decide +kernel) (by decide +kernel) (Or.inl rfl) (by decide +kernel)
