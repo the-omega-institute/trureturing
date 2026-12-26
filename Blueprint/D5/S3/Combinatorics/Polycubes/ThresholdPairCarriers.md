@@ -16,17 +16,17 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.card_pair_o
 
 For equal-cost pairs with oppositely nested carriers, the number of axes gained by the union is the radius times the number lost from the intersection.
 
-**Theorem 1.2 (Two small winners with a common core are excluded).**
+**Theorem 1.2 (One-axis changes give the twinned-row obstruction).**
 
-Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.two_twinned_small_rows_impossible`
+Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.singleton_carriers_impossible`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.two_twinned_small_rows_impossible` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.singleton_carriers_impossible` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Take a complete nonempty listing of minimal threshold winners with at most two changes per axis. The two small minimal winners each extend the intersection of two anchor minimal winners by the same axis and another distinct axis. The three new axes lie in the anchors' union outside its intersection, and the shared new axis belongs to the second anchor. When each anchor has an odd number of axes outside the intersection, the listing excludes these twins.
+Take a complete nonempty listing of minimal winners with at most two adjacent changes per axis. Suppose two row pairs have oppositely nested unions and intersections, the first pair's intersection adds one axis to the second intersection, and each row of the first pair has one axis outside the other. Each of the two anchor rows has size parity opposite to the first row. The first pair would then give twinned minimal winners over the second intersection, a configuration forbidden in the common row order.
 
 **Definition 1.3 (Cost of two rows).**
 
@@ -94,8 +94,8 @@ Under a complete nonempty two-change listing of minimal winners, take four minim
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.carrierCost`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.carrierOverlap`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.equal_pair_carriers_impossible`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.singleton_carriers_impossible`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.stronger_axis_increases_carrier_overlap`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.threshold_narrow_radius_for_nested_pair_gap`
-- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers.two_twinned_small_rows_impossible`
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction](IntervalThresholdObstruction.md)

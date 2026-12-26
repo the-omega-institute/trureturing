@@ -72,63 +72,8 @@ private theorem nested_boundary_obstruction {k n r : ℕ}
   rcases cases with narrow | wide
   · have lOne : L.card = 1 := by omega
     have rOne : R.card = 1 := by omega
-    obtain ⟨t, tEq⟩ := card_eq_one.mp iOne
-    obtain ⟨x, xEq⟩ := card_eq_one.mp lOne
-    obtain ⟨y, yEq⟩ := card_eq_one.mp rOne
-    have tI : t ∈ I := by rw [tEq]; simp
-    have xL : x ∈ L := by rw [xEq]; simp
-    have yR : y ∈ R := by rw [yEq]; simp
-    obtain ⟨tAC,tN⟩ := mem_sdiff.mp tI
-    obtain ⟨xA,xC⟩ := mem_sdiff.mp xL
-    obtain ⟨yC,yA⟩ := mem_sdiff.mp yR
-    have xy : x ≠ y := fun e => xC (e.symm ▸ yC)
-    have xt : x ≠ t := fun e => xC (e.symm ▸ (mem_inter.mp tAC).2)
-    have yt : y ≠ t := fun e => yA (e.symm ▸ (mem_inter.mp tAC).1)
-    have Ksub : K ⊆ A ∩ C := intersections.subset
-    have xN : x ∉ K := fun h => xC (mem_inter.mp (Ksub h)).2
-    have yN : y ∉ K := fun h => yA (mem_inter.mp (Ksub h)).1
-    have xCover := unions (mem_union_left _ xA)
-    have yCover := unions (mem_union_right _ yC)
-    have tCover := unions (mem_union_left _ (mem_inter.mp tAC).1)
-    have acEq : A ∩ C = K ∪ {t} := by
-      have h := sdiff_union_of_subset Ksub
-      change I ∪ K = _ at h
-      rw [tEq, union_comm] at h
-      exact h.symm
-    have aEq : A = K ∪ {x,t} := by
-      have h : L ∪ (A ∩ C) = A := sdiff_union_inter A C
-      rw [xEq, acEq] at h
-      rw [← h]
-      ext i
-      simp only [mem_union, mem_insert, mem_singleton]
-      tauto
-    have cEq : C = K ∪ {y,t} := by
-      have h : R ∪ (A ∩ C) = C := by
-        simpa only [inter_comm C A] using sdiff_union_inter C A
-      rw [yEq, acEq] at h
-      rw [← h]
-      ext i
-      simp only [mem_union, mem_insert, mem_singleton]
-      tauto
-    have oddB : Odd (B \ K).card := by
-      have h := card_sdiff_add_card_eq_card (inter_subset_left : K ⊆ B)
-      change (B \ K).card + K.card = B.card at h
-      rw [Nat.odd_iff]
-      omega
-    have oddD : Odd (D \ K).card := by
-      have h := card_sdiff_add_card_eq_card (inter_subset_right : K ⊆ D)
-      change (D \ K).card + K.card = D.card at h
-      rw [Nat.odd_iff]
-      omega
-    rcases mem_union.mp tCover with tB | tD
-    · exact two_twinned_small_rows_impossible w q rows complete bound D B x y t xy xt yt
-        (by simpa [K, inter_comm] using xN) (by simpa [K, inter_comm] using yN)
-        (by simpa [K, inter_comm] using tN)
-        (by simpa [union_comm] using xCover) (by simpa [union_comm] using yCover) tB
-        (by simpa [K, inter_comm] using oddD) (by simpa [K, inter_comm] using oddB)
-        (by rw [inter_comm]; exact aEq ▸ aMin) (by rw [inter_comm]; exact cEq ▸ cMin) dMin bMin
-    · exact two_twinned_small_rows_impossible w q rows complete bound B D x y t xy xt yt
-        xN yN tN xCover yCover tD oddB oddD (aEq ▸ aMin) (cEq ▸ cMin) bMin dMin
+    exact singleton_carriers_impossible w q rows complete bound A B C D unions
+      intersections.subset iOne lOne rOne bParity dParity aMin bMin cMin dMin
   · have noK : K.card = 0 := by omega
     have allBD : B ∪ D = univ := eq_of_subset_of_card_le (subset_univ _) (by simp; omega)
     have noBD : B ∩ D = ∅ := card_eq_zero.mp noK

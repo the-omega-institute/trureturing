@@ -535,7 +535,7 @@ private theorem small_core_pair_obstruction {k n : ℕ} (w : Fin k → ℕ) (q :
     (lighter xD Ax) (lighter yD Cy) minB
 
 
-theorem two_twinned_small_rows_impossible {k n : ℕ} (w : Fin k → ℕ) (q : ℕ)
+private theorem two_twinned_small_rows_impossible {k n : ℕ} (w : Fin k → ℕ) (q : ℕ)
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
@@ -656,6 +656,99 @@ theorem two_twinned_small_rows_impossible {k n : ℕ} (w : Fin k → ℕ) (q : �
     (inD' vD').1 tD tv vK subK pairSmall minA.1 minC.1 minB minD
 
 
+/-- A one-axis gain in the intersection together with one private axis per
+row gives the twinned-row obstruction for oppositely nested carriers. -/
+theorem singleton_carriers_impossible {k n : ℕ} (w : Fin k → ℕ) (q : ℕ)
+    (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    (A B C D : Finset (Fin k))
+    (unions : A ∪ C ⊆ B ∪ D) (intersections : B ∩ D ⊆ A ∩ C)
+    (iCard : ((A ∩ C) \ (B ∩ D)).card = 1)
+    (lCard : (A \ C).card = 1) (rCard : (C \ A).card = 1)
+    (parityB : B.card % 2 ≠ A.card % 2) (parityD : D.card % 2 ≠ A.card % 2)
+    (mA : minimalWinner w q A) (mB : minimalWinner w q B)
+    (mC : minimalWinner w q C) (mD : minimalWinner w q D) : False := by
+  classical
+  let K := B ∩ D
+  let I := (A ∩ C) \ K
+  let L := A \ C
+  let R := C \ A
+  have LR : Disjoint L R := disjoint_left.mpr fun x hL hR =>
+    (mem_sdiff.mp hL).2 (mem_sdiff.mp hR).1
+  have IL : Disjoint I L := disjoint_left.mpr fun x hI hL =>
+    (mem_sdiff.mp hL).2 (mem_inter.mp (mem_sdiff.mp hI).1).2
+  have IR : Disjoint I R := disjoint_left.mpr fun x hI hR =>
+    (mem_sdiff.mp hR).2 (mem_inter.mp (mem_sdiff.mp hI).1).1
+  change I.card = 1 at iCard
+  change L.card = 1 at lCard
+  change R.card = 1 at rCard
+  obtain ⟨t, tEq⟩ := card_eq_one.mp iCard
+  obtain ⟨x, xEq⟩ := card_eq_one.mp lCard
+  obtain ⟨y, yEq⟩ := card_eq_one.mp rCard
+  have tI : t ∈ I := by rw [tEq]; simp
+  have xL : x ∈ L := by rw [xEq]; simp
+  have yR : y ∈ R := by rw [yEq]; simp
+  have xy : x ≠ y := fun h => disjoint_left.mp LR xL (h.symm ▸ yR)
+  have xt : x ≠ t := fun h => disjoint_left.mp IL tI (h ▸ xL)
+  have yt : y ≠ t := fun h => disjoint_left.mp IR tI (h ▸ yR)
+  have Ksub : K ⊆ A ∩ C := intersections
+  have tAC : t ∈ A ∩ C := (mem_sdiff.mp tI).1
+  have tN : t ∉ K := (mem_sdiff.mp tI).2
+  have xN : x ∉ K := fun h => (mem_sdiff.mp xL).2 (mem_inter.mp (Ksub h)).2
+  have yN : y ∉ K := fun h => (mem_sdiff.mp yR).2 (mem_inter.mp (Ksub h)).1
+  have xCover := unions (mem_union_left _ (mem_sdiff.mp xL).1)
+  have yCover := unions (mem_union_right _ (mem_sdiff.mp yR).1)
+  have tCover := unions (mem_union_left _ (mem_inter.mp tAC).1)
+  have acEq : A ∩ C = K ∪ {t} := by
+    have h := sdiff_union_of_subset Ksub
+    change I ∪ K = _ at h
+    rw [tEq, union_comm] at h
+    exact h.symm
+  have aEq : A = K ∪ {x,t} := by
+    have h : L ∪ (A ∩ C) = A := sdiff_union_inter A C
+    rw [xEq, acEq] at h
+    rw [← h]
+    ext i
+    simp only [mem_union, mem_insert, mem_singleton]
+    tauto
+  have cEq : C = K ∪ {y,t} := by
+    have h : R ∪ (A ∩ C) = C := by
+      simpa only [inter_comm C A] using sdiff_union_inter C A
+    rw [yEq, acEq] at h
+    rw [← h]
+    ext i
+    simp only [mem_union, mem_insert, mem_singleton]
+    tauto
+  have aCard : A.card = K.card + 2 := by
+    have apart : Disjoint K ({x,t} : Finset (Fin k)) := by
+      apply disjoint_left.mpr
+      intro j jK pair
+      simp only [mem_insert, mem_singleton] at pair
+      rcases pair with rfl | rfl
+      · exact xN jK
+      · exact tN jK
+    rw [aEq, card_union_of_disjoint apart, card_pair xt]
+  have oddB : Odd (B \ K).card := by
+    have h := card_sdiff_add_card_eq_card (inter_subset_left : K ⊆ B)
+    change (B \ K).card + K.card = B.card at h
+    rw [Nat.odd_iff]
+    omega
+  have oddD : Odd (D \ K).card := by
+    have h := card_sdiff_add_card_eq_card (inter_subset_right : K ⊆ D)
+    change (D \ K).card + K.card = D.card at h
+    rw [Nat.odd_iff]
+    omega
+  rcases mem_union.mp tCover with tB | tD
+  · exact two_twinned_small_rows_impossible w q rows complete bound D B x y t xy xt yt
+      (by simpa [K, inter_comm] using xN) (by simpa [K, inter_comm] using yN)
+      (by simpa [K, inter_comm] using tN)
+      (by simpa [union_comm] using xCover) (by simpa [union_comm] using yCover) tB
+      (by simpa [K, inter_comm] using oddD) (by simpa [K, inter_comm] using oddB)
+      (by rw [inter_comm]; exact aEq ▸ mA) (by rw [inter_comm]; exact cEq ▸ mC) mD mB
+  · exact two_twinned_small_rows_impossible w q rows complete bound B D x y t xy xt yt
+      xN yN tN xCover yCover tD oddB oddD (aEq ▸ mA) (cEq ▸ mC) mB mD
+
 /-- Tied pairs with oppositely nested carriers and opposite parity require at least radius plus five axes. -/
 theorem threshold_narrow_radius_for_nested_pair_gap {k n r : ℕ}
     (w : Fin k → ℕ) (q : ℕ) (rows : Fin (n + 1) → Finset (Fin k))
@@ -722,70 +815,7 @@ theorem threshold_narrow_radius_for_nested_pair_gap {k n r : ℕ}
   have rCard : R.card = 1 := by
     rw [iCard, Nat.mul_one] at count
     omega
-  obtain ⟨t, tEq⟩ := card_eq_one.mp iCard
-  obtain ⟨x, xEq⟩ := card_eq_one.mp lCard
-  obtain ⟨y, yEq⟩ := card_eq_one.mp rCard
-  have tI : t ∈ I := by rw [tEq]; simp
-  have xL : x ∈ L := by rw [xEq]; simp
-  have yR : y ∈ R := by rw [yEq]; simp
-  have xy : x ≠ y := fun h => disjoint_left.mp LR xL (h.symm ▸ yR)
-  have xt : x ≠ t := fun h => disjoint_left.mp IL tI (h ▸ xL)
-  have yt : y ≠ t := fun h => disjoint_left.mp IR tI (h ▸ yR)
-  have Ksub : K ⊆ A ∩ C := intersections.subset
-  have tAC : t ∈ A ∩ C := (mem_sdiff.mp tI).1
-  have tN : t ∉ K := (mem_sdiff.mp tI).2
-  have xN : x ∉ K := fun h => (mem_sdiff.mp xL).2 (mem_inter.mp (Ksub h)).2
-  have yN : y ∉ K := fun h => (mem_sdiff.mp yR).2 (mem_inter.mp (Ksub h)).1
-  have xCover := unions (mem_union_left _ (mem_sdiff.mp xL).1)
-  have yCover := unions (mem_union_right _ (mem_sdiff.mp yR).1)
-  have tCover := unions (mem_union_left _ (mem_inter.mp tAC).1)
-  have acEq : A ∩ C = K ∪ {t} := by
-    have h := sdiff_union_of_subset Ksub
-    change I ∪ K = _ at h
-    rw [tEq, union_comm] at h
-    exact h.symm
-  have aEq : A = K ∪ {x,t} := by
-    have h : L ∪ (A ∩ C) = A := sdiff_union_inter A C
-    rw [xEq, acEq] at h
-    rw [← h]
-    ext i
-    simp only [mem_union, mem_insert, mem_singleton]
-    tauto
-  have cEq : C = K ∪ {y,t} := by
-    have h : R ∪ (A ∩ C) = C := by
-      simpa only [inter_comm C A] using sdiff_union_inter C A
-    rw [yEq, acEq] at h
-    rw [← h]
-    ext i
-    simp only [mem_union, mem_insert, mem_singleton]
-    tauto
-  have aCard : A.card = K.card + 2 := by
-    have apart : Disjoint K ({x,t} : Finset (Fin k)) := by
-      apply disjoint_left.mpr
-      intro j jK pair
-      simp only [mem_insert, mem_singleton] at pair
-      rcases pair with rfl | rfl
-      · exact xN jK
-      · exact tN jK
-    rw [aEq, card_union_of_disjoint apart, card_pair xt]
-  have oddB : Odd (B \ K).card := by
-    have h := card_sdiff_add_card_eq_card (inter_subset_left : K ⊆ B)
-    change (B \ K).card + K.card = B.card at h
-    rw [Nat.odd_iff]
-    omega
-  have oddD : Odd (D \ K).card := by
-    have h := card_sdiff_add_card_eq_card (inter_subset_right : K ⊆ D)
-    change (D \ K).card + K.card = D.card at h
-    rw [Nat.odd_iff]
-    omega
-  rcases mem_union.mp tCover with tB | tD
-  · exact (two_twinned_small_rows_impossible w q rows complete bound D B x y t xy xt yt
-      (by simpa [K, inter_comm] using xN) (by simpa [K, inter_comm] using yN)
-      (by simpa [K, inter_comm] using tN)
-      (by simpa [union_comm] using xCover) (by simpa [union_comm] using yCover) tB
-      (by simpa [K, inter_comm] using oddD) (by simpa [K, inter_comm] using oddB)
-      (by rw [inter_comm]; exact aEq ▸ mA) (by rw [inter_comm]; exact cEq ▸ mC) mD mB).elim
-  · exact (two_twinned_small_rows_impossible w q rows complete bound B D x y t xy xt yt
-      xN yN tN xCover yCover tD oddB oddD (aEq ▸ mA) (cEq ▸ mC) mB mD).elim
+  exact singleton_carriers_impossible w q rows complete bound A B C D unions
+    intersections.subset iCard lCard rCard parityB parityD mA mB mC mD
 
 end D5.S3.Combinatorics.Polycubes.ThresholdPairCarriers
