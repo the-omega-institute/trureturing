@@ -16,7 +16,6 @@ namespace D5.S3.Combinatorics.Polycubes.ThresholdSevenCommonAxes
 
 open Finset
 open IntervalThresholdObstruction IntervalRowFiber ThresholdPairCarriers ThresholdComplementRows
-
 private abbrev weight {k : ℕ} (w : Fin k → ℕ) (S : Finset (Fin k)) := ∑ i ∈ S, w i
 private theorem against_inside {k : ℕ} {B S T : Finset (Fin k)} {i : Fin k}
     (inB : i ∈ B) (inT : i ∈ T) (outS : i ∉ S) : ¬ towardComplement B S T :=
@@ -198,21 +197,21 @@ private theorem core_small_companion {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
         first | exact (ne rfl).elim | exact noCA.1 | exact noCA.2 |
           exact noWA.1 | exact noWA.2 | exact noWC | exact noCW
 
-private theorem four_six_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
+private theorem smaller_witness_at_a_common_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K : Finset (Fin k)} {t : Fin k}
-    (core : B ∩ D = K) (cover : B ∪ D = univ) (coreSize : K.card = 2)
-    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = 4) (cSize : C.card = 6)
-    (bOdd : B.card % 2 = 1) (dOdd : D.card % 2 = 1)
+    (core : B ∩ D = K) (cover : B ∪ D = univ)
+    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = K.card + 2) (cSize : C.card = K.card + 4)
+    (bOdd : B.card % 2 ≠ A.card % 2) (dOdd : D.card % 2 ≠ A.card % 2)
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (lower : ∀ U V, minimalWinner w q U → minimalWinner w q V →
       k + r * K.card ≤ carrierCost r U V) : False := by
   classical
   have shared : insert t K ⊆ A := meet ▸ inter_subset_left
-  have sharedSize : (insert t K).card = 3 := by rw [card_insert_of_notMem tK,coreSize]
+  have sharedSize : (insert t K).card = K.card + 1 := card_insert_of_notMem tK
   have one : (A \ insert t K).card = 1 := by
     have h := card_sdiff_add_card_eq_card shared
     omega
@@ -223,7 +222,7 @@ private theorem four_six_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k 
     rw [ha,singleton_union,insert_comm] at h
     exact h.symm
   have side {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ)
-      (tB : t ∈ B) (bOdd : B.card % 2 = 1)
+      (tB : t ∈ B) (bOdd : B.card % 2 ≠ A.card % 2)
       (mB : minimalWinner w q B) (mD : minimalWinner w q D) : False := by
     have tD : t ∉ D := fun h => tK (core ▸ mem_inter.mpr ⟨tB,h⟩)
     have kB : K ⊆ B := core ▸ inter_subset_left
@@ -232,11 +231,11 @@ private theorem four_six_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k 
       have sub : A ⊆ B := by
         rw [ae]
         exact insert_subset_iff.mpr ⟨tB,insert_subset_iff.mpr ⟨h,kB⟩⟩
-      rw [← minimal_same_of_subset mB sub mA.1,aSize] at bOdd
-      omega
+      exact bOdd (congrArg (fun S : Finset (Fin k) => S.card % 2) (minimal_same_of_subset mB sub mA.1).symm)
     have cB : C ≠ B := by
       intro e
-      rw [← e,cSize] at bOdd
+      apply bOdd
+      rw [← e,cSize,aSize]
       omega
     exact core_small_companion rows complete bound core cover tB tD aB mB mD
       (ae ▸ mA) mC (ae ▸ meet) (by omega) cB lower
@@ -537,15 +536,15 @@ private theorem mixed_side_exchange_excluded {k n r : ℕ} {w : Fin k → ℕ} {
       (against_inside (i := u) uB uW (by simp [C,uc,ux,ut,uK]))
       (against_inside (i := t) tB (by simp [C]) (fun h => noT (sub h)))
 
-private theorem five_five_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
+private theorem equal_witness_sizes_at_a_common_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K : Finset (Fin k)} {t : Fin k}
-    (core : B ∩ D = K) (cover : B ∪ D = univ) (coreSize : K.card = 2)
-    (width : k = r + 7) (radius : 1 ≤ r)
-    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = 5) (cSize : C.card = 5)
-    (bEven : B.card % 2 = 0) (dEven : D.card % 2 = 0)
+    (core : B ∩ D = K) (cover : B ∪ D = univ)
+    (width : k = r + K.card + 5) (radius : 1 ≤ r)
+    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = K.card + 3) (cSize : C.card = K.card + 3)
+    (bEven : B.card % 2 ≠ A.card % 2) (dEven : D.card % 2 ≠ A.card % 2)
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (lower : ∀ U V, minimalWinner w q U → minimalWinner w q V →
@@ -557,20 +556,23 @@ private theorem five_five_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k
   have lC : L ⊆ C := by dsimp [L]; rw [← meet]; exact inter_subset_right
   have kL : K ⊆ L := subset_insert _ _
   have width' : k = r + K.card + 5 := by omega
-  have noSmall {T : Finset (Fin k)} (small : T.card ≤ 4) : ¬ winning w q T :=
+  have noSmall {T : Finset (Fin k)} (small : T.card ≤ K.card + 2) : ¬ winning w q T :=
     no_small_winner_at_core_width width' radius lower mA (by omega) (by omega)
   have side {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ) (tB : t ∈ B)
-      (bEven : B.card % 2 = 0) (dEven : D.card % 2 = 0)
+      (bEven : B.card % 2 ≠ A.card % 2) (dEven : D.card % 2 ≠ A.card % 2)
       (mB : minimalWinner w q B) (mD : minimalWinner w q D) : False := by
     have kB : K ⊆ B := core ▸ inter_subset_left
     have kD : K ⊆ D := core ▸ inter_subset_right
     have lB : L ⊆ B := insert_subset_iff.mpr ⟨tB,kB⟩
     have tD : t ∉ D := fun h => tK (core ▸ mem_inter.mpr ⟨tB,h⟩)
     have different : B ≠ D := fun e => tD (e ▸ tB)
-    have largeD : 5 < D.card := by
+    have largeD : K.card + 3 < D.card := by
       by_contra! small
-      exact noSmall (by omega) mD.1
-    have decompose {S : Finset (Fin k)} (lS : L ⊆ S) (sSize : S.card = 5)
+      apply noSmall ?_ mD.1
+      by_contra! large
+      have equal : D.card = A.card := by omega
+      exact dEven (congrArg (fun z : ℕ => z % 2) equal)
+    have decompose {S : Finset (Fin k)} (lS : L ⊆ S) (sSize : S.card = K.card + 3)
         (mS : minimalWinner w q S) :
         ∃ a b, a ≠ b ∧ a ∉ L ∧ b ∉ L ∧ b ∉ B ∧ S = insert a (insert b L) := by
       have two : (S \ L).card = 2 := by
@@ -592,8 +594,7 @@ private theorem five_five_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k
             rw [eq]
             exact insert_subset_iff.mpr ⟨h,insert_subset_iff.mpr ⟨bB,lB⟩⟩
           have e := minimal_same_of_subset mB sub mS.1
-          rw [← e,sSize] at bEven
-          omega
+          exact bEven (by rw [← e,sSize,aSize])
         exact ⟨b,a,ab.symm,bL,aL,aB,eq.trans (insert_comm a b L)⟩
       · exact ⟨a,b,ab,aL,bL,bB,eq⟩
     obtain ⟨a,b,ab,aL',bL',bB,aEq⟩ := decompose lA aSize mA
@@ -646,6 +647,91 @@ private theorem five_five_rows_blocked_at_two_axis_core {k n r : ℕ} {w : Fin k
   · have tD := (mem_union.mp (cover.symm ▸ mem_univ t)).resolve_left tB
     exact side (by rwa [inter_comm]) (by rwa [union_comm]) tD dEven bEven mD mB
 
+/-- Four private axes force an exchange contradiction for a covering pair with a common core. -/
+theorem four_private_axes_with_common_core_obstruction {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
+    (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    {A B C D K : Finset (Fin k)} {t : Fin k}
+    (core : B ∩ D = K) (cover : B ∪ D = univ)
+    (width : k = r + K.card + 5) (radius : 1 ≤ r) (tK : t ∉ K)
+    (meet : A ∩ C = insert t K) (sizeSum : A.card + C.card = 2 * K.card + 6)
+    (acPar : A.card % 2 = C.card % 2)
+    (bOpp : B.card % 2 ≠ A.card % 2) (dOpp : D.card % 2 ≠ A.card % 2)
+    (mA : minimalWinner w q A) (mB : minimalWinner w q B)
+    (mC : minimalWinner w q C) (mD : minimalWinner w q D)
+    (lower : ∀ U V, minimalWinner w q U → minimalWinner w q V →
+      k + r * K.card ≤ carrierCost r U V) : False := by
+  classical
+  have iSize : (A ∩ C).card = K.card + 1 := by rw [meet,card_insert_of_notMem tK]
+  have strict {S T : Finset (Fin k)} (mS : minimalWinner w q S) (mT : minimalWinner w q T)
+      (ne : S ≠ T) : S ∩ T ⊂ S :=
+    Finset.ssubset_iff_subset_ne.mpr ⟨inter_subset_left,fun h =>
+      ne (minimal_same_of_subset mT (h ▸ inter_subset_right) mS.1)⟩
+  have ne : A ≠ C := fun h => by
+    rw [h, inter_self] at iSize
+    rw [h] at sizeSum
+    omega
+  have aLarge := card_lt_card (strict mA mC ne)
+  have cLarge := card_lt_card (strict mC mA ne.symm)
+  rw [inter_comm C A] at cLarge
+  by_cases aFour : A.card = K.card + 2
+  · exact smaller_witness_at_a_common_core rows complete bound core cover tK meet
+      aFour (by omega) (by omega) (by omega) mA mB mC mD lower
+  by_cases cFour : C.card = K.card + 2
+  · exact smaller_witness_at_a_common_core rows complete bound core cover tK
+      (by rwa [inter_comm]) cFour (by omega) (by omega) (by omega) mC mB mA mD lower
+  exact equal_witness_sizes_at_a_common_core rows complete bound core cover width radius
+    tK meet (by omega) (by omega) (by omega) (by omega) mA mB mC mD lower
+
+/-- A minimal row with one private axis obstructs a larger companion with five private axes. -/
+theorem three_seven_single_core_exclusion {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
+    (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    {A B C D K : Finset (Fin k)} {t : Fin k}
+    (core : B ∩ D = K) (cover : B ∪ D = univ)
+    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = K.card + 2) (cSize : C.card = K.card + 6)
+    (bOdd : B.card % 2 ≠ A.card % 2) (dOdd : D.card % 2 ≠ A.card % 2)
+    (mA : minimalWinner w q A) (mB : minimalWinner w q B)
+    (mC : minimalWinner w q C) (mD : minimalWinner w q D)
+    (lower : ∀ U V, minimalWinner w q U → minimalWinner w q V →
+      k + r * K.card ≤ carrierCost r U V) : False := by
+  classical
+  have shared : insert t K ⊆ A := meet ▸ inter_subset_left
+  have sharedSize : (insert t K).card = K.card + 1 := card_insert_of_notMem tK
+  have one : (A \ insert t K).card = 1 := by
+    have h := card_sdiff_add_card_eq_card shared
+    omega
+  obtain ⟨a,ha⟩ := card_eq_one.mp one
+  have aOutside : a ∉ insert t K := (mem_sdiff.mp (ha.symm ▸ mem_singleton_self a)).2
+  have ae : A = insert t (insert a K) := by
+    have h := sdiff_union_of_subset shared
+    rw [ha,singleton_union,insert_comm] at h
+    exact h.symm
+  have side {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ)
+      (tB : t ∈ B) (bOdd : B.card % 2 ≠ A.card % 2)
+      (mB : minimalWinner w q B) (mD : minimalWinner w q D) : False := by
+    have tD : t ∉ D := fun h => tK (core ▸ mem_inter.mpr ⟨tB,h⟩)
+    have kB : K ⊆ B := core ▸ inter_subset_left
+    have aB : a ∉ B := by
+      intro h
+      have sub : A ⊆ B := by
+        rw [ae]
+        exact insert_subset_iff.mpr ⟨tB,insert_subset_iff.mpr ⟨h,kB⟩⟩
+      exact bOdd (congrArg (fun S : Finset (Fin k) => S.card % 2) (minimal_same_of_subset mB sub mA.1).symm)
+    have cB : C ≠ B := by
+      intro e
+      apply bOdd
+      rw [← e,cSize,aSize]
+      omega
+    exact core_small_companion rows complete bound core cover tB tD aB mB mD
+      (ae ▸ mA) mC (ae ▸ meet) (by omega) cB lower
+  by_cases tB : t ∈ B
+  · exact side core cover tB bOdd mB mD
+  · have tD := (mem_union.mp (cover.symm ▸ mem_univ t)).resolve_left tB
+    exact side (by rwa [inter_comm]) (by rwa [union_comm]) tD dOdd mD mB
+
 /-- Two shared covering-anchor axes exclude a smaller tied pair of the opposite parity. -/
 theorem two_common_axes_obstruction {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
@@ -661,26 +747,7 @@ theorem two_common_axes_obstruction {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (lower : ∀ U V, minimalWinner w q U → minimalWinner w q V →
       k + r * K.card ≤ carrierCost r U V) : False := by
-  classical
-  have iSize : (A ∩ C).card = 3 := by rw [meet,card_insert_of_notMem tK,coreSize]
-  have strict {S T : Finset (Fin k)} (mS : minimalWinner w q S) (mT : minimalWinner w q T)
-      (ne : S ≠ T) : S ∩ T ⊂ S :=
-    Finset.ssubset_iff_subset_ne.mpr ⟨inter_subset_left,fun h =>
-      ne (minimal_same_of_subset mT (h ▸ inter_subset_right) mS.1)⟩
-  have ne : A ≠ C := fun h => by
-    rw [h, inter_self] at iSize
-    rw [h] at sizeSum
-    omega
-  have aLarge := card_lt_card (strict mA mC ne)
-  have cLarge := card_lt_card (strict mC mA ne.symm)
-  rw [inter_comm C A] at cLarge
-  by_cases aFour : A.card = 4
-  · exact four_six_rows_blocked_at_two_axis_core rows complete bound core cover coreSize tK meet
-      aFour (by omega) (by omega) (by omega) mA mB mC mD lower
-  by_cases cFour : C.card = 4
-  · exact four_six_rows_blocked_at_two_axis_core rows complete bound core cover coreSize tK
-      (by rwa [inter_comm]) cFour (by omega) (by omega) (by omega) mC mB mA mD lower
-  exact five_five_rows_blocked_at_two_axis_core rows complete bound core cover coreSize width radius
-    tK meet (by omega) (by omega) (by omega) (by omega) mA mB mC mD lower
+  exact four_private_axes_with_common_core_obstruction rows complete bound core cover (by omega) radius
+    tK meet (by omega) acPar bOpp dOpp mA mB mC mD lower
 
 end D5.S3.Combinatorics.Polycubes.ThresholdSevenCommonAxes
