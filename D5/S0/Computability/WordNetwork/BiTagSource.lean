@@ -238,9 +238,7 @@ private theorem parse_terminal {q h : Nat} (e : Fin h) (he : e.val + 1 = h)
     apply Fin.ext
     change h - 1 = e.val
     omega
-  simp only [taggedBlock, ne_self_iff_false, if_false,
-    dif_pos (show 8 * q * (h + 1) + 5 = 8 * q * (h + 1) + 5 ∧ 0 < h from ⟨rfl, hp⟩),
-    letters_only, Option.bind_some, htag] <;> rfl
+  simp [taggedBlock, hp, letters_only, htag] <;> rfl
 
 private theorem parse_merged {q h : Nat} (hq : 0 < q) (e : Fin h) (he : e.val + 1 ≠ h)
     (a : Fin q) (xs : List (Fin q)) :
