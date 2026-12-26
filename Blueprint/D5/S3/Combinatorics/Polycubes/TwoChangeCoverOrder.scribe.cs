@@ -43,7 +43,7 @@ internal sealed class TwoChangeCoverOrderDocument : IScribeDocumentDefinition
                         + "membership mask has a side with at most two rows. There is a bijective "
                         + "linear order of the rows in which every membership bit changes at most "
                         + "twice if and only if the forced-neighbor graph has degree at most two "
-                        + "at each vertex and is acyclic or is a cycle on all the cover rows.")),
+                        + "at each vertex and is either acyclic or a cycle on all the cover rows.")),
                     Paragraph(Text(
                         "On closing the order into a circle, each mask has equally many entries "
                         + "and exits. The closing edge adds at most one change, so the bound of "
@@ -55,7 +55,15 @@ internal sealed class TwoChangeCoverOrderDocument : IScribeDocumentDefinition
                         + "edges uses both incident circle edges at each of its rows and therefore "
                         + "covers the entire circle. In the acyclic case, connect endpoints of "
                         + "different components while preserving degree at most two. A maximal "
-                        + "such extension is a spanning path, which can be closed into a circle."))),
+                        + "such extension is a spanning path, which can be closed into a circle.")),
+                    Paragraph(Text(
+                        "The criterion tests whether the cover rows of the grouped fill evaluator "
+                        + "can be ordered to use the integer root-height result. The five-row "
+                        + "cover in Quantum Geometry §38.48.2 requires four distinct neighbors "
+                        + "of the row containing axes zero, one, and four, so it has no such order. "
+                        + "[Source chapter](https://github.com/the-omega-institute/trureturing-books/blob/"
+                        + "b17058b770e877578c98533dde548273c8f5e183/books/quantum-geometry/en/"
+                        + "ch38-s48-s02-frozen-anchors-elevator-and-renormalization.md#L834)."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
