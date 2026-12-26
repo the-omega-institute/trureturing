@@ -103,7 +103,7 @@ private abbrev arena : Arena where
   Law R := ∀ {q : Nat} (h marker : Nat) (hh : 0 < h) (_ : 0 < marker)
       (outerBlankCount : Nat) (left earlier : List Complexity.Symbol) (letters : List (Letter q)),
     R.readout () ⟨q, h⟩ (terminalTape h marker outerBlankCount left earlier letters) =
-      some (⟨h - 1, by omega⟩, letters.map Letter.value)
+      some ((⟨h - 1, by omega⟩ : Fin h), letters.map Letter.value)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
@@ -117,7 +117,8 @@ private theorem depends : ObservationalDependence sig actual := by
   refine ⟨(⟨1, 2⟩ : AlphabetSizes),
     terminalTape 2 1 0 [] [] ([⟨0, false⟩] : List (Letter 1)),
     terminalTape 2 1 0 [] [] ([⟨0, false⟩, ⟨0, true⟩] : List (Letter 1)), ?_⟩
-  change decode 1 2 _ ≠ decode 1 2 _
+  change decode 1 2 (terminalTape 2 1 0 [] [] ([⟨0, false⟩] : List (Letter 1))) ≠
+    decode 1 2 (terminalTape 2 1 0 [] [] ([⟨0, false⟩, ⟨0, true⟩] : List (Letter 1)))
   rw [decode_terminal 2 1 (by decide) (by decide), decode_terminal 2 1 (by decide) (by decide)]
   decide +kernel
 
