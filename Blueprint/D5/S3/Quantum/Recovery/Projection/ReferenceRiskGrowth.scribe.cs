@@ -5,6 +5,11 @@ internal sealed class ReferenceRiskGrowthDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact processed-reference risk growth for integer incidence recovery",
         H("Exact processed-reference risk growth"), Blocks(
+            Describe.Lean(DescribeId.Create("denom-compare"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/ReferenceRiskGrowth.denom_compare"),
+                H("Exact positive physical reference denominator and scaled comparison"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("At a positive branching destination and positive processed dimension k at most L, the literal own-Schmidt or cross-depolarized denominator at dimension k is positive, the denominator at L is no smaller, and its k-scaled value is at most the L-scaled old denominator. This previously private theorem is exposed without changing its mathematical statement or proof, for direct reuse in the actual mixed-rank route refund."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("actual-reference-route-transfer"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/ReferenceRiskGrowth.actual_reference_route_transfer"),
                 H("Monotone actual route tests and sharp scaled transfer"),

@@ -44,7 +44,7 @@ def referenceTests (N : J → I → ℕ) (k : ℕ) (t : ℝ)
     supportedProb (referenceSupport N j) (Fintype.card I) q →
       rowProbability t (referenceKernel N k a j) p q
 
-private theorem denom_compare (N : J → I → ℕ) (k L : ℕ)
+theorem denom_compare (N : J → I → ℕ) (k L : ℕ)
     (hk : 0<k) (hkL : k≤L) (j : J) (l i : I) (hn : 0<N j l) :
     0<referenceDenom N k j l i ∧
     referenceDenom N k j l i≤referenceDenom N L j l i ∧
