@@ -9,6 +9,7 @@
 import D5.S0.Computability.WordNetwork.Simulation
 import D5.S0.Computability.BinaryMachine.TapeEquiv
 import Lean.Elab.Tactic.Omega
+import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 
@@ -420,6 +421,115 @@ theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) 
     rw [← eq]
     exact ⟨rfl, Complexity.Tape.Equivalent.refl _⟩
 
+private def countDividers (xs : List Complexity.Symbol) : Nat :=
+  xs.countP fun s => match s with
+    | .sep => true
+    | _ => false
+
+private theorem countedIntercalate (gap : List Complexity.Symbol)
+    (first : List Complexity.Symbol) (rest : List (List Complexity.Symbol)) (count : Nat)
+    (each : ∀ row ∈ first :: rest, countDividers row = count) :
+    countDividers (gap.intercalate (first :: rest)) + countDividers gap =
+      (rest.length + 1) * (count + countDividers gap) := by
+  induction rest generalizing first with
+  | nil =>
+    rw [List.intercalate_singleton, each first List.mem_cons_self]
+    simp
+  | cons next tail ih =>
+    have split := ih next (fun row occurs => each row (List.mem_cons_of_mem first occurs))
+    have top := each first List.mem_cons_self
+    simp only [List.intercalate_cons_cons, countDividers, List.countP_append,
+      List.length_cons, Nat.add_mul, Nat.one_mul] at split top ⊢
+    omega
+
+private theorem aRule_dividers {q : Nat} (a : Fin q) : countDividers (aRule a) = 6 := by
+  simp [aRule, countDividers, List.countP_replicate]
+
+private theorem actionRule_dividers {q h : Nat} (prod : Production q h) :
+    countDividers (actionRule prod) = 7 := by
+  cases prod <;> simp [actionRule, countDividers, List.countP_replicate]
+
+private theorem nonempty_count (rows : List (List Complexity.Symbol)) (gap : List Complexity.Symbol)
+    (n : Nat) (nonempty : rows ≠ []) (each : ∀ row ∈ rows, countDividers row = n) :
+    countDividers (gap.intercalate rows) + countDividers gap =
+      rows.length * (n + countDividers gap) := by
+  cases rows with
+  | nil => exact (nonempty rfl).elim
+  | cons first rest => exact countedIntercalate gap first rest n each
+
+/-- With a nonempty nonterminal block, the actual initial left tape has
+exactly as many production dividers as the terminal data run has zero bits.
+The result counts the two letter sections, the action section, and all
+inter-section dividers in the actual loader. -/
+theorem load_terminal_divider_count {q h : Nat} (p : Input q h)
+    (letters : 0 < q) (tags : 2 ≤ h) :
+    countDividers (load p).tape.left = 8 * q * (h + 1) + 5 := by
+  let as := (List.finRange q).reverse
+  let aRows := as.map aRule
+  let eRows := (List.finRange (h - 1)).reverse.flatMap fun tag =>
+    as.map fun a => actionRule (p.productions tag a)
+  have lena : aRows.length = q := by simp [aRows, as]
+  have lene : eRows.length = (h - 1) * q := by
+    have rows (tags : List (Fin (h - 1))) :
+        (tags.flatMap fun tag => as.map fun a => actionRule (p.productions tag a)).length =
+          tags.length * q := by
+      induction tags with
+      | nil => simp
+      | cons t ts ih => simp [List.flatMap_cons, ih, as, Nat.add_mul, Nat.add_comm]
+    simpa only [eRows, List.length_reverse, List.length_finRange] using
+      rows (List.finRange (h - 1)).reverse
+  have aNE : aRows ≠ [] := by
+    intro empty
+    rw [empty, List.length_nil] at lena
+    omega
+  have eNE : eRows ≠ [] := by
+    have pos := Nat.mul_pos (show 0 < h - 1 by omega) letters
+    intro empty
+    rw [empty, List.length_nil] at lene
+    omega
+  have aCount := nonempty_count aRows [sep, sep] 6 aNE (by
+    intro row member
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp member
+    exact aRule_dividers a)
+  have eCount := nonempty_count eRows [sep] 7 eNE (by
+    intro row member
+    obtain ⟨e, _, around⟩ := List.mem_flatMap.mp member
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp around
+    exact actionRule_dividers (p.productions e a))
+  let aBody := List.intercalate [sep, sep] aRows ++ [sep, sep, sep]
+  let eBody := List.intercalate [sep] eRows ++ [sep, sep]
+  have countA : countDividers aBody = 8 * q + 1 := by
+    have aGap : countDividers [sep, sep] = 2 := rfl
+    rw [lena, aGap] at aCount
+    simp only [aBody, countDividers, List.countP_append]
+    change countDividers (List.intercalate [sep, sep] aRows) + 3 = 8 * q + 1
+    omega
+  have countE : countDividers eBody = 8 * ((h - 1) * q) + 1 := by
+    have eGap : countDividers [sep] = 1 := rfl
+    rw [lene, eGap] at eCount
+    simp only [eBody, countDividers, List.countP_append]
+    change countDividers (List.intercalate [sep] eRows) + 2 = 8 * ((h - 1) * q) + 1
+    omega
+  have middle : eRows.isEmpty = false := List.isEmpty_eq_false_iff.mpr eNE
+  have layout : (load p).tape.left =
+      (([.blank, g, b, sep, sep] ++ aBody ++ eBody ++ aBody) ++
+        List.replicate (2 * p.spacerBlocks) g).reverse := by
+    change (([.blank, g, b, sep, sep] ++ aBody ++ (if eRows.isEmpty then [] else eBody) ++ aBody) ++
+      List.replicate (2 * p.spacerBlocks) g).reverse = _
+    simp only [middle, Bool.false_eq_true, if_false]
+  rw [layout]
+  have core : countDividers
+      (([.blank, g, b, sep, sep] ++ aBody ++ eBody ++ aBody) ++
+        List.replicate (2 * p.spacerBlocks) g).reverse =
+      2 + countDividers aBody + countDividers eBody + countDividers aBody := by
+    simp only [countDividers, List.countP_reverse, List.countP_append, List.countP_replicate]
+    change 2 + countDividers aBody + countDividers eBody + countDividers aBody + 0 = _
+    exact Nat.add_zero _
+  rw [core, countA, countE]
+  have expand : h + 1 = (h - 1) + 2 := by omega
+  rw [expand]
+  ring
+
 private def soundEdge (symbols : List Complexity.Symbol) : Prop :=
   ∀ a ∈ symbols, a = b ∨ a = sep
 
@@ -620,28 +730,47 @@ theorem print_separator_cycle (data left : List Complexity.Symbol)
   rw [recover, length] at path
   simpa only [region, List.cons_append, if_true] using path
 
-/-- If there is no further production marker, the right printing pass
-and its left return preserve the complete delimited data region up to
-the two added bits and the left sentinel cells. -/
-theorem terminal_print_return (symbols left : List Complexity.Symbol)
-    (valid : soundEdge symbols) :
-    Complexity.run biTagReference (symbols.length + 2 + 1 + (symbols.length + 3))
-        (atPrintRight (b :: g :: .blank :: left) (symbols ++ [.blank])) =
-      some (true, ⟨left, .blank :: b :: b :: (symbols ++ [b, b])⟩) := by
+/-- A terminal printing pass traverses the suffix and then the marked
+production cells. The halt keeps the complete restored region. -/
+theorem terminal_print_through_marks (symbols marks left : List Complexity.Symbol)
+    (valid : soundEdge symbols) (scannable : ∀ a ∈ marks, a = g ∨ a = .blank) :
+    Complexity.run biTagReference
+      (symbols.length + 2 + 1 + ((symbols.length + marks.length) + 3))
+      (atPrintRight (marks ++ b :: g :: .blank :: left) (symbols ++ [.blank])) =
+    some (true, ⟨left, .blank :: b :: b :: (marks.reverse.map printLeftLetter ++
+      (symbols ++ [b, b]))⟩) := by
   let marked := symbols.reverse.map markedRightLetter
-  have scan := right_scan_writes_two symbols (b :: g :: .blank :: left) valid
+  have scan := right_scan_writes_two symbols (marks ++ b :: g :: .blank :: left) valid
   rw [scanRightLeft_eq symbols _ valid] at scan
   have enter (region : List Complexity.Symbol) :
       afterMoves 1 ⟨2, ⟨region ++ b :: g :: .blank :: left, [g, b]⟩⟩ =
         some (printLeftStart region (g :: .blank :: left) b [b, b]) := by
     cases region <;> rfl
-  rw [run_after_moves _ (afterMoves_add scan (enter marked))]
-  have finish := halt_after_print_prefix marked left [b, b]
-    (markedRightLetter_scannable symbols valid)
+  have entry : afterMoves 1
+      ⟨2, ⟨marked ++ (marks ++ b :: g :: .blank :: left), [g, b]⟩⟩ =
+      some (printLeftStart (marked ++ marks) (g :: .blank :: left) b [b, b]) := by
+    simpa only [List.append_assoc] using enter (marked ++ marks)
+  rw [run_after_moves _ (afterMoves_add scan entry)]
+  have scanned (a : Complexity.Symbol) (ha : a ∈ marked ++ marks) : a = g ∨ a = .blank := by
+    rcases List.mem_append.mp ha with h | h
+    · exact markedRightLetter_scannable symbols valid a h
+    · exact scannable a h
+  have finish := halt_after_print_prefix (marked ++ marks) left [b, b] scanned
   have recover : marked.reverse.map printLeftLetter = symbols := recover_right_marks symbols valid
   have length : marked.length = symbols.length := by simp [marked]
-  rw [recover, length] at finish
+  simp only [List.length_append, length, List.reverse_append, List.map_append, recover,
+    List.append_assoc] at finish
   exact finish
+
+/-- The same terminal pass starts directly at the sentinel when there are
+no intervening marked production cells. -/
+theorem terminal_print_return (symbols left : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    Complexity.run biTagReference (symbols.length + 2 + 1 + (symbols.length + 3))
+        (atPrintRight (b :: g :: .blank :: left) (symbols ++ [.blank])) =
+      some (true, ⟨left, .blank :: b :: b :: (symbols ++ [b, b])⟩) := by
+  simpa only [List.length_nil, Nat.add_zero, List.nil_append, List.reverse_nil, List.map_nil]
+    using terminal_print_through_marks symbols [] left valid (fun _ h => nomatch h)
 
 /-- The special second-letter length has residue five, but it is
 strictly below the genuine terminal marker even for the largest letter. -/
