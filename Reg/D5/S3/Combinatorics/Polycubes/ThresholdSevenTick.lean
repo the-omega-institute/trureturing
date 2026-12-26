@@ -179,7 +179,7 @@ def changeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "domain",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "domain",
         "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

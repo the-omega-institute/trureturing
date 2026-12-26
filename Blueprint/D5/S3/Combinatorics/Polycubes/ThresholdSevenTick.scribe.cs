@@ -39,7 +39,7 @@ internal sealed class ThresholdSevenTickDocument : IScribeDocumentDefinition
                         "Suppose the feasible sign family is nonempty, D is at least k, r is odd and at least three, " +
                         "and k is at most r + 7. If some tick is attainable at width r + 1 and distance D, let n be " +
                         "the least such tick. GroupedFillTick.rectangle_tick_eq identifies the grid evaluator with some n, " +
-                        "so n is the real-score floor above. The odd-radius range 3 ≤ r ≤ k − 8 remains open."))), DescribeRole.Theorem),
+                        "so n is the real-score floor above."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("seven-axis-pair-exclusion"),
                 DeclarationHandle.Create(Module + ".seven_axis_exclusion"),
                 H("No opposite-parity minimizing pair through radius plus seven"),
