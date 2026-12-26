@@ -6,7 +6,7 @@
    utility: none
    digest: A fixed universal code has a finite-support single-tape realization preserving its complete output track. -/
 
-import D5.S3.ObserverMemory.Prediction.ActualFirstTerminationMemory
+import Mathlib.Computability.PartrecCode
 import Mathlib.Computability.TuringMachine.PostTuringMachine
 import Mathlib.Computability.TuringMachine.ToPartrec
 
@@ -36,9 +36,14 @@ private theorem exact_query (program : PartrecCode) (argument : Nat) :
   exact Part.bind_some argument program.eval
 
 private theorem fixed_code : ∃ u : ToPartrec.Code, Universal u := by
-  obtain ⟨code, evaluation, _⟩ :=
-    Oldest8330Proposal.OperationalFirstTermination.original_section_6_4
-  exact ⟨Oldest8330Proposal.OperationalFirstTermination.decodeCode code, evaluation⟩
+  have evaluator : Partrec (fun e => (Nat.Partrec.Code.ofNatCode e).eval 0) :=
+    Nat.Partrec.Code.eval_part.comp
+      ((Computable.ofNat PartrecCode).of_eq (fun _ => rfl)) (Computable.const 0)
+  obtain ⟨u, eval⟩ := ToPartrec.Code.exists_code (Nat.Partrec'.part_iff₁.mpr evaluator)
+  refine ⟨u, fun e => ?_⟩
+  have singleton : (pure : Nat → List Nat) = List.singleton := funext List.pure_def
+  simpa only [List.Vector.head, singleton, Part.map_eq_map] using
+    eval (⟨[e], rfl⟩ : List.Vector Nat 1)
 
 def stackProgram : Λ' → TM2.Stmt Track Λ' Store :=
   PartrecToTM2.tr
