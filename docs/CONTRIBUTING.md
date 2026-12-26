@@ -560,9 +560,9 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
-Use `make help` for host commands. Run `make tools-help` to see which commands
-belong to the host, a standalone solution, a prepared contributor checkout or
-Scribe. The reference also lists the original experiments. For cleanup previews,
+Use `make help` for host commands. Run `make tools-help` for commands in
+the host, standalone solution and compiled dependency checkouts, plus
+the original experiments. For cleanup previews,
 pass `FORCE=0` on the command line even if your environment sets `FORCE`.
 Choose focused checks while editing:
 

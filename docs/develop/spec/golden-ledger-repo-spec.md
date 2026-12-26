@@ -462,7 +462,7 @@ current 在定向 Lean 和 Scribe 检查就绪后运行选中的 Fourier source 
 
 hosted 成功单元输出实际执行的 unit id，current 在所选检查成功后输出自身 id；required 同时核对该输出与命中表及 needs 的作业名一致。缺失或错配的成功执行身份也拒绝；本地不生成 NEEDS 或认证远端结果。
 
-current/delta 在谓词级分开，不能用空 changes 或 base=candidate 模拟 current。delta-only 定义域及债务收缩范围保持，包括 SL-029 混面告警与 SL-030/031/032。delta 不合取测试或其它作业的执行证据；合取由 required check `required` 承担。测试拓扑仍检查候选中的生产/测试关系和测试间依赖；工具仓维护测试项目的运行登记。
+current/delta 在谓词级分开，不能用空 changes 或 base=candidate 模拟 current。delta-only 定义域及债务收缩范围保持，包括 SL-029 混面告警与 SL-030/031/032。delta 不合取测试或其它作业的执行证据；合取由 required check `required` 承担。Admission reads project ownership and dependency metadata from the engineering inventory. This inventory does not schedule test projects.
 
 **登记与材料。** `Meta/engineering-projects.json` version 1 严格声明项目 path、assembly、role、include/exclude、references、owner、owned_test_assembly、test_partition、root_namespace、namespace_exclude、global_namespace_exceptions，及顶层 rule_build_inputs。程序集身份、测试归属、Compile 与 namespace 检查按登记消费；历史 reader 只读取自身需要的项目声明，不执行历史程序。不从 MSBuild、目录名称、反射、调用图或 IO 效果推导 CI 选工。
 
@@ -508,9 +508,11 @@ GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建
 | judge / fallback Lean producer 的 .NET 编译，报告输入核对、复用判定、capture、prepare、publish，Lake 原生编译与报告生成 | 计入同一剩余余额 |
 | compiled audit 的实际编译及执行、current / delta / Scribe 规则 | 计入同一剩余余额；测试程序内部的夹具构建、restore、安装和挂起防护属于被测执行，保留原 guard，不属于 CI 工具准备 |
 
-source 在 judge cache 恢复后初始化余额；judge 与命中测试的 NuGet restore 经共享 executor 的准备路径执行，不扣余额，编译 judge 使用 `--no-restore`。continuation 在所选依赖准备前恢复剩余余额，使独立准备失败仍可保留有效输入上的报告 fallback。定向报告准备使用可用的候选 producer DLL，或在编译阶段构建工作树的 producer。工具链安装和缓存下载计入准备阶段。`with-cache-reader` 在原 writer guard 内完成自身嵌套准备后才给实际命令计费，保留冷构建拒绝、原失败与 guard 释放。报告外层 supervisor 在该普通 CI 调用中使用 360m 的准备/计算总上限，实际计算仍扣 120m 余额，其他调用和测试 guard 不改。报告 `reuse` 在 GitHub Actions 下不下载 Release：既有 Release fetch 与 freshness 分支在网络取回前跳过；本地 Release 的既有策略不变。缓存辅助工具的 bootstrap 属于准备；项目与报告编译不能搬到准备阶段。
+source 在 judge cache 恢复后初始化余额；judge 的 NuGet restore 经共享 executor 的准备路径执行，不扣余额，编译 judge 使用 `--no-restore`。continuation 在所选依赖准备前恢复剩余余额，使独立准备失败仍可保留有效输入上的报告 fallback。定向报告准备使用可用的候选 producer DLL，或在编译阶段构建工作树的 producer。工具链安装和缓存下载计入准备阶段。`with-cache-reader` 在原 writer guard 内完成自身嵌套准备后才给实际命令计费，保留冷构建拒绝、原失败与 guard 释放。报告外层 supervisor 在该普通 CI 调用中使用 360m 的准备/计算总上限，实际计算仍扣 120m 余额，其他调用和测试 guard 不改。报告 `reuse` 在 GitHub Actions 下不下载 Release：既有 Release fetch 与 freshness 分支在网络取回前跳过；本地 Release 的既有策略不变。缓存辅助工具的 bootstrap 属于准备；项目与报告编译不能搬到准备阶段。
 
-`ci-unit` 按 project 或所声明锁文件闭包先 restore NuGet，再由同一预算 owner 初始化 job 本地余额文件，用一次 GNU `timeout` 调用包住所选 test/command；`timeout-minutes` 输入为 1..360 的整数，默认 120；相应 canonical .NET 入口使用 `--no-restore`，测试新建项目保留自身 restore 行为。嵌套的计费入口继承外层测试计时，不重复扣费，也不暂停测试计时。普通 PR 和 push 缺少兼容种子时仍构建选中目标。报告阶段沿用 PR 的 `current.report_paths`，目前为 `*`。路径未选中 current 时跳过整个 current；命中 current 的纯理论路径沿用同一准备和定向检查，定向清单没有 Lean 目标时不运行 Lean 构建。
+The `filemap` and `omega-consumer` units in `Meta/ci-units.json` run commands without a .NET project or a NuGet restore.
+
+普通 PR 和 push 缺少兼容种子时仍构建选中目标。报告阶段沿用 PR 的 `current.report_paths`，目前为 `*`。路径未选中 current 时跳过整个 current；命中 current 的纯理论路径沿用同一准备和定向检查，定向清单没有 Lean 目标时不运行 Lean 构建。
 
 平台 360m 上限涵盖准备、计算、上传和清理。独占发布任务中的分片编译与汇总作业各有 360m job 上限。
 
@@ -640,7 +642,7 @@ recipe(A11)→ `Meta/papergen`(决定论):拉 Blueprint 散文 + **语法生成�
 # 第七部:CI 作业与结果
 
 `ci-current.yml` 的 `detect` 与本地 gate 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 判定命中单元。
-current、FILEMAP、selftest 与编译反证分别运行；
+Run `make selftest`, `make compile-proof PROOF=capability-proof` and `make compile-proof PROOF=banned-api-proof` locally.
 `required` 合取实际命中单元的成功与未命中单元的跳过。
 普通 PR 和 push 的 current 使用定向 Lean 目标与 Scribe 输入。整库缓存由独立 producer 刷新。
 作业、缓存和退出契约见 A22；本节不维护第二份作业清单。
