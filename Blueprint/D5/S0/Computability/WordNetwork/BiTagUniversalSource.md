@@ -32,4 +32,3 @@ Project the main component of each cell, including the marked bottom cell. Read 
 
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagUniversalSource.decode_output`
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagUniversalSource.fixed_single_tape`
-- Dependency: [D5/S3/ObserverMemory/Prediction/ActualFirstTerminationMemory](../../../S3/ObserverMemory/Prediction/ActualFirstTerminationMemory.md)
