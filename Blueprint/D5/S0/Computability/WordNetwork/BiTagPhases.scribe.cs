@@ -23,6 +23,9 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("no-halt-before-boundary", "run_none_before", "No halt in a continuing prefix",
                 "A counted continuing path rules out a halt at any earlier fuel. An earlier halt "
                 + "would persist at the full length by the run monotonicity theorem."),
+            Result("same-path-with-blanks", "afterMoves_equivalent", "Preserve the path under blank padding",
+                "Equivalent tapes agree at every offset. Reading, writing and moving preserve this "
+                + "agreement, so the same number of continuing steps reaches equivalent configurations."),
             Result("index-left", "index_left", "Index left through marked bits",
                 "Each green bit at the head enters the written zero run as the machine scans left."),
             Result("index-right", "index_right", "Restore the green run on the return scan",
@@ -30,6 +33,13 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("index-divider", "index_one_divider", "Index a single production divider",
                 "One zero is consumed, the divider is changed to blank and the traversed run is "
                 + "restored. The exact count includes both directions, the turn and the return."),
+            Result("index-next-divider", "index_next_divider", "Search past used dividers",
+                "The same leftward search crosses used blank dividers, temporarily marking them "
+                + "as separators. The return restores those markers and advances over one input bit."),
+            Result("index-production-prefix", "index_production_prefix",
+                "Index a finite prefix of production dividers",
+                "Repeated searches consume exactly one input bit per divider and preserve the "
+                + "remaining tape. Green blocks between consecutive dividers may have length zero."),
             Result("restore-pairs", "restore_pairs", "Restore successive pairs of bits",
                 "Two zero bits take the alternating states back to the start of the restoration pair."),
             Result("restore-delimiter", "restore_delimiter", "Return to the indexing state",
@@ -42,8 +52,14 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("print-left-prefix", "print_left_prefix", "Scan and mark the printing prefix",
                 "The third state returns left over a contiguous block of green bits and temporary "
                 + "blanks, stopping at a separately given boundary symbol."),
+            Result("halt-print-prefix", "halt_after_print_prefix", "Halt at the left sentinel",
+                "A left printing scan reaching the sentinel puts the head on its blank in state u6 "
+                + "after two moves. The next tick halts and the full rewritten right side is retained."),
+            Result("initial-synchronization", "load_synchronized", "Initialize the synchronized layout",
+                "The original loader starts with the fixed production text and the chosen even "
+                + "spacer. All initially loaded letters have the ordinary block encoding."),
             Result("special-letter-length", "special_letter_lt_terminal",
                 "Distinguish a special letter from the terminal marker",
                 "The upper bound on the letter index separates the two lengths even though "
-                + "they have the same digit residue.")))));
+                + "they have the same digit residue."))));
 }

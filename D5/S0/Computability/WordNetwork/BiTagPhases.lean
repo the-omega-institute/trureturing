@@ -7,6 +7,7 @@
    digest: Count marked-symbol indexing and parity-based restoration for the literal six-state bi-tag table. -/
 
 import D5.S0.Computability.WordNetwork.Simulation
+import D5.S0.Computability.BinaryMachine.TapeEquiv
 import Lean.Elab.Tactic.Omega
 
 set_option autoImplicit false
@@ -70,6 +71,49 @@ theorem run_none_before {n fuel : Nat} {c next : Configuration}
 rw [Nat.add_sub_of_le le, completes] at hall
     cases hall
 
+private def ConfigEquivalent (a b : Configuration) : Prop :=
+  a.state = b.state ∧ a.tape.Equivalent b.tape
+
+private theorem step_equivalent {a b c : Configuration}
+    (h : ConfigEquivalent a b) (hs : Complexity.step biTagReference a = .inr c) :
+    ∃ d, Complexity.step biTagReference b = .inr d ∧ ConfigEquivalent c d := by
+  rcases a with ⟨qa, ta⟩
+  rcases b with ⟨qb, tb⟩
+  rcases h with ⟨same, tape⟩
+  change qa = qb at same
+  subst qb
+  change ta.Equivalent tb at tape
+  unfold Complexity.step at hs ⊢
+  change (match biTagReference.code qa ta.read with
+    | .halt flag => .inl (flag, ta)
+    | .step a d q => .inr ⟨q, (ta.write a).move d⟩) = .inr c at hs
+  rw [← tape.read]
+  cases op : biTagReference.code qa ta.read with
+  | halt flag => simp [op] at hs
+  | step letter direction next =>
+    simp only [op, Sum.inr.injEq] at hs
+    subst c
+    exact ⟨⟨next, (tb.write letter).move direction⟩, rfl, rfl, (tape.write letter).move direction⟩
+
+/-- The same finite continuing path exists on equivalent tapes. Each
+configuration agrees at every tape offset, regardless of exterior blanks. -/
+theorem afterMoves_equivalent {n : Nat} {a b c : Configuration}
+    (h : ConfigEquivalent a b) (run : afterMoves n a = some c) :
+    ∃ d, afterMoves n b = some d ∧ ConfigEquivalent c d := by
+  induction n generalizing a b with
+  | zero =>
+    have eq : a = c := Option.some.inj run
+    subst a
+    exact ⟨b, rfl, h⟩
+  | succ n ih =>
+    cases step : Complexity.step biTagReference a with
+    | inl result => simp [afterMoves, step] at run
+    | inr a' =>
+      have rest : afterMoves n a' = some c := by simpa only [afterMoves, step] using run
+      obtain ⟨b', hstep, same⟩ := step_equivalent h step
+      obtain ⟨d, hr, reply⟩ := ih same rest
+      exact ⟨d, by simpa only [afterMoves, hstep] using hr, reply⟩
+
 /-- In u1, the leftward indexing pass changes the consecutive green
 symbols to binary zero and stops scanning the next boundary cell. -/
 theorem index_left (n : Nat) (boundary : Complexity.Symbol)
@@ -117,6 +161,127 @@ theorem index_one_divider (n : Nat) (left right : List Complexity.Symbol) :
       (afterMoves_add across (afterMoves_add turn (afterMoves_add back done)))
     have time : 1 + (n + 1 + (1 + (n + 1 + 1))) = 2 * (n + 1) + 3 := by omega
     simpa only [time] using trace
+
+private def indexedSymbol : Complexity.Symbol → Complexity.Symbol
+  | .blank => sep
+  | _ => b
+
+private def atIndexLeft (used left right : List Complexity.Symbol) : Configuration :=
+  match used with
+  | [] => ⟨0, ⟨left, sep :: right⟩⟩
+  | a :: rest => ⟨0, ⟨rest ++ sep :: left, a :: right⟩⟩
+
+private theorem cross_used_left (used left right : List Complexity.Symbol)
+    (valid : ∀ a ∈ used, a = g ∨ a = .blank) :
+    afterMoves used.length (atIndexLeft used left right) =
+      some ⟨0, ⟨left, sep :: (used.reverse.map indexedSymbol ++ right)⟩⟩ := by
+  induction used generalizing right with
+  | nil => rfl
+  | cons a used ih =>
+    have transition :
+        Complexity.step biTagReference (atIndexLeft (a :: used) left right) =
+          .inr (atIndexLeft used left (indexedSymbol a :: right)) := by
+      rcases valid a (by simp) with rfl | rfl <;> cases used <;> rfl
+    rw [List.length_cons, afterMoves, transition]
+    have tail := ih (indexedSymbol a :: right) (fun x hx => valid x (List.mem_cons_of_mem a hx))
+    simpa [List.reverse_cons, List.map_append, List.append_assoc] using tail
+
+private theorem cross_used_right (used left right : List Complexity.Symbol)
+    (valid : ∀ a ∈ used, a = g ∨ a = .blank) :
+    afterMoves used.length ⟨1, ⟨left, used.map indexedSymbol ++ right⟩⟩ =
+      some ⟨1, ⟨used.reverse ++ left, right⟩⟩ := by
+  induction used generalizing left with
+  | nil => rfl
+  | cons a used ih =>
+    have transition :
+        Complexity.step biTagReference ⟨1, ⟨left, (a :: used).map indexedSymbol ++ right⟩⟩ =
+          .inr ⟨1, ⟨a :: left, used.map indexedSymbol ++ right⟩⟩ := by
+      rcases valid a (by simp) with rfl | rfl <;> rfl
+    rw [List.length_cons, afterMoves, transition]
+    simpa [List.reverse_cons, List.append_assoc] using
+      (ih (a :: left) (fun x hx => valid x (List.mem_cons_of_mem a hx)))
+
+/-- A production divider can be indexed through green bits and previously
+used dividers. The return scan restores the whole intervening segment. -/
+theorem index_next_divider (used left right : List Complexity.Symbol)
+    (valid : ∀ a ∈ used, a = g ∨ a = .blank) :
+    afterMoves (2 * used.length + 3) ⟨0, ⟨used ++ sep :: left, b :: right⟩⟩ =
+      some ⟨0, ⟨g :: (used ++ .blank :: left), right⟩⟩ := by
+  have start : afterMoves 1 ⟨0, ⟨used ++ sep :: left, b :: right⟩⟩ =
+      some (atIndexLeft used left (g :: right)) := by
+    cases used <;> rfl
+  have across := cross_used_left used left (g :: right) valid
+  have turn :
+      afterMoves 1 ⟨0, ⟨left, sep :: (used.reverse.map indexedSymbol ++ g :: right)⟩⟩ =
+        some ⟨1, ⟨.blank :: left, used.reverse.map indexedSymbol ++ g :: right⟩⟩ := rfl
+  have validReverse : ∀ a ∈ used.reverse, a = g ∨ a = .blank :=
+    fun a ha => valid a (List.mem_reverse.mp ha)
+  have back :
+      afterMoves used.length ⟨1, ⟨.blank :: left, used.reverse.map indexedSymbol ++ g :: right⟩⟩ =
+        some ⟨1, ⟨used ++ .blank :: left, g :: right⟩⟩ := by
+    simpa only [List.length_reverse, List.reverse_reverse] using
+      (cross_used_right used.reverse (.blank :: left) (g :: right) validReverse)
+  have finish : afterMoves 1 ⟨1, ⟨used ++ .blank :: left, g :: right⟩⟩ =
+      some ⟨0, ⟨g :: (used ++ .blank :: left), right⟩⟩ := rfl
+  have trace := afterMoves_add start
+    (afterMoves_add across (afterMoves_add turn (afterMoves_add back finish)))
+  have ticks : 1 + (used.length + (1 + (used.length + 1))) = 2 * used.length + 3 := by omega
+  simpa only [ticks] using trace
+
+private def dividers (left : List Complexity.Symbol) :
+    List (List Complexity.Symbol) → List Complexity.Symbol
+  | [] => left
+  | block :: blocks => block ++ sep :: dividers left blocks
+
+private def extendUsed (used block : List Complexity.Symbol) : List Complexity.Symbol :=
+  g :: (used ++ .blank :: block)
+
+private def covered (used : List Complexity.Symbol) :
+    List (List Complexity.Symbol) → List Complexity.Symbol
+  | [] => extendUsed used []
+  | block :: blocks => covered (extendUsed used block) blocks
+
+private def indexTicks (used : List Complexity.Symbol) : List (List Complexity.Symbol) → Nat
+  | [] => 2 * used.length + 3
+  | block :: blocks => (2 * used.length + 3) + indexTicks (extendUsed used block) blocks
+
+/-- Consume exactly one input bit per divider, including when consecutive
+divider cells have no green symbols between them. The count covers every
+leftward search and its restoring return scan. -/
+theorem index_production_prefix (blocks : List (List Complexity.Symbol))
+    (used left right : List Complexity.Symbol) (valid : ∀ a ∈ used, a = g ∨ a = .blank)
+    (green : ∀ block ∈ blocks, ∀ a ∈ block, a = g) :
+    afterMoves (indexTicks used blocks)
+        ⟨0, ⟨used ++ sep :: dividers left blocks,
+          List.replicate (blocks.length + 1) b ++ right⟩⟩ =
+      some ⟨0, ⟨covered used blocks ++ left, right⟩⟩ := by
+  induction blocks generalizing used with
+  | nil =>
+    simpa only [covered, indexTicks, dividers, extendUsed, List.length_nil, Nat.zero_add,
+      List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc]
+      using index_next_divider used left right valid
+  | cons block blocks ih =>
+    have first := index_next_divider used (dividers left (block :: blocks))
+      (List.replicate (blocks.length + 1) b ++ right) valid
+    have more : ∀ a ∈ extendUsed used block, a = g ∨ a = .blank := by
+      intro a ha
+      simp only [extendUsed, List.mem_cons, List.mem_append] at ha
+      rcases ha with h | h | h | h
+      · exact Or.inl h
+      · exact valid a h
+      · exact Or.inr h
+      · exact Or.inl (green block List.mem_cons_self a h)
+    have remaining := ih (extendUsed used block) more
+      (fun next hn => green next (List.mem_cons_of_mem block hn))
+    have first' :
+        afterMoves (2 * used.length + 3)
+          ⟨0, ⟨used ++ sep :: dividers left (block :: blocks),
+            List.replicate ((block :: blocks).length + 1) b ++ right⟩⟩ =
+          some ⟨0, ⟨extendUsed used block ++ sep :: dividers left blocks,
+            List.replicate (blocks.length + 1) b ++ right⟩⟩ := by
+      simpa only [List.length_cons, List.replicate_succ, List.cons_append, dividers, extendUsed,
+        List.append_assoc] using first
+    exact afterMoves_add first' remaining
 
 /-- Each pair of zeros restores two green symbols and returns from
 the u5/u6 alternation to u5. -/
@@ -214,6 +379,49 @@ theorem print_left_prefix (symbols left : List Complexity.Symbol) (boundary : Co
     have tail := ih (printLeftLetter a :: right)
       (fun x hx => scannable x (List.mem_cons_of_mem a hx))
     simpa [List.reverse_cons, List.map_append, List.append_assoc] using tail
+
+/-- If the printing scan reaches the left sentinel, the two remaining moves
+lead to the unique halt. The entire rewritten region remains on the right. -/
+theorem halt_after_print_prefix (symbols left right : List Complexity.Symbol)
+    (scannable : ∀ a ∈ symbols, a = g ∨ a = .blank) :
+    Complexity.run biTagReference (symbols.length + 3)
+        (printLeftStart symbols (g :: .blank :: left) b right) =
+      some (true, ⟨left, .blank :: b :: b :: (symbols.reverse.map printLeftLetter ++ right)⟩) := by
+  rw [run_after_moves 3 (print_left_prefix symbols (g :: .blank :: left) b right scannable)]
+  rfl
+
+/-- A letter on the left of the source tag is ordinary or still has the
+extended second-letter encoding. Either form denotes the same letter. -/
+def beforeBlock {q : Nat} (h : Nat) (letter : Fin q × Bool) : List Complexity.Symbol :=
+  if letter.2 then List.replicate (8 * h * q + 8 * letter.1.val + 5) b ++ [sep]
+  else aData letter.1
+
+private def synchronizedConfig {q h : Nat} (p : Input q h)
+    (before : List (Fin q × Bool)) (spacers : Nat) : Configuration :=
+  ⟨biTagReference.start,
+    ⟨(productionTape p ++ List.replicate (2 * spacers) g).reverse,
+      before.flatMap (beforeBlock h) ++ eData q p.tag ++ p.afterTag.flatMap aData ++ [b]⟩⟩
+
+/-- A synchronized tape carries the original production table and an even
+spacer. The prefix before the tag may contain extended letters. The suffix
+after the tag uses the ordinary encoding. -/
+def Synchronized {q h : Nat} (p : Input q h) (c : Configuration) : Prop :=
+  ∃ before spacers, before.map Prod.fst = p.beforeTag ∧
+    ConfigEquivalent c (synchronizedConfig p before spacers)
+
+/-- The actual loader gives a synchronized tape using ordinary letter blocks. -/
+theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) := by
+  refine ⟨p.beforeTag.map (fun a => (a, false)), p.spacerBlocks, ?_, ?_⟩
+  · simp [List.map_map, Function.comp_def]
+  · have ordinary (letters : List (Fin q)) :
+        (letters.map (fun a => (a, false))).flatMap (beforeBlock h) = letters.flatMap aData := by
+      induction letters with
+      | nil => rfl
+      | cons a tail ih => simp [beforeBlock, ih]
+    have eq : load p = synchronizedConfig p (p.beforeTag.map fun a => (a, false)) p.spacerBlocks := by
+      simp only [load, synchronizedConfig, dataTape, ordinary]
+    rw [← eq]
+    exact ⟨rfl, Complexity.Tape.Equivalent.refl _⟩
 
 /-- The special second-letter length has residue five, but it is
 strictly below the genuine terminal marker even for the largest letter. -/
