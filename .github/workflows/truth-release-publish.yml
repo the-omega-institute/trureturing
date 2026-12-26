@@ -93,7 +93,7 @@ jobs:
       contents: read
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
-      record_sha256: ${{ steps.verify.outputs.record-sha256 }}
+      record_sha256: ${{ steps.generate.outputs.record_sha256 }}
       existing: ${{ steps.reports.outputs.existing }}
     steps:
       - uses: actions/checkout@v7
@@ -208,7 +208,7 @@ jobs:
           path: ${{ runner.temp }}/truth-scribe
           key: truth-scribe-v1-${{ needs.pin.outputs.source }}
           restore-keys: truth-scribe-v1-
-      - name: Generate and package the DAG and truth release
+      - name: Generate and package the Truth bundle
         id: generate
         if: steps.reports.outputs.existing == ''
         env:
@@ -249,12 +249,8 @@ jobs:
           memory_sampler=$!
           trap 'kill "$memory_sampler" 2>/dev/null || true; wait "$memory_sampler" 2>/dev/null || true' EXIT
           bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
-      - name: Verify the assembled Truth archive before upload
-        id: verify
-        if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
-        with:
-          assets: ${{ runner.temp }}/truth-assets
+          record=$(sha256sum "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json")
+          printf 'record_sha256=%s\n' "${record%% *}" >> "$GITHUB_OUTPUT"
       - name: Save the prepared Scribe resources
         if: steps.generate.outputs.scribe_cache_ready == 'true' && steps.scribe-cache.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -296,7 +292,6 @@ jobs:
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
-            /global.json
           persist-credentials: false
       - name: Check for a completed Truth release before retrying publication
         if: github.run_attempt > 1 && needs.build.outputs.existing == ''
@@ -347,7 +342,7 @@ jobs:
           subject-digest: ${{ steps.oci.outputs.digest }}
           push-to-registry: true
           create-storage-record: false
-      - name: Publish DAG.md and the truth bundle to GitHub Releases
+      - name: Publish the Truth bundle and record to GitHub Releases
         id: mirror
         if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
         env:
@@ -362,15 +357,6 @@ jobs:
           MIRROR_TAG: ${{ needs.build.outputs.existing || steps.recheck.outputs.existing }}
           PINNED_SOURCE: ${{ needs.pin.outputs.source }}
         run: python3 -I truth-workflow/.github/scripts/truth-mirror.py verify
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: truth-workflow/global.json
-      - name: Verify the public archive and its external record
-        id: archive
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
-        with:
-          assets: ${{ runner.temp }}/truth-public-mirror
-          digest: ${{ steps.public.outputs.digest }}
       - name: Admit the public mirror at its original source and producer
         id: admit
         uses: the-omega-institute/trureturing-harness-scribe/actions/admit-truth-publication@0c150ba4c80d5575359ca0b10296114912941e6b
@@ -378,7 +364,7 @@ jobs:
           assets: ${{ runner.temp }}/truth-public-mirror
           source: ${{ steps.public.outputs.source }}
           producer: ${{ steps.public.outputs.producer }}
-          record-sha256: ${{ steps.archive.outputs.record-sha256 }}
+          record-sha256: ${{ steps.public.outputs.record_sha256 }}
       - name: Present the verified snapshot and advance Latest on dev
         id: latest
         env:

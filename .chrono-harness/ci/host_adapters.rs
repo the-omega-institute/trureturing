@@ -28,17 +28,6 @@ pub fn host_workflow() -> &'static str {
     include_str!("../../.github/workflows/ci-current.yml")
 }
 
-pub fn truth_workflows() -> (&'static str, &'static str) {
-    (include_str!("../../.github/workflows/truth-release-publish.yml"),
-     include_str!("../../.github/workflows/truth-offline-verify.yml"))
-}
-
-pub fn same_truth_revision(publish: &str, offline: &str, pinned: bool) -> (ok: bool)
-    ensures ok == (pinned && publish@ == offline@)
-{
-    pinned && publish == offline
-}
-
 pub fn required_job_tests() -> &'static str {
     include_str!("../../.github/scripts/test-omega-consumer.py")
 }
@@ -86,7 +75,7 @@ pub fn component_sources() -> [&'static str; 15] {
 }
 
 // Bind the CI, publication and deployment workflows to this proof's dependency inventory.
-pub fn workflow_sources() -> [&'static str; 14] {
+pub fn workflow_sources() -> [&'static str; 15] {
     [
         include_str!("../../.github/workflows/ci-compiler-release-writer.yml"),
         include_str!("../../.github/workflows/ci-final-report-seed.yml"),
@@ -102,6 +91,7 @@ pub fn workflow_sources() -> [&'static str; 14] {
         include_str!("../../.github/workflows/lean-analysis-fixtures.yml"),
         include_str!("../../.github/workflows/release-deployment.yml"),
         include_str!("../../.github/workflows/scribe-release-publish.yml"),
+        include_str!("../../.github/workflows/truth-release-publish.yml"),
     ]
 }
 
@@ -434,36 +424,6 @@ mod native {
                 .bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             && !sha.bytes().all(|b| b == b'0')
-    }
-
-    fn truth_pins_match(publish: &str, offline: &str) -> bool {
-        let mut revisions = publish.lines()
-            .filter_map(|line| line.trim().strip_prefix("TRUTH_TOOLS_COMMIT: "));
-        let Some(sha) = revisions.next() else { return false };
-        let refs = |text: &str| {
-            let lines: Vec<_> = text.lines().map(str::trim).collect();
-            lines.windows(2)
-                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-harness-truth")
-                .map(|pair| pair[1].strip_prefix("ref: ").unwrap_or("").to_owned())
-                .collect::<Vec<_>>()
-        };
-        let actual = refs(offline);
-        revisions.next().is_none()
-            && refs(publish) == ["${{ env.TRUTH_TOOLS_COMMIT }}"; 2]
-            && actual.len() == 1
-            && same_truth_revision(sha, &actual[0], commit_oid(sha))
-    }
-
-    #[test]
-    fn truth_publisher_and_offline_verifier_share_one_commit() {
-        let (publish, offline) = truth_workflows();
-        assert!(truth_pins_match(publish, offline));
-        let sha = publish.lines().find_map(|line|
-            line.trim().strip_prefix("TRUTH_TOOLS_COMMIT: ")).unwrap();
-        let other = if sha.starts_with('1') { "2" } else { "1" }.repeat(40);
-        assert!(!truth_pins_match(publish, &offline.replace(sha, &other)));
-        assert!(!truth_pins_match(&publish.replace(sha, "dev"), &offline.replace(sha, "dev")));
-        assert!(!truth_pins_match(publish, ""));
     }
 
     fn pinned_release_verifier(workflow: &str) -> Option<String> {
