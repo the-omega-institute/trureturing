@@ -52,7 +52,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKCodec.checkInput_encodeInput`
 
 *Commentary.*
 
-On every encoded context and term, the checker returns the inferred type or rejects the term. A universally quantified term can be rejected even when its encoding parses successfully.
+On every encoded context and term, the checker returns the inferred type or rejects the term. The encoded closed identity at the first atomic type evaluates to an accepted arrow type. The checker theorem and the equivalence with declarative typing give the corresponding typing judgment.
 
 **Theorem 1.5 (Read back the result).**
 
