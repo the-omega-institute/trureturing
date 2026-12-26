@@ -19,7 +19,11 @@
      coordinate and then by the output coordinate.
 -/
 
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 namespace D5.S3.Divergence.ClassicalDPI
 
