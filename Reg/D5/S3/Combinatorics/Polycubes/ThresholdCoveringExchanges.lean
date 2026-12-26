@@ -33,7 +33,7 @@ private abbrev crossingArena : Arena where
     (rows : Fin (n+1) → Finset (Fin k))
     (_ : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (_ : ∀ j, T.readout () n (changes (fun i c => decide (c ∈ rows i)) j) ≤ 2)
-    {A B C D : Finset (Fin k)} 
+    {A B C D : Finset (Fin k)}
     (_ : minimalWinner w q A) (_ : minimalWinner w q B)
     (_ : minimalWinner w q C) (_ : minimalWinner w q D)
     (_ : B ∩ D ⊆ A ∩ C) (_ : B ∪ D = univ) (_ : B ≠ D)
@@ -132,7 +132,7 @@ private abbrev twoReplacementsArena : Arena where
     (_ : c ∈ C) (_ : c ∉ A) (_ : d ∈ C) (_ : d ∉ A)
     (_ : a ≠ b) (_ : c ≠ d)
     (_ : a ∈ B ↔ b ∈ B) (_ : a ∈ B ↔ c ∈ B) (_ : a ∈ B ↔ d ∈ B)
-    (_ : 1 ≤ r) 
+    (_ : 1 ≤ r)
     (_ : carrierCost r A C = target)
     (_ : ∀ S T, minimalWinner w q S → minimalWinner w q T →
       target ≤ carrierCost r S T), False
