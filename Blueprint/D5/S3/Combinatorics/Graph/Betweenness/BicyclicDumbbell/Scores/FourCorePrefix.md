@@ -1,0 +1,23 @@
+# Ordered four-core score representatives
+
+## Abstract
+
+The ordered four-core keys agree up to permutation with the packed coverage list. Lean checks the first six hundred keys in two ranges and the suffix in consecutive blocks. The endpoint uses all of these proofs.
+
+**Theorem 1.1 (Score obligations under permutation).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
+
+*Commentary.*
+
+Permuting a key list preserves its strict score obligations. The endpoint applies this theorem after checking the alignment of the 1815 ordered four-core keys with the packed coverage keys.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm`
