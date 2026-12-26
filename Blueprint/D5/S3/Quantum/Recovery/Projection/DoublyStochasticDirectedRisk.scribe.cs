@@ -5,6 +5,11 @@ internal sealed class DoublyStochasticDirectedRiskDocument : IScribeDocumentDefi
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact quantum recovery risk for doubly stochastic directed routes",
         H("Exact asymmetric fixed-route incidence recovery"), Blocks(
+            Describe.Lean(DescribeId.Create("score-denom"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/DoublyStochasticDirectedRisk.score_denom"),
+                H("Actual probability denominator sum equals the bilinear row return"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The existing protected denominator-sum identity converts the literal row denominators of an arbitrary probability test into its bilinear return plus loss parameter. Exposed unchanged for the cycle-redirection consumer, which evaluates the old gate at the new reciprocal partner."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("reciprocal-row"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/Projection/DoublyStochasticDirectedRisk.reciprocal_row"),
                 H("Existing exact reciprocal conversion to the full probability row gate"),

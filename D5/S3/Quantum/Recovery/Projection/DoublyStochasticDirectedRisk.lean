@@ -85,7 +85,7 @@ private theorem exact_denom (S : I→I→ℝ) (hr : ∀ i,∑ j,S i j=1) (p : I�
   have hI : (Fintype.card I:ℝ)≠0 := by exact_mod_cast Fintype.card_ne_zero
   field_simp [hI] <;> ring
 
-private theorem score_denom (B : I→I→ℝ) (p q : I→ℝ) (hq : prob q) (t : ℝ) :
+theorem score_denom (B : I→I→ℝ) (p q : I→ℝ) (hq : prob q) (t : ℝ) :
     (∑ i,q i*(t+∑ j,B i j*p j))=t+bilinear B p q := by
   simp_rw [mul_add,Finset.sum_add_distrib,←Finset.sum_mul, hq.2,one_mul,Finset.mul_sum]
   unfold bilinear
