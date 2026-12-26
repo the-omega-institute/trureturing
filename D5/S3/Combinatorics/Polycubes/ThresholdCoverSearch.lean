@@ -21,7 +21,8 @@ namespace D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 
 open ConvexFillRate MembershipParityFill OddClassBoundaryFill OrderedFillProbe
 
-private theorem positiveSetQuota {k : ℕ} (weight : Fin k → ℕ) (height : ℤ)
+/-- A positive-coordinate set of an admissible sign vector meets the corresponding natural weight quota. -/
+theorem positiveSetQuota {k : ℕ} (weight : Fin k → ℕ) (height : ℤ)
     (S : Finset (Fin k)) :
     S ∈ (thresholdSigns (fun i => (weight i : ℤ)) height).image posSet ↔
       ((height + ∑ i, (weight i : ℤ) + 1) / 2).toNat ≤ ∑ i ∈ S, weight i := by

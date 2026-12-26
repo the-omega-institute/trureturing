@@ -11,6 +11,18 @@ internal sealed class GroupedFillTickDocument : IScribeDocumentDefinition
         "An integer score table recovers the earliest full tick from a supplied feasible cover.",
         H("Evaluating the Exact Fill Tick from Cover Rows"),
         Blocks(
+            Describe.Lean(DescribeId.Create("row-sign"),
+                DeclarationHandle.Create(Module + ".rowSign"),
+                H("The signed row coefficient"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A listed row receives coefficient one if it occurs in the supplied membership pattern and negative one otherwise."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("sum-axes-at"),
+                DeclarationHandle.Create(Module + ".sum_axesAt"),
+                H("Occupied patterns partition the numbered axes"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any family of subsets of the finite numbered axes, the sum of the numbers of axes in each occupied membership pattern equals the total number of axes."))),
+                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("rectangle-tick-eq"),
                 DeclarationHandle.Create(Module + ".rectangle_tick_eq"),

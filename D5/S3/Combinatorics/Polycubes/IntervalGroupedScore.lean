@@ -244,11 +244,13 @@ private theorem lp_equality_box_integer_max {m : ℕ} {G : Type*} [Fintype G]
       ∀ y ∈ boxFiber (lpEquationMatrix B) rhs capacity, score y ≤ score (fun i => (z i : ℝ)) :=
   integer_maximizer (lpEquationMatrix B) rhs capacity (lpMatrix_tu B hbit hinterval) hne score
 
-private def opposedCol {m : ℕ} {G : Type*} (member : Fin (m + 1) → G → Bool) :
+/-- The oriented incidence column marks disagreement with the root row. -/
+def opposedCol {m : ℕ} {G : Type*} (member : Fin (m + 1) → G → Bool) :
     Matrix (Fin (m + 1)) G ℤ :=
   fun i g => if member i g ≠ member 0 g then 1 else 0
 
-private theorem opposedCol_interval {m : ℕ} {G : Type*}
+/-- With at most two adjacent changes, the rows disagreeing with the root occupy one interval. -/
+theorem opposedCol_interval {m : ℕ} {G : Type*}
     (member : Fin (m + 1) → G → Bool) (bound : ∀ g, (changes member g).card ≤ 2) :
     ∀ i j k g, i ≤ j → j ≤ k → opposedCol member i g = 1 → opposedCol member k g = 1 →
       opposedCol member j g = 1 := by
@@ -441,17 +443,20 @@ private theorem pair_residue_score {m : ℕ}
   · rw [he] at attain
     exact attain.trans (le_max_right _ _)
 
-private def reflect {G R : Type*} [Sub R] {m : ℕ}
+/-- Reflect a coordinate about half its capacity when the root omits its column. -/
+def reflect {G R : Type*} [Sub R] {m : ℕ}
     (member : Fin (m + 1) → G → Bool) (cap x : G → R) (g : G) : R :=
   if member 0 g then x g else cap g - x g
 
-private theorem reflect_involutive {G R : Type*} [AddCommGroup R] {m : ℕ}
+/-- Reflecting twice gives the original coordinate vector. -/
+theorem reflect_involutive {G R : Type*} [AddCommGroup R] {m : ℕ}
     (member : Fin (m + 1) → G → Bool) (cap x : G → R) :
     reflect member cap (reflect member cap x) = x := by
   funext g
   by_cases h : member 0 g <;> simp [reflect, h]
 
-private theorem reflect_bounds {G R : Type*} [AddCommGroup R] [LinearOrder R]
+/-- Reflection preserves the coordinatewise box bounds. -/
+theorem reflect_bounds {G R : Type*} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] {m : ℕ}
     (member : Fin (m + 1) → G → Bool) (cap x : G → R)
     (hx : ∀ g, 0 ≤ x g ∧ x g ≤ cap g) :
@@ -461,25 +466,30 @@ private theorem reflect_bounds {G R : Type*} [AddCommGroup R] [LinearOrder R]
   · simpa [reflect,h] using hx g
   · simpa [reflect,h,sub_nonneg,sub_le_self_iff] using And.intro (hx g).2 (hx g).1
 
-private def coeff (b : Bool) : ℤ := if b then 1 else -1
+/-- The signed coefficient of a membership bit is one for true and negative one for false. -/
+def coeff (b : Bool) : ℤ := if b then 1 else -1
 
-private def originalRows {m : ℕ} {G R : Type*} [CommRing R] [Fintype G]
+/-- The original row score adds an offset to twice the signed count sum. -/
+def originalRows {m : ℕ} {G R : Type*} [CommRing R] [Fintype G]
     (member : Fin (m + 1) → G → Bool) (offset : Fin (m + 1) → ℤ) (x : G → R)
     (j : Fin (m + 1)) : R :=
   (offset j : R) + 2 * ∑ g, (coeff (member j g) : R) * x g
 
-private def orientedOffset {m : ℕ} {G : Type*} [Fintype G]
+/-- The root orientation adds the offset correction from reflected coordinates. -/
+def orientedOffset {m : ℕ} {G : Type*} [Fintype G]
     (member : Fin (m + 1) → G → Bool) (offset : Fin (m + 1) → ℤ)
     (cap : G → ℤ) (j : Fin (m + 1)) : ℤ :=
   offset j + 2 * ∑ g, if member 0 g then 0 else coeff (member j g) * cap g
 
-private def orientedRow {m : ℕ} {G R : Type*} [CommRing R] [Fintype G]
+/-- The oriented row score uses a common count sum and a penalty in columns disagreeing with the root. -/
+def orientedRow {m : ℕ} {G R : Type*} [CommRing R] [Fintype G]
     (member : Fin (m + 1) → G → Bool) (offset : Fin (m + 1) → ℤ)
     (cap : G → ℤ) (y : G → R) (j : Fin (m + 1)) : R :=
   (orientedOffset member offset cap j : R) + 2 * (∑ g, y g) -
     4 * ∑ g, (if member j g ≠ member 0 g then 1 else 0) * y g
 
-private theorem orient_exact {m : ℕ} {G R : Type*} [CommRing R] [Fintype G]
+/-- The reflected original score agrees with the oriented score at every row. -/
+theorem orient_exact {m : ℕ} {G R : Type*} [CommRing R] [Fintype G]
     (member : Fin (m + 1) → G → Bool) (offset : Fin (m + 1) → ℤ)
     (cap : G → ℤ) (y : G → R) (j : Fin (m + 1)) :
     originalRows member offset (reflect member (fun g => (cap g : R)) y) j =
@@ -634,7 +644,8 @@ private theorem cover_oriented_threshold {k m : ℕ} (cover : Finset (Finset (Fi
           rw [show a g.val = low cover r g.val + 2 * x g by simp only [a, dite_eq_left g.property]]
         _ = _ := sum_groups (fun W => (if (rows j).val ∈ W then 1 else -1) * a W)
 
-private theorem offsets_same_parity {k m : ℕ} (cover : Finset (Finset (Fin k))) (r : ℕ)
+/-- All row offsets of a grouped cover have the root offset's parity. -/
+theorem offsets_same_parity {k m : ℕ} (cover : Finset (Finset (Fin k))) (r : ℕ)
     (rows : Fin (m + 1) → ↥cover) (i : Fin (m + 1)) :
     let off := rowOffset cover r (fun j => (rows j).val)
     off i % 2 = off 0 % 2 := by
