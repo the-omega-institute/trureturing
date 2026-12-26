@@ -223,10 +223,10 @@ private theorem complementary_twelve_same_side_gains {n : ℕ}
         rw [pEq] at lo up
         rw [pPr,one] at up
         omega
-      obtain ⟨d,dD,dB,dP,dQ⟩ := missing
+      obtain ⟨d,dD,_,dP,dQ⟩ := missing
       exact single_outside_axis_exchange_excluded rows complete bound mP mB mQ mD core cover
-        (empty_subset _) (mem_insert_self t {x}) (notMem_empty _) meet face (Or.inl rfl)
-        hz dD dB dP dQ (by simpa using minimum)
+        (mem_insert_self t {x}) (notMem_empty _) meet face (Or.inl rfl)
+        hz dD dP dQ (fun _ => by simpa using minimum)
   have ao := outside oneSide aSize mA
   have co := outside (Q := A) (by simpa only [inter_comm C A] using oneSide) cSize mC
   by_cases ai : ((A \ C) ∩ B).Nonempty

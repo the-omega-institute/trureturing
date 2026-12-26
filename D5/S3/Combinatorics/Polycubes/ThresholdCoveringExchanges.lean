@@ -282,11 +282,11 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (core : B ∩ D = K) (cover : B ∪ D = univ)
-    (common : K ⊆ L) (tL : t ∈ L) (tK : t ∉ K)
+    (tL : t ∈ L) (tK : t ∉ K)
     (meet : A ∩ C = L) (aB : A ∩ B = L)
     (coreShape : K = ∅ ∨ L = insert t K) (cOut : C \ B = {z})
-    (dD : d ∈ D) (dB : d ∉ B) (dA : d ∉ A) (dC : d ∉ C)
-    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
+    (dD : d ∈ D) (dA : d ∉ A) (dC : d ∉ C)
+    (minimum : K.Nonempty → ∀ S T, minimalWinner w q S → minimalWinner w q T →
       k + r * K.card ≤ carrierCost r S T) : False := by
   classical
   have sharedOnB : L ⊆ B := aB ▸ inter_subset_right
@@ -295,8 +295,15 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
   have bd : B ≠ D := fun eq => tD (eq ▸ tB)
   have tA : t ∈ A := (mem_inter.mp (meet.symm ▸ tL)).1
   have tC : t ∈ C := (mem_inter.mp (meet.symm ▸ tL)).2
+  have common : K ⊆ L := by
+    rcases coreShape with empty | shape
+    · rw [empty]
+      exact empty_subset _
+    · rw [shape]
+      exact subset_insert _ _
   have kA : K ⊆ A := common.trans (meet ▸ inter_subset_left)
   have kC : K ⊆ C := common.trans (meet ▸ inter_subset_right)
+  have dB : d ∉ B := fun h => dA (kA (core ▸ mem_inter.mpr ⟨h,dD⟩))
   have loc : z ∈ C \ B := cOut.symm ▸ mem_singleton_self z
   have zC := (mem_sdiff.mp loc).1
   have zB := (mem_sdiff.mp loc).2
@@ -356,7 +363,7 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
     have sz := card_lt_card properUnion
     rw [card_univ,Fintype.card_fin] at sz
     have mul := Nat.mul_le_mul_left r small
-    have low := minimum W S mW mS
+    have low := minimum ⟨j,jK⟩ W S mW mS
     unfold carrierCost at low
     omega
   let R := B \ C

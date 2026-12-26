@@ -221,46 +221,14 @@ private abbrev outsideArena : Arena where
     (_ : minimalWinner w q A) (_ : minimalWinner w q B)
     (_ : minimalWinner w q C) (_ : minimalWinner w q D)
     (_ : B ∩ D = K) (_ : B ∪ D = univ)
-    (_ : K ⊆ L) (_ : t ∈ L) (_ : t ∉ K)
+    (_ : t ∈ L) (_ : t ∉ K)
     (_ : A ∩ C = L) (_ : A ∩ B = L)
     (_ : K = ∅ ∨ L = insert t K) (_ : C \ B = {z})
-    (_ : d ∈ D) (_ : d ∉ B) (_ : d ∉ A) (_ : d ∉ C)
-    (_ : ∀ S T, minimalWinner w q S → minimalWinner w q T →
+    (_ : d ∈ D) (_ : d ∉ A) (_ : d ∉ C)
+    (_ : K.Nonempty → ∀ S T, minimalWinner w q S → minimalWinner w q T →
       k + r * K.card ≤ carrierCost r S T), False
 
 private def outsideWeights : Fin 7 → ℕ := ![3,2,1,1,2,1,2]
-
-private theorem outsideMinimum {S T : Finset (Fin 7)}
-    (sWin : winning outsideWeights 6 S) (tWin : winning outsideWeights 6 T) :
-    7 ≤ carrierCost 7 S T := by
-  classical
-  by_cases disjoint : Disjoint S T
-  · have empty : S ∩ T = ∅ := disjoint_iff_inter_eq_empty.mp disjoint
-    have weight (U : Finset (Fin 7)) (proper : U ≠ univ) :
-        (∑ i ∈ U, outsideWeights i) < 12 := by
-      obtain ⟨j, hj⟩ : ∃ j, j ∉ U := by
-        by_contra! all
-        exact proper (eq_univ_of_forall all)
-      have total : (∑ i : Fin 7, outsideWeights i) = 12 := by decide +kernel
-      have positive : ∀ i, 0 < outsideWeights i := by decide +kernel
-      have upper := sum_le_sum_of_subset_of_nonneg (f := outsideWeights)
-        (subset_univ (insert j U)) (fun _ _ _ => Nat.zero_le _)
-      rw [sum_insert hj, total] at upper
-      have pos := positive j
-      omega
-    have full : S ∪ T = univ := by
-      by_contra missing
-      have upper := weight (S ∪ T) missing
-      have sum := sum_union_inter (s₁ := S) (s₂ := T) (f := outsideWeights)
-      rw [empty, sum_empty, add_zero] at sum
-      unfold winning at sWin tWin
-      omega
-    simp [carrierCost, full, empty]
-  · have positive : 0 < (S ∩ T).card := by
-      rw [card_pos]
-      exact not_disjoint_iff_nonempty_inter.mp disjoint
-    unfold carrierCost
-    omega
 
 private theorem matchOutsideSource
     (T : Realization signature)
@@ -299,10 +267,10 @@ private theorem rejectOutsideRelaxation : ¬ outsideArena.Law relaxedReadout := 
     (A := sampleA) (B := sampleB) (C := sampleC) (D := sampleD)
     (K := ∅) (L := {0}) (t := 0) (z := 5) (d := 6)
     mA (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (empty_subset _) (mem_singleton_self _) (notMem_empty _)
+    (by decide +kernel) (by decide +kernel) (mem_singleton_self _) (notMem_empty _)
     (by decide +kernel) (by decide +kernel) (Or.inl rfl) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (fun _ _ mS mT => by simpa using outsideMinimum mS.1 mT.1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun h => (not_nonempty_empty h).elim)
 
 def outsideChanges : Registration outsideArena (type_of% @single_outside_axis_exchange_excluded) where
   actual := actualReadout

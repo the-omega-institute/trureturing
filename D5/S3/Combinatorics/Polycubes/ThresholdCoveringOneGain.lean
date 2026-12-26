@@ -71,9 +71,9 @@ private theorem private_part_on_opposite_anchor_forces_exchange {k n r : ℕ}
       rw [parts,card_union_of_disjoint disjZ,card_union_of_disjoint disj,card_singleton]
       omega
     exact oppD (congrArg (fun x : ℕ => x % 2) same)
-  obtain ⟨d,hd,dB,dA,dC⟩ := missing
+  obtain ⟨d,hd,_,dA,dC⟩ := missing
   exact single_outside_axis_exchange_excluded rows complete bound mA mB mC mD
-    core cover (subset_insert _ _) (mem_insert_self _ _) tK meet aB (Or.inr rfl) cOut hd dB dA dC lower
+    core cover (mem_insert_self _ _) tK meet aB (Or.inr rfl) cOut hd dA dC (fun _ => lower)
 
 private theorem covering_one_gain_excluded_with_two_private_axes {k n r : ℕ}
     {w : Fin k → ℕ} {q : ℕ}
