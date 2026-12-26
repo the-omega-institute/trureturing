@@ -75,7 +75,7 @@ internal sealed class ConstantFluxDocument : IScribeDocumentDefinition
             Blocks([.. narrative.Select(text => Paragraph(Text(text)))]), role);
 
     private static LibraryNoteRef Moore { get; } =
-        LibraryNoteRef.Create("D5/L/Automata/moore1956gedanken");
+        LibraryNoteRef.Create("D5/L/ProcessReconstruction/moore1956gedanken");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Under a constant flux the ring cell runs without any choice, and different private words can "

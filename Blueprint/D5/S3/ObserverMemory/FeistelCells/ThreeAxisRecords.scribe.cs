@@ -33,7 +33,7 @@ internal sealed class ThreeAxisRecordsDocument : IScribeDocumentDefinition
             Blocks([.. narrative.Select(text => Paragraph(Text(text)))]), role);
 
     private static LibraryNoteRef Moore { get; } =
-        LibraryNoteRef.Create("D5/L/Automata/moore1956gedanken");
+        LibraryNoteRef.Create("D5/L/ProcessReconstruction/moore1956gedanken");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For three axes every class of states with the same record under a constant flux is a single "

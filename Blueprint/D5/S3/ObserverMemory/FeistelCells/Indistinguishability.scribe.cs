@@ -61,10 +61,10 @@ internal sealed class IndistinguishabilityDocument : IScribeDocumentDefinition
             Blocks([.. narrative.Select(text => Paragraph(Text(text)))]), role);
 
     private static LibraryNoteRef Moore { get; } =
-        LibraryNoteRef.Create("D5/L/Automata/moore1956gedanken");
+        LibraryNoteRef.Create("D5/L/ProcessReconstruction/moore1956gedanken");
 
     private static LibraryNoteRef LubyRackoff { get; } =
-        LibraryNoteRef.Create("D5/L/Automata/lubyrackoff1988pseudorandom");
+        LibraryNoteRef.Create("D5/L/Computability/lubyrackoff1988pseudorandom");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A Feistel cell shows two words of a group and keeps a private word that selects its round "

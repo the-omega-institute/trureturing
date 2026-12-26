@@ -50,7 +50,7 @@ internal sealed class ReadingTimeDocument : IScribeDocumentDefinition
             Blocks([.. narrative.Select(text => Paragraph(Text(text)))]), role);
 
     private static LibraryNoteRef Moore { get; } =
-        LibraryNoteRef.Create("D5/L/Automata/moore1956gedanken");
+        LibraryNoteRef.Create("D5/L/ProcessReconstruction/moore1956gedanken");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An observer who knows the public words and chooses the fluxes wants to determine the private "
