@@ -3,6 +3,7 @@ bibkey: levycarmonduchisidford2020largescalemethods
 authors: Daniel Levy, Yair Carmon, John C. Duchi, and Aaron Sidford
 year: 2020
 title: Large-Scale Methods for Distributionally Robust Optimization
+doi: null
 url: https://proceedings.neurips.cc/paper_files/paper/2020/file/64986d86a17424eeac96b08a6d519059-Supplemental.pdf
 claim: The expected empirical conditional value at risk of bounded losses is a quantile integral against a mixture of order-statistic beta densities.
 strata_touched:
