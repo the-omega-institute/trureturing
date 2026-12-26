@@ -211,12 +211,13 @@ private theorem partition_witness [Fintype X] [DecidableEq X] [Field K] (x y : X
       rw [← he]
       exact hfit k (by simp)
 
-/-- Lower bound for indexed blocks of size at most four with uniform lower
-triple multiplicity. Multiplicity and failure count include repeated blocks. -/
+/-- Lower bound with a size cap on failing blocks and a multiplicity lower
+bound on failing triples. Both counts include repeated blocks. -/
 theorem failure_bound [Fintype X] [Fintype I] [Field K] (x y : X → K)
     (blocks : I → Finset X) (multiplicity : ℕ)
-    (hsize : ∀ i, (blocks i).card ≤ 4)
-    (hcoverage : ∀ s : Finset X, s.card = 3 → multiplicity ≤ incidence blocks s)
+    (hsize : ∀ i ∈ failures blocks x y, (blocks i).card ≤ 4)
+    (hcoverage : ∀ s : Finset X, s.card = 3 →
+      ¬Fits x y (s : Set X) → multiplicity ≤ incidence blocks s)
     (hbad : ¬Fits x y Set.univ) :
     multiplicity * (Fintype.card X - 2) ≤ 2 * (failures blocks x y).card := by
   classical
@@ -233,6 +234,11 @@ theorem failure_bound [Fintype X] [Fintype I] [Field K] (x y : X → K)
     exact triangle_card (fun h => Finset.disjoint_left.mp hab ha (h.symm ▸ hb))
       (fun h => Finset.disjoint_left.mp hac ha (h.symm ▸ hc))
       (fun h => Finset.disjoint_left.mp hbc hb (h.symm ▸ hc))
+  have htrifail (t : X × X × X) (ht : t ∈ transversals) : ¬Fits x y (triangle t : Set X) := by
+    obtain ⟨ha, hbc'⟩ := Finset.mem_product.mp ht
+    obtain ⟨hb, hc⟩ := Finset.mem_product.mp hbc'
+    rcases t with ⟨a,b,c⟩
+    simpa [triangle] using hfail a ha b hb c hc
   have hprod : Fintype.card X - 2 ≤ transversals.card := by
     have hsum : A.card + B.card + C.card = Fintype.card X := by
       rw [← Finset.card_union_of_disjoint hab,
@@ -247,7 +253,7 @@ theorem failure_bound [Fintype X] [Fintype I] [Field K] (x y : X → K)
         if i ∈ failures blocks x y then 2 else 0 := by
     by_cases hi : i ∈ failures blocks x y
     · simp only [hi, ite_true]
-      exact small_prod ((intersect_card_sum hab hac hbc).trans (hsize i))
+      exact small_prod ((intersect_card_sum hab hac hbc).trans (hsize i hi))
     · simp only [hi, ite_false]
       by_contra! hn
       have hf : Fits x y (blocks i : Set X) := by
@@ -272,7 +278,7 @@ theorem failure_bound [Fintype X] [Fintype I] [Field K] (x y : X → K)
     _ ≤ multiplicity * transversals.card := Nat.mul_le_mul_left _ hprod
     _ = ∑ _ ∈ transversals, multiplicity := by simp [mul_comm]
     _ ≤ ∑ t ∈ transversals, incidence blocks (triangle t) :=
-      Finset.sum_le_sum fun t ht => hcoverage _ (htri t ht)
+      Finset.sum_le_sum fun t ht => hcoverage _ (htri t ht) (htrifail t ht)
     _ = ∑ i, (A ∩ blocks i).card * (B ∩ blocks i).card * (C ∩ blocks i).card :=
       (sum_transversals blocks A B C).symm
     _ ≤ ∑ i, if i ∈ failures blocks x y then 2 else 0 :=
@@ -283,14 +289,13 @@ theorem failure_bound [Fintype X] [Fintype I] [Field K] (x y : X → K)
 
 
 
-/-- Over every field, assign the same first coordinate and different second
-coordinates to a distinguished pair. Exactly the blocks containing that pair
-fail, and their count attains the bound in a four-row design. -/
+/-- The marked-pair construction attains the bound when blocks containing
+that pair have size four and triples containing it have exact multiplicity. -/
 theorem failure_attainment [Fintype X] [Fintype I] [Field K] (a b : X) (hab : a ≠ b)
     (blocks : I → Finset X) (multiplicity : ℕ)
-    (hsize : ∀ i, (blocks i).card = 4)
-    (hcoverage : ∀ s : Finset X, s.card = 3 → incidence blocks s = multiplicity) :
-    ∃ x y : X → K, ¬Fits x y Set.univ ∧
+    (hsize : ∀ i, a ∈ blocks i → b ∈ blocks i → (blocks i).card = 4)
+    (hcoverage : ∀ s : Finset X, s.card = 3 → a ∈ s → b ∈ s → incidence blocks s = multiplicity) :
+    ∃ x y : X → K, x a = x b ∧ y a ≠ y b ∧ ¬Fits x y Set.univ ∧
       (∀ i, i ∈ failures blocks x y ↔ a ∈ blocks i ∧ b ∈ blocks i) ∧
       2 * (failures blocks x y).card = multiplicity * (Fintype.card X - 2) := by
   classical
@@ -314,7 +319,7 @@ theorem failure_attainment [Fintype X] [Fintype I] [Field K] (a b : X) (hab : a 
         simp [y,hjb]
     · rintro ⟨ha,hb⟩
       exact pair_failure x y a b hx hy _ ha hb
-  refine ⟨x,y,pair_failure x y a b hx hy _ trivial trivial,iff_bad,?_⟩
+  refine ⟨x,y,hx,hy,pair_failure x y a b hx hy _ trivial trivial,iff_bad,?_⟩
   let rest := (Finset.univ.erase a).erase b
   let transversals := ({a} : Finset X).product (({b} : Finset X).product rest)
   have hrest : rest.card = Fintype.card X - 2 := by
@@ -346,7 +351,7 @@ theorem failure_attainment [Fintype X] [Fintype I] [Field K] (a b : X) (hab : a 
     have hm : b ∈ (blocks i).erase a := by simp [hab.symm,hb]
     have e₁ := Finset.card_erase_add_one ha
     have e₂ := Finset.card_erase_add_one hm
-    rw [hsize i] at e₁
+    rw [hsize i ha hb] at e₁
     rw [hrest']
     omega
   calc
@@ -367,7 +372,7 @@ theorem failure_attainment [Fintype X] [Fintype I] [Field K] (a b : X) (hab : a 
       subst j
       have hka : k ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
       have hkb : k ≠ b := (Finset.mem_erase.mp hk).1
-      exact hcoverage _ (triangle_card hab hka.symm hkb.symm)
+      exact hcoverage _ (triangle_card hab hka.symm hkb.symm) (by simp [triangle]) (by simp [triangle])
     _ = _ := by simp [htransversals,mul_comm]
 
 

@@ -45,8 +45,8 @@ private abbrev arena : Arena where
   signature := sig
   Law R := ∀ {X : Type u} {I : Type i} {K : Type k} [Fintype X] [Fintype I] [Field K]
     (x y : X → K) (blocks : I → Finset X) (multiplicity : ℕ),
-    (∀ i, (blocks i).card ≤ 4) →
-    (∀ s : Finset X, s.card = 3 → multiplicity ≤ incidence blocks s) →
+    (∀ i ∈ failures blocks x y, (blocks i).card ≤ 4) →
+    (∀ s : Finset X, s.card = 3 → ¬Fits x y (s : Set X) → multiplicity ≤ incidence blocks s) →
     ¬Fits x y Set.univ →
     R.readout () () multiplicity * (Fintype.card X - 2) ≤ 2 * (failures blocks x y).card
 
@@ -61,7 +61,7 @@ private theorem bad : ¬ arena.{u,i,k}.Law rejected := by
     have hb : (0 : Coeff.{k}) = b := by simpa [x,y] using h0
     have hc : (1 : Coeff.{k}) = b := by simpa [x,y] using h1
     exact zero_ne_one (hb.trans hc.symm)
-  have out := H x y blocks.{u,i} 0 (fun j => nomatch j.down) (fun _ _ => Nat.zero_le _) hf
+  have out := H x y blocks.{u,i} 0 (fun j => nomatch j.down) (fun _ _ _ => Nat.zero_le _) hf
   change 1 * (Fintype.card Row.{u} - 2) ≤ 2 * (failures blocks.{u,i} x y).card at out
   simp [Row,no_failures] at out
 
@@ -116,17 +116,17 @@ private abbrev arena : Arena where
   signature := sig
   Law R := ∀ {X : Type u} {I : Type i} {K : Type k} [Fintype X] [Fintype I] [Field K]
     (a b : X), a ≠ b → ∀ (blocks : I → Finset X) (multiplicity : ℕ),
-    (∀ i, (blocks i).card = 4) →
-    (∀ s : Finset X, s.card = 3 → incidence blocks s = multiplicity) →
-    ∃ x y : X → K, ¬Fits x y Set.univ ∧
+    (∀ i, a ∈ blocks i → b ∈ blocks i → (blocks i).card = 4) →
+    (∀ s : Finset X, s.card = 3 → a ∈ s → b ∈ s → incidence blocks s = multiplicity) →
+    ∃ x y : X → K, x a = x b ∧ y a ≠ y b ∧ ¬Fits x y Set.univ ∧
       (∀ i, i ∈ failures blocks x y ↔ a ∈ blocks i ∧ b ∈ blocks i) ∧
       2 * (failures blocks x y).card = R.readout () () multiplicity * (Fintype.card X - 2)
 
 private theorem bad : ¬ arena.{u,i,k}.Law rejected := by
   intro H
   have hab : (⟨0⟩ : Row.{u}) ≠ ⟨1⟩ := by decide
-  obtain ⟨x,y,_,_,hout⟩ := H (K := Coeff.{k}) ⟨0⟩ ⟨1⟩ hab blocks.{u,i} 0
-    (fun j => nomatch j.down) (fun s _ => no_blocks s)
+  obtain ⟨x,y,_,_,_,_,hout⟩ := H (K := Coeff.{k}) ⟨0⟩ ⟨1⟩ hab blocks.{u,i} 0
+    (fun j => nomatch j.down) (fun s _ _ _ => no_blocks s)
   change 2 * (failures blocks.{u,i} x y).card = 1 * (Fintype.card Row.{u} - 2) at hout
   simp [Row,no_failures] at hout
 
@@ -163,7 +163,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body","body","body","body",
-        "arg","body","arg","body","arg","arg","arg","fn","arg"]
+        "arg","body","arg","body","arg","arg","arg","arg","arg","fn","arg"]
       stateBinder := 10
       functionOperand := false
       stateOperand := none

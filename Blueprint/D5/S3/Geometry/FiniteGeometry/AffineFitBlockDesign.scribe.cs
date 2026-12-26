@@ -30,13 +30,13 @@ internal sealed class AffineFitBlockDesignDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("When the full table fails to fit, choose three nonempty row classes for which every transversal triple fails. If two rows with equal first coordinate have different second coordinates, use those two singleton classes and the remaining rows. Otherwise, choose two points with different first coordinates and the line through them. Use all rows at the first point, all other rows on the line, and the rows off the line.")),
-                    Paragraph(Text("For at least three rows, the product of the class sizes is at least the total size minus two. Each transversal belongs to at least as many indexed blocks as the given triple multiplicity. Any block containing such a triple fails and any block of size at most four contains at most two transversal triples. Counting the incidences in both orders gives the bound. The bound is zero for fewer than three rows."))),
+                    Paragraph(Text("For at least three rows, the product of the class sizes is at least the total size minus two. Each transversal belongs to at least as many indexed blocks as the given triple multiplicity. Any block containing such a triple fails, so the size cap is needed on failing blocks only. Each of those blocks contains at most two transversal triples. Coverage is needed on failing triples only. Counting the incidences in both orders gives the bound. The bound is zero for fewer than three rows."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("affine-fit-design-failure-attainment"),
                 DeclarationHandle.Create(Owner + "failure_attainment"), H("Attainment for exact four-element designs"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Choose two distinct rows and assign them first coordinate zero and unequal second coordinates zero and one. Give all others first coordinate one and second coordinate zero. An indexed block fails precisely when it contains both chosen rows. The slope and intercept can fit the remaining data of any other block.")),
-                    Paragraph(Text("Count incidences of triples formed from the distinguished pair and a third distinct row. Exact triple coverage and block size four give exactly twice as many incidences as failing blocks. The construction uses only zero and one as column values and works over every field."))),
+                    Paragraph(Text("Count incidences of triples formed from the distinguished pair and a third distinct row. Exact triple coverage and block size four are needed only for triples and blocks containing the distinguished pair. This gives exactly twice as many incidences as failing blocks. The construction uses only zero and one as column values and works over every field."))),
                 DescribeRole.Theorem))));
 }
