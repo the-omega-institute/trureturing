@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Polycubes/SignedBoxHeightScan
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=gid:D5/S3/Combinatorics/Polycubes/TreeGroupedFillTick.tree_rectangle_tick_spec
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/TreeGroupedFillTick.tree_rectangle_tick_spec; instance=D5/S3/Combinatorics/Polycubes/TreeGroupedFillTick.path_rectangle
    digest: Signed rectangular line scans preserve reachable height thresholds. -/
 
 import D5.S3.Combinatorics.Polycubes.CompactGroupedFillTick
