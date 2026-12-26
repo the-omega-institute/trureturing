@@ -25,7 +25,11 @@ private def constantScore (n : Nat) : Realization scoreSignature :=
 
 private theorem score_depends : ObservationalDependence scoreSignature actual := by
   intro _
-  refine ⟨(), witness, (.constant (constant (0, 0, 0)), .constant (constant (0, 0, 0))), ?_⟩
+  obtain ⟨c, hc⟩ := exists_score_eq_eight
+  let zero : Circuit := (.constant (constant (0, 0, 0)), .constant (constant (0, 0, 0)))
+  refine ⟨(), c, zero, ?_⟩
+  change score c ≠ score zero
+  rw [hc]
   decide +kernel
 
 namespace Upper

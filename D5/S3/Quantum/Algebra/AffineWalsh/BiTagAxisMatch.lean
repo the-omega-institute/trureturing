@@ -184,18 +184,18 @@ def witness : Circuit :=
   (interpolate false (.comp (.constant ⟨(0, 1, 0), (0, 0, 0)⟩) (.variable 0)),
    interpolate true (.constant (constant (0, 2, 0))))
 
-private theorem witness_rows (r : Row) : r ∈ matchingRows witness ↔ r ∈ chosenRows := by
-  rcases r with ⟨q, s⟩
-  fin_cases q <;> fin_cases s <;> decide +kernel
+private theorem chosen_rows_match : chosenRows.toFinset ⊆ matchingRows witness := by
+  intro r hr
+  simp only [List.mem_toFinset, chosenRows, List.mem_cons, List.not_mem_nil, or_false] at hr
+  simp only [matchingRows, Finset.mem_filter, Finset.mem_univ, true_and]
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 /-- The original upper bound is attained by a fixed circuit. -/
 theorem exists_score_eq_eight : ∃ c : Circuit, score c = 8 := by
   refine ⟨witness, ?_⟩
-  have h : matchingRows witness = chosenRows.toFinset := by
-    ext r
-    simpa only [List.mem_toFinset] using witness_rows r
-  change (matchingRows witness).card = 8
-  rw [h]
-  decide +kernel
+  apply Nat.le_antisymm (score_le_eight witness)
+  calc
+    8 = chosenRows.toFinset.card := by decide +kernel
+    _ ≤ score witness := Finset.card_le_card chosen_rows_match
 
 end D5.S3.Quantum.Algebra.AffineWalsh.BiTagAxisMatch
