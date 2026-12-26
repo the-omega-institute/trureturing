@@ -75,7 +75,8 @@ final marker, then the letters and the final three zero bits. -/
 def terminalTape {q : Nat} (h marker outerBlankCount : Nat)
     (left earlier : List Complexity.Symbol) (letters : List (Letter q)) : Complexity.Tape :=
   let data := backwardLetters h letters.reverse ++ List.replicate marker b ++ sep :: sep :: earlier
-  ⟨left, .blank :: (List.replicate outerBlankCount .blank ++ b :: b :: b :: sep :: data).reverse⟩
+  ⟨left, .blank :: (List.replicate outerBlankCount Complexity.Symbol.blank ++
+    b :: b :: b :: sep :: data).reverse⟩
 
 private def isBlank : Complexity.Symbol → Bool
   | .blank => true
@@ -112,30 +113,38 @@ private theorem read_letters {q : Nat} (h marker : Nat) (hm : 0 < marker)
         0 xs = some ((letters.map Letter.value).reverse ++ xs) := by
   induction letters generalizing xs with
   | nil =>
-    simp only [backwardLetters, List.nil_append, read_run, Nat.zero_add, blocks, if_neg
+    simp only [backwardLetters, List.nil_append, read_run, Nat.zero_add, blocks, ite_eq_right
       (Nat.ne_of_gt hm), List.map_nil, List.reverse_nil, List.nil_append]
   | cons a letters ih =>
-    rw [backwardLetters, List.append_assoc, read_run, Nat.zero_add]
-    cases letters with
-    | nil =>
-      cases marker with
-      | zero => contradiction
-      | succ k =>
-        simp only [backwardLetters, List.nil_append, List.replicate_succ, List.cons_append,
-          blocks, readLetter_length, read_run, Nat.zero_add, if_neg (Nat.succ_ne_zero k),
-          List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.nil_append] <;> rfl
-    | cons first tail =>
-      have hp : 0 < letterLength h first := by
-        unfold letterLength
-        split <;> omega
-      cases len : letterLength h first with
-      | zero => omega
-      | succ n =>
-        have rest := ih (a.value :: xs)
-        simp only [backwardLetters, len, List.replicate_succ, List.cons_append] at rest
-        simp only [List.cons_append, backwardLetters, len, List.replicate_succ, blocks,
-          readLetter_length, List.map_cons, List.reverse_cons, List.append_assoc]
-        exact rest
+    let remaining := backwardLetters h letters ++ List.replicate marker b ++ sep :: sep :: earlier
+    have expand : backwardLetters h (a :: letters) ++ List.replicate marker b ++ sep :: sep :: earlier =
+        List.replicate (letterLength h a) b ++ sep :: remaining := by
+      simp only [remaining, backwardLetters, List.append_assoc, List.cons_append]
+    have begins : ∃ tail, remaining = b :: tail := by
+      cases letters with
+      | nil =>
+        cases marker with
+        | zero => omega
+        | succ k => exact ⟨List.replicate k b ++ sep :: sep :: earlier, rfl⟩
+      | cons first tail =>
+        have positive : 0 < letterLength h first := by
+          unfold letterLength
+          split <;> omega
+        cases len : letterLength h first with
+        | zero => omega
+        | succ n =>
+          refine ⟨List.replicate n b ++ sep :: backwardLetters h tail ++
+            List.replicate marker b ++ sep :: sep :: earlier, ?_⟩
+          simp only [remaining, backwardLetters, len, List.replicate_succ, List.cons_append]
+    obtain ⟨tail, shape⟩ := begins
+    rw [expand, read_run, Nat.zero_add]
+    have consume :
+        blocks q h (sep :: remaining) (letterLength h a) xs =
+          blocks q h remaining 0 (a.value :: xs) := by
+      rw [shape]
+      simp only [blocks, readLetter_length]
+    rw [consume]
+    simpa [remaining, List.reverse_cons, List.append_assoc] using ih (a.value :: xs)
 
 /-- A complete delimited terminal payload uniquely recovers the terminal
 tag and the source letters, independently of the marker length and of
@@ -144,9 +153,12 @@ theorem decode_terminal {q : Nat} (h marker : Nat) (hh : 0 < h) (hm : 0 < marker
     (outerBlankCount : Nat) (left earlier : List Complexity.Symbol) (letters : List (Letter q)) :
     decode q h (terminalTape h marker outerBlankCount left earlier letters) =
       some (⟨h - 1, by omega⟩, letters.map Letter.value) := by
-  simp only [decode, dif_pos hh, terminalTape, List.reverse_cons, List.reverse_reverse,
-    List.cons_append, List.append_assoc, drop_outer_blanks, read_letters h marker hm, List.map_reverse,
-    List.append_nil, Option.map_some]
+  simp only [decode, dite_eq_left hh, terminalTape, List.reverse_cons, List.reverse_reverse,
+    List.cons_append, List.append_assoc, drop_outer_blanks]
+  have read := read_letters h marker hm (earlier ++ [Complexity.Symbol.blank]) letters.reverse []
+  simp only [List.append_assoc, List.cons_append, List.map_reverse, List.reverse_reverse,
+    List.append_nil] at read
+  rw [read] <;> rfl
 
 /-- The word readout decodes the full tape, and then extracts the delimited
 terminal payload. The machine itself only executes the compiled table. -/
