@@ -33,10 +33,11 @@ private def rejected : Realization sig :=
 
 private abbrev arena : Arena where
   signature := sig
-  Law R := ∀ {q n : ℕ} {f x y : Word q n} {d : Fin n} {c : Fin (q+1)} (hc : c ≠ f d),
-    frontierProjection f x = .inl ⟨d,c,hc⟩ →
-    (∀ i ≤ d, y i = x i) →
-    frontierProjection f (R.readout () ⟨q,n⟩ y) = .inl ⟨d,c,hc⟩
+  Law R := ∀ {q n : ℕ} {f x y : Word q n} {d : Fin n} {c : Fin (q+1)} (hc : c ≠ f d)
+    (_h : frontierProjection f x = .inl ⟨d,c,hc⟩),
+
+    (frontierProjection f (R.readout () ⟨q,n⟩ y) = .inl ⟨d,c,hc⟩) ↔
+      ∀ i ≤ d, y i = x i
 
 private theorem bad : ¬ arena.Law rejected := by
   intro H
@@ -44,23 +45,23 @@ private theorem bad : ¬ arena.Law rejected := by
   have hr : frontierProjection zeroWord oneWord = .inl ⟨0,1,hne⟩ :=
     (projection_peripheral_iff zeroWord oneWord 0 1 hne).mpr
       ⟨rfl, fun _ hi => (Fin.not_lt_zero _ hi).elim⟩
-  have h := H (f := zeroWord) (x := oneWord) (y := oneWord) hne hr (fun _ _ => rfl)
+  have h := H (f := zeroWord) (x := oneWord) (y := oneWord) hne hr |>.mpr (fun _ _ => rfl)
   change frontierProjection zeroWord zeroWord = .inl ⟨0,1,hne⟩ at h
   rw [(projection_focus_iff zeroWord zeroWord).mpr rfl] at h
   cases h
 
-def source : Registration arena (type_of% @projection_stays) where
+def source : Registration arena (type_of% @projection_peripheral_agreement_iff) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@projection_stays, rejected, bad⟩
+  variation := ⟨@projection_peripheral_agreement_iff, rejected, bad⟩
   sensitivity := sensitivity arena.Law actual rejected bad
   dependence := by
     intro _
     exact ⟨⟨1,1⟩, zeroWord, oneWord, word_ne⟩
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@projection_stays) (Realization sig) Unit Unit where
-  unitName := .str ``projection_stays "audit"
+    (@projection_peripheral_agreement_iff) (Realization sig) Unit Unit where
+  unitName := .str ``projection_peripheral_agreement_iff "audit"
   realizationName := ``source
   realizationSource := none
   generated := false
@@ -81,7 +82,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none

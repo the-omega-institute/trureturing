@@ -86,7 +86,7 @@ private theorem capacity_split (q n b : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [capacity_pascal,ih, Finset.sum_range_succ, Nat.mul_add]
+    rw [(capacity_recurrence q n b).2.2, ih, Finset.sum_range_succ, Nat.mul_add]
     omega
 
 private theorem one_le_capacity (q n b : ℕ) : 1 ≤ capacity q n b := by
@@ -142,7 +142,7 @@ private theorem absent_const {a f : Word q n} {k : ℕ} (hf : f ∉ cylinder a k
       apply (mem_cylinder a f k).mpr
       intro i hi
       exact (hp i (by change i.val < d.val; omega)).symm
-    exact projection_stays hc hh (fun i hi =>
+    exact (projection_peripheral_agreement_iff hc hh).mpr (fun i hi =>
       (mem_cylinder a x k).mp hx i (lt_of_le_of_lt hi hd))
 
 private theorem exact_class {a f : Word q n} {k : ℕ} (hf : f ∈ cylinder a k) :
@@ -478,7 +478,7 @@ private theorem tableFiber (S : Finset (Word q n)) (x y : Word q n) :
       rcases p with ⟨d,c,hc⟩
       obtain ⟨_, hp⟩ := (projection_peripheral_iff f.val x d c hc).mp e
       symm
-      apply projection_stays hc e
+      apply (projection_peripheral_agreement_iff hc e).mpr
       intro i hi
       exact (h i ⟨f.val,f.property,fun j hj => hp j (lt_of_lt_of_le hj hi)⟩).symm
 

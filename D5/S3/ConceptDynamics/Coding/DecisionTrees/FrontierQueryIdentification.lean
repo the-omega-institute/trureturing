@@ -56,14 +56,21 @@ private theorem depth_some (f w : Word q n) (d : Fin n) :
     have e := (projection_peripheral_iff f w d (w d) h).mpr ⟨rfl,hprev⟩
     simp [depth,e]
 
-theorem projection_stays {f x y : Word q n}
+/-- A peripheral response records exactly the word through its first disagreement. -/
+theorem projection_peripheral_agreement_iff {f x y : Word q n}
     {d : Fin n} {c : Fin (q+1)} (hc : c ≠ f d)
-    (h : frontierProjection f x = .inl ⟨d,c,hc⟩)
-    (hxy : ∀ i ≤ d, y i = x i) :
-    frontierProjection f y = .inl ⟨d,c,hc⟩ := by
+    (h : frontierProjection f x = .inl ⟨d,c,hc⟩) :
+    (frontierProjection f y = .inl ⟨d,c,hc⟩) ↔ ∀ i ≤ d, y i = x i := by
   obtain ⟨hd,hpre⟩ := (projection_peripheral_iff f x d c hc).mp h
-  exact (projection_peripheral_iff f y d c hc).mpr
-    ⟨(hxy d le_rfl).trans hd, fun i hi => (hxy i hi.le).trans (hpre i hi)⟩
+  constructor
+  · intro hy i hi
+    obtain ⟨hd',hpre'⟩ := (projection_peripheral_iff f y d c hc).mp hy
+    rcases lt_or_eq_of_le hi with hlt | rfl
+    · exact (hpre' i hlt).trans (hpre i hlt).symm
+    · exact hd'.trans hd.symm
+  · intro hxy
+    exact (projection_peripheral_iff f y d c hc).mpr
+      ⟨(hxy d le_rfl).trans hd, fun i hi => (hxy i hi.le).trans (hpre i hi)⟩
 
 def fullTable (S : Finset (Word q n)) (w : Word q n) :=
   fun f : S => frontierProjection f.val w
@@ -124,7 +131,7 @@ private theorem same_projections_of_uncovered {f x y : Word q (n+1)}
       exact ((projection_peripheral_iff f x _ c hc).mp h).2 i.castSucc
         (Fin.castSucc_lt_last i) |>.symm
     symm
-    apply projection_stays hc h
+    apply (projection_peripheral_agreement_iff hc h).mpr
     intro i hi
     let j : Fin n := ⟨i.val, lt_of_le_of_lt hi hd⟩
     have hj : j.castSucc = i := rfl

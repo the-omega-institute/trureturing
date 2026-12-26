@@ -17,10 +17,10 @@ internal sealed class FrontierQueryIdentificationDocument : IScribeDocumentDefin
                     Paragraph(Text("A query is a full focus word. The response is the index of the first difference, or a separate response for an exact match. The full response additionally gives the hidden symbol at that index."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("frontier-query-prefix-stability"),
-                DeclarationHandle.Create(Owner + "projection_stays"), H("Stability of a first-disagreement response"),
+                DeclarationHandle.Create(Owner + "projection_peripheral_agreement_iff"), H("Stability of a first-disagreement response"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Once a focus disagrees with a word at position d, any word agreeing with it through d inclusive gives the same full response. The indices after d are unrestricted."))),
+                    Paragraph(Text("Once a focus disagrees with a word at position d, another word gives the same full response exactly when the two words agree through d inclusive. The indices after d are unrestricted."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("frontier-query-full-fixed"),
                 DeclarationHandle.Create(Owner + "full_fixed_iff"), H("Whole-word recovery with full responses"),
