@@ -300,11 +300,11 @@ private theorem interval_height_optimization {G : Type*} [Fintype G] {m : ℕ}
         (∀ i, r + ∑ g, (B i g : ℝ) * y g ≤ (offset i : ℝ)) →
         4 * r + 2 * ∑ g, y g ≤ 4 * (t : ℝ) + 2 * ∑ g, (z g : ℝ) := by
   classical
-  let lower : ℤ := (univ.image offset).min' (univ_nonempty.image offset) - ∑ g, capacity g
+  let lower : ℤ := rowMinimum offset - ∑ g, capacity g
   let b : Fin (m + 1) → ℤ := fun i => offset i - lower
   have lower_le (i : Fin (m + 1)) :
       (lower : ℝ) + ∑ g, (capacity g : ℝ) ≤ (offset i : ℝ) := by
-    have hi := min'_le (univ.image offset) (offset i) (mem_image_of_mem offset (mem_univ i))
+    have hi := (le_rowMinimum offset _).mp le_rfl i
     have hl : lower + ∑ g, capacity g ≤ offset i := by dsimp [lower]; omega
     exact_mod_cast hl
   have bnonneg (i : Fin (m + 1)) : 0 ≤ b i := by

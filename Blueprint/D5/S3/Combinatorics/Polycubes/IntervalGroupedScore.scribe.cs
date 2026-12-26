@@ -36,8 +36,9 @@ internal sealed class IntervalGroupedScoreDocument : IScribeDocumentDefinition
                     "two real program optima equals the original grouped integer score. Each " +
                     "program has integral maximizing coordinates.")),
                 Paragraph(Text(
-                    "For a fixed integer count, the parity of the least halved row height identifies " +
-                    "the residue that recovers its score exactly. To pass from real program optima " +
+                    "For fixed integer counts, put q equal to the minimum of a_i minus 2(By)_i. " +
+                    "The remainder of q on division by two selects the residue that recovers the " +
+                    "score exactly. To pass from real program optima " +
                     "to integer coordinates, add the all-ones height column and identity slack " +
                     "columns. Sorting minor rows and taking first differences reduces interval " +
                     "columns to directed incidence, as in Schrijver's Corollary 8.4c with the " +
