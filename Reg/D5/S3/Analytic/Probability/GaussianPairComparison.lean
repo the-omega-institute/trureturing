@@ -48,7 +48,8 @@ private abbrev arena : Arena where
   signature := sig
   Law R := ∀ {d : ℕ} {a b : ℝ} (_ha : 0 < a) (_hb : 0 < b)
     {f : Space d → ℝ} (_hlo : ∀ᵐ x ∂(volume : Measure (Space d)), 0 ≤ f x)
-    (_hI : Integrable (fun x => f x * density d 1 1 x))
+    (_hI : @Integrable ℝ inferInstance inferInstance (Space d) MeasureSpace.toMeasurableSpace
+      (fun x => f x * density d 1 1 x) volume)
     (_hs : ∀ᵐ x ∂(volume : Measure (Space d)), f x.swap = f x)
     (_ht : ∀ (t : ℝ), 0 < t → ∀ᵐ x ∂(volume : Measure (Space d)), f (t • x) = f x),
     let m := 2*a*b/(a+b)
