@@ -10,7 +10,7 @@ For $i \neq j$ the transvection $E_{i j}(r) = 1 + r e_{i} e_{j}^{T}$ is the iden
 
 The corner step $C_{k}$ is the identity matrix of size $n$ with the entries of row $k$ replaced by ones. It replaces coordinate $k$ of a vector by the sum of all coordinates. If the columns of a matrix $g$ are vectors $v_{1}$ to $v_{n}$, then the columns of $g C_{k}$ are $v_{k}$ and the sums $v_{k} + v_{j}$ with $j \neq k$. In terms of the cone spanned by the vectors $v_{j}$, the step cuts off the corner at $v_{k}$ through the sums along the edges that leave this corner.
 
-The same matrix counts letters in the Arnoux-Rauzy substitution that fixes the letter $k$ and appends $k$ to every other letter. Its entry in row $i$ and column $j$ is the number of letters $i$ in the image of the letter $j$. These substitutions are defined in `D5/L/Words/berthe2013balance`.
+The same matrix counts letters in the Arnoux-Rauzy substitution that fixes the letter $k$ and appends $k$ to every other letter. Its entry in row $i$ and column $j$ is the number of letters $i$ in the image of the letter $j$. These substitutions are defined in `D5/L/Rewriting/berthe2013balance`.
 
 **Definition 1.1 (The corner steps).**
 

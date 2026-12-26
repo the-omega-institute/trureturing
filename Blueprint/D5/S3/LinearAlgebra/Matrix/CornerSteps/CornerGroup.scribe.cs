@@ -112,7 +112,7 @@ internal sealed class CornerGroupDocument : IScribeDocumentDefinition
                 Text(" in the image of the letter "),
                 M(F.Id("j")),
                 Text(". These substitutions are defined in "),
-                Ref("D5/L/Words/berthe2013balance"),
+                Ref("D5/L/Rewriting/berthe2013balance"),
                 Text(".")),
             Definition("cornerStep", "The corner steps", CornerStepFormula(), AssessedProvenance.FromRepo(),
                 Paragraph(
