@@ -481,8 +481,7 @@ noncomputable section
 universe u v
 
 private lemma e_ne_bot (x : ℝ) : toE x ≠ (⊥ : Extend ℝ) := WithBot.coe_ne_bot
-/-- A finite real value embedded into the extended field is below top. -/
-lemma e_ne_top (x : ℝ) : toE x ≠ (⊤ : Extend ℝ) := by
+/-- The real embedding avoids top. -/ lemma e_ne_top (x : ℝ) : toE x ≠ (⊤ : Extend ℝ) := by
   intro h
   exact WithTop.coe_ne_top (WithBot.coe_eq_coe.mp h)
 private lemma e_le (x y : ℝ) : toE x ≤ toE y ↔ x ≤ y :=
