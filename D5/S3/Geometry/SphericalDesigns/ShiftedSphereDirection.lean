@@ -7,6 +7,7 @@
    digest: The shifted round direction law and its antipodal quadratic weight on the three-sphere. -/
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
@@ -30,9 +31,7 @@ private theorem norm_sphere (x : Sphere E) : ‖(x : E)‖ = 1 :=
   mem_sphere_zero_iff_norm.mp x.2
 
 private def normalize (x : E) (hx : x ≠ 0) : Sphere E :=
-  ⟨‖x‖⁻¹ • x, mem_sphere_zero_iff_norm.mpr (by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (norm_nonneg x)),
-      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)])⟩
+  ⟨NormedSpace.normalize x, mem_sphere_zero_iff_norm.mpr (NormedSpace.norm_normalize hx)⟩
 
 omit [InnerProductSpace ℝ E] in
 private theorem add_ne_zero {v : E} (hv : ‖v‖ < 1) (x : Sphere E) : (x : E) + v ≠ 0 := by
@@ -47,17 +46,12 @@ def shift (v : E) (hv : ‖v‖ < 1) (x : Sphere E) : Sphere E :=
   normalize ((x : E) + v) (add_ne_zero hv x)
 
 private theorem normalize_smul (x : E) (hx : x ≠ 0) {r : ℝ} (hr : 0 < r) :
-    normalize (r • x) (smul_ne_zero hr.ne' hx) = normalize x hx := by
-  apply Subtype.ext
-  change ‖r • x‖⁻¹ • (r • x) = ‖x‖⁻¹ • x
-  rw [norm_smul, Real.norm_of_nonneg hr.le, smul_smul]
-  congr 1
-  field_simp [hr.ne', norm_ne_zero_iff.mpr hx]
+    normalize (r • x) (smul_ne_zero hr.ne' hx) = normalize x hx :=
+  Subtype.ext (NormedSpace.normalize_smul_of_pos hr x)
 
 private theorem norm_normalize (x : E) (hx : x ≠ 0) :
-    ‖x‖ • (normalize x hx : E) = x := by
-  change ‖x‖ • (‖x‖⁻¹ • x) = x
-  rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hx), one_smul]
+    ‖x‖ • (normalize x hx : E) = x :=
+  NormedSpace.norm_smul_normalize x
 
 private theorem continuous_shift (v : E) (hv : ‖v‖ < 1) : Continuous (shift v hv) := by
   have hvect : Continuous (fun x : Sphere E => (x : E) + v) :=
