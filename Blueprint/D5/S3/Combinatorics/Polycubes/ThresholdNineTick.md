@@ -4,7 +4,19 @@
 
 The grouped real score determines the exact odd-radius tick through nine extra axes.
 
-**Theorem 1.1 (Equal floored ticks through radius plus nine).**
+**Theorem 1.1 (No opposite-parity minimum-cost pairs through nine extra axes).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdNineTick.nine_axis_exclusion`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdNineTick.nine_axis_exclusion` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Use a complete nonempty listing of minimal winners of a natural-weight threshold with at most two changes per axis. For odd r at least three and k≤r+9, there cannot be a global minimum pair of carrier cost in each row-size parity. This exclusion supplies the smaller-width cases of the ten-extra-axis argument.
+
+**Theorem 1.2 (Equal floored ticks through radius plus nine).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdNineTick.threshold_equal_floored_tick_through_nine`
 
@@ -18,6 +30,7 @@ Use one complete nonempty listing of all minimal winners of a natural-weight thr
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdNineTick.nine_axis_exclusion`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdNineTick.threshold_equal_floored_tick_through_nine`
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdCoveringOneGain](ThresholdCoveringOneGain.md)

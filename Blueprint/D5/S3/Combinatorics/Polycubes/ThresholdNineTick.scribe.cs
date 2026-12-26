@@ -11,6 +11,11 @@ internal sealed class ThresholdNineTickDocument : IScribeDocumentDefinition
         "The grouped real score determines the exact odd-radius tick through nine extra axes.",
         H("Floored ticks through radius plus nine"),
         Blocks(
+            Describe.Lean(DescribeId.Create("nine-axis-exclusion"),
+                DeclarationHandle.Create(Module + ".nine_axis_exclusion"),
+                H("No opposite-parity minimum-cost pairs through nine extra axes"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Use a complete nonempty listing of minimal winners of a natural-weight threshold with at most two changes per axis. For odd r at least three and k≤r+9, there cannot be a global minimum pair of carrier cost in each row-size parity. This exclusion supplies the smaller-width cases of the ten-extra-axis argument."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("threshold-equal-floored-tick-through-nine"),
                 DeclarationHandle.Create(Module + ".threshold_equal_floored_tick_through_nine"),
                 H("Equal floored ticks through radius plus nine"),
