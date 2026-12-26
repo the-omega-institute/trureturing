@@ -189,4 +189,3 @@ theorem result : ¬ claim := by
       (fun i => (pattern q i : ℚ)) rawEdges (order.symm j)
 
 end D5.S3.Combinatorics.Polycubes.TreeEdgeReachabilityRefutation
-
