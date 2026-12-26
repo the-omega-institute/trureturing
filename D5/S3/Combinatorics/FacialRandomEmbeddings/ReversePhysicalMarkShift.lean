@@ -23,13 +23,13 @@ def reverseHist (s δ : ℕ) : Finset (ℕ×ℕ) :=
   ((Finset.range (s+1)) ×ˢ (Finset.range (s+1))).filter
     (fun p=>5*p.1+2*p.2≤δ ∧ p.1+p.2+ones δ p≤s)
 
-private theorem mem_reverseHist (s δ : ℕ) (p : ℕ×ℕ) :
+theorem mem_reverseHist (s δ : ℕ) (p : ℕ×ℕ) :
     p∈reverseHist s δ ↔ 5*p.1+2*p.2≤δ ∧ p.1+p.2+ones δ p≤s := by
   unfold reverseHist
   simp only [Finset.mem_filter,Finset.mem_product,Finset.mem_range]
   omega
 
-private theorem reverse_balance (s δ : ℕ) (p : ℕ×ℕ) (hp : p∈reverseHist s δ) :
+theorem reverse_balance (s δ : ℕ) (p : ℕ×ℕ) (hp : p∈reverseHist s δ) :
     p.1+p.2+ones δ p+zeros s δ p=s ∧ 5*p.1+2*p.2+ones δ p=δ := by
   have h:=(mem_reverseHist s δ p).mp hp
   dsimp [ones,zeros] at h ⊢
