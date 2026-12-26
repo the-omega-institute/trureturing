@@ -273,7 +273,7 @@ theorem two_private_axes_on_same_side_excluded {k n r : ℕ}
   · exact each bA bC aA aC dC dA cC cA ab.symm cd.symm abSide.symm
       (abSide.symm.trans adSide) (abSide.symm.trans acSide) (by omega) (by omega)
 
-theorem single_outside_axis_exchange_excluded {k n r : ℕ}
+theorem single_outside_axis_exchange_with_shared_core_excluded {k n r : ℕ}
     {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n+1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
@@ -284,7 +284,7 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
     (core : B ∩ D = K) (cover : B ∪ D = univ)
     (tL : t ∈ L) (tK : t ∉ K)
     (meet : A ∩ C = L) (aB : A ∩ B = L)
-    (coreShape : K = ∅ ∨ L = insert t K) (cOut : C \ B = {z})
+    (common : K ⊆ L) (cOut : C \ B = {z})
     (dD : d ∈ D) (dA : d ∉ A) (dC : d ∉ C)
     (minimum : K.Nonempty → ∀ S T, minimalWinner w q S → minimalWinner w q T →
       k + r * K.card ≤ carrierCost r S T) : False := by
@@ -295,12 +295,6 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
   have bd : B ≠ D := fun eq => tD (eq ▸ tB)
   have tA : t ∈ A := (mem_inter.mp (meet.symm ▸ tL)).1
   have tC : t ∈ C := (mem_inter.mp (meet.symm ▸ tL)).2
-  have common : K ⊆ L := by
-    rcases coreShape with empty | shape
-    · rw [empty]
-      exact empty_subset _
-    · rw [shape]
-      exact subset_insert _ _
   have kA : K ⊆ A := common.trans (meet ▸ inter_subset_left)
   have kC : K ⊆ C := common.trans (meet ▸ inter_subset_right)
   have dB : d ∉ B := fun h => dA (kA (core ▸ mem_inter.mpr ⟨h,dD⟩))
@@ -385,25 +379,19 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
       intro i hi
       obtain ⟨iW,iB⟩ := mem_inter.mp hi
       exact mem_of_mem_erase ((mem_insert.mp (inc iW)).resolve_left (fun h => dB (h ▸ iB)))
-    have missing : ∃ i, i ∉ W ∪ A := by
-      obtain ⟨i,hi⟩ : ∃ i ∈ B, i ∉ C := by
-        by_contra! h
-        exact zB ((minimal_same_of_subset mC h mB.1).symm ▸ zC)
-      refine ⟨i,fun h => ?_⟩
-      rcases mem_union.mp h with hiW | hiA
-      · exact hi.2 (rW (mem_inter.mpr ⟨hiW,hi.1⟩))
-      · have h : i ∈ L := aB ▸ mem_inter.mpr ⟨hiA,hi.1⟩
-        exact hi.2 (mem_inter.mp (meet.symm ▸ h)).2
-    have shared : W ∩ A ⊆ L := by
-      intro i hi
-      obtain ⟨iW,iA⟩ := mem_inter.mp hi
-      have iB := subB i iW (fun e => dA (e ▸ iA))
-      exact aB ▸ mem_inter.mpr ⟨iA,iB⟩
     have ret : K ⊆ W := by
-      rcases coreShape with empty | shape
-      · rw [empty]
-        exact empty_subset _
-      · exact cost_forces_core mA mW missing (shape ▸ shared)
+      apply cost_forces_core (a := d) mD mW
+      · obtain ⟨i, iB, iNotC⟩ : ∃ i ∈ B, i ∉ C := by
+          by_contra! h
+          exact zB ((minimal_same_of_subset mC h mB.1).symm ▸ zC)
+        have iNotD : i ∉ D := fun iD => iNotC (kC (core ▸ mem_inter.mpr ⟨iB, iD⟩))
+        have iNotW : i ∉ W := fun iW => iNotC (rW (mem_inter.mpr ⟨iW, iB⟩))
+        exact ⟨i, notMem_union.mpr ⟨iNotW, iNotD⟩⟩
+      · intro i hi
+        obtain ⟨iW, iD⟩ := mem_inter.mp hi
+        by_cases same : i = d
+        · exact mem_insert.mpr (Or.inl same)
+        · exact mem_insert_of_mem (core ▸ mem_inter.mpr ⟨subB i iW same, iD⟩)
     have zW : z ∉ W := fun h => by
       rcases mem_insert.mp (inc h) with eq | hz
       · exact dC (eq ▸ zC)
@@ -474,6 +462,30 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
     have tW : t ∉ W := fun h => tT (sub h)
     exact excluded W mW ret (missingInside B uB uW uA) (missingInside B tB tA tW)
       (missingInside B uB uW uC) (missingInside B tB tC tW)
+
+theorem single_outside_axis_exchange_excluded {k n r : ℕ}
+    {w : Fin k → ℕ} {q : ℕ}
+    (rows : Fin (n+1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    {A B C D K L : Finset (Fin k)} {t z d : Fin k}
+    (mA : minimalWinner w q A) (mB : minimalWinner w q B)
+    (mC : minimalWinner w q C) (mD : minimalWinner w q D)
+    (core : B ∩ D = K) (cover : B ∪ D = univ)
+    (tL : t ∈ L) (tK : t ∉ K)
+    (meet : A ∩ C = L) (aB : A ∩ B = L)
+    (coreShape : K = ∅ ∨ L = insert t K) (cOut : C \ B = {z})
+    (dD : d ∈ D) (dA : d ∉ A) (dC : d ∉ C)
+    (minimum : K.Nonempty → ∀ S T, minimalWinner w q S → minimalWinner w q T →
+      k + r * K.card ≤ carrierCost r S T) : False := by
+  have common : K ⊆ L := by
+    rcases coreShape with empty | shape
+    · rw [empty]
+      exact empty_subset _
+    · rw [shape]
+      exact subset_insert _ _
+  exact single_outside_axis_exchange_with_shared_core_excluded rows complete bound
+    mA mB mC mD core cover tL tK meet aB common cOut dD dA dC minimum
 
 
 end D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
