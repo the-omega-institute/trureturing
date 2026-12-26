@@ -6,7 +6,7 @@
    utility: none
    digest: Threshold exchanges exclude a tied pair when the covering anchors share two axes. -/
 
-import D5.S3.Combinatorics.Polycubes.ThresholdComplementRows
+import D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 
 /-! Exchanges at the odd-radius boundary when the covering anchors share two axes. -/
 
@@ -17,14 +17,6 @@ namespace D5.S3.Combinatorics.Polycubes.ThresholdSevenCommonAxes
 open Finset
 open IntervalThresholdObstruction IntervalRowFiber ThresholdPairCarriers ThresholdComplementRows
 private abbrev weight {k : ℕ} (w : Fin k → ℕ) (S : Finset (Fin k)) := ∑ i ∈ S, w i
-private theorem against_inside {k : ℕ} {B S T : Finset (Fin k)} {i : Fin k}
-    (inB : i ∈ B) (inT : i ∈ T) (outS : i ∉ S) : ¬ towardComplement B S T :=
-  fun h => outS (mem_inter.mp (h.1 (mem_inter.mpr ⟨inT, inB⟩))).1
-
-private theorem against_outside {k : ℕ} {B S T : Finset (Fin k)} {i : Fin k}
-    (outB : i ∉ B) (inS : i ∈ S) (outT : i ∉ T) : ¬ towardComplement B S T :=
-  fun h => outT (mem_sdiff.mp (h.2 (mem_sdiff.mpr ⟨inS, outB⟩))).1
-
 private theorem replacement_minimum_contains_core {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     {K A S W : Finset (Fin k)}
     (minimum : ∀ T U, minimalWinner w q T → minimalWinner w q U →
@@ -287,115 +279,47 @@ private theorem equal_side_exchange_excluded {k n r : ℕ} {w : Fin k → ℕ} {
     (kL : K ⊆ L) (sizeL : L.card = K.card + 1)
     (aL : a ∉ L) (bL : b ∉ L) (cL : c ∉ L) (dL : d ∉ L)
     (ab : a ≠ b) (ac : a ≠ c) (ad : a ≠ d) (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d)
-    (same : b ∈ B ↔ d ∈ B) (sameOther : a ∈ B ↔ c ∈ B)
+    (lB : L ⊆ B) (bB : b ∉ B) (dB' : d ∉ B) (sameOther : a ∈ B ↔ c ∈ B)
     (mA : minimalWinner w q (insert a (insert b L)))
     (mC : minimalWinner w q (insert c (insert d L))) : False := by
   classical
   have size_for {x y : Fin k} (xL : x ∉ L) (yL : y ∉ L) (xy : x ≠ y) :
       (insert x (insert y L)).card = K.card + 3 := by
     rw [card_insert_of_notMem (by simp [xL,xy]),card_insert_of_notMem yL,sizeL]
-  have noSmall {T : Finset (Fin k)} (small : T.card ≤ K.card + 2) : ¬ winning w q T :=
-    no_small_winner_at_core_width width radius minimum mA (size_for aL bL ab) small
-  have weights {x y : Fin k} (xL : x ∉ L) (yL : y ∉ L) (xy : x ≠ y) :
-      weight w (insert x (insert y L)) = w x + w y + weight w L := by
-    unfold weight
-    rw [sum_insert (by simp [xL,xy]),sum_insert yL]
-    omega
-  have against {S T : Finset (Fin k)} (size : S.card = T.card)
-      (inside : (S ∩ B).card = (T ∩ B).card) (different : S ≠ T) :
-      ¬ towardComplement B S T := by
-    intro compare
-    have s := card_sdiff_add_card_inter S B
-    have t := card_sdiff_add_card_inter T B
-    have outside : (S \ B).card = (T \ B).card := by omega
-    have i : T ∩ B = S ∩ B := eq_of_subset_of_card_le compare.1 inside.le
-    have o : S \ B = T \ B := eq_of_subset_of_card_le compare.2 outside.ge
-    apply different
-    ext j
-    by_cases jB : j ∈ B
-    · simpa [jB] using (Finset.ext_iff.mp i j).symm
-    · simpa [jB] using (Finset.ext_iff.mp o j)
-  have sides {x y : Fin k} (xL : x ∉ L) (yL : y ∉ L) (xy : x ≠ y) :
-      ((insert x (insert y L)) ∩ B).card =
-        (L ∩ B).card + (if x ∈ B then 1 else 0) + (if y ∈ B then 1 else 0) := by
-    have xY : x ∉ insert y L := by simp [xL,xy]
-    by_cases xB : x ∈ B <;> by_cases yB : y ∈ B
-    · have xI : x ∉ insert y L ∩ B := fun h => xY (mem_inter.mp h).1
-      have yI : y ∉ L ∩ B := fun h => yL (mem_inter.mp h).1
-      rw [insert_inter_of_mem xB,card_insert_of_notMem xI,
-        insert_inter_of_mem yB,card_insert_of_notMem yI]
-      simp [xB,yB]
-    · have xI : x ∉ insert y L ∩ B := fun h => xY (mem_inter.mp h).1
-      rw [insert_inter_of_mem xB,card_insert_of_notMem xI,insert_inter_of_notMem yB]
-      simp [xB,yB]
-    · have yI : y ∉ L ∩ B := fun h => yL (mem_inter.mp h).1
-      rw [insert_inter_of_notMem xB, insert_inter_of_mem yB,card_insert_of_notMem yI]
-      simp [xB,yB]
-    · simp [insert_inter_of_notMem xB,insert_inter_of_notMem yB,xB,yB]
   let A := insert a (insert b L)
   let C := insert c (insert d L)
-  have sizeA := size_for aL bL ab
-  have sizeC := size_for cL dL cd
-  have splitAC : (A ∩ B).card = (C ∩ B).card := by
-    dsimp [A,C]
-    simp only [sides aL bL ab,sides cL dL cd,same,sameOther]
-  have aNeC : A ≠ C := by
-    intro e
-    have h : a ∈ C := e ▸ mem_insert_self a _
-    simp [C,ac,ad,aL] at h
-  have close (W : Finset (Fin k)) (kw : K ⊆ W) (sizeW : W.card = K.card + 3)
-      (win : winning w q W) (sw : (A ∩ B).card = (W ∩ B).card)
-      (aNeW : A ≠ W) (cNeW : C ≠ W) : False := by
-    have mW : minimalWinner w q W :=
-      ⟨win, fun T proper => noSmall (by have s := card_lt_card proper; omega)⟩
-    have nAC := against (sizeA.trans sizeC.symm) splitAC aNeC
-    have nCA := against (sizeC.trans sizeA.symm) splitAC.symm aNeC.symm
-    have nAW := against (sizeA.trans sizeW.symm) sw aNeW
-    have nWA := against (sizeW.trans sizeA.symm) sw.symm aNeW.symm
-    have nCW := against (sizeC.trans sizeW.symm) (splitAC.symm.trans sw) cNeW
-    have nWC := against (sizeW.trans sizeC.symm) (sw.symm.trans splitAC) cNeW.symm
-    apply covering_anchors_avoid_three_incomparable rows complete bound mB mD cover bD ![A,C,W]
-    · intro i
-      fin_cases i <;> first | exact mA | exact mC | exact mW
-    · rw [core]
-      intro i
-      fin_cases i <;> first | exact kw | exact fun _ hi => mem_insert_of_mem (mem_insert_of_mem (kL hi))
-    · intro i j ne
-      fin_cases i <;> fin_cases j <;>
-        first | exact (ne rfl).elim | exact nAC | exact nCA | exact nAW |
-          exact nWA | exact nCW | exact nWC
-  have winA : q ≤ weight w A := mA.1
-  have winC : q ≤ weight w C := mC.1
-  dsimp only [A] at winA
-  dsimp only [C] at winC
-  rw [weights aL bL ab] at winA
-  rw [weights cL dL cd] at winC
-  by_cases cross : q ≤ w a + w d + weight w L
-  · apply close (insert a (insert d L)) (fun _ hi => mem_insert_of_mem (mem_insert_of_mem (kL hi)))
-      (size_for aL dL ad)
-    · change q ≤ weight w (insert a (insert d L))
-      rwa [weights aL dL ad]
-    · dsimp [A]
-      simp only [sides aL bL ab,sides aL dL ad,same]
-    · intro e
-      have h : b ∈ insert a (insert d L) := e ▸ mem_insert_of_mem (mem_insert_self b L)
-      simp [ab.symm,bd,bL] at h
-    · intro e
-      have h : c ∈ insert a (insert d L) := e ▸ mem_insert_self c _
-      simp [ac.symm,cd,cL] at h
-  · apply close (insert c (insert b L)) (fun _ hi => mem_insert_of_mem (mem_insert_of_mem (kL hi)))
-      (size_for cL bL bc.symm)
-    · change q ≤ weight w (insert c (insert b L))
-      rw [weights cL bL bc.symm]
-      omega
-    · dsimp [A]
-      simp only [sides aL bL ab,sides cL bL bc.symm,sameOther]
-    · intro e
-      have h : a ∈ insert c (insert b L) := e ▸ mem_insert_self a _
-      simp [ac,ab,aL] at h
-    · intro e
-      have h : d ∈ insert c (insert b L) := e ▸ mem_insert_of_mem (mem_insert_self d L)
-      simp [cd.symm,bd.symm,dL] at h
+  have shared : A ∩ C = L := by
+    ext i
+    simp only [A,C,mem_inter,mem_insert]
+    grind
+  have inside : A ∩ C ⊆ B := shared.symm ▸ lB
+  have kFace : B ∩ D ⊆ A ∩ C := by rwa [core,shared]
+  have attained : carrierCost r A C = k + r * K.card := by
+    have h := card_union_add_card_inter A C
+    rw [shared,sizeL,show A.card = K.card + 3 from size_for aL bL ab,
+      show C.card = K.card + 3 from size_for cL dL cd] at h
+    simp only [carrierCost,shared,sizeL,Nat.mul_add,Nat.mul_one]
+    omega
+  have aA : a ∈ A := by simp [A]
+  have bA : b ∈ A := by simp [A]
+  have cC : c ∈ C := by simp [C]
+  have dC : d ∈ C := by simp [C]
+  have aC : a ∉ C := by simp [C,aL,ac,ad]
+  have bC : b ∉ C := by simp [C,bL,bc,bd]
+  have cA : c ∉ A := by simp [A,cL,ac.symm,bc.symm]
+  have dA : d ∉ A := by simp [A,dL,ad.symm,bd.symm]
+  by_cases aB : a ∈ B
+  · have cB := sameOther.mp aB
+    exact ThresholdCoveringExchanges.crossing_pairs_excluded_on_shared_anchor rows complete bound
+      mA mB mC mD kFace cover bD radius inside
+      ⟨a,mem_inter.mpr ⟨mem_sdiff.mpr ⟨aA,aC⟩,aB⟩⟩
+      ⟨b,mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨bA,bC⟩,bB⟩⟩
+      ⟨c,mem_inter.mpr ⟨mem_sdiff.mpr ⟨cC,cA⟩,cB⟩⟩
+      ⟨d,mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨dC,dA⟩,dB'⟩⟩ attained minimum
+  · have cB : c ∉ B := fun h => aB (sameOther.mpr h)
+    exact ThresholdCoveringExchanges.two_private_axes_on_same_side_excluded rows complete bound
+      mA mB mC mD kFace cover bD aA aC bA bC cC cA dC dA ab cd
+      (iff_of_false aB bB) (iff_of_false aB cB) (iff_of_false aB dB') radius attained minimum
 
 private theorem mixed_side_exchange_excluded {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
@@ -403,137 +327,40 @@ private theorem mixed_side_exchange_excluded {k n r : ℕ} {w : Fin k → ℕ} {
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {B D K : Finset (Fin k)} {t x a b c d : Fin k}
     (core : B ∩ D = K) (cover : B ∪ D = univ)
-    (width : k = r + K.card + 5) (radius : 1 ≤ r)
     (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V →
       k + r * K.card ≤ carrierCost r U V)
     (mB : minimalWinner w q B) (mD : minimalWinner w q D)
     (tB : t ∈ B) (xB : x ∈ B) (tK : t ∉ K) (xK : x ∉ K)
     (dD : d ∈ D) (aB : a ∉ B) (bB : b ∉ B) (cB : c ∉ B) (dB : d ∉ B)
-    (tx : t ≠ x) (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c)
+    (ac : a ≠ c) (bc : b ≠ c)
     (da : d ≠ a) (db : d ≠ b) (dc : d ≠ c)
     (mA : minimalWinner w q (insert a (insert b (insert t K))))
     (mC : minimalWinner w q (insert c (insert x (insert t K)))) : False := by
   classical
   have kB : K ⊆ B := core ▸ inter_subset_left
-  have tD : t ∉ D := fun h => tK (core ▸ mem_inter.mpr ⟨tB,h⟩)
-  have xD : x ∉ D := fun h => xK (core ▸ mem_inter.mpr ⟨xB,h⟩)
-  have bD : B ≠ D := fun e => tD (e ▸ tB)
+  have dK : d ∉ K := fun h => dB (kB h)
   have aK : a ∉ K := fun h => aB (kB h)
   have bK : b ∉ K := fun h => bB (kB h)
-  have cK : c ∉ K := fun h => cB (kB h)
-  have dK : d ∉ K := fun h => dB (kB h)
-  have at' : a ≠ t := fun e => aB (e.symm ▸ tB)
-  have bt' : b ≠ t := fun e => bB (e.symm ▸ tB)
-  have ct' : c ≠ t := fun e => cB (e.symm ▸ tB)
-  have dt' : d ≠ t := fun e => dB (e.symm ▸ tB)
-  have ax : a ≠ x := fun e => aB (e.symm ▸ xB)
-  have cx : c ≠ x := fun e => cB (e.symm ▸ xB)
-  have dx : d ≠ x := fun e => dB (e.symm ▸ xB)
-  let A := insert a (insert b (insert t K))
-  let C := insert c (insert x (insert t K))
-  have sizeA : A.card = K.card + 3 := by
-    dsimp only [A]
-    rw [card_insert_of_notMem (by simp [ab,at',aK]),card_insert_of_notMem (by simp [bt',bK]),
-      card_insert_of_notMem tK]
-  have noSmall {T : Finset (Fin k)} (small : T.card ≤ K.card + 2) : ¬ winning w q T :=
-    no_small_winner_at_core_width width radius minimum mA sizeA small
-  have nAC : ¬ towardComplement B A C :=
-    against_outside (i := a) aB (by simp [A]) (by simp [C,ac,ax,at',aK])
-  have nCA : ¬ towardComplement B C A :=
-    against_outside (i := c) cB (by simp [C]) (by simp [A,ac.symm,bc.symm,ct',cK])
-  have three (W : Finset (Fin k)) (mW : minimalWinner w q W) (kW : K ⊆ W)
-      (aw : ¬ towardComplement B A W) (wa : ¬ towardComplement B W A)
-      (cw : ¬ towardComplement B C W) (wc : ¬ towardComplement B W C) : False := by
-    apply covering_anchors_avoid_three_incomparable rows complete bound mB mD cover bD ![A,C,W]
-    · intro i
-      fin_cases i <;> first | exact mA | exact mC | exact mW
-    · rw [core]
-      intro i
-      fin_cases i <;> first | exact kW |
-        exact fun _ hi => mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem hi))
-    · intro i j ne
-      fin_cases i <;> fin_cases j <;>
-        first | exact (ne rfl).elim | exact nAC | exact nCA | exact aw | exact wa | exact cw | exact wc
-  by_cases cross : q ≤ w d + w x + w t + weight w K
-  · let W := insert d (insert x (insert t K))
-    have xt : x ∉ insert t K := by simp [tx.symm,xK]
-    have dt : d ∉ insert x (insert t K) := by simp [dx,dt',dK]
-    have sizeW : W.card = K.card + 3 := by
-      dsimp only [W]
-      rw [card_insert_of_notMem dt,card_insert_of_notMem xt,card_insert_of_notMem tK]
-    have win : winning w q W := by
-      change q ≤ ∑ i ∈ insert d (insert x (insert t K)), w i
-      rw [sum_insert dt,sum_insert xt,sum_insert tK]
-      change q ≤ w d + (w x + (w t + weight w K))
-      omega
-    have mW : minimalWinner w q W :=
-      ⟨win, fun T proper => noSmall (by have h := card_lt_card proper; omega)⟩
-    exact three W mW (fun _ hi => mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem hi)))
-      (against_outside (i := a) aB (by simp [A]) (by simp [W,da.symm,ax,at',aK]))
-      (against_outside (i := d) dB (by simp [W]) (by simp [A,da,db,dt',dK]))
-      (against_outside (i := c) cB (by simp [C]) (by simp [W,dc.symm,cx,ct',cK]))
-      (against_outside (i := d) dB (by simp [W]) (by simp [C,dc,dx,dt',dK]))
-  · let R := ((B \ K).erase t).erase x
-    let S := D.erase d
-    let T := S ∪ R
-    have xr : x ∈ (B \ K).erase t := by simp [mem_erase,tx.symm,xB,xK]
-    have tr : t ∈ B \ K := by simp [tB,tK]
-    have sep : Disjoint S R := by
-      apply disjoint_left.mpr
-      intro i iS iR
-      have iBk := mem_sdiff.mp (mem_of_mem_erase (mem_of_mem_erase iR))
-      exact iBk.2 (core ▸ mem_inter.mpr ⟨iBk.1,mem_of_mem_erase iS⟩)
-    have splitB : weight w R + w x + w t + weight w K = weight w B := by
-      unfold R weight
-      rw [sum_erase_add _ _ xr,sum_erase_add _ _ tr,sum_sdiff kB]
-    have splitD : weight w S + w d = weight w D := sum_erase_add _ _ dD
-    have win : winning w q T := by
-      have bWin : q ≤ weight w B := mB.1
-      have dWin : q ≤ weight w D := mD.1
-      change q ≤ ∑ i ∈ S ∪ R, w i
-      rw [sum_union sep]
-      change q ≤ weight w S + weight w R
-      omega
-    obtain ⟨W,sub,mW⟩ := minimal_inside win
-    have noT : t ∉ T := by simp [T,R,S,tD]
-    have noX : x ∉ T := by simp [T,R,S,xD]
-    have noD : d ∉ T := by simp [T,R,S,dB]
-    have dC : d ∉ C := by simp [C,dc,dx,dt',dK]
-    have kW : K ⊆ W := by
-      apply replacement_minimum_contains_core minimum mC mW sub (x := d)
-      · exact fun h => (mem_union.mp h).elim noD dC
-      · intro z zK
-        change (T.erase z ∩ C).card ≤ K.card
-        have inside : T.erase z ∩ C ⊆ insert c (K.erase z) := by
-          intro i h
-          obtain ⟨iT,iC⟩ := mem_inter.mp h
-          rcases mem_insert.mp iC with rfl | rest
-          · exact mem_insert_self _ _
-          rcases mem_insert.mp rest with rfl | rest
-          · exact (noX (mem_of_mem_erase iT)).elim
-          rcases mem_insert.mp rest with rfl | iK
-          · exact (noT (mem_of_mem_erase iT)).elim
-          · exact mem_insert_of_mem (mem_erase.mpr ⟨(mem_erase.mp iT).1,iK⟩)
-        have u := card_le_card inside
-        have v := card_insert_le c (K.erase z)
-        rw [card_erase_of_mem zK] at v
-        have positive := card_pos.mpr (show K.Nonempty from ⟨z,zK⟩)
-        omega
-    obtain ⟨u,uW,uR⟩ : ∃ u ∈ W, u ∈ R := by
-      by_contra! none
-      have inS : W ⊆ S := fun j hj => (mem_union.mp (sub hj)).resolve_right (none j hj)
-      exact mD.2 W (inS.trans_ssubset (erase_ssubset dD)) mW.1
-    have all : u ≠ x ∧ u ≠ t ∧ u ∈ B ∧ u ∉ K := by
-      simpa [R,mem_erase,mem_sdiff,and_assoc] using uR
-    obtain ⟨ux,ut,uB,uK⟩ := all
-    have ua : u ≠ a := fun e => aB (e ▸ uB)
-    have ub : u ≠ b := fun e => bB (e ▸ uB)
-    have uc : u ≠ c := fun e => cB (e ▸ uB)
-    exact three W mW kW
-      (against_inside (i := u) uB uW (by simp [A,ua,ub,ut,uK]))
-      (against_inside (i := t) tB (by simp [A]) (fun h => noT (sub h)))
-      (against_inside (i := u) uB uW (by simp [C,uc,ux,ut,uK]))
-      (against_inside (i := t) tB (by simp [C]) (fun h => noT (sub h)))
+  let L := insert t K
+  let A := insert a (insert b L)
+  let C := insert c (insert x L)
+  have shared : A ∩ C = L := by
+    ext i
+    simp only [A,C,mem_inter,mem_insert]
+    grind
+  have face : A ∩ B = L := by
+    ext i
+    simp only [A,L,mem_inter,mem_insert]
+    grind
+  have outside : C \ B = {c} := by
+    ext i
+    simp only [C,L,mem_sdiff,mem_insert,mem_singleton]
+    grind
+  exact ThresholdCoveringExchanges.single_outside_axis_exchange_excluded rows complete bound
+    mA mB mC mD core cover (mem_insert_self t K) tK shared face (Or.inr rfl) outside
+    dD (by simp [A,L,dK,da,db,show d ≠ t from fun e => dB (e.symm ▸ tB)])
+    (by simp [C,L,dK,dc,show d ≠ t from fun e => dB (e.symm ▸ tB),
+      show d ≠ x from fun e => dB (e.symm ▸ xB)]) (fun _ => minimum)
 
 private theorem equal_witness_sizes_at_a_common_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
@@ -613,7 +440,7 @@ private theorem equal_witness_sizes_at_a_common_core {k n r : ℕ} {w : Fin k �
     by_cases sameSides : a ∈ B ↔ c ∈ B
     · exact equal_side_exchange_excluded rows complete bound core cover different width' radius lower
         mB mD kL sizeL aL' bL' cL' dL' ab ac ad bc bd cd
-        ⟨fun h => (bB h).elim, fun h => (dB h).elim⟩ sameSides ma mc
+        lB bB dB sameSides ma mc
     have mixed {a b x c : Fin k}
         (aB : a ∉ B) (bB : b ∉ B) (cB : c ∉ B) (xB : x ∈ B)
         (xL : x ∉ L) (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c)
@@ -630,8 +457,8 @@ private theorem equal_witness_sizes_at_a_common_core {k n r : ℕ} {w : Fin k �
         (mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem (core ▸ mem_inter.mpr ⟨h,dD⟩))))
       have xK : x ∉ K := fun h => xL (kL h)
       have tx : t ≠ x := fun e => xL (e ▸ mem_insert_self t K)
-      exact mixed_side_exchange_excluded rows complete bound core cover width' radius lower mB mD
-        tB xB tK xK dD aB bB cB dB tx ab ac bc
+      exact mixed_side_exchange_excluded rows complete bound core cover lower mB mD
+        tB xB tK xK dD aB bB cB dB ac bc
         (fun e => dout (e.symm ▸ mem_insert_self a _))
         (fun e => dout (e.symm ▸ mem_insert_of_mem (mem_insert_self b _)))
         (fun e => dout (e.symm ▸ mem_insert_of_mem (mem_insert_of_mem (mem_insert_self c _))))

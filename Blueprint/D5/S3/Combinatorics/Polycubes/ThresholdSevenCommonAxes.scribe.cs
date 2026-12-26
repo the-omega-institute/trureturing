@@ -57,6 +57,7 @@ internal sealed class ThresholdSevenCommonAxesDocument : IScribeDocumentDefiniti
                     "Their common row-size parity cannot be opposite to the parities of both anchors."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoveringExchanges")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber")),
