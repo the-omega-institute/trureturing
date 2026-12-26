@@ -71,7 +71,7 @@ def publish(assets, reference):
         # GitHub creates the distribution tag on the default branch.
         subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--draft",
                         "--title", f"Truth release {tag.removeprefix('truth-release-')}",
-                        "--notes", f"DAG and truth bundle for {source}. OCI: {reference}."], check=True)
+                        "--notes", f"Truth bundle for {source}. OCI: {reference}."], check=True)
         existing = {}
     else:
         if not release["draft"]:
@@ -82,7 +82,7 @@ def publish(assets, reference):
 
     pending = []
     starters = []
-    for name in ("DAG.md", tag + ".tar.gz", RECORD):
+    for name in (tag + ".tar.gz", RECORD):
         asset = existing.get(name)
         if asset and asset["state"] == "starter":
             starters.append(name)
@@ -212,7 +212,7 @@ def attest(tag, body, archive_digest, size, record):
 
 
 def verify(tag, pinned_source, assets):
-    digest = release_digest(tag)
+    release_digest(tag)
     release = api("releases/tags/" + tag)
     if release["tag_name"] != tag:
         raise ValueError("received another release")
@@ -225,19 +225,26 @@ def verify(tag, pinned_source, assets):
         raise ValueError("record does not identify the source commit's tree")
     archive = assets / (tag + ".tar.gz")
     archive_digest = fetch_asset(release, archive.name, assets)
-    dag_digest = fetch_asset(release, "DAG.md", assets)
     reference, producer = attest(tag, release["body"], archive_digest, archive.stat().st_size, record)
-    # The offline verifier checks this snapshot as part of the complete release.
+    # Bind the record used for promotion to the same layer as the public archive.
+    return dict(tag=tag, source=source, producer=producer, reference=reference,
+                record_sha256=record_digest(archive, (assets / RECORD).read_bytes()))
+
+
+def record_digest(archive, expected):
+    found = False
     with tarfile.open(archive, "r|gz") as bundle:
         for item in bundle:
-            if item.name.removeprefix("./") == "source-snapshot.v1.json" and item.isfile():
-                snapshot = json.load(bundle.extractfile(item))
-                break
-        else:
-            raise ValueError("missing source snapshot")
-    if snapshot["dag_md_sha256"] != dag_digest:
-        raise ValueError("public DAG differs from the attested source snapshot")
-    return dict(tag=tag, digest=digest, source=source, producer=producer, reference=reference)
+            if item.name.removeprefix("./") != RECORD:
+                continue
+            if found or not item.isfile() or item.size != len(expected):
+                raise ValueError("invalid publication record in the attested archive")
+            if bundle.extractfile(item).read() != expected:
+                raise ValueError("public record differs from the attested archive")
+            found = True
+    if not found:
+        raise ValueError("missing publication record in the attested archive")
+    return hashlib.sha256(expected).hexdigest()
 
 
 def compare(base, head):
@@ -251,9 +258,9 @@ def presentation(tag, published, source, reference):
     base = f"{URL}/releases/download/{tag}"
     lean = f"{URL}/releases/tag/lean-modules-{source}"
     return {
-        "name": f"Truth and DAG · {stamp:%Y-%m-%d} · {source[:8]}",
+        "name": f"Truth · {stamp:%Y-%m-%d} · {source[:8]}",
         "body": (f"Published {stamp:%Y-%m-%d %H:%M} UTC.\n\n"
-                 f"[View DAG.md]({base}/DAG.md) · [Download Truth bundle]({base}/{tag}.tar.gz) · "
+                 f"[Download Truth bundle]({base}/{tag}.tar.gz) · "
                  f"[Publication record]({base}/{RECORD})\n\n"
                  f"For the same source, see the [Lean compiler cache]({lean}) and [module report]({lean}-report).\n\n"
                  f"OCI manifest `{reference}`"),
@@ -266,7 +273,7 @@ def promote(tag, source, reference, assets):
     require_stable(candidate)
     if candidate["tag_name"] != tag or publication_source(tag, json.loads((assets / RECORD).read_bytes())) != source:
         raise ValueError("verified release source changed before promotion")
-    for name in (RECORD, "DAG.md", tag + ".tar.gz"):
+    for name in (RECORD, tag + ".tar.gz"):
         digest = asset_digest(assets / name)
         if not any(row["name"] == name and row["state"] == "uploaded" and row["digest"] == digest
                    for row in candidate["assets"]):
