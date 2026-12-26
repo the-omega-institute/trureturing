@@ -154,13 +154,14 @@ private def rejected : Realization sig.{u} :=
 private abbrev arena : Arena where
   signature := sig.{u}
   Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (_hd : Module.finrank ℝ E = 4) (v : E) (hv : ‖v‖ < 1) {f : Sphere E → ℝ}
-    (_hf : Integrable f roundMeasure)
-    (_he : ∀ᵐ u ∂roundMeasure, f (antipode u) = f u),
-    (∫ u, f (shift v hv u) ∂roundMeasure) =
-      ∫ u, (1 - ‖v‖ ^ 2 + 4 * (R.readout () ⟨E, inferInstance, inferInstance, v⟩ u) ^ 2) *
-        f u ∂roundMeasure
+    [MeasurableSpace E] [BorelSpace E]
+    (hd : Module.finrank ℝ E = 4) (v : E) (hv : ‖v‖ < 1),
+    letI : FiniteDimensional ℝ E := FiniteDimensional.of_finrank_eq_succ hd
+    ∀ {f : Sphere E → ℝ}, Integrable f roundMeasure →
+      (∀ᵐ u ∂roundMeasure, f (antipode u) = f u) →
+      (∫ u, f (shift v hv u) ∂roundMeasure) =
+        ∫ u, (1 - ‖v‖ ^ 2 + 4 * (R.readout () ⟨E, inferInstance, inferInstance, v⟩ u) ^ 2) *
+          f u ∂roundMeasure
 
 private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro H
@@ -183,12 +184,18 @@ def source : Registration arena.{u} (type_of% @integral_shift_even.{u}) where
     intro _
     let E := X.{u} 4
     let x : E := vector 4 0
-    have hn : ‖x‖ = 1 := norm_vector _ _
-    let y : Sphere E := ⟨x, mem_sphere_zero_iff_norm.mpr hn⟩
-    let z : Sphere E := ⟨-x, mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, hn])⟩
-    refine ⟨⟨E, inferInstance, inferInstance, x⟩, y, z, ?_⟩
-    change inner ℝ x x ≠ inner ℝ x (-x)
-    norm_num [inner_neg_right, real_inner_self_eq_norm_sq, hn]
+    let z : E := vector 4 1
+    have hx : ‖x‖ = 1 := norm_vector _ _
+    have hz : ‖z‖ = 1 := norm_vector _ _
+    let y₀ : Sphere E := ⟨x, mem_sphere_zero_iff_norm.mpr hx⟩
+    let y₁ : Sphere E := ⟨z, mem_sphere_zero_iff_norm.mpr hz⟩
+    refine ⟨⟨E, inferInstance, inferInstance, (1/2 : ℝ) • x⟩, y₀, y₁, ?_⟩
+    change inner ℝ ((1/2 : ℝ) • x) x ≠ inner ℝ ((1/2 : ℝ) • x) z
+    have hxz : inner ℝ x z = 0 :=
+      (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := ULift.{u} (Fin 4))).inner_eq_zero
+        (show (⟨0⟩ : ULift.{u} (Fin 4)) ≠ ⟨1⟩ by decide)
+    rw [real_inner_smul_left, real_inner_smul_left, hxz, real_inner_self_eq_norm_sq, hx]
+    norm_num
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@integral_shift_even.{u}) (Realization sig.{u}) Unit Unit where
@@ -211,10 +218,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.SphericalDesigns.ShiftedSphereDirection
     definition := none
-    coordinates := #[0, 7]
+    coordinates := #[0, 6]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "body", "fn", "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 12
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "body", "fn", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

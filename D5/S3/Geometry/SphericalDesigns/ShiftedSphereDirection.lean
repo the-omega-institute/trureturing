@@ -530,13 +530,16 @@ private theorem average_density_four (hd : Module.finrank ℝ E = 4)
   field_simp [(root_pos hv u).ne']
   nlinarith only [congrArg (fun a : ℝ => root v u * a) (root_sq hv u)]
 
-omit [Nontrivial E] in
+omit [FiniteDimensional ℝ E] [Nontrivial E] in
 /-- For even integrable observables on the three-sphere, the shift law has a quadratic weight. -/
-theorem integral_shift_even (hd : Module.finrank ℝ E = 4) (v : E) (hv : ‖v‖ < 1)
-    {f : Sphere E → ℝ} (hf : Integrable f roundMeasure)
-    (he : ∀ᵐ u ∂roundMeasure, f (antipode u) = f u) :
-    (∫ u, f (shift v hv u) ∂roundMeasure) =
-      ∫ u, (1 - ‖v‖ ^ 2 + 4 * ⟪v, (u : E)⟫ ^ 2) * f u ∂roundMeasure := by
+theorem integral_shift_even (hd : Module.finrank ℝ E = 4) (v : E) (hv : ‖v‖ < 1) :
+    letI : FiniteDimensional ℝ E := FiniteDimensional.of_finrank_eq_succ hd
+    ∀ {f : Sphere E → ℝ}, Integrable f roundMeasure →
+      (∀ᵐ u ∂roundMeasure, f (antipode u) = f u) →
+      (∫ u, f (shift v hv u) ∂roundMeasure) =
+        ∫ u, (1 - ‖v‖ ^ 2 + 4 * ⟪v, (u : E)⟫ ^ 2) * f u ∂roundMeasure := by
+  let : FiniteDimensional ℝ E := FiniteDimensional.of_finrank_eq_succ hd
+  intro f hf he
   let : Nontrivial E := Module.finrank_pos_iff.mp (by rw [hd]; decide)
   let μ := roundMeasure (E := E)
   let w := directionDensity v
