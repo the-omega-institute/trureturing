@@ -22,7 +22,9 @@ internal sealed class TreeGroupedFillTickDocument : IScribeDocumentDefinition
                         "Enumerate every row of the nonempty cover and number the supplied rooted tree "
                         + "so that each parent precedes its child. Reconstruct the row scores by accumulating "
                         + "differences from the root. For fixed differences, raising the root score raises "
-                        + "every row score by the same amount.")),
+                        + "every row score by the same amount. The earliest-tick interpretation follows "
+                        + "from the grouped evaluator under its wall-free rectangle, reachability, "
+                        + "bilateral axis count and feasible inclusion cover hypotheses.")),
                     Paragraph(Text(
                         "Each edge between rows S and T has one plus the product of the integer part of "
                         + "half the radius and the size of their symmetric difference many possible table "
@@ -51,6 +53,7 @@ internal sealed class TreeGroupedFillTickDocument : IScribeDocumentDefinition
                     + "013, 012, 23 and 4, with axes numbered from zero. Its evaluator returns 22."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "SignedBoxHeightScan")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "CompactGroupedFillTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedFillTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoverSearch"))

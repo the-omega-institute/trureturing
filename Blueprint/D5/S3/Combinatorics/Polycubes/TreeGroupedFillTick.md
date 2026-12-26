@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/TreeGroupedFillTick.tree_rectangl
 
 *Commentary.*
 
-Enumerate every row of the nonempty cover and number the supplied rooted tree so that each parent precedes its child. Reconstruct the row scores by accumulating differences from the root. For fixed differences, raising the root score raises every row score by the same amount.
+Enumerate every row of the nonempty cover and number the supplied rooted tree so that each parent precedes its child. Reconstruct the row scores by accumulating differences from the root. For fixed differences, raising the root score raises every row score by the same amount. The earliest-tick interpretation follows from the grouped evaluator under its wall-free rectangle, reachability, bilateral axis count and feasible inclusion cover hypotheses.
 
 Each edge between rows S and T has one plus the product of the integer part of half the radius and the size of their symmetric difference many possible table positions. Axes shared by both rows or omitted by both contribute zero. Each bounded choice of group multiplicities keeps all its partial differences in the box.
 
@@ -40,4 +40,5 @@ The rectangle has left margins all one, right margins (2, 2, 3, 3, 5), coarse di
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/TreeGroupedFillTick.tree_rectangle_tick_spec`
 - Dependency: [D5/S3/Combinatorics/Polycubes/CompactGroupedFillTick](CompactGroupedFillTick.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/SignedBoxHeightScan](SignedBoxHeightScan.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch](ThresholdCoverSearch.md)
