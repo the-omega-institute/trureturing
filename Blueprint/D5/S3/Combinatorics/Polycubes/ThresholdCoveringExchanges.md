@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringExchanges.single
 
 *Commentary.*
 
-In a complete nonempty two-change order of natural threshold minimal winners, let covering anchors B and D share core K. The intersection L of witnesses A and C equals A intersected with B, contains K, and contains a selected axis outside K. Require either empty K or L equal to K plus the selected axis. If C has one axis outside B, D has an axis outside B, A, and C, and the global pair-cost lower bound is k+r|K|, replacing the single outside axis or making a threshold trade forces three incomparable rows and yields a contradiction.
+In a complete nonempty two-change order of natural threshold minimal winners, let covering anchors B and D share core K. The intersection L of witnesses A and C equals A intersected with B, contains K, and contains a selected axis outside K. Require either empty K or L equal to K plus the selected axis. If C has one axis outside B, D has an axis outside A and C, and for nonempty K the global pair-cost lower bound is k+r|K|, replacing the single outside axis or making a threshold trade forces three incomparable rows and yields a contradiction.
 
 ## References
 
