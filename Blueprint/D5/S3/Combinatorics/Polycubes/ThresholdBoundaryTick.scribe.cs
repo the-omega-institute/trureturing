@@ -31,15 +31,19 @@ internal sealed class ThresholdBoundaryTickDocument : IScribeDocumentDefinition
                         "axes are exhausted, the second pair is complementary, and the first pair has " +
                         "sizes two and four or two triples. The complementary-anchor obstruction excludes both.")),
                     Paragraph(Text(
-                        "For rectangles, let k count the bilateral axes, number them and take their nonnegative " +
-                        "margin gaps as weights. If h is twice the distance D minus the base capacity, the " +
-                        "natural quota is the Int.toNat conversion of floor((h + total weight + 1) / 2). " +
-                        "The minimal winning sets give the inclusion cover of feasible positive sets. Assume " +
-                        "a nonempty sign family, D at least k, and odd r at least three with k at most r + 5. " +
-                        "Use a single complete listing of the minimal feasible positive sets with at most two " +
-                        "adjacent changes per occupied column for the real score and the grouped evaluator. " +
-                        "The rectangle tick theorem identifies that evaluator with the least attainable tick " +
-                        "at width r + 1. The argument leaves the odd-radius range 3 ≤ r ≤ k − 6 open."))), DescribeRole.Theorem)),
+                        "For margins L and R indexed by Fin d, number the k bilateral axes by a bijection " +
+                        "from Fin k. Align each feasible sign so that positive selects the larger margin, " +
+                        "choosing the right margin at a tie. Take the absolute margin gaps as weights. If h " +
+                        "is twice the distance D minus the base capacity, the natural quota is the Int.toNat " +
+                        "conversion of floor((h + total weight + 1) / 2). The minimal winners cover the positive " +
+                        "sets of the aligned feasible signs by inclusion. Use this cover and a single complete " +
+                        "listing with at most two adjacent changes per occupied column for both " +
+                        "IntervalGroupedScore.realScores and GroupedFillTick.rectangleTick. Suppose the sign " +
+                        "family is nonempty, D is at least k, and r is odd with r at least three and k at " +
+                        "most r + 5. For a tick n that is attainable at width r + 1 and distance D and is " +
+                        "least among such ticks, GroupedFillTick.rectangle_tick_eq identifies the evaluator " +
+                        "with some n. The same n is therefore the real-score floor above. The argument leaves " +
+                        "the odd-radius range 3 ≤ r ≤ k − 6 open."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairOptima")),
