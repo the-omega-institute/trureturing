@@ -32,8 +32,9 @@ internal sealed class TypedSKCodecDocument : IScribeDocumentDefinition
                 + "one instruction at each stage and has the same result as recursive inference."),
             Result("input-check", "checkInput_encodeInput", "Check an encoded term",
                 "On every encoded context and term, the checker returns the inferred type or "
-                + "rejects the term. A universally quantified term can be rejected even when its "
-                + "encoding parses successfully."),
+                + "rejects the term. The encoded closed identity at the first atomic type "
+                + "evaluates to an accepted arrow type. The checker theorem and the equivalence "
+                + "with declarative typing give the corresponding typing judgment."),
             Result("result-roundtrip", "decodeResult_encodeResult", "Read back the result",
                 "The result codec has distinct representations for malformed syntax, rejected "
                 + "terms and a type payload. The result decoder only parses the payload."),

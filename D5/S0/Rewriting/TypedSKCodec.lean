@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKCodec
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKCodec.checkInput_encodeInput; instance=D5/S0/Rewriting/TypedSKCodec.closedIdentityInput
    digest: A framed binary syntax for annotated SK and a postfix checker with an explicit stack. -/
 
 import D5.S0.Rewriting.TypedSK
@@ -65,7 +65,8 @@ private theorem readNat_sound {input : Bits} {n : Nat} {tail : Bits}
         rw [ih hn]
         rfl
 
-private def putToken : Token → Bits → Bits
+/-- Prepend a complete token packet, preserving the caller's tail. -/
+def putToken : Token → Bits → Bits
   | .atom n, r => false :: false :: false :: putNat n r
   | .arrow, r => false :: false :: true :: r
   | .var n, r => false :: true :: false :: putNat n r
@@ -85,10 +86,6 @@ private def readToken : Bits → Option (Token × Bits)
   | true :: true :: false :: r => some (.emptyContext, r)
   | true :: true :: true :: r => some (.addAssumption, r)
   | _ => none
-
-private theorem readToken_putToken (t : Token) (tail : Bits) :
-    readToken (putToken t tail) = some (t, tail) := by
-  cases t <;> simp [readToken, putToken, readNat_putNat]
 
 private theorem readToken_sound {input : Bits} {t : Token} {tail : Bits}
     (h : readToken input = some (t, tail)) : input = putToken t tail := by
@@ -113,7 +110,8 @@ private theorem readToken_sound {input : Bits} {t : Token} {tail : Bits}
         rw [readNat_sound hn]
         rfl
 
-private def putTokens : List Token → Bits
+/-- Serialize a sequence of complete token packets in order. -/
+def putTokens : List Token → Bits
   | [] => []
   | t :: ts => putToken t (putTokens ts)
 
@@ -195,17 +193,20 @@ private theorem readTokens_sound {fuel : Nat} {input : Bits} {ts : List Token}
           rw [readToken_sound ht, ih hs]
           rfl
 
-private def tyTokens : Ty → List Token
+/-- The type frame in postfix order. -/
+def tyTokens : Ty → List Token
   | .atom name => [.atom name]
   | .arr a b => tyTokens a ++ tyTokens b ++ [.arrow]
 
-private def termTokens : Term → List Token
+/-- The annotated term frame in postfix order. -/
+def termTokens : Term → List Token
   | .var i => [.var i]
   | .k a b => tyTokens a ++ tyTokens b ++ [.k]
   | .s a b c => tyTokens a ++ tyTokens b ++ tyTokens c ++ [.s]
   | .app f x => termTokens f ++ termTokens x ++ [.app]
 
-private def contextTokens : List Ty → List Token
+/-- The context frame restores the original variable positions on decoding. -/
+def contextTokens : List Ty → List Token
   | [] => [.emptyContext]
   | a :: Γ => contextTokens Γ ++ tyTokens a ++ [.addAssumption]
 
@@ -479,8 +480,22 @@ theorem decodeResult_exact (output : Bits) (result : Result) :
 
 private abbrev baseType := Ty.atom 0
 
-example : checkInput (encodeInput [] (identity baseType)) =
-    .accepted (.arr baseType baseType) := rfl
+/-- The first concrete consumer checks the full annotation of the closed
+identity combinator at the first atomic type. -/
+def closedIdentityInput : Bits := encodeInput [] closedIdentity
+
+example : checkInput closedIdentityInput = .accepted (.arr baseType baseType) ∧
+    HasType [] closedIdentity (.arr baseType baseType) := by
+  have checked : checkInput closedIdentityInput = .accepted (.arr baseType baseType) := rfl
+  have agrees := checkInput_encodeInput [] closedIdentity
+  change checkInput closedIdentityInput = _ at agrees
+  rw [checked] at agrees
+  refine ⟨checked, (infer_iff _ _ _).mp ?_⟩
+  cases observed : infer [] closedIdentity with
+  | none => simp [observed] at agrees
+  | some ty =>
+    simp only [observed, Result.accepted.injEq] at agrees
+    exact congrArg some agrees.symm
 
 example : checkInput (encodeInput [] (identity (.arr baseType baseType))) =
     .accepted (.arr (.arr baseType baseType) (.arr baseType baseType)) := rfl
