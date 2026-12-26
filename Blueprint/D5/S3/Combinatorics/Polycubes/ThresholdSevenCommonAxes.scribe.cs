@@ -28,7 +28,29 @@ internal sealed class ThresholdSevenCommonAxesDocument : IScribeDocumentDefiniti
                         "Exchanges either produce a smaller winner than the assumed global minimum permits or " +
                         "supply a third minimal winner. The replacement argument keeps the shared anchor axes " +
                         "by the same cost bound. The three disagreement sets are pairwise incomparable, " +
-                        "contradicting the five-row comparison."))), DescribeRole.Theorem)),
+                        "contradicting the five-row comparison."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("four-private-axes-with-common-core-obstruction"),
+                DeclarationHandle.Create(Module + ".four_private_axes_with_common_core_obstruction"),
+                H("The covering-anchor exchange with a shared core"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Use a complete nonempty two-change listing of all minimal winners of a natural-weight threshold. " +
+                    "Two minimal winners cover the k axes and have common core K. The positive radius r satisfies " +
+                    "k = r + |K| + 5, and each minimal-winner pair costs at least k + r|K|. Suppose two other " +
+                    "minimal winners intersect in K and one additional axis outside K. If their row sizes sum to " +
+                    "2|K| + 6, they cannot share a parity opposite to both anchors. The same inequalities govern " +
+                    "the exchange because the global pair bound preserves each common axis in the required replacement."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("three-seven-single-core-exclusion"),
+                DeclarationHandle.Create(Module + ".three_seven_single_core_exclusion"),
+                H("A small row and a larger companion with the same core"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "In the same complete two-change order, suppose two minimal winning anchors cover the axes with " +
+                    "common core K and every minimal-winner pair costs at least k + r|K|. Two further minimal " +
+                    "winners intersect in K plus one axis outside K, and their sizes are |K| + 2 and |K| + 6. " +
+                    "Their common row-size parity cannot be opposite to the parities of both anchors."))),
+                DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),

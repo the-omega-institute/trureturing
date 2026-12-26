@@ -871,7 +871,8 @@ private theorem next_seven_nested_obstruction {k n r : ℕ}
     exact ten_axis_two_shared_axes_excluded rows complete bound minimum'
       mA mB mC (eq ▸ mD) sizeA sizeC two evenB (eq ▸ evenD)
 
-private theorem seven_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
+/-- The global pair-cost minimum has no opposite-parity tie through radius plus seven. -/
+theorem seven_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
