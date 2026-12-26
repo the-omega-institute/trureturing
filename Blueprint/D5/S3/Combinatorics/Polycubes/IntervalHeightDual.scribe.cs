@@ -18,17 +18,19 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 H("Feasible height-program scores"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Each row bounds the height plus its selected box coordinates. The score " +
-                    "is the height times a natural coefficient plus an integer linear form " +
-                    "in the box coordinates."))), DescribeRole.Definition),
+                    "Each real coordinate ranges from zero to its real capacity. An integer " +
+                    "matrix weights the coordinates in each row. The height plus the weighted " +
+                    "sum must be at most the row's real offset. The score is the height times " +
+                    "a natural coefficient plus an integer linear form in the coordinates."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("multiset-costs"),
                 DeclarationHandle.Create(Module + ".multisetCosts"),
                 H("Costs of row multisets"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Choose as many rows, counting repetitions, as the height coefficient. " +
-                    "Add their offsets and pay each capacity times the positive part of its " +
-                    "objective coefficient minus the selected rows' coverage count."))),
+                    "Add their real offsets and pay each real capacity times the positive " +
+                    "part of its integer objective coefficient minus the sum of the selected " +
+                    "rows' integer entries in that column."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("interval-height-attained-duality"),
                 DeclarationHandle.Create(Module + ".interval_height_attained_duality"),
@@ -36,8 +38,9 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Schrijver),
                 Blocks(
                     Paragraph(Text(
-                        "Assume at least one row, a common linear row order in which the ones " +
-                        "of each column form an interval, and nonnegative real capacities. Row " +
+                        "Assume at least one row, binary matrix entries, a common linear row " +
+                        "order in which the ones of each column form an interval, and " +
+                        "nonnegative real capacities. Row " +
                         "offsets are real and box objective coefficients are integers. Both " +
                         "the real maximum and the integral row-multiset minimum are attained " +
                         "and their values agree.")),
@@ -56,9 +59,12 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 H("With height coefficient two, only two rows are needed"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "If all box objective coefficients equal one, the cheapest certificate " +
-                    "pays the two offsets and the capacities of columns that neither row " +
-                    "contains. A row may be chosen twice. This evaluates each supplied " +
+                    "Take the same binary interval matrix, real offsets and nonnegative real " +
+                    "capacities. With height coefficient two and all coordinate coefficients " +
+                    "one, some feasible height and counts attain the sum of two row offsets " +
+                    "and the capacities of columns that neither row contains. This attained " +
+                    "score is at most the cost for every pair. A row may be chosen twice. " +
+                    "This evaluates each supplied " +
                     "interval LP in the grouped score formula. It leaves the existence " +
                     "of a two-change order and the equality of real and grid ticks for " +
                     "mixed offset parity as separate questions."))), DescribeRole.Theorem)),

@@ -481,14 +481,17 @@ noncomputable section
 universe u v
 
 private lemma e_ne_bot (x : ℝ) : toE x ≠ (⊥ : Extend ℝ) := WithBot.coe_ne_bot
-private lemma e_ne_top (x : ℝ) : toE x ≠ (⊤ : Extend ℝ) := by
+/-- A finite real value embedded into the extended field is below top. -/
+lemma e_ne_top (x : ℝ) : toE x ≠ (⊤ : Extend ℝ) := by
   intro h
   exact WithTop.coe_ne_top (WithBot.coe_eq_coe.mp h)
 private lemma e_le (x y : ℝ) : toE x ≤ toE y ↔ x ≤ y :=
   (WithBot.coe_strictMono.comp WithTop.coe_strictMono).le_iff_le
-private lemma e_inj (x y : ℝ) : toE x = toE y ↔ x = y :=
+/-- Equality between embedded finite real values is the original real equality. -/
+lemma e_inj (x y : ℝ) : toE x = toE y ↔ x = y :=
   (WithBot.coe_strictMono.comp WithTop.coe_strictMono).injective.eq_iff
-private lemma e_dot {K : Type*} [Fintype K] (c : K → ℝ) (x : K → NNeg ℝ) :
+/-- Embedding a real objective commutes with evaluating its weighted sum. -/
+lemma e_dot {K : Type*} [Fintype K] (c : K → ℝ) (x : K → NNeg ℝ) :
     (fun k => toE (c k)) ᵥ⬝ x = toE (∑ k, c k * (x k).val) := by
   change (∑ k, toE ((x k).val * c k)) = _
   calc
@@ -499,7 +502,8 @@ private lemma e_dot {K : Type*} [Fintype K] (c : K → ℝ) (x : K → NNeg ℝ)
     _ = toE (∑ k, c k * (x k).val) :=
       (map_sum (RatAddHom (F := ℝ)) (fun k => c k * (x k).val) Finset.univ).symm
 
-private def realLP {I J : Type*} (A : I → J → ℝ) (b : I → ℝ) (c : J → ℝ) :
+/-- Embed a finite real matrix program into the extended linear programming interface. -/
+def realLP {I J : Type*} (A : I → J → ℝ) (b : I → ℝ) (c : J → ℝ) :
     ValidELP I J ℝ where
   A i j := toE (A i j)
   b i := toE (b i)
@@ -511,13 +515,15 @@ private def realLP {I J : Type*} (A : I → J → ℝ) (b : I → ℝ) (c : J �
   hAb := by rintro ⟨i, ⟨j, h⟩, _⟩; exact e_ne_top _ h
   hAc := by rintro ⟨j, ⟨i, h⟩, _⟩; exact e_ne_bot _ h
 
-private lemma real_solution {I J : Type*} [Fintype J]
+/-- Primal feasibility for the embedded program is the real row inequality. -/
+lemma real_solution {I J : Type*} [Fintype J]
     (A : I → J → ℝ) (b : I → ℝ) (c : J → ℝ) (x : J → NNeg ℝ) :
     (realLP A b c).IsSolution x ↔ ∀ i, ∑ j, A i j * (x j).val ≤ b i := by
   change (∀ i, (fun j => toE (A i j)) ᵥ⬝ x ≤ toE (b i)) ↔ _
   simp only [e_dot, e_le]
 
-private lemma real_dual_solution {I J : Type*} [Fintype I]
+/-- Dual feasibility for the embedded program is the transposed real inequality. -/
+lemma real_dual_solution {I J : Type*} [Fintype I]
     (A : I → J → ℝ) (b : I → ℝ) (c : J → ℝ) (y : I → NNeg ℝ) :
     (realLP A b c).dualize.IsSolution y ↔ ∀ j, ∑ i, -(A i j) * (y i).val ≤ c j := by
   change (∀ j, (fun i => toE (-(A i j))) ᵥ⬝ y ≤ toE (c j)) ↔ _

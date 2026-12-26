@@ -143,7 +143,8 @@ private theorem interval_det {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ)
   change D.det ∈ Set.range SignType.cast at detD
   simpa only [D, Matrix.det_mul, firstDifference_det, one_mul] using detD
 
-private theorem all_interval_cols_tu {m : ℕ} {G : Type*} (A : Matrix (Fin m) G ℤ)
+/-- A binary matrix with interval columns in its row order is totally unimodular. -/
+theorem all_interval_cols_tu {m : ℕ} {G : Type*} (A : Matrix (Fin m) G ℤ)
     (entry : ∀ i g, A i g = 0 ∨ A i g = 1)
     (interval : ∀ i j k g, i ≤ j → j ≤ k → A i g = 1 → A k g = 1 → A j g = 1) :
     A.IsTotallyUnimodular := by

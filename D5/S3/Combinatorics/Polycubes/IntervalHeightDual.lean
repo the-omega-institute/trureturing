@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Polycubes.IntervalRowFiber
 import D5.S3.Geometry.ProbabilityTransport.CostCoupling
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
 
 /-! Attained primal and integral dual optima for interval-column height programs. -/
@@ -180,8 +179,7 @@ open D5.S3.Analytic.Convexity.FarkasAlternative
 open D5.S3.Analytic.Convexity.ExtendedFarkas
 open D5.S3.Analytic.Convexity.FiniteStrongDuality
 open scoped Matrix
-open private realLP real_solution real_dual_solution e_dot e_inj e_ne_top
-  from D5.S3.Geometry.ProbabilityTransport.CostCoupling
+open FiniteTransportInterface
 
 variable {I G : Type*} [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G]
 
@@ -370,7 +368,7 @@ private theorem height_row_multiset (i₀ : I) (A : Matrix (Option G) I ℤ)
 
 end
 
-open private all_interval_cols_tu from D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
+open D5.S3.Combinatorics.Polycubes.IntervalGroupedScore (all_interval_cols_tu)
 
 private def augmented {I G : Type*} (B : Matrix I G ℤ) : Matrix I (Option G) ℤ :=
   fun i g => g.elim 1 (B i)
