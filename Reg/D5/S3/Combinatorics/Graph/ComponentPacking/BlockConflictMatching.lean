@@ -1,10 +1,10 @@
-import D5.S3.Combinatorics.Graph.BlockConflictMatching
+import D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
 /-! Source audits for matching incidences and the true-support parity hypothesis. -/
 
-open _root_.D5.S3.Combinatorics.Graph.BlockConflictMatching
+open _root_.D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Module
 open Reg.Support.UniverseSingleReadout (signature sensitivity)
@@ -12,7 +12,7 @@ open scoped BigOperators
 
 set_option autoImplicit false
 
-namespace Reg.D5.S3.Combinatorics.Graph.BlockConflictMatching
+namespace Reg.D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
 
 universe u e b
 noncomputable section
@@ -43,7 +43,8 @@ private abbrev arena : Arena where
       (∀ b, misses b ⊆ blocks b ∧ (G.induce (blocks b : Set X)).IsVertexCover
         {x | x.val ∈ misses b}) →
       ∑ j, R.readout () ⟨X,E,B,FB,l,r,blocks⟩ j ≤ ∑ b, (misses b).card) ∧
-    ((∀ ⦃x y⦄, G.Adj x y → ∃ j, x = l j ∧ y = r j ∨ y = l j ∧ x = r j) →
+    ((∀ b ⦃x y⦄, x ∈ blocks b → y ∈ blocks b → G.Adj x y →
+        ∃ j, x = l j ∧ y = r j ∨ y = l j ∧ x = r j) →
       ∃ misses : B → Finset X,
         (∀ b, misses b ⊆ blocks b ∧ (G.induce (blocks b : Set X)).IsVertexCover
           {x | x.val ∈ misses b}) ∧
@@ -114,7 +115,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.BlockConflictMatching
+    owner := `D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
     definition := none
     coordinates := #[0,1,2,6,7,9]
     readouts := #[{
@@ -149,9 +150,10 @@ set_option linter.checkUnivs false in
 private abbrev arena : Arena where
   signature := sig.{u,e}
   Law R := ∀ {X : Type u} {C : Type e} [FX : Fintype X] (sw : C → X → X)
-    (inv : ∀ c, Function.Involutive (sw c)), (∀ c x, sw c x ≠ x) → ∀ truth : C → X → Bool,
-      (∀ c, Even (R.readout () ⟨X,C,FX,truth⟩ c)) →
-      (∃ c x, truth c x ≠ truth c (sw c x)) → ∃ l r : Fin 2 → X, EdgePacking (involutionGraph sw inv truth) l r
+    (inv : ∀ c, Function.Involutive (sw c)) (truth : C → X → Bool),
+      (∃ c, Even (R.readout () ⟨X,C,FX,truth⟩ c) ∧
+        (∀ x, truth c x = true → sw c x ≠ x) ∧ ∃ x, truth c x ≠ truth c (sw c x)) →
+      ∃ l r : Fin 2 → X, EdgePacking (involutionGraph sw inv truth) l r
 
 private abbrev Row := ULift.{u} Bool
 private abbrev Column := ULift.{e} Unit
@@ -170,8 +172,8 @@ private theorem bad : ¬ arena.{u,e}.Law rejected.{u,e} := by
       decide
     · change (⟨false⟩ : Row.{u}) ≠ ⟨true⟩
       decide
-  obtain ⟨l,r,h⟩ := H sw.{u,e} inv free truth.{u,e}
-    (fun _ => ⟨0,rfl⟩) ⟨⟨()⟩,⟨false⟩,by decide⟩
+  obtain ⟨l,r,h⟩ := H sw.{u,e} inv truth.{u,e}
+    ⟨⟨()⟩, ⟨0,rfl⟩, fun x _ => free ⟨()⟩ x, ⟨false⟩, by decide⟩
   have hl : Function.Surjective l := by
     have hb := (Fintype.bijective_iff_injective_and_card l).2 ⟨h.2.1,by simp [Row]⟩
     exact hb.2
@@ -213,12 +215,12 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.BlockConflictMatching
+    owner := `D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
     definition := none
-    coordinates := #[0,1,6]
+    coordinates := #[0,1,5]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","domain","body","arg"]
-      stateBinder := 7
+      path := #["body","body","body","body","body","body","domain","arg","body","fn","arg","arg"]
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -229,4 +231,4 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 end Parity
 
 end
-end Reg.D5.S3.Combinatorics.Graph.BlockConflictMatching
+end Reg.D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching

@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/BlockConflictMatching
+/- GID: D5/S3/Combinatorics/Graph/ComponentPacking/BlockConflictMatching
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/BlockConflictMatching
+   mirror-B: D5/B/S3/Combinatorics/Graph/ComponentPacking/BlockConflictMatching
    mirror-E: none(waiver:symbolic-matching-incidences)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.VertexCover]
    utility: none
@@ -12,7 +12,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.BlockConflictMatching
+namespace D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
 
 open scoped BigOperators
 
@@ -84,15 +84,15 @@ private theorem sum_present [Fintype E] [Fintype B] (blocks : B → Finset X)
       exact Finset.sum_boole (R := ℕ) _ _
 
 /-- An edge packing supplies a lower bound on the sum of the blockwise
-cover sizes, with each edge charged once per indexed occurrence. If its
-unordered edges are all the edges of the graph, the bound is attained. -/
+cover sizes, with each edge charged once per indexed occurrence. If it
+contains every edge visible in a block, the bound is attained. -/
 theorem incidence_bound [Fintype E] [Fintype B] (G : SimpleGraph X) (u v : E → X)
     (h : EdgePacking G u v) (blocks : B → Finset X) :
     (∀ misses : B → Finset X,
       (∀ b, misses b ⊆ blocks b ∧ (G.induce (blocks b : Set X)).IsVertexCover
         {x | x.val ∈ misses b}) →
       ∑ e, incidence blocks (u e) (v e) ≤ ∑ b, (misses b).card) ∧
-    ((∀ ⦃x y⦄, G.Adj x y →
+    ((∀ b ⦃x y⦄, x ∈ blocks b → y ∈ blocks b → G.Adj x y →
       ∃ e, x = u e ∧ y = v e ∨ y = u e ∧ x = v e) →
       ∃ misses : B → Finset X,
         (∀ b, misses b ⊆ blocks b ∧ (G.induce (blocks b : Set X)).IsVertexCover
@@ -112,7 +112,7 @@ theorem incidence_bound [Fintype E] [Fintype B] (G : SimpleGraph X) (u v : E →
       exact ((mem_present (blocks b) u v e).mp he).1
     · intro x y adj
       have adj' : G.Adj x.val y.val := adj
-      obtain ⟨e,⟨hex,hey⟩|⟨hey,hex⟩⟩ := complete adj'
+      obtain ⟨e,⟨hex,hey⟩|⟨hey,hex⟩⟩ := complete b x.property y.property adj'
       · left
         exact Finset.mem_image.mpr ⟨e,(mem_present (blocks b) u v e).mpr
           ⟨hex ▸ x.property,hey ▸ y.property⟩,hex.symm⟩
@@ -134,7 +134,7 @@ def involutionGraph (sw : C → X → X) (inv : ∀ c, Function.Involutive (sw c
     exact he rfl⟩
 
 private theorem even_both_true [Fintype X] (sw : X → X) (inv : Function.Involutive sw)
-    (free : ∀ x, sw x ≠ x) (truth : X → Bool) :
+    (truth : X → Bool) (free : ∀ x, truth x = true → sw x ≠ x) :
     Even ((Finset.univ.filter fun x => truth x = true ∧ truth (sw x) = true).card) := by
   classical
   let S : Finset X := Finset.univ.filter fun x => truth x = true ∧ truth (sw x) = true
@@ -146,13 +146,14 @@ private theorem even_both_true [Fintype X] (sw : X → X) (inv : Function.Involu
     exact Subtype.ext (inv _)
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hempty : IsEmpty (Function.fixedPoints restrict) := ⟨fun x =>
-    free x.val.val (congrArg Subtype.val x.property)⟩
+    free x.val.val (Finset.mem_filter.mp x.val.property).2.1
+      (congrArg Subtype.val x.property)⟩
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) hpow
   rw [Fintype.card_of_isEmpty (α := Function.fixedPoints restrict),Fintype.card_coe] at hmod
   exact even_iff_two_dvd.mpr (Nat.modEq_zero_iff_dvd.mp hmod)
 
 private theorem even_mixed_true [Fintype X] (sw : X → X) (inv : Function.Involutive sw)
-    (free : ∀ x, sw x ≠ x) (truth : X → Bool)
+    (truth : X → Bool) (free : ∀ x, truth x = true → sw x ≠ x)
     (he : Even ((Finset.univ.filter fun x => truth x = true).card)) :
     Even ((Finset.univ.filter fun x => truth x = true ∧ truth (sw x) = false).card) := by
   classical
@@ -167,22 +168,21 @@ private theorem even_mixed_true [Fintype X] (sw : X → X) (inv : Function.Invol
     ext x
     simp [T]
   rw [h₁,h₂] at h
-  have he' := even_both_true sw inv free truth
+  have he' := even_both_true sw inv truth free
   rw [← h, Nat.even_add] at he
   exact he.mp he'
 
-/-- If any column fails to be constant on its pairs, its even true support
-gives two disjoint disagreeing pairs. -/
+/-- A violating column with even true support and no fixed true point gives
+two disjoint disagreeing pairs. -/
 theorem exists_two_conflicts [Fintype X] (sw : C → X → X)
-    (inv : ∀ c, Function.Involutive (sw c)) (free : ∀ c x, sw c x ≠ x)
-    (truth : C → X → Bool)
-    (he : ∀ c, Even ((Finset.univ.filter fun x => truth c x = true).card))
-    (hne : ∃ c x, truth c x ≠ truth c (sw c x)) :
+    (inv : ∀ c, Function.Involutive (sw c)) (truth : C → X → Bool)
+    (hne : ∃ c, Even ((Finset.univ.filter fun x => truth c x = true).card) ∧
+      (∀ x, truth c x = true → sw c x ≠ x) ∧ ∃ x, truth c x ≠ truth c (sw c x)) :
     ∃ u v : Fin 2 → X, EdgePacking (involutionGraph sw inv truth) u v := by
   classical
-  obtain ⟨c,x,hx⟩ := hne
+  obtain ⟨c,he,free,x,hx⟩ := hne
   let S := Finset.univ.filter fun i => truth c i = true ∧ truth c (sw c i) = false
-  have heven : Even S.card := even_mixed_true (sw c) (inv c) (free c) (truth c) (he c)
+  have heven : Even S.card := even_mixed_true (sw c) (inv c) (truth c) free he
   have hpos : S.Nonempty := by
     cases ha : truth c x <;> cases hb : truth c (sw c x)
     · exact (hx (ha.trans hb.symm)).elim
@@ -211,4 +211,4 @@ theorem exists_two_conflicts [Fintype X] (sw : C → X → X)
     exact Bool.false_ne_true (hf.symm.trans ht)
 
 
-end D5.S3.Combinatorics.Graph.BlockConflictMatching
+end D5.S3.Combinatorics.Graph.ComponentPacking.BlockConflictMatching
