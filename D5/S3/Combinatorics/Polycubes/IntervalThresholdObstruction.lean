@@ -16,7 +16,8 @@ namespace D5.S3.Combinatorics.Polycubes.IntervalThresholdObstruction
 open Finset
 open D5.S3.Combinatorics.Polycubes.IntervalRowFiber
 
-private theorem restrict_changes {n m : ℕ} (p : Fin (n + 1) → Bool)
+/-- An increasing subsequence has no more membership changes than the full row order. -/
+theorem restrict_changes {n m : ℕ} (p : Fin (n + 1) → Bool)
     (rows : Fin (m + 1) ↪o Fin (n + 1)) :
     (changes (fun j (_ : Unit) => p (rows j)) ()).card ≤
       (changes (fun j (_ : Unit) => p j) ()).card := by
@@ -109,7 +110,8 @@ def winning (weights : Fin k → ℕ) (quota : ℕ) (S : Finset (Fin k)) : Prop 
 def minimalWinner (weights : Fin k → ℕ) (quota : ℕ) (S : Finset (Fin k)) : Prop :=
   winning weights quota S ∧ ∀ T ⊂ S, ¬ winning weights quota T
 
-private theorem minimal_inside {weights : Fin k → ℕ} {quota : ℕ} {S : Finset (Fin k)}
+/-- Every winning finite coalition contains a minimal winner. -/
+theorem minimal_inside {weights : Fin k → ℕ} {quota : ℕ} {S : Finset (Fin k)}
     (win : winning weights quota S) :
     ∃ T ⊆ S, minimalWinner weights quota T := by
   classical

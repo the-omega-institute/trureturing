@@ -10,6 +10,18 @@ internal sealed class IntervalThresholdObstructionDocument : IScribeDocumentDefi
         "Three one-axis winning extensions impose a necessary condition on row orders.",
         H("A threshold obstruction to two-change row orders"),
         Blocks(
+            Describe.Lean(DescribeId.Create("restrict-changes"),
+                DeclarationHandle.Create(Module + ".restrict_changes"),
+                H("Restriction can only remove membership changes"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a Boolean column on a nonempty finite row order, each adjacent change in a strictly increasing subsequence contains a full-order change in its own interval. Thus the subsequence has at most as many changes as the original order."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("minimal-inside"),
+                DeclarationHandle.Create(Module + ".minimal_inside"),
+                H("A winning coalition contains a minimal winner"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a finite numbered axis set with natural weights and quota, every winning subset contains a winning subset all of whose proper subsets lose."))),
+                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("winning"),
                 DeclarationHandle.Create(Module + ".winning"),

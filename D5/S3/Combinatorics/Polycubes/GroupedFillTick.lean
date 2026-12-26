@@ -494,7 +494,8 @@ private theorem group_count_iff {k : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ
   · rintro ⟨t, ht, rfl⟩
     exact ⟨by omega, by omega, by omega⟩
 
-private def rowSign {k m : Nat} (rows : Fin (m + 1) → Finset (Fin k))
+/-- The row sign is one when the row belongs to the membership pattern and negative one otherwise. -/
+def rowSign {k m : Nat} (rows : Fin (m + 1) → Finset (Fin k))
     (W : Finset (Finset (Fin k))) (j : Fin (m + 1)) : Int :=
   if rows j ∈ W then 1 else -1
 
@@ -628,7 +629,8 @@ private theorem sum_list_eq_finset {G : Type} [DecidableEq G] (gs : List G)
     rw [List.map_cons, List.sum_cons, ih distinct.2, List.toFinset_cons,
       Finset.sum_insert (by simpa using distinct.1)]
 
-private theorem sum_axesAt {k : Nat} (M : Finset (Finset (Fin k))) :
+/-- The occupied membership patterns partition the numbered axes, so their fiber sizes sum to the number of axes. -/
+theorem sum_axesAt {k : Nat} (M : Finset (Finset (Fin k))) :
     ∑ W ∈ groups M, (axesAt M W).card = k := by
   simpa [groups, axesAt] using
     (Finset.card_eq_sum_card_image (mask M) (Finset.univ : Finset (Fin k))).symm
