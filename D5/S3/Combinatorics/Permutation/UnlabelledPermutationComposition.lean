@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Permutation/UnlabelledPermutationComposition
    mirror-E: none(waiver:noncomputable-permutation-decoder)
-   anchors: [D5/S3/ConceptDynamics/Restoration/TargetRecoveryCriterion.target_recovery_criterion]
+   anchors: []
    utility: none
    digest: Overlap determines recovery from two encoded permutation graphs. -/
 

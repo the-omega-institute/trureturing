@@ -14,10 +14,10 @@ namespace Reg.D5.S3.Combinatorics.Permutation.UnlabelledPermutationComposition
 noncomputable section
 universe u v w
 
-private abbrev Code (P : Type u × Type v) := P.1 → P.2
+private abbrev Code (P : Σ _ : Type u, Type v) := P.1 → P.2
 
 set_option linter.checkUnivs false in
-private abbrev sig := signature (Type u × Type v) Code Code
+private abbrev sig := signature (Σ _ : Type u, Type v) Code Code
 
 private def actual : Realization sig.{u,v} :=
   realize sig (fun _ _ b => b) (fun e => nomatch e)
@@ -54,7 +54,7 @@ private theorem key_overlap_small :
   exact hfalse.elim
 
 private theorem rejected_not_injective :
-    ¬ Function.Injective (rejected.{u,v}.readout () (Index.{u}, Key.{v}) rightKey.{u,v}) := by
+    ¬ Function.Injective (rejected.{u,v}.readout () ⟨Index.{u}, Key.{v}⟩ rightKey.{u,v}) := by
   intro h
   have he : (ULift.up false : Index.{u}) = ULift.up true := h rfl
   exact Bool.noConfusion (congrArg ULift.down he)
@@ -62,7 +62,7 @@ private theorem rejected_not_injective :
 private theorem depends_on_code :
     ∀ _ : Unit, ∃ P p q, actual.{u,v}.readout () P p ≠ actual.{u,v}.readout () P q := by
   intro _
-  refine ⟨(Index.{u}, Key.{v}), leftKey.{u,v}, rightKey.{u,v}, ?_⟩
+  refine ⟨⟨Index.{u}, Key.{v}⟩, leftKey.{u,v}, rightKey.{u,v}, ?_⟩
   intro h
   exact Bool.noConfusion (congrArg (fun p : Key.{v} => p.down.1)
     (congrFun h (ULift.up false : Index.{u})))
@@ -76,7 +76,7 @@ private abbrev arena : Arena where
     (a b : I → K) (c d : I → V),
     (∃ decode : Multiset (K × V) → Equiv.Perm I,
       ∀ p : Equiv.Perm I × Equiv.Perm I, decode (observe a b c d p) = p.1.trans p.2) ↔
-    Function.Injective a ∧ Function.Injective (R.readout () (I, K) b) ∧
+    Function.Injective a ∧ Function.Injective (R.readout () ⟨I, K⟩ b) ∧
       Function.Injective c ∧ Function.Injective d ∧
       let U := ({j | b j ∈ Set.range a} : Set I)
       let W := ({k | c k ∈ Set.range d} : Set I)
@@ -139,7 +139,7 @@ private abbrev arena : Arena where
     (a b : I → K) (c d : I → V),
     (∃ decode : Multiset (K × V) → Equiv.Perm I × Equiv.Perm I,
       ∀ p : Equiv.Perm I × Equiv.Perm I, decode (observe a b c d p) = p) ↔
-    Function.Injective a ∧ Function.Injective (R.readout () (I, K) b) ∧
+    Function.Injective a ∧ Function.Injective (R.readout () ⟨I, K⟩ b) ∧
       Function.Injective c ∧ Function.Injective d ∧
       (({j | b j ∈ Set.range a} : Set I).ncard ≤ 1 ∨
        ({k | c k ∈ Set.range d} : Set I).ncard ≤ 1)

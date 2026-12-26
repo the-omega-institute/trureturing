@@ -19,3 +19,4 @@ The alternating-cycle discussion in §2.1 supplies the matching switch precedent
 ## Verified locator
 
 - [Section 2.1, page 19:5](https://drops.dagstuhl.de/storage/00lipics/lipics-vol351-esa2025/LIPIcs.ESA.2025.19/LIPIcs.ESA.2025.19.pdf#page=5)
+- [Document record](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2025.19) and [DOI 10.4230/LIPIcs.ESA.2025.19](https://doi.org/10.4230/LIPIcs.ESA.2025.19)
