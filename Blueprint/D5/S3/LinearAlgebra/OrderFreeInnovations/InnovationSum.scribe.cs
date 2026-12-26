@@ -8,7 +8,7 @@ internal sealed class InnovationSumDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/LinearAlgebra/OrderFreeInnovations/InnovationSum.";
     private static readonly LibraryNoteRef Wisniewska =
-        LibraryNoteRef.Create("D5/L/LinearAlgebra/wisniewska2025weierstrass");
+        LibraryNoteRef.Create("D5/L/Analysis/wisniewska2025weierstrass");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sharp bounds for the sum of the innovations of a list of vectors in terms of their product, and "

@@ -8,7 +8,7 @@ internal sealed class InnovationProductDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/LinearAlgebra/OrderFreeInnovations/InnovationProduct.";
     private static readonly LibraryNoteRef Gantmacher =
-        LibraryNoteRef.Create("D5/L/LinearAlgebra/gantmacher1959gramian");
+        LibraryNoteRef.Create("D5/L/Analysis/gantmacher1959gramian");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The part of a vector that is orthogonal to a subspace, its relative length, and the product of "

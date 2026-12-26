@@ -8,7 +8,7 @@ internal sealed class EuclideanClocksDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/LinearAlgebra/OrderFreeInnovations/EuclideanClocks.";
     private static readonly LibraryNoteRef Banach =
-        LibraryNoteRef.Create("D5/L/LinearAlgebra/banach1920additive");
+        LibraryNoteRef.Create("D5/L/Analysis/banach1920additive");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Over a field such as the real numbers and in dimension at least three, the sums over innovations "
