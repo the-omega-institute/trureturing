@@ -387,14 +387,16 @@ private theorem two_axis_anchor_prevents_companion {k n : ℕ} {w : Fin k → �
 private abbrev weight {k : ℕ} (w : Fin k → ℕ) (S : Finset (Fin k)) :=
   ∑ i ∈ S, w i
 
-private theorem triple_weight {k : ℕ} (w : Fin k → ℕ) {t a b : Fin k}
+/-- The sum of the weights of three distinct axes. -/
+theorem triple_weight {k : ℕ} (w : Fin k → ℕ) {t a b : Fin k}
     (ta : t ≠ a) (tb : t ≠ b) (ab : a ≠ b) :
     weight w {t,a,b} = w t + w a + w b := by
   unfold weight
   rw [sum_insert (by simp [ta,tb]), sum_insert (by simp [ab]), sum_singleton]
   omega
 
-private theorem winner_of_triple_weight {k : ℕ} {w : Fin k → ℕ} {q : ℕ}
+/-- A winning triple is minimal if every set of at most two axes loses. -/
+theorem winner_of_triple_weight {k : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (noSmall : ∀ S : Finset (Fin k), S.card ≤ 2 → ¬ winning w q S)
     {t a b : Fin k} (ta : t ≠ a) (tb : t ≠ b) (ab : a ≠ b)
     (win : q ≤ w t + w a + w b) : minimalWinner w q ({t,a,b} : Finset (Fin k)) := by
@@ -725,7 +727,8 @@ private theorem no_small_winners_at_minimum {k r : ℕ} {w : Fin k → ℕ} {q :
   · rw [one, Nat.mul_one] at cost
     omega
 
-private theorem two_axis_row_pair_obstruction {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
+/-- Complementary anchors exclude a two-axis minimal winner paired with a larger winner sharing one axis. -/
+theorem two_axis_row_pair_obstruction {k n : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)

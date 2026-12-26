@@ -64,7 +64,22 @@ internal sealed class ThresholdComplementRowsDocument : IScribeDocumentDefinitio
                         "at most one by minimality, so their cost is at most radius plus four, below the axis " +
                         "count. Thus every winning triple is minimal. A heaviest-axis exchange, a " +
                         "crossed trade, or replacement in a complementary row supplies a third incomparable " +
-                        "winner. The cases correspond to the placement of the four private axes."))), DescribeRole.Theorem)),
+                        "winner. The cases correspond to the placement of the four private axes."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("triple-weight"),
+                DeclarationHandle.Create(Module + ".triple_weight"),
+                H("Weight of three distinct axes"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The weight of a row of three distinct axes is the sum of their weights."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winner-of-triple-weight"),
+                DeclarationHandle.Create(Module + ".winner_of_triple_weight"),
+                H("Minimal winners of size three"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If all sets of size at most two lose, every winning row on three distinct axes is minimal."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("two-axis-row-pair-obstruction"),
+                DeclarationHandle.Create(Module + ".two_axis_row_pair_obstruction"),
+                H("A two-axis winner obstructs a larger companion"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A complete two-change listing cannot contain two complementary minimal winners and two further minimal winners that share one axis when one of the further winners has two axes and the other has more than two. Both further rows are distinct from the anchor containing the shared axis."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalThresholdObstruction")),
