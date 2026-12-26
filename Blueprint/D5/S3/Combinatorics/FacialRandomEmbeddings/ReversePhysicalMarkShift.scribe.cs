@@ -4,6 +4,12 @@ internal sealed class ReversePhysicalMarkShiftDocument : IScribeDocumentDefiniti
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Actual reverse-deficit count transport", H("Actual reverse-deficit count transport"), Blocks(
+            Describe.Lean(DescribeId.Create("mem-reverse-hist"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ReversePhysicalMarkShift.mem_reverseHist"),
+                H("Exact full physical histogram membership"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The feasible excess-five and excess-two counts satisfy both the literal fixed-excess bound and the available-site bound. This original helper is exposed only for direct reuse in the finite conditional probe rigidity theorem."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("reverse-balance"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ReversePhysicalMarkShift.reverse_balance"),
+                H("Exact physical count and excess balance"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every feasible count profile obeys the literal total site and fixed-excess identities. This original helper is exposed only for direct reuse in the finite conditional probe rigidity theorem."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("actual-reverse-hist-normalized"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ReversePhysicalMarkShift.actual_reverse_hist_normalized"),
                 H("The full high-excess physical histogram is normalized"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The protected literal inventory expansion is reindexed with both physical feasibility conditions retained, so the moment denominator remains the actual fixed-excess carrier coefficient even beyond the low-excess range."))), DescribeRole.Theorem),
