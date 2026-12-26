@@ -274,36 +274,11 @@ private theorem lifted_small_anchor_blocks_large_companion {k n r : ℕ}
   omega
 
 private theorem shared_core_comparison_iff {k : ℕ} {B S T : Finset (Fin k)} {z : Fin k}
-    (zB : z ∈ B) (zS : z ∉ S) (zT : z ∉ T) :
+    (zB : z ∈ B) (zT : z ∉ T) :
     towardComplement B (insert z S) (insert z T) ↔ towardComplement B S T := by
-  classical
-  have outside : ∀ U : Finset (Fin k), insert z U \ B = U \ B := by
-    intro U
-    ext x
-    simp only [mem_sdiff,mem_insert]
-    constructor
-    · rintro ⟨rfl | mem, notB⟩
-      · exact (notB zB).elim
-      · exact ⟨mem,notB⟩
-    · rintro ⟨mem,notB⟩
-      exact ⟨Or.inr mem,notB⟩
+  have outside : z ∉ T ∩ B := fun mem => zT (mem_inter.mp mem).1
   unfold towardComplement
-  rw [outside S, outside T]
-  constructor
-  · rintro ⟨incl,out⟩
-    refine ⟨?_,out⟩
-    intro x hx
-    obtain ⟨xt,xb⟩ := mem_inter.mp hx
-    have mem := mem_inter.mp (incl (mem_inter.mpr ⟨mem_insert_of_mem xt,xb⟩))
-    refine mem_inter.mpr ⟨(mem_insert.mp mem.1).resolve_left ?_,xb⟩
-    exact fun eq => zT (eq ▸ xt)
-  · rintro ⟨incl,out⟩
-    refine ⟨?_,out⟩
-    intro x hx
-    obtain ⟨xt,xb⟩ := mem_inter.mp hx
-    rcases mem_insert.mp xt with rfl | mem
-    · exact mem_inter.mpr ⟨mem_insert_self _ _, zB⟩
-    · exact mem_inter.mpr ⟨mem_insert_of_mem (mem_inter.mp (incl (mem_inter.mpr ⟨mem,xb⟩))).1,xb⟩
+  simp only [insert_inter_of_mem zB, insert_sdiff_of_mem _ zB, insert_subset_insert_iff outside]
 
 private theorem shared_core_triple_exchange {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
@@ -327,12 +302,12 @@ private theorem shared_core_triple_exchange {k n r : ℕ} {w : Fin k → ℕ} {q
   have zB := (mem_inter.mp zCore).1
   have fullA : (insert z A).card = 4 := by rw [card_insert_of_notMem zA,sizeA]
   have minW := reduced_triple_lifts width positive minimum minA fullA zW sizeW winW
-  have act := ac ∘ (shared_core_comparison_iff zB zA zC).mp
-  have cat := ca ∘ (shared_core_comparison_iff zB zC zA).mp
-  have awt := aw ∘ (shared_core_comparison_iff zB zA zW).mp
-  have wat := wa ∘ (shared_core_comparison_iff zB zW zA).mp
-  have cwt := cw ∘ (shared_core_comparison_iff zB zC zW).mp
-  have wct := wc ∘ (shared_core_comparison_iff zB zW zC).mp
+  have act := ac ∘ (shared_core_comparison_iff zB zC).mp
+  have cat := ca ∘ (shared_core_comparison_iff zB zA).mp
+  have awt := aw ∘ (shared_core_comparison_iff zB zW).mp
+  have wat := wa ∘ (shared_core_comparison_iff zB zA).mp
+  have cwt := cw ∘ (shared_core_comparison_iff zB zW).mp
+  have wct := wc ∘ (shared_core_comparison_iff zB zC).mp
   apply covering_anchors_avoid_three_incomparable rows complete bound minB minD cover bNe
     ![insert z A, insert z C, insert z W]
   · intro i
@@ -354,7 +329,7 @@ private theorem mixed_core_replacement {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (minB : minimalWinner w q B) (minD : minimalWinner w q D)
     (minC : minimalWinner w q ({z,t,x,c} : Finset (Fin k)))
     (tB : t ∈ B) (xB : x ∈ B) (dD : d ∈ D)
-    (cB : c ∉ B) (dB : d ∉ B)
+    (dB : d ∉ B)
     (zt : z ≠ t) (zx : z ≠ x) (tx : t ≠ x) (dc : d ≠ c)
     (loss : w z + w t + w x + w d < q) :
     ∃ W, minimalWinner w q W ∧ z ∈ W ∧ t ∉ W ∧
@@ -509,7 +484,7 @@ private theorem mixed_core_triples_obstruction {k n r : ℕ} {w : Fin k → ℕ}
       (against_outside (i := c) cB (by simp [C]) (by simp [W,zc.symm,tc.symm,xc.symm,dc.symm]))
       (against_outside (i := d) dB (by simp [W]) (by simp [C,zd.symm,td.symm,xd.symm,dc]))
   · obtain ⟨W,minW,zW,tW,u,uW,uB,uz,ut,ux⟩ := mixed_core_replacement minimum core minB
-      minD minC tB xB dD cB dB zt zx tx dc (Nat.lt_of_not_ge cross)
+      minD minC tB xB dD dB zt zx tx dc (Nat.lt_of_not_ge cross)
     have ua : u ≠ a := fun e => aB (e ▸ uB)
     have ub : u ≠ b := fun e => bB (e ▸ uB)
     have uc : u ≠ c := fun e => cB (e ▸ uB)
@@ -792,17 +767,29 @@ theorem common_axis_boundary_obstruction {k n r : ℕ}
     {w : Fin k → ℕ} {q : ℕ} (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    (width : k = r + 6) (rge : 3 ≤ r)
+    (width : k = r + 6) (positive : 1 ≤ r)
     (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → k + r ≤ carrierCost r S T)
     {A B C D : Finset (Fin k)} {z t : Fin k}
     (core : B ∩ D = {z}) (cover : B ∪ D = univ) (zt : z ≠ t)
-    (meet : A ∩ C = {z,t}) (aSize : 3 ≤ A.card) (cSize : 3 ≤ C.card)
+    (meet : A ∩ C = {z,t})
     (sizeSum : A.card + C.card = 8)
     (minA : minimalWinner w q A) (minB : minimalWinner w q B)
     (minC : minimalWinner w q C) (minD : minimalWinner w q D)
-    (acParity : A.card % 2 = C.card % 2)
     (bPar : B.card % 2 ≠ A.card % 2) (dPar : D.card % 2 ≠ A.card % 2) : False := by
   classical
+  have acParity : A.card % 2 = C.card % 2 := by omega
+  have sharedSize : (A ∩ C).card = 2 := by rw [meet, card_pair zt]
+  have rowSize {X Y : Finset (Fin k)} (size : (X ∩ Y).card = 2)
+      (sum : X.card + Y.card = 8) (minX : minimalWinner w q X)
+      (minY : minimalWinner w q Y) : 3 ≤ X.card := by
+    by_contra! small
+    have same : X ∩ Y = X := eq_of_subset_of_card_le inter_subset_left (by omega)
+    have equal := minimal_same_of_subset minY (same ▸ inter_subset_right) minX.1
+    rw [equal] at small sum
+    omega
+  have aSize := rowSize sharedSize sizeSum minA minC
+  have cSize := rowSize (by simpa only [inter_comm C A] using sharedSize)
+    (by omega) minC minA
   have smallCase {X Y : Finset (Fin k)} (meetXY : X ∩ Y = {z,t})
       (sizeX : X.card = 3) (sizeY : Y.card = 5)
       (minX : minimalWinner w q X) (minY : minimalWinner w q Y)
@@ -853,7 +840,7 @@ theorem common_axis_boundary_obstruction {k n r : ℕ}
   · exact smallCase (by rwa [inter_comm]) cSmall (by omega) minC minA bPar dPar
   have aFour : A.card = 4 := by omega
   have cFour : C.card = 4 := by omega
-  exact four_axis_rows_with_common_core_obstruction rows complete bound width (by omega)
+  exact four_axis_rows_with_common_core_obstruction rows complete bound width positive
     minimum core cover zt meet aFour cFour minA minB minC minD (by omega) (by omega)
 
 end D5.S3.Combinatorics.Polycubes.ThresholdCommonAxisRows

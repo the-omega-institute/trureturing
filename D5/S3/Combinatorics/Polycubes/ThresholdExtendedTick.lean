@@ -293,8 +293,8 @@ private theorem next_width_nested_obstruction {k n r : ℕ}
       have value : carrierCost r B D = k + r := by simp [carrierCost,cover,core]
       rw [costBD] at value
       simpa only [← value] using minimum
-    exact common_axis_boundary_obstruction rows complete bound width rge qMinimum core cover
-      zt meet (by omega) (by omega) (by omega) minA minB minC minD acParity bPar dPar
+    exact common_axis_boundary_obstruction rows complete bound width (by omega) qMinimum core cover
+      zt meet (by omega) minA minB minC minD bPar dPar
   · have notFull : ¬ univ ⊆ B ∪ D := fun all => cover (subset_antisymm (subset_univ _) all)
     obtain ⟨x,missing⟩ : ∃ x, x ∉ B ∪ D := by
       by_contra! all

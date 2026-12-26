@@ -51,8 +51,7 @@ internal sealed class ThresholdBoundaryTickDocument : IScribeDocumentDefinition
                         "family is nonempty, D is at least k, and r is odd with r at least three and k at " +
                         "most r + 5. For a tick n that is attainable at width r + 1 and distance D and is " +
                         "least among such ticks, GroupedFillTick.rectangle_tick_eq identifies the evaluator " +
-                        "with some n. The same n is therefore the real-score floor above. The argument leaves " +
-                        "the odd-radius range 3 ≤ r ≤ k − 6 open."))), DescribeRole.Theorem)),
+                        "with some n. The same n is therefore the real-score floor above."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairOptima")),

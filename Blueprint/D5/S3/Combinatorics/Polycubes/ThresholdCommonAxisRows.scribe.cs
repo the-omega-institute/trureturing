@@ -17,22 +17,26 @@ internal sealed class ThresholdCommonAxisRowsDocument : IScribeDocumentDefinitio
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Two minimal winning anchors cover the axes with exactly one common axis. The radius is at least three, " +
+                        "Two minimal winning anchors cover the axes with exactly one common axis. The radius is positive, " +
                         "the axis count is the radius plus six, and every minimal-winner pair has cost at least k + r. " +
                         "Two further minimal winners cannot both contain the anchor intersection, share exactly two axes, " +
                         "have four private axes in total, and have row-size parity opposite to both anchors. " +
                         "The same complete two-change listing is used for all of the rows.")),
                     Paragraph(Text(
-                        "When the two further rows each have size four, a winning exchange of residual triples " +
-                        "gives another minimal winner containing the common anchor axis. If a direct exchange loses, " +
-                        "a replacement winner can be used. The minimum pair cost forces such a winner to retain " +
-                        "the common axis when omitting it would leave at most one shared axis and a missing union axis. " +
-                        "The three pairwise incomparable rows then contradict the covering anchor comparison.")),
+                        "When both further rows have size four, remove the common anchor axis to get two triples. " +
+                        "If the private axes of the triples have the same distribution across the two anchor sides, " +
+                        "one of two crossed triples wins at the reduced quota. It lifts to a third minimal winner. " +
+                        "If the distributions differ, a winning direct exchange also lifts. If that exchange loses, " +
+                        "a larger anchor replacement wins. The pair-cost minimum forces a minimal winner inside " +
+                        "the replacement to retain the common axis, since omitting it leaves at most one shared " +
+                        "axis with a given row and leaves an axis outside their union. In each case three pairwise " +
+                        "incomparable rows contradict the covering-anchor comparison.")),
                     Paragraph(Text(
-                        "For sizes three and five, the smaller row contains the common anchor axis and one additional " +
-                        "axis from each side. A comparison with a third winner would force its equality with the smaller " +
-                        "row or with an anchor. A weight exchange therefore yields an incomparable third row or a proper " +
-                        "winning subset of the larger row."))), DescribeRole.Theorem)),
+                        "For sizes three and five, the smaller row contains the common anchor axis and one private " +
+                        "axis from each side. A comparison with another minimal winner containing the common axis " +
+                        "forces equality with the smaller row or an anchor. The weight exchange gives either a proper " +
+                        "winning subset of the larger row or a third minimal winner that retains the common axis by " +
+                        "the pair-cost minimum and is incomparable with both given rows."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),

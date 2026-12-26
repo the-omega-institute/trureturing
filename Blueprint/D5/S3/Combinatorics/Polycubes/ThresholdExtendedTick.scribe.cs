@@ -29,13 +29,17 @@ internal sealed class ThresholdExtendedTickDocument : IScribeDocumentDefinition
                         "two-change order. The resulting axis count is covered by the radius-plus-five theorem. " +
                         "With a common anchor axis the exchange obstruction excludes the remaining pairs.")),
                     Paragraph(Text(
-                        "For the wall-free rectangular model, number the bilateral axes and use the absolute margin gaps " +
-                        "as weights. The positive aligned sign selects the larger margin and selects the right margin " +
-                        "at a tie. For h equal to twice D minus the base capacity, the natural quota is the Int.toNat " +
-                        "conversion of floor((h + total weight + 1) / 2). The minimal winners give an inclusion cover " +
-                        "for the aligned feasible positive sets. With nonempty feasible signs, D at least k and an " +
-                        "attainable tick at width r + 1, the same formula gives the earliest such tick. " +
-                        "The odd-radius range 3 ≤ r ≤ k − 7 remains open."))), DescribeRole.Theorem)),
+                        "For a wall-free rectangle, number the k bilateral axes by a bijection from Fin k. " +
+                        "Use absolute margin gaps as weights. The positive aligned sign selects the larger margin " +
+                        "and selects the right margin at a tie. For h equal to twice D minus the base capacity, " +
+                        "the natural quota is the Int.toNat conversion of floor((h + total weight + 1) / 2). " +
+                        "The minimal winners are feasible positive sets and cover all feasible positive sets by inclusion. " +
+                        "Use one complete nonempty listing of these winners with at most two adjacent changes per " +
+                        "occupied membership column for the real grouped score and the grid evaluator. " +
+                        "Suppose the feasible sign family is nonempty, D is at least k, r is odd and at least three, " +
+                        "and k is at most r + 6. If some tick is attainable at width r + 1 and distance D, let n be " +
+                        "the least such tick. GroupedFillTick.rectangle_tick_eq identifies the grid evaluator with some n, " +
+                        "so n is the real-score floor above. The odd-radius range 3 ≤ r ≤ k − 7 remains open."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdBoundaryTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCommonAxisRows")),
