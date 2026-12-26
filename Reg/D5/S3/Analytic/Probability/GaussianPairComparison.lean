@@ -47,9 +47,10 @@ private def rejected : Realization sig :=
 private abbrev arena : Arena where
   signature := sig
   Law R := ∀ {d : ℕ} {a b : ℝ} (_ha : 0 < a) (_hb : 0 < b)
-    {f : Space d → ℝ} (_hf : Measurable f) (_hlo : ∀ x, 0 ≤ f x)
+    {f : Space d → ℝ} (_hlo : ∀ᵐ x ∂(volume : Measure (Space d)), 0 ≤ f x)
     (_hI : Integrable (fun x => f x * density d 1 1 x))
-    (_hs : ∀ x, f x.swap = f x) (_ht : ∀ (t : ℝ), 0 < t → ∀ x, f (t • x) = f x),
+    (_hs : ∀ᵐ x ∂(volume : Measure (Space d)), f x.swap = f x)
+    (_ht : ∀ (t : ℝ), 0 < t → ∀ᵐ x ∂(volume : Measure (Space d)), f (t • x) = f x),
     let m := 2*a*b/(a+b)
     (m/√(a*b))^d * mean d 1 1 f ≤ mean d (R.readout () () a) b f ∧
       mean d a b f ≤ (((a/√(a*b))^d + (b/√(a*b))^d)/2) * mean d 1 1 f
@@ -57,8 +58,8 @@ private abbrev arena : Arena where
 private theorem bad : ¬ arena.Law rejected := by
   intro H
   have h := (H (d := 1) (a := 1) (b := 1) (by norm_num) (by norm_num)
-    (f := fun _ => 1) measurable_const (by simp) one_integrable (fun _ => rfl)
-    (fun _ _ _ => rfl)).1
+    (f := fun _ => 1) (ae_of_all _ (by simp)) one_integrable (ae_of_all _ (fun _ => rfl))
+    (fun _ _ => ae_of_all _ (fun _ => rfl))).1
   change (2*1*1/(1+1)/√(1*1))^1 * mean 1 1 1 (fun _ => 1) ≤
     mean 1 0 1 (fun _ => 1) at h
   rw [unit_mean, zero_mean] at h
@@ -96,7 +97,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -181,27 +182,23 @@ private def actual : Realization sig :=
   realize sig (fun _ _ x => x) (fun e => nomatch e)
 
 private def rejected : Realization sig :=
-  realize sig (fun _ _ _ => 2) (fun e => nomatch e)
+  realize sig (fun _ _ _ => (-1)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := sig
   Law R := ∀ {d : ℕ} {r : ℝ} (_hr : |r| < 1)
-    {f : Space d → ℝ} (_hf : Measurable f) (_hlo : ∀ x, 0 ≤ f x) (_hhi : ∀ x, f x ≤ 1)
-    (_hs : ∀ x, f x.swap = f x),
-    (mean d (1+r) (1-r) f - mean d 1 1 f)^2 ≤
-      mean d 1 1 f * (1-mean d 1 1 f) *
-        (((1-r^2)⁻¹ ^ d + (1+(R.readout () () r)^2)⁻¹ ^ d)/2 - 1)
+    {f : Space d → ℝ} (_hf : MemLp f 2 (reference d))
+    (_hs : ∀ᵐ x ∂(volume : Measure (Space d)), f x.swap = f x),
+    (mean d (1 + R.readout () () r) (1-r) f - mean d 1 1 f)^2 ≤
+      mean d 1 1 (fun x => (f x - mean d 1 1 f)^2) *
+        (((1-r^2)⁻¹ ^ d + (1+r^2)⁻¹ ^ d)/2 - 1)
 
 private theorem bad : ¬ arena.Law rejected := by
   intro H
-  let f : Space 1 → ℝ := fun _ => 1/2
-  have h := H (d := 1) (r := 1/2) (by norm_num) (f := f) measurable_const
-    (by intro; norm_num [f]) (by intro; norm_num [f]) (fun _ => rfl)
-  change (mean 1 (1+1/2) (1-1/2) f - mean 1 1 1 f)^2 ≤
-    mean 1 1 1 f * (1-mean 1 1 1 f) * (((1-(1/2)^2)⁻¹ ^ 1 + (1+(2 : ℝ)^2)⁻¹ ^ 1)/2 - 1) at h
-  rw [show mean 1 1 1 f = 1/2 from unit_mean _] at h
-  norm_num at h
-  exact (not_lt_of_ge (sq_nonneg _)) (h.trans_lt (by norm_num))
+  have h := H (d := 1) (r := 0) (by norm_num) (f := fun _ => 1)
+    (memLp_const 1) (ae_of_all _ (fun _ => rfl))
+  change (mean 1 (1+(-1)) (1-0) (fun _ => 1) - mean 1 1 1 (fun _ => 1))^2 ≤ _ at h
+  norm_num [unit_mean, zero_mean] at h
 
 def source : Registration arena (type_of% @swap_covariance_bound) where
   actual := actual
@@ -235,7 +232,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "fn", "arg", "fn", "arg", "arg", "fn", "arg", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg", "fn", "fn", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

@@ -116,13 +116,15 @@ private theorem density_swap (d : ℕ) (a b : ℝ) (x : Space d) :
   ring
 
 private theorem mean_swap {d : ℕ} (a b : ℝ) (f : Space d → ℝ)
-    (hf : ∀ x, f x.swap = f x) : mean d a b f = mean d b a f := by
+    (hf : ∀ᵐ x ∂(volume : Measure (Space d)), f x.swap = f x) : mean d a b f = mean d b a f := by
   let e : Space d ≃ᵐ Space d := MeasurableEquiv.prodComm
   have hswap : MeasurePreserving e volume volume := Measure.measurePreserving_swap
   unfold mean
   rw [← hswap.integral_comp' (fun x => f x * density d a b x)]
   apply integral_congr_ae
-  exact ae_of_all _ fun x => by change f x.swap * density d a b x.swap = _; rw [hf, density_swap]
+  filter_upwards [hf] with x hx
+  change f x.swap * density d a b x.swap = _
+  rw [hx, density_swap]
 
 private theorem density_same_scale {d : ℕ} {a : ℝ} (ha : 0 < a) (x : Space d) :
     density d a a x = a⁻¹ ^ d * density d 1 1 ((√a)⁻¹ • x) := by
@@ -137,13 +139,16 @@ private theorem density_same_scale {d : ℕ} {a : ℝ} (ha : 0 < a) (x : Space d
   rw [he, show energy x.2 / (2*a) = a⁻¹ * energy x.2 / (2*1) by field_simp, hn, mul_pow]
   ring
 
+/-- The isotropic reference law on the two coordinate blocks. -/
+def reference (d : ℕ) : Measure (Space d) :=
+  volume.withDensity fun x => ENNReal.ofReal (density d 1 1 x)
+
 private theorem weighted_same_scale {d : ℕ} {a : ℝ} (ha : 0 < a) (f : Space d → ℝ)
-    (hf : ∀ (t : ℝ), 0 < t → ∀ x, f (t • x) = f x) :
-    (fun x => f x * density d a a x) =
+    (hf : ∀ (t : ℝ), 0 < t → ∀ᵐ x ∂(volume : Measure (Space d)), f (t • x) = f x) :
+    (fun x => f x * density d a a x) =ᵐ[volume]
       fun x => a⁻¹ ^ d * (fun y => f y * density d 1 1 y) ((√a)⁻¹ • x) := by
-  funext x
-  dsimp only
-  rw [density_same_scale ha, hf _ (inv_pos.2 (Real.sqrt_pos.2 ha)) x, mul_left_comm]
+  filter_upwards [hf _ (inv_pos.2 (Real.sqrt_pos.2 ha))] with x hx
+  rw [density_same_scale ha, hx, mul_left_comm]
 
 private instance volume_block_haar (d : ℕ) :
     Measure.IsAddHaarMeasure (volume : Measure (Space d)) := by
@@ -151,11 +156,11 @@ private instance volume_block_haar (d : ℕ) :
   exact inferInstanceAs (Measure.IsAddHaarMeasure ((volume : Measure (Fin d → ℝ)).prod volume))
 
 private theorem mean_same_scale {d : ℕ} {a : ℝ} (ha : 0 < a) (f : Space d → ℝ)
-    (hf : ∀ (t : ℝ), 0 < t → ∀ x, f (t • x) = f x) :
+    (hf : ∀ (t : ℝ), 0 < t → ∀ᵐ x ∂(volume : Measure (Space d)), f (t • x) = f x) :
     mean d a a f = mean d 1 1 f := by
   have hs : 0 < √a := Real.sqrt_pos.2 ha
   have he := weighted_same_scale ha f hf
-  rw [mean, he, integral_const_mul,
+  rw [mean, integral_congr_ae he, integral_const_mul,
     Measure.integral_comp_inv_smul_of_nonneg volume (fun y => f y * density d 1 1 y)
       (hR := hs.le)]
   rw [Module.finrank_prod, Module.finrank_fin_fun, ← two_mul, pow_mul, Real.sq_sqrt ha.le,
@@ -163,10 +168,10 @@ private theorem mean_same_scale {d : ℕ} {a : ℝ} (ha : 0 < a) (f : Space d �
   rfl
 
 private theorem integrable_same_scale {d : ℕ} {a : ℝ} (ha : 0 < a) (f : Space d → ℝ)
-    (hf : ∀ (t : ℝ), 0 < t → ∀ x, f (t • x) = f x)
+    (hf : ∀ (t : ℝ), 0 < t → ∀ᵐ x ∂(volume : Measure (Space d)), f (t • x) = f x)
     (hI : Integrable (fun x => f x * density d 1 1 x)) :
     Integrable (fun x => f x * density d a a x) := by
-  rw [weighted_same_scale ha f hf]
+  rw [integrable_congr (weighted_same_scale ha f hf)]
   exact (hI.comp_smul (inv_ne_zero (Real.sqrt_pos.2 ha).ne')).const_mul _
 
 private theorem normalizer_compare {a b v : ℝ} (ha : 0 < a) (hb : 0 < b) (hv : 0 < v) :
@@ -241,26 +246,33 @@ private theorem local_compare {d : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x
 
 /-- Compare a swap-invariant, positively scale-invariant observable with its isotropic mean. -/
 theorem scale_swap_bounds {d : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    {f : Space d → ℝ} (hf : Measurable f) (hlo : ∀ x, 0 ≤ f x)
+    {f : Space d → ℝ} (hlo : ∀ᵐ x ∂(volume : Measure (Space d)), 0 ≤ f x)
     (hI : Integrable (fun x => f x * density d 1 1 x))
-    (hs : ∀ x, f x.swap = f x)
-    (ht : ∀ (t : ℝ), 0 < t → ∀ x, f (t • x) = f x) :
+    (hs : ∀ᵐ x ∂(volume : Measure (Space d)), f x.swap = f x)
+    (ht : ∀ (t : ℝ), 0 < t → ∀ᵐ x ∂(volume : Measure (Space d)), f (t • x) = f x) :
     let m := 2*a*b/(a+b)
     (m/√(a*b))^d * mean d 1 1 f ≤ mean d a b f ∧
       mean d a b f ≤ (((a/√(a*b))^d + (b/√(a*b))^d)/2) * mean d 1 1 f := by
   let m := 2*a*b/(a+b)
   change (m/√(a*b))^d * mean d 1 1 f ≤ _ ∧ _ ≤ _
   have hm : 0 < m := by dsimp [m]; positivity
+  have hf : AEMeasurable f volume := by
+    have h := hI.aestronglyMeasurable.aemeasurable.div
+      (measurable_density d 1 1).aemeasurable
+    have heq : (fun x => f x * density d 1 1 x / density d 1 1 x) = f := by
+      funext x
+      exact mul_div_cancel_right₀ (f x) (positive zero_lt_one zero_lt_one x).ne'
+    exact heq ▸ h
   let g (u v : ℝ) (x : Space d) := f x * density d u v x
   have ig (u : ℝ) (hu : 0 < u) : Integrable (g u u) := integrable_same_scale hu f ht hI
   have ig_mixed (u v : ℝ) (hu : 0 < u) (hv : 0 < v) : Integrable (g u v) := by
     have hU := (((ig u hu).const_mul ((u/√(u*v))^d)).add
       ((ig v hv).const_mul ((v/√(u*v))^d)))
-    refine hU.mono' (hf.mul (measurable_density d u v)).aestronglyMeasurable ?_
-    refine ae_of_all _ fun x => ?_
-    have hnon : 0 ≤ g v u x := mul_nonneg (hlo x) (positive hv hu x).le
-    have hnn : 0 ≤ g u v x := mul_nonneg (hlo x) (positive hu hv x).le
-    have h := mul_le_mul_of_nonneg_left (local_compare hu hv x).2 (hlo x)
+    refine hU.mono' (hf.mul (measurable_density d u v).aemeasurable).aestronglyMeasurable ?_
+    filter_upwards [hlo] with x hx
+    have hnon : 0 ≤ g v u x := mul_nonneg hx (positive hv hu x).le
+    have hnn : 0 ≤ g u v x := mul_nonneg hx (positive hu hv x).le
+    have h := mul_le_mul_of_nonneg_left (local_compare hu hv x).2 hx
     change ‖g u v x‖ ≤ (u/√(u*v))^d * g u u x + (v/√(u*v))^d * g v v x
     rw [Real.norm_of_nonneg hnn]
     dsimp [g] at *
@@ -272,22 +284,22 @@ theorem scale_swap_bounds {d : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     ring
   have hT (v : ℝ) (hv : 0 < v) : (∫ x, g v v x) = mean d 1 1 f :=
     mean_same_scale hv f ht
-  have hlow : ∀ x : Space d,
+  have hlow : ∀ᵐ x ∂(volume : Measure (Space d)),
       (m/√(a*b))^d * g m m x ≤ (g a b x + g b a x)/2 := by
-    intro x
-    have h := mul_le_mul_of_nonneg_left (local_compare ha hb x).1 (hlo x)
+    filter_upwards [hlo] with x hx
+    have h := mul_le_mul_of_nonneg_left (local_compare ha hb x).1 hx
     convert h using 1 <;> dsimp [g] <;> ring
-  have hhigh : ∀ x : Space d, (g a b x + g b a x)/2 ≤
+  have hhigh : ∀ᵐ x ∂(volume : Measure (Space d)), (g a b x + g b a x)/2 ≤
       ((a/√(a*b))^d * g a a x + (b/√(a*b))^d * g b b x)/2 := by
-    intro x
-    have h := mul_le_mul_of_nonneg_left (local_compare ha hb x).2 (hlo x)
+    filter_upwards [hlo] with x hx
+    have h := mul_le_mul_of_nonneg_left (local_compare ha hb x).2 hx
     convert h using 1 <;> dsimp [g] <;> ring
   constructor
-  · have h := integral_mono ((ig m hm).const_mul ((m/√(a*b))^d))
+  · have h := integral_mono_ae ((ig m hm).const_mul ((m/√(a*b))^d))
       (((ig_mixed a b ha hb).add (ig_mixed b a hb ha)).div_const 2) hlow
     erw [integral_const_mul, hT _ hm, hS] at h
     exact h
-  · have h := integral_mono (((ig_mixed a b ha hb).add (ig_mixed b a hb ha)).div_const 2)
+  · have h := integral_mono_ae (((ig_mixed a b ha hb).add (ig_mixed b a hb ha)).div_const 2)
       ((((ig a ha).const_mul ((a/√(a*b))^d)).add
         ((ig b hb).const_mul ((b/√(a*b))^d))).div_const 2) hhigh
     erw [hS, integral_div,
@@ -376,9 +388,6 @@ theorem mixed_integral (d : ℕ) {r s : ℝ} (hr : |r| < 1) (hs : |s| < 1) :
   simp_rw [mixed_factorization hr hs]
   rw [integral_const_mul, normalized hu hv, mul_one]
 
-
-private def reference (d : ℕ) : Measure (Space d) :=
-  volume.withDensity fun x => ENNReal.ofReal (density d 1 1 x)
 
 private theorem ref_meas (d : ℕ) :
     Measurable (fun x => ENNReal.ofReal (density d 1 1 x)) :=
@@ -485,20 +494,35 @@ private theorem ratio_weighted {d : ℕ} (r : ℝ) (f : Space d → ℝ) :
   rw [ref_integral, mean, mean]
   simp_rw [mul_assoc, density_ratio_cancel]
 
-/-- A symmetric likelihood ratio gives a squared covariance bound for bounded observables. -/
+private theorem sym_ratio_variance {d : ℕ} {r : ℝ} (hr : |r| < 1) :
+    variance (fun x => (1/2 : ℝ) * (ratio d r x + ratio d (-r) x)) (reference d) =
+      ((1-r^2)⁻¹ ^ d + (1+r^2)⁻¹ ^ d)/2 - 1 := by
+  let μ := reference d
+  have hneg : |-r| < 1 := by simpa using hr
+  have hrp : MemLp (ratio d r) 2 μ := ratio_lp hr
+  have hrn : MemLp (ratio d (-r)) 2 μ := ratio_lp hneg
+  have hcov : covariance (ratio d r) (ratio d (-r)) μ = (1+r^2)⁻¹ ^ d - 1 := by
+    rw [covariance_eq_sub hrp hrn]
+    change (∫ x, ratio d r x * ratio d (-r) x ∂μ) -
+      (∫ x, ratio d r x ∂μ) * (∫ x, ratio d (-r) x ∂μ) = _
+    rw [ratio_mixed hr hneg, ratio_expectation hr, ratio_expectation hneg,
+      mul_one, pow_two, mul_neg, sub_neg_eq_add]
+  rw [variance_const_mul, variance_fun_add hrp hrn, variance_ratio hr, variance_ratio hneg,
+    hcov, neg_mul_neg, pow_two]
+  ring
+
+/-- The squared change of mean is controlled by the observable and likelihood variances. -/
 theorem swap_covariance_bound {d : ℕ} {r : ℝ} (hr : |r| < 1)
-    {f : Space d → ℝ} (hf : Measurable f) (hlo : ∀ x, 0 ≤ f x) (hhi : ∀ x, f x ≤ 1)
-    (hs : ∀ x, f x.swap = f x) :
+    {f : Space d → ℝ} (hf2 : MemLp f 2 (reference d))
+    (hs : ∀ᵐ x ∂(volume : Measure (Space d)), f x.swap = f x) :
     (mean d (1+r) (1-r) f - mean d 1 1 f)^2 ≤
-      mean d 1 1 f * (1-mean d 1 1 f) *
+      mean d 1 1 (fun x => (f x - mean d 1 1 f)^2) *
         (((1-r^2)⁻¹ ^ d + (1+r^2)⁻¹ ^ d)/2 - 1) := by
   let μ := reference d
   let g (x : Space d) := (1/2 : ℝ) * (ratio d r x + ratio d (-r) x)
   have hneg : |-r| < 1 := by simpa using hr
   have hrp : MemLp (ratio d r) 2 μ := ratio_lp hr
   have hrn : MemLp (ratio d (-r)) 2 μ := ratio_lp hneg
-  have hf2 : MemLp f 2 μ :=
-    memLp_of_bounded (ae_of_all _ fun x => ⟨hlo x,hhi x⟩) hf.aestronglyMeasurable _
   have hg2 : MemLp g 2 μ := (hrp.add hrn).const_mul _
   have heg : ∫ x, g x ∂μ = 1 := by
     rw [show g = fun x => (1/2 : ℝ) * (ratio d r x + ratio d (-r) x) from rfl,
@@ -517,24 +541,8 @@ theorem swap_covariance_bound {d : ℕ} {r : ℝ} (hr : |r| < 1)
     erw [integral_const_mul, integral_add (hf2.integrable_mul hrp) (hf2.integrable_mul hrn),
       ratio_weighted, ratio_weighted, hems]
     ring
-  have hgvar : variance g μ =
-      ((1-r^2)⁻¹ ^ d + (1+r^2)⁻¹ ^ d)/2 - 1 := by
-    have hcov : covariance (ratio d r) (ratio d (-r)) μ = (1+r^2)⁻¹ ^ d - 1 := by
-      rw [covariance_eq_sub hrp hrn]
-      change (∫ x, ratio d r x * ratio d (-r) x ∂μ) -
-        (∫ x, ratio d r x ∂μ) * (∫ x, ratio d (-r) x ∂μ) = _
-      rw [ratio_mixed hr hneg, ratio_expectation hr, ratio_expectation hneg,
-        mul_one, pow_two, mul_neg, sub_neg_eq_add]
-    rw [show g = fun x => (1/2 : ℝ) * (ratio d r x + ratio d (-r) x) from rfl,
-      variance_const_mul, variance_fun_add hrp hrn, variance_ratio hr, variance_ratio hneg,
-      hcov, neg_mul_neg, pow_two]
-    ring
-  have hfvar : variance f μ ≤ mean d 1 1 f * (1-mean d 1 1 f) := by
-    have hb := variance_le_sub_mul_sub
-      (μ := μ) (ae_of_all _ fun x => (show f x ∈ Set.Icc 0 1 from ⟨hlo x,hhi x⟩))
-      hf.aemeasurable
-    have hb' : variance f μ ≤ (1-(∫ x, f x ∂μ)) * ((∫ x, f x ∂μ)-0) := hb
-    rwa [hef, sub_zero, mul_comm] at hb'
+  have hgvar : variance g μ = ((1-r^2)⁻¹ ^ d + (1+r^2)⁻¹ ^ d)/2 - 1 :=
+    sym_ratio_variance hr
   have hcov : covariance f g μ = mean d (1+r) (1-r) f - mean d 1 1 f := by
     rw [covariance_eq_sub hf2 hg2]
     change (∫ x, f x*g x ∂μ) - (∫ x, f x ∂μ) * (∫ x, g x ∂μ) = _
@@ -543,9 +551,14 @@ theorem swap_covariance_bound {d : ℕ} {r : ℝ} (hr : |r| < 1)
     (hg2.sub (memLp_const (∫ x, g x ∂μ)))
   change (covariance f g μ)^2 ≤
     (∫ x, (f x - (∫ y, f y ∂μ))^2 ∂μ) * (∫ x, (g x - (∫ y, g y ∂μ))^2 ∂μ) at hCS
-  rw [← variance_eq_integral hf.aemeasurable, ← variance_eq_integral hg2.aemeasurable, hcov] at hCS
+  rw [← variance_eq_integral hf2.aemeasurable, ← variance_eq_integral hg2.aemeasurable, hcov] at hCS
   rw [hgvar] at hCS
-  exact hCS.trans (mul_le_mul_of_nonneg_right hfvar (by rw [← hgvar]; exact variance_nonneg _ _))
+  have hvar_exact :
+      variance f μ = mean d 1 1 (fun x => (f x - mean d 1 1 f)^2) := by
+    rw [variance_eq_integral hf2.aemeasurable, hef]
+    exact ref_integral _
+  change (mean d (1+r) (1-r) f - mean d 1 1 f)^2 ≤ variance f μ * _ at hCS
+  rwa [hvar_exact] at hCS
 
 end
 end D5.S3.Analytic.Probability.GaussianPairComparison
