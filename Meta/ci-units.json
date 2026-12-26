@@ -76,6 +76,7 @@
     "Meta/compiler-ready/mise.toml",
     "Meta/omega-official-report/mise.toml",
     "Meta/omega-result-collection/mise.toml",
+    "Meta/omega-worker-artifacts/mise.toml",
     "Meta/omega-worker-charge/mise.toml",
     "Meta/omega-worker-seal/mise.toml",
     "Meta/omega-worker-environment/mise.toml",
