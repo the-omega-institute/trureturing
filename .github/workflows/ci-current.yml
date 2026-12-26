@@ -169,6 +169,9 @@ jobs:
           if grep -zEq '^\.github/(scripts/(test-)?release-asset-cleanup\.py|workflows/(ci-current|ci-report-deployment)\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-release-asset-cleanup.py
           fi
+          if grep -zEq '^\.github/(scripts/(test-)?(truth-mirror|read-module-reports)\.py|workflows/(truth-release-publish|ci-current)\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+            python3 -B .github/scripts/test-truth-mirror.py
+          fi
           if [[ "$GENERATION_TESTS" == true ]]; then (
             fixture_path="$GITHUB_WORKSPACE/build/report-release-test-fixture/tests/fixtures:$GITHUB_WORKSPACE/.github/scripts"
             workspace="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/final-report-seed exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"

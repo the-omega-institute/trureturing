@@ -42,14 +42,13 @@ class PublicMirror(unittest.TestCase):
         self.archive = self.tag + ".tar.gz"
         self.record = dict(source_commit=self.source, source_tree=self.tree, producer_commit=self.producer,
                            release_digest=mirror.release_digest(self.tag), schema="truth-release-publication.v1")
-        self.files = {"DAG.md": b"DAG", mirror.RECORD: json.dumps(self.record).encode()}
-        snapshot = json.dumps({"dag_md_sha256": digest(self.files["DAG.md"])}).encode()
+        record = json.dumps(self.record).encode()
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode="w:gz") as bundle:
-            info = tarfile.TarInfo("./source-snapshot.v1.json")
-            info.size = len(snapshot)
-            bundle.addfile(info, io.BytesIO(snapshot))
-        self.files[self.archive] = raw.getvalue()
+            info = tarfile.TarInfo("./" + mirror.RECORD)
+            info.size = len(record)
+            bundle.addfile(info, io.BytesIO(record))
+        self.files = {self.archive: raw.getvalue(), mirror.RECORD: record}
         self.candidate = dict(id=20, tag_name=self.tag, draft=False, prerelease=False,
                               published_at="2026-11-29T11:20:00Z", name="", body="",
                               assets=[dict(name=k, digest=digest(v), size=len(v), state="uploaded")
@@ -194,7 +193,7 @@ class PublicMirror(unittest.TestCase):
         self.assert_publish_commands("graphql", "create", "upload", "edit")
         self.assertNotIn("--target", calls[1])
         self.assertEqual(calls[1][3], self.tag)
-        self.assertEqual(set(calls[2][4:7]), {self.assets / name for name in self.files})
+        self.assertEqual(set(calls[2][4:6]), {self.assets / name for name in self.files})
         self.assertIn("--latest=false", calls[3])
 
     def test_resume_draft_checks_assets_independently_of_tag_target(self):
@@ -206,8 +205,8 @@ class PublicMirror(unittest.TestCase):
         self.candidate["assets"][0].update(state="starter", digest=None, size=0)
         *_, delete, upload, _ = self.publish()
         self.assert_publish_commands("graphql", "rest", "delete-asset", "upload", "edit")
-        self.assertEqual(delete[4], "DAG.md")
-        self.assertEqual(upload[4:5], [self.assets / "DAG.md"])
+        self.assertEqual(delete[4], self.archive)
+        self.assertEqual(upload[4:5], [self.assets / self.archive])
         self.candidate["assets"][1]["digest"] = digest(b"wrong")
         with self.assertRaisesRegex(ValueError, "conflicting asset"):
             self.publish()
@@ -330,8 +329,8 @@ class PublicMirror(unittest.TestCase):
         self.assertEqual(len(self.writes), 1)
         self.assertEqual(self.writes[0]["make_latest"], "true")
         self.assertEqual(self.writes[0]["target_commitish"], "dev")
-        self.assertEqual(self.candidate["name"], "Truth and DAG · 2026-11-29 · aaaaaaaa")
-        for path in ("DAG.md", mirror.RECORD, self.archive, f"lean-modules-{self.source}-report"):
+        self.assertEqual(self.candidate["name"], "Truth · 2026-11-29 · aaaaaaaa")
+        for path in (mirror.RECORD, self.archive, f"lean-modules-{self.source}-report"):
             self.assertIn(path, self.candidate["body"])
 
     def test_recover_existing_mirror_from_other_products(self):
@@ -529,13 +528,36 @@ class PublicMirror(unittest.TestCase):
                 mirror.fetch_asset(self.candidate, self.archive, self.assets)
         curl.assert_called_once()
 
-    def test_mirror_dag_must_match_snapshot_even_with_new_github_digest(self):
-        self.files["DAG.md"] = b"bad"
-        with self.assertRaisesRegex(ValueError, "release digest"):
+    def test_archive_needs_one_publication_record(self):
+        path = self.assets / self.archive
+        record = self.files[mirror.RECORD]
+        for count in (0, 2, 1):
+            with tarfile.open(path, "w:gz") as bundle:
+                for _ in range(count):
+                    info = tarfile.TarInfo(mirror.RECORD)
+                    info.size = len(record)
+                    bundle.addfile(info, io.BytesIO(record))
+            if count == 1:
+                self.assertEqual(mirror.record_digest(path, record), digest(record)[7:])
+            else:
+                with self.assertRaisesRegex(ValueError, "publication record"):
+                    mirror.record_digest(path, record)
+        self.assertFalse(self.writes)
+
+    def test_earlier_mirror_allows_unrelated_extra_assets(self):
+        self.candidate["assets"].append(dict(name="legacy.txt", state="uploaded"))
+        self.assertEqual(self.verify()["source"], self.source)
+
+    def test_public_record_must_match_the_attested_layer(self):
+        value = self.verify()
+        self.assertEqual(value["record_sha256"], digest(self.files[mirror.RECORD])[7:])
+        alternate = self.files[mirror.RECORD].replace(b'", "', b'",\n"', 1)
+        self.assertNotEqual(alternate, self.files[mirror.RECORD])
+        self.files[mirror.RECORD] = alternate
+        self.candidate["assets"][1].update(digest=digest(alternate), size=len(alternate))
+        with self.assertRaisesRegex(ValueError, "record differs"):
             self.verify()
-        self.candidate["assets"][0]["digest"] = digest(b"bad")
-        with self.assertRaisesRegex(ValueError, "DAG differs"):
-            self.verify()
+        self.assertFalse(self.writes)
 
     def test_assets_changed_after_verification(self):
         values = self.verify()
