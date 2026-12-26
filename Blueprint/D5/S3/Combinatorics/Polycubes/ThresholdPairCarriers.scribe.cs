@@ -11,6 +11,23 @@ internal sealed class ThresholdPairCarriersDocument : IScribeDocumentDefinition
         "Threshold weights and a two-change row order obstruct prescribed intersections and unions.",
         H("Unions and intersections of optimal threshold row pairs"),
         Blocks(
+            Describe.Lean(DescribeId.Create("nested-carrier-cardinality"),
+                DeclarationHandle.Create(Module + ".card_pair_optima_of_nested_carriers"),
+                H("The exchange rate between the two carriers"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For equal-cost pairs with oppositely nested carriers, the number of axes gained by the union is the radius times the number lost from the intersection."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("singleton-carriers-obstruction"),
+                DeclarationHandle.Create(Module + ".singleton_carriers_impossible"),
+                H("One-axis changes give the twinned-row obstruction"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Take a complete nonempty listing of minimal winners with at most two adjacent " +
+                    "changes per axis. Suppose two row pairs have oppositely nested unions and intersections, " +
+                    "the first pair's intersection adds one axis to the second intersection, and each row " +
+                    "of the first pair has one axis outside the other. Each of the two anchor rows has size " +
+                    "parity opposite to the first row. The first pair would then give twinned minimal winners " +
+                    "over the second intersection, a configuration forbidden in the common row order."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("carrier-cost"), DeclarationHandle.Create(Module + ".carrierCost"),
                 H("Cost of two rows"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(

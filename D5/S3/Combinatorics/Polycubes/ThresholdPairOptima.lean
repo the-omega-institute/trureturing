@@ -154,7 +154,7 @@ def oppositeParityPairsAtCost {k r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
     carrierCost r A C = target ∧ carrierCost r B D = target ∧
     A.card % 2 = C.card % 2 ∧ B.card % 2 = D.card % 2 ∧ A.card % 2 ≠ B.card % 2
 
-private theorem small_radius_for_crossing_optima {k n r : ℕ}
+private theorem lower_bound_for_crossing_optima {k n r lower : ℕ}
     (w : Fin k → ℕ) (q target : ℕ) (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
@@ -162,7 +162,9 @@ private theorem small_radius_for_crossing_optima {k n r : ℕ}
     (cross : ∀ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D →
       A ≠ C ∧ B ≠ D ∧ A ∩ C ⊆ B ∪ D ∧ B ∩ D ⊆ A ∪ C)
     (existsOptima : ∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D)
-    (hr : 3 ≤ r) : r + 5 ≤ k := by
+    (hr : 3 ≤ r)
+    (nested : ∀ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D →
+      A ≠ C → A ∪ C ⊆ B ∪ D → B ∩ D ⊂ A ∩ C → lower ≤ k) : lower ≤ k := by
   classical
   let pool := (univ : Finset (Fin 4 → Finset (Fin k))).filter fun P =>
     oppositeParityPairsAtCost (r := r) w q target (P 0) (P 1) (P 2) (P 3)
@@ -232,12 +234,11 @@ private theorem small_radius_for_crossing_optima {k n r : ℕ}
       have icLt := Nat.mul_lt_mul_of_pos_left (lt_of_le_of_ne ic h) (by omega : 0 < r)
       omega
     exact imposs (eq_of_subset_of_card_le u ucEq.ge) (eq_of_subset_of_card_le i icEq.ge)
-  have opposite (u : A ∪ C ⊆ B ∪ D) (i : B ∩ D ⊆ A ∩ C) : r + 5 ≤ k := by
+  have opposite (u : A ∪ C ⊆ B ∪ D) (i : B ∩ D ⊆ A ∩ C) : lower ≤ k := by
     by_cases he : B ∩ D = A ∩ C
     · exact (same_direction u (by rw [he])).elim
-    exact threshold_narrow_radius_for_nested_pair_gap w q rows complete bound A B C D acNe
-      u (Finset.ssubset_iff_subset_ne.mpr ⟨i, he⟩) (aVal.trans bVal.symm)
-      acPar abPar.symm unequalBD aMin bMin cMin dMin hr
+    exact nested A B C D ⟨aMin, bMin, cMin, dMin, aVal, bVal, acPar, bdPar, abPar⟩
+      acNe u (Finset.ssubset_iff_subset_ne.mpr ⟨i, he⟩)
   rcases ordered with ⟨u | u, i | i⟩
   · exact (same_direction u i).elim
   · exact opposite u i
@@ -246,9 +247,8 @@ private theorem small_radius_for_crossing_optima {k n r : ℕ}
         have hc := aVal.trans bVal.symm
         simp only [carrierCost, eq] at hc
         omega)).symm eq).elim
-    exact threshold_narrow_radius_for_nested_pair_gap w q rows complete bound B A D C bdNe
-      u (Finset.ssubset_iff_subset_ne.mpr ⟨i, eq⟩) (bVal.trans aVal.symm)
-      bdPar abPar unequalAC bMin aMin dMin cMin hr
+    exact nested B A D C ⟨bMin, aMin, dMin, cMin, bVal, aVal, bdPar, acPar, abPar.symm⟩
+      bdNe u (Finset.ssubset_iff_subset_ne.mpr ⟨i, eq⟩)
   · have uc := card_le_card u
     have ic := card_le_card i
     have icw := Nat.mul_le_mul_left r ic
@@ -262,6 +262,22 @@ private theorem small_radius_for_crossing_optima {k n r : ℕ}
     exact (imposs (eq_of_subset_of_card_le u ucEq.ge).symm
       (eq_of_subset_of_card_le i icEq.ge).symm).elim
 
+
+
+private theorem small_radius_for_crossing_optima {k n r : ℕ}
+    (w : Fin k → ℕ) (q target : ℕ) (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T)
+    (cross : ∀ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D →
+      A ≠ C ∧ B ≠ D ∧ A ∩ C ⊆ B ∪ D ∧ B ∩ D ⊆ A ∪ C)
+    (existsOptima : ∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D)
+    (hr : 3 ≤ r) : r + 5 ≤ k :=
+  lower_bound_for_crossing_optima w q target rows complete bound minimum cross existsOptima hr
+    (fun A B C D ⟨aMin, bMin, cMin, dMin, aVal, bVal, acPar, bdPar, abPar⟩ acNe u i =>
+      threshold_narrow_radius_for_nested_pair_gap w q rows complete bound A B C D acNe u i
+        (aVal.trans bVal.symm) acPar abPar.symm (by simpa only [← bdPar] using abPar.symm)
+        aMin bMin cMin dMin hr)
 
 
 private def columnCost (r : ℕ) (a c : Bool) : ℕ :=
@@ -576,5 +592,21 @@ theorem small_radius_for_opposite_parity_minimal_winner_pairs {k n r : ℕ}
   small_radius_for_crossing_optima w q target rows complete bound minimum
     (fun A B C D opt => opposite_parity_optima_cross w q target rows complete bound
       minimum A B C D opt (by omega) odd) existsOptima hr
+
+
+/-- A lower bound for oppositely nested carriers also bounds the axis count of
+two optimal pairs from opposite parities. -/
+theorem lower_bound_for_opposite_parity_minimal_winner_pairs {k n r lower : ℕ}
+    (w : Fin k → ℕ) (q target : ℕ) (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T)
+    (existsOptima : ∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D)
+    (hr : 3 ≤ r) (odd : r % 2 = 1)
+    (nested : ∀ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D →
+      A ≠ C → A ∪ C ⊆ B ∪ D → B ∩ D ⊂ A ∩ C → lower ≤ k) : lower ≤ k :=
+  lower_bound_for_crossing_optima w q target rows complete bound minimum
+    (fun A B C D opt => opposite_parity_optima_cross w q target rows complete bound
+      minimum A B C D opt (by omega) odd) existsOptima hr nested
 
 end D5.S3.Combinatorics.Polycubes.ThresholdPairOptima
