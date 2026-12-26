@@ -33,13 +33,13 @@ private def input (r : Row) : Fin 2 → Affine :=
 private def outputs (c : Circuit) (r : Row) : Affine × Affine :=
   (c.1.eval (input r), c.2.eval (input r))
 
-private def matches (c : Circuit) : Finset Row :=
+private def matchingRows (c : Circuit) : Finset Row :=
   Finset.univ.filter fun r =>
     (affineCode (outputs c r).1, affineCode (outputs c r).2) = reference r
 
 /-- A row contributes one only when both entire words agree. -/
 def score (c : Circuit) : Nat :=
-  (matches c).card
+  (matchingRows c).card
 
 private def axisShifts (i : Fin 3) (out : Affine × Affine) : Mode :=
   ((axisPair i out.1).2, (axisPair i out.2).2)
@@ -59,21 +59,24 @@ private def representative (b : Bool) : Row :=
 private def bucket (b : Bool) (m : Mode) : Finset Row :=
   Finset.univ.filter fun r => lowBand r = b ∧ referenceAxis 1 r = m
 
-private theorem match_axis {c : Circuit} {r : Row} (hr : r ∈ matches c) (i : Fin 3) :
+private theorem match_axis {c : Circuit} {r : Row} (hr : r ∈ matchingRows c) (i : Fin 3) :
     axisShifts i (outputs c r) = referenceAxis i r := by
+  unfold matchingRows at hr
   have h := (Finset.mem_filter.mp hr).2
-  have h₀ := congrArg Prod.fst h
-  have h₁ := congrArg Prod.snd h
-  change affineCode (outputs c r).1 = (reference r).1 at h₀
-  change affineCode (outputs c r).2 = (reference r).2 at h₁
-  unfold referenceAxis axisShifts
-  simp only [← h₀, ← h₁, affineCode.symm_apply_apply]
+  have h₀ : affineCode (outputs c r).1 = (reference r).1 :=
+    congrArg (fun w : Word × Word => w.1) h
+  have h₁ : affineCode (outputs c r).2 = (reference r).2 :=
+    congrArg (fun w : Word × Word => w.2) h
+  simp only [referenceAxis, ← h₀, ← h₁, affineCode.symm_apply_apply]
 
 private theorem output_axis_congr (c : Circuit) (i : Fin 3) (r s : Row)
     (h : ∀ v, axisPair i (input r v) = axisPair i (input s v)) :
-    axisShifts i (outputs c r) = axisShifts i (outputs c s) :=
-  Prod.ext (congrArg Prod.snd (c.1.eval_axis_congr i _ _ h))
-    (congrArg Prod.snd (c.2.eval_axis_congr i _ _ h))
+    axisShifts i (outputs c r) = axisShifts i (outputs c s) := by
+  have h₀ := c.1.eval_axis_congr i (input r) (input s) h
+  have h₁ := c.2.eval_axis_congr i (input r) (input s) h
+  change ((axisPair i (c.1.eval (input r))).2, (axisPair i (c.2.eval (input r))).2) =
+    ((axisPair i (c.1.eval (input s))).2, (axisPair i (c.2.eval (input s))).2)
+  rw [h₀, h₁]
 
 private theorem band_agrees (r : Row) :
     ∀ v, axisPair 1 (input r v) = axisPair 1 (input (representative (lowBand r)) v) := by
@@ -83,23 +86,28 @@ private theorem band_agrees (r : Row) :
 
 private theorem state_scale_zero (r : Row) : (axisPair 0 (input r 0)).1 = 0 := by
   rcases r with ⟨q, s⟩
-  fin_cases q <;> rfl
+  revert q s
+  decide +kernel
 
 private theorem key_agrees (r s : Row) (h : lowKey r = lowKey s) :
     ∀ v, axisPair 0 (input r v) = axisPair 0 (input s v) := by
+  have stateDigit : (axisPair 0 (input r 0)).2 = (axisPair 0 (input s 0)).2 :=
+    congrArg (fun k : Mode => k.1) h
+  have symbol : r.2 = s.2 := congrArg (fun k : Mode => k.2) h
   intro v
   fin_cases v
-  · exact Prod.ext ((state_scale_zero r).trans (state_scale_zero s).symm) (congrArg Prod.fst h)
+  · change axisPair 0 (input r 0) = axisPair 0 (input s 0)
+    exact Prod.ext ((state_scale_zero r).trans (state_scale_zero s).symm) stateDigit
   · change axisPair 0 (affineCode.symm (Fin.castLE (by decide : 4 ≤ 4096) r.2)) =
       axisPair 0 (affineCode.symm (Fin.castLE (by decide : 4 ≤ 4096) s.2))
-    rw [show r.2 = s.2 from congrArg Prod.snd h]
+    rw [symbol]
 
 /-- The two rows in each repeated low key require distinct axis-zero outputs. -/
 private theorem key_separates_matches (r s : Row) (h : lowKey r = lowKey s)
     (out : referenceAxis 0 r = referenceAxis 0 s) : r = s := by
   rcases r with ⟨q, x⟩
   rcases s with ⟨q', y⟩
-  have hxy : x = y := congrArg Prod.snd h
+  have hxy : x = y := congrArg (fun k : Mode => k.2) h
   subst y
   revert q q' x
   decide +kernel
@@ -130,7 +138,7 @@ private theorem selected_keys (a b : Mode) :
 /-- Every pair of fixed terms matches at most eight of the original instruction pairs. -/
 theorem score_le_eight (c : Circuit) : score c ≤ 8 := by
   let m (b : Bool) := axisShifts 1 (outputs c (representative b))
-  have inside (r : Row) (hr : r ∈ matches c) :
+  have inside (r : Row) (hr : r ∈ matchingRows c) :
       r ∈ bucket true (m true) ∪ bucket false (m false) := by
     have same : referenceAxis 1 r = m (lowBand r) :=
       (match_axis hr 1).symm.trans (output_axis_congr c 1 r _ (band_agrees r))
@@ -141,12 +149,12 @@ theorem score_le_eight (c : Circuit) : score c ≤ 8 := by
     | true =>
       exact Finset.mem_union_left _
         (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb, by simpa only [hb] using same⟩)
-  have injective : Set.InjOn lowKey (matches c : Set Row) := by
+  have injective : Set.InjOn lowKey (matchingRows c : Set Row) := by
     intro r hr s hs hkey
     exact key_separates_matches r s hkey
       ((match_axis hr 0).symm.trans
         ((output_axis_congr c 0 r s (key_agrees r s hkey)).trans (match_axis hs 0)))
-  have count : (matches c).card ≤
+  have count : (matchingRows c).card ≤
       ((bucket true (m true) ∪ bucket false (m false)).image lowKey).card :=
     Finset.card_le_card_of_injOn lowKey
       (fun r hr => Finset.mem_image_of_mem _ (inside r hr)) injective
@@ -176,17 +184,17 @@ def witness : Circuit :=
   (interpolate false (.comp (.constant ⟨(0, 1, 0), (0, 0, 0)⟩) (.variable 0)),
    interpolate true (.constant (constant (0, 2, 0))))
 
-private theorem witness_rows (r : Row) : r ∈ matches witness ↔ r ∈ chosenRows := by
+private theorem witness_rows (r : Row) : r ∈ matchingRows witness ↔ r ∈ chosenRows := by
   rcases r with ⟨q, s⟩
   fin_cases q <;> fin_cases s <;> decide +kernel
 
 /-- The original upper bound is attained by a fixed circuit. -/
 theorem exists_score_eq_eight : ∃ c : Circuit, score c = 8 := by
   refine ⟨witness, ?_⟩
-  have h : matches witness = chosenRows.toFinset := by
+  have h : matchingRows witness = chosenRows.toFinset := by
     ext r
     simpa only [List.mem_toFinset] using witness_rows r
-  change (matches witness).card = 8
+  change (matchingRows witness).card = 8
   rw [h]
   decide +kernel
 
