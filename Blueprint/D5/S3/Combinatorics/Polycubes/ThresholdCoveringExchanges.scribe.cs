@@ -11,6 +11,11 @@ internal sealed class ThresholdCoveringExchangesDocument : IScribeDocumentDefini
         "The global pair-cost minimum controls minimal winners inside crossed rows.",
         H("Crossed threshold rows"),
         Blocks(
+            Describe.Lean(DescribeId.Create("carriercost-of-sizes"),
+                DeclarationHandle.Create(Module + ".carrierCost_of_sizes"),
+                H("Carrier cost in terms of sizes and overlap"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("At positive radius, carrier cost equals the two row sizes plus r−1 times the intersection size. This form compares the capacity of a replacement row with the pair-cost floor."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("crossing-pairs-excluded-on-shared-anchor"),
                 DeclarationHandle.Create(Module + ".crossing_pairs_excluded_on_shared_anchor"),
                 H("Crossing two rows sharing axes on one anchor"),

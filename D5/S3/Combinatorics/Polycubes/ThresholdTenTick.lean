@@ -175,7 +175,7 @@ private theorem nested_ten_excluded {k n r : ℕ} {w : Fin k → ℕ} {q target 
         (fun U V mU mV => by simpa [coreOne] using lower U V mU mV)
     · exact small short (by omega)
 
-private theorem ten_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
+theorem ten_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
     (rows : Fin (n+1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)

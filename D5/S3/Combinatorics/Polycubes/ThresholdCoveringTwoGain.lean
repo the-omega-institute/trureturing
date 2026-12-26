@@ -31,7 +31,7 @@ private theorem carrier_cost_upper {k r c α β γ : ℕ} {S T : Finset (Fin k)}
   rw [equal,coeff]
   omega
 
-private theorem winning_replacement {k : ℕ} {w : Fin k → ℕ} {q : ℕ} {S : Finset (Fin k)}
+theorem winning_replacement {k : ℕ} {w : Fin k → ℕ} {q : ℕ} {S : Finset (Fin k)}
     {a b : Fin k} (aS : a ∈ S) (bS : b ∉ S) (ge : w a ≤ w b)
     (win : winning w q S) : winning w q (insert b (S.erase a)) := by
   have split := sum_erase_add S w aS
