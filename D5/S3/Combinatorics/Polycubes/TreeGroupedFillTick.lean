@@ -738,12 +738,6 @@ private theorem asColumn_step {m : Nat} (tree : Tree m) (c : ScoreColumn m) (j :
 private theorem restore_zero {m : Nat} (tree : Tree m) : restore tree 0 0 = 0 := by
   exact funext (restore_exact tree 0 0 (by simp))
 
-private theorem restore_edge {m : Nat} (tree : Tree m) (diff : Fin m → Int) (h : Int)
-    (j : Fin m) :
-    restore tree diff h (tree.parent j) - restore tree diff h j.succ = 2 * diff j := by
-  rw [restore_child]
-  omega
-
 private theorem oriented_has_coords {m : Nat} (tree : Tree m) (cols : List (ScoreColumn m))
     (score : Fin (m + 1) → Int) :
     orientedReach cols score ↔ ∃ d h, rawReach (cols.map (asColumn tree)) d h ∧
