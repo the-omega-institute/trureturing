@@ -20,6 +20,7 @@ REPORT_TAG = re.compile(r"lean-modules-([0-9a-f]{40})-report")
 REPORT_ASSET_TAG = re.compile(REPORT_TAG.pattern + r"(?:-part-([2-9]|[1-9][0-9]+))?")
 PUBLICATION = "truth-release-publication.v1.json"
 TRUTH_TAG = r"truth-release-([0-9a-f]{64})"
+PENDING = "<!-- truth-public-admission-pending -->"
 # Last confirmed publication when Report-driven catch-up was introduced.
 # Earlier Reports stay archival. The record, not the tag target, gives the base.
 CADENCE_BASE = "truth-release-b816f24b3df9d435e423276681801851a04962ddbbdcddaa775c219f564eb937"
@@ -87,7 +88,7 @@ def published_truth_releases(repository):
         repository(owner: $owner, name: $name) {
           releases(first: 100, after: $endCursor) {
             nodes {
-              tagName publishedAt isPrerelease isDraft
+              tagName publishedAt isPrerelease isDraft description
               releaseAssets(first: 4) { nodes { name size digest } }
             }
             pageInfo { hasNextPage endCursor }
@@ -171,6 +172,8 @@ def select_release(repository, source, *, through=None):
             return None, release
         releases.append(release)
     for release in releases:
+        if PENDING in (release.get("description") or ""):
+            continue
         status = compare_sources(repository, release["source_commit"], source)
         if status == "ahead":
             return release, None

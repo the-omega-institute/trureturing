@@ -260,6 +260,14 @@ class ReportReaderTest(unittest.TestCase):
         with patch.object(reader, "history_query", side_effect=pages):
             self.assertEqual(reader.select_release("owner/repo", "a"*40), (None, expected))
 
+    def test_pending_mirror_reenters_verification_without_becoming_an_input(self):
+        pending = dict(source_commit="b" * 40, description=reader.PENDING)
+        accepted = dict(source_commit="a" * 40)
+        with patch.object(reader, "source_history", return_value=[pending, accepted]), \
+                patch.object(reader, "compare_sources", return_value="ahead"):
+            self.assertEqual(reader.select_release("owner/repo", "b" * 40), (None, pending))
+            self.assertEqual(reader.select_release("owner/repo", "c" * 40), (accepted, None))
+
     def test_history_stops_at_the_confirmed_cutover(self):
         rows = [dict(tagName=name) for name in ("new", reader.CADENCE_BASE, "archival")]
         with patch.object(reader, "published_truth_releases", return_value=rows), \

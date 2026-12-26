@@ -37,10 +37,22 @@ def asset_digest(path):
         return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def pin_document(pin, run, name, member):
+def pin_document(pin, run, name, member, *, attempt=None):
     """Read a single small JSON member. Never extract or run Report artifacts."""
-    matches = [item for page in pin["api"](f"actions/runs/{run}/artifacts?name={name}&per_page=100", pages=True)
-               for item in page["artifacts"] if item["name"] == name]
+    query = "" if attempt else f"name={name}&"
+    artifacts = [item for page in pin["api"](f"actions/runs/{run}/artifacts?{query}per_page=100", pages=True)
+                 for item in page["artifacts"]]
+    if attempt and not artifacts:
+        # Only a failed attempt before the first upload can choose from the
+        # original owner again. A lost pin must never rebind an existing run.
+        jobs = [job for page in pin["api"](f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
+                for job in page["jobs"] if job["run_attempt"] < attempt and job["name"] == "pin"]
+        if (len(jobs) == attempt - 1 and {j["run_attempt"] for j in jobs} == set(range(1, attempt))
+                and all(j["conclusion"] in ("failure", "cancelled") for j in jobs)
+                and not any(step["name"] == "Save Truth generations" and step["conclusion"] == "success"
+                            for job in jobs for step in job["steps"])):
+            return None
+    matches = [item for item in artifacts if item["name"] == name]
     if (len(matches) != 1 or matches[0]["expired"] or matches[0]["workflow_run"]["id"] != run
             or matches[0]["workflow_run"]["head_branch"] != "dev"):
         raise ValueError(f"expected one live pin {name} from run {run}")
@@ -54,7 +66,10 @@ def pin_document(pin, run, name, member):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         if archive.namelist() != [member] or archive.getinfo(member).file_size > 4096:
             raise ValueError("unexpected generation pin contents")
-        return json.loads(archive.read(member), object_pairs_hook=pin["unique_object"])
+        value = json.loads(archive.read(member), object_pairs_hook=pin["unique_object"])
+        if value is None:
+            raise ValueError("empty generation pin")
+        return value
 
 
 def report_generations(pin, run):
@@ -72,7 +87,9 @@ def report_generations(pin, run):
 
     records = list(reader["source_history"](REPO, through=reader["CADENCE_BASE"]))
     base = records[-1]["source_commit"]
-    published = {r["source_commit"] for r in records}
+    # A pending mirror still needs public admission. It can be selected
+    # for verification but cannot supply predecessor rows or close a gap.
+    published = {r["source_commit"] for r in records if reader["PENDING"] not in (r.get("description") or "")}
     history = pin["first_parents"](pin["protected_tip"]("dev"), base) + [base]
     for source in bound.difference(history):
         if compare(source, base) != "ahead":
@@ -83,7 +100,8 @@ def report_generations(pin, run):
         return []
     # A mirror can be public when the subsequent promotion fails. Recover
     # the most recent source, even if a late older release was created last.
-    newest = next(source for source in history if source in published)
+    mirrored = {r["source_commit"] for r in records}
+    newest = next(source for source in history if source in mirrored)
     latest = api("releases/latest")["tag_name"]
     if not any(r["source_commit"] == newest and r["tagName"] == latest for r in records):
         if newest in history[start:]:
@@ -114,9 +132,11 @@ def report_generations(pin, run):
 def generations():
     pin = runpy.run_path(str(Path(__file__).resolve().parents[1] / "actions/lean-cache-shards/pin-source.py"))
     run = pin["positive_id"](int(os.environ["GITHUB_RUN_ID"]))
-    retry = os.environ["GITHUB_RUN_ATTEMPT"] != "1"
-    if retry:
-        selected = pin_document(pin, run, f"generation-pin-{run}", "sources.json")
+    attempt = pin["positive_id"](int(os.environ["GITHUB_RUN_ATTEMPT"]))
+    selected = (pin_document(pin, run, f"generation-pin-{run}", "sources.json", attempt=attempt)
+                if attempt > 1 else None)
+    upload = selected is None
+    if not upload:
         if (not isinstance(selected, list) or len(selected) > 2
                 or any(not isinstance(s, str) or not re.fullmatch(OID, s) for s in selected) or len(set(selected)) != len(selected)):
             raise ValueError("invalid pinned Truth generations")
@@ -132,7 +152,7 @@ def generations():
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         print("source=" + (selected[-1] if selected else ""), file=output)
         print("older=" + (selected[0] if len(selected) == 2 else ""), file=output)
-        print("upload=" + str(not retry).lower(), file=output)
+        print("upload=" + str(upload).lower(), file=output)
 
 
 def release_for_publish(tag):
@@ -167,11 +187,14 @@ def publish(assets, reference):
     if not re.fullmatch(re.escape(REGISTRY) + r"@sha256:[a-f0-9]{64}", reference):
         raise ValueError("invalid Truth OCI reference")
     release = release_for_publish(tag)
+    # The promotion PATCH clears this recovery hint after public admission.
+    # It never supplies a source, producer, signature or artifact identity.
+    notes = f"Truth bundle for {source}. OCI: {reference}.\n\n{reader['PENDING']}"
     if release is None:
         # GitHub creates the distribution tag on the default branch.
         subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--draft",
                         "--title", f"Truth release {tag.removeprefix('truth-release-')}",
-                        "--notes", f"Truth bundle for {source}. OCI: {reference}."], check=True)
+                        "--notes", notes], check=True)
         existing = {}
     else:
         if not release["draft"]:
@@ -197,7 +220,7 @@ def publish(assets, reference):
         subprocess.run(["gh", "release", "upload", tag, *pending, "--repo", REPO], check=True)
     # Resumed drafts may still have a historical target saved by an earlier publisher.
     subprocess.run(["gh", "release", "edit", tag, "--repo", REPO, "--target", "dev",
-                    "--draft=false", "--latest=false"], check=True)
+                    "--notes", notes, "--draft=false", "--latest=false"], check=True)
 
 
 def require_stable(release):
@@ -237,9 +260,9 @@ def read_coordinate(release, assets):
 
 
 def can_restore_latest(tag, source):
-    """Only a verified mirror covering every public Truth source may reclaim Latest."""
+    """Only the newest verified mirror since the cutover may reclaim Latest."""
     found = False
-    for release in reader["source_history"](REPO):
+    for release in reader["source_history"](REPO, through=reader["CADENCE_BASE"]):
         if release["tagName"] == tag:
             if release["source_commit"] != source:
                 raise ValueError("verified source changed during Latest recovery")

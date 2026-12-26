@@ -61,7 +61,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPORT_RUN: ${{ github.event.workflow_run.id }}
         run: python3 -I .github/scripts/truth-mirror.py generations
-      - if: steps.pin.outputs.upload == 'true'
+      - name: Save Truth generations
+        if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: generation-pin-${{ github.run_id }}
