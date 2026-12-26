@@ -99,7 +99,8 @@ class ReportReaderTest(unittest.TestCase):
     def test_mixed_shards_and_removed_reports(self):
         _, calls = self.read(self.release)
         self.assertEqual(json.loads((self.base / "reuse.json").read_text()), ["Moved", "Same"])
-        self.assertEqual({p.name for p in self.base.iterdir()}, reader.BUNDLE_FILES | {"reuse.json"})
+        self.assertEqual({p.name for p in self.base.iterdir()},
+                         {reader.PUBLICATION, "raw-lean-report.json", "blueprint-index.v1.json", "reuse.json"})
         self.assertEqual({p.name for p in self.destination.iterdir()}, {"Changed.zip", "Added.zip"})
         self.assertEqual([asset for tag, asset in calls if asset.endswith("-report") and tag != self.tag],
                          ["mixed.tar.gz-report", "added.tar.gz-report"])
@@ -185,17 +186,25 @@ class ReportReaderTest(unittest.TestCase):
                 self.assertFalse(reader.compatible_report(fixture))
 
     def test_missing_required_bundle_member_uses_current_zip_files(self):
-        self.publish({"SHA256SUMS": b"legacy"})
+        del self.files["truth-graph.v1.json"]
+        self.publish(self.files)
         self.read(self.release)
         self.assertFalse(self.base.exists())
         self.assertEqual(len(list(self.destination.glob("*.zip"))), 4)
+
+    def test_duplicate_unstaged_member_rejected_before_reuse(self):
+        self.files["./truth-export.v1.json"] = b"duplicate"
+        self.publish(self.files)
+        with self.assertRaisesRegex(ValueError, "invalid Truth Release bundle member"):
+            self.read(self.release)
+        self.assertFalse(self.base.exists())
 
     def test_all_inputs_changed_still_provides_compatible_base_files(self):
         changed = {name: module(name, "changed-" + name, row["shard"]) for name, row in self.index["targets"].items()}
         self.write_index(self.old, {**self.index, "targets": changed})
         self.read(self.release)
         self.assertEqual(json.loads((self.base / "reuse.json").read_text()), [])
-        self.assertTrue((self.base / "truth-graph.v1.json").is_file())
+        self.assertEqual((self.base / "blueprint-index.v1.json").read_bytes(), self.files["blueprint-index.v1.json"])
         self.assertEqual(len(list(self.destination.glob("*.zip"))), 4)
 
     def test_missing_old_index_cold_start(self):
