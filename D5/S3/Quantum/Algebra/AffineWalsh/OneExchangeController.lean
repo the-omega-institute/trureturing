@@ -34,10 +34,26 @@ theorem no_local_output (t : WordTerm Bool) (tag : Bool) :
   cases tag
   · have same := t.eval_axis_congr 0 (inputs 0 0) (inputs 4 0) (by intro i; cases i <;> rfl)
     rw [law 0 0, law 4 0] at same
-    exact (by decide : (0 : Fin 4) ≠ 2) (congrArg Prod.snd same)
+    have state00 : (axisPair 0 (affineCode.symm
+        (((compile biTagReference (by decide)).wordTable.get 0).get 0).1)).2 = 0 := by
+      decide +kernel
+    have state40 : (axisPair 0 (affineCode.symm
+        (((compile biTagReference (by decide)).wordTable.get 4).get 0).1)).2 = 2 := by
+      decide +kernel
+    have conflict := congrArg Prod.snd same
+    simp only [if_neg (by decide : ¬ false = true), state00, state40] at conflict
+    exact (by decide : (0 : Fin 4) ≠ 2) conflict
   · have same := t.eval_axis_congr 1 (inputs 0 0) (inputs 0 3) (by intro i; cases i <;> rfl)
     rw [law 0 0, law 0 3] at same
-    exact (by decide : (1 : Fin 4) ≠ 2) (congrArg Prod.snd same)
+    have tag00 : (axisPair 1 (affineCode.symm
+        (((compile biTagReference (by decide)).wordTable.get 0).get 0).2)).2 = 1 := by
+      decide +kernel
+    have tag03 : (axisPair 1 (affineCode.symm
+        (((compile biTagReference (by decide)).wordTable.get 0).get 3).2)).2 = 2 := by
+      decide +kernel
+    have conflict := congrArg Prod.snd same
+    simp only [if_pos (rfl : true = true), tag00, tag03] at conflict
+    exact (by decide : (1 : Fin 4) ≠ 2) conflict
 
 private def lift (a : Affine) : Affine :=
   swap (comp oneTranslation (swap a))
