@@ -58,6 +58,13 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("initial-synchronization", "load_synchronized", "Initialize the synchronized layout",
                 "The original loader starts with the fixed production text and the chosen even "
                 + "spacer. All initially loaded letters have the ordinary block encoding."),
+            Result("right-scan-writes-two", "right_scan_writes_two", "Begin printing at the far end",
+                "The rightward scan marks zeros and separators as it crosses the suffix. It then "
+                + "writes two cells and returns to the new green cell in state u3."),
+            Result("terminal-print-return", "terminal_print_return", "Preserve the delimited terminal region",
+                "When the rightward pass starts just to the right of the left sentinel, the "
+                + "return scan restores every marked bit and delimiter. The resulting tape "
+                + "contains the entire data region between the sentinel and the two new bits."),
             Result("special-letter-length", "special_letter_lt_terminal",
                 "Distinguish a special letter from the terminal marker",
                 "The upper bound on the letter index separates the two lengths even though "

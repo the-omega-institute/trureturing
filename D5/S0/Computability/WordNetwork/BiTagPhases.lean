@@ -423,6 +423,117 @@ theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) 
     rw [← eq]
     exact ⟨rfl, Complexity.Tape.Equivalent.refl _⟩
 
+private def soundEdge (symbols : List Complexity.Symbol) : Prop :=
+  ∀ a ∈ symbols, a = b ∨ a = sep
+
+private def atPrintRight (left right : List Complexity.Symbol) : Configuration :=
+  ⟨1, ⟨left, right⟩⟩
+
+private def scanRightLeft (left : List Complexity.Symbol) :
+    List Complexity.Symbol → List Complexity.Symbol
+  | [] => left
+  | .bit false :: rest => scanRightLeft (g :: left) rest
+  | .sep :: rest => scanRightLeft (.blank :: left) rest
+  | _ :: rest => scanRightLeft left rest
+
+private theorem print_right_prefix (symbols left : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    afterMoves symbols.length (atPrintRight left (symbols ++ [.blank])) =
+      some (atPrintRight (scanRightLeft left symbols) [.blank]) := by
+  induction symbols generalizing left with
+  | nil => rfl
+  | cons a rest ih =>
+    have head := valid a List.mem_cons_self
+    have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
+    rcases head with rfl | rfl
+    · have op :
+          Complexity.step biTagReference (atPrintRight left ((b :: rest) ++ [.blank])) =
+            .inr (atPrintRight (g :: left) (rest ++ [.blank])) := rfl
+      rw [List.length_cons, afterMoves, op]
+      exact ih (g :: left) tail
+    · have op :
+          Complexity.step biTagReference (atPrintRight left ((sep :: rest) ++ [.blank])) =
+            .inr (atPrintRight (.blank :: left) (rest ++ [.blank])) := rfl
+      rw [List.length_cons, afterMoves, op]
+      exact ih (.blank :: left) tail
+
+/-- The initial rightward printing scan recognizes the blank at the far
+end of a correctly framed suffix. It writes the first two new cells
+and returns to the newly written green one in state u3. -/
+theorem right_scan_writes_two (symbols left : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    afterMoves (symbols.length + 2) (atPrintRight left (symbols ++ [.blank])) =
+      some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := by
+  have scan := print_right_prefix symbols left valid
+  have writes :
+      afterMoves 2 (atPrintRight (scanRightLeft left symbols) [.blank]) =
+        some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := rfl
+  exact afterMoves_add scan writes
+
+private def markedRightLetter : Complexity.Symbol → Complexity.Symbol
+  | .bit false => g
+  | .sep => .blank
+  | other => other
+
+private theorem scanRightLeft_eq (symbols left : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    scanRightLeft left symbols = symbols.reverse.map markedRightLetter ++ left := by
+  induction symbols generalizing left with
+  | nil => rfl
+  | cons a rest ih =>
+    have head := valid a List.mem_cons_self
+    have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
+    rcases head with rfl | rfl
+    · change scanRightLeft (g :: left) rest =
+        ((b :: rest).reverse.map markedRightLetter) ++ left
+      rw [ih _ tail]
+      simp [List.reverse_cons, List.map_append, List.append_assoc, markedRightLetter, b]
+    · change scanRightLeft (.blank :: left) rest =
+        ((sep :: rest).reverse.map markedRightLetter) ++ left
+      rw [ih _ tail]
+      simp [List.reverse_cons, List.map_append, List.append_assoc, markedRightLetter, sep]
+
+private theorem markedRightLetter_scannable (symbols : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    ∀ a ∈ symbols.reverse.map markedRightLetter, a = g ∨ a = .blank := by
+  intro a ha
+  obtain ⟨original, hm, rfl⟩ := List.mem_map.mp ha
+  rcases valid original (List.mem_reverse.mp hm) with rfl | rfl
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+private theorem restore_markedRightLetter (symbols : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    symbols.map (fun a => printLeftLetter (markedRightLetter a)) = symbols := by
+  induction symbols with
+  | nil => rfl
+  | cons a rest ih =>
+    have head := valid a List.mem_cons_self
+    have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
+    rcases head with rfl | rfl <;>
+      simp [printLeftLetter, markedRightLetter, b, g, sep, ih tail]
+
+/-- If there is no further production marker, the right printing pass
+and its left return preserve the complete delimited data region up to
+the two added bits and the left sentinel cells. -/
+theorem terminal_print_return (symbols left : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    Complexity.run biTagReference (symbols.length + 2 + 1 + (symbols.length + 3))
+        (atPrintRight (b :: g :: .blank :: left) (symbols ++ [.blank])) =
+      some (true, ⟨left, .blank :: b :: b :: (symbols ++ [b, b])⟩) := by
+  let marked := symbols.reverse.map markedRightLetter
+  have scan := right_scan_writes_two symbols (b :: g :: .blank :: left) valid
+  rw [scanRightLeft_eq symbols _ valid] at scan
+  have enter (region : List Complexity.Symbol) :
+      afterMoves 1 ⟨2, ⟨region ++ b :: g :: .blank :: left, [g, b]⟩⟩ =
+        some (printLeftStart region (g :: .blank :: left) b [b, b]) := by
+    cases region <;> rfl
+  rw [run_after_moves _ (afterMoves_add scan (enter marked))]
+  have finish := halt_after_print_prefix marked left [b, b]
+    (markedRightLetter_scannable symbols valid)
+  simpa [marked, List.reverse_map, List.reverse_reverse, List.map_map, Function.comp_def,
+    restore_markedRightLetter symbols valid] using finish
+
 /-- The special second-letter length has residue five, but it is
 strictly below the genuine terminal marker even for the largest letter. -/
 theorem special_letter_lt_terminal {q h : Nat} (a : Fin q) :
