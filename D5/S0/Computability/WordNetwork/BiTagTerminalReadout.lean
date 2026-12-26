@@ -1,0 +1,151 @@
+/- GID: D5/S0/Computability/WordNetwork/BiTagTerminalReadout
+   generality: I
+   mirror-B: D5/B/S0/Computability/WordNetwork/BiTagTerminalReadout
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Recover bi-tag data from a delimited terminal tape with ordinary or extended letter blocks. -/
+
+import D5.S0.Computability.WordNetwork.Simulation
+import Lean.Elab.Tactic.Omega
+
+set_option autoImplicit false
+
+namespace D5.S0.Computability.WordNetwork.BiTagTerminalReadout
+
+open BiTagInput
+
+/-- The second emitted letter can remain in its extended form. -/
+structure Letter (q : Nat) where
+  value : Fin q
+  extended : Bool
+
+def letterLength {q : Nat} (h : Nat) (letter : Letter q) : Nat :=
+  if letter.extended then 8 * q * h + 8 * letter.value.val + 5
+  else 8 * letter.value.val + 3
+
+/-- Lengths are read as natural numbers, without truncating the alphabet. -/
+def readLetter (q h n : Nat) : Option (Fin q) :=
+  if n % 8 = 3 then
+    if hk : n / 8 < q then some ⟨n / 8, hk⟩ else none
+  else if n % 8 = 5 then
+    if hk : q * h ≤ n / 8 ∧ n / 8 - q * h < q then
+      some ⟨n / 8 - q * h, hk.2⟩
+    else none
+  else none
+
+theorem readLetter_length {q : Nat} (h : Nat) (letter : Letter q) :
+    readLetter q h (letterLength h letter) = some letter.value := by
+  rcases letter with ⟨a, extended⟩
+  have ha := a.isLt
+  cases extended with
+  | false =>
+    have hl : (8 * a.val + 3) / 8 = a.val := by omega
+    have hm : (8 * a.val + 3) % 8 = 3 := by omega
+    simp [letterLength, readLetter, hm, hl, ha]
+  | true =>
+    have hl : (8 * q * h + 8 * a.val + 5) / 8 = q * h + a.val := by
+      rw [Nat.mul_assoc]
+      omega
+    have hm : (8 * q * h + 8 * a.val + 5) % 8 = 5 := by
+      rw [Nat.mul_assoc]
+      omega
+    have hk : q * h ≤ q * h + a.val ∧ q * h + a.val - q * h < q := by omega
+    simp [letterLength, readLetter, hm, hl, hk]
+
+/-- Scan from the far right. A separator followed by another separator
+ends the payload. Earlier letters have already been collected in order. -/
+private def blocks (q h : Nat) :
+    List Complexity.Symbol → Nat → List (Fin q) → Option (List (Fin q))
+  | [], _, _ => none
+  | .bit false :: rest, n, xs => blocks q h rest (n + 1) xs
+  | .sep :: .sep :: _, n, xs => if n = 0 then none else some xs
+  | .sep :: rest, n, xs =>
+    match readLetter q h n with
+    | none => none
+    | some a => blocks q h rest 0 (a :: xs)
+  | _, _, _ => none
+
+private def backwardLetters {q : Nat} (h : Nat) : List (Letter q) → List Complexity.Symbol
+  | [] => []
+  | a :: xs => List.replicate (letterLength h a) b ++ sep :: backwardLetters h xs
+
+/-- A terminal layout has two adjacent separators to the left of the
+final marker, then the letters and the final three zero bits. -/
+def terminalTape {q : Nat} (h marker outerBlankCount : Nat)
+    (left prefix : List Complexity.Symbol) (letters : List (Letter q)) : Complexity.Tape :=
+  let data := backwardLetters h letters.reverse ++ List.replicate marker b ++ sep :: sep :: prefix
+  ⟨left, .blank :: (List.replicate outerBlankCount .blank ++ b :: b :: b :: sep :: data).reverse⟩
+
+private def isBlank : Complexity.Symbol → Bool
+  | .blank => true
+  | _ => false
+
+private theorem drop_outer_blanks (n : Nat) (rest : List Complexity.Symbol) :
+    (List.replicate n .blank ++ b :: rest).dropWhile isBlank = b :: rest := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ, List.cons_append, List.dropWhile_cons_of_pos (by rfl)]
+    exact ih
+
+/-- Only the tape and the fixed alphabet sizes are needed for this parser. -/
+def decode (q h : Nat) (t : Complexity.Tape) : Option (Fin h × List (Fin q)) :=
+  if hh : 0 < h then
+match t.right.reverse.dropWhile isBlank with
+    | .bit false :: .bit false :: .bit false :: .sep :: rest =>
+      (blocks q h rest 0 []).map fun xs => (⟨h - 1, by omega⟩, xs)
+    | _ => none
+  else none
+
+private theorem read_run (q h n k : Nat) (rest : List Complexity.Symbol) (xs : List (Fin q)) :
+    blocks q h (List.replicate n b ++ rest) k xs = blocks q h rest (k + n) xs := by
+  induction n generalizing k with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ, List.cons_append, blocks, ih]
+    rw [Nat.add_assoc, Nat.add_comm 1]
+
+private theorem read_letters {q : Nat} (h marker : Nat) (hm : 0 < marker)
+    (prefix : List Complexity.Symbol) (letters : List (Letter q)) (xs : List (Fin q)) :
+    blocks q h (backwardLetters h letters ++ List.replicate marker b ++ sep :: sep :: prefix)
+        0 xs = some ((letters.map Letter.value).reverse ++ xs) := by
+  induction letters generalizing xs with
+  | nil =>
+    simp only [backwardLetters, List.nil_append, read_run, Nat.zero_add, blocks, if_neg
+      (Nat.ne_of_gt hm), List.map_nil, List.reverse_nil, List.nil_append]
+  | cons a letters ih =>
+    rw [backwardLetters, List.append_assoc, read_run, Nat.zero_add]
+    cases letters with
+    | nil =>
+      cases marker with
+      | zero => contradiction
+      | succ k =>
+        simp only [backwardLetters, List.nil_append, List.replicate_succ, List.cons_append,
+          blocks, readLetter_length, read_run, Nat.zero_add, if_neg (Nat.succ_ne_zero k),
+          List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.nil_append] <;> rfl
+    | cons first tail =>
+      have hp : 0 < letterLength h first := by
+        unfold letterLength
+        split <;> omega
+      cases len : letterLength h first with
+      | zero => omega
+      | succ n =>
+        have rest := ih (a.value :: xs)
+        simp only [backwardLetters, len, List.replicate_succ, List.cons_append] at rest
+        simp only [List.cons_append, backwardLetters, len, List.replicate_succ, blocks,
+          readLetter_length, List.map_cons, List.reverse_cons, List.append_assoc]
+        exact rest
+
+/-- A complete delimited terminal payload uniquely recovers the terminal
+tag and the source letters, independently of the marker length and of
+the representation used for individual letters. -/
+theorem decode_terminal {q : Nat} (h marker : Nat) (hh : 0 < h) (hm : 0 < marker)
+    (outerBlankCount : Nat) (left prefix : List Complexity.Symbol) (letters : List (Letter q)) :
+    decode q h (terminalTape h marker outerBlankCount left prefix letters) =
+      some (⟨h - 1, by omega⟩, letters.map Letter.value) := by
+  simp only [decode, dif_pos hh, terminalTape, List.reverse_cons, List.reverse_reverse,
+    List.cons_append, List.append_assoc, drop_outer_blanks, read_letters h marker hm, List.map_reverse,
+    List.append_nil, Option.map_some]
+
+end D5.S0.Computability.WordNetwork.BiTagTerminalReadout
