@@ -7,6 +7,8 @@ doi: 10.1007/978-1-4612-4808-8_2
 claim: "Introduces programs given by finite lists of fractions, which act on a natural number by multiplying it with the first fraction that gives an integer."
 strata_touched:
   - D5/S0/Computability/GuardedRules/FractionCommutation
+  - D5/S0/Computability/SinglePrimeQuaternion/Machine
+  - D5/S0/Computability/SinglePrimeQuaternion/CollatzPrograms
 license: citation-only
 triage: anchor
 ---
