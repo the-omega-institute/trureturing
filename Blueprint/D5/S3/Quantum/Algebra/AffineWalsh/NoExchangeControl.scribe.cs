@@ -8,7 +8,7 @@ internal sealed class NoExchangeControlDocument : IScribeDocumentDefinition
 
     private static DocumentBlock.Describe Theorem(string name, string title, string text) =>
         Describe.Lean(
-            DescribeId.Create(name.Replace('_', '-')),
+            DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create($"{Module}.{name}"),
             H(title),
             StatementSource.WithoutFormula(),
