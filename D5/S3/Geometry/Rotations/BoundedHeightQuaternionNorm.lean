@@ -1,5 +1,5 @@
 /- GID: D5/S3/Geometry/Rotations/BoundedHeightQuaternionNorm
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/Rotations/BoundedHeightQuaternionNorm
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
