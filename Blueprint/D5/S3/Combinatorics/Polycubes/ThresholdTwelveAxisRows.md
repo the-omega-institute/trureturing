@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdTwelveAxisRows.complemen
 
 *Commentary.*
 
-Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Take twelve axes and r=3. Let two complementary minimal winning anchors have row-size parity opposite to that of two further minimal winners, each of size at least three and with sizes summing to eight. If their intersection has exactly two distinct axes and every minimal-winner pair has cost at least twelve, those witnesses cannot occur. A size-three witness contradicts the pair-cost bound against the two disjoint anchors. Otherwise both witnesses have size four, and exchanges resolve the split and same-anchor placements.
+Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Take twelve axes and r=3. Let two complementary minimal winning anchors cover all axes. Two further minimal winners have sizes summing to eight, and the first anchor has row-size parity opposite to that of the first witness. If their intersection has exactly two distinct axes and every minimal-winner pair has cost at least twelve, those witnesses cannot occur. A size-three witness contradicts the pair-cost bound against the two disjoint anchors. Otherwise both witnesses have size four, and exchanges resolve the split and same-anchor placements.
 
 ## References
 

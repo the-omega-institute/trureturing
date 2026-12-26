@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdEightTick.eight_axis_exc
 
 *Commentary.*
 
-Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. For odd r≥3, k≤r+8, and a global pair-cost lower bound, there are no two minimal-winner pairs of opposite row-size parities that both attain the bound.
+Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. For odd r≥3, k≤r+8, and a global pair-cost lower bound, there are no two minimal-winner pairs, each internally of one row-size parity and of opposite parities to each other, that both attain the bound.
 
 **Theorem 1.2 (Equal floored ticks through radius plus eight).**
 

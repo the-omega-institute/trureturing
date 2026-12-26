@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoveringTwoGain.covering
 
 *Commentary.*
 
-Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let r be odd with r at least three. Two minimal winning anchors cover k axes with common core K, where k=|K|+2r+4. Two minimal winners of size |K|+3 intersect in K and two distinct additional axes. If both anchor sizes have the opposite parity and every pair costs at least (r+1)|K|+2r+4, the witnesses cannot occur. The global bound forces sufficiently large anchors. Crossed replacements deal with the split placement of the two gains; a weight trade covers the same-anchor placement.
+Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let r be odd with r at least three. Two minimal winning anchors cover k axes with common core K, where k=|K|+2r+4. Two minimal winners of size |K|+3 intersect in K and two distinct additional axes. If the first anchor size has the opposite parity and every pair costs at least (r+1)|K|+2r+4, the witnesses cannot occur. The global bound forces sufficiently large anchors. Crossed replacements deal with the split placement of the two gains; a weight trade covers the same-anchor placement.
 
 ## References
 
