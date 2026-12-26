@@ -19,4 +19,4 @@ The Lean result treats nonnegative integrable weights and proves attainment over
 
 ## Verified locator
 
-- [Supplement, equations (22) and (32)](https://proceedings.neurips.cc/paper_files/paper/2020/file/64986d86a17424eeac96b08a6d519059-Supplemental.pdf#page=21)
+- [Supplement, equation (22), PDF page 16](https://proceedings.neurips.cc/paper_files/paper/2020/file/64986d86a17424eeac96b08a6d519059-Supplemental.pdf#page=16) and [equation (32), PDF page 21](https://proceedings.neurips.cc/paper_files/paper/2020/file/64986d86a17424eeac96b08a6d519059-Supplemental.pdf#page=21)
