@@ -6,7 +6,7 @@ internal sealed class UnlabelledPermutationCompositionDocument : IScribeDocument
 {
     private const string Owner = "D5/S3/Combinatorics/Permutation/UnlabelledPermutationComposition.";
     private static readonly LibraryNoteRef Switches =
-        LibraryNoteRef.Create("D5/L/Combinatorics/elmaalouly2025perfectmatchings");
+        LibraryNoteRef.Create("D5/L/GraphMatchings/elmaalouly2025perfectmatchings");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact recovery of a pair of permutations or their composite from one multiset of encoded entries.",
