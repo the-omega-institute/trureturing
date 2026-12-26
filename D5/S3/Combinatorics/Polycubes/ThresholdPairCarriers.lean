@@ -471,7 +471,7 @@ theorem stronger_axis_increases_carrier_overlap {k r : ℕ}
   exact ⟨minimum_winner_replacement positive wA' mC pair.1 minimum, cA, pair⟩
 
 
-private theorem card_pair_optima_of_nested_carriers {k r : ℕ}
+theorem card_pair_optima_of_nested_carriers {k r : ℕ}
     {A B C D : Finset (Fin k)}
     (unions : A ∪ C ⊆ B ∪ D) (intersections : B ∩ D ⊆ A ∩ C)
     (ties : carrierCost r A C = carrierCost r B D) :
@@ -535,7 +535,7 @@ private theorem small_core_pair_obstruction {k n : ℕ} (w : Fin k → ℕ) (q :
     (lighter xD Ax) (lighter yD Cy) minB
 
 
-private theorem two_twinned_small_rows_impossible {k n : ℕ} (w : Fin k → ℕ) (q : ℕ)
+theorem two_twinned_small_rows_impossible {k n : ℕ} (w : Fin k → ℕ) (q : ℕ)
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)

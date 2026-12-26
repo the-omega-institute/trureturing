@@ -548,13 +548,26 @@ private theorem row_residue_eq_iff {k m r : ℕ} (odd : r % 2 = 1)
   rw [decide_eq_decide]
   omega
 
-/-- The relaxed score is at most one higher than the integer-grid score when the number of axes is at most radius plus four. -/
-theorem large_odd_threshold_grouped_score_gap_at_most_one {k m r : ℕ}
+/-- Each axis inherits the change bound of its occupied membership group. -/
+theorem axis_changes_of_group_changes {k m : ℕ} {M : Finset (Finset (Fin k))}
+    (rows : Fin (m + 1) → ↥M) (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
+    (x : Fin k) : (changes (fun i j => decide (j ∈ (rows i).val)) x).card ≤ 2 := by
+  have mask_mem : mask M x ∈ groups M := mem_image_of_mem _ (mem_univ x)
+  have h := bound ⟨mask M x,mask_mem⟩
+  have bit (i : Fin (m + 1)) :
+      groupMember rows i ⟨mask M x,mask_mem⟩ = decide (x ∈ (rows i).val) := by
+    simp [ groupMember, mask, (rows i).property]
+  simpa only [changes, bit] using h
+
+private theorem threshold_grouped_gap_of_pair_exclusion {k m r : ℕ}
     (w : Fin k → ℕ) (q : ℕ)
     {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
     (threshold : ∀ S, S ∈ M ↔ minimalWinner w q S)
     (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
-    (rge : 3 ≤ r) (odd : r % 2 = 1) (rlarge : k ≤ r + 4) :
+    (odd : r % 2 = 1)
+    (exclude : ∀ target,
+      (∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T) →
+      ¬ (∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D)) :
     ∃ grid real : ℤ, groupedBest M r rows = some grid ∧
       IsGreatest (realScores M r rows) (real : ℝ) ∧ grid ≤ real ∧ real ≤ grid + 1 := by
   classical
@@ -591,13 +604,6 @@ theorem large_odd_threshold_grouped_score_gap_at_most_one {k m r : ℕ}
         exact ⟨i, congrArg Subtype.val hi⟩
       · rintro ⟨i, rfl⟩
         exact (rows i).property
-    have axisBound (x : Fin k) : (changes (fun i j => decide (j ∈ R i)) x).card ≤ 2 := by
-      have mask_mem : mask M x ∈ groups M := mem_image_of_mem _ (mem_univ x)
-      have h := bound ⟨mask M x,mask_mem⟩
-      have bit (i : Fin (m + 1)) :
-          groupMember rows i ⟨mask M x,mask_mem⟩ = decide (x ∈ R i) := by
-        simp [R, groupMember, mask, (rows i).property]
-      simpa only [changes, bit] using h
     have minRow (i : Fin (m + 1)) := (threshold _).mp (rows i).property
     let target := carrierCost r (R a) (R c)
     have bounded (i j : Fin (m + 1)) : target ≤ carrierCost r (R i) (R j) := by
@@ -625,13 +631,31 @@ theorem large_odd_threshold_grouped_score_gap_at_most_one {k m r : ℕ}
       change rowResidueOdd (r := r) rows a = true at ha
       change rowResidueOdd (r := r) rows b = false at hb
       simp [ha, hb] at bad
-    have h := small_radius_for_opposite_parity_minimal_winner_pairs w q target R complete axisBound
-      minimum ⟨R a, R b, R c, R d,
-        minRow a, minRow b, minRow c, minRow d, rfl, tied, acParity, bdParity, abParity⟩ rge odd
-    omega
+    exact exclude target minimum ⟨R a, R b, R c, R d,
+      minRow a, minRow b, minRow c, minRow d, rfl, tied, acParity, bdParity, abParity⟩
   exact ⟨max s₀ s₁, best, grid, realBest, residue_best_within_one_unless_opposite_minima
     _ p₁ p₂ best s₀ s₁ minRaw min₀' min₁' noBoth⟩
 
+/-- The relaxed score is at most one higher than the integer-grid score when the number of axes is at most radius plus four. -/
+theorem large_odd_threshold_grouped_score_gap_at_most_one {k m r : ℕ}
+    (w : Fin k → ℕ) (q : ℕ)
+    {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
+    (threshold : ∀ S, S ∈ M ↔ minimalWinner w q S)
+    (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
+    (rge : 3 ≤ r) (odd : r % 2 = 1) (rlarge : k ≤ r + 4) :
+    ∃ grid real : ℤ, groupedBest M r rows = some grid ∧
+      IsGreatest (realScores M r rows) (real : ℝ) ∧ grid ≤ real ∧ real ≤ grid + 1 := by
+  let R i := (rows i).val
+  apply threshold_grouped_gap_of_pair_exclusion w q rows onto threshold bound odd
+  intro target minimum existsOptima
+  have complete (S : Finset (Fin k)) : minimalWinner w q S ↔ ∃ i, R i = S := by
+    rw [← threshold]
+    exact ⟨fun h => by
+      obtain ⟨i, hi⟩ := onto ⟨S,h⟩
+      exact ⟨i, congrArg Subtype.val hi⟩, fun ⟨i, eq⟩ => eq ▸ (rows i).property⟩
+  have lower := small_radius_for_opposite_parity_minimal_winner_pairs w q target R complete
+    (axis_changes_of_group_changes rows bound) minimum existsOptima rge odd
+  omega
 
 private theorem row_offset_parity_card {k r m : ℕ} (odd : r % 2 = 1)
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → Finset (Fin k)) (i : Fin (m + 1)) :
@@ -673,16 +697,14 @@ private theorem grid_best_parity {k r m : ℕ} (odd : r % 2 = 1)
   have p := row_offset_parity_card odd M (fun j => (rows j).val) i
   omega
 
-private theorem large_odd_threshold_grouped_tick_eq {k m r : ℕ}
-    (w : Fin k → ℕ) (q D : ℕ)
+private theorem grouped_tick_eq_of_gap {k m r : ℕ} (D : ℕ)
     {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
-    (threshold : ∀ S, S ∈ M ↔ minimalWinner w q S)
-    (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
-    (rge : 3 ≤ r) (odd : r % 2 = 1) (rlarge : k ≤ r + 4) :
+    (odd : r % 2 = 1) {grid real : ℤ}
+    (heq : groupedBest M r rows = some grid)
+    (best : IsGreatest (realScores M r rows) (real : ℝ))
+    (order : grid ≤ real) (gap : real ≤ grid + 1) :
     ∃ s : ℤ, IsGreatest (realScores M r rows) (s : ℝ) ∧
       rectangleTick D r M rows = some (((2 * (r + 1) * D - (k : ℤ) * r + s) / 2).toNat) := by
-  obtain ⟨grid, real, heq, best, order, gap⟩ :=
-    large_odd_threshold_grouped_score_gap_at_most_one w q rows onto threshold bound rge odd rlarge
   have hParity := grid_best_parity odd M rows onto grid heq
   let base : ℤ := 2 * (r + 1) * D - (k : ℤ) * r
   have even : (base + grid) % 2 = 0 := by
@@ -699,6 +721,34 @@ private theorem large_odd_threshold_grouped_tick_eq {k m r : ℕ}
   rw [heq]
   exact congrArg (fun z : ℤ => some z.toNat) tick
 
+private theorem large_odd_threshold_grouped_tick_eq {k m r : ℕ}
+    (w : Fin k → ℕ) (q D : ℕ)
+    {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
+    (threshold : ∀ S, S ∈ M ↔ minimalWinner w q S)
+    (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
+    (rge : 3 ≤ r) (odd : r % 2 = 1) (rlarge : k ≤ r + 4) :
+    ∃ s : ℤ, IsGreatest (realScores M r rows) (s : ℝ) ∧
+      rectangleTick D r M rows = some (((2 * (r + 1) * D - (k : ℤ) * r + s) / 2).toNat) := by
+  obtain ⟨grid, real, heq, best, order, gap⟩ :=
+    large_odd_threshold_grouped_score_gap_at_most_one w q rows onto threshold bound rge odd rlarge
+  exact grouped_tick_eq_of_gap D rows onto odd heq best order gap
+
+private theorem grouped_tick_real_cast {k m r : ℕ} (D : ℕ)
+    {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M)
+    (s : ℤ) (best : IsGreatest (realScores M r rows) (s : ℝ))
+    (tick : rectangleTick D r M rows = some (((2 * (r + 1) * D - (k : ℤ) * r + s) / 2).toNat)) :
+    ∃ s : ℝ, IsGreatest (realScores M r rows) s ∧
+      rectangleTick D r M rows = some (⌊(2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + s) / 2⌋.toNat) := by
+  refine ⟨s, best, ?_⟩
+  let n : ℤ := 2 * (r + 1) * D - (k : ℤ) * r + s
+  have conversion : 2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + (s : ℝ) = (n : ℝ) := by
+    unfold n
+    push_cast
+    rfl
+  rw [conversion]
+  rw [show (2 : ℝ) = ((2 : ℤ) : ℝ) by norm_num,
+    Int.floor_div_cast_of_nonneg (by decide : (0 : ℤ) ≤ 2), Int.floor_intCast]
+  exact tick
 
 /-- At large odd radii, the real grouped score and integer-grid score give the same floored tick for threshold covers with a two-change order. -/
 theorem large_odd_threshold_equal_floored_tick {k m r : ℕ}
@@ -711,16 +761,24 @@ theorem large_odd_threshold_equal_floored_tick {k m r : ℕ}
       rectangleTick D r M rows = some (⌊(2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + s) / 2⌋.toNat) := by
   obtain ⟨s, best, tick⟩ :=
     large_odd_threshold_grouped_tick_eq w q D rows onto threshold bound rge odd rlarge
-  refine ⟨s, best, ?_⟩
-  let n : ℤ := 2 * (r + 1) * D - (k : ℤ) * r + s
-  have conversion : 2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + (s : ℝ) = (n : ℝ) := by
-    unfold n
-    push_cast
-    rfl
-  rw [conversion]
-  rw [show (2 : ℝ) = ((2 : ℤ) : ℝ) by norm_num,
-    Int.floor_div_cast_of_nonneg (by decide : (0 : ℤ) ≤ 2), Int.floor_intCast]
-  exact tick
+  exact grouped_tick_real_cast D rows s best tick
 
+/-- Excluding optimal pairs from both parity classes suffices for the grouped
+real maximum to give the same floored tick as the grid maximum. -/
+theorem threshold_equal_floored_tick_of_pair_exclusion {k m r : ℕ}
+    (w : Fin k → ℕ) (q D : ℕ)
+    {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
+    (threshold : ∀ S, S ∈ M ↔ minimalWinner w q S)
+    (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
+    (odd : r % 2 = 1)
+    (exclude : ∀ target,
+      (∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T) →
+      ¬ (∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D)) :
+    ∃ s : ℝ, IsGreatest (realScores M r rows) s ∧
+      rectangleTick D r M rows = some (⌊(2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + s) / 2⌋.toNat) := by
+  obtain ⟨grid, real, heq, best, order, gap⟩ :=
+    threshold_grouped_gap_of_pair_exclusion w q rows onto threshold bound odd exclude
+  obtain ⟨s, value, tick⟩ := grouped_tick_eq_of_gap D rows onto odd heq best order gap
+  exact grouped_tick_real_cast D rows s value tick
 
 end D5.S3.Combinatorics.Polycubes.ThresholdRelaxedTick

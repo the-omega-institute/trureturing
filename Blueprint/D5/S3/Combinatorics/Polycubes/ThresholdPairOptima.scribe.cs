@@ -12,6 +12,12 @@ internal sealed class ThresholdPairOptimaDocument : IScribeDocumentDefinition
         "opposite-parity minimizing pairs require at least radius plus five axes.",
         H("The radius bound for opposite-parity minimizing pairs"),
         Blocks(
+            Describe.Lean(DescribeId.Create("bound-from-oppositely-nested-pairs"),
+                DeclarationHandle.Create(Module + ".lower_bound_for_opposite_parity_minimal_winner_pairs"),
+                H("A bound on nested pairs bounds all opposite parity optima"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For natural weights and quota, a complete two-change listing and odd radius at least three, assume opposite parity optimal pairs exist. Any common lower bound on the axis count that applies to oppositely nested optimal pairs then holds for this listing."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("opposite-parity-pairs-at-cost"),
                 DeclarationHandle.Create(Module + ".oppositeParityPairsAtCost"),
                 H("Tied pairs in opposite parity classes"),

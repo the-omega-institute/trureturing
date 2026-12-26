@@ -1,0 +1,30 @@
+# Floored ticks at the next odd-radius boundary
+
+## Abstract
+
+The real grouped score determines the exact floored tick through radius plus five axes.
+
+**Theorem 1.1 (Equal floored ticks through radius plus five).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdBoundaryTick.boundary_threshold_equal_floored_tick`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdBoundaryTick.boundary_threshold_equal_floored_tick` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Give the axes natural weights and quota. Take a complete nonempty listing of minimal winners with at most two changes in each occupied membership column. For odd radius r at least three, axis count k at most r + 5 and natural distance D, the real grouped score has a maximum s. The grouped evaluator returns the floor of (2(r + 1)D − kr + s) / 2 converted by Int.toNat.
+
+Two opposite-parity minimizing pairs would give oppositely nested carriers. Each axis lost from the intersection costs one radius in the equality of pair costs. With k = r + 5, the intersection loses one axis. The two private row sizes have even sum and that sum is two or four. The twin-row obstruction excludes two. With four, the axes are exhausted, the second pair is complementary, and the first pair has sizes two and four or two triples. The complementary-anchor obstruction excludes both.
+
+For rectangles, number the bilateral axes and take their nonnegative margin gaps as weights. If h is twice the distance minus the base capacity, the natural quota is the Int.toNat conversion of floor((h + total weight + 1) / 2). The minimal winning sets give the required inclusion cover of feasible positive sets. With nonempty sign family and distance at least the axis count, the same floor gives the least attainable tick at width r + 1. The argument leaves the odd-radius range 3 ≤ r ≤ k − 6 open.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdBoundaryTick.boundary_threshold_equal_floored_tick`
+- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdComplementRows](ThresholdComplementRows.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdPairCarriers](ThresholdPairCarriers.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdPairOptima](ThresholdPairOptima.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdRelaxedTick](ThresholdRelaxedTick.md)

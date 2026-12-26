@@ -11,6 +11,18 @@ internal sealed class ThresholdPairCarriersDocument : IScribeDocumentDefinition
         "Threshold weights and a two-change row order obstruct prescribed intersections and unions.",
         H("Unions and intersections of optimal threshold row pairs"),
         Blocks(
+            Describe.Lean(DescribeId.Create("nested-carrier-cardinality"),
+                DeclarationHandle.Create(Module + ".card_pair_optima_of_nested_carriers"),
+                H("The exchange rate between the two carriers"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For equal-cost pairs with oppositely nested carriers, the number of axes gained by the union is the radius times the number lost from the intersection."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("twinned-pairs-obstruction"),
+                DeclarationHandle.Create(Module + ".two_twinned_small_rows_impossible"),
+                H("Two small winners with a common core are excluded"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Take a complete nonempty listing of minimal threshold winners with at most two changes per axis. The two small minimal winners each extend the intersection of two anchor minimal winners by the same axis and another distinct axis. The three new axes lie in the anchors' union outside its intersection, and the shared new axis belongs to the second anchor. When each anchor has an odd number of axes outside the intersection, the listing excludes these twins."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("carrier-cost"), DeclarationHandle.Create(Module + ".carrierCost"),
                 H("Cost of two rows"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
