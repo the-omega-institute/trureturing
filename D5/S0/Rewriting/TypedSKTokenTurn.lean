@@ -26,7 +26,7 @@ inductive Packet : Word → Prop where
 
 /-- Reverse the order of complete blocks and return the result to register zero. -/
 def turn : Machine := {
-  stacks := 2,
+  «stacks» := 2,
   states := 34,
   start := 0,
   code := fun q => match q.val with
