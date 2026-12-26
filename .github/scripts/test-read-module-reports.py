@@ -247,18 +247,28 @@ class ReportReaderTest(unittest.TestCase):
         expected = dict(expected, source_commit="a"*40)
         unrelated = dict(unrelated, source_commit="b"*40)
         compare = self.enterContext(patch.object(reader, "gh_read", side_effect=[
-            b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"ahead"}', b'{"status":"behind"}',
+            b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"behind"}', b'{"status":"behind"}',
         ]))
         with patch.object(reader, "history_query", side_effect=pages) as query:
             self.assertEqual(reader.select_release("owner/repo", "d"*40), (expected, None))
             self.assertEqual(query.call_args_list[1].kwargs, {"endCursor": "p2"})
             self.assertEqual(compare.call_args.args[-1], f"repos/owner/repo/compare/{'a'*40}...{'d'*40}?per_page=1")
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (None, expected))
+            self.assertEqual(reader.select_release("owner/repo", "d"*40), (None, None))
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "b"*40, retry=True), (None, unrelated))
+            self.assertEqual(reader.select_release("owner/repo", "b"*40), (None, unrelated))
         with patch.object(reader, "history_query", side_effect=pages):
             self.assertEqual(reader.select_release("owner/repo", "a"*40), (None, expected))
+
+    def test_history_stops_at_the_confirmed_cutover(self):
+        rows = [dict(tagName=name) for name in ("new", reader.CADENCE_BASE, "archival")]
+        with patch.object(reader, "published_truth_releases", return_value=rows), \
+                patch.object(reader, "release_source", side_effect=lambda _, row: row["tagName"]) as read:
+            actual = list(reader.source_history("owner/repo", through=reader.CADENCE_BASE))
+            self.assertEqual([r["source_commit"] for r in actual], ["new", reader.CADENCE_BASE])
+            self.assertEqual(read.call_count, 2)
+            with self.assertRaisesRegex(ValueError, "cutover"):
+                list(reader.source_history("owner/repo", through="missing"))
 
     def test_record_overrides_description_and_tag_target(self):
         release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source},

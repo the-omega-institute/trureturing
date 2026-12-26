@@ -60,7 +60,7 @@ async function reconcile(github, context, tracked, current, create) {
             admitted = data.some(job => job.run_attempt === attempt && job.runner_id > 0 &&
               ((job.name.startsWith('publish / ') && !['publish / pin', 'publish / deployment / status'].includes(job.name)) ||
                (file === 'cache-release-publish.yml' && job.name.startsWith('writer / publish / ')) ||
-               job.name === 'build' || job.name === 'publish'))
+               ['build', 'publish', 'older-build', 'older-publish'].includes(job.name)))
             if (admitted) break
           }
           if (!admitted) continue
@@ -79,7 +79,9 @@ async function record(github, context, source, conclusion, recovery) {
   if (repository !== 'the-omega-institute/trureturing' || !Object.hasOwn(releases, name)) return
   const [environment, file, events] = releases[name]
   const path = '.github/workflows/' + file
-  if (!events.includes(context.eventName) || context.ref !== 'refs/heads/dev' ||
+  // Historical attempts can still finish under the old event names.
+  if ((environment === 'truth-release' && context.eventName !== 'workflow_run') ||
+      !events.includes(context.eventName) || context.ref !== 'refs/heads/dev' ||
       process.env.GITHUB_REF_PROTECTED !== 'true' ||
       process.env.GITHUB_WORKFLOW_REF !== repository + '/' + path + '@refs/heads/dev') {
     throw new Error('release deployment requires its protected publisher')
@@ -144,7 +146,8 @@ async function record(github, context, source, conclusion, recovery) {
   }
 }
 
-function publicationResult({ pin, build, publish, plan, prepare, coordinate, finish }) {
+function publicationResult({ pin, build, publish, plan, prepare, coordinate, finish,
+  'older-build': olderBuild, 'older-publish': olderPublish }) {
   if (!publish) {
     const jobs = [pin, plan, coordinate, finish]
     if (prepare) jobs.push(prepare)
@@ -153,6 +156,11 @@ function publicationResult({ pin, build, publish, plan, prepare, coordinate, fin
     return pin.result === 'success' && finish.result === 'success' ? 'success' : 'failure'
   }
   const results = [pin.result, build?.result, publish.result]
+  if (olderBuild && pin.outputs?.older) {
+    results.push(olderBuild.result, olderPublish.result)
+    if (results.includes('cancelled')) return 'cancelled'
+    return results.every(result => result === 'success') ? 'success' : 'failure'
+  }
   if (results.includes('cancelled')) return 'cancelled'
   if (pin.result !== 'success' || (build && build.result !== 'success')) return 'failure'
   if (publish.result === 'skipped' && build?.outputs?.existing) return 'success'

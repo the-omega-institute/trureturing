@@ -1,14 +1,6 @@
 name: DAG and truth release
 
 on:
-  schedule:
-    - cron: '17 2 * * *'
-  workflow_dispatch:
-    inputs:
-      mirror_tag:
-        description: Verify and promote an already published Truth mirror
-        type: string
-        required: false
   workflow_run:
     workflows: [Report Release Publish]
     types: [completed]
@@ -19,22 +11,27 @@ permissions: {}
 env:
   TRUTH_TOOLS_COMMIT: 49ee7af18c0b9d213642bc7eb36b728246b11936
 
+# Successful Report owners can publish two generations. Worker completions
+# must not take a place in the publisher queue.
 concurrency:
   group: >-
     ${{ github.repository == 'the-omega-institute/trureturing' && github.ref == 'refs/heads/dev' && github.ref_protected &&
-    (github.event_name != 'workflow_run' ||
-     (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) &&
+    github.event.workflow_run.path == '.github/workflows/report-release-publish.yml' &&
+    github.event.workflow_run.head_repository.full_name == github.repository &&
+    contains(fromJSON('["schedule","workflow_run"]'), github.event.workflow_run.event) &&
+    github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.display_title == 'Report Release Publish' &&
     'truth-release-publish-dev' || format('truth-release-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
-  # A retry keeps its original source and must leave the newest pending event in the queue.
-  queue: ${{ github.run_attempt > 1 && 'max' || 'single' }}
+  queue: max
 
 jobs:
   pin:
     if: >-
       github.repository == 'the-omega-institute/trureturing' && github.ref == 'refs/heads/dev' && github.ref_protected &&
-      (github.event_name != 'workflow_run' ||
-       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+      github.event.workflow_run.path == '.github/workflows/report-release-publish.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(fromJSON('["schedule","workflow_run"]'), github.event.workflow_run.event) &&
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.display_title == 'Report Release Publish'
     runs-on: ubuntu-24.04-arm
     concurrency:
       group: release-deployment-${{ github.run_id }}-${{ github.run_attempt }}
@@ -46,7 +43,7 @@ jobs:
       contents: read
     outputs:
       source: ${{ steps.pin.outputs.source }}
-      superseded: ${{ steps.pin.outputs.superseded }}
+      older: ${{ steps.pin.outputs.older }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,47 +55,47 @@ jobs:
             /.github/scripts/truth-mirror.py
             /.github/scripts/release-deployment.cjs
           persist-credentials: false
-      - name: Pin the source for Truth publication
+      - name: Pin published Report generations in source order
         id: pin
         env:
           GH_TOKEN: ${{ github.token }}
-          MIRROR_TAG: ${{ inputs.mirror_tag }}
-        run: |
-          if [[ -n "$MIRROR_TAG" ]]; then
-            python3 -I .github/scripts/truth-mirror.py pin
-          else
-            python3 .github/actions/lean-cache-shards/pin-source.py --published report
-          fi
+          REPORT_RUN: ${{ github.event.workflow_run.id }}
+        run: python3 -I .github/scripts/truth-mirror.py generations
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: generation-pin-${{ github.run_id }}
-          path: ${{ runner.temp }}/pin/source
+          path: ${{ runner.temp }}/pin
           if-no-files-found: error
       - name: Start the release deployment
-        if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
+        if: steps.pin.outputs.source != ''
         uses: actions/github-script@v9
         env:
           RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
         with:
           script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE)
 
-  build:
+  # The Report owner drains backlog before current. Use the same steps
+  # for both, with a distinct immutable artifact and admission per source.
+  older-build:
     needs: pin
-    if: needs.pin.outputs.source != ''
+    if: needs.pin.outputs.older != ''
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
-    permissions:
+    permissions: &build_permissions
       actions: read
       contents: read
-    outputs:
+    env:
+      GENERATION: ${{ needs.pin.outputs.older }}
+      SUFFIX: -older
+    outputs: &build_outputs
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       record_sha256: ${{ steps.generate.outputs.record_sha256 }}
       existing: ${{ steps.reports.outputs.existing }}
-    steps:
+    steps: &build_steps
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.pin.outputs.source }}
+          ref: ${{ env.GENERATION }}
           persist-credentials: false
       - name: Check out the workflow's report reader
         uses: actions/checkout@v7
@@ -116,14 +113,8 @@ jobs:
         id: reports
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ needs.pin.outputs.source }}
-          MIRROR_TAG: ${{ inputs.mirror_tag }}
-        run: |
-          if [[ -n "$MIRROR_TAG" ]]; then
-            printf 'existing=%s\n' "$MIRROR_TAG" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
+          SOURCE: ${{ env.GENERATION }}
+        run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Check out the pinned Truth publisher
         if: steps.reports.outputs.existing == ''
         uses: actions/checkout@v7
@@ -175,7 +166,7 @@ jobs:
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
-          REPORT_RELEASE: ${{ format('lean-modules-{0}-report', needs.pin.outputs.source) }}
+          REPORT_RELEASE: ${{ format('lean-modules-{0}-report', env.GENERATION) }}
         run: |
           python3 -B truth-workflow/.github/scripts/read-module-reports.py \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download" "$REPORT_RELEASE" \
@@ -198,7 +189,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/truth-scribe
-          key: truth-scribe-v1-${{ needs.pin.outputs.source }}
+          key: truth-scribe-v1-${{ env.GENERATION }}
           restore-keys: truth-scribe-v1-
       - name: Generate and package the Truth bundle
         id: generate
@@ -208,32 +199,6 @@ jobs:
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
         run: |
-          python3 -u - <<'PY' &
-          from datetime import UTC, datetime
-          from pathlib import Path
-          import subprocess
-          import time
-
-          groups = Path("/proc/self/cgroup").read_text().splitlines()
-          group = next((row[3:] for row in groups if row.startswith("0::")), "")
-          cgroup = Path("/sys/fs/cgroup") / group.lstrip("/")
-          while True:
-              print(f"Truth build memory at {datetime.now(UTC).isoformat()} (cgroup {cgroup})")
-              for line in Path("/proc/meminfo").read_text().splitlines():
-                  if line.startswith(("MemTotal:", "MemAvailable:")):
-                      print(line)
-              for name in ("memory.current", "memory.peak", "memory.max", "memory.events"):
-                  metric = cgroup / name
-                  if metric.is_file():
-                      print(f"{name}: {' '.join(metric.read_text().split())}")
-              processes = subprocess.check_output(
-                  ["ps", "-eo", "pid,ppid,rss,comm", "--sort=-rss"], text=True
-              )
-              print("\n".join(processes.splitlines()[:9]))
-              time.sleep(15)
-          PY
-          memory_sampler=$!
-          trap 'kill "$memory_sampler" 2>/dev/null || true; wait "$memory_sampler" 2>/dev/null || true' EXIT
           bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
           record=$(sha256sum "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json")
           printf 'record_sha256=%s\n' "${record%% *}" >> "$GITHUB_OUTPUT"
@@ -243,32 +208,37 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/truth-scribe
-          key: truth-scribe-v1-${{ needs.pin.outputs.source }}
+          key: truth-scribe-v1-${{ env.GENERATION }}
       - id: upload
         if: steps.reports.outputs.existing == ''
         uses: actions/upload-artifact@v7
         with:
-          name: truth-release-${{ github.run_id }}-${{ github.run_attempt }}
+          name: truth-release-${{ github.run_id }}-${{ github.run_attempt }}${{ env.SUFFIX }}
           path: ${{ runner.temp }}/truth-assets/
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
 
-  publish:
-    needs: [pin, build]
+  older-publish:
+    needs: [pin, older-build]
     runs-on: ubuntu-24.04-arm
-    environment:
+    env:
+      GENERATION: ${{ needs.pin.outputs.older }}
+      EXISTING: ${{ needs.older-build.outputs.existing }}
+      ARTIFACT_ID: ${{ needs.older-build.outputs.artifact_id }}
+      RECORD_SHA: ${{ needs.older-build.outputs.record_sha256 }}
+    environment: &truth_environment
       name: truth-release
       deployment: false
     # Leave time for the installation quota to reset before publication resumes.
     timeout-minutes: 125
-    permissions:
+    permissions: &publish_permissions
       actions: read
       contents: write
       packages: write
       id-token: write
       attestations: write
-    steps:
+    steps: &publish_steps
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
@@ -280,34 +250,34 @@ jobs:
             /.github/scripts/truth-mirror.py
           persist-credentials: false
       - name: Check for a completed Truth release before retrying publication
-        if: github.run_attempt > 1 && needs.build.outputs.existing == ''
+        if: github.run_attempt > 1 && env.EXISTING == ''
         id: recheck
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ needs.pin.outputs.source }}
+          SOURCE: ${{ env.GENERATION }}
         run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE"
       - name: Check out the pinned Truth publisher
-        if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
+        if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: actions/checkout@v7
         with:
           repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
-      - if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
+      - if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          artifact-ids: ${{ env.ARTIFACT_ID }}
           path: ${{ runner.temp }}/truth-assets
           merge-multiple: true
       - name: Admit the verified build before publishing
-        if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
+        if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: the-omega-institute/trureturing-harness-scribe/actions/admit-truth-publication@0c150ba4c80d5575359ca0b10296114912941e6b
         with:
           assets: ${{ runner.temp }}/truth-assets
-          source: ${{ needs.pin.outputs.source }}
+          source: ${{ env.GENERATION }}
           producer: ${{ env.TRUTH_TOOLS_COMMIT }}
-          record-sha256: ${{ needs.build.outputs.record_sha256 }}
+          record-sha256: ${{ env.RECORD_SHA }}
       - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
         with:
           version: 1.3.0
@@ -317,10 +287,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
       - name: Publish the truth bundle to GHCR
-        if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
+        if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         id: oci
         run: python3 truth-tools/.github/scripts/truth_release/publish.py oci "$RUNNER_TEMP/truth-assets"
-      - if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
+      - if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         id: attestation
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:
@@ -330,7 +300,7 @@ jobs:
           create-storage-record: false
       - name: Publish the Truth bundle and record to GitHub Releases
         id: mirror
-        if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
+        if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         env:
           GH_TOKEN: ${{ github.token }}
           REFERENCE: ${{ steps.oci.outputs.reference }}
@@ -340,8 +310,8 @@ jobs:
         id: public
         env:
           GH_TOKEN: ${{ github.token }}
-          MIRROR_TAG: ${{ needs.build.outputs.existing || steps.recheck.outputs.existing }}
-          PINNED_SOURCE: ${{ needs.pin.outputs.source }}
+          MIRROR_TAG: ${{ env.EXISTING || steps.recheck.outputs.existing }}
+          PINNED_SOURCE: ${{ env.GENERATION }}
         run: python3 -I truth-workflow/.github/scripts/truth-mirror.py verify
       - name: Admit the public mirror at its original source and producer
         id: admit
@@ -370,11 +340,39 @@ jobs:
             "${failed:-publish}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
             "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
 
+  build:
+    needs: [pin, older-publish]
+    if: >-
+      !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
+      (needs.pin.outputs.older == '' || needs.older-publish.result == 'success')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions: *build_permissions
+    env:
+      GENERATION: ${{ needs.pin.outputs.source }}
+      SUFFIX: ''
+    outputs: *build_outputs
+    steps: *build_steps
+
+  publish:
+    needs: [pin, build]
+    if: "!cancelled() && needs.pin.result == 'success' && needs.build.result == 'success'"
+    runs-on: ubuntu-24.04-arm
+    environment: *truth_environment
+    timeout-minutes: 125
+    permissions: *publish_permissions
+    env:
+      GENERATION: ${{ needs.pin.outputs.source }}
+      EXISTING: ${{ needs.build.outputs.existing }}
+      ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+      RECORD_SHA: ${{ needs.build.outputs.record_sha256 }}
+    steps: *publish_steps
+
   deployment:
-    needs: [pin, build, publish]
+    needs: [pin, older-build, older-publish, build, publish]
     if: >-
       always() && github.repository == 'the-omega-institute/trureturing' &&
-      needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
+      needs.pin.outputs.source != ''
     permissions:
       actions: read
       contents: read
