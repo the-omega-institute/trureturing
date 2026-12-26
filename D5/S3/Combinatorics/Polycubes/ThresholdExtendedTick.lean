@@ -157,13 +157,14 @@ private theorem complete_restriction_has_two_changes {k h n : ℕ}
     change (changes (fun i j => decide (j ∈ restricted i)) x).card ≤ 2
     exact change_restrict.trans (bound (e x))
 
-private theorem no_opposite_optima_with_missing_axis {k n r : ℕ}
+/-- Removing an axis unused by the four witnesses preserves the tie and its minimality. -/
+theorem no_opposite_optima_with_missing_axis {k n r limit : ℕ}
     (w : Fin k → ℕ) (q target : ℕ) (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ x, (changes (fun i j => decide (j ∈ rows i)) x).card ≤ 2)
     (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T)
-    (width : k ≤ r + 6)
-    (exclude : ∀ h m : ℕ, h ≤ r + 5 → ∀ (w' : Fin h → ℕ)
+    (width : k ≤ limit + 1)
+    (exclude : ∀ h m : ℕ, h ≤ limit → ∀ (w' : Fin h → ℕ)
       (rows' : Fin (m + 1) → Finset (Fin h)),
       (∀ S, minimalWinner w' q S ↔ ∃ i, rows' i = S) →
       (∀ i, (changes (fun j u => decide (u ∈ rows' j)) i).card ≤ 2) →
@@ -232,11 +233,12 @@ private theorem unused_axis_rules_out_opposite_optima {k n r : ℕ}
     {A B C D : Finset (Fin k)} {x : Fin k}
     (missing : x ∉ (A ∪ C) ∪ (B ∪ D))
     (opt : oppositeParityPairsAtCost (r := r) w q target A B C D) : False :=
-  no_opposite_optima_with_missing_axis w q target rows complete bound minimum width
+  no_opposite_optima_with_missing_axis (limit := r + 5) w q target rows complete bound minimum width
     (fun _ _ size weights listed every two least =>
       boundary_threshold_excludes_opposite_pairs weights q target listed every two least size rge odd) missing opt
 
-private theorem next_width_nested_obstruction {k n r : ℕ}
+/-- The nested-carrier comparison at the radius-plus-six boundary. -/
+theorem next_width_nested_obstruction {k n r : ℕ}
     {w : Fin k → ℕ} {q target : ℕ} (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
