@@ -12,7 +12,20 @@ internal sealed class IntervalGroupedScoreDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Two interval linear programs recover the grouped integer score on a two-change row path.",
         H("Global Grouped Scores from Interval Linear Programs"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("all-interval-columns-totally-unimodular"),
+                DeclarationHandle.Create(Module + ".all_interval_cols_tu"),
+                H("Binary interval columns imply total unimodularity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Schrijver),
+                Blocks(Paragraph(Text(
+                    "In each column the entries are zero or one and the ones are consecutive " +
+                    "in the finite row order. Every square minor then has determinant zero, " +
+                    "one or minus one. This is the interval-matrix argument of Corollary 8.4c " +
+                    "with the interval convention transposed."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("grouped-best-eq-residue-max"),
             DeclarationHandle.Create(Module + ".grouped_best_eq_residue_max"),
             H("Two height residues recover the exact grouped maximin score"),
