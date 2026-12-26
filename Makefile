@@ -107,12 +107,6 @@ current_admission := $(wildcard Meta/current-admission/mise.toml)
 frozen_workspace := $(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
 $(filter-out $(if $(current_admission),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_inspector)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) deposit deposit-uncovered emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | require-component
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
-# Release transport and playbook tests run Make in repositories with their own Reg configuration.
-ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
-ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj,$(value TEST_PROJECT)),)
-test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
-endif
-endif
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
 reg_empty :=
@@ -240,19 +234,6 @@ CHECK_FAST_FILTER := FullyQualifiedName~StrataLint.Tests.CapacityAuditCommandTes
 check-fast:
 	@mise --quiet -C Meta/admission-check-fast exec http:trureturing-admission -- $(env_in_directory) "$$PWD" trureturing-admission check-fast
 
-.PHONY: test-project
-ifeq ($(value TEST_PROJECT),tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj)
-test-project: project_test_profile := Meta/architecture-test-project
-else
-test-project: project_test_profile := Meta/admission-test-project
-endif
-test-project: export TRURETURING_PROJECT_TEST_PROJECT := $(value TEST_PROJECT)
-test-project: export TRURETURING_PROJECT_TEST_FILTER := $(value TEST_FILTER)
-test-project:
-	@version=$$(mise --quiet config get --file $(project_test_profile)/mise.toml 'tools."http:trureturing-admission".version') && \
-	 mise --quiet -C $(project_test_profile) exec "http:trureturing-admission@$$version" -- \
-	 /usr/bin/env $(project_test_env) -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
-
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
 test:
 	@set -e; work="$$(mktemp -d)"; trap 'rm -rf "$$work"' EXIT; paths="$$work/paths"; \
@@ -347,12 +328,7 @@ lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped
 endif
 lean-report-prepare: export SCOPED_PREPARE_ROOTS := $(value LEAN_TARGETS)
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-ifneq ($(wildcard .git/trureturing-solution-source),)
-	@revision="$$(cat .git/trureturing-solution-source)" && test "$$(git rev-parse --verify "$${revision}^{commit}")" = "$$revision" && \
-	  test "$$(git rev-parse --verify "$${revision}:tools")" = "$$(git write-tree --prefix=tools/)" && \
-	  git diff --quiet "$$revision" -- tools/lean-inspector/build_inputs.py && \
-	  $(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
-else ifneq ($(report_prepare_workspace),)
+ifneq ($(report_prepare_workspace),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(prepare_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
 else

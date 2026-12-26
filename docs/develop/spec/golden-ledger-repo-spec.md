@@ -419,7 +419,7 @@ Metadata access uses bounded, nonblocking coordination scoped to the private adm
 
 **A22 CI 单元作业与 current/delta 契约**
 
-**入口与选工。** 普通检查由 workflow `ci-current.yml` 承担，PR 与 push 各自触发；独立缓存入口见本节缓存契约。主仓运行面向当前检出的 FILEMAP、源码与 Lean/Scribe 检查。工具工程测试、selftest、编译反证与判官的固定样例在工具仓 CI 运行。`detect` 作业从 blobless、sparse 检出读取独立组件 pin 和 `Meta/ci-units.json`，由 `chrono-ci isolate-required-job` 核对候选并列出改动路径，再由 `trureturing-ci-detect` 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 与执行声明初选各单元和 current 子检查，输出命中表和绑定。source 按需核对 Omega 消费影响，修订命中表并重新绑定。后续作业及汇总优先使用修订结果；不使用 GitHub 事件级 `on.paths` 过滤。单元作业以 `if:` 读取命中表，未命中即跳过，不占用 runner。检测校验并按白名单匹配完整改动路径列表，不设路径数量截断。唯一 required check 是始终运行的 `required` 作业：`chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 要求检测成功、按最终选工核对各单元的作业和收据、命中单元成功、未命中单元跳过。required 另要求独立的 rust-verification 成功；身份、对象或输入异常以 exit 2 失败，不能静默免跑。FILEMAP 管路径归属、custody、准入面、symlink 和 Evidence 格式，不声明 CI 选工。
+**入口与选工。** 普通检查由 workflow `ci-current.yml` 承担，PR 与 push 各自触发；独立缓存入口见本节缓存契约。主仓运行面向当前检出的 FILEMAP、源码与 Lean/Scribe 检查。`detect` 作业从 blobless、sparse 检出读取独立组件 pin 和 `Meta/ci-units.json`，由 `chrono-ci isolate-required-job` 核对候选并列出改动路径，再由 `trureturing-ci-detect` 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 与执行声明初选各单元和 current 子检查，输出命中表和绑定。source 按需核对 Omega 消费影响，修订命中表并重新绑定。后续作业及汇总优先使用修订结果；不使用 GitHub 事件级 `on.paths` 过滤。单元作业以 `if:` 读取命中表，未命中即跳过，不占用 runner。检测校验并按白名单匹配完整改动路径列表，不设路径数量截断。唯一 required check 是始终运行的 `required` 作业：`chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 要求检测成功、按最终选工核对各单元的作业和收据、命中单元成功、未命中单元跳过。required 另要求独立的 rust-verification 成功；身份、对象或输入异常以 exit 2 失败，不能静默免跑。FILEMAP 管路径归属、custody、准入面、symlink 和 Evidence 格式，不声明 CI 选工。
 
 PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触发 PR head，第一父 `B=M^1` 只作路径比较和 delta 的数据。普通 push 核对 `HEAD=GITHUB_SHA=event.after`，按完整 `event.before→event.after` 端点差异判 hit。全零 before 时，用固定的 GitHub 事件载荷及其 SHA 比较核验新分支引入的提交范围。只创建 ref 且无引入提交时生成空清单。无法取回非零 before、载荷缺失、截断或不一致、以及缺失改动清单，均在选工阶段失败。schedule/dispatch 同样核对 HEAD 与 GITHUB_SHA。取得所需固定对象后移除 remote 与 remote refs；固定对象及显式网络 URL 仍可达，不宣称完全网络隔离。只执行候选代码，不 checkout、编译或执行 base 判官。
 
@@ -427,7 +427,6 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 | 入口 | 义务 |
 |---|---|
-| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 接受 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 与 `StrataLint.Lean.Tests` 的完整仓库相对项目路径。发行方按锁文件还原依赖并构建测试程序集（locked restore/build）。主仓运行发布的程序集，未指定过滤器时执行该项目的完整测试。`StrataLint.TestEvidence` 只引用 Engineering 与 Runtime，须校验本次生成的 TRX，确认所选测试程序集有实际通过的测试。缺少组件、项目不受支持、使用绝对路径或解决方案路径、无测试匹配、缺失结果、测试失败或触发 infrastructure hang guard 均须非零退出，不回退到 Tools 整包。 |
 | `make selftest` | 执行 selftest 的放行与拒绝判据。 |
 | `make compile-proof PROOF=capability-proof` / `make compile-proof PROOF=banned-api-proof` | Run the [pinned Rust driver](../../../Meta/admission-compile-proof/mise.toml) with .NET SDK 10.0.103. The capability proof requires CS7036 for the missing `metaClear` argument. The banned API proof requires RS0030 at all 27 marked locations. Use a direct or exec-forwarded `dotnet`. A launcher that waits for a separate child can fail if the driver cannot identify that child. |
 | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` | 生成指定模块及其编译依赖的报告。 |
@@ -439,7 +438,7 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 准入程序读取 `Meta/admission-selftest/source.json` 选择治理源码，并按其中的 `inventory_sha256` 核验清单。
 
-`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate`，消费 `Meta/ci-units.json` 的 `CI_UNITS` 与执行声明，运行适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
+`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate`，消费 `Meta/ci-units.json` 的 `CI_UNITS` 与执行声明，运行适用单元、实际子检查和已登记的收据校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make check-fast` 只提供快速 Rust 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
 
 **共用检查边界。** `ci_contract.py` 消费唯一声明，不解释 workflow、不建立影响图或通用调度器。current 的报告适用性、定向目标、源码 delta 范围及编译审计、Fourier source evidence 的选择取同一契约；单元的 project/command、dotnet、lean 与依赖恢复声明也在该契约内，不在本地或 workflow 维护副本。检查所有者输出实际 check id、原始 exit 与解释；普通检查保留实际退出码。超时、取消保留原始退出；前置拒绝门失败时，其守护的后继明确 blocked，不声称已执行，也不等同未适用；已进入阶段中前置满足的独立适用检查继续给出结果，保留原有可达性与退出语义。make 外层仍遵守其原有 0/2，分类诊断以检查所有者输出为准。
 
@@ -507,7 +506,7 @@ GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建
 | --- | --- |
 | checkout、事件身份核对、选工、Actions cache 下载、校验与解包、工具链安装、NuGet restore、缓存准备及写回运输 | 不计入；仍受各自网络错误处理、元数据请求超时及平台 360m 总上限约束 |
 | judge / fallback Lean producer 的 .NET 编译，报告输入核对、复用判定、capture、prepare、publish，Lake 原生编译与报告生成 | 计入同一剩余余额 |
-| compiled audit 的实际编译及执行、所选 .NET 测试及 TRX 检查、current / delta / Scribe 规则 | 计入同一剩余余额；测试程序内部的夹具构建、restore、安装和挂起防护属于被测执行，保留原 guard，不属于 CI 工具准备 |
+| compiled audit 的实际编译及执行、current / delta / Scribe 规则 | 计入同一剩余余额；测试程序内部的夹具构建、restore、安装和挂起防护属于被测执行，保留原 guard，不属于 CI 工具准备 |
 
 source 在 judge cache 恢复后初始化余额；judge 与命中测试的 NuGet restore 经共享 executor 的准备路径执行，不扣余额，编译 judge 使用 `--no-restore`。continuation 在所选依赖准备前恢复剩余余额，使独立准备失败仍可保留有效输入上的报告 fallback。定向报告准备使用可用的候选 producer DLL，或在编译阶段构建工作树的 producer。工具链安装和缓存下载计入准备阶段。`with-cache-reader` 在原 writer guard 内完成自身嵌套准备后才给实际命令计费，保留冷构建拒绝、原失败与 guard 释放。报告外层 supervisor 在该普通 CI 调用中使用 360m 的准备/计算总上限，实际计算仍扣 120m 余额，其他调用和测试 guard 不改。报告 `reuse` 在 GitHub Actions 下不下载 Release：既有 Release fetch 与 freshness 分支在网络取回前跳过；本地 Release 的既有策略不变。缓存辅助工具的 bootstrap 属于准备；项目与报告编译不能搬到准备阶段。
 
@@ -557,7 +556,7 @@ source 在 judge cache 恢复后初始化余额；judge 与命中测试的 NuGet
 
 [普通 CI](../../../.github/workflows/ci-current.yml) · [编译发布](../../../.github/workflows/cache-release-publish.yml) · [报告发布](../../../.github/workflows/report-release-publish.yml) · [Truth 发布](../../../.github/workflows/truth-release-publish.yml)
 
-**退出与部署。** raw 0 为成功，1 为候选检查失败，2 为输入/基础设施失败，3 只表示 SL-022 保护面变更标注。只有其余义务已通过才可将 3 归一为 workflow 成功；make 配方失败会折叠为 2，报告时保留底层退出码与 Block 列表。缺失报告或无效 TRX 不得成为成功。
+**退出与部署。** raw 0 为成功，1 为候选检查失败，2 为输入/基础设施失败，3 只表示 SL-022 保护面变更标注。只有其余义务已通过才可将 3 归一为 workflow 成功；make 配方失败会折叠为 2，报告时保留底层退出码与 Block 列表。缺失必需报告不得成为成功。
 
 工作流不新增文本形状测试；消费 workflow 的生产逻辑可以使用既有合成夹具。实际事件、候选版本、required 名称、权限、覆盖、缓存与性能必须依 CLAUDE.md §8.12 真跑核验。integration 保持每个原始 PR 的独立复测和稳定条数要求，部署资格与本地实现/测试成功分开报告。产物只保留正式结果、必要实验程序与读数，不保存迁移流水。
 
@@ -641,7 +640,7 @@ recipe(A11)→ `Meta/papergen`(决定论):拉 Blueprint 散文 + **语法生成�
 # 第七部:CI 作业与结果
 
 `ci-current.yml` 的 `detect` 与本地 gate 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 判定命中单元。
-current、FILEMAP、selftest、编译反证与各测试项目分别运行；
+current、FILEMAP、selftest 与编译反证分别运行；
 `required` 合取实际命中单元的成功与未命中单元的跳过。
 普通 PR 和 push 的 current 使用定向 Lean 目标与 Scribe 输入。整库缓存由独立 producer 刷新。
 作业、缓存和退出契约见 A22；本节不维护第二份作业清单。
@@ -999,10 +998,9 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 核对指定 Lean 模块、utility 输入及 imports / 发射所选 Scribe | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` / `make emit [PATHS=<NUL分隔路径文件>]` |
 | 构建并冻结形式化模块 | `make deposit GID=<gid>` |
 | 摄入、查阅、覆盖或退役理论 atom | 在[理论源仓](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev)运行相应 Make 目标 |
-| 快速 .NET 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
+| 快速 Rust 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
 | 基线到当前工作树的完整增量检查 | `make gate BASE=<40位commit-SHA>` |
 | 完整 .NET 解决方案构建 | 在通过校验的固定源码独立检出中运行 `make -C tools dotnet`。[获取固定源码并构建](../../CONTRIBUTING.md#build-the-managed-tools-solution) |
-| 完整 .NET 解决方案测试 | 从主仓根目录按[全量测试步骤](../../CONTRIBUTING.md#test-the-full-managed-solution)选择当前宿主提交与固定的工具源码，运行整份解决方案。 |
 | 数学门 / 本地 CI 准入流程 | `make test` / `make gate` |
 | 建 PR | `make pr HEAD=<分支> MESSAGE=<消息文件>`（首行为标题；默认自动合并并等 required CI；`AUTO_MERGE=0` 关闭自动合并；`DRAFT=1` 创建草稿后直接返回；`pr-open` 同义） |
 | 等指定 PR 提交的 CI | `make pr-watch PR=<编号> HEAD_SHA=<40位commit-SHA>` |

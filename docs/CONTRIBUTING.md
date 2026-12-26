@@ -307,197 +307,12 @@ selected linked worktree. This installs the Lean build runtime and Reg interface
 inventory selected by that commit. Scoped builds and later operations resolve
 their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
 
-### Test a single project
-
-From the repository root, set `project` to a name in the table and run the
-published tests against your checkout. For example, to test configuration:
-
-```sh
-project=StrataLint.Configuration.Tests
-make test-project TEST_PROJECT="tools/tests/$project/$project.csproj"
-```
-
-The command runs the whole project by default. Append `TEST_FILTER='…'` to
-the Make command to select cases. Use the exact repository-relative project
-path. Absolute paths, solution files, unsupported projects, missing components
-and filters that match no tests fail without falling back to the Tools bundle.
-
-| Area | Project | Notes |
-| --- | --- | --- |
-| Test evidence | `StrataLint.TestEvidence.Tests` | |
-| Engineering | `StrataLint.Engineering.Tests` | |
-| Configuration | <a name="test-the-configuration-project"></a>`StrataLint.Configuration.Tests` | |
-| Runtime | <a name="test-the-runtime-project"></a>`StrataLint.Runtime.Tests` | |
-| File map | <a name="test-the-filemap-project"></a>`StrataLint.FileMap.Tests` | Reads `Meta/FILEMAP.toml` and its included policies. |
-| File registrations | <a name="test-the-repositoryfilemap-project"></a>`StrataLint.RepositoryFileMap.Tests` | Includes Reg paths and CI check materials. |
-| Repository policy | <a name="test-the-repositoryconfiguration-project"></a>`StrataLint.RepositoryConfiguration.Tests` | Includes routing. |
-| Rules | <a name="test-the-rules-project"></a>`StrataLint.Rules.Tests` | |
-| Engine | <a name="test-the-engine-project"></a>`StrataLint.Engine.Tests` | |
-| Repository contract | <a name="test-the-repositorycontract-project"></a>`StrataLint.RepositoryContract.Tests` | |
-| Resource observation | <a name="test-the-resourceobservation-project"></a>`StrataLint.ResourceObservation.Tests` | |
-| Repository topology | <a name="test-the-repositorytopology-project"></a>`StrataLint.RepositoryTopology.Tests` | |
-| Report supervisor | <a name="test-the-reportsupervisor-project"></a>`StrataLint.ReportSupervisor.Tests` | |
-| Instructions | <a name="test-the-instructioncontract-project"></a>`StrataLint.InstructionContract.Tests` | |
-| Cache | <a name="test-the-cache-project"></a>`StrataLint.Cache.Tests` | |
-| Native cache | <a name="test-the-cachenative-project"></a>`StrataLint.Cache.Native.Tests` | |
-| Release cache | <a name="test-the-cacherelease-project"></a>`StrataLint.Cache.Release.Tests` | |
-| Playbooks | <a name="test-the-playbookscript-project"></a>`StrataLint.PlaybookScript.Tests` | |
-| Declared templates | <a name="test-the-declaredtemplate-project"></a>`StrataLint.DeclaredTemplate.Tests` | |
-| CLI integration | <a name="test-the-cliintegration-project"></a>`StrataLint.CliIntegration.Tests` | |
-| Lean reports | <a name="test-the-leanreportscript-project"></a>`StrataLint.LeanReportScript.Tests` | |
-| Worktrees | <a name="test-the-worktreecontract-project"></a>`StrataLint.WorktreeContract.Tests` | |
-| Truth | <a name="test-the-truth-project"></a>`Trureturing.Truth.Tests` | Published by Scribe. |
-| Lean cache | <a name="test-the-leancachescript-project"></a>`StrataLint.LeanCacheScript.Tests` | |
-| Architecture | <a name="test-the-architecturetests-project"></a>`StrataLint.ArchitectureTests` | Uses a [separate Admission pin](../Meta/architecture-test-project/mise.toml). |
-| Workflow scripts | <a name="test-the-workflowscript-project"></a>`StrataLint.WorkflowScript.Tests` | The historical suite exits nonzero with 23 failures. |
-| Scribe | <a name="test-the-scribe-project"></a>`StrataLint.Scribe.Tests` | Install the Rust compiler described below first. |
-| Scripts | <a name="test-the-scripttests-project"></a>`StrataLint.ScriptTests` | The historical suite exits nonzero with eight failures. |
-| Core | <a name="test-the-coretests-project"></a>`StrataLint.Tests` | 1,737 cases. Preserves the source test exit status. |
-| Lean | <a name="test-the-lean-project"></a>`StrataLint.Lean.Tests` | 111 cases. Preserves the source test exit status. |
-
-Scribe's release tests compile the embedded manifest verifier. Run
-`rustup toolchain install 1.95.0 --profile minimal` before testing the renderer.
-After an intentional Markdown renderer change, check out the Scribe repository
-at the [pinned tag](../Meta/scribe-test-project/mise.toml) and run
-`make -C tools update-renderer-contract` there. Review the new expected digest
-alongside the renderer change.
-
-### Test the full managed solution
-
-Run these commands from the root of the host checkout whose fixture inputs
-you want to test. The external checkout contains that revision's
-`Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
-reads the full solution from a [fixed Git pack](https://github.com/the-omega-institute/trureturing-harness-ci/blob/f1ceff4fe2efb27360f9de5ec189a530ef1e4048/solution-source/README.md#whole-repository-filemap-check-for-the-contributor-solution).
-The pack contains the #213 source with YamlDotNet 18.1.2 and its matching locks.
-The Lean build lock tests copy the host manifests and toolchain into their
-temporary repositories and isolate Git discovery, mise state and shims.
-The pack includes a test registry at `Meta/engineering-projects.json` beside
-`tools/`. It registers the solution's `StrataLint.HeaderScript.Tests` project.
-The setup verifies this file and uses it only in the private checkout when
-HEAD, the index and the working file match the original 52-project registry.
-Local edits and other registries pass through to the tests unchanged.
-Use Rust 1.99.1 and Cargo to build the FILEMAP check with its locked dependencies.
-The check verifies the host and tool revisions and the original FILEMAP inputs
-before applying 327 registrations in the private checkout. It runs
-`make -f Makefile filemap-conform` across the entire repository and then
-runs the full managed solution in that same checkout. Start in a clean
-shell without test filters, inherited results or Git repository overrides.
-To roll back, restore the complete preparation and test commands for
-`solution-source-v0.1.0-alpha.8.pr.915` in a new private checkout.
-The host's Report inputs and all other package versions stay unchanged. Verify the pack digest
-before opening it in a private bare repository. The commit is the shallow
-boundary because the pack excludes parent history.
-The external checkout's Git index records the selected tools so the architecture
-tests can enumerate their source files. The nested report preparation uses that same
-source to build native Lean evidence for the selected host. Its revision is recorded
-inside this temporary Git checkout. Prepare its Reg inputs with the workspace
-component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
-compiler tests also invoke the host's pinned Distribution installer.
-Check `python3 --version` in the calling shell as well as inside mise. If
-macOS selects the Xcode Python without `tomllib`, put Python 3.12 or newer
-on `PATH` and set `MISE_PYTHON_VERSION=3.12.16` for nested mise commands.
-
-```sh
-source_url=https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/solution-source-v0.1.0-alpha.9.pr.914/tools-213.pack
-source_sha256=8c68e6d7b89d3fcc8f779e77b164bba516a15b2a90cc8c5643cc834f69e694f6
-tools_revision=b4a330775e37a79d57610976645c00defd86e5cb
-(
-  if test -n "${GIT_DIR+x}${GIT_WORK_TREE+x}${GIT_INDEX_FILE+x}" ||
-     test -n "${GIT_COMMON_DIR+x}${GIT_OBJECT_DIRECTORY+x}${GIT_ALTERNATE_OBJECT_DIRECTORIES+x}" ||
-     test -n "${GIT_CONFIG_COUNT+x}${GIT_CONFIG_PARAMETERS+x}${GIT_NAMESPACE+x}" ||
-     test -n "${GIT_SHALLOW_FILE+x}${GIT_QUARANTINE_PATH+x}${GIT_PREFIX+x}"; then
-    echo "Unset Git repository overrides before preparing the private solution." >&2
-    exit 2
-  fi
-) &&
-  host_revision=$(git rev-parse HEAD) &&
-  solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
-  git clone --quiet --local --no-checkout . "$solution_checkout" &&
-  git -C "$solution_checkout" checkout --quiet --detach "$host_revision" &&
-  git diff --cached --binary --no-ext-diff --no-textconv HEAD -- . > "$solution_checkout/.git/index.patch" &&
-  git -C "$solution_checkout" apply --allow-empty --index .git/index.patch &&
-  git diff --binary --no-ext-diff --no-textconv -- . > "$solution_checkout/.git/worktree.patch" &&
-  git -C "$solution_checkout" apply --allow-empty .git/worktree.patch &&
-  git ls-files --others --exclude-standard -z > "$solution_checkout/.git/untracked" &&
-  rsync -a --from0 --files-from="$solution_checkout/.git/untracked" ./ "$solution_checkout/" &&
-  source_git="$solution_checkout/.git/solution.git" &&
-  source_pack="$solution_checkout/.git/solution.pack" &&
-  curl --fail --silent --show-error --location "$source_url" --output "$source_pack" &&
-  (cd "$solution_checkout/.git" && printf '%s  solution.pack\n' "$source_sha256" | shasum -a 256 -c - >/dev/null) &&
-  git init --quiet --bare --object-format=sha1 "$source_git" &&
-  git --git-dir="$source_git" index-pack --stdin < "$source_pack" >/dev/null &&
-  printf '%s\n' "$tools_revision" > "$source_git/shallow" &&
-  git --git-dir="$source_git" update-ref refs/heads/source "$tools_revision" &&
-  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags "$source_git" "$tools_revision" &&
-  test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
-  git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
-  (
-    cd "$solution_checkout" || exit 1
-    registry=Meta/engineering-projects.json
-    host_blob=69f4d0f5be581573bd93e481a0afba0c667e3860
-    case "$(git ls-tree "$tools_revision" -- "$registry")" in
-      '100644 blob '*) ;;
-      *) echo "Missing or invalid test registry at ${tools_revision}:$registry" >&2; exit 1 ;;
-    esac
-    paired=$(mktemp .git/solution.projects.XXXXXXXX) || exit 1
-    git cat-file blob "${tools_revision}:$registry" > "$paired" || exit 1
-    printf '%s  %s\n' ef2311818ed09457410445931411e213603bdd11d3631f12b137554ff5e54f98 "$paired" |
-      shasum -a 256 -c - >/dev/null || exit 1
-    if test ! -L Meta && test ! -L "$registry" && test -f "$registry" && test ! -x "$registry"; then
-      head_entry=$(git ls-tree HEAD -- "$registry") || exit 1
-      index_entry=$(git ls-files --stage -- "$registry") || exit 1
-      current=$(git hash-object --no-filters -- "$registry") || exit 1
-      if test "$head_entry" = "$(printf '100644 blob %s\t%s' "$host_blob" "$registry")" &&
-         test "$index_entry" = "$(printf '100644 %s 0\t%s' "$host_blob" "$registry")" &&
-         test "$current" = "$host_blob"; then
-        mv "$paired" "$registry" || exit 1
-      fi
-    fi
-  ) &&
-  printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
-  (
-    cd "$solution_checkout/.config/mise/conf.d" &&
-    export MISE_CEILING_PATHS="$solution_checkout/.config/mise" &&
-    case "$(uname -s)-$(uname -m)" in
-      Darwin-arm64|Linux-x86_64)
-        MISE_OVERRIDE_CONFIG_FILENAMES=distribution.toml mise install http:chrono-distribution ;;
-    esac &&
-    export MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml &&
-    mise install http:trureturing-reg-workspace &&
-    mise exec http:trureturing-reg-workspace -- trureturing-reg-workspace prepare "$solution_checkout"
-  ) &&
-  git --git-dir="$source_git" --work-tree="$solution_checkout/.git" restore --source="$tools_revision" --worktree -- Meta/solution-filemap &&
-  (cd "$solution_checkout/.git/Meta/solution-filemap" && cargo build --release --locked --target-dir "$solution_checkout/.git/filemap-build") &&
-  (
-    cd "$solution_checkout" &&
-    TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" \
-      .git/filemap-build/release/trureturing-solution-filemap "$host_revision" "$tools_revision"
-  )
-```
-
-A changed input stops dispatch. An ordinary FILEMAP failure still runs the
-unfiltered solution. The command preserves a failing solution’s exit status.
-If the solution passes, the FILEMAP check must also succeed with no findings.
-Inspect the reported directory for the check’s original status and output.
-The solution keeps its TRX files under the caller’s `TEST_RESULTS_DIRECTORY` or
-`$solution_checkout/.git/test-results/invocation.*/`. A restore failure can
-stop the run before it produces any TRX files.
-If lock tests hit the 10-second timeout, keep the original results and
-inspect the skipped cases in the TRX files. For a separate diagnostic run,
-set `DOTNET_PROCESSOR_COUNT=6` alongside `TEST_RESULTS_DIRECTORY` in the final subshell. See
-[#41866](https://github.com/the-omega-institute/trureturing/issues/41866)
-for the observed failures and skips.
-
-When the test processes succeed, TestEvidence checks the TRX output for the
-assemblies required by the selected host's engineering-project registry.
-
 ### Build the managed tools solution
 
 Run the standalone build in a new checkout. Use the .NET SDK selected by
 its `global.json`. The original `make -C tools dotnet` command restores the
 locked graph and builds the solution in Release with warnings treated as
-errors. A failed restore stops the build. For tests, use the
-[full solution test instructions](#test-the-full-managed-solution).
+errors. A failed restore stops the build.
 
 Start in the host root with `../trureturing-tools-build` available for a
 new checkout. The default build uses the 51 projects in #229. To build
@@ -757,9 +572,10 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 ```
 
 Replace the example Lean module with the one you changed. For harness changes,
-run `make check-fast` and [test the affected project](#test-a-single-project).
-To run all projects together, follow the
-[full solution instructions](#test-the-full-managed-solution).
+use `make check-fast` for the native repository checks and `make filemap-conform`
+for the host file registry. Run the affected component's own checks in its
+repository. The [Chrono Harness guide](../.chrono-harness/USAGE.en.md)
+describes installation checks in a managed integration worktree.
 
 For local validation of cross-tree constraints, resolve an explicit base and preview
 the checks selected for your diff.
