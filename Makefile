@@ -824,9 +824,12 @@ research-deposit: export RESEARCH_TITLE := $(value RESEARCH_TITLE)
 research-deposit: export RESEARCH_TRAILER := $(value RESEARCH_TRAILER)
 research-deposit:
 	@test -s Meta/research-deposit/mise.toml || { echo 'missing Meta/research-deposit/mise.toml' >&2; exit 2; }
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- \
-	  /bin/sh -ec 'operator=$$(mise --quiet which trureturing-research-deposit --tool http:trureturing-research-deposit); case "$$operator" in /*) ;; *) exit 2 ;; esac; CDPATH= cd "$$1"; exec "$$operator" "$$@"' research-deposit \
-	  "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
+	@set -e; version="$$(mise --quiet config get --file Meta/research-deposit/mise.toml 'tools."http:trureturing-research-deposit".version')"; \
+	  test -n "$$version"; tool="http:trureturing-research-deposit@$$version"; \
+	  operator="$$(MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+	    mise -q -C Meta/research-deposit exec "$$tool" -- mise -q which trureturing-research-deposit --tool "$$tool")"; \
+	  case "$$operator" in /*/http-trureturing-research-deposit/"$$version"/trureturing-research-deposit) ;; *) echo 'unexpected research deposit installation' >&2; exit 2 ;; esac; \
+	  exec "$$operator" "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
 
 # Re-emit a prose-only correction and amend the unpublished research deposit.
 .PHONY: research-amend
