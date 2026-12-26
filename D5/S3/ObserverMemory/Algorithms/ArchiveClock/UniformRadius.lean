@@ -36,13 +36,14 @@ integer estimate and a radius, the estimate is within the radius of the cost of 
 replay from a listed start, and every estimate and radius with this property have a radius at least
 as large. -/
 theorem archive_estimate_optimal
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (sameReading : Reading → Reading → Bool) (starts : List State)
-    (archive : List (PProd Action Reading)) (answer : PProd Int Nat)
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (sameReading : Reading → Reading → Omega.Bool) (starts : Omega.List State)
+    (archive : Omega.List (Omega.PProd Action Reading)) (answer : Omega.PProd Omega.Int Omega.Nat)
     (returned : Omega.Eq (approximateArchiveClock step cost sameReading starts archive)
-      (Option.some answer)) :
+      (Omega.Option.some answer)) :
     Omega.And (archiveEstimateFits step cost sameReading starts archive answer.fst answer.snd)
-      (∀ (estimate : Int) (radius : Nat),
+      (∀ (estimate : Omega.Int) (radius : Omega.Nat),
         archiveEstimateFits step cost sameReading starts archive estimate radius →
           Omega.Nat.le answer.snd radius) :=
   approximateArchiveClock_optimal step cost sameReading starts archive answer returned
@@ -51,11 +52,12 @@ theorem archive_estimate_optimal
 then no integer is the cost of a successful replay of the archive from a listed start. Hence every
 archive with a successful replay from a listed start has an estimate. -/
 theorem no_estimate_excludes_replays
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (sameReading : Reading → Reading → Bool) (starts : List State)
-    (archive : List (PProd Action Reading))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (sameReading : Reading → Reading → Omega.Bool) (starts : Omega.List State)
+    (archive : Omega.List (Omega.PProd Action Reading))
     (missing : Omega.Eq (approximateArchiveClock step cost sameReading starts archive)
-      Option.none) :
+      Omega.Option.none) :
     ∀ total, Omega.Not (archivePossibleCost step cost sameReading starts archive total) :=
   approximateArchiveClock_none step cost sameReading starts archive missing
 
@@ -67,15 +69,16 @@ exactly when, for every two listed starts, each closed synchronized archive at a
 states has the same cost on both sides, and two replays of a common archive no longer than `pairs`
 have costs that differ by at most twice `radius`. -/
 theorem uniform_radius_iff_pair_cover
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (sameReading : Reading → Reading → Bool) (starts : List State)
-    (pairs : List (PProd State State)) (radius : Nat)
-    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Bool.true) (Omega.Eq a b))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (sameReading : Reading → Reading → Omega.Bool) (starts : Omega.List State)
+    (pairs : Omega.List (Omega.PProd State State)) (radius : Omega.Nat)
+    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Omega.Bool.true) (Omega.Eq a b))
     (stateCases : ∀ x y : State, Omega.Or (Omega.Eq x y) (Omega.Not (Omega.Eq x y)))
     (covered : ForArchiveStartPairs starts (fun x y =>
       ∀ {record finish weight}, Omega.Not (Omega.Eq finish.fst finish.snd) →
-        archiveWeightedWalk step cost record (PProd.mk x y) finish weight →
-          Omega.Exists (fun i => Omega.Eq (archiveStartAt pairs i) (Option.some finish)))) :
+        archiveWeightedWalk step cost record (Omega.PProd.mk x y) finish weight →
+          Omega.Exists (fun i => Omega.Eq (archiveStartAt pairs i) (Omega.Option.some finish)))) :
     Omega.Iff (HasUniformArchiveDecoder step cost sameReading starts radius)
       (ArchiveRadiusCertificateAt step cost sameReading starts pairs.length (radius.add radius)) :=
   archive_uniform_radius_iff_pair_cover step cost sameReading starts pairs radius readingSound
@@ -89,11 +92,14 @@ has the same cost on both sides, and two replays of a common archive of length a
 `n * (n - 1)` have costs that differ by at most twice `radius`, where `n` is the length of
 `states`. -/
 theorem uniform_radius_iff
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (sameReading : Reading → Reading → Bool) (starts states : List State) (radius : Nat)
-    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Bool.true) (Omega.Eq a b))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (sameReading : Reading → Reading → Omega.Bool) (starts states : Omega.List State)
+    (radius : Omega.Nat)
+    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Omega.Bool.true) (Omega.Eq a b))
     (stateCases : ∀ x y : State, Omega.Or (Omega.Eq x y) (Omega.Not (Omega.Eq x y)))
-    (complete : ∀ x, Omega.Exists (fun i => Omega.Eq (archiveStartAt states i) (Option.some x))) :
+    (complete : ∀ x, Omega.Exists (fun i => Omega.Eq (archiveStartAt states i)
+      (Omega.Option.some x))) :
     Omega.Iff (HasUniformArchiveDecoder step cost sameReading starts radius)
       (ArchiveRadiusCertificateAt step cost sameReading starts
         (states.length.mul states.length.pred) (radius.add radius)) :=
@@ -106,23 +112,27 @@ at most `n * (n - 1)`, and that two replays of such an archive from listed start
 difference is `spread`. Then `radius` is a uniform error exactly when it is at least half of
 `spread`, rounded up. -/
 theorem least_uniform_radius_iff
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (sameReading : Reading → Reading → Bool) (starts states : List State) (spread radius : Nat)
-    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Bool.true) (Omega.Eq a b))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (sameReading : Reading → Reading → Omega.Bool) (starts states : Omega.List State)
+    (spread radius : Omega.Nat)
+    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Omega.Bool.true) (Omega.Eq a b))
     (stateCases : ∀ x y : State, Omega.Or (Omega.Eq x y) (Omega.Not (Omega.Eq x y)))
-    (complete : ∀ x, Omega.Exists (fun i => Omega.Eq (archiveStartAt states i) (Option.some x)))
+    (complete : ∀ x, Omega.Exists (fun i => Omega.Eq (archiveStartAt states i)
+      (Omega.Option.some x)))
     (bounded : ArchiveRadiusCertificateAt step cost sameReading starts
       (states.length.mul states.length.pred) spread)
-    (i j : Nat) (x y : State)
-    (startLeft : Omega.Eq (archiveStartAt starts i) (Option.some x))
-    (startRight : Omega.Eq (archiveStartAt starts j) (Option.some y))
-    (archive : List (PProd Action Reading))
+    (i j : Omega.Nat) (x y : State)
+    (startLeft : Omega.Eq (archiveStartAt starts i) (Omega.Option.some x))
+    (startRight : Omega.Eq (archiveStartAt starts j) (Omega.Option.some y))
+    (archive : Omega.List (Omega.PProd Action Reading))
     (short : Omega.Nat.le archive.length (states.length.mul states.length.pred))
-    (left right : Int)
-    (replayLeft : Omega.Eq (replayArchiveClock step cost sameReading archive x) (Option.some left))
+    (left right : Omega.Int)
+    (replayLeft : Omega.Eq (replayArchiveClock step cost sameReading archive x)
+      (Omega.Option.some left))
     (replayRight : Omega.Eq (replayArchiveClock step cost sameReading archive y)
-      (Option.some right))
-    (attained : Omega.Eq (left.sub right) (Int.ofNat spread)) :
+      (Omega.Option.some right))
+    (attained : Omega.Eq (left.sub right) (Omega.Int.ofNat spread)) :
     Omega.Iff (HasUniformArchiveDecoder step cost sameReading starts radius)
       (Omega.Nat.le (archiveRoundedHalf spread) radius) :=
   archive_least_uniform_radius_iff step cost sameReading starts states spread radius readingSound

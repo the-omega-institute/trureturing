@@ -37,12 +37,13 @@ the search returns `mismatch`, then the archive replays from the two recorded st
 different costs, and it has at least one and at most `fuel` actions. The list `actions` may omit
 actions, and the theorem assumes nothing about the comparison of states. -/
 theorem returned_mismatch_replays
-    (sameState : State → State → Bool) (sameReading : Reading → Reading → Bool)
-    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Bool.true) (Omega.Eq a b))
-    (sameCost : Int → Int → Bool)
-    (costSound : ∀ a b, Omega.Iff (Omega.Eq (sameCost a b) Bool.true) (Omega.Eq a b))
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (actions : List Action) (starts : List State) (fuel : Nat)
+    (sameState : State → State → Omega.Bool) (sameReading : Reading → Reading → Omega.Bool)
+    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Omega.Bool.true) (Omega.Eq a b))
+    (sameCost : Omega.Int → Omega.Int → Omega.Bool)
+    (costSound : ∀ a b, Omega.Iff (Omega.Eq (sameCost a b) Omega.Bool.true) (Omega.Eq a b))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (actions : Omega.List Action) (starts : Omega.List State) (fuel : Omega.Nat)
     (hit : ArchiveMismatch Action Reading)
     (found : Omega.Eq
       (searchArchiveClock sameState sameReading sameCost step cost actions starts fuel)
@@ -60,22 +61,23 @@ theorem returned_mismatch_replays
 and costs, and let `actions` list every action. If the search returns `mismatch`, then no archive
 shorter than the one returned replays with different costs from two listed starts. -/
 theorem returned_mismatch_shortest
-    (sameState : State → State → Bool)
-    (stateSound : ∀ x y, Omega.Iff (Omega.Eq (sameState x y) Bool.true) (Omega.Eq x y))
-    (sameReading : Reading → Reading → Bool)
-    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Bool.true) (Omega.Eq a b))
-    (sameCost : Int → Int → Bool)
-    (costSound : ∀ a b, Omega.Iff (Omega.Eq (sameCost a b) Bool.true) (Omega.Eq a b))
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (actions : List Action) (starts : List State) (fuel : Nat)
+    (sameState : State → State → Omega.Bool)
+    (stateSound : ∀ x y, Omega.Iff (Omega.Eq (sameState x y) Omega.Bool.true) (Omega.Eq x y))
+    (sameReading : Reading → Reading → Omega.Bool)
+    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Omega.Bool.true) (Omega.Eq a b))
+    (sameCost : Omega.Int → Omega.Int → Omega.Bool)
+    (costSound : ∀ a b, Omega.Iff (Omega.Eq (sameCost a b) Omega.Bool.true) (Omega.Eq a b))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (actions : Omega.List Action) (starts : Omega.List State) (fuel : Omega.Nat)
     (actionsComplete : ∀ a,
-      Omega.Exists (fun j => Omega.Eq (archiveStartAt actions j) (Option.some a)))
+      Omega.Exists (fun j => Omega.Eq (archiveStartAt actions j) (Omega.Option.some a)))
     (hit : ArchiveMismatch Action Reading)
     (found : Omega.Eq
       (searchArchiveClock sameState sameReading sameCost step cost actions starts fuel)
       (ArchiveSearchResult.mismatch hit)) :
     Omega.Not (allowedReplayAmbiguityWithin step cost sameReading
-      (fun x => Omega.Exists (fun j => Omega.Eq (archiveStartAt starts j) (Option.some x)))
+      (fun x => Omega.Exists (fun j => Omega.Eq (archiveStartAt starts j) (Omega.Option.some x)))
       hit.archive.length.pred) :=
   searchArchiveClock_shortest sameState stateSound sameReading readingSound sameCost costSound step
     cost actions starts fuel actionsComplete hit found
@@ -84,25 +86,28 @@ theorem returned_mismatch_shortest
 list every action. If the search returns `exhausted`, then any two successful replays of one
 archive from listed starts have equal costs. The archive may have any length. -/
 theorem exhausted_replays_agree
-    (sameState : State → State → Bool)
-    (stateSound : ∀ x y, Omega.Iff (Omega.Eq (sameState x y) Bool.true) (Omega.Eq x y))
-    (sameReading : Reading → Reading → Bool)
-    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Bool.true) (Omega.Eq a b))
-    (sameCost : Int → Int → Bool)
-    (costSound : ∀ a b, Omega.Iff (Omega.Eq (sameCost a b) Bool.true) (Omega.Eq a b))
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (actions : List Action) (starts : List State) (fuel : Nat)
+    (sameState : State → State → Omega.Bool)
+    (stateSound : ∀ x y, Omega.Iff (Omega.Eq (sameState x y) Omega.Bool.true) (Omega.Eq x y))
+    (sameReading : Reading → Reading → Omega.Bool)
+    (readingSound : ∀ a b, Omega.Iff (Omega.Eq (sameReading a b) Omega.Bool.true) (Omega.Eq a b))
+    (sameCost : Omega.Int → Omega.Int → Omega.Bool)
+    (costSound : ∀ a b, Omega.Iff (Omega.Eq (sameCost a b) Omega.Bool.true) (Omega.Eq a b))
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (actions : Omega.List Action) (starts : Omega.List State) (fuel : Omega.Nat)
     (actionsComplete : ∀ a,
-      Omega.Exists (fun j => Omega.Eq (archiveStartAt actions j) (Option.some a)))
+      Omega.Exists (fun j => Omega.Eq (archiveStartAt actions j) (Omega.Option.some a)))
     (exhausted : Omega.Eq
       (searchArchiveClock sameState sameReading sameCost step cost actions starts fuel)
       ArchiveSearchResult.exhausted)
-    (archive : List (PProd Action Reading)) (i j : Nat) (x y : State) (left right : Int)
-    (startLeft : Omega.Eq (archiveStartAt starts i) (Option.some x))
-    (startRight : Omega.Eq (archiveStartAt starts j) (Option.some y))
-    (replayLeft : Omega.Eq (replayArchiveClock step cost sameReading archive x) (Option.some left))
+    (archive : Omega.List (Omega.PProd Action Reading)) (i j : Omega.Nat) (x y : State)
+    (left right : Omega.Int)
+    (startLeft : Omega.Eq (archiveStartAt starts i) (Omega.Option.some x))
+    (startRight : Omega.Eq (archiveStartAt starts j) (Omega.Option.some y))
+    (replayLeft : Omega.Eq (replayArchiveClock step cost sameReading archive x)
+      (Omega.Option.some left))
     (replayRight : Omega.Eq (replayArchiveClock step cost sameReading archive y)
-      (Option.some right)) :
+      (Omega.Option.some right)) :
     Omega.Eq left right :=
   searchArchiveClock_exhausted_replay_agreement sameState stateSound sameReading readingSound
     sameCost costSound step cost actions starts fuel actionsComplete exhausted archive i j x y left
@@ -114,13 +119,14 @@ every state. If `fuel` is at least the number of unordered pairs of distinct pos
 `fuelExhausted`. The theorem assumes nothing about the comparisons of readings and costs or about
 the list of actions. -/
 theorem pair_budget_suffices
-    (sameState : State → State → Bool)
-    (stateSound : ∀ x y, Omega.Iff (Omega.Eq (sameState x y) Bool.true) (Omega.Eq x y))
-    (sameReading : Reading → Reading → Bool) (sameCost : Int → Int → Bool)
-    (step : State → Action → Option (PProd State Reading)) (cost : State → Action → Int)
-    (actions : List Action) (starts states : List State) (fuel : Nat)
+    (sameState : State → State → Omega.Bool)
+    (stateSound : ∀ x y, Omega.Iff (Omega.Eq (sameState x y) Omega.Bool.true) (Omega.Eq x y))
+    (sameReading : Reading → Reading → Omega.Bool) (sameCost : Omega.Int → Omega.Int → Omega.Bool)
+    (step : State → Action → Omega.Option (Omega.PProd State Reading))
+    (cost : State → Action → Omega.Int)
+    (actions : Omega.List Action) (starts states : Omega.List State) (fuel : Omega.Nat)
     (statesComplete : ∀ x,
-      Omega.Exists (fun j => Omega.Eq (archiveStartAt states j) (Option.some x)))
+      Omega.Exists (fun j => Omega.Eq (archiveStartAt states j) (Omega.Option.some x)))
     (enough : Omega.Nat.le (archiveStatePairBudget states.length) fuel) :
     Omega.Not (Omega.Eq
       (searchArchiveClock sameState sameReading sameCost step cost actions starts fuel)

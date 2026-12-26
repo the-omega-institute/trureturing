@@ -25,24 +25,25 @@ open Omega Omega.Arithmetic
 /-- The successor of the product of a finite list has a prime divisor outside the list exactly when
 the product is positive. The entries of the list may be any natural numbers. -/
 public theorem prime_escape_iff_prod_pos (s : NatList) :
-    Iff (Exists (fun p => And (IsPrime p) (And (Dvd p s.prod.succ) (Not (NatList.Mem p s)))))
-      (Nat.lt Nat.zero s.prod) :=
+    Omega.Iff (Omega.Exists (fun p => Omega.And (IsPrime p)
+      (Omega.And (Omega.Arithmetic.Dvd p s.prod.succ) (Omega.Not (NatList.Mem p s)))))
+      (Omega.Nat.lt Omega.Nat.zero s.prod) :=
   Omega.Arithmetic.prime_escape_iff_prod_pos s
 
 /-- Every member greater than one of a finite list leaves remainder one when it divides the
 successor of the product of the list. The product may be zero. -/
-public theorem remainder_succ_prod_eq_one (s : NatList) {p : Nat}
-    (hp : Nat.lt Nat.one p) (hm : NatList.Mem p s) :
-    Eq (divMod s.prod.succ p).remainder Nat.one :=
+public theorem remainder_succ_prod_eq_one (s : NatList) {p : Omega.Nat}
+    (hp : Omega.Nat.lt Omega.Nat.one p) (hm : NatList.Mem p s) :
+    Omega.Eq (divMod s.prod.succ p).remainder Omega.Nat.one :=
   NatList.remainder_succ_prod_eq_one s hp hm
 
 /-- The quarter depth `quarterDepth c d p q` starts from the threshold `d * p * 4` and counts the
 multiplications by `4` made until the threshold exceeds `c * q`. For positive `d` and `p` it is at
 most `N` exactly when `c * q < d * p * 4 ^ (N + 1)`, so it is the least such `N`. -/
-public theorem quarter_depth_le_iff (c d p q N : Nat)
-    (hd : Nat.lt Nat.zero d) (hp : Nat.lt Nat.zero p) :
-    Iff (Nat.le (quarterDepth c d p q) N)
-      (Nat.lt (c.mul q) ((d.mul p).mul (pow4 N.succ))) :=
+public theorem quarter_depth_le_iff (c d p q N : Omega.Nat)
+    (hd : Omega.Nat.lt Omega.Nat.zero d) (hp : Omega.Nat.lt Omega.Nat.zero p) :
+    Omega.Iff (Omega.Nat.le (quarterDepth c d p q) N)
+      (Omega.Nat.lt (c.mul q) ((d.mul p).mul (pow4 N.succ))) :=
   quarterDepth_integer_iff c d p q N hd hp
 
 end D5.S3.Arith.EuclideanDivision.EscapeAndDepth
