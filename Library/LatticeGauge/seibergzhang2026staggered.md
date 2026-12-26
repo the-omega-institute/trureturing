@@ -31,6 +31,7 @@ holonomy.
 
 ## Verified locator
 
+- DOI: https://doi.org/10.48550/arXiv.2601.01191
 - arXiv: https://arxiv.org/abs/2601.01191, submitted 3 January 2026, revised
   11 April 2026.
 - Appendix E.2, Table 3, and Appendix E.3, Table 4.
