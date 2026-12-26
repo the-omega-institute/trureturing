@@ -41,7 +41,7 @@ class ReportGenerations(unittest.TestCase):
                         first_parents=Mock(return_value=self.history),
                         publication_refs=Mock(return_value={s: s for s in self.history}),
                         marker_source=Mock(return_value=self.c),
-                        exact_release=Mock(side_effect=lambda tag, source, ref: ref),
+                        exact_release=Mock(side_effect=lambda tag, src, ref: {"index.json": dict(digest=digest(src.encode()))}),
                         index_status=Mock(return_value="published"),
                         publication_status=Mock(return_value="published"))
         self.records = [dict(source_commit=self.base, tagName="base")]
@@ -49,11 +49,16 @@ class ReportGenerations(unittest.TestCase):
         self.latest = {"tag_name": "base"}
         self.enterContext(patch.object(mirror, "api", return_value=self.latest))
 
+    def batch(self, *sources):
+        return [dict(source=s, index=digest(s.encode())) for s in sources]
+
     def select(self, older="", current=""):
         with patch.object(mirror, "pin_document", side_effect=[{"source": older}, {"source": current}]) as doc:
             selection = mirror.report_generations(self.pin, 7)
             self.assertEqual([c.args[2] for c in doc.call_args_list], ["report-pin-backlog-7", "report-pin-current-7"])
-            return selection
+            for row in selection:
+                self.assertEqual(row["index"], digest(row["source"].encode()))
+            return [row["source"] for row in selection]
 
     def published(self, source, latest=True):
         self.records.insert(0, dict(source_commit=source, tagName=source))
@@ -98,8 +103,8 @@ class ReportGenerations(unittest.TestCase):
         for latest in ("other", "base"):
             self.latest.update(tag_name=latest)
             self.assertEqual(self.select(current=self.c), [self.b])
-        self.pin["publication_status"].return_value = "staged"
-        with self.assertRaisesRegex(ValueError, "cannot recover"):
+        self.pin["index_status"].return_value = "staged"
+        with self.assertRaisesRegex(ValueError, "confirmed Report index"):
             self.select(current=self.c)
 
     def test_invalid_outside_or_archival_source(self):
@@ -164,9 +169,10 @@ class ReportGenerations(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, patch.dict(mirror.os.environ, GITHUB_RUN_ID="5",
                 GITHUB_RUN_ATTEMPT="2", REPORT_RUN="7", RUNNER_TEMP=root, GITHUB_OUTPUT=root + "/out"), \
                 patch.object(mirror.runpy, "run_path", return_value=self.pin), \
-                patch.object(mirror, "report_generations", return_value=[self.a]) as select:
+                patch.object(mirror, "report_generations", return_value=self.batch(self.a)) as select:
             mirror.generations()
-            self.assertEqual((Path(root) / "out").read_text().splitlines(), ["source=" + self.a, "older=", "upload=true"])
+            self.assertEqual((Path(root) / "out").read_text().splitlines(), [
+                "source=" + self.a, "source_index=" + digest(self.a.encode()), "older=", "older_index=", "upload=true"])
             for state, steps in (("success", save("skipped")), ("failure", []), ("failure", save("success")),
                                  ("cancelled", save("cancelled")), ("failure", save("failure"))):
                 prior.update(conclusion=state, steps=steps)
@@ -186,10 +192,10 @@ class ReportGenerations(unittest.TestCase):
                 GITHUB_RUN_ATTEMPT="1", REPORT_RUN="7", RUNNER_TEMP=root, GITHUB_OUTPUT=root + "/out") as env:
             self.pin["positive_id"] = int
             with patch.object(mirror.runpy, "run_path", return_value=self.pin), \
-                    patch.object(mirror, "report_generations", return_value=[self.a, self.b]) as select:
+                    patch.object(mirror, "report_generations", return_value=self.batch(self.a, self.b)) as select:
                 mirror.generations()
                 pin = json.loads((Path(root) / "pin/sources.json").read_text())
-                self.assertEqual(pin, [self.a, self.b])
+                self.assertEqual(pin, self.batch(self.a, self.b))
                 env.update(GITHUB_RUN_ATTEMPT="2", REPORT_RUN="999")
                 with patch.object(mirror, "pin_document", return_value=pin) as document:
                     mirror.generations()
@@ -199,14 +205,16 @@ class ReportGenerations(unittest.TestCase):
                     self.pin["publication_status"].return_value = "missing"
                     with self.assertRaisesRegex(ValueError, "no longer published"):
                         mirror.generations()
-                    for malformed in ({}, [self.a, self.a], [self.a, self.b, self.c], ["dev"]):
+                    for malformed in ({}, self.batch(self.a, self.a), self.batch(self.a, self.b, self.c),
+                                      self.batch("dev"), [dict(source=self.a, index="bad")]):
                         document.return_value = malformed
                         with self.assertRaisesRegex(ValueError, "invalid pinned"):
                             mirror.generations()
                 select.assert_called_once_with(self.pin, 7)
                 self.assertEqual((Path(root) / "out").read_text().splitlines(),
                                  [v for flag in ("true", "false") for v in
-                                  ("source=" + self.b, "older=" + self.a, "upload=" + flag)])
+                                  ("source=" + self.b, "source_index=" + digest(self.b.encode()),
+                                   "older=" + self.a, "older_index=" + digest(self.a.encode()), "upload=" + flag)])
 
 
 class PublicMirror(unittest.TestCase):

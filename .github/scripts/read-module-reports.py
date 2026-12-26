@@ -277,7 +277,19 @@ def prepare_base(base, index, release, stage, destination):
     return reusable
 
 
-def read_reports(base, version, destination, *, base_directory=None, previous=None):
+def module_inventory(index):
+    # The protected Report is authoritative for the set, including reused rows.
+    modules = {}
+    for name in index["targets"]:
+        if not all(name.split(".")) or any(c in name for c in "/\\\0"):
+            raise ValueError(f"invalid published module name: {name!r}")
+        modules[name] = name.replace(".", "/") + ".lean"
+    if not modules:
+        raise ValueError("empty published module inventory")
+    return modules
+
+
+def read_reports(base, version, destination, *, base_directory=None, previous=None, inventory=None, index_digest=None):
     tag = REPORT_TAG.fullmatch(version)
     if not tag:
         raise ValueError(f"invalid report release: {version}")
@@ -291,7 +303,13 @@ def read_reports(base, version, destination, *, base_directory=None, previous=No
         stage = Path(temporary)
         asset = stage / "asset"
         download(base, version, "index.json", asset)
+        if inventory is not None:
+            with asset.open("rb") as file:
+                if "sha256:" + hashlib.file_digest(file, "sha256").hexdigest() != index_digest:
+                    raise ValueError("Report index differs from the generation pin")
         index = load_report_index(asset, version)
+        if inventory is not None:
+            modules = module_inventory(index)
         reused = prepare_base(base, index, previous, stage, base_directory) if previous else set()
         needed = index["targets"].keys() - reused
         shards = 0
@@ -305,6 +323,10 @@ def read_reports(base, version, destination, *, base_directory=None, previous=No
                         raise ValueError(f"report shard differs from the index: {shard['asset']}")
                 copy_reports(asset, members, destination)
                 shards += 1
+        if inventory is not None:
+            manifest = stage / "modules.json"
+            manifest.write_text(json.dumps(modules) + "\n")
+            manifest.replace(inventory)
         print(f"TRUTH_RELEASE_REPORTS reused={len(reused)} downloaded_shards={shards} release={version}", flush=True)
     return None
 
@@ -328,6 +350,11 @@ elif __name__ == "__main__":
     parser.add_argument("destination", type=Path, help="Inspector module report directory")
     parser.add_argument("--previous-bundle", type=Path, help="stage the prior record, report, Blueprint index and row selection here")
     parser.add_argument("--selection", type=Path, help="predecessor chosen for this source")
+    parser.add_argument("--inventory", type=Path, help="write the confirmed module map for the Truth assembler")
+    parser.add_argument("--index-digest", help="Report index SHA-256 from the generation pin")
     args = parser.parse_args()
+    if (args.inventory is None) != (args.index_digest is None):
+        parser.error("--inventory and --index-digest must be used together")
     read_reports(args.base, args.version, args.destination, base_directory=args.previous_bundle,
+                 inventory=args.inventory, index_digest=args.index_digest,
                  previous=json.loads(args.selection.read_bytes()) if args.selection else None)

@@ -103,11 +103,11 @@ def report_generations(pin, run):
     mirrored = {r["source_commit"] for r in records}
     newest = next(source for source in history if source in mirrored)
     latest = api("releases/latest")["tag_name"]
-    if not any(r["source_commit"] == newest and r["tagName"] == latest for r in records):
-        if newest in history[start:]:
-            if pin["publication_status"]("report", newest) != "published":
-                raise ValueError("cannot recover Latest without a confirmed Report")
-            return [newest]
+    if newest in history[start:] and not any(
+            r["source_commit"] == newest and r["tagName"] == latest for r in records):
+        # A recovery consumes the same confirmed index as a new publication.
+        bound, history, start = {newest}, [newest], 0
+        published.discard(newest)
     refs = pin["publication_refs"]("report")
     marker = pin["marker_source"]("report")
     selected = []
@@ -121,7 +121,7 @@ def report_generations(pin, run):
         tag = f"lean-modules-{source}-report"
         assets = pin["exact_release"](tag, source, refs[source])
         if pin["index_status"]("report", source, assets, marker) == "published":
-            selected.append(source)
+            selected.append({"source": source, "index": assets["index.json"]["digest"]})
             if len(selected) == 2:
                 break
         elif source in bound:
@@ -138,10 +138,14 @@ def generations():
     upload = selected is None
     if not upload:
         if (not isinstance(selected, list) or len(selected) > 2
-                or any(not isinstance(s, str) or not re.fullmatch(OID, s) for s in selected) or len(set(selected)) != len(selected)):
+                or any(not isinstance(row, dict) or set(row) != {"source", "index"}
+                       or not isinstance(row["source"], str) or not re.fullmatch(OID, row["source"])
+                       or not isinstance(row["index"], str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", row["index"])
+                       for row in selected)
+                or len({row["source"] for row in selected}) != len(selected)):
             raise ValueError("invalid pinned Truth generations")
-        for source in selected:
-            if pin["publication_status"]("report", source) != "published":
+        for row in selected:
+            if pin["publication_status"]("report", row["source"]) != "published":
                 raise ValueError("pinned Report is no longer published")
     else:
         selected = report_generations(pin, pin["positive_id"](int(os.environ["REPORT_RUN"])))
@@ -150,8 +154,10 @@ def generations():
         (directory / "sources.json").write_text(json.dumps(selected) + "\n")
     print(f"Truth generations in publication order: {selected}", flush=True)
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-        print("source=" + (selected[-1] if selected else ""), file=output)
-        print("older=" + (selected[0] if len(selected) == 2 else ""), file=output)
+        for key, row in (("source", selected[-1] if selected else {}),
+                         ("older", selected[0] if len(selected) == 2 else {})):
+            print(key + "=" + row.get("source", ""), file=output)
+            print(key + "_index=" + row.get("index", ""), file=output)
         print("upload=" + str(upload).lower(), file=output)
 
 

@@ -880,6 +880,9 @@ test('Truth follows only successful protected Report owners and keeps the same s
   const workflow = await readFile(new URL('../../workflows/truth-release-publish.yml', import.meta.url), 'utf8');
   assert.match(workflow, /workflows: \[Report Release Publish\]\s+types: \[completed\]\s+branches: \[dev\]/);
   assert.doesNotMatch(workflow, /schedule:|workflow_dispatch:|mirror_tag|--published report/);
+  assert.doesNotMatch(workflow, /compiled-judge-runtime|validate-inputs|scoped-report-workspace/);
+  assert.match(workflow, /--index-digest "\$REPORT_INDEX"/);
+  assert.match(workflow, /TRUTH_RELEASE_REPORT_MODULES: .*truth-modules.json/);
   for (const guard of ["github.ref_protected", "workflow_run.path == '.github/workflows/report-release-publish.yml'",
     'workflow_run.head_repository.full_name == github.repository', "workflow_run.conclusion == 'success'",
     "workflow_run.display_title == 'Report Release Publish'", '["schedule","workflow_run"]']) {
@@ -894,7 +897,7 @@ test('Truth follows only successful protected Report owners and keeps the same s
 test('a failed pin leaves no source bound before the saved selection', async () => {
   const workflow = await readFile(new URL('../../workflows/truth-release-publish.yml', import.meta.url), 'utf8');
   const guard = "(steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false')";
-  for (const key of ['source', 'older']) {
+  for (const key of ['source', 'older', 'source_index', 'older_index']) {
     assert.ok(workflow.includes(key + ': $' + '{{ ' + guard + ' && steps.pin.outputs.' + key + " || '' }}"));
   }
   assert.ok(workflow.includes("if: steps.pin.outputs.source != '' && " + guard));

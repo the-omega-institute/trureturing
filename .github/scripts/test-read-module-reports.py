@@ -105,6 +105,37 @@ class ReportReaderTest(unittest.TestCase):
         self.assertEqual([asset for tag, asset in calls if asset.endswith("-report") and tag != self.tag],
                          ["mixed.tar.gz-report", "added.tar.gz-report"])
 
+    def test_module_map_includes_reuse_and_changes_but_no_removed_rows(self):
+        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
+        inventory = self.root / "modules.json"
+        reader.read_reports(self.root.as_uri(), self.current, self.destination, base_directory=self.base,
+                            previous=self.release, inventory=inventory, index_digest=digest)
+        self.assertEqual(json.loads(inventory.read_bytes()),
+                         {n: n + ".lean" for n in ("Added", "Changed", "Moved", "Same")})
+
+    def test_inventory_requires_bound_digest_and_complete_download(self):
+        inventory = self.root / "modules.json"
+        for digest in (None, "sha256:" + "0" * 64):
+            with self.assertRaisesRegex(ValueError, "generation pin"):
+                reader.read_reports(self.root.as_uri(), self.current, self.destination,
+                                    inventory=inventory, index_digest=digest)
+            self.assertFalse(inventory.exists())
+        self.index["shards"]["mixed"]["sha256"] = "0" * 64
+        self.write_index(self.current, self.index)
+        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "differs from the index"):
+            reader.read_reports(self.root.as_uri(), self.current, self.destination,
+                                inventory=inventory, index_digest=digest)
+        self.assertFalse(inventory.exists())
+
+    def test_inventory_rejects_ambiguous_and_empty_names(self):
+        self.assertEqual(reader.module_inventory(dict(targets={"D5.A": {}})), {"D5.A": "D5/A.lean"})
+        for name in ("", "..", "A..B", "D5/A", "x\\y", "A\0B", ".A", "A."):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "module name"):
+                reader.module_inventory(dict(targets={name: {}}))
+        with self.assertRaisesRegex(ValueError, "empty"):
+            reader.module_inventory(dict(targets={}))
+
     def test_all_keys_reused_in_new_source(self):
         self.write_index(self.old, self.index)
         _, calls = self.read(self.release)
