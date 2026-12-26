@@ -11,6 +11,15 @@ internal sealed class ThresholdBoundaryTickDocument : IScribeDocumentDefinition
         "The real grouped score determines the exact floored tick through radius plus five axes.",
         H("Floored ticks at the next odd-radius boundary"),
         Blocks(
+            Describe.Lean(DescribeId.Create("boundary-threshold-excludes-opposite-pairs"),
+                DeclarationHandle.Create(Module + ".boundary_threshold_excludes_opposite_pairs"),
+                H("Parity of minimum-cost pairs through radius plus five"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "A complete two-change order of minimal winners excludes two globally least-cost pairs, " +
+                    "each internally of one row-size parity, whose parities are opposite. " +
+                    "The radius is odd and at least three and the axis count is at most the radius plus five."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("boundary-threshold-equal-floored-tick"),
                 DeclarationHandle.Create(Module + ".boundary_threshold_equal_floored_tick"),
                 H("Equal floored ticks through radius plus five"),
