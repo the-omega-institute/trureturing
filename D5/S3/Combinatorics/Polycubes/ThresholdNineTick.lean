@@ -106,7 +106,6 @@ private theorem nested_nine_excluded {k n r : ℕ} {w : Fin k → ℕ} {q target
   have numA := card_sdiff_add_card_inter A C
   have numC := card_sdiff_add_card_inter C A
   rw [inter_comm C A] at numC
-  have gainCount := card_sdiff_add_card_eq_card intersections.subset
   have privateA : 0 < (A \ C).card := by
     refine card_pos.mpr ?_
     by_contra! eq
