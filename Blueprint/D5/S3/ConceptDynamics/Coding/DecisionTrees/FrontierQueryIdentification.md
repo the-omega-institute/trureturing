@@ -18,15 +18,15 @@ A query is a full focus word. The response is the index of the first difference,
 
 **Theorem 1.2 (Stability of a first-disagreement response).**
 
-Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.projection_stays`
+Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.projection_peripheral_agreement_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.projection_stays` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.projection_peripheral_agreement_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Once a focus disagrees with a word at position d, any word agreeing with it through d inclusive gives the same full response. The indices after d are unrestricted.
+Once a focus disagrees with a word at position d, another word gives the same full response exactly when the two words agree through d inclusive. The indices after d are unrestricted.
 
 **Theorem 1.3 (Whole-word recovery with full responses).**
 
@@ -100,6 +100,6 @@ After each response the candidate words form a product of allowed-symbol sets. T
 - Truth anchor: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.fixed_depth_budget`
 - Truth anchor: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.fixed_full_budget`
 - Truth anchor: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.full_fixed_iff`
-- Truth anchor: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.projection_stays`
+- Truth anchor: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentification.projection_peripheral_agreement_iff`
 - Dependency: [D5/S1/Words/FoveatedFrontier](../../../../S1/Words/FoveatedFrontier.md)
 - Dependency: [D5/S3/ConceptDynamics/Experiment/PassiveAdaptiveTranscriptUpperBound](../../Experiment/PassiveAdaptiveTranscriptUpperBound.md)
