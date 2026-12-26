@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Analytic/Probability/GaussianPairComparison.scale_swap_bo
 
 *Commentary.*
 
-For positive block variances a and b, let m be their harmonic mean. Let the nonnegative measurable observable be integrable against the unit-variance reference and be invariant under exchanging both blocks and under every common positive scaling. Its expectation is at least the isotropic expectation times (m/√(ab))^d, and at most the isotropic expectation times the average of (a/√(ab))^d and (b/√(ab))^d.
+For positive block variances a and b, let m be their harmonic mean. Let the observable be integrable against the unit-variance reference and nonnegative almost everywhere. Assume block-swap invariance almost everywhere and invariance almost everywhere for each positive scaling. Reference integrability makes the mean finite, and positivity allows the pointwise density comparisons to be integrated. Its expectation is at least the isotropic expectation times (m/√(ab))^d, and at most the isotropic expectation times the average of (a/√(ab))^d and (b/√(ab))^d.
 
 The geometric mean of the two swapped densities is proportional to the common-variance density at m. The sum of the two swapped densities is bounded by the sum of the scaled common-variance densities at a and b. This follows from the matching order of the two block exponential factors. Common positive scaling makes all three isotropic expectations agree.
 
@@ -52,9 +52,9 @@ Lean statement: `D5/S3/Analytic/Probability/GaussianPairComparison.swap_covarian
 
 *Commentary.*
 
-For a signed parameter r with |r| < 1 and paired variances 1+r, 1−r, let the measurable observable take values between zero and one and be invariant under the block swap. The squared change of expectation is bounded by the isotropic mean times one minus that mean, multiplied by the variance of the averaged likelihood ratio.
+For a signed parameter r with |r| < 1 and paired variances 1+r, 1−r, take a square-integrable observable under the isotropic reference whose block-swap invariance holds almost everywhere. Square integrability allows the Cauchy–Schwarz comparison. The squared change of expectation is bounded by the product of the observable's reference variance and the variance of the averaged likelihood ratio.
 
-Average the likelihood ratios at r and −r. The mixed second moment gives its variance as the average of (1−r²)^(−d) and (1+r²)^(−d), minus one. Cauchy–Schwarz and the bounded-observable variance inequality give the stated estimate.
+Average the likelihood ratios at r and −r. The mixed second moment gives its variance as the average of (1−r²)^(−d) and (1+r²)^(−d), minus one. For an observable taking values in [0,1] almost everywhere, Bhatia–Davis bounds its variance by its isotropic mean times one minus that mean.
 
 ## References
 
