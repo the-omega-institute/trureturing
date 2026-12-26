@@ -502,7 +502,7 @@ lemma e_dot {K : Type*} [Fintype K] (c : K → ℝ) (x : K → NNeg ℝ) :
     _ = toE (∑ k, c k * (x k).val) :=
       (map_sum (RatAddHom (F := ℝ)) (fun k => c k * (x k).val) Finset.univ).symm
 
-/-- Embed a finite real matrix program into the extended linear programming interface. -/
+/-- Embed real matrix, bound and objective data with arbitrary index types into the extended linear programming interface. -/
 def realLP {I J : Type*} (A : I → J → ℝ) (b : I → ℝ) (c : J → ℝ) :
     ValidELP I J ℝ where
   A i j := toE (A i j)

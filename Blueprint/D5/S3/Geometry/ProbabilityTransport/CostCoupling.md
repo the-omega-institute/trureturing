@@ -4,7 +4,7 @@
 
 General cost probability transport
 
-**Definition 1.1 (Embedding a finite real linear program).**
+**Definition 1.1 (Embedding real linear program data).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.realLP`
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.realLP`
 
 *Commentary.*
 
-Embed the real coefficient matrix, row bounds and objective in the extended field. The coefficients remain finite, which discharges the six validity conditions.
+For arbitrary row and column types, embed each real matrix entry, row bound and objective coefficient in the extended field. These values remain finite, which discharges the six validity conditions.
 
 **Theorem 1.2 (Real primal feasibility).**
 

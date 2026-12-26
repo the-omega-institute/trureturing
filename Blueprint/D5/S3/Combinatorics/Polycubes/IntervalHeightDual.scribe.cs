@@ -18,8 +18,8 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 H("Feasible height-program scores"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Each real coordinate ranges from zero to its real capacity. An integer " +
-                    "matrix weights the coordinates in each row. The height plus the weighted " +
+                    "On finite row and column types, each real coordinate ranges from zero to " +
+                    "its real capacity. An integer matrix weights the coordinates in each row. The height plus the weighted " +
                     "sum must be at most the row's real offset. The score is the height times " +
                     "a natural coefficient plus an integer linear form in the coordinates."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("multiset-costs"),
@@ -27,8 +27,8 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 H("Costs of row multisets"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Choose as many rows, counting repetitions, as the height coefficient. " +
-                    "Add their real offsets and pay each real capacity times the positive " +
+                    "On the same finite row and column types, choose as many rows, counting " +
+                    "repetitions, as the height coefficient. Add their real offsets and pay each real capacity times the positive " +
                     "part of its integer objective coefficient minus the sum of the selected " +
                     "rows' integer entries in that column."))),
                 DescribeRole.Definition),
@@ -38,10 +38,11 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Schrijver),
                 Blocks(
                     Paragraph(Text(
-                        "Assume at least one row, binary matrix entries, a common linear row " +
-                        "order in which the ones of each column form an interval, and " +
-                        "nonnegative real capacities. Row " +
-                        "offsets are real and box objective coefficients are integers. Both " +
+                        "Take a nonempty finite linearly ordered row set and a finite column type. " +
+                        "Assume binary matrix entries, with the ones of each column forming an " +
+                        "interval in that order, and nonnegative real capacities. Row offsets " +
+                        "are real, the height coefficient is natural, and box objective " +
+                        "coefficients are integers. Both " +
                         "the real maximum and the integral row-multiset minimum are attained " +
                         "and their values agree.")),
                     Paragraph(Text(
@@ -59,8 +60,9 @@ internal sealed class IntervalHeightDualDocument : IScribeDocumentDefinition
                 H("With height coefficient two, only two rows are needed"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Take the same binary interval matrix, real offsets and nonnegative real " +
-                    "capacities. With height coefficient two and all coordinate coefficients " +
+                    "Take the same nonempty finite row order, finite column type, binary interval " +
+                    "matrix, real offsets and nonnegative real capacities. With height " +
+                    "coefficient two and all coordinate coefficients " +
                     "one, some feasible height and counts attain the sum of two row offsets " +
                     "and the capacities of columns that neither row contains. This attained " +
                     "score is at most the cost for every pair. A row may be chosen twice. " +

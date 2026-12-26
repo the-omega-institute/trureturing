@@ -13,10 +13,10 @@ internal sealed class CostCouplingDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("real-lp-embedding"),
                 DeclarationHandle.Create("D5/S3/Geometry/ProbabilityTransport/CostCoupling.realLP"),
-                H("Embedding a finite real linear program"),
+                H("Embedding real linear program data"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Embed the real coefficient matrix, row bounds and objective in the extended field. The coefficients remain finite, which discharges the six validity conditions."))),
+                Blocks(Paragraph(Text("For arbitrary row and column types, embed each real matrix entry, row bound and objective coefficient in the extended field. These values remain finite, which discharges the six validity conditions."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("real-lp-multipliers"),
