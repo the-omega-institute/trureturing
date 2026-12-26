@@ -36,9 +36,7 @@ private abbrev arena : Arena where
     (_ : minimalWinner w q A) (_ : minimalWinner w q B)
     (_ : minimalWinner w q C) (_ : minimalWinner w q D)
     (_ : B ∩ D = ∅) (_ : B ∪ D = univ) (_ : A ∩ C = {t,x}) (_ : t ≠ x)
-    (_ : 3 ≤ A.card) (_ : 3 ≤ C.card) (_ : A.card + C.card = 8)
-    (_ : A.card % 2 = C.card % 2)
-    (_ : B.card % 2 ≠ A.card % 2) (_ : D.card % 2 ≠ A.card % 2)
+    (_ : A.card + C.card = 8) (_ : B.card % 2 ≠ A.card % 2)
     (_ : ∀ U V, minimalWinner w q U → minimalWinner w q V → 12 ≤ carrierCost 3 U V), False
 
 private def w : Fin 12 → ℕ := ![5,5,1,1,2,2,2,2,2,2,2,2]
@@ -147,7 +145,6 @@ private theorem rejects_relaxed_readout : ¬ arena.Law relaxedReadout := by
   exact law rows complete (fun _ => Nat.zero_le _)
     (A := A) (B := B) (C := C) (D := D) (t := 0) (x := 1)
     sample_A sample_B sample_C sample_D
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel)
     (fun _ _ mS mT => pair_minimum mS.1 mT.1)

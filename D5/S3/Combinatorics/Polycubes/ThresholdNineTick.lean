@@ -153,8 +153,8 @@ private theorem nested_nine_excluded {k n r : ℕ} {w : Fin k → ℕ} {q target
       have cSize : C.card = K.card + 3 := by omega
       have coeff : (r+1)*K.card = r*K.card+K.card := by rw [Nat.add_mul,Nat.one_mul]
       refine covering_two_gains_with_singleton_private_parts rows complete bound
-        rfl cover newWidth radius odd ?_ tK xK tx meet aSize cSize
-        (by rwa [← aSize]) (by rwa [← aSize]) mA mB mC mD
+        rfl cover newWidth radius ?_ tK xK tx meet aSize cSize
+        (by rwa [← aSize]) mA mB mC mD
       intro U V mU mV
       have h := lower U V mU mV
       change (r+1)*K.card+2*r+4 ≤ carrierCost r U V
@@ -167,7 +167,7 @@ private theorem nested_nine_excluded {k n r : ℕ} {w : Fin k → ℕ} {q target
       subst k
       have kEmpty : K = ∅ := card_eq_zero.mp noCore
       exact complementary_twelve_excludes_two_gains rows complete bound mA mB mC mD kEmpty cover
-        (by simpa [kEmpty] using meet) tx (by omega) (by omega) (by omega) acPar bOpp dOpp
+        (by simpa [kEmpty] using meet) tx (by omega) bOpp
         (fun S T mS mT => by simpa [noCore] using lower S T mS mT)
     · exact small short (by omega)
 

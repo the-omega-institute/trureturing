@@ -17,111 +17,6 @@ open IntervalThresholdObstruction IntervalRowFiber ThresholdPairCarriers Thresho
 
 open ThresholdCoveringExchanges
 
-private theorem complementary_pure_outside_exchange {n : ℕ}
-    {w : Fin 12 → ℕ} {q : ℕ}
-    (rows : Fin (n+1) → Finset (Fin 12))
-    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
-    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    {A B C D L : Finset (Fin 12)} {t z d : Fin 12}
-    (mA : minimalWinner w q A) (mB : minimalWinner w q B)
-    (mC : minimalWinner w q C) (mD : minimalWinner w q D)
-    (core : B ∩ D = ∅) (cover : B ∪ D = univ)
-    (tL : t ∈ L) (meet : A ∩ C = L) (aB : A ∩ B = L)
-    (cOut : C \ B = {z}) (outsideA : (A \ B).Nonempty)
-    (dD : d ∈ D) (dB : d ∉ B) (dA : d ∉ A) (dC : d ∉ C) : False := by
-  classical
-  have onB : L ⊆ B := aB ▸ inter_subset_right
-  have tB := onB tL
-  have tD : t ∉ D := fun h => notMem_empty t (core ▸ mem_inter.mpr ⟨tB,h⟩)
-  have bd : B ≠ D := fun eq => tD (eq ▸ tB)
-  obtain ⟨tA,tC⟩ := mem_inter.mp (meet.symm ▸ tL)
-  have zLoc : z ∈ C \ B := cOut.symm ▸ mem_singleton_self z
-  obtain ⟨zC,zB⟩ := mem_sdiff.mp zLoc
-  have zA : z ∉ A := fun h => zB (onB (meet ▸ mem_inter.mpr ⟨h,zC⟩))
-  obtain ⟨a,aLoc⟩ := outsideA
-  obtain ⟨aA,notAB⟩ := mem_sdiff.mp aLoc
-  have aC : a ∉ C := fun h => notAB (onB (meet ▸ mem_inter.mpr ⟨aA,h⟩))
-  have outside {S T : Finset (Fin 12)} {i : Fin 12}
-      (iB : i ∉ B) (iS : i ∈ S) (iT : i ∉ T) : ¬ towardComplement B S T :=
-    fun h => iT (mem_sdiff.mp (h.2 (mem_sdiff.mpr ⟨iS,iB⟩))).1
-  have inside {S T : Finset (Fin 12)} {i : Fin 12}
-      (iB : i ∈ B) (iT : i ∈ T) (iS : i ∉ S) : ¬ towardComplement B S T :=
-    fun h => iS (mem_inter.mp (h.1 (mem_inter.mpr ⟨iT,iB⟩))).1
-  have close {W : Finset (Fin 12)} (mW : minimalWinner w q W)
-      (aw : ¬ towardComplement B A W) (wa : ¬ towardComplement B W A)
-      (cw : ¬ towardComplement B C W) (wc : ¬ towardComplement B W C) : False := by
-    have ac := outside notAB aA aC
-    have ca := outside zB zC zA
-    apply covering_anchors_avoid_three_incomparable rows complete bound mB mD cover bd ![A,C,W]
-    · intro i
-      fin_cases i <;> first | exact mA | exact mC | exact mW
-    · rw [core]
-      exact fun _ => empty_subset _
-    · intro i j ne
-      fin_cases i <;> fin_cases j <;> first
-      | exact (ne rfl).elim | exact ac | exact ca | exact aw | exact wa | exact cw | exact wc
-  by_cases crossed : winning w q (insert d (C.erase z))
-  · obtain ⟨W,sub,mW⟩ := minimal_inside crossed
-    have dW : d ∈ W := by
-      by_contra lack
-      have small : W ⊆ C.erase z := fun i hi => (mem_insert.mp (sub hi)).resolve_left
-        (fun eq => lack (eq ▸ hi))
-      exact mC.2 W (small.trans_ssubset (erase_ssubset zC)) mW.1
-    have zW : z ∉ W := by
-      intro h
-      rcases mem_insert.mp (sub h) with eq | hz
-      · exact dC (eq ▸ zC)
-      · exact (mem_erase.mp hz).1 rfl
-    have aW : a ∉ W := by
-      intro h
-      rcases mem_insert.mp (sub h) with eq | hz
-      · exact dA (eq ▸ aA)
-      · exact aC (mem_of_mem_erase hz)
-    exact close mW (outside notAB aA aW) (outside dB dW dA)
-      (outside zB zC zW) (outside dB dW dC)
-  · let R := B \ C
-    let S := D.erase d
-    have disj : Disjoint S R := disjoint_left.mpr fun i iS iR => notMem_empty i
-      (core ▸ mem_inter.mpr ⟨(mem_sdiff.mp iR).1,mem_of_mem_erase iS⟩)
-    have dFresh : d ∉ C.erase z := fun h => dC (mem_of_mem_erase h)
-    have eraseZ : C.erase z = C ∩ B := by
-      ext i
-      constructor
-      · intro h
-        refine mem_inter.mpr ⟨mem_of_mem_erase h,?_⟩
-        by_contra ib
-        exact (mem_erase.mp h).1 (mem_singleton.mp (cOut ▸ mem_sdiff.mpr ⟨mem_of_mem_erase h,ib⟩))
-      · intro h
-        obtain ⟨ic,ib⟩ := mem_inter.mp h
-        exact mem_erase.mpr ⟨fun eq => zB (eq ▸ ib),ic⟩
-    have splitB : (∑ i ∈ R,w i) + ∑ i ∈ C ∩ B,w i = ∑ i ∈ B,w i := by
-      have h := sum_sdiff (f := w) (inter_subset_right : C ∩ B ⊆ B)
-      have diff : B \ (C ∩ B) = R := by ext i; simp [R]
-      rwa [diff] at h
-    have splitD := sum_erase_add D w dD
-    have lose : (∑ i ∈ C ∩ B,w i) + w d < q := by
-      unfold winning at crossed
-      rw [sum_insert dFresh,eraseZ] at crossed
-      omega
-    have win : winning w q (S ∪ R) := by
-      unfold winning
-      rw [sum_union disj]
-      have wb : q ≤ ∑ i ∈ B,w i := mB.1
-      have wd : q ≤ ∑ i ∈ D,w i := mD.1
-      change (∑ i ∈ S,w i) + w d = _ at splitD
-      omega
-    obtain ⟨W,sub,mW⟩ := minimal_inside win
-    have tW : t ∉ W := fun h => (mem_union.mp (sub h)).elim
-      (fun i => tD (mem_of_mem_erase i)) (fun i => (mem_sdiff.mp i).2 tC)
-    obtain ⟨u,uW,uR⟩ : ∃ u ∈ W, u ∈ R := by
-      by_contra! none
-      have inc : W ⊆ S := fun i hi => (mem_union.mp (sub hi)).resolve_right (none i hi)
-      exact mD.2 W (inc.trans_ssubset (erase_ssubset dD)) mW.1
-    obtain ⟨uB,uC⟩ := mem_sdiff.mp uR
-    have uA : u ∉ A := fun h => uC (mem_inter.mp (meet.symm ▸ (aB ▸ mem_inter.mpr ⟨h,uB⟩))).2
-    exact close mW (inside uB uW uA) (inside tB tA tW)
-      (inside uB uW uC) (inside tB tC tW)
-
 private theorem complementary_twelve_split_gains {n : ℕ}
     {w : Fin 12 → ℕ} {q : ℕ}
     (rows : Fin (n+1) → Finset (Fin 12))
@@ -329,8 +224,9 @@ private theorem complementary_twelve_same_side_gains {n : ℕ}
         rw [pPr,one] at up
         omega
       obtain ⟨d,dD,dB,dP,dQ⟩ := missing
-      exact complementary_pure_outside_exchange rows complete bound mP mB mQ mD core cover
-        (mem_insert_self t {x}) meet face hz (by rw [pEq]; exact card_pos.mp (by omega)) dD dB dP dQ
+      exact single_outside_axis_exchange_excluded rows complete bound mP mB mQ mD core cover
+        (empty_subset _) (mem_insert_self t {x}) (notMem_empty _) meet face (Or.inl rfl)
+        hz dD dB dP dQ (by simpa using minimum)
   have ao := outside oneSide aSize mA
   have co := outside (Q := A) (by simpa only [inter_comm C A] using oneSide) cSize mC
   by_cases ai : ((A \ C) ∩ B).Nonempty
@@ -350,9 +246,7 @@ theorem complementary_twelve_excludes_two_gains {n : ℕ}
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (core : B ∩ D = ∅) (cover : B ∪ D = univ) (meet : A ∩ C = {t,x}) (tx : t ≠ x)
-    (sizeA : 3 ≤ A.card) (sizeC : 3 ≤ C.card) (total : A.card + C.card = 8)
-    (acPar : A.card % 2 = C.card % 2)
-    (bOpp : B.card % 2 ≠ A.card % 2) (_dOpp : D.card % 2 ≠ A.card % 2)
+    (total : A.card + C.card = 8) (bOpp : B.card % 2 ≠ A.card % 2)
     (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → 12 ≤ carrierCost 3 U V) :
     False := by
   classical
@@ -369,6 +263,8 @@ theorem complementary_twelve_excludes_two_gains {n : ℕ}
     have cost := minimum T T mT mT
     simp [carrierCost] at cost
     omega
+  have sizeA := anchorMin mA
+  have sizeC := anchorMin mC
   have triple {P : Finset (Fin 12)} (mP : minimalWinner w q P) (size : P.card = 3)
       (bEven : B.card % 2 = 0) (dEven : D.card % 2 = 0) : False := by
     have smallerAxis {T : Finset (Fin 12)} (mT : minimalWinner w q T)

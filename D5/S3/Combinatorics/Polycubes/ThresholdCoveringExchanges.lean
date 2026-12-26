@@ -273,4 +273,200 @@ theorem two_private_axes_on_same_side_excluded {k n r : ℕ}
   · exact each bA bC aA aC dC dA cC cA ab.symm cd.symm abSide.symm
       (abSide.symm.trans adSide) (abSide.symm.trans acSide) (by omega) (by omega)
 
+theorem single_outside_axis_exchange_excluded {k n r : ℕ}
+    {w : Fin k → ℕ} {q : ℕ}
+    (rows : Fin (n+1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
+    {A B C D K L : Finset (Fin k)} {t z d : Fin k}
+    (mA : minimalWinner w q A) (mB : minimalWinner w q B)
+    (mC : minimalWinner w q C) (mD : minimalWinner w q D)
+    (core : B ∩ D = K) (cover : B ∪ D = univ)
+    (common : K ⊆ L) (tL : t ∈ L) (tK : t ∉ K)
+    (meet : A ∩ C = L) (aB : A ∩ B = L)
+    (coreShape : K = ∅ ∨ L = insert t K) (cOut : C \ B = {z})
+    (dD : d ∈ D) (dB : d ∉ B) (dA : d ∉ A) (dC : d ∉ C)
+    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
+      k + r * K.card ≤ carrierCost r S T) : False := by
+  classical
+  have sharedOnB : L ⊆ B := aB ▸ inter_subset_right
+  have tB := sharedOnB tL
+  have tD : t ∉ D := fun h => tK (core ▸ mem_inter.mpr ⟨tB,h⟩)
+  have bd : B ≠ D := fun eq => tD (eq ▸ tB)
+  have tA : t ∈ A := (mem_inter.mp (meet.symm ▸ tL)).1
+  have tC : t ∈ C := (mem_inter.mp (meet.symm ▸ tL)).2
+  have kA : K ⊆ A := common.trans (meet ▸ inter_subset_left)
+  have kC : K ⊆ C := common.trans (meet ▸ inter_subset_right)
+  have loc : z ∈ C \ B := cOut.symm ▸ mem_singleton_self z
+  have zC := (mem_sdiff.mp loc).1
+  have zB := (mem_sdiff.mp loc).2
+  have zA : z ∉ A := fun h => by
+    have zz : z ∈ L := meet ▸ mem_inter.mpr ⟨h,zC⟩
+    exact zB (sharedOnB zz)
+  have missingInside (anchor : Finset (Fin k)) {S T : Finset (Fin k)} {i : Fin k}
+      (ib : i ∈ anchor) (it : i ∈ T) (out : i ∉ S) : ¬ towardComplement anchor S T :=
+    fun h => out (mem_inter.mp (h.1 (mem_inter.mpr ⟨it,ib⟩))).1
+  have missingOutside (anchor : Finset (Fin k)) {S T : Finset (Fin k)} {i : Fin k}
+      (ib : i ∉ anchor) (is : i ∈ S) (out : i ∉ T) : ¬ towardComplement anchor S T :=
+    fun h => out (mem_sdiff.mp (h.2 (mem_sdiff.mpr ⟨is,ib⟩))).1
+  obtain ⟨x,xA,xB⟩ : ∃ x ∈ A, x ∉ B := by
+    by_contra! all
+    have eq := minimal_same_of_subset mB all mA.1
+    have aCore : A ⊆ L := by
+      intro i hi
+      exact aB ▸ mem_inter.mpr ⟨hi,all i hi⟩
+    have bC : B ⊆ C := by
+      intro i hi
+      have h : i ∈ L := aCore (eq.symm ▸ hi)
+      exact (mem_inter.mp (meet.symm ▸ h)).2
+    exact zB ((minimal_same_of_subset mC bC mB.1).symm ▸ zC)
+  have xC : x ∉ C := fun hx => by
+    have h : x ∈ L := meet ▸ mem_inter.mpr ⟨xA,hx⟩
+    exact xB (sharedOnB h)
+  have excluded (W : Finset (Fin k)) (mW : minimalWinner w q W) (kW : K ⊆ W)
+      (aw : ¬ towardComplement B A W) (wa : ¬ towardComplement B W A)
+      (cw : ¬ towardComplement B C W) (wc : ¬ towardComplement B W C) : False := by
+    apply covering_anchors_avoid_three_incomparable rows complete bound mB mD cover bd ![A,C,W]
+    · intro i
+      fin_cases i <;> first | exact mA | exact mC | exact mW
+    · rw [core]
+      intro i
+      fin_cases i <;> first | exact kA | exact kC | exact kW
+    · intro i j ne
+      fin_cases i <;> fin_cases j <;> first
+      | exact (ne rfl).elim
+      | exact missingOutside B xB xA xC | exact missingOutside B zB zC zA
+      | exact aw | exact wa | exact cw | exact wc
+  have cost_forces_core {S W : Finset (Fin k)} {a : Fin k}
+      (mS : minimalWinner w q S) (mW : minimalWinner w q W)
+      (missAxis : ∃ i, i ∉ W ∪ S) (overlap : W ∩ S ⊆ insert a K) : K ⊆ W := by
+    intro j jK
+    by_contra jW
+    have properOverlap : W ∩ S ⊂ insert a K :=
+      Finset.ssubset_iff_subset_ne.mpr ⟨overlap, fun eq =>
+        jW (mem_inter.mp (eq.symm ▸ mem_insert_of_mem jK)).1⟩
+    have small : (W ∩ S).card ≤ K.card :=
+      by
+        have lt := card_lt_card properOverlap
+        have le := card_insert_le a K
+        omega
+    obtain ⟨i,hi⟩ := missAxis
+    have properUnion : W ∪ S ⊂ univ := Finset.ssubset_iff_subset_ne.mpr
+      ⟨subset_univ _,fun h => hi (h.symm ▸ mem_univ i)⟩
+    have sz := card_lt_card properUnion
+    rw [card_univ,Fintype.card_fin] at sz
+    have mul := Nat.mul_le_mul_left r small
+    have low := minimum W S mW mS
+    unfold carrierCost at low
+    omega
+  let R := B \ C
+  let S := D.erase d
+  let T := S ∪ R
+  by_cases crossed : winning w q (insert d (C.erase z))
+  · obtain ⟨W,inc,mW⟩ := minimal_inside crossed
+    have dW : d ∈ W := by
+      by_contra lack
+      have small : W ⊆ C.erase z := fun i hi => (mem_insert.mp (inc hi)).resolve_left
+        (fun eq => lack (eq ▸ hi))
+      exact mC.2 W (small.trans_ssubset (erase_ssubset zC)) mW.1
+    have subB : ∀ i ∈ W, i ≠ d → i ∈ B := by
+      intro i hi neq
+      have h := (mem_insert.mp (inc hi)).resolve_left neq
+      by_contra nb
+      exact (mem_erase.mp h).1 (mem_singleton.mp (cOut ▸ mem_sdiff.mpr ⟨mem_of_mem_erase h,nb⟩))
+    have rW : W ∩ B ⊆ C := by
+      intro i hi
+      obtain ⟨iW,iB⟩ := mem_inter.mp hi
+      exact mem_of_mem_erase ((mem_insert.mp (inc iW)).resolve_left (fun h => dB (h ▸ iB)))
+    have missing : ∃ i, i ∉ W ∪ A := by
+      obtain ⟨i,hi⟩ : ∃ i ∈ B, i ∉ C := by
+        by_contra! h
+        exact zB ((minimal_same_of_subset mC h mB.1).symm ▸ zC)
+      refine ⟨i,fun h => ?_⟩
+      rcases mem_union.mp h with hiW | hiA
+      · exact hi.2 (rW (mem_inter.mpr ⟨hiW,hi.1⟩))
+      · have h : i ∈ L := aB ▸ mem_inter.mpr ⟨hiA,hi.1⟩
+        exact hi.2 (mem_inter.mp (meet.symm ▸ h)).2
+    have shared : W ∩ A ⊆ L := by
+      intro i hi
+      obtain ⟨iW,iA⟩ := mem_inter.mp hi
+      have iB := subB i iW (fun e => dA (e ▸ iA))
+      exact aB ▸ mem_inter.mpr ⟨iA,iB⟩
+    have ret : K ⊆ W := by
+      rcases coreShape with empty | shape
+      · rw [empty]
+        exact empty_subset _
+      · exact cost_forces_core mA mW missing (shape ▸ shared)
+    have zW : z ∉ W := fun h => by
+      rcases mem_insert.mp (inc h) with eq | hz
+      · exact dC (eq ▸ zC)
+      · exact (mem_erase.mp hz).1 rfl
+    have xW : x ∉ W := fun h => by
+      rcases mem_insert.mp (inc h) with eq | h
+      · exact dA (eq ▸ xA)
+      · exact xC (mem_of_mem_erase h)
+    exact excluded W mW ret (missingOutside B xB xA xW) (missingOutside B dB dW dA)
+      (missingOutside B zB zC zW) (missingOutside B dB dW dC)
+  · have dZ : d ∉ C.erase z := fun h => dC (mem_of_mem_erase h)
+    have noCross : ∑ i ∈ C.erase z, w i + w d < q := by
+      unfold winning at crossed
+      rw [sum_insert dZ] at crossed
+      omega
+    have disj : Disjoint S R := by
+      apply disjoint_left.mpr
+      intro i iS iR
+      obtain ⟨iB,iC⟩ := mem_sdiff.mp iR
+      exact iC (kC (core ▸ mem_inter.mpr ⟨iB,mem_of_mem_erase iS⟩))
+    have bEq : (∑ i ∈ R,w i) + ∑ i ∈ C ∩ B,w i = ∑ i ∈ B,w i := by
+      have h := sum_sdiff (f := w) (inter_subset_right : C ∩ B ⊆ B)
+      have diff : B \ (C ∩ B) = R := by ext i; simp [R]
+      rwa [diff] at h
+    have eraseZ : C.erase z = C ∩ B := by
+      ext i
+      constructor
+      · intro h
+        refine mem_inter.mpr ⟨mem_of_mem_erase h,?_⟩
+        by_contra ib
+        exact (mem_erase.mp h).1 (mem_singleton.mp (cOut ▸ mem_sdiff.mpr ⟨mem_of_mem_erase h,ib⟩))
+      · intro h
+        obtain ⟨ic,ib⟩ := mem_inter.mp h
+        exact mem_erase.mpr ⟨fun eq => zB (eq ▸ ib),ic⟩
+    have dEq := sum_erase_add D w dD
+    have winT : winning w q T := by
+      have wb : q ≤ ∑ i ∈ B,w i := mB.1
+      have wd : q ≤ ∑ i ∈ D,w i := mD.1
+      unfold winning T
+      rw [sum_union disj]
+      rw [eraseZ] at noCross
+      change (∑ i ∈ S,w i) + w d = _ at dEq
+      omega
+    obtain ⟨W,sub,mW⟩ := minimal_inside winT
+    have tT : t ∉ T := fun h => (mem_union.mp h).elim
+      (fun q => tD (mem_of_mem_erase q)) (fun q => (mem_sdiff.mp q).2 tC)
+    have dT : d ∉ T := fun h => (mem_union.mp h).elim
+      (notMem_erase _ _) (fun q => dB (mem_sdiff.mp q).1)
+    have ret : K ⊆ W := by
+      apply cost_forces_core (a := z) mC mW ⟨d,fun h => (mem_union.mp h).elim (fun hd => dT (sub hd)) dC⟩
+      intro i hi
+      obtain ⟨iW,iC⟩ := mem_inter.mp hi
+      obtain iS | iR := mem_union.mp (sub iW)
+      · have iD := mem_of_mem_erase iS
+        by_cases iB : i ∈ B
+        · exact mem_insert_of_mem (core ▸ mem_inter.mpr ⟨iB,iD⟩)
+        · exact mem_insert.mpr (Or.inl (mem_singleton.mp (cOut ▸ mem_sdiff.mpr ⟨iC,iB⟩)))
+      · exact ((mem_sdiff.mp iR).2 iC).elim
+    obtain ⟨u,uW,uR⟩ : ∃ u ∈ W, u ∈ R := by
+      by_contra! none
+      have inc : W ⊆ S := fun i hi => (mem_union.mp (sub hi)).resolve_right (none i hi)
+      exact mD.2 W (inc.trans_ssubset (erase_ssubset dD)) mW.1
+    have uB := (mem_sdiff.mp uR).1
+    have uC := (mem_sdiff.mp uR).2
+    have uA : u ∉ A := fun h => by
+      have hh : u ∈ L := aB ▸ mem_inter.mpr ⟨h,uB⟩
+      exact uC (mem_inter.mp (meet.symm ▸ hh)).2
+    have tW : t ∉ W := fun h => tT (sub h)
+    exact excluded W mW ret (missingInside B uB uW uA) (missingInside B tB tA tW)
+      (missingInside B uB uW uC) (missingInside B tB tC tW)
+
+
 end D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
