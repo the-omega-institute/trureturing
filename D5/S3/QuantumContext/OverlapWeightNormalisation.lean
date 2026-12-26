@@ -1,5 +1,5 @@
 /- GID: D5/S3/QuantumContext/OverlapWeightNormalisation
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/QuantumContext/OverlapWeightNormalisation
    mirror-E: none(waiver:symbolic-proof-only)
    anchors: []
