@@ -43,6 +43,28 @@ private theorem readNat_putNat (n : Nat) (tail : Bits) :
   | zero => rfl
   | succ n ih => simp [putNat, readNat, ih]
 
+private theorem readNat_sound {input : Bits} {n : Nat} {tail : Bits}
+    (h : readNat input = some (n, tail)) : input = putNat n tail := by
+  induction input generalizing n tail with
+  | nil => simp [readNat] at h
+  | cons b input ih =>
+    cases b with
+    | false =>
+      have eq : (0, input) = (n, tail) := Option.some.inj h
+      cases eq
+      rfl
+    | true =>
+      cases hn : readNat input with
+      | none => simp [readNat, hn] at h
+      | some pair =>
+        obtain ⟨m, rest⟩ := pair
+        have eq : (m + 1, rest) = (n, tail) := by
+          apply Option.some.inj
+          simpa [readNat, hn] using h
+        cases eq
+        rw [ih hn]
+        rfl
+
 private def putToken : Token → Bits → Bits
   | .atom n, r => false :: false :: false :: putNat n r
   | .arrow, r => false :: false :: true :: r
@@ -67,6 +89,29 @@ private def readToken : Bits → Option (Token × Bits)
 private theorem readToken_putToken (t : Token) (tail : Bits) :
     readToken (putToken t tail) = some (t, tail) := by
   cases t <;> simp [readToken, putToken, readNat_putNat]
+
+private theorem readToken_sound {input : Bits} {t : Token} {tail : Bits}
+    (h : readToken input = some (t, tail)) : input = putToken t tail := by
+  rcases input with _ | ⟨a, input⟩
+  · simp [readToken] at h
+  rcases input with _ | ⟨b, input⟩
+  · simp [readToken] at h
+  rcases input with _ | ⟨c, input⟩
+  · simp [readToken] at h
+  cases a <;> cases b <;> cases c <;> simp only [readToken] at h
+  all_goals
+    first
+    | have eq := Option.some.inj h
+      cases eq
+      rfl
+    | cases hn : readNat input with
+      | none => simp [hn] at h
+      | some pair =>
+        obtain ⟨n, rest⟩ := pair
+        simp only [hn, Option.map_some, Option.some.injEq] at h
+        cases h
+        rw [readNat_sound hn]
+        rfl
 
 private def putTokens : List Token → Bits
   | [] => []
@@ -120,6 +165,35 @@ private theorem readTokens_putTokens (ts : List Token) (fuel : Nat)
     | succ n =>
       rw [putTokens, readTokens_cons, ih n (Nat.le_of_succ_le_succ enough)]
       rfl
+
+private theorem readTokens_sound {fuel : Nat} {input : Bits} {ts : List Token}
+    (h : readTokens fuel input = some ts) : input = putTokens ts := by
+  induction fuel generalizing input ts with
+  | zero =>
+    cases input with
+    | nil =>
+      have eq : [] = ts := Option.some.inj h
+      cases eq
+      rfl
+    | cons _ _ => simp [readTokens] at h
+  | succ n ih =>
+    cases input with
+    | nil =>
+      have eq : [] = ts := Option.some.inj h
+      cases eq
+      rfl
+    | cons b input =>
+      cases ht : readToken (b :: input) with
+      | none => simp [readTokens, ht] at h
+      | some pair =>
+        obtain ⟨t, tail⟩ := pair
+        cases hs : readTokens n tail with
+        | none => simp [readTokens, ht, hs] at h
+        | some tokens =>
+          have eq : t :: tokens = ts := by simpa [readTokens, ht, hs] using h
+          cases eq
+          rw [readToken_sound ht, ih hs]
+          rfl
 
 private def tyTokens : Ty → List Token
   | .atom name => [.atom name]
@@ -185,6 +259,38 @@ private theorem buildContext (Γ : List Ty) (stack : List Frame) :
   | nil => rfl
   | cons a Γ ih => simp [contextTokens, buildAll_append, ih, buildType, buildAll, build]
 
+private def frameTokens : Frame → List Token
+  | .type a => tyTokens a
+  | .term t => termTokens t
+  | .context Γ => contextTokens Γ
+
+private def stackTokens : List Frame → List Token
+  | [] => []
+  | frame :: stack => stackTokens stack ++ frameTokens frame
+
+private theorem build_sound {t : Token} {stack next : List Frame}
+    (h : build t stack = some next) : stackTokens next = stackTokens stack ++ [t] := by
+  cases t <;> simp only [build] at h <;> (try split at h) <;> try contradiction
+  all_goals
+    have eq := Option.some.inj h
+    cases eq
+    simp [stackTokens, frameTokens, tyTokens, termTokens, contextTokens, List.append_assoc]
+
+private theorem buildAll_sound {ts : List Token} {stack next : List Frame}
+    (h : buildAll ts stack = some next) : stackTokens next = stackTokens stack ++ ts := by
+  induction ts generalizing stack with
+  | nil =>
+    have eq : stack = next := Option.some.inj h
+    cases eq
+    simp
+  | cons t ts ih =>
+    cases hb : build t stack with
+    | none => simp [buildAll, hb] at h
+    | some intermediate =>
+      have hn : buildAll ts intermediate = some next := by simpa [buildAll, hb] using h
+      rw [ih hn, build_sound hb]
+      simp [List.append_assoc]
+
 /-- The bit stream carries only the context and annotated syntax. -/
 def encodeInput (Γ : List Ty) (t : Term) : Bits :=
   putTokens (contextTokens Γ ++ termTokens t)
@@ -206,6 +312,28 @@ theorem decodeInput_encodeInput (Γ : List Ty) (t : Term) :
     | _ => none) = _
   rw [readTokens_putTokens _ _ (length_putTokens tokens)]
   simp [tokens, buildAll_append, buildContext, buildTerm]
+
+/-- A successful parse consumes precisely the canonical input encoding. -/
+theorem decodeInput_exact (input : Bits) (Γ : List Ty) (t : Term) :
+    decodeInput input = some (Γ, t) ↔ input = encodeInput Γ t := by
+  constructor
+  · intro h
+    unfold decodeInput at h
+    cases ht : readTokens input.length input with
+    | none => simp [ht] at h
+    | some tokens =>
+      simp only [ht, Option.bind_some] at h
+      split at h
+      next tm ctx hb =>
+        have eq : (ctx, tm) = (Γ, t) := Option.some.inj h
+        cases eq
+        have hcanon := buildAll_sound hb
+        simp only [stackTokens, frameTokens, List.nil_append] at hcanon
+        rw [readTokens_sound ht, ← hcanon]
+        rfl
+      next => contradiction
+  · rintro rfl
+    exact decodeInput_encodeInput Γ t
 
 /-- The separate checker expects postfix instructions and carries a stack of types. -/
 inductive CheckInstruction where
@@ -314,6 +442,34 @@ theorem decodeResult_encodeResult (result : Result) :
   | accepted a =>
     simp [encodeResult, decodeResult, readTokens_putTokens _ _ (length_putTokens (tyTokens a)),
       buildType]
+
+/-- Any decoded result uses exactly the corresponding status and payload format. -/
+theorem decodeResult_exact (output : Bits) (result : Result) :
+    decodeResult output = some result ↔ output = encodeResult result := by
+  constructor
+  · intro h
+    unfold decodeResult at h
+    split at h
+    · cases Option.some.inj h
+      rfl
+    · cases Option.some.inj h
+      rfl
+    · rename_i payload
+      cases ht : readTokens payload.length payload with
+      | none => simp [ht] at h
+      | some tokens =>
+        simp only [ht, Option.bind_some] at h
+        split at h
+        next ty hb =>
+          cases Option.some.inj h
+          have hcanon := buildAll_sound hb
+          simp only [stackTokens, frameTokens, List.nil_append] at hcanon
+          rw [readTokens_sound ht, ← hcanon]
+          rfl
+        next => contradiction
+    · contradiction
+  · rintro rfl
+    exact decodeResult_encodeResult result
 
 private abbrev baseType := Ty.atom 0
 

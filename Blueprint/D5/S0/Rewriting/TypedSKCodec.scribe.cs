@@ -22,6 +22,10 @@ internal sealed class TypedSKCodecDocument : IScribeDocumentDefinition
             Result("input-roundtrip", "decodeInput_encodeInput", "Read back the entire input",
                 "For every finite context and annotated term, reading the encoding returns the "
                 + "original context and term. The input carries syntax, including all type annotations."),
+            Result("canonical-input", "decodeInput_exact", "A successful parse consumes the encoding",
+                "Whenever the parser returns a context and term, the whole input equals the "
+                + "encoding of those two objects. The token scan and the syntax stack both "
+                + "preserve the input prefix that has been consumed."),
             Result("stack-check", "check_eq_infer", "Check a term with a stack",
                 "The instruction list checks variable positions, pushes the declared combinator "
                 + "types and compares the argument type with the function domain. Execution consumes "
@@ -32,5 +36,7 @@ internal sealed class TypedSKCodecDocument : IScribeDocumentDefinition
                 + "encoding parses successfully."),
             Result("result-roundtrip", "decodeResult_encodeResult", "Read back the result",
                 "The result codec has distinct representations for malformed syntax, rejected "
-                + "terms and a type payload. The result decoder only parses the payload.")))));
+                + "terms and a type payload. The result decoder only parses the payload."),
+            Result("canonical-result", "decodeResult_exact", "Successful result parsing is exact",
+                "Returning a result requires the complete matching status code and payload.")))));
 }
