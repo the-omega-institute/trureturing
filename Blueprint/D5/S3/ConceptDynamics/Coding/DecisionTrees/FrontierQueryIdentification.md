@@ -26,7 +26,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/FrontierQueryIdentif
 
 *Commentary.*
 
-Once a focus disagrees with a word at position d, another word gives the same full response exactly when the two words agree through d inclusive. The indices after d are unrestricted.
+If a word first disagrees with a focus at position d, another word gives the same full response exactly when the two words agree through d inclusive. The indices after d are unrestricted.
 
 **Theorem 1.3 (Whole-word recovery with full responses).**
 
