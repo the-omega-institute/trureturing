@@ -38,7 +38,7 @@ internal sealed class BlockConflictMatchingDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("An edge records a pair with different truth values in at least one column. Several columns can give the same edge."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("block-conflict-two-disjoint-pairs"),
-                DeclarationHandle.Create(Owner + "exists_two_conflicts"), H("Even true support forces two conflicts"),
+                DeclarationHandle.Create(Owner + "exists_two_conflicts"), H("Parity of mixed pairs in a violating column"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("In a violating column, the rows labeled true split into pairs where both endpoints are true and single true endpoints of mixed pairs. The first part is even because the involution has no fixed true point, so the second part is even as well.")),
