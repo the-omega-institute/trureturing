@@ -148,4 +148,38 @@ theorem decode_terminal {q : Nat} (h marker : Nat) (hh : 0 < h) (hm : 0 < marker
     List.cons_append, List.append_assoc, drop_outer_blanks, read_letters h marker hm, List.map_reverse,
     List.append_nil, Option.map_some]
 
+/-- The word readout decodes the full tape, and then extracts the delimited
+terminal payload. The machine itself only executes the compiled table. -/
+def decodeWords (q h : Nat) (t : WordNetwork.Tape) : Option (Fin h × List (Fin q)) :=
+  (WordNetwork.decodeTape t).bind (decode q h)
+
+/-- An observed terminal payload on the original machine is preserved by
+the compiled word table with exactly the same fuel. Conversely every
+such observation on a compiled input comes from its original run. -/
+theorem word_observation_iff (q h fuel : Nat) (c : Complexity.Config biTagReference)
+    (payload : Fin h × List (Fin q)) :
+    (∃ tape, Complexity.run biTagReference fuel c = some (true, tape) ∧
+      decode q h tape = some payload) ↔
+    ∃ tape,
+      WordNetwork.run (WordNetwork.compile biTagReference (by decide)) fuel
+        (WordNetwork.encodeConfig biTagReference (by decide) c) = some (.inr (true, tape)) ∧
+      decodeWords q h tape = some payload := by
+  rw [WordNetwork.run_encode]
+  constructor
+  · rintro ⟨tape, hr, hd⟩
+    exact ⟨WordNetwork.encodeTape tape, by simp [hr],
+      by simpa [decodeWords, WordNetwork.decode_encode_tape] using hd⟩
+  · rintro ⟨tape, hr, hd⟩
+    cases source : Complexity.run biTagReference fuel c with
+    | none => simp [source] at hr
+    | some observed =>
+      rcases observed with ⟨decision, sourceTape⟩
+      have eq : (decision, WordNetwork.encodeTape sourceTape) = (true, tape) :=
+        Sum.inr.inj (Option.some.inj (by simpa only [source, Option.map_some] using hr))
+      have accepted : decision = true := congrArg Prod.fst eq
+      have encoded : WordNetwork.encodeTape sourceTape = tape := congrArg Prod.snd eq
+      subst decision
+      subst tape
+      exact ⟨sourceTape, rfl, by simpa [decodeWords, WordNetwork.decode_encode_tape] using hd⟩
+
 end D5.S0.Computability.WordNetwork.BiTagTerminalReadout

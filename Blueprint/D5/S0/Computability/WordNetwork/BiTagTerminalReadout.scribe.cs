@@ -24,5 +24,9 @@ internal sealed class BiTagTerminalReadoutDocument : IScribeDocumentDefinition
                 "The decoder scans from the far end and consumes the final three zero bits. Each "
                 + "preceding letter block is read at its delimiter. The paired delimiter separates "
                 + "the payload from the program text. The returned tag is the distinguished last "
-                + "tag. The proof requires the stated tape shape."))));
+                + "tag. The proof requires the stated tape shape."),
+            Result("word-observation", "word_observation_iff", "Preserve terminal observations on the word tape",
+                "At the same fuel, the compiled word table and the original machine give the "
+                + "same decoded payload whenever the readout succeeds. This uses the entire tape "
+                + "encoding and does not assume that every source dataword reaches a terminal layout."))));
 }
