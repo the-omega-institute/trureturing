@@ -58,6 +58,10 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("initial-synchronization", "load_synchronized", "Initialize the synchronized layout",
                 "The original loader starts with the fixed production text and the chosen even "
                 + "spacer. All initially loaded letters have the ordinary block encoding."),
+            Result("terminal-divider-count", "load_terminal_divider_count", "Count the terminal indexing dividers",
+                "The two letter sections contribute eight dividers per letter plus one per section. "
+                + "The action section contributes eight per production plus one. The two sentinel "
+                + "dividers complete the length of the terminal zero run when the action section is nonempty."),
             Result("right-scan-writes-two", "right_scan_writes_two", "Begin printing at the far end",
                 "The rightward scan marks zeros and separators as it crosses the suffix. It then "
                 + "writes two cells and returns to the new green cell in state u3."),
@@ -80,6 +84,21 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
                 "When the rightward pass starts just to the right of the left sentinel, the "
                 + "return scan restores every marked bit and delimiter. The resulting tape "
                 + "contains the entire data region between the sentinel and the two new bits."),
+            Result("terminal-print-marks", "terminal_print_through_marks", "Restore the marked production region",
+                "The right print pass reaches an explicit or implicit terminal blank. Its return "
+                + "restores the data suffix and crosses each marked production cell up to the left sentinel."),
+            Result("terminal-index-and-halt", "terminal_index_then_halt", "Index every divider and reach the halt",
+                "Decompose the production text into green runs at divider boundaries. The counted searches "
+                + "consume the terminal zero run, then the two printing scans give a true halt and preserve "
+                + "the entire encoded suffix in order."),
+            Result("terminal-frame-spacer", "terminal_frame_for_spacer", "Recover the two terminal delimiters",
+                "The three consecutive dividers after the original spacer produce two separators "
+                + "before a positive marker. Its length is the number of indexed dividers plus the "
+                + "number of spacer cells."),
+            Result("loaded-terminal-halt", "loaded_terminal_halts", "Halt from a loaded terminal tag at the head",
+                "When the original loader starts on the last tag in a system with at least two tags, "
+                + "the divider count and the terminal path apply to the actual loaded tape. The final tape "
+                + "has the two separators, the exact positive marker, every suffix letter and the three final zeros."),
             Result("special-letter-length", "special_letter_lt_terminal",
                 "Distinguish a special letter from the terminal marker",
                 "The upper bound on the letter index separates the two lengths even though "

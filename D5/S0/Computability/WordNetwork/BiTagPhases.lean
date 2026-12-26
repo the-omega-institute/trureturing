@@ -544,10 +544,11 @@ private def scanRightLeft (left : List Complexity.Symbol) :
   | .sep :: rest => scanRightLeft (.blank :: left) rest
   | _ :: rest => scanRightLeft left rest
 
-private theorem print_right_prefix (symbols left : List Complexity.Symbol) (separator : Bool)
+private theorem print_right_prefix_to
+    (symbols left ending : List Complexity.Symbol) (separator : Bool)
     (valid : soundEdge symbols) :
-    afterMoves symbols.length (atPrintRight left (symbols ++ [.blank]) separator) =
-      some (atPrintRight (scanRightLeft left symbols) [.blank] separator) := by
+    afterMoves symbols.length (atPrintRight left (symbols ++ ending) separator) =
+      some (atPrintRight (scanRightLeft left symbols) ending separator) := by
   induction symbols generalizing left with
   | nil => rfl
   | cons a rest ih =>
@@ -555,18 +556,29 @@ private theorem print_right_prefix (symbols left : List Complexity.Symbol) (sepa
     have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
     rcases head with rfl | rfl
     · have op :
-          Complexity.step biTagReference (atPrintRight left ((b :: rest) ++ [.blank]) separator) =
-            .inr (atPrintRight (g :: left) (rest ++ [.blank]) separator) := by
+          Complexity.step biTagReference (atPrintRight left ((b :: rest) ++ ending) separator) =
+            .inr (atPrintRight (g :: left) (rest ++ ending) separator) := by
         cases separator <;> rfl
       rw [List.length_cons, afterMoves, op]
       exact ih (g :: left) tail
     · have op :
           Complexity.step biTagReference
-              (atPrintRight left ((sep :: rest) ++ [.blank]) separator) =
-            .inr (atPrintRight (.blank :: left) (rest ++ [.blank]) separator) := by
+              (atPrintRight left ((sep :: rest) ++ ending) separator) =
+            .inr (atPrintRight (.blank :: left) (rest ++ ending) separator) := by
         cases separator <;> rfl
       rw [List.length_cons, afterMoves, op]
       exact ih (.blank :: left) tail
+
+/-- The two writes agree with an implicit or a single explicit boundary blank. -/
+private theorem right_writes_end (symbols left ending : List Complexity.Symbol)
+    (valid : soundEdge symbols) (boundary : ending = [] ∨ ending = [.blank]) :
+    afterMoves (symbols.length + 2) (atPrintRight left (symbols ++ ending)) =
+      some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := by
+  have scan := print_right_prefix_to symbols left ending false valid
+  have writes : afterMoves 2 (atPrintRight (scanRightLeft left symbols) ending) =
+      some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := by
+    rcases boundary with rfl | rfl <;> rfl
+  exact afterMoves_add scan writes
 
 /-- The initial rightward printing scan recognizes the blank at the far
 end of a correctly framed suffix. It writes the first two new cells
@@ -575,11 +587,7 @@ theorem right_scan_writes_two (symbols left : List Complexity.Symbol)
     (valid : soundEdge symbols) :
     afterMoves (symbols.length + 2) (atPrintRight left (symbols ++ [.blank])) =
       some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := by
-  have scan := print_right_prefix symbols left false valid
-  have writes :
-      afterMoves 2 (atPrintRight (scanRightLeft left symbols) [.blank]) =
-        some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := rfl
-  exact afterMoves_add scan writes
+  exact right_writes_end symbols left [.blank] valid (Or.inr rfl)
 
 /-- A separator marker makes the fourth state append a separator and a zero.
 The return leaves the head on the last cell of the marked suffix. -/
@@ -589,7 +597,7 @@ theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
       some (match scanRightLeft left symbols with
         | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
         | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
-  have scan := print_right_prefix symbols left true valid
+  have scan := print_right_prefix_to symbols left [.blank] true valid
   have writes (marked : List Complexity.Symbol) :
       afterMoves 3 (atPrintRight marked [.blank] true) =
         some (match marked with
@@ -732,15 +740,16 @@ theorem print_separator_cycle (data left : List Complexity.Symbol)
 
 /-- A terminal printing pass traverses the suffix and then the marked
 production cells. The halt keeps the complete restored region. -/
-theorem terminal_print_through_marks (symbols marks left : List Complexity.Symbol)
-    (valid : soundEdge symbols) (scannable : ∀ a ∈ marks, a = g ∨ a = .blank) :
+theorem terminal_print_through_marks (symbols marks left ending : List Complexity.Symbol)
+    (valid : soundEdge symbols) (scannable : ∀ a ∈ marks, a = g ∨ a = .blank)
+    (boundary : ending = [] ∨ ending = [.blank]) :
     Complexity.run biTagReference
       (symbols.length + 2 + 1 + ((symbols.length + marks.length) + 3))
-      (atPrintRight (marks ++ b :: g :: .blank :: left) (symbols ++ [.blank])) =
+      (atPrintRight (marks ++ b :: g :: .blank :: left) (symbols ++ ending)) =
     some (true, ⟨left, .blank :: b :: b :: (marks.reverse.map printLeftLetter ++
       (symbols ++ [b, b]))⟩) := by
   let marked := symbols.reverse.map markedRightLetter
-  have scan := right_scan_writes_two symbols (marks ++ b :: g :: .blank :: left) valid
+  have scan := right_writes_end symbols (marks ++ b :: g :: .blank :: left) ending valid boundary
   rw [scanRightLeft_eq symbols _ valid] at scan
   have enter (region : List Complexity.Symbol) :
       afterMoves 1 ⟨2, ⟨region ++ b :: g :: .blank :: left, [g, b]⟩⟩ =
@@ -770,7 +779,339 @@ theorem terminal_print_return (symbols left : List Complexity.Symbol)
         (atPrintRight (b :: g :: .blank :: left) (symbols ++ [.blank])) =
       some (true, ⟨left, .blank :: b :: b :: (symbols ++ [b, b])⟩) := by
   simpa only [List.length_nil, Nat.add_zero, List.nil_append, List.reverse_nil, List.map_nil]
-    using terminal_print_through_marks symbols [] left valid (fun _ h => nomatch h)
+    using terminal_print_through_marks symbols [] left [.blank] valid (fun _ h => nomatch h)
+      (Or.inr rfl)
+
+private def isGreen (xs : List Complexity.Symbol) : Prop := ∀ a ∈ xs, a = g
+
+private def isIndexText (xs : List Complexity.Symbol) : Prop := ∀ a ∈ xs, a = g ∨ a = sep
+
+private theorem dividers_decompose (xs left : List Complexity.Symbol) (valid : isIndexText xs) :
+    ∃ used blocks, isGreen used ∧ (∀ block ∈ blocks, isGreen block) ∧
+      xs ++ sep :: left = used ++ sep :: dividers left blocks := by
+  induction xs with
+  | nil => exact ⟨[], [], (fun _ h => nomatch h), (fun _ h => nomatch h), rfl⟩
+  | cons a xs ih =>
+    obtain ⟨used, blocks, head, rest, eq⟩ := ih (fun x h => valid x (List.mem_cons_of_mem a h))
+    rcases valid a List.mem_cons_self with rfl | rfl
+    · refine ⟨g :: used, blocks, ?_, rest, ?_⟩
+      · intro x h
+        rcases List.mem_cons.mp h with rfl | h
+        · rfl
+        · exact head x h
+      · exact congrArg (g :: ·) eq
+    · refine ⟨[], used :: blocks, (fun _ h => nomatch h), ?_, ?_⟩
+      · intro block h
+        rcases List.mem_cons.mp h with rfl | h
+        · exact head
+        · exact rest block h
+      · exact congrArg (sep :: ·) eq
+
+private theorem dividers_count_add (xs ys : List Complexity.Symbol) :
+    countDividers (xs ++ ys) = countDividers xs + countDividers ys := by
+  exact List.countP_append
+
+private theorem green_count (word : List Complexity.Symbol) (all : isGreen word) :
+    countDividers word = 0 := by
+  apply List.countP_eq_zero.mpr
+  intro a ha
+  rw [all a ha]
+  decide
+
+private theorem dividers_count (blocks : List (List Complexity.Symbol)) (left : List Complexity.Symbol)
+    (all : ∀ block ∈ blocks, isGreen block) :
+    countDividers (dividers left blocks) = blocks.length + countDividers left := by
+  induction blocks with
+  | nil => simp [dividers]
+  | cons block blocks ih =>
+    have first := green_count block (all block List.mem_cons_self)
+    have rest := ih (fun row h => all row (List.mem_cons_of_mem block h))
+    have sepCount (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
+        countDividers tail + 1 := by
+      exact List.countP_cons_of_pos rfl
+    simp only [dividers, dividers_count_add, first, Nat.zero_add, sepCount, rest, List.length_cons]
+    omega
+
+private theorem covered_scannable (used : List Complexity.Symbol)
+    (blocks : List (List Complexity.Symbol)) (scannable : ∀ a ∈ used, a = g ∨ a = .blank)
+    (green : ∀ block ∈ blocks, isGreen block) : ∀ a ∈ covered used blocks, a = g ∨ a = .blank := by
+  have extend (used block : List Complexity.Symbol)
+      (allowed : ∀ a ∈ used, a = g ∨ a = .blank) (plain : isGreen block) :
+      ∀ a ∈ extendUsed used block, a = g ∨ a = .blank := by
+    intro a h
+    simp only [extendUsed, List.mem_cons, List.mem_append] at h
+    rcases h with rfl | h | rfl | h
+    · exact Or.inl rfl
+    · exact allowed a h
+    · exact Or.inr rfl
+    · exact Or.inl (plain a h)
+  induction blocks generalizing used with
+  | nil => exact extend used [] scannable (fun _ h => nomatch h)
+  | cons block blocks ih =>
+    exact ih (extendUsed used block) (extend used block scannable (green block List.mem_cons_self))
+      (fun row h => green row (List.mem_cons_of_mem block h))
+
+private theorem covered_layout (used : List Complexity.Symbol)
+    (blocks : List (List Complexity.Symbol)) :
+    covered used blocks = List.replicate (blocks.length + 1) g ++ used ++
+      (blocks.flatMap (fun block => .blank :: block) ++ [.blank]) := by
+  induction blocks generalizing used with
+  | nil => simp [covered, extendUsed]
+  | cons block blocks ih =>
+    simp only [covered, ih, extendUsed, List.length_cons, List.flatMap_cons]
+    rw [List.replicate_succ' (n := blocks.length + 1)]
+    simp only [List.append_assoc, List.singleton_append, List.cons_append]
+
+private theorem restored_marks (spacers : Nat) (blocks : List (List Complexity.Symbol)) :
+    let marks := covered (List.replicate spacers g) ([] :: [] :: blocks)
+    ∃ earlier, (.blank :: marks).reverse.map printLeftLetter =
+      earlier ++ [sep, sep] ++ List.replicate (([] :: [] :: blocks).length + 1 + spacers) b ++ [sep] := by
+  simp only
+  rw [covered_layout]
+  have recoverGreen (n : Nat) : ((List.replicate n g).reverse.map printLeftLetter) =
+      List.replicate n b := by
+    simp [printLeftLetter]
+  refine ⟨((blocks.flatMap fun block => .blank :: block) ++ [.blank]).reverse.map printLeftLetter, ?_⟩
+  simp only [List.flatMap_cons, List.singleton_append, List.cons_append, List.reverse_cons,
+    List.reverse_append, List.map_append, List.map_cons, List.map_nil, printLeftLetter, recoverGreen]
+  have frame (n : Nat) : List.replicate spacers b ++ (List.replicate n b ++ [sep]) =
+      List.replicate (n + spacers) b ++ [sep] := by
+    rw [← List.append_assoc, List.replicate_append_replicate, Nat.add_comm spacers]
+  simp only [List.append_assoc, List.cons_append, List.nil_append, frame]
+
+private theorem halt_from_dividers (used : List Complexity.Symbol)
+    (blocks : List (List Complexity.Symbol)) (symbols left : List Complexity.Symbol)
+    (head : ∀ a ∈ used, a = g ∨ a = .blank) (rest : ∀ block ∈ blocks, isGreen block)
+    (data : soundEdge symbols) :
+    ∃ fuel, Complexity.run biTagReference fuel
+      ⟨0, ⟨used ++ sep :: dividers (b :: g :: .blank :: left) blocks,
+        List.replicate (blocks.length + 1) b ++ sep :: symbols⟩⟩ =
+    some (true, ⟨left, .blank :: b :: b :: ((.blank :: covered used blocks).reverse.map
+      printLeftLetter ++ (symbols ++ [b, b]))⟩) := by
+  let sentinel := b :: g :: .blank :: left
+  have scanned := covered_scannable used blocks head rest
+  have indexed := index_production_prefix blocks used sentinel (sep :: symbols) head rest
+  have sepStep : afterMoves 1
+      ⟨0, ⟨covered used blocks ++ sentinel, sep :: symbols⟩⟩ =
+      some (atPrintRight ((.blank :: covered used blocks) ++ sentinel) symbols) := rfl
+  have qualified (a : Complexity.Symbol) (h : a ∈ .blank :: covered used blocks) :
+      a = g ∨ a = .blank := by
+    rcases List.mem_cons.mp h with rfl | h
+    · exact Or.inr rfl
+    · exact scanned a h
+  let ticks := symbols.length + 2 + 1 + ((symbols.length + (.blank :: covered used blocks).length) + 3)
+  have halt : Complexity.run biTagReference ticks
+      (atPrintRight ((.blank :: covered used blocks) ++ sentinel) symbols) =
+      some (true, ⟨left, .blank :: b :: b :: ((.blank :: covered used blocks).reverse.map printLeftLetter ++
+        (symbols ++ [b, b]))⟩) := by
+    simpa only [List.append_nil] using
+      terminal_print_through_marks symbols (.blank :: covered used blocks) left [] data qualified
+        (Or.inl rfl)
+  exact ⟨indexTicks used blocks + 1 + ticks,
+    (run_after_moves ticks (afterMoves_add indexed sepStep)).trans halt⟩
+
+/-- Complete indexing and a real halt from a terminal zero run that spans
+every divider. The suffix symbols survive in order on the complete halt tape. -/
+theorem terminal_index_then_halt (text symbols left : List Complexity.Symbol)
+    (valid : isIndexText text) (data : soundEdge symbols) :
+    ∃ fuel marks, (∀ a ∈ marks, a = g ∨ a = .blank) ∧
+      Complexity.run biTagReference fuel
+        ⟨0, ⟨text ++ sep :: b :: g :: .blank :: left,
+          List.replicate (countDividers text + 1) b ++ sep :: symbols⟩⟩ =
+      some (true, ⟨left, .blank :: b :: b :: ((.blank :: marks).reverse.map printLeftLetter ++
+        (symbols ++ [b, b]))⟩) := by
+  let sentinel := b :: g :: .blank :: left
+  obtain ⟨used, blocks, head, rest, layout⟩ := dividers_decompose text sentinel valid
+  have consume : countDividers text = blocks.length := by
+    have both := congrArg countDividers layout
+    have sepCount (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
+        countDividers tail + 1 := List.countP_cons_of_pos rfl
+    simp only [dividers_count_add, sepCount, green_count used head, Nat.zero_add,
+      dividers_count blocks sentinel rest] at both
+    omega
+  have initial : ∀ a ∈ used, a = g ∨ a = .blank := fun a h => Or.inl (head a h)
+  obtain ⟨ticks, halt⟩ := halt_from_dividers used blocks symbols left initial rest data
+  refine ⟨ticks, covered used blocks, covered_scannable used blocks initial rest, ?_⟩
+  rw [consume, show text ++ sep :: b :: g :: .blank :: left =
+    used ++ sep :: dividers sentinel blocks from layout]
+  exact halt
+
+/-- Three consecutive dividers after the spacer give the two separators
+immediately before the final marker. The positive marker length includes
+every indexed divider and all spacer cells. -/
+theorem terminal_frame_for_spacer (spacers : Nat) (blocks : List (List Complexity.Symbol))
+    (symbols left : List Complexity.Symbol) (green : ∀ block ∈ blocks, isGreen block)
+    (data : soundEdge symbols) :
+    let count := ([] :: [] :: blocks).length + 1
+    ∃ fuel earlier, Complexity.run biTagReference fuel
+      ⟨0, ⟨List.replicate spacers g ++ sep :: sep :: sep :: dividers (b :: g :: .blank :: left) blocks,
+        List.replicate count b ++ sep :: symbols⟩⟩ =
+    some (true, ⟨left, .blank :: b :: b :: (earlier ++ [sep, sep] ++
+      List.replicate (count + spacers) b ++ [sep] ++ symbols ++ [b, b])⟩) := by
+  have padding (a : Complexity.Symbol) (h : a ∈ List.replicate spacers g) : a = g ∨ a = .blank :=
+    Or.inl (List.eq_of_mem_replicate h)
+  have rows (block : List Complexity.Symbol) (h : block ∈ [] :: [] :: blocks) : isGreen block := by
+    simp only [List.mem_cons] at h
+    rcases h with rfl | rfl | h
+    · exact fun _ h => nomatch h
+    · exact fun _ h => nomatch h
+    · exact green block h
+  obtain ⟨ticks, stop⟩ := halt_from_dividers (List.replicate spacers g) ([] :: [] :: blocks)
+    symbols left padding rows data
+  obtain ⟨earlier, shape⟩ := restored_marks spacers blocks
+  rw [shape] at stop
+  exact ⟨ticks, earlier, by simpa only [dividers, List.nil_append, List.append_assoc] using stop⟩
+
+private theorem isIndexText_append (xs ys : List Complexity.Symbol)
+    (hx : isIndexText xs) (hy : isIndexText ys) : isIndexText (xs ++ ys) := by
+  intro a member
+  rcases List.mem_append.mp member with h | h
+  · exact hx a h
+  · exact hy a h
+
+private theorem isIndexText_replicate_g (n : Nat) : isIndexText (List.replicate n g) :=
+  fun _ h => Or.inl (List.eq_of_mem_replicate h)
+
+private theorem isIndexText_sep (n : Nat) : isIndexText (List.replicate n sep) :=
+  fun _ h => Or.inr (List.eq_of_mem_replicate h)
+
+private theorem isIndexText_intercalate (gap : List Complexity.Symbol)
+    (rows : List (List Complexity.Symbol)) (allowed : isIndexText gap)
+    (each : ∀ row ∈ rows, isIndexText row) : isIndexText (gap.intercalate rows) := by
+  induction rows with
+  | nil => exact fun _ h => nomatch h
+  | cons row rest ih =>
+    have head := each row List.mem_cons_self
+    cases rest with
+    | nil => simpa only [List.intercalate_singleton] using head
+    | cons second rest =>
+      rw [List.intercalate_cons_cons]
+      exact isIndexText_append _ _ (isIndexText_append row gap head allowed)
+        (ih (fun xs member => each xs (List.mem_cons_of_mem row member)))
+
+private theorem letter_rule_indexable {q : Nat} (a : Fin q) : isIndexText (aRule a) := by
+  unfold aRule
+  exact isIndexText_append _ _
+    (isIndexText_append _ _ (isIndexText_sep 5) (isIndexText_replicate_g _))
+    (isIndexText_sep 1)
+
+private theorem production_rule_indexable {q h : Nat} (p : Production q h) :
+    isIndexText (actionRule p) := by
+  cases p with
+  | one a tag =>
+    exact isIndexText_append _ _
+      (isIndexText_append _ _ (isIndexText_append _ _
+        (isIndexText_append _ _ (isIndexText_sep 4) (isIndexText_replicate_g _))
+        (isIndexText_sep 2)) (isIndexText_replicate_g _)) (isIndexText_sep 1)
+  | two a b tag =>
+    exact isIndexText_append _ _ (isIndexText_append _ _ (isIndexText_append _ _
+      (isIndexText_append _ _ (isIndexText_append _ _
+        (isIndexText_append _ _ (isIndexText_sep 2) (isIndexText_replicate_g _))
+        (isIndexText_sep 2)) (isIndexText_replicate_g _))
+      (isIndexText_sep 2)) (isIndexText_replicate_g _)) (isIndexText_sep 1)
+
+private theorem load_left_text {q h : Nat} (p : Input q h) :
+    ∃ text, isIndexText text ∧ (load p).tape.left = List.replicate (2 * p.spacerBlocks) g ++
+      (sep :: sep :: sep :: (text ++ sep :: b :: g :: [.blank])) := by
+  let as := (List.finRange q).reverse
+  let aRows := as.map aRule
+  let eRows := (List.finRange (h - 1)).reverse.flatMap fun tag =>
+    as.map fun a => actionRule (p.productions tag a)
+  let aBody := List.intercalate [sep, sep] aRows ++ [sep, sep, sep]
+  let eBody := if eRows.isEmpty then [] else List.intercalate [sep] eRows ++ [sep, sep]
+  have indexedA : isIndexText aBody := by
+    apply isIndexText_append _ _ _ (isIndexText_sep 3)
+    apply isIndexText_intercalate _ _ (isIndexText_sep 2)
+    intro row member
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp member
+    exact letter_rule_indexable a
+  have indexedE : isIndexText eBody := by
+    dsimp only [eBody]
+    split
+    · exact fun _ hx => nomatch hx
+    · apply isIndexText_append _ _ _ (isIndexText_sep 2)
+      apply isIndexText_intercalate _ _ (isIndexText_sep 1)
+      intro row member
+      obtain ⟨tag, _, rows⟩ := List.mem_flatMap.mp member
+      obtain ⟨a, _, rfl⟩ := List.mem_map.mp rows
+      exact production_rule_indexable (p.productions tag a)
+  let aRowsBody := List.intercalate [sep, sep] aRows
+  let interior := [sep] ++ aBody ++ eBody ++ aRowsBody
+  have indexed := isIndexText_append _ _ (isIndexText_append _ _
+    (isIndexText_append _ _ (isIndexText_sep 1) indexedA) indexedE) (by
+    apply isIndexText_intercalate _ _ (isIndexText_sep 2)
+    intro row member
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp member
+    exact letter_rule_indexable a)
+  refine ⟨interior.reverse, fun a member => indexed a (List.mem_reverse.mp member), ?_⟩
+  change (([.blank, g, b, sep, sep] ++ aBody ++ eBody ++ aBody) ++
+    List.replicate (2 * p.spacerBlocks) g).reverse = _
+  have lastDividers : [Complexity.Symbol.blank, g, b, sep, sep] ++ aBody ++ eBody ++ aBody =
+      ([.blank, g, b, sep] ++ interior) ++ [sep, sep, sep] := by
+    simp only [aBody, interior, aRowsBody, List.append_assoc] <;> rfl
+  rw [lastDividers]
+  simp only [List.reverse_append, List.reverse_replicate, List.append_assoc] <;> rfl
+
+private theorem raw_data_edge {q : Nat} (letters : List (Fin q)) :
+    soundEdge (letters.flatMap aData ++ [b]) := by
+  have plain (a : Fin q) : soundEdge (aData a) := by
+    intro s member
+    rcases List.mem_append.mp member with bits | stop
+    · exact Or.inl (List.eq_of_mem_replicate bits)
+    · exact Or.inr (List.mem_singleton.mp stop)
+  intro s member
+  rcases List.mem_append.mp member with inputs | finish
+  · obtain ⟨a, _, occurs⟩ := List.mem_flatMap.mp inputs
+    exact plain a s occurs
+  · exact Or.inl (List.mem_singleton.mp finish)
+
+/-- For the admitted loader domain, a terminal E at the head gives a real
+halt of the fixed six-state program. The original suffix and the final two
+written zeros survive on the right. -/
+theorem loaded_terminal_halts {q h : Nat} (p : Input q h) (letters : 0 < q)
+    (tags : 2 ≤ h) (atHead : p.beforeTag = []) (terminal : p.tag.val + 1 = h) :
+    ∃ fuel earlier, Complexity.run biTagReference fuel (load p) =
+      some (true, ⟨[], .blank :: b :: b :: (earlier ++ [sep, sep] ++
+        List.replicate (8 * q * (h + 1) + 5 + 2 * p.spacerBlocks) b ++ [sep] ++
+        p.afterTag.flatMap aData ++ [b, b, b])⟩) := by
+  obtain ⟨text, indexable, l⟩ := load_left_text p
+  obtain ⟨first, blocks, top, behind, split⟩ := dividers_decompose text [b, g, .blank] indexable
+  let rows := first :: blocks
+  have leftEq : (load p).tape.left = List.replicate (2 * p.spacerBlocks) g ++
+      sep :: sep :: sep :: dividers [b, g, .blank] rows := by
+    rw [l]
+    change List.replicate (2 * p.spacerBlocks) g ++
+        sep :: sep :: sep :: (text ++ sep :: [b, g, .blank]) = _
+    rw [split] <;> rfl
+  have greens (block : List Complexity.Symbol) (h : block ∈ rows) : isGreen block := by
+    rcases List.mem_cons.mp h with rfl | member
+    · exact top
+    · exact behind block member
+  have textCount : ([] :: [] :: rows).length + 1 = 8 * q * (h + 1) + 5 := by
+    have count := load_terminal_divider_count p letters tags
+    have prep : countDividers (List.replicate (2 * p.spacerBlocks) g) = 0 :=
+      green_count _ (fun _ h => List.eq_of_mem_replicate h)
+    have sepCount (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
+        countDividers tail + 1 := List.countP_cons_of_pos rfl
+    rw [leftEq] at count
+    simp only [dividers_count_add, prep, Nat.zero_add, sepCount,
+      dividers_count rows [b, g, .blank] greens, List.length_cons] at count
+    change rows.length + 0 + 1 + 1 + 1 = _ at count
+    simp only [List.length_cons]
+    omega
+  have start : load p = ⟨0, ⟨List.replicate (2 * p.spacerBlocks) g ++
+      sep :: sep :: sep :: dividers [b, g, .blank] rows,
+      List.replicate (8 * q * (h + 1) + 5) b ++ sep :: (p.afterTag.flatMap aData ++ [b])⟩⟩ := by
+    have r : (load p).tape.right =
+        List.replicate (8 * q * (h + 1) + 5) b ++ sep :: (p.afterTag.flatMap aData ++ [b]) := by
+      simp [load, dataTape, eData, terminal, atHead, List.append_assoc]
+    change (⟨0, ⟨(load p).tape.left, (load p).tape.right⟩⟩ : Configuration) = _
+    rw [leftEq, r]
+  obtain ⟨fuel, earlier, halt⟩ := terminal_frame_for_spacer (2 * p.spacerBlocks) rows
+    (p.afterTag.flatMap aData ++ [b]) [] greens (raw_data_edge p.afterTag)
+  refine ⟨fuel, earlier, ?_⟩
+  rw [start]
+  simpa only [textCount, List.append_assoc, List.singleton_append] using halt
 
 /-- The special second-letter length has residue five, but it is
 strictly below the genuine terminal marker even for the largest letter. -/
