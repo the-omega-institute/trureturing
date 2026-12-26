@@ -35,7 +35,8 @@ internal sealed class IntervalRowFiberDocument : IScribeDocumentDefinition
                     + "that point uniquely, since a nonzero direction preserving them would "
                     + "allow a move in both directions. Their matrix is a row submatrix of the "
                     + "edge matrix stacked with the identity. It remains totally unimodular, "
-                    + "so the integer inner inverse recovers integer counts.")),
+                    + "so the integral solution theorem supplies integer counts in the tight system. "
+                    + "Uniqueness identifies them with the original maximizing point.")),
                 Paragraph(Text(
                     "Zero capacities and constant membership columns are allowed. These conclusions "
                     + "apply within each integer edge fiber of the supplied path. An optimization "

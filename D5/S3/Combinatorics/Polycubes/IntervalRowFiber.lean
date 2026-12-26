@@ -20,7 +20,7 @@ open scoped BigOperators
 namespace D5.S3.Combinatorics.Polycubes.IntervalRowFiber
 
 open Matrix Set
-open D5.S3.HomologicalAlgebra.TotalUnimodularL1Repair (integer_solution_of_kernel_zero)
+open D5.S3.HomologicalAlgebra.TotalUnimodularL1Repair (exists_integer_l1_repair)
 
 variable {M N : Type*} [Fintype M] [Fintype N]
 
@@ -141,8 +141,13 @@ private theorem integral_vertex (A : Matrix M N ℤ) (b : M → ℤ) (capacity :
       exact congrFun hd (.inl i)
     · intro j tight
       exact congrFun hd (.inr ⟨j, tight⟩)
-  obtain ⟨z, hz⟩ := integer_solution_of_kernel_zero B hB rhs x sol injectiveKernel
-  exact ⟨z, funext hz⟩
+  obtain ⟨z, integerSol, _⟩ := exists_integer_l1_repair B hB rhs x sol
+  have realSol : B.map castReal *ᵥ (fun j => (z j : ℝ)) = fun i => (rhs i : ℝ) := by
+    funext i
+    exact (castReal.map_mulVec B z i).symm.trans (congrArg castReal (congrFun integerSol i))
+  have zero := injectiveKernel ((fun j => (z j : ℝ)) - x) (by
+    rw [Matrix.mulVec_sub, realSol, sol, sub_self])
+  exact ⟨z, sub_eq_zero.mp zero⟩
 
 /-- An integral totally unimodular box fiber has an integer maximizer of any linear objective. -/
 private theorem integer_maximizer (A : Matrix M N ℤ) (b : M → ℤ) (capacity : N → ℤ)
