@@ -44,7 +44,7 @@ On closing the order into a circle, each mask has equally many entries and exits
 
 Every forced edge must belong to the candidate circle. A cycle of forced edges uses both incident circle edges at each of its rows and therefore covers the entire circle. In the acyclic case, connect endpoints of different components while preserving degree at most two. A maximal such extension is a spanning path, which can be closed into a circle.
 
-The criterion tests whether the cover rows of the grouped fill evaluator can be ordered to use the integer root-height result. The five-row cover in Quantum Geometry §38.48.2 requires four distinct neighbors of the row containing axes zero, one, and four, so it has no such order. [Source chapter](https://github.com/the-omega-institute/trureturing-books/blob/b17058b770e877578c98533dde548273c8f5e183/books/quantum-geometry/en/ch38-s48-s02-frozen-anchors-elevator-and-renormalization.md#L834).
+The criterion tests whether the cover rows of the grouped fill evaluator can be ordered to use the integer root-height result. The five-row cover in Quantum Geometry §38.48.2 requires four distinct neighbors of the row containing axes zero, one, and four, so it has no such order. [Source chapter](https://github.com/the-omega-institute/trureturing-books/blob/b17058b770e877578c98533dde548273c8f5e183/books/quantum-geometry/en/ch38-s48-s02-frozen-anchors-elevator-and-renormalization.md#L839).
 
 ## References
 

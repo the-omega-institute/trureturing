@@ -63,7 +63,7 @@ internal sealed class TwoChangeCoverOrderDocument : IScribeDocumentDefinition
                         + "of the row containing axes zero, one, and four, so it has no such order. "
                         + "[Source chapter](https://github.com/the-omega-institute/trureturing-books/blob/"
                         + "b17058b770e877578c98533dde548273c8f5e183/books/quantum-geometry/en/"
-                        + "ch38-s48-s02-frozen-anchors-elevator-and-renormalization.md#L834)."))),
+                        + "ch38-s48-s02-frozen-anchors-elevator-and-renormalization.md#L839)."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
