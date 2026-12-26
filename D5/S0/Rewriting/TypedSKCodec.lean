@@ -89,12 +89,11 @@ private theorem length_putToken (t : Token) (tail : Bits) :
     | succ n ih =>
       simp only [putNat, List.length_cons]
       omega
-  cases t with
-  | atom n | var n =>
+  cases t <;> simp only [putToken, List.length_cons] <;> try omega
+  all_goals
+    rename_i n
     have h := natLength n
-    simp only [putToken, List.length_cons]
     omega
-  all_goals simp only [putToken, List.length_cons] <;> omega
 
 private theorem length_putTokens (ts : List Token) :
     ts.length ≤ (putTokens ts).length := by
@@ -108,7 +107,8 @@ private theorem length_putTokens (ts : List Token) :
 private theorem readTokens_cons (n : Nat) (t : Token) (tail : Bits) :
     readTokens (n + 1) (putToken t tail) =
       (readTokens n tail).map (fun ts => t :: ts) := by
-  cases t <;> simp [putToken, readTokens, readToken, readNat_putNat, Option.map]
+  cases t <;> cases h : readTokens n tail <;>
+    simp [putToken, readTokens, readToken, readNat_putNat, Option.map, h]
 
 private theorem readTokens_putTokens (ts : List Token) (fuel : Nat)
     (enough : ts.length ≤ fuel) : readTokens fuel (putTokens ts) = some ts := by
@@ -252,11 +252,11 @@ private theorem execute_term (Γ : List Ty) (t : Term) (stack : List Ty) :
     | none => rfl
     | some ty =>
       cases h₂ : infer Γ x with
-      | none => simp [hx]
+      | none => simp [hx, h₂]
       | some a =>
         cases ty with
-        | atom n => simp [hx, execute, checkInstruction]
-        | arr b c => by_cases h : b = a <;> simp [hx, execute, checkInstruction, h]
+        | atom n => simp [hx, h₂, execute, checkInstruction]
+        | arr b c => by_cases h : b = a <;> simp [hx, h₂, execute, checkInstruction, h]
 
 /-- A valid syntax that fails type checking is distinct from malformed input. -/
 inductive Result where
