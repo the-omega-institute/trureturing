@@ -73,8 +73,8 @@ private def backwardLetters {q : Nat} (h : Nat) : List (Letter q) → List Compl
 /-- A terminal layout has two adjacent separators to the left of the
 final marker, then the letters and the final three zero bits. -/
 def terminalTape {q : Nat} (h marker outerBlankCount : Nat)
-    (left prefix : List Complexity.Symbol) (letters : List (Letter q)) : Complexity.Tape :=
-  let data := backwardLetters h letters.reverse ++ List.replicate marker b ++ sep :: sep :: prefix
+    (left earlier : List Complexity.Symbol) (letters : List (Letter q)) : Complexity.Tape :=
+  let data := backwardLetters h letters.reverse ++ List.replicate marker b ++ sep :: sep :: earlier
   ⟨left, .blank :: (List.replicate outerBlankCount .blank ++ b :: b :: b :: sep :: data).reverse⟩
 
 private def isBlank : Complexity.Symbol → Bool
@@ -82,7 +82,7 @@ private def isBlank : Complexity.Symbol → Bool
   | _ => false
 
 private theorem drop_outer_blanks (n : Nat) (rest : List Complexity.Symbol) :
-    (List.replicate n .blank ++ b :: rest).dropWhile isBlank = b :: rest := by
+    (List.replicate n Complexity.Symbol.blank ++ b :: rest).dropWhile isBlank = b :: rest := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -92,7 +92,7 @@ private theorem drop_outer_blanks (n : Nat) (rest : List Complexity.Symbol) :
 /-- Only the tape and the fixed alphabet sizes are needed for this parser. -/
 def decode (q h : Nat) (t : Complexity.Tape) : Option (Fin h × List (Fin q)) :=
   if hh : 0 < h then
-match t.right.reverse.dropWhile isBlank with
+    match t.right.reverse.dropWhile isBlank with
     | .bit false :: .bit false :: .bit false :: .sep :: rest =>
       (blocks q h rest 0 []).map fun xs => (⟨h - 1, by omega⟩, xs)
     | _ => none
@@ -107,8 +107,8 @@ private theorem read_run (q h n k : Nat) (rest : List Complexity.Symbol) (xs : L
     rw [Nat.add_assoc, Nat.add_comm 1]
 
 private theorem read_letters {q : Nat} (h marker : Nat) (hm : 0 < marker)
-    (prefix : List Complexity.Symbol) (letters : List (Letter q)) (xs : List (Fin q)) :
-    blocks q h (backwardLetters h letters ++ List.replicate marker b ++ sep :: sep :: prefix)
+    (earlier : List Complexity.Symbol) (letters : List (Letter q)) (xs : List (Fin q)) :
+    blocks q h (backwardLetters h letters ++ List.replicate marker b ++ sep :: sep :: earlier)
         0 xs = some ((letters.map Letter.value).reverse ++ xs) := by
   induction letters generalizing xs with
   | nil =>
@@ -141,8 +141,8 @@ private theorem read_letters {q : Nat} (h marker : Nat) (hm : 0 < marker)
 tag and the source letters, independently of the marker length and of
 the representation used for individual letters. -/
 theorem decode_terminal {q : Nat} (h marker : Nat) (hh : 0 < h) (hm : 0 < marker)
-    (outerBlankCount : Nat) (left prefix : List Complexity.Symbol) (letters : List (Letter q)) :
-    decode q h (terminalTape h marker outerBlankCount left prefix letters) =
+    (outerBlankCount : Nat) (left earlier : List Complexity.Symbol) (letters : List (Letter q)) :
+    decode q h (terminalTape h marker outerBlankCount left earlier letters) =
       some (⟨h - 1, by omega⟩, letters.map Letter.value) := by
   simp only [decode, dif_pos hh, terminalTape, List.reverse_cons, List.reverse_reverse,
     List.cons_append, List.append_assoc, drop_outer_blanks, read_letters h marker hm, List.map_reverse,
