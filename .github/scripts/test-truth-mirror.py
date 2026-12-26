@@ -156,7 +156,9 @@ class ReportGenerations(unittest.TestCase):
                 read()
 
     def test_retry_before_first_upload_or_after_pin_loss(self):
-        prior = dict(run_attempt=1, name="pin", conclusion="failure", steps=[])
+        def save(result):
+            return [dict(name="Save Truth generations", conclusion=result)]
+        prior = dict(run_attempt=1, name="pin", conclusion="failure", steps=save("skipped"))
         artifacts, jobs = [], [prior]
         self.pin.update(positive_id=int, api=lambda path, **kw: [{"artifacts": artifacts, "jobs": jobs}])
         with tempfile.TemporaryDirectory() as root, patch.dict(mirror.os.environ, GITHUB_RUN_ID="5",
@@ -165,7 +167,8 @@ class ReportGenerations(unittest.TestCase):
                 patch.object(mirror, "report_generations", return_value=[self.a]) as select:
             mirror.generations()
             self.assertEqual((Path(root) / "out").read_text().splitlines(), ["source=" + self.a, "older=", "upload=true"])
-            for state, steps in (("success", []), ("failure", [dict(name="Save Truth generations", conclusion="success")])):
+            for state, steps in (("success", save("skipped")), ("failure", []), ("failure", save("success")),
+                                 ("cancelled", save("cancelled")), ("failure", save("failure"))):
                 prior.update(conclusion=state, steps=steps)
                 with self.assertRaisesRegex(ValueError, "one live pin"):
                     mirror.generations()
@@ -173,7 +176,7 @@ class ReportGenerations(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "one live pin"):
                 mirror.generations()
             artifacts.append(dict(name="truth-release-5-1"))
-            jobs.append(dict(prior, conclusion="failure", steps=[]))
+            jobs.append(dict(prior, conclusion="failure", steps=save("skipped")))
             with self.assertRaisesRegex(ValueError, "one live pin"):
                 mirror.generations()
             select.assert_called_once_with(self.pin, 7)

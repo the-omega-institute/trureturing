@@ -41,9 +41,10 @@ jobs:
       deployments: write
       actions: read
       contents: read
+    # The always-running finalizer must never see an unsaved selection.
     outputs:
-      source: ${{ steps.pin.outputs.source }}
-      older: ${{ steps.pin.outputs.older }}
+      source: ${{ (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false') && steps.pin.outputs.source || '' }}
+      older: ${{ (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false') && steps.pin.outputs.older || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,6 +63,7 @@ jobs:
           REPORT_RUN: ${{ github.event.workflow_run.id }}
         run: python3 -I .github/scripts/truth-mirror.py generations
       - name: Save Truth generations
+        id: save
         if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -69,7 +71,7 @@ jobs:
           path: ${{ runner.temp }}/pin
           if-no-files-found: error
       - name: Start the release deployment
-        if: steps.pin.outputs.source != ''
+        if: steps.pin.outputs.source != '' && (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false')
         uses: actions/github-script@v9
         env:
           RELEASE_SOURCE: ${{ steps.pin.outputs.source }}

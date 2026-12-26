@@ -49,8 +49,8 @@ def pin_document(pin, run, name, member, *, attempt=None):
                 for job in page["jobs"] if job["run_attempt"] < attempt and job["name"] == "pin"]
         if (len(jobs) == attempt - 1 and {j["run_attempt"] for j in jobs} == set(range(1, attempt))
                 and all(j["conclusion"] in ("failure", "cancelled") for j in jobs)
-                and not any(step["name"] == "Save Truth generations" and step["conclusion"] == "success"
-                            for job in jobs for step in job["steps"])):
+                and all([s["conclusion"] for s in j["steps"] if s["name"] == "Save Truth generations"]
+                        == ["skipped"] for j in jobs)):
             return None
     matches = [item for item in artifacts if item["name"] == name]
     if (len(matches) != 1 or matches[0]["expired"] or matches[0]["workflow_run"]["id"] != run

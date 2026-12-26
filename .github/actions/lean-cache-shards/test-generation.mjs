@@ -891,6 +891,22 @@ test('Truth follows only successful protected Report owners and keeps the same s
   assert.match(workflow, /steps: &build_steps[\s\S]+steps: &publish_steps[\s\S]+steps: \*build_steps[\s\S]+steps: \*publish_steps/);
 });
 
+test('a failed pin leaves no source bound before the saved selection', async () => {
+  const workflow = await readFile(new URL('../../workflows/truth-release-publish.yml', import.meta.url), 'utf8');
+  const guard = "(steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false')";
+  for (const key of ['source', 'older']) {
+    assert.ok(workflow.includes(key + ': $' + '{{ ' + guard + ' && steps.pin.outputs.' + key + " || '' }}"));
+  }
+  assert.ok(workflow.includes("if: steps.pin.outputs.source != '' && " + guard));
+  assert.match(workflow, /id: save\s+if: steps\.pin\.outputs\.upload == 'true'\s+uses: actions\/upload-artifact@/);
+  // No binding on upload failure. A separate successful selection and its retry bind only C.
+  const bindings = [];
+  for (const [save, upload, source] of [['failure', 'true', 'B'], ['success', 'true', 'C'], ['skipped', 'false', 'C']]) {
+    if (save === 'success' || upload === 'false') bindings.push(source);
+  }
+  assert.deepEqual(bindings, ['C', 'C']);
+});
+
 test('the report publisher pins the latest compatible compiler release and reuses its pin on retry', async t => {
   const { root, env } = await fixture(t);
   const first = 'a'.repeat(40);
