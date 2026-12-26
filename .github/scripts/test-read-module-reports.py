@@ -4,10 +4,9 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
-import sys
-from types import SimpleNamespace
 import tarfile
 import tempfile
 import unittest
@@ -39,8 +38,11 @@ class ReportReaderTest(unittest.TestCase):
         self.root = Path(directory.name)
         self.schema = "fixture-raw-report-current"
         self.canonical = lambda value: (json.dumps(value, sort_keys=True) + "\n").encode()
-        self.enterContext(patch.dict(sys.modules, materials=SimpleNamespace(
-            REPORT_SCHEMA=self.schema, canonical_json=self.canonical)))
+        self.enterContext(patch.dict(os.environ, TRUTH_RELEASE_INSPECTOR=str(self.root)))
+        (self.root / "materials.py").write_text(
+            f"import json\nREPORT_SCHEMA = {self.schema!r}\n"
+            "def canonical_json(value): return (json.dumps(value, sort_keys=True) + '\\n').encode()\n")
+        self.inventory = self.root / "modules.json"
         self.source = "b" * 40
         self.current = "lean-modules-" + self.source + "-report"
         self.old = "lean-modules-" + "a" * 40 + "-report"
@@ -91,13 +93,15 @@ class ReportReaderTest(unittest.TestCase):
         }))
 
     def read(self, release):
+        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
         with patch.object(reader, "download", wraps=reader.download) as requests:
-            existing = reader.read_reports(self.root.as_uri(), self.current, self.destination,
-                                           base_directory=self.base, previous=release)
-        return existing, [(c.args[1], c.args[2]) for c in requests.call_args_list]
+            reader.read_reports(self.root.as_uri(), self.current, self.destination,
+                                base_directory=self.base, previous=release,
+                                inventory=self.inventory, index_digest=digest)
+        return [(c.args[1], c.args[2]) for c in requests.call_args_list]
 
     def test_mixed_shards_and_removed_reports(self):
-        _, calls = self.read(self.release)
+        calls = self.read(self.release)
         self.assertEqual(json.loads((self.base / "reuse.json").read_text()), ["Moved", "Same"])
         self.assertEqual({p.name for p in self.base.iterdir()},
                          {reader.PUBLICATION, "raw-lean-report.json", "blueprint-index.v1.json", "reuse.json"})
@@ -105,28 +109,21 @@ class ReportReaderTest(unittest.TestCase):
         self.assertEqual([asset for tag, asset in calls if asset.endswith("-report") and tag != self.tag],
                          ["mixed.tar.gz-report", "added.tar.gz-report"])
 
-    def test_module_map_includes_reuse_and_changes_but_no_removed_rows(self):
-        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
-        inventory = self.root / "modules.json"
-        reader.read_reports(self.root.as_uri(), self.current, self.destination, base_directory=self.base,
-                            previous=self.release, inventory=inventory, index_digest=digest)
-        self.assertEqual(json.loads(inventory.read_bytes()),
+        self.assertEqual(json.loads(self.inventory.read_bytes()),
                          {n: n + ".lean" for n in ("Added", "Changed", "Moved", "Same")})
 
     def test_inventory_requires_bound_digest_and_complete_download(self):
-        inventory = self.root / "modules.json"
         for digest in (None, "sha256:" + "0" * 64):
             with self.assertRaisesRegex(ValueError, "generation pin"):
                 reader.read_reports(self.root.as_uri(), self.current, self.destination,
-                                    inventory=inventory, index_digest=digest)
-            self.assertFalse(inventory.exists())
+                                    base_directory=self.base, previous=None, inventory=self.inventory, index_digest=digest)
+            self.assertFalse(self.inventory.exists())
+            self.assertFalse(self.destination.exists())
         self.index["shards"]["mixed"]["sha256"] = "0" * 64
         self.write_index(self.current, self.index)
-        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
         with self.assertRaisesRegex(ValueError, "differs from the index"):
-            reader.read_reports(self.root.as_uri(), self.current, self.destination,
-                                inventory=inventory, index_digest=digest)
-        self.assertFalse(inventory.exists())
+            self.read(None)
+        self.assertFalse(self.inventory.exists())
 
     def test_inventory_rejects_ambiguous_and_empty_names(self):
         self.assertEqual(reader.module_inventory(dict(targets={"D5.A": {}})), {"D5.A": "D5/A.lean"})
@@ -138,17 +135,19 @@ class ReportReaderTest(unittest.TestCase):
 
     def test_all_keys_reused_in_new_source(self):
         self.write_index(self.old, self.index)
-        _, calls = self.read(self.release)
+        calls = self.read(self.release)
         self.assertEqual(json.loads((self.base / "reuse.json").read_text()), ["Added", "Changed", "Moved", "Same"])
         self.assertFalse(list(self.destination.iterdir()))
         self.assertFalse(any(asset.endswith("-report") and tag != self.tag for tag, asset in calls))
 
-    def test_same_source_needs_no_download(self):
-        release = {**self.release, "source_commit": self.source}
-        existing, calls = self.read(release)
-        self.assertEqual(existing, self.tag)
-        self.assertEqual(calls, [])
-        self.assertFalse(self.destination.exists())
+    def test_previous_report_requires_the_selected_codec(self):
+        with patch.dict(os.environ, TRUTH_RELEASE_INSPECTOR=""):
+            with self.assertRaisesRegex(ValueError, "absolute Inspector"):
+                self.read(self.release)
+        self.assertFalse(self.inventory.exists())
+        self.assertFalse(self.base.exists())
+        self.read(self.release)
+        self.assertTrue(self.inventory.exists())
 
     def test_rejects_compiler_and_unrelated_report_indexes(self):
         alternatives = [{"kind": "compiler"}, {"version": self.old}, {"compiler_version": self.old.removesuffix("-report")}]
@@ -181,14 +180,14 @@ class ReportReaderTest(unittest.TestCase):
             self.read(None)
 
     def test_first_publication(self):
-        _, calls = self.read(None)
+        calls = self.read(None)
         self.assertFalse(self.base.exists())
         self.assertEqual(len(list(self.destination.glob("*.zip"))), 4)
         self.assertEqual([name for _, name in calls], ["index.json", "mixed.tar.gz-report", "added.tar.gz-report"])
 
     def test_incompatible_mathlib_uses_current_reports(self):
         self.write_index(self.old, {**self.index, "mathlib": "before-toolchain-update"})
-        _, calls = self.read(self.release)
+        calls = self.read(self.release)
         self.assertEqual(len(list(self.destination.glob("*.zip"))), 4)
         self.assertFalse(self.base.exists())
         self.assertNotIn((self.tag, self.tag + ".tar.gz"), calls)

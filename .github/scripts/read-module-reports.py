@@ -227,10 +227,11 @@ def copy_base_bundle(archive, destination):
 
 def compatible_report(path):
     # Use the exact envelope produced by the source checkout's Inspector.
-    sys.path.insert(0, os.environ.get("TRUTH_RELEASE_INSPECTOR") or str(Path.cwd() / "tools/lean-inspector"))
-    import materials
-
-    empty = materials.canonical_json({"modules": [], "schema": materials.REPORT_SCHEMA})
+    inspector = Path(os.environ["TRUTH_RELEASE_INSPECTOR"])
+    if not inspector.is_absolute():
+        raise ValueError("expected an absolute Inspector directory")
+    codec = runpy.run_path(str(inspector / "materials.py"))
+    empty = codec["canonical_json"]({"modules": [], "schema": codec["REPORT_SCHEMA"]})
     before, after = empty.split(b"[]", 1)
     prefix, suffix = before + b"[", b"]" + after
     with path.open("rb") as source:
@@ -289,27 +290,20 @@ def module_inventory(index):
     return modules
 
 
-def read_reports(base, version, destination, *, base_directory=None, previous=None, inventory=None, index_digest=None):
-    tag = REPORT_TAG.fullmatch(version)
-    if not tag:
+def read_reports(base, version, destination, *, base_directory, previous, inventory, index_digest):
+    if not REPORT_TAG.fullmatch(version):
         raise ValueError(f"invalid report release: {version}")
-    source = tag[1]
-    if previous and previous["source_commit"] == source:
-        print(f"Source {source} is published as {previous['tagName']}", flush=True)
-        return previous["tagName"]
 
-    destination.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=base_directory.parent if base_directory is not None else None) as temporary:
+    with tempfile.TemporaryDirectory(dir=base_directory.parent) as temporary:
         stage = Path(temporary)
         asset = stage / "asset"
         download(base, version, "index.json", asset)
-        if inventory is not None:
-            with asset.open("rb") as file:
-                if "sha256:" + hashlib.file_digest(file, "sha256").hexdigest() != index_digest:
-                    raise ValueError("Report index differs from the generation pin")
+        with asset.open("rb") as file:
+            if "sha256:" + hashlib.file_digest(file, "sha256").hexdigest() != index_digest:
+                raise ValueError("Report index differs from the generation pin")
         index = load_report_index(asset, version)
-        if inventory is not None:
-            modules = module_inventory(index)
+        modules = module_inventory(index)
+        destination.mkdir(parents=True, exist_ok=True)
         reused = prepare_base(base, index, previous, stage, base_directory) if previous else set()
         needed = index["targets"].keys() - reused
         shards = 0
@@ -323,12 +317,10 @@ def read_reports(base, version, destination, *, base_directory=None, previous=No
                         raise ValueError(f"report shard differs from the index: {shard['asset']}")
                 copy_reports(asset, members, destination)
                 shards += 1
-        if inventory is not None:
-            manifest = stage / "modules.json"
-            manifest.write_text(json.dumps(modules) + "\n")
-            manifest.replace(inventory)
+        manifest = stage / "modules.json"
+        manifest.write_text(json.dumps(modules) + "\n")
+        manifest.replace(inventory)
         print(f"TRUTH_RELEASE_REPORTS reused={len(reused)} downloaded_shards={shards} release={version}", flush=True)
-    return None
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["select"]:
@@ -348,13 +340,11 @@ elif __name__ == "__main__":
     parser.add_argument("base", help="GitHub Releases download URL prefix")
     parser.add_argument("version", help="pinned lean-modules-<commit>-report tag")
     parser.add_argument("destination", type=Path, help="Inspector module report directory")
-    parser.add_argument("--previous-bundle", type=Path, help="stage the prior record, report, Blueprint index and row selection here")
-    parser.add_argument("--selection", type=Path, help="predecessor chosen for this source")
-    parser.add_argument("--inventory", type=Path, help="write the confirmed module map for the Truth assembler")
-    parser.add_argument("--index-digest", help="Report index SHA-256 from the generation pin")
+    parser.add_argument("--previous-bundle", required=True, type=Path, help="stage the prior record, report, Blueprint index and row selection here")
+    parser.add_argument("--selection", required=True, type=Path, help="predecessor chosen for this source")
+    parser.add_argument("--inventory", required=True, type=Path, help="write the confirmed module map for the Truth assembler")
+    parser.add_argument("--index-digest", required=True, help="Report index SHA-256 from the generation pin")
     args = parser.parse_args()
-    if (args.inventory is None) != (args.index_digest is None):
-        parser.error("--inventory and --index-digest must be used together")
     read_reports(args.base, args.version, args.destination, base_directory=args.previous_bundle,
                  inventory=args.inventory, index_digest=args.index_digest,
-                 previous=json.loads(args.selection.read_bytes()) if args.selection else None)
+                 previous=json.loads(args.selection.read_bytes()))

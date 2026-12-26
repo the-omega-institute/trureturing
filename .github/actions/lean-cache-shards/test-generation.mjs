@@ -1079,14 +1079,25 @@ with tarfile.open(sys.argv[1], 'w:gz') as archive:
   }));
   const reader = fileURLToPath(new URL('../../scripts/read-module-reports.py', import.meta.url));
   const destination = join(root, '.lake/build/lean-inspector/modules');
-  const read = spawnSync('python3', ['-B', reader, pathToFileURL(root).href, tag, destination], { encoding: 'utf8' });
+  const index = await readFile(join(root, tag, 'index.json'));
+  const selection = join(root, 'selection.json');
+  const inventory = join(root, 'modules.json');
+  await writeFile(selection, 'null');
+  const args = ['-B', reader, pathToFileURL(root).href, tag, destination, '--selection', selection,
+    '--previous-bundle', join(root, 'base'), '--inventory', inventory];
+  const unpinned = spawnSync('python3', args, { encoding: 'utf8' });
+  assert.equal(unpinned.status, 2, unpinned.stderr);
+  assert.match(unpinned.stderr, /--index-digest/);
+  const read = spawnSync('python3', [...args, '--index-digest', 'sha256:' + createHash('sha256').update(index).digest('hex')],
+    { encoding: 'utf8' });
   assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(JSON.parse(await readFile(inventory, 'utf8')), { 'D5.Example': 'D5/Example.lean' });
   const verify = spawnSync('python3', ['-c', 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("report.json").decode())',
     join(destination, 'D5.Example.zip')], { encoding: 'utf8' });
   assert.equal(verify.status, 0, verify.stderr);
   assert.equal(verify.stdout.trim(), '{}');
   assert.deepEqual(await readdir(destination), ['D5.Example.zip']);
-  assert.deepEqual((await readdir(root)).sort(), ['.lake', inherited, tag].sort());
+  assert.deepEqual((await readdir(root)).sort(), ['.lake', inherited, tag, 'modules.json', 'selection.json'].sort());
 });
 
 test('the same readable module key retrieves either version and readers cannot publish', async t => {
