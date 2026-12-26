@@ -107,12 +107,6 @@ current_admission := $(wildcard Meta/current-admission/mise.toml)
 frozen_workspace := $(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
 $(filter-out $(if $(current_admission),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_inspector)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) deposit deposit-uncovered emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | require-component
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
-# Release transport and playbook tests run Make in repositories with their own Reg configuration.
-ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
-ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj,$(value TEST_PROJECT)),)
-test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
-endif
-endif
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
 reg_empty :=
@@ -170,7 +164,7 @@ install-base-reg-interface:
 	  [[ "$$blob" != "$$current" ]] || exit 0; \
 	  case "$$blob" in \
 	    eee8817441f53218219a5846994eb42a47cd9f3e) blob=964f24b7913370dd0a4c539c7c68f0382bdb5048 ;; \
-	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8) ;; \
+	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8|2813d0b18479b20cf01f39a17e4306782fa2c83f) ;; \
 	    *) echo "unregistered base Reg inventory pin: $$blob" >&2; exit 2 ;; \
 	  esac; \
 	  work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
@@ -195,9 +189,9 @@ tools-help:
 	  cat "$$reference/trureturing-tools-help"
 
 help:
-	@printf '%s\n' 'make tools-help  Show the pinned command reference for a tools source checkout'
+	@printf '%s\n' 'make tools-help  Show contributor commands grouped by checkout'
 	@printf '%s\n' 'make formalization-setup  Install the pinned Lean build runtime and Reg interface inventory'
-	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a PR and report its head' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
+	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a PR and report its head' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Create from current origin/dev under automatic cleanup; otherwise reuse compatible trees' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
@@ -239,19 +233,6 @@ compile-proof:
 CHECK_FAST_FILTER := FullyQualifiedName~StrataLint.Tests.CapacityAuditCommandTests|FullyQualifiedName~StrataLint.ArchitectureTests.RepositoryIoAccessPolicyTests|FullyQualifiedName~StrataLint.ArchitectureTests.BannedApiCoverageTests|FullyQualifiedName=StrataLint.WorkflowScript.Tests.MakeWorkflowTests.CheckFastFilterIsNonEmptyAndPinsRequiredRepositoryChecks
 check-fast:
 	@mise --quiet -C Meta/admission-check-fast exec http:trureturing-admission -- $(env_in_directory) "$$PWD" trureturing-admission check-fast
-
-.PHONY: test-project
-ifeq ($(value TEST_PROJECT),tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj)
-test-project: project_test_profile := Meta/architecture-test-project
-else
-test-project: project_test_profile := Meta/admission-test-project
-endif
-test-project: export TRURETURING_PROJECT_TEST_PROJECT := $(value TEST_PROJECT)
-test-project: export TRURETURING_PROJECT_TEST_FILTER := $(value TEST_FILTER)
-test-project:
-	@version=$$(mise --quiet config get --file $(project_test_profile)/mise.toml 'tools."http:trureturing-admission".version') && \
-	 mise --quiet -C $(project_test_profile) exec "http:trureturing-admission@$$version" -- \
-	 /usr/bin/env $(project_test_env) -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
 
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
 test:
@@ -347,12 +328,7 @@ lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped
 endif
 lean-report-prepare: export SCOPED_PREPARE_ROOTS := $(value LEAN_TARGETS)
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-ifneq ($(wildcard .git/trureturing-solution-source),)
-	@revision="$$(cat .git/trureturing-solution-source)" && test "$$(git rev-parse --verify "$${revision}^{commit}")" = "$$revision" && \
-	  test "$$(git rev-parse --verify "$${revision}:tools")" = "$$(git write-tree --prefix=tools/)" && \
-	  git diff --quiet "$$revision" -- tools/lean-inspector/build_inputs.py && \
-	  $(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
-else ifneq ($(report_prepare_workspace),)
+ifneq ($(report_prepare_workspace),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(prepare_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
 else
@@ -473,22 +449,59 @@ endif
 # A missing profile would let mise select the checkout's other Chrono release.
 require_worktree_pin = test -f "$(1)" && test -s "$(1)" || { echo "missing or empty worktree pin: $(1)" >&2; exit 2; }
 
-ifneq ($(WORKTREE_ALLOCATOR),legacy)
+# GNU Make 3.81 accepts only one target-specific modifier. Clear any
+# caller overrides here and export the derived values only on worktree.
+override ALLOCATE_KIND :=
+override ALLOCATE_NAME :=
+override ALLOCATE_PATH :=
+override ALLOCATE_BASE :=
+override ALLOCATE_SELECTION :=
+override ALLOCATE_LOW_DISK :=
+override WORKTREE_ALLOW_LOW_DISK :=
+unexport ALLOCATE_KIND ALLOCATE_NAME ALLOCATE_PATH ALLOCATE_BASE ALLOCATE_SELECTION ALLOCATE_LOW_DISK WORKTREE_ALLOW_LOW_DISK
+
 worktree: export ALLOCATE_KIND := $(value KIND)
 worktree: export ALLOCATE_NAME := $(value NAME)
-worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_PATH := $(if $(value DEST),$(value DEST),../trureturing-$(value NAME))
 worktree: export ALLOCATE_BASE := $(value BASE)
-worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
-worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree: export ALLOCATE_SELECTION := $(if $(value DEST),exact,any)
+# Automatic cleanup requires a birth receipt, including for callers requesting legacy allocation.
+ifneq ($(filter worktree,$(MAKECMDGOALS)),)
+override managed_worktree := $(shell jq -r 'select(.automatic_cleanup != null) | "yes"' .chrono-harness/worktree.json 2>/dev/null)
+endif
+override worktree_low_disk := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+ifeq ($(managed_worktree),yes)
+worktree: export ALLOCATE_LOW_DISK := $(worktree_low_disk)
+worktree:
+	@set -eo pipefail; config=.chrono-harness/worktree.json; \
+	  case "$$ALLOCATE_NAME" in ''|*/*) echo 'Expected a single worktree NAME' >&2; exit 2;; esac; \
+	  task="$$ALLOCATE_KIND/$$ALLOCATE_NAME"; git check-ref-format "refs/heads/lane/$$task"; \
+	  minimum=$$(jq -er --arg kind "$$ALLOCATE_KIND" 'select(.remote == "origin" and .allocation.namespace == "lane" and (.allocation.kinds | index($$kind))) | .allocation.minimum_available_percent' "$$config") || { echo 'Invalid host allocation policy or KIND' >&2; exit 2; }; \
+	  case "$$ALLOCATE_BASE" in ''|-*) echo 'Invalid worktree BASE' >&2; exit 2;; esac; \
+	  base=$$(git rev-parse --verify --end-of-options "$$ALLOCATE_BASE^{commit}"); \
+	  tip=$$(GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --refs origin refs/heads/dev | awk '$$2 == "refs/heads/dev" {print $$1}'); \
+	  test "$$base" = "$$tip" || { echo 'Managed creation requires BASE at the current origin/dev. Fetch and check your base.' >&2; exit 2; }; \
+	  case "$$(uname -s)/$$(uname -m)" in \
+	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator; tool=http:chrono-worktree ;; \
+	    *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	  esac; \
+	  $(call require_worktree_pin,$$profile/mise.toml); \
+	  export MISE_ACTIVATE_AGGRESSIVE=1; \
+	  allocator=(mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$$PWD" chrono-worktree); \
+	  "$${allocator[@]}" check-disk --minimum-available-percent "$$minimum" --low-disk-remedy 'free disk space or explicitly pass ALLOW_LOW_DISK=1' \
+	    --allow-low-disk "$$ALLOCATE_LOW_DISK" --path . --path "$$ALLOCATE_PATH" >/dev/null; \
+	  report=$$("$${allocator[@]}" start --host-root . --config "$$config" --kind feature --name "$$task" --path "$$ALLOCATE_PATH") || { printf '%s\n' "$$report" >&2; exit 2; }; \
+	  head=$$(git -C "$$ALLOCATE_PATH" rev-parse HEAD); \
+	  path=$$(cd -P -- "$$ALLOCATE_PATH" && pwd -P); \
+	  test "$$(git -C "$$path" symbolic-ref HEAD)" = "refs/heads/lane/$$task"; \
+	  jq -ce --arg path "$$path" --arg base "$$base" --arg head "$$head" --arg branch "lane/$$task" \
+	    'if .status == "created" and .cleanup_enrollment.kind == "birth" and .destination == $$path and .branch_ref == $$branch and .base == $$base and $$head == $$base then . + {path: .destination, branch: .branch_ref, base_revision: .base} else error("Unexpected managed worktree, inspect " + .report_path) end' <<<"$$report"
+else ifneq ($(WORKTREE_ALLOCATOR),legacy)
+worktree: export ALLOCATE_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@$(call require_worktree_pin,Meta/worktree-allocator/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
-worktree: export ALLOCATE_KIND := $(value KIND)
-worktree: export ALLOCATE_NAME := $(value NAME)
-worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
-worktree: export ALLOCATE_BASE := $(value BASE)
-worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_SUBMAKE := $(MAKE)
 worktree: export CHRONO_WORKTREE_REFUSAL_ROUTES := Meta/worktree-allocator/contributors.json
 worktree: export CHRONO_WORKTREE_BASE_RECOVERY := rerun make worktree with the same KIND/NAME/DEST; or reclaim the registered target with make worktree-remove
@@ -501,7 +514,7 @@ worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTR
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FALLBACK_PROFILE := Meta/worktree-allocator/initialization$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
-worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree: export WORKTREE_ALLOW_LOW_DISK := $(worktree_low_disk)
 worktree:
 	@case "$$(uname -s)/$$(uname -m)" in \
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
@@ -679,11 +692,12 @@ pr_open_command = mise exec http:chrono-pr -- chrono-pr pr-open --config .chrono
   $${PR_OPEN_REPO:+--repository "$$PR_OPEN_REPO"} $${PR_OPEN_BASE:+--base "$$PR_OPEN_BASE"} \
   $${PR_OPEN_TIMEOUT_SECONDS:+--api-timeout-seconds "$$PR_OPEN_TIMEOUT_SECONDS"}
 
+pr-open pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),60))
 pr-open:
 	@$(pr_open_command) --watch-receipt \
 	  $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge)) \
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
-	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
+	  --interval-seconds "$$WATCH_INTERVAL"
 
 define pr_open_only_filter
 import json
@@ -720,7 +734,6 @@ pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
 pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
 pr-watch: export WATCH_BASE := $(if $(PR_OPEN_BASE),$(value PR_OPEN_BASE),dev)
 pr-watch: export WATCH_REPOSITORY := $(if $(PR_OPEN_REPO),$(value PR_OPEN_REPO),the-omega-institute/trureturing)
-pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
 pr-watch: export WATCH_API_TIMEOUT := $(if $(PR_OPEN_TIMEOUT_SECONDS),$(value PR_OPEN_TIMEOUT_SECONDS),60)
 ifeq ($(PR_WATCH_EVENTS),legacy)
 pr-watch:
@@ -731,7 +744,16 @@ pr-watch:
 	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 else
 pr-watch:
-	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"} --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+	@args=(--pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --api-timeout-seconds "$$WATCH_API_TIMEOUT"); \
+	if [[ -n "$$PR_WATCH_RUN" ]]; then \
+	  [[ "$$WATCH_TIMEOUT" =~ ^[0-9]+$$ ]] || { echo "Invalid PR watch timeout" >&2; exit 2; }; \
+	  SECONDS=0; status=0; \
+	  mise exec http:chrono-pr -- chrono-pr pr-watch "$${args[@]}" --run "$$PR_WATCH_RUN" --timeout-seconds "$$WATCH_TIMEOUT" || status=$$?; \
+	  case $$status in 0|3) ;; *) exit "$$status" ;; esac; \
+	  WATCH_TIMEOUT=$$((10#$$WATCH_TIMEOUT - SECONDS)); \
+	  (( WATCH_TIMEOUT > 0 )) || exit 124; \
+	fi; \
+	mise exec http:chrono-pr -- chrono-pr pr-watch "$${args[@]}" --protected-receipt --interval-seconds "$$WATCH_INTERVAL" --timeout-seconds "$$WATCH_TIMEOUT"
 endif
 
 gate: | install-base-reg-interface

@@ -1,0 +1,1 @@
+{"statement_id":"sha256:51aa5935c9269eb1c5e3f2e755eb9b6126a12baec0b9e7b8ee6f2300a991752d","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),15:ConceptDynamics),10:Prediction),21:ParityToggleAgreement),20:twice_agreement_card)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

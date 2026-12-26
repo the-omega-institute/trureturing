@@ -3,15 +3,6 @@
   "target": "CLAUDE.md",
   "commands": [
     {
-      "program": "chrono-instructions",
-      "args": [
-        "rules",
-        "--host-root",
-        "."
-      ],
-      "discard_stdout": true
-    },
-    {
       "program": "chrono-pr",
       "args": [
         "--help"

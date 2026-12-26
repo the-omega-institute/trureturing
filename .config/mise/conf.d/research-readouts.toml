@@ -1,16 +1,16 @@
-# Source 5eee96a05a5a51de82df6f40802b0b65f3fe8f42
+# Source b43dc295ae84e816972d78f7ca17a2c38189ba7b
 [tools."http:trureturing-research-readouts"]
-version = "0.1.0-alpha.4.pr.397"
+version = "0.1.0-alpha.5.pr.998"
 bin = "trureturing-research-readouts"
 
 [tools."http:trureturing-research-readouts".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.4.pr.397/trureturing-research-readouts-linux-aarch64.tar.gz"
-checksum = "sha256:4edf1bf143786e182d2260034e52286fe2d71cbaf59b60aa73f925ab85519867"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.5.pr.998/trureturing-research-readouts-linux-aarch64.tar.gz"
+checksum = "sha256:d9e23b905f04c8237c36bb2490fdc99730d67cd479ec85b53dca9de6063bbd18"
 
 [tools."http:trureturing-research-readouts".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.4.pr.397/trureturing-research-readouts-linux-x86_64.tar.gz"
-checksum = "sha256:5d6a38564abeb539ef09a4fa6c1b991f1ca4a853d3120b5282b1407be69decf9"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.5.pr.998/trureturing-research-readouts-linux-x86_64.tar.gz"
+checksum = "sha256:c486874cb5551cb5b2e6e9b6883d589c572e10945aaeabec2870356d47c335ac"
 
 [tools."http:trureturing-research-readouts".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.4.pr.397/trureturing-research-readouts-macos-aarch64.tar.gz"
-checksum = "sha256:1fb8d2f14c4e2b92d16e04556a0b87986fdce645fcfcdde69f4bdd12f5f609a1"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.5.pr.998/trureturing-research-readouts-macos-aarch64.tar.gz"
+checksum = "sha256:33bbfae4bfab94f235f5bc414e1426b303c089cff2dd653f038e86e88b605a7f"

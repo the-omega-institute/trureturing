@@ -1,5 +1,4 @@
-# 只列元层保护面:改这些=元层变更,需 code-owner(人类)审(SL-022/CLAUDE.md 第5/15条)。
-# 内容工件(S0/Evidence/Blueprint/Library/Chronicle)无 code-owner → 由 candidate harness 机器门裁决(对错机器判,CLAUDE.md 第2条)。
+# 列出受保护路径的负责方。实际审批与必需检查以目标分支规则为准。
 
 /Meta/ @loning
 /D5/X_Frontier/Hearts.lean @loning
@@ -14,3 +13,4 @@
 /.github/workflows/ci-*.yml @loning
 /CLAUDE.md @loning
 /AGENTS.md @loning
+/.chrono-harness/instructions/ @loning

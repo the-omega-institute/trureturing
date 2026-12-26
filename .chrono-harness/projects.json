@@ -22,6 +22,11 @@
             "harness-setup"
           ]
         },
+        "verify-installation": {
+          "operation": "verify.host-installation",
+          "tool": "sh",
+          "argv": [".chrono-harness/check-installation.sh"]
+        },
         "verify-adapters": {
           "operation": "verify.host-adapters",
           "tool": "verus",
@@ -49,15 +54,13 @@
     {
       "id": "host-installation",
       "language": "sh",
-      "path": ".chrono-harness/check-installation.sh",
+      "path": ".chrono-harness/ci/test-installation.sh",
       "tests_for": "installer",
       "actions": {
         "execute": {
-          "operation": "verify.host-installation",
+          "operation": "test.installation-commands",
           "tool": "sh",
-          "argv": [
-            ".chrono-harness/check-installation.sh"
-          ]
+          "argv": [".chrono-harness/ci/test-installation.sh"]
         },
         "rust-contracts": {
           "operation": "validate.rust-contracts",

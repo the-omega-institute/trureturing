@@ -1,17 +1,17 @@
-# Scribe source 7bd8adc217d7d59fb1f641dce8f7bc655696a552
+# Scribe source 5c4988df93a2cf1bfbb923d6a55bc8ac79ebf964
 [tools."http:trureturing-scribe-review-preparation"]
-version = "0.1.0-alpha.1.pr.130"
+version = "0.1.0-alpha.4.pr.310"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-scribe-review-preparation".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-review-preparation-v0.1.0-alpha.1.pr.130/trureturing-scribe-review-preparation-linux-aarch64.tar.gz"
-checksum = "sha256:94712ca723ef7d2d33deb7582eb300a6abb5928716330d52d8529d46c3c11364"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.4.pr.310/trureturing-scribe-stage-split-linux-aarch64.tar.gz"
+checksum = "sha256:841ca6bca3d2a407baaa9e7eb9c75992bd4d817c0c4520755e092a812287140e"
 
 [tools."http:trureturing-scribe-review-preparation".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-review-preparation-v0.1.0-alpha.1.pr.130/trureturing-scribe-review-preparation-linux-x86_64.tar.gz"
-checksum = "sha256:befe57a0f127a2b6277f396f2f390ab397def475543a8c4507e464e68e29edb7"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.4.pr.310/trureturing-scribe-stage-split-linux-x86_64.tar.gz"
+checksum = "sha256:0cf3cd5385dd1880beea77418109921acbcc786130475e71ae83224e6055afa9"
 
 [tools."http:trureturing-scribe-review-preparation".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-review-preparation-v0.1.0-alpha.1.pr.130/trureturing-scribe-review-preparation-macos-aarch64.tar.gz"
-checksum = "sha256:9ec73a76ded1732e7a6a2796dec73c9e8ce5fc8f4599222f992146395b2fb32c"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.4.pr.310/trureturing-scribe-stage-split-macos-aarch64.tar.gz"
+checksum = "sha256:ccb78ea24dd2e517421b23a86b7d1dc33b86b5d7f1a8c0aedde899b0b16e21cb"

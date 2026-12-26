@@ -27,7 +27,8 @@ open scoped Matrix
 
 variable {d : ℕ}
 
-private theorem exists_square_rows {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+/-- An injective real matrix has a nonsingular square row minor of full column size. -/
+theorem exists_square_rows {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (A : Matrix m n ℝ) (hinj : Function.Injective A.mulVec) :
     ∃ e : n → m, (A.submatrix e id).det ≠ 0 := by
   classical
@@ -457,7 +458,7 @@ private theorem grid_witness_of_even_optimum {ι : Type*} [Fintype ι] [Decidabl
   exact ⟨s,hs0,hse,heq,fun r => grid_shift A hA r p s t
     (fun _ hσ' => probeMin_le_dot A hA t hσ')⟩
 
-private theorem constant_under_certified_step (f : ℕ → ℝ) {q p K : ℕ}
+theorem constant_under_certified_step (f : ℕ → ℝ) {q p K : ℕ}
     (hq : 0 < q) (hperiod : ∀ r ≥ K, f (r+q) = f r)
     (hadvance : ∀ r, f r ≤ f (r+p)) :
     ∀ r ≥ K, f (r+p) = f r := by

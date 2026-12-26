@@ -4,7 +4,79 @@
 
 General cost probability transport
 
-**Theorem 1.1 (Symmetry of coupling cost).**
+**Definition 1.1 (Embedding real linear program data).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.realLP`
+
+*Formalization.* `D5/S3/Geometry/ProbabilityTransport/CostCoupling.realLP` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For arbitrary row and column types, embed each real matrix entry, row bound and objective coefficient in the extended field. These values remain finite, which discharges the six validity conditions.
+
+**Theorem 1.2 (Real primal feasibility).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.real_solution`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CostCoupling.real_solution` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For finitely many columns, a nonnegative vector is feasible in the embedded program exactly when its real weighted sum is at most the bound in each row.
+
+**Theorem 1.3 (Real dual feasibility).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.real_dual_solution`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CostCoupling.real_dual_solution` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For finitely many rows, a nonnegative vector is feasible in the embedded dual exactly when its weighted sum against each negated column is at most the corresponding primal objective coefficient.
+
+**Theorem 1.4 (Evaluating a real objective in the extended field).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_dot`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_dot` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a finite index type, the extended dot product of embedded real coefficients with a nonnegative real vector is the embedding of the real weighted sum.
+
+**Theorem 1.5 (Equality of embedded real values).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_inj`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_inj` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Two real values have equal embeddings precisely when they agree as real numbers.
+
+**Theorem 1.6 (Real values remain finite under embedding).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_ne_top`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_ne_top` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The embedding of any real number into the extended field differs from top.
+
+**Theorem 1.7 (Symmetry of coupling cost).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_comm`
 
@@ -16,7 +88,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCos
 
 For any measurable symmetric real cost, swapping both coordinates sends every actual coupling to a coupling of the reversed marginals with exactly the same lower-integral cost. This proves equality of the two ENNReal infima without moment or finiteness assumptions.
 
-**Theorem 1.2 (An actual glued coupling with a cost bound).**
+**Theorem 1.8 (An actual glued coupling with a cost bound).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.exists_coupling_glue`
 
@@ -28,7 +100,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.exists_couplin
 
 Let alpha be a standard Borel measurable space, mu and rho probability measures, and pi1 and pi2 actual couplings of (mu,rho) and (rho,nu). A measurable real cost satisfying the triangle inequality admits an actual coupling of (mu,nu) whose ENNReal lower integral is bounded by the sum of the two original lower integrals. Disintegrating pi2 over rho and integrating its conditional kernel along the second coordinate of pi1 gives a law on triples; its outer projection has the required exact marginals. No optimizer, finite cost, or probability assumption on nu is added.
 
-**Theorem 1.3 (Triangle inequality for the infimum).**
+**Theorem 1.9 (Triangle inequality for the infimum).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_triangle`
 
@@ -40,7 +112,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCos
 
 Under the gluing hypotheses, the coupling infimum for (mu,nu) is at most the sum of those for (mu,rho) and (rho,nu). The proof selects epsilon-optimal actual couplings only when the sum is finite and then applies the glued-law construction; no general attainment is asserted.
 
-**Theorem 1.4 (A graph coupling).**
+**Theorem 1.10 (A graph coupling).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_map_le`
 
@@ -52,7 +124,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCos
 
 The pushforward of mu by x maps to (x,T x) is an actual coupling of mu and the measurable pushforward T of mu. Its cost equals the integrated cost of the map. The continuous-cost hypothesis ensures that the lower-integral change of variables uses the original product sigma-algebra.
 
-**Theorem 1.5 (Dual stability under two measurable maps).**
+**Theorem 1.11 (Dual stability under two measurable maps).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCost_dual_le_add_map`
 
@@ -64,7 +136,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCos
 
 For probability measures on a second-countable Borel pseudometric space, a continuous nonnegative self-zero symmetric cost and an explicit basepoint with finite cost moments bound the dual value of the two pushforwards by the original dual value plus both map errors. The single-map proof derives continuity and integrability of each admissible potential from its oscillation bound and the cost moment.
 
-**Theorem 1.6 (Finite-range approximation from a cost moment).**
+**Theorem 1.12 (Finite-range approximation from a cost moment).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.exists_finiteRange_map_cost_le`
 
@@ -76,7 +148,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.exists_finiteR
 
 A continuous nonnegative symmetric triangular self-zero cost dominated by ambient distance defines a pseudometric on a type copy of alpha. The copy retains the original measurable structure. The identity into this cost topology is continuous, so the original sigma-algebra contains its open sets and the cost topology is separable. Native simple-function approximation has finite range, pointwise cost error tending to zero, and error at most the given basepoint cost. ENNReal dominated convergence therefore gives a measurable finite-range map with any prescribed positive cost error. Only the cost moment is used; no equality of Borel structures or ambient-distance moment is asserted.
 
-**Theorem 1.7 (Finite equality and attained maximum).**
+**Theorem 1.13 (Finite equality and attained maximum).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.finite_kr_attained`
 
@@ -110,7 +182,7 @@ If S is a singleton, every function is constant, each stochastic kernel is the i
 
 This is an application of the finite KR result attributed above and the existing finite graph and Hermitian spectral facts, without a claim of novelty. Its hypotheses must be verified for any proposed model. In particular, the argument does not identify an indexed interval-block kernel, its count or variance, does not establish a gap for such an actual model before those identifications and the drift bound, and does not supply a physical or Rauzy realization. A nonuniform stationary law requires its own weighted argument; it is not covered by this uniform-measure passage.
 
-**Theorem 1.8 (General cost Kantorovich Rubinstein inequality).**
+**Theorem 1.14 (General cost Kantorovich Rubinstein inequality).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_le_dual`
 
@@ -124,9 +196,15 @@ For every second-countable Borel standard-Borel pseudometric space, every contin
 
 ## References
 
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_dot`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_inj`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.e_ne_top`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.exists_coupling_glue`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.exists_finiteRange_map_cost_le`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.finite_kr_attained`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.realLP`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.real_dual_solution`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.real_solution`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_comm`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_le_dual`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CostCoupling.wassersteinCostCoupling_map_le`

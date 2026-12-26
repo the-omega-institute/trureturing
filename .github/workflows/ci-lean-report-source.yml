@@ -172,6 +172,7 @@ jobs:
           operation: coordinate
         env:
           PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
           SOURCE: ${{ needs.pin.outputs.source }}

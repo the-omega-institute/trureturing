@@ -2,6 +2,8 @@
 
 from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
+from graphlib import CycleError
+from importlib import import_module
 import gzip
 import hashlib
 from http.client import BadStatusLine, RemoteDisconnected
@@ -34,6 +36,165 @@ class ReportReleaseService(Service):
             tag = path.removeprefix("git/ref/tags/")
             return {"ref": "refs/tags/" + tag, "object": {"type": "commit", "sha": self.releases[tag]["target_commitish"]}}
         return super().api(path, **kwargs)
+
+
+class ObservedReceiptTest(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_TARGETS="/reader",
+                                     TRURETURING_SHARD_READER_DLL="", INPUT_OPERATION=""))
+        self.run_reader = self.enterContext(patch.object(progress.subprocess, "run"))
+
+    def test_coordinator_uses_only_the_publisher_paired_with_its_readers(self):
+        import lean_module_shards
+
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory).resolve()
+            readers = package / "tools/scripts/worktree"
+            readers.mkdir(parents=True)
+            runtime = package / "trureturing-compiled-judge-runtime"
+            runtime.touch()
+            publisher = package / "trureturing-compiler-publication"
+            env = dict(TRURETURING_REPORT_WORKER_RUNTIME=str(runtime),
+                       INPUT_OPERATION="coordinate", PYTHONPATH=str(readers))
+            with patch.object(lean_module_shards, "__file__", str(readers / "lean_module_shards.py")):
+                resolve = progress._coordinator_publication
+                self.assertIsNone(resolve(lean_module_shards, env))
+                publisher.touch()
+                self.assertEqual(resolve(lean_module_shards, env), publisher)
+                for change in (dict(INPUT_OPERATION="reuse"), dict(PYTHONPATH=""),
+                               dict(TRURETURING_REPORT_WORKER_RUNTIME="relative"),
+                               dict(TRURETURING_REPORT_WORKER_RUNTIME=str(publisher))):
+                    self.assertIsNone(resolve(lean_module_shards, env | change))
+                with patch.dict(progress.os.environ, env):
+                    self.run_reader.return_value = progress.subprocess.CompletedProcess([], 0, b"{}", b"")
+                    self.assertEqual(progress.observed_receipts({"compiler_dag": {"units": {}}}, {}, []), {})
+                    self.run_reader.assert_called_once_with(
+                        [publisher, "report-observed-receipts"], input=b"[{}, {}, []]", capture_output=True)
+                    self.run_reader.reset_mock()
+                    with patch.dict(progress.os.environ, PYTHONPATH=str(package / "other")):
+                        self.assertEqual(progress.observed_receipts({"compiler_dag": {"units": {}}}, {}, []), {})
+                    self.run_reader.assert_not_called()
+                alias = package / "alias"
+                alias.symlink_to(package, target_is_directory=True)
+                self.assertEqual(resolve(lean_module_shards, env | {
+                    "TRURETURING_REPORT_WORKER_RUNTIME": str(alias / runtime.name)}), publisher)
+                publisher.unlink()
+                publisher.symlink_to(runtime)
+                self.assertIsNone(resolve(lean_module_shards, env))
+            self.assertIsNone(resolve(lean_module_shards, env))
+
+    def test_invalid_snapshot_keeps_the_original_error_before_worker_lookup(self):
+        import lean_module_shards
+
+        plan = dict(compiler_dag=dict(units={}))
+        with patch.object(lean_module_shards, "_worker_publication", create=True,
+                          side_effect=TypeError("worker failed")) as lookup:
+            with self.assertRaisesRegex(KeyError, "origins"):
+                progress.observed_receipts(plan, {}, [{}])
+            lookup.assert_not_called()
+        self.run_reader.assert_not_called()
+
+    def test_paired_worker_signatures_and_coordinator(self):
+        import lean_module_shards
+
+        plan = dict(compiler_dag=dict(units={}))
+        calls = []
+
+        def current(root):
+            calls.append(root)
+            return "/current"
+
+        def broken(root):
+            calls.append(root)
+            raise TypeError("worker failed")
+
+        self.run_reader.return_value = progress.subprocess.CompletedProcess([], 0, b"{}", b"")
+        for lookup, path in ((current, "/current"), (lambda: "/old", "/old"),
+                             (lambda root: None, "/reader"), (None, "/reader")):
+            with patch.object(lean_module_shards, "_worker_publication", lookup, create=True):
+                self.assertEqual(progress.observed_receipts(plan, {}, []), {})
+                self.assertEqual(self.run_reader.call_args.args[0], [path, "report-observed-receipts"])
+        with patch.object(lean_module_shards, "_worker_publication", broken, create=True):
+            with self.assertRaisesRegex(TypeError, "worker failed"):
+                progress.observed_receipts(plan, {}, [])
+        self.assertEqual(calls, [progress.ROOT, progress.ROOT])
+        self.assertEqual(self.run_reader.call_count, 4)
+
+    def test_observed_owners_use_the_original_rows_and_graph_order(self):
+        units = {"z": dict(members=["b", "a"], deps=[]), "k": dict(members=["c"], deps=[])}
+        plan = dict(compiler_dag=dict(coherent=True, units=units))
+        entries = {k: dict(version="actions-cache", sha256="cached", bytes=5, extra=k) for k in units}
+        parts = [dict(asset=n, version="v", members=[n], origins={"z": ["z", "physical", 7]})
+                 for n in ("b", "a")]
+        expected = progress.select_receipts(plan, entries, parts)
+        self.run_reader.return_value = progress.subprocess.CompletedProcess(
+            [], 0, b'{"k":["k",[]],"z":["z",[1,0]]}', b"")
+        with patch.object(progress, "select_receipts", side_effect=AssertionError):
+            actual = progress.observed_receipts(plan, entries, parts)
+        self.assertEqual(json.dumps(actual), json.dumps(expected))
+        self.assertIs(actual["z"]["physical"][0], parts[1])
+        self.assertEqual(self.run_reader.call_args.args[0], ["/reader", "report-observed-receipts"])
+        addresses = {k: dict(sha256="cached", bytes=5) for k in entries}
+        self.assertEqual(json.loads(self.run_reader.call_args.kwargs["input"]), [units, addresses, parts])
+
+    def test_non_wire_observations_keep_original_keys_sizes_and_first_error(self):
+        plan = dict(compiler_dag=dict(units={"1": dict(members=["a"], deps=[])}))
+        entry = dict(sha256="cached", bytes=10**340, version="actions-cache")
+        for entries in ({1: dict(entry, bytes=1)}, {"1": entry}):
+            self.assertEqual(progress.observed_receipts(plan, entries, []),
+                             progress.select_receipts(plan, entries, []))
+        with self.assertRaisesRegex(KeyError, "origins"):
+            progress.observed_receipts(plan, {"1": {}}, [{}])
+        self.run_reader.assert_not_called()
+
+    def test_malformed_unused_fields_do_not_mask_selection_or_a_cycle(self):
+        nested = []
+        for _ in range(135):
+            nested = [nested]
+        for bad in (10**340, nested):
+            for field in ("sha256", "asset", "members", "origin"):
+                with self.subTest(field=field, nested=isinstance(bad, list)):
+                    entry = dict(sha256="cache", bytes=1)
+                    part = dict(asset="a", version="v", members=["x"],
+                                origins={"unused": ["id", "physical", 1]})
+                    if field == "sha256":
+                        entry[field] = bad
+                    elif field == "origin":
+                        part["origins"]["unused"][1] = bad
+                    else:
+                        part[field] = bad
+                    unit = dict(members=["x"], deps=[])
+                    args = (dict(compiler_dag=dict(units={"Mixed": unit})),
+                            {"Mixed": dict(sha256="ok", bytes=1), "unused": entry}, [part])
+                    # A list in an origin is already unhashable in the original reader.
+                    if field == "origin" and isinstance(bad, list):
+                        with self.assertRaisesRegex(TypeError, "unhashable"):
+                            progress.observed_receipts(*args)
+                        continue
+                    self.assertEqual(progress.observed_receipts(*args), progress.select_receipts(*args))
+                    unit["deps"] = ["Mixed"]
+                    with self.assertRaises(CycleError):
+                        progress.observed_receipts(*args)
+        self.run_reader.assert_not_called()
+
+    def test_reader_compatibility_does_not_swallow_failure_or_invalid_indices(self):
+        plan = dict(compiler_dag=dict(coherent=True, units={"a": dict(members=["x"], deps=[])}))
+        old = b"usage: trureturing-compiler-publication checkout|environment|recheck|release|compiler\n"
+        self.run_reader.side_effect = [
+            progress.subprocess.CompletedProcess([], code, out, err) for code, out, err in (
+                (1, b"", old), (2, b"", b"report receipts require the rolling reader\n"),
+                (1, b"", b"broken publisher"), (0, b'{"a":["a",[-1]]}', b""), (0, b"{}", b""),
+            )]
+        remote = Mock()
+        remote.physical_checkpoints.return_value = []
+        for failure in (None, None, progress.subprocess.CalledProcessError, ValueError, None):
+            if failure:
+                with self.assertRaises(failure):
+                    progress.current_compilers(plan, remote)
+            else:
+                self.assertEqual(progress.current_compilers(plan, remote), {})
+        self.assertEqual(remote.physical_checkpoints.call_count, 5)
+        remote.poll.assert_not_called()
 
 
 class ProgressTest(unittest.TestCase):
@@ -168,6 +329,11 @@ class ProgressTest(unittest.TestCase):
                 self.assertIs(raised.exception, failure)
                 api.assert_called_once()
                 sleep.assert_not_called()
+
+    def write_report(self, root, name):
+        source = self.modules[name].source
+        (root / source).write_text("def exampleValue := 0\n")
+        import_module("test-restore-report-progress").write_module_report(root, name, source)
 
     def make_remote(self, *, kind, lane=None, lanes=1):
         remote = progress.Remote(self.root, kind=kind, lane=lane, lanes=lanes)
@@ -628,7 +794,6 @@ class ProgressTest(unittest.TestCase):
                 self.assertEqual(composed, [])
 
     def test_parent_facts_materialize_in_a_fresh_consumer_from_one_root_archive(self):
-        from importlib import import_module
         from inspect import signature
         helpers = progress.report_units
         if "report_facts" not in signature(helpers.pack_shard).parameters:
@@ -1504,10 +1669,7 @@ class ProgressTest(unittest.TestCase):
         self.remote.latest = lambda *_: None
         def extract(root, names, _):
             for name in names:
-                for path in report_paths(name):
-                    file = root / progress.PROJECT_BUILD / path
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_bytes(name.encode())
+                self.write_report(root, name)
         with (patch.object(progress, "compiler_status", return_value=None),
               patch.object(progress, "install_compilers"), patch.object(progress, "materialize", side_effect=extract),
               patch("lean_module_shards.verify_backend_hashes"),
@@ -1578,10 +1740,7 @@ class ProgressTest(unittest.TestCase):
         def extract(root, names, inputs):
             built.update({name: set(inputs) for name in names})
             for name in names:
-                for path in report_paths(name):
-                    file = root / progress.PROJECT_BUILD / path
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_bytes(name.encode())
+                self.write_report(root, name)
 
         def restore(root, modules, targets, index, names, remote, destination, kind, **_):
             return set(names) if kind == "compiler" else set()
@@ -1972,10 +2131,7 @@ class ProgressTest(unittest.TestCase):
         plan = progress.partial_plan(layout, tag, layout["groups"])
         group = "D5.A-early-1"
         base = {"kind": None}
-        for path in report_paths("D5.A"):
-            file = self.root / progress.PROJECT_BUILD / path
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_bytes(b"previous report")
+        self.write_report(self.root, "D5.A")
 
         def restore(root, modules, targets, index, names, remote, destination, kind, *, restored):
             self.assertIs(index, base)
@@ -2002,11 +2158,8 @@ class ProgressTest(unittest.TestCase):
         old, current = row("Before"), row("After")
         path = self.root / "published.tar.gz"
         files = {n: set(report_paths(n)) for n in names}
-        for n, paths in files.items():
-            for rel in paths:
-                file = self.root / progress.PROJECT_BUILD / rel
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(n.encode())
+        for name in names:
+            self.write_report(self.root, name)
         with patch("lean_module_shards.checked_shard_files", return_value=(files, {})):
             archive = progress.pack_shard(self.root, self.modules, names, path,
                                           gzip_fingerprint or old["fingerprint"], kind="report")
@@ -2220,10 +2373,7 @@ sys.exit(12)
         bad.write_bytes(b"interrupted report transport")
         self.remote.stage(version, rejected, bad, progress.host.archive_sha(bad, None))
         for target in ("D5.A", "D5.B"):
-            for name in report_paths(target):
-                path = self.root / progress.PROJECT_BUILD / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(target.encode())
+            self.write_report(self.root, target)
         tracker = progress.ReportProgress(0, len(groups))
         tracker.inventory(ready=len(groups))
         with (patch.object(progress, "restore_artifacts"), patch.object(progress, "materialize"),

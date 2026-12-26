@@ -159,7 +159,7 @@ private theorem zero_gap_lower_bound (V : ℕ → Option ℤ) (t m l : ℕ) {a z
     exact (h y (by simpa using hy)).trans (by omega)
 
 /-- A missing candidate imposes no score bound. -/
-private def Bounds (z : ℤ) (v : Option ℤ) : Prop :=
+def Bounds (z : ℤ) (v : Option ℤ) : Prop :=
   ∀ y, v = some y → z ≤ y
 
 private theorem bounds_min (scores : List ℤ) (z : ℤ) :
@@ -470,7 +470,7 @@ private theorem clipped_window_cover {w : ℕ} (hw : 0 < w) (e i : ℕ) :
       · exact ⟨hi,Nat.le_trans hie (Nat.le_of_lt hbase)⟩
 
 /-- All clipped trailing window minima, with one forward and one backward scan. -/
-private def clippedWindow (w n : ℕ) (x : ℕ → Option ℤ) : Array (Option ℤ) :=
+def clippedWindow (w n : ℕ) (x : ℕ → Option ℤ) : Array (Option ℤ) :=
   let pre := prefixBlocks w x n
   let suf := suffixBlocks w n x n
   Array.ofFn fun pos : Fin n =>
@@ -484,7 +484,7 @@ private theorem clippedWindow_size (w n : ℕ) (x : ℕ → Option ℤ) :
     (clippedWindow w n x).size = n := by
   simp [clippedWindow]
 
-private theorem clippedWindow_bounds {w : ℕ} (hw : 0 < w) (x : ℕ → Option ℤ)
+theorem clippedWindow_bounds {w : ℕ} (hw : 0 < w) (x : ℕ → Option ℤ)
     (n e : ℕ) (he : e < n) (z : ℤ) :
     Bounds z ((clippedWindow w n x)[e]?).join ↔
       ∀ i : ℕ, e+1-w ≤ i → i ≤ e → Bounds z (x i) := by

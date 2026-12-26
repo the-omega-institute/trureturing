@@ -7,7 +7,7 @@
    digest: Signed real Bloch minors supply the actual Born adjugate and nonzero null axis. -/
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.Complex.Norm
-import D5.S3.Quantum.Schatten.CompoundMatrices
+import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 open Matrix
@@ -144,33 +145,38 @@ theorem actualRankThreeKernelAxis (a b : Fin 4 → ℂ)
       (∀ w, (bornGram a b)*ᵥw=0 ↔ ∃ c : ℝ, w=c • v) ∧
       (∀ i j, (bornGram a b).adjugate i j=v i*v j) := by
   let X := actualBloch a b
-  have hd : (X*X.transpose).det≠0 := rowGramDetOfFullRows X hFull
   have hex : ∃ i, (deleteCol X i).det ≠ 0 := by
     classical
-    by_contra! hzero
+    have hrows : LinearIndependent ℝ X.row := by
+      apply LinearIndependent.of_comp X.mulVecLin
+      have hcol : X.mulVecLin ∘ X.row = (X * X.transpose).col := by
+        funext i j
+        rfl
+      rw [hcol]
+      exact Matrix.linearIndependent_cols_of_det_ne_zero
+        (rowGramDetOfFullRows X hFull)
+    have hlt : 3 < Module.finrank ℝ (Fin 4 → ℝ) := by
+      norm_num [Module.finrank_fintype_fun_eq_card]
+    obtain ⟨v, hv⟩ := exists_linearIndependent_cons_of_lt_finrank hrows hlt
+    let M : Matrix (Fin 4) (Fin 4) ℝ := Fin.cons v X.row
+    have hM : LinearIndependent ℝ M.row := hv
+    have hd : M.det ≠ 0 :=
+      ((Matrix.isUnit_iff_isUnit_det _).mp
+        (Matrix.linearIndependent_row_iff_isUnit.mp hM)).ne_zero
+    by_contra hzero
+    have hz (i : Fin 4) : (deleteCol X i).det = 0 := by
+      by_contra hi
+      exact hzero ⟨i, hi⟩
     apply hd
-    rw [cauchyBinet]
+    rw [Matrix.det_succ_row_zero]
     apply Finset.sum_eq_zero
-    rintro ⟨S, hS⟩ _
-    have he : (Finset.univ \ S : Finset (Fin 4)).card = 1 := by
-      rw [Finset.card_sdiff_of_subset (Finset.subset_univ S), Finset.card_univ,
-        Fintype.card_fin, hS]
-    obtain ⟨i, hi⟩ := Finset.card_eq_one.mp he
-    have hrange : ∀ j : Fin 3, i.succAbove j ∈ S := by
-      intro j
-      by_contra hj
-      have hc : i.succAbove j ∈ Finset.univ \ S :=
-        Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hj⟩
-      rw [hi, Finset.mem_singleton] at hc
-      exact Fin.succAbove_ne _ _ hc
-    let f : Fin 3 ↪o Fin 4 := Fin.succAboveOrderEmb i
-    have hchoice : (S.orderEmbOfFin hS : Fin 3 → Fin 4) = i.succAbove :=
-      congrArg (fun f : Fin 3 ↪o Fin 4 => (f : Fin 3 → Fin 4))
-        (Finset.orderEmbOfFin_unique' hS (f := f) hrange).symm
-    change (X.submatrix id (S.orderEmbOfFin hS : Fin 3 → Fin 4)).det *
-      (X.transpose.submatrix (S.orderEmbOfFin hS : Fin 3 → Fin 4) id).det = 0
-    rw [hchoice]
-    exact mul_eq_zero_of_left (hzero i) _
+    intro i _
+    have hdel : M.submatrix Fin.succ i.succAbove = deleteCol X i := by
+      ext k l
+      change (Fin.cons (α := fun _ : Fin 4 => Fin 4 → ℝ) v X.row) k.succ
+        (i.succAbove l) = X k (i.succAbove l)
+      rw [Fin.cons_succ] <;> rfl
+    rw [hdel, hz i, mul_zero]
   obtain ⟨i,hi⟩ := hex
   refine ⟨nonzeroAxis X i hi, ?_, bornAdjugateNull a b h⟩
   intro w

@@ -45,7 +45,7 @@ def point (z x y : ℝ) : LorentzPoint :=
   ⟨scale x y*cosh z, scale x y*sinh z, x,y⟩
 
 /-- The chart is on the actual future unit sheet, including at x=y=0. -/
-private theorem point_future_unit (z x y : ℝ) :
+theorem point_future_unit (z x y : ℝ) :
     0 < (point z x y).t ∧ lorentz (point z x y) (point z x y) = -1 := by
   constructor
   · exact mul_pos (scale_pos x y) (cosh_pos z)

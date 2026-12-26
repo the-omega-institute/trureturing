@@ -41,7 +41,7 @@ The three clauses are one theorem chain in the self anchors below: the answer's 
 
 ## Read first
 
-- `CLAUDE.md`, especially items 4, 5-double-prime, 6, 11, 15, 18, and 20-prime, plus section VI's ban on hedge-words substituting for measurement.
+- `CLAUDE.md`, especially §§1–4 on evidence and formalization, §5 on independent review, §6 on delivery and §8 on verification scope.
 - `agents/CONTEXT.md` and `agents/echo-template.md`.
 - `docs/develop/spec/golden-ledger-repo-spec.md`, `Meta/FILEMAP.toml`, `Meta/domains.yaml`, and `make help` when repository mutation is in scope.
 - Existing Lean declarations and Describe sources reached by Step 2; read `tools/lean-inspector/Inspector.lean` only when an axiom-closure report is material.

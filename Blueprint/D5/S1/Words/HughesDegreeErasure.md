@@ -1,0 +1,42 @@
+# A gap in minimum insertion degrees
+
+## Abstract
+
+A finite binary language erases degree two even though every word pair has degrees one through three.
+
+**Definition 1.1 (A consequence of the degree No-Gap conjecture).**
+
+$$claim \Leftrightarrow (\forall B \in Set\left(List\left(Bool\right)\right),\; Finite\left(B\right) \Rightarrow \left((\forall v \in B,\; spectrum\left([true,true,true], v\right) = \{1,2,3\}) \Rightarrow \left(fixedDegreeInsertion\left(1, \{[true,true,true]\}, B\right) = fixedDegreeInsertion\left(2, \{[true,true,true]\}, B\right) \Rightarrow fixedDegreeInsertion\left(3, \{[true,true,true]\}, B\right) \subseteq fixedDegreeInsertion\left(2, \{[true,true,true]\}, B\right)\right)\right))$$
+
+*Formalization.* `D5/S1/Words/HughesDegreeErasure.claim` (`✓ std3`).
+
+*Citation.* Charles E. Hughes (2026). *Undecidability of Adjacent Equality for Insertion, Shuffle, and Crossover Language Operations*. URL: <https://arxiv.org/abs/2608.27755v1>.
+
+*Commentary.*
+
+In Sections 2 and 11 of Hughes, stage k inserts k successive pieces of a source word among k+1 successive pieces of a host word. Pieces may be empty. A word has the least positive degree of any representation, over all hosts. Write a for true and b for false. Fix the source aaa. Suppose the host language B is finite and every individual host with aaa has spectrum {1,2,3}. The claim says that if stages one and two coincide then stage three is contained in stage two. This would follow from Conjecture 1.
+
+**Theorem 1.2 (Competing hosts erase the intermediate degree).**
+
+$$\neg claim$$
+
+*Proof.* Machine-checked in Lean as `D5/S1/Words/HughesDegreeErasure.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/hughes-insertion-degree-no-gap` (refuted) by `D5/S1/Words/HughesDegreeErasure.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hughes-insertion-degree-no-gap","declaration_gid":"D5/S1/Words/HughesDegreeErasure.result","resolution_kind":"refuted"} -->
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Write (x,y,z) for three runs of a separated by two single b letters, allowing zero lengths. Use all triples of sum 15 having a coordinate above 6, together with (5,5,5). Each individual host has degrees one through three by HughesUnaryInsertion.inserted_spectrum. A source mask with at most k runs gives k insertion pieces by padding with empty pairs. In reverse, each pair introduces at most one new source run.
+
+Every output has sum 18. The center (6,6,6) can only come from (5,5,5), with one insertion in each gap. Any other output has a coordinate above 6. If that coordinate is at least 10, subtract 3 there. Otherwise the other two coordinates sum to at least 9, so subtract 3 from one of them. In each case a retained host gives a one-piece representation. Thus the language spectrum is exactly {1,3}. This answers the finite representation-erasure question in Section 11. It leaves the two-singleton conjecture separate.
+
+## References
+
+- Truth anchor: `D5/S1/Words/HughesDegreeErasure.claim`
+- Truth anchor: `D5/S1/Words/HughesDegreeErasure.result`
+- Dependency: [D5/S1/Words/HughesUnaryInsertion](HughesUnaryInsertion.md)
+- Dependency: [D5/S1/Words/IterationDepthNoGap](IterationDepthNoGap.md)

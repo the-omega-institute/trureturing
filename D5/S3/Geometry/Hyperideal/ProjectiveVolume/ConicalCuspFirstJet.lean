@@ -312,7 +312,7 @@ private theorem screenAction_dot (s t : Screen) (p : ℝ × ℝ) :
   simp only [screenAction, dot, Prod.mk.injEq]
   constructor <;> ring
 
-private def physicalReflection (tau sign : ℝ) (p : LorentzPoint) : LorentzPoint :=
+def physicalReflection (tau sign : ℝ) (p : LorentzPoint) : LorentzPoint :=
   let k := 2 * (-tau * p.t + p.x + sign * p.y + sign * p.z) / (3 - tau ^ 2)
   ⟨p.t - k * tau, p.x - k, p.y - k * sign, p.z - k * sign⟩
 

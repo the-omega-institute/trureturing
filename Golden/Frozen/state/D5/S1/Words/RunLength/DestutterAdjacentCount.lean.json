@@ -1,0 +1,1 @@
+{"statement_id":"sha256:37935e3ac7a3e1be5bc983b31b0efb6e1d21643d64819f6e3524e948398d7a69","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S1),5:Words),9:RunLength),22:DestutterAdjacentCount),38:length_destutter_eq_countP_adjacent_ne)","kind":"theorem","libraries":["Init","Mathlib"],"axioms":["Quot.sound","propext"]}]}

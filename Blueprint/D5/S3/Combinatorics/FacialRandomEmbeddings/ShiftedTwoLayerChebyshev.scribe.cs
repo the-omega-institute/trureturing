@@ -1,0 +1,47 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.FacialRandomEmbeddings;
+internal sealed class ShiftedTwoLayerChebyshevDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Shifted two-layer exact scalar risk", H("Actual labelled adjacent-cardinality normalization and constrained Möbius Chebyshev optima"), Blocks(
+            Describe.Lean(DescribeId.Create("actual-adjacent-label-masses"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.actual_adjacent_label_masses"),
+                H("Actual shifted adjacent labelled mass normalization"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Literal lower and upper subset classes with per-subset weights A and k+1 have normalized masses 1 minus and equal to the protected pairWeight at the excess cardinality s−k. Includes the empty upper class at s=k."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-shifted-mobius"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.actual_shifted_mobius"),
+                H("Shifted top-cardinality Möbius identity"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The target top mass at x+delta is exactly a fractional-linear function of the source top mass at x. The curvature parameter may have either sign."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-shifted-label-mobius"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.actual_shifted_label_mobius"),
+                H("Actual labelled count Möbius relation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The actual normalized upper label-class masses of two shifted adjacent-cardinality weighted experiments satisfy the Möbius relation, by composing literal finite class counts with the scalar identity."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("shifted-envelope-adjacent-switches"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.shifted_envelope_adjacent_switches"),
+                H("Exact adjacent signs of the two finite scalar envelopes"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The saturated-high concave score and the convex chord excess have exact quadratic adjacent comparison tests. These are scalar score identities for the shifted model."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("shifted-concave-optimum"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.shifted_concave_optimum"),
+                H("Exact finite constrained concave scalar optimum"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The finite maximum of the concave envelope is attained by the saturated upper source route and the stated lower route, and no feasible pair of scalar route probabilities has smaller maximum error on the finite latent grid."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("shifted-convex-chord-optimum"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.shifted_convex_chord_optimum"),
+                H("Exact feasible convex chord scalar optimum"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("When the half maximum chord excess is no greater than the lower endpoint target probability, the shifted-down chord yields feasible scalar route probabilities and attains the exact finite lower bound for every scalar fit."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("shifted-clipped-adjacent-identity"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.shifted_clipped_adjacent_identity"),
+                H("Exact clipped scalar adjacent difference"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The consecutive clipped risk scores satisfy a literal fractional-linear divided-difference identity. The derivative-based single-switch interpretation is part of the companion written argument."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("shifted-convex-clipped-optimum"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.shifted_convex_clipped_optimum"),
+                H("Exact finite clipped convex scalar optimum"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("When the unconstrained chord would have a negative lower source route, the prescribed zero lower route and finite scalar maximum attain the full constrained scalar optimum. The proof compares arbitrary feasible row probabilities; it does not rely on an assumed minimizer."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("shifted-affine-exact"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.shifted_affine_exact"),
+                H("Exact affine latent scalar reconstruction"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("At the affine parameter seam the stated scalar route reproduces every finite latent top-size mass exactly."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-shifted-containment-row"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/ShiftedTwoLayerChebyshev.actual_shifted_containment_row"),
+                H("Actual full-alphabet labelled containment route"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every feasible pair of scalar source probabilities defines a stochastic labelled kernel, including unobservable small rows, and on true inputs its upper target-size event has exactly the designated row probability. The arbitrary labelled decoder symmetry/containment dominance and full labelled TV minimax identification are separate written arguments, not claimed kernel-native."))), DescribeRole.Theorem))));
+}

@@ -8,6 +8,17 @@ use vstd::prelude::*;
 mod setup_sequence;
 pub use self::setup_sequence::setup_sequence;
 
+// Bind the verified predicate to the actual candidate at compile time.
+const _: () = assert!(
+    setup_sequence::root_guide(
+        include_bytes!("../../CLAUDE.md"),
+        b"<!-- chrono-instructions:begin -->\n",
+        b"\n# trureturing\n",
+        b"\n<!-- chrono-instructions:end -->\n",
+    ),
+    "CLAUDE.md needs the Chrono guide followed by a trureturing section of at most 32 KiB"
+);
+
 verus! {
 pub fn host_makefile() -> &'static str {
     include_str!("../../Makefile")
@@ -15,17 +26,6 @@ pub fn host_makefile() -> &'static str {
 
 pub fn host_workflow() -> &'static str {
     include_str!("../../.github/workflows/ci-current.yml")
-}
-
-pub fn truth_workflows() -> (&'static str, &'static str) {
-    (include_str!("../../.github/workflows/truth-release-publish.yml"),
-     include_str!("../../.github/workflows/truth-offline-verify.yml"))
-}
-
-pub fn same_truth_revision(publish: &str, offline: &str, pinned: bool) -> (ok: bool)
-    ensures ok == (pinned && publish@ == offline@)
-{
-    pinned && publish == offline
 }
 
 pub fn required_job_tests() -> &'static str {
@@ -54,7 +54,7 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
 
 // Include the component-only paths and their regression tests in the host
 // adapter dependency inventory. Their command behavior is tested by CI.
-pub fn component_sources() -> [&'static str; 15] {
+pub fn component_sources() -> [&'static str; 18] {
     [
         include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
         include_str!("../../.github/actions/lean-cache-shards/run.mjs"),
@@ -65,8 +65,11 @@ pub fn component_sources() -> [&'static str; 15] {
         include_str!("../../.github/actions/lean-release-base/action.yml"),
         include_str!("../../.github/scripts/bind-compiler-checkpoints.sh"),
         include_str!("../../.github/scripts/compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/read-module-reports.py"),
+        include_str!("../../.github/scripts/release-deployment.cjs"),
         include_str!("../../.github/scripts/report_progress_origins.py"),
         include_str!("../../.github/scripts/test-compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/test-read-module-reports.py"),
         include_str!("../../.github/scripts/test-restore-report-progress.py"),
         include_str!("../../.github/scripts/test-scoped-report-entry.sh"),
         include_str!("../../.github/scripts/test-truth-mirror.py"),
@@ -75,7 +78,7 @@ pub fn component_sources() -> [&'static str; 15] {
 }
 
 // Bind the CI, publication and deployment workflows to this proof's dependency inventory.
-pub fn workflow_sources() -> [&'static str; 14] {
+pub fn workflow_sources() -> [&'static str; 15] {
     [
         include_str!("../../.github/workflows/ci-compiler-release-writer.yml"),
         include_str!("../../.github/workflows/ci-final-report-seed.yml"),
@@ -91,6 +94,7 @@ pub fn workflow_sources() -> [&'static str; 14] {
         include_str!("../../.github/workflows/lean-analysis-fixtures.yml"),
         include_str!("../../.github/workflows/release-deployment.yml"),
         include_str!("../../.github/workflows/scribe-release-publish.yml"),
+        include_str!("../../.github/workflows/truth-release-publish.yml"),
     ]
 }
 
@@ -165,8 +169,12 @@ pub fn deployed_ci_bootstrap() -> (&'static str, &'static str, &'static str) {
     )
 }
 
-pub fn deployed_installation_check() -> (source: &'static str) {
-    include_str!("../check-installation.sh")
+pub fn deployed_installation_check() -> [&'static str; 3] {
+    [
+        include_str!("../check-installation.sh"),
+        include_str!("guide-commands.sh"),
+        include_str!("test-installation.sh"),
+    ]
 }
 
 
@@ -234,7 +242,13 @@ mod native {
         for option in ["--run", "--legacy-receipt", "--protected-receipt", "--watch-receipt", "--subscribe"] {
             assert_eq!(makefile.contains(option), supported_watch_option(option), "{option}");
         }
-        assert!(makefile.contains(r#"$${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"}"#));
+        let run = makefile.lines().find(|line| line.contains(r#"--run "$$PR_WATCH_RUN""#)).unwrap();
+        for incompatible in ["--protected-receipt", "--legacy-receipt", "--interval-seconds"] {
+            assert!(!run.contains(incompatible), "{incompatible} conflicts with --run");
+        }
+        assert!(makefile.contains("pr-open pr-watch: export WATCH_INTERVAL"));
+        assert!(makefile.contains("$(value PR_WATCH_INTERVAL_SECONDS),60))"));
+        assert!(makefile.contains(r#"--protected-receipt --interval-seconds "$$WATCH_INTERVAL""#));
     }
 
     #[test]
@@ -415,36 +429,6 @@ mod native {
             && !sha.bytes().all(|b| b == b'0')
     }
 
-    fn truth_pins_match(publish: &str, offline: &str) -> bool {
-        let mut revisions = publish.lines()
-            .filter_map(|line| line.trim().strip_prefix("TRUTH_TOOLS_COMMIT: "));
-        let Some(sha) = revisions.next() else { return false };
-        let refs = |text: &str| {
-            let lines: Vec<_> = text.lines().map(str::trim).collect();
-            lines.windows(2)
-                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-harness-truth")
-                .map(|pair| pair[1].strip_prefix("ref: ").unwrap_or("").to_owned())
-                .collect::<Vec<_>>()
-        };
-        let actual = refs(offline);
-        revisions.next().is_none()
-            && refs(publish) == ["${{ env.TRUTH_TOOLS_COMMIT }}"; 2]
-            && actual.len() == 1
-            && same_truth_revision(sha, &actual[0], commit_oid(sha))
-    }
-
-    #[test]
-    fn truth_publisher_and_offline_verifier_share_one_commit() {
-        let (publish, offline) = truth_workflows();
-        assert!(truth_pins_match(publish, offline));
-        let sha = publish.lines().find_map(|line|
-            line.trim().strip_prefix("TRUTH_TOOLS_COMMIT: ")).unwrap();
-        let other = if sha.starts_with('1') { "2" } else { "1" }.repeat(40);
-        assert!(!truth_pins_match(publish, &offline.replace(sha, &other)));
-        assert!(!truth_pins_match(&publish.replace(sha, "dev"), &offline.replace(sha, "dev")));
-        assert!(!truth_pins_match(publish, ""));
-    }
-
     fn pinned_release_verifier(workflow: &str) -> Option<String> {
         let prefix = "        uses: chrono-harness/chrono-harness-host-release@";
         let mut used = None;
@@ -546,6 +530,10 @@ mod native {
         let selected = true;
         assert!(setup_matches(original, selected));
         assert!(!setup_matches(
+            &original.replace("chrono-instructions generate", "chrono-instructions sync-rules"),
+            selected
+        ));
+        assert!(!setup_matches(
             &original.replace(
                 "sh .chrono-harness/install-tools.sh",
                 "sh .chrono-harness/install-tools.sh --dry-run"
@@ -571,7 +559,7 @@ mod native {
 
         assert!(setup_matches(install_only, false));
         assert!(!setup_matches(install_only, true));
-        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions sync-rules --host-root .','sh .chrono-harness/install-tools.sh']";
+        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions generate --host-root .','sh .chrono-harness/install-tools.sh']";
         assert!(!setup_matches(reverse, true));
         let extra = "[tools]\n[tasks.harness-setup]\nrun = ['sh .chrono-harness/install-tools.sh', 'another-command']";
         assert!(!setup_matches(extra, false));

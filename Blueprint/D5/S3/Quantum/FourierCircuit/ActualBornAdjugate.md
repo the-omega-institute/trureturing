@@ -14,9 +14,8 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/ActualBornAdjugate.actualRankThree
 
 *Commentary.*
 
-Start with four normalized complex spinors. Injectivity of the transposed real Bloch map makes the alternating deleted minors a nonzero axis. The Born Gram is the real Bloch Gram, its kernel is exactly the multiples of the axis and its full adjugate is the outer product of the axis with itself. The proof uses the frozen compound-matrix Cauchy–Binet identity.
+Start with four normalized complex spinors. Injectivity of the transposed real Bloch map makes the alternating deleted minors a nonzero axis. The Born Gram is the real Bloch Gram, its kernel is exactly the multiples of the axis and its full adjugate is the outer product of the axis with itself. The nonzero deleted minor follows by extending the independent Bloch rows to an invertible square frame and expanding its determinant along the added row.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/ActualBornAdjugate.actualRankThreeKernelAxis`
-- Dependency: [D5/S3/Quantum/Schatten/CompoundMatrices](../Schatten/CompoundMatrices.md)
