@@ -203,7 +203,8 @@ private theorem smaller_witness_at_a_common_core {k n r : ℕ} {w : Fin k → �
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K : Finset (Fin k)} {t : Fin k}
     (core : B ∩ D = K) (cover : B ∪ D = univ)
-    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = K.card + 2) (cSize : C.card = K.card + 4)
+    (tK : t ∉ K) (meet : A ∩ C = insert t K) (aSize : A.card = K.card + 2) (cSize : K.card + 2 < C.card)
+    (sameParity : A.card % 2 = C.card % 2)
     (bOdd : B.card % 2 ≠ A.card % 2) (dOdd : D.card % 2 ≠ A.card % 2)
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
@@ -216,7 +217,6 @@ private theorem smaller_witness_at_a_common_core {k n r : ℕ} {w : Fin k → �
     have h := card_sdiff_add_card_eq_card shared
     omega
   obtain ⟨a,ha⟩ := card_eq_one.mp one
-  have aOutside : a ∉ insert t K := (mem_sdiff.mp (ha.symm ▸ mem_singleton_self a)).2
   have ae : A = insert t (insert a K) := by
     have h := sdiff_union_of_subset shared
     rw [ha,singleton_union,insert_comm] at h
@@ -235,10 +235,9 @@ private theorem smaller_witness_at_a_common_core {k n r : ℕ} {w : Fin k → �
     have cB : C ≠ B := by
       intro e
       apply bOdd
-      rw [← e,cSize,aSize]
-      omega
+      exact (congrArg (fun S : Finset (Fin k) => S.card % 2) e).symm.trans sameParity.symm
     exact core_small_companion rows complete bound core cover tB tD aB mB mD
-      (ae ▸ mA) mC (ae ▸ meet) (by omega) cB lower
+      (ae ▸ mA) mC (ae ▸ meet) cSize cB lower
   by_cases tB : t ∈ B
   · exact side core cover tB bOdd mB mD
   · have tD := (mem_union.mp (cover.symm ▸ mem_univ t)).resolve_left tB
@@ -677,10 +676,11 @@ theorem four_private_axes_with_common_core_obstruction {k n r : ℕ} {w : Fin k 
   rw [inter_comm C A] at cLarge
   by_cases aFour : A.card = K.card + 2
   · exact smaller_witness_at_a_common_core rows complete bound core cover tK meet
-      aFour (by omega) (by omega) (by omega) mA mB mC mD lower
+      aFour (by omega) acPar bOpp dOpp mA mB mC mD lower
   by_cases cFour : C.card = K.card + 2
   · exact smaller_witness_at_a_common_core rows complete bound core cover tK
-      (by rwa [inter_comm]) cFour (by omega) (by omega) (by omega) mC mB mA mD lower
+      (by rwa [inter_comm]) cFour (by omega) acPar.symm (by rwa [← acPar])
+      (by rwa [← acPar]) mC mB mA mD lower
   exact equal_witness_sizes_at_a_common_core rows complete bound core cover width radius
     tK meet (by omega) (by omega) (by omega) (by omega) mA mB mC mD lower
 
@@ -697,40 +697,8 @@ theorem three_seven_single_core_exclusion {k n r : ℕ} {w : Fin k → ℕ} {q :
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (lower : ∀ U V, minimalWinner w q U → minimalWinner w q V →
       k + r * K.card ≤ carrierCost r U V) : False := by
-  classical
-  have shared : insert t K ⊆ A := meet ▸ inter_subset_left
-  have sharedSize : (insert t K).card = K.card + 1 := card_insert_of_notMem tK
-  have one : (A \ insert t K).card = 1 := by
-    have h := card_sdiff_add_card_eq_card shared
-    omega
-  obtain ⟨a,ha⟩ := card_eq_one.mp one
-  have aOutside : a ∉ insert t K := (mem_sdiff.mp (ha.symm ▸ mem_singleton_self a)).2
-  have ae : A = insert t (insert a K) := by
-    have h := sdiff_union_of_subset shared
-    rw [ha,singleton_union,insert_comm] at h
-    exact h.symm
-  have side {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ)
-      (tB : t ∈ B) (bOdd : B.card % 2 ≠ A.card % 2)
-      (mB : minimalWinner w q B) (mD : minimalWinner w q D) : False := by
-    have tD : t ∉ D := fun h => tK (core ▸ mem_inter.mpr ⟨tB,h⟩)
-    have kB : K ⊆ B := core ▸ inter_subset_left
-    have aB : a ∉ B := by
-      intro h
-      have sub : A ⊆ B := by
-        rw [ae]
-        exact insert_subset_iff.mpr ⟨tB,insert_subset_iff.mpr ⟨h,kB⟩⟩
-      exact bOdd (congrArg (fun S : Finset (Fin k) => S.card % 2) (minimal_same_of_subset mB sub mA.1).symm)
-    have cB : C ≠ B := by
-      intro e
-      apply bOdd
-      rw [← e,cSize,aSize]
-      omega
-    exact core_small_companion rows complete bound core cover tB tD aB mB mD
-      (ae ▸ mA) mC (ae ▸ meet) (by omega) cB lower
-  by_cases tB : t ∈ B
-  · exact side core cover tB bOdd mB mD
-  · have tD := (mem_union.mp (cover.symm ▸ mem_univ t)).resolve_left tB
-    exact side (by rwa [inter_comm]) (by rwa [union_comm]) tD dOdd mD mB
+  exact smaller_witness_at_a_common_core rows complete bound core cover tK meet
+    aSize (by omega) (by omega) bOdd dOdd mA mB mC mD lower
 
 /-- Two shared covering-anchor axes exclude a smaller tied pair of the opposite parity. -/
 theorem two_common_axes_obstruction {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
