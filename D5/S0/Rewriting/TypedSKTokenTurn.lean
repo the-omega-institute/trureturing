@@ -7,7 +7,6 @@
    digest: A finite stack controller reverses marked blocks with an exact fuel threshold. -/
 
 import D5.S0.Computability.BinaryMachine.StackMachine
-import Mathlib.Tactic.FinCases
 import Lean.Elab.Tactic.Omega
 
 /-! A finite controller reverses a sequence of complete marked blocks. -/
@@ -77,13 +76,22 @@ def slots (xs ys zs : Word) : Registers turn.stacks := fun i =>
 private def atState (q : Fin 35) (xs ys zs : Word) (fuel : Nat) :=
   run turn fuel ⟨q, slots xs ys zs⟩
 
+private theorem slot_cases {P : Fin 3 → Prop} (j : Fin 3)
+    (h0 : P 0) (h1 : P 1) (h2 : P 2) : P j := by
+  refine Fin.cases ?_ (fun i => ?_) j
+  · exact h0
+  · refine Fin.cases ?_ (fun k => ?_) i
+    · exact h1
+    · refine Fin.cases ?_ (fun l => Fin.elim0 l) k
+      exact h2
+
 private theorem get0 (xs ys zs : Word) : slots xs ys zs 0 = xs := rfl
 
 private theorem set0 (xs ys zs word : Word) :
     set (slots xs ys zs) 0 word = slots word ys zs := by
   funext j
   change Fin 3 at j
-  fin_cases j <;> rfl
+  apply slot_cases j <;> rfl
 
 private theorem get1 (xs ys zs : Word) : slots xs ys zs 1 = ys := rfl
 
@@ -91,7 +99,7 @@ private theorem set1 (xs ys zs word : Word) :
     set (slots xs ys zs) 1 word = slots xs word zs := by
   funext j
   change Fin 3 at j
-  fin_cases j <;> rfl
+  apply slot_cases j <;> rfl
 
 private theorem get2 (xs ys zs : Word) : slots xs ys zs 2 = zs := rfl
 
@@ -99,7 +107,7 @@ private theorem set2 (xs ys zs word : Word) :
     set (slots xs ys zs) 2 word = slots xs ys word := by
   funext j
   change Fin 3 at j
-  fin_cases j <;> rfl
+  apply slot_cases j <;> rfl
 
 private theorem pop0 (q e z o : Fin 35) (op : turn.code q = .pop 0 e z o)
     (xs ys zs : Word) (fuel : Nat) :
@@ -107,7 +115,9 @@ private theorem pop0 (q e z o : Fin 35) (op : turn.code q = .pop 0 e z o)
       atState (branch xs e z o) xs.tail ys zs (fuel - 1) := by
   cases fuel with
   | zero => rfl
-  | succ n => simp only [atState, run, op, get0, set0, Nat.succ_sub_one]
+  | succ n =>
+    simp only [atState, run, op, get0, set0, Nat.succ_sub_one]
+    rfl
 
 private theorem push0 (q : Fin 35) (bit : Bool) (next : Fin 35)
     (op : turn.code q = .push 0 bit next) (xs ys zs : Word) (fuel : Nat) :
@@ -122,7 +132,9 @@ private theorem pop1 (q e z o : Fin 35) (op : turn.code q = .pop 1 e z o)
       atState (branch ys e z o) xs ys.tail zs (fuel - 1) := by
   cases fuel with
   | zero => rfl
-  | succ n => simp only [atState, run, op, get1, set1, Nat.succ_sub_one]
+  | succ n =>
+    simp only [atState, run, op, get1, set1, Nat.succ_sub_one]
+    rfl
 
 private theorem push1 (q : Fin 35) (bit : Bool) (next : Fin 35)
     (op : turn.code q = .push 1 bit next) (xs ys zs : Word) (fuel : Nat) :
@@ -137,7 +149,9 @@ private theorem pop2 (q e z o : Fin 35) (op : turn.code q = .pop 2 e z o)
       atState (branch zs e z o) xs ys zs.tail (fuel - 1) := by
   cases fuel with
   | zero => rfl
-  | succ n => simp only [atState, run, op, get2, set2, Nat.succ_sub_one]
+  | succ n =>
+    simp only [atState, run, op, get2, set2, Nat.succ_sub_one]
+    rfl
 
 private theorem push2 (q : Fin 35) (bit : Bool) (next : Fin 35)
     (op : turn.code q = .push 2 bit next) (xs ys zs : Word) (fuel : Nat) :
@@ -285,7 +299,7 @@ private theorem start_run (xs : Word) (fuel : Nat) :
   have eq : (fun j : Fin (turn.stacks + 1) => if j = 0 then xs else []) = slots xs [] [] := by
     funext j
     change Fin 3 at j
-    fin_cases j <;> rfl
+    apply slot_cases j <;> rfl
   rw [eq] <;> rfl
 
 private theorem finish (xs : Word) (fuel : Nat) :
