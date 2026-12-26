@@ -26,7 +26,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/BinaryShearIdentific
 
 *Commentary.*
 
-Assume at least three coordinates and a fixed sample containing a reference point. An input has a recoverable output exactly when it respects all sample-constant coordinates and all sample-constant pairwise exclusive-or values.
+Let the coordinate set be finite with at least three elements, and let the fixed sample contain a reference point. An input has a recoverable output exactly when it respects all sample-constant coordinates and all sample-constant pairwise exclusive-or values.
 
 Normalize evaluations by the reference point. At each output coordinate, the possible extra terms are zero or one normalized input coordinate. Agreement on the sample equates their binary columns. Conversely any pair of possible terms can be compared at a common target outside the two sources. Translations make them agree at the reference point.
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/BinaryShearIdentific
 
 *Commentary.*
 
-Each coordinate column must vary. Each distinct pair must have a varying exclusive-or column. Equivalently the columns normalized by the reference observation are all nonzero and pairwise distinct.
+On a finite coordinate set with at least three elements, a fixed sample containing a reference point identifies the whole map exactly when each coordinate column varies and each distinct pair has a varying exclusive-or column. Equivalently the columns normalized by the reference observation are all nonzero and pairwise distinct.
 
 **Theorem 1.4 (Exact fixed and adaptive budgets).**
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/BinaryShearIdentific
 
 *Commentary.*
 
-For at least three coordinates, either model of deterministic querying identifies the map within m queries precisely when the number of coordinates is strictly less than 2 raised to the power (m − 1). The adaptive budget is measured on actual reachable transcripts.
+On a finite coordinate set with at least three elements, a natural-number budget m suffices for fixed or deterministic adaptive identification precisely when the number of coordinates is strictly less than 2 raised to the power (m − 1), with natural subtraction. The adaptive budget bounds the actual transcript length for each promised map.
 
 For the upper bound use a reference query and assign distinct binary codewords to zero and to the source coordinates. Normalize by the codeword for zero and query one row per code position.
 
