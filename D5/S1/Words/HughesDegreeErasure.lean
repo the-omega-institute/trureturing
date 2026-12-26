@@ -98,7 +98,7 @@ private theorem split_runs (s : List Side) (w : List Bool) (p : Side) (k : Nat)
           · exact congrArg (a :: ·) hw
           · simpa [proj_cons] using h
         | second =>
-          simp only [starts,step, and_self, if_true] at hk
+          change 1 + starts .first s ≤ k at hk
           obtain ⟨pre,ps,t,u,z,_,hk',hf,hw,h⟩ := ih w .first (k-1) he (by omega)
           refine ⟨[],([],a :: pre) :: ps,t,(a :: pre) ++ u,a :: w,by simp,
             by simp only [List.length_cons]; omega,?_,rfl,?_⟩
@@ -173,7 +173,7 @@ private theorem stage_to_mask {A B : Set (List Bool)} {w : List Bool} {k : Nat}
 
 private def src : Set (List Bool) := {[true, true, true]}
 
-private def word (x y z : ℕ) := gap true [false,false] [x,y,z]
+private noncomputable def word (x y z : ℕ) := gap true [false,false] [x,y,z]
 
 -- All triples of total mass 15 outside the target's deletion region,
 -- together with the single balanced predecessor.
