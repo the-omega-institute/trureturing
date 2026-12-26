@@ -39,7 +39,17 @@ internal sealed class ThresholdExtendedTickDocument : IScribeDocumentDefinition
                         "Suppose the feasible sign family is nonempty, D is at least k, r is odd and at least three, " +
                         "and k is at most r + 6. If some tick is attainable at width r + 1 and distance D, let n be " +
                         "the least such tick. GroupedFillTick.rectangle_tick_eq identifies the grid evaluator with some n, " +
-                        "so n is the real-score floor above. The odd-radius range 3 ≤ r ≤ k − 7 remains open."))), DescribeRole.Theorem)),
+                        "so n is the real-score floor above for k at most r + 6."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("missing-axis-restriction"),
+                DeclarationHandle.Create(Module + ".no_opposite_optima_with_missing_axis"),
+                H("Restrict a tie away from an unused axis"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If the four witnesses omit an axis, retain the rows omitting that axis in their original order and drop the column. The restricted problem inherits the complete two-change order and the same tied minimum. An exclusion through the smaller dimension therefore rules out the original tie."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("next-width-nested-obstruction"),
+                DeclarationHandle.Create(Module + ".next_width_nested_obstruction"),
+                H("The nested case at radius plus six"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("List all minimal winners of a natural-weight threshold in one complete nonempty order with at most two membership changes per axis. At odd radius at least three and exactly radius plus six axes, two row pairs attaining the same global minimum cost and drawn from opposite row-size parity classes cannot have the following arrangement. The first pair consists of distinct rows, its union is contained in the second pair's union, and its intersection strictly contains the second pair's intersection."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdBoundaryTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCommonAxisRows")),
