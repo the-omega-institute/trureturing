@@ -9,6 +9,9 @@ open _root_.D5.S0.Computability.WordNetwork.BiTagInput
 open _root_.D5.S0.Computability.WordNetwork.BiTagSource
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
+/-- The source binder order is the letter count followed by the tag count. -/
+abbrev AlphabetSizes := Σ _ : Nat, Nat
+
 private def atFront : Input 1 1 where
   productions := fun i _ => i.elim0
   beforeTag := []
@@ -34,7 +37,7 @@ private def withRules : Input 1 2 where
 namespace RightReadout
 
 abbrev signature : Signature where
-  Params := Nat × Nat
+  Params := AlphabetSizes
   State := fun _ => List Complexity.Symbol
   Role := Unit
   finiteRole := inferInstance
@@ -52,7 +55,7 @@ def rejected : Realization signature :=
 def arena : Arena where
   signature := signature
   Law := fun r => ∀ {q h : Nat} (p : Input q h),
-    r.readout () (q, h) (load p).tape.right = some (dataword p)
+    r.readout () ⟨q, h⟩ (load p).tape.right = some (dataword p)
 
 abbrev sourceScope := type_of% (@decode_loaded)
 
@@ -75,7 +78,7 @@ def family : Registration arena sourceScope where
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨((1, 1) : Nat × Nat), (load atFront).tape.right, (load atRear).tape.right, ?_⟩
+    refine ⟨(⟨1, 1⟩ : AlphabetSizes), (load atFront).tape.right, (load atRear).tape.right, ?_⟩
     change decodeRight 1 1 (load atFront).tape.right ≠ decodeRight 1 1 (load atRear).tape.right
     rw [decode_loaded, decode_loaded]
     decide +kernel
@@ -119,7 +122,7 @@ end RightReadout
 namespace SourceStep
 
 abbrev signature : Signature where
-  Params := Nat × Nat
+  Params := AlphabetSizes
   State := fun sizes => Input sizes.1 sizes.2
   Role := Unit
   finiteRole := inferInstance
@@ -136,7 +139,7 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law := fun r => ∀ {q h : Nat} (p : Input q h), StepSpec p (r.readout () (q, h) p)
+  Law := fun r => ∀ {q h : Nat} (p : Input q h), StepSpec p (r.readout () ⟨q, h⟩ p)
 
 abbrev sourceScope := type_of% (@source_step_spec)
 
@@ -159,7 +162,7 @@ def family : Registration arena sourceScope where
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨((1, 1) : Nat × Nat), atFront, atRear, ?_⟩
+    refine ⟨(⟨1, 1⟩ : AlphabetSizes), atFront, atRear, ?_⟩
     change sourceStep atFront ≠ sourceStep atRear
     intro same
     have impossible :
@@ -205,7 +208,7 @@ end SourceStep
 namespace Initial
 
 abbrev signature : Signature where
-  Params := Nat × Nat
+  Params := AlphabetSizes
   State := fun sizes => Input sizes.1 sizes.2
   Role := Unit
   finiteRole := inferInstance
@@ -222,7 +225,7 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law := fun r => ∀ {q h : Nat} (p : Input q h), InitialSpec p (r.readout () (q, h) p)
+  Law := fun r => ∀ {q h : Nat} (p : Input q h), InitialSpec p (r.readout () ⟨q, h⟩ p)
 
 abbrev sourceScope := type_of% (@initial_spec)
 
@@ -246,7 +249,7 @@ def family : Registration arena sourceScope where
   dependence := by
     intro i
     let spaced : Input 1 2 := { withRules with spacerBlocks := 1 }
-    refine ⟨((1, 2) : Nat × Nat), withRules, spaced, ?_⟩
+    refine ⟨(⟨1, 2⟩ : AlphabetSizes), withRules, spaced, ?_⟩
     change loadInitial withRules ≠ loadInitial spaced
     intro same
     have observed := congrArg (Option.map fun (c : Complexity.Config biTagReference) =>
