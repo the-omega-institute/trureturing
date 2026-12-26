@@ -20,7 +20,7 @@ internal sealed class FrontierQueryIdentificationDocument : IScribeDocumentDefin
                 DeclarationHandle.Create(Owner + "projection_peripheral_agreement_iff"), H("Stability of a first-disagreement response"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Once a focus disagrees with a word at position d, another word gives the same full response exactly when the two words agree through d inclusive. The indices after d are unrestricted."))),
+                    Paragraph(Text("If a word first disagrees with a focus at position d, another word gives the same full response exactly when the two words agree through d inclusive. The indices after d are unrestricted."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("frontier-query-full-fixed"),
                 DeclarationHandle.Create(Owner + "full_fixed_iff"), H("Whole-word recovery with full responses"),
