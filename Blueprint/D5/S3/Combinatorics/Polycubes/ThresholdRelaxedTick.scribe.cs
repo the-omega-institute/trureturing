@@ -12,6 +12,18 @@ internal sealed class ThresholdRelaxedTickDocument : IScribeDocumentDefinition
         "at odd radius at least three with at most radius plus four axes.",
         H("Floored tick equality for threshold covers at large odd radii"),
         Blocks(
+            Describe.Lean(DescribeId.Create("axis-change-bound"),
+                DeclarationHandle.Create(Module + ".axis_changes_of_group_changes"),
+                H("The group change bound applies to every axis"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "An axis belongs to an occupied group determined by its membership column. Its adjacent changes are the same as the changes of that group in the given listing."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("floor-from-pair-exclusion"),
+                DeclarationHandle.Create(Module + ".threshold_equal_floored_tick_of_pair_exclusion"),
+                H("The real score gives the exact floor when opposite optima are excluded"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Assume a complete two-change listing of minimal threshold winners at odd radius. If optimal pairs of opposite row-size parity cannot coexist, the real grouped score attains a maximum and gives the exact floored tick."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("least-raw-pair"),
                 DeclarationHandle.Create(Module + ".continuous_grouped_max_is_least_raw_pair"),
                 H("The real grouped score from a row pair"),

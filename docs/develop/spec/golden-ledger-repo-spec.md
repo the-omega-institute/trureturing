@@ -335,7 +335,7 @@ Downstream projection tools cannot provide registration verdicts or replace prod
 **A15 提交与 PR 文法** `COMMIT := <官>"("<GID>"): "<动词短语>`;PR 模板 = 四段判词(立了什么/依赖什么/试了什么死了什么/账平声明勾选:无既有 closed 被推翻)。
 
 
-**A17 Scribe:文档即代码(v7.14)** 叙事层(Blueprint/Papers,渐及 spec)的 canonical 源=C# 类型化文档 AST(`tools/StrataLint.Scribe`):文件头/章节/段落/公式(自建封闭 Formula AST→total `LatexWriter`,逐节点构造式确定性发射,不解析 LaTeX 文本)/GID 引用(经 Engine Gid 构造期解析,悬空即失败——取代已废的行号/片段哈希位置锚)。正式陈述统一为 `DocumentBlock.Describe`:文档内唯一的 typed local `DescribeId` 与 kind/statement/provenance 均构造期必填,kind 封闭为 `{definition,theorem,proposition,lemma,example,remark}`,statement 必为 `Formula` 或 `LeanDeclarationRef`,provenance 必为 `{literature-attested,repo-derived,suspected-novel,unassessed}`;旧 `Proposition/Theorem/ComputedValue/RenderedStatement` 类型一次迁移后从程序集删除,不得留兼容读者。学术发射以 `DocumentHeader.Digest` 生成 Abstract,Describe 按类型化 AST 深度优先序自动编号为 `1.n`,定理类生成 `Theorem/Proposition/Lemma` 陈述及显式 `Proof`(Lean declaration+axiom badge+终止符),原人类散文归 Commentary;`literature-attested` 以类型强制携 A12 的 L 引用并投影 author-year-title-source citation,其余三态投影规范 Source 且不携文献元数据。Markdown 与 QuestPDF 使用同一编号、陈述、证明、citation 和 commentary 数据流。红项=缺 kind/statement/provenance、公式字段非 Formula、TextRun 裸 `$`/`\\(`/`\\[` LaTeX 定界符、L/GID 悬空、citation 元数据缺位、DOI 语法或唯一性坏、producer 契约漂移及旧节点残留;Observe=纯文本/Unicode 疑似公式、代码跨度、Lean docstring 公式、DOI 在线解析与标题一致性,Observe 永不使离线硬门出网。定向内容检查使用所选模块的 Lean 声明核验变更文档的 Describe 节点。`DocumentHeader.Anchors` 为 `Anchor` 封闭联合类型,Lean 六行头仍以 `anchors: [string, ...]` 作序列化边界;canonical MD writer 由 first/second 双次序列化断言同进程确定性。跨版本 producer 契约只对测试自有的固定合成 Formula/Document 语料作长度分帧聚合 SHA-256,该指纹路径不发现或读取仓库 Scribe 数据;独立覆盖证明读取真实 Scribe 语料,并要求其 Describe `(kind,provenance,statement)` 元组及 Formula 父/子渲染上下文均为固定合成语料组合的子集,缺项判词点名具体组合。两者均不读取 tracked Markdown;`Blueprint/**/*.md` 是 FILEMAP `kind=generated` 的可刷新人读投影,`emit --check` 只作作者 freshness 便利,不进入 CI、admission 或 producer 契约。PDF 经 QuestPDF(钉版,社区条款,许可年检入账)。依赖闸门在 Lean 与 NuGet 两侧共用同一许可/证据原则:Markdig/CSharpMath/MathNet.Symbolics/AngouriMath 未准入(证据闸门),iText7 永拒(AGPL)。现役 `Anchor` 封闭联合仅有两型:文献 `lit/<bibkey>` 与外部 Lean 模块族 `mathlib/{module,decl}/<Lean.Name>`;二者均由 typed parser 强制 ASCII、ordinal 与严格 round-trip。`gict`/`pzg` 的理论卷、章节与编号只作 authoring provenance 注记,不是 Anchor scheme,机器不解析。`spec/<payload>` 在 `Anchor` parser、`AnchorScheme`、`Anchors/` 实现、D5 Lean 头及 Scribe 实例中均无现役定义或实例;其历史意图无法由仓内事实恢复,故记 `open(SPEC-ANCHOR-CLASSIFICATION)`,且在该 open 闭合前不得作为 Anchor 输入。现役 Lean 头成员资格进一步收窄为可由 import 图判定的 `mathlib/module/<Lean.Module>`;`lit` 与 `mathlib/decl` 虽是现役 typed Anchor 形,但 SL-017 对 Lean 头 fail-closed 拒收,其各自现役消费边界见 11.23。外部锚**不设注册表、包目录或 catalog**:依赖权威是 Lean import 图,版本权威是 `lake-manifest.json`,直接依赖声明在 `lakefile.toml`。手维护的 `anchor-catalog.v1.json` 及其 typed manifest 已退役:历史证据精确为 0.51% 覆盖率、198 个被 import 的 mathlib 模块、登记 1 个。任意 Lake-resolved package anchor 泛化为 `open`;仅由独立 harness change 解锁,该 change 必须实现 manifest/lakefile-derived generic external package anchor type/parser、package-to-module resolution、import-closure validation 与 red/green tests。第三方 Lean 依赖现役可机器验证的事实仅为:在 pinned toolchain/mathlib 下可 resolution、现行 build 通过、axiom/sorry closure 不扩张;现行 build 可复用 cache,不等同于 A14 所要求的 clean build 谓词。public source、immutable rev、license compatibility 均为 `open`;其机器谓词落地前不能驱动 automatic admission,且永不委派给人。
+**A17 Scribe:文档即代码(v7.14)** 叙事层(Blueprint/Papers,渐及 spec)的 canonical 源=C# 类型化文档 AST(`tools/StrataLint.Scribe`):文件头/章节/段落/公式(自建封闭 Formula AST→total `LatexWriter`,逐节点构造式确定性发射,不解析 LaTeX 文本)/GID 引用(经 Engine Gid 构造期解析,悬空即失败——取代已废的行号/片段哈希位置锚)。正式陈述统一为 `DocumentBlock.Describe`:文档内唯一的 typed local `DescribeId` 与 kind/statement/provenance 均构造期必填,kind 封闭为 `{definition,theorem,proposition,lemma,example,remark}`,statement 必为 `Formula` 或 `LeanDeclarationRef`,provenance 必为 `{literature-attested,repo-derived,suspected-novel,unassessed}`;旧 `Proposition/Theorem/ComputedValue/RenderedStatement` 类型一次迁移后从程序集删除,不得留兼容读者。学术发射以 `DocumentHeader.Digest` 生成 Abstract,Describe 按类型化 AST 深度优先序自动编号为 `1.n`,定理类生成 `Theorem/Proposition/Lemma` 陈述及显式 `Proof`(Lean declaration+axiom badge+终止符),原人类散文归 Commentary;`literature-attested` 以类型强制携 A12 的 L 引用并投影 author-year-title-source citation,其余三态投影规范 Source 且不携文献元数据。Markdown 与 QuestPDF 使用同一编号、陈述、证明、citation 和 commentary 数据流。红项=缺 kind/statement/provenance、公式字段非 Formula、TextRun 裸 `$`/`\\(`/`\\[` LaTeX 定界符、L/GID 悬空、citation 元数据缺位、DOI 语法或唯一性坏、producer 契约漂移及旧节点残留;Observe=纯文本/Unicode 疑似公式、代码跨度、Lean docstring 公式、DOI 在线解析与标题一致性,Observe 永不使离线硬门出网。定向内容检查使用所选模块的 Lean 声明核验变更文档的 Describe 节点。`DocumentHeader.Anchors` 为 `Anchor` 封闭联合类型,Lean 六行头仍以 `anchors: [string, ...]` 作序列化边界;canonical MD writer 由 first/second 双次序列化断言同进程确定性。`Blueprint/**/*.md` 是 FILEMAP `kind=generated` 的可刷新人读投影,`emit --check` 只作作者 freshness 便利,不进入 CI、admission 或 producer 契约。PDF 经 QuestPDF(钉版,社区条款,许可年检入账)。依赖闸门在 Lean 与 NuGet 两侧共用同一许可/证据原则:Markdig/CSharpMath/MathNet.Symbolics/AngouriMath 未准入(证据闸门),iText7 永拒(AGPL)。现役 `Anchor` 封闭联合仅有两型:文献 `lit/<bibkey>` 与外部 Lean 模块族 `mathlib/{module,decl}/<Lean.Name>`;二者均由 typed parser 强制 ASCII、ordinal 与严格 round-trip。`gict`/`pzg` 的理论卷、章节与编号只作 authoring provenance 注记,不是 Anchor scheme,机器不解析。`spec/<payload>` 在 `Anchor` parser、`AnchorScheme`、`Anchors/` 实现、D5 Lean 头及 Scribe 实例中均无现役定义或实例;其历史意图无法由仓内事实恢复,故记 `open(SPEC-ANCHOR-CLASSIFICATION)`,且在该 open 闭合前不得作为 Anchor 输入。现役 Lean 头成员资格进一步收窄为可由 import 图判定的 `mathlib/module/<Lean.Module>`;`lit` 与 `mathlib/decl` 虽是现役 typed Anchor 形,但 SL-017 对 Lean 头 fail-closed 拒收,其各自现役消费边界见 11.23。外部锚**不设注册表、包目录或 catalog**:依赖权威是 Lean import 图,版本权威是 `lake-manifest.json`,直接依赖声明在 `lakefile.toml`。手维护的 `anchor-catalog.v1.json` 及其 typed manifest 已退役:历史证据精确为 0.51% 覆盖率、198 个被 import 的 mathlib 模块、登记 1 个。任意 Lake-resolved package anchor 泛化为 `open`;仅由独立 harness change 解锁,该 change 必须实现 manifest/lakefile-derived generic external package anchor type/parser、package-to-module resolution、import-closure validation 与 red/green tests。第三方 Lean 依赖现役可机器验证的事实仅为:在 pinned toolchain/mathlib 下可 resolution、现行 build 通过、axiom/sorry closure 不扩张;现行 build 可复用 cache,不等同于 A14 所要求的 clean build 谓词。public source、immutable rev、license compatibility 均为 `open`;其机器谓词落地前不能驱动 automatic admission,且永不委派给人。
 
 **A17.1 Describe 公式溯源(v7.15)** 生产契约为 `StatementFormula: Formula?` 及构造期可判的 `FormulaProvenance∈{hand-authored,lean-derived}`;不存在 `LatexStatement` 类型。`StatementProjectionFixtureLoader.FromLean` 是 `lean-derived` 的唯一构造入口,由 `StatementProjector` 对 Lean declaration 的 kernel `Expr` 生成 Formula;普通 Formula 参数零仪式地标为 `hand-authored`。对每个 `{theorem,proposition,lemma}` 且 statement 为 `LeanDeclarationRef d` 的 Describe,机器执行 `Project(d.Expr)`:若 `Projected(f)`,则 `StatementFormula` 必由 `FromLean(d)` 生成并等于 `f`,否则 SL-023 `Block`;若 `Unprojectable(reason)`,允许手写 Formula,投影器记录该节点的 `open` 与具体原因。此 open 是机器能力边界,不得终止于人审。准入门必须对其已校验源哈希的 candidate Lean report 执行 projection fixture/live-report reconciliation;缺失、陈旧或不一致均 fail-closed。
 
@@ -419,7 +419,7 @@ Metadata access uses bounded, nonblocking coordination scoped to the private adm
 
 **A22 CI 单元作业与 current/delta 契约**
 
-**入口与选工。** 普通检查由 workflow `ci-current.yml` 承担，PR 与 push 各自触发；独立缓存入口见本节缓存契约。主仓运行面向当前检出的 FILEMAP、源码与 Lean/Scribe 检查。工具工程测试、selftest、编译反证与判官的固定样例在工具仓 CI 运行。`detect` 作业从 blobless、sparse 检出读取独立组件 pin 和 `Meta/ci-units.json`，由 `chrono-ci isolate-required-job` 核对候选并列出改动路径，再由 `trureturing-ci-detect` 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 与执行声明初选各单元和 current 子检查，输出命中表和绑定。source 按需核对 Omega 消费影响，修订命中表并重新绑定。后续作业及汇总优先使用修订结果；不使用 GitHub 事件级 `on.paths` 过滤。单元作业以 `if:` 读取命中表，未命中即跳过，不占用 runner。检测校验并按白名单匹配完整改动路径列表，不设路径数量截断。唯一 required check 是始终运行的 `required` 作业：`chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 要求检测成功、按最终选工核对各单元的作业和收据、命中单元成功、未命中单元跳过。required 另要求独立的 rust-verification 成功；身份、对象或输入异常以 exit 2 失败，不能静默免跑。FILEMAP 管路径归属、custody、准入面、symlink 和 Evidence 格式，不声明 CI 选工。
+**入口与选工。** 普通检查由 workflow `ci-current.yml` 承担，PR 与 push 各自触发；独立缓存入口见本节缓存契约。主仓运行面向当前检出的 FILEMAP、源码与 Lean/Scribe 检查。`detect` 作业从 blobless、sparse 检出读取独立组件 pin 和 `Meta/ci-units.json`，由 `chrono-ci isolate-required-job` 核对候选并列出改动路径，再由 `trureturing-ci-detect` 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 与执行声明初选各单元和 current 子检查，输出命中表和绑定。source 按需核对 Omega 消费影响，修订命中表并重新绑定。后续作业及汇总优先使用修订结果；不使用 GitHub 事件级 `on.paths` 过滤。单元作业以 `if:` 读取命中表，未命中即跳过，不占用 runner。检测校验并按白名单匹配完整改动路径列表，不设路径数量截断。唯一 required check 是始终运行的 `required` 作业：`chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 要求检测成功、按最终选工核对各单元的作业和收据、命中单元成功、未命中单元跳过。required 另要求独立的 rust-verification 成功；身份、对象或输入异常以 exit 2 失败，不能静默免跑。FILEMAP 管路径归属、custody、准入面、symlink 和 Evidence 格式，不声明 CI 选工。
 
 PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触发 PR head，第一父 `B=M^1` 只作路径比较和 delta 的数据。普通 push 核对 `HEAD=GITHUB_SHA=event.after`，按完整 `event.before→event.after` 端点差异判 hit。全零 before 时，用固定的 GitHub 事件载荷及其 SHA 比较核验新分支引入的提交范围。只创建 ref 且无引入提交时生成空清单。无法取回非零 before、载荷缺失、截断或不一致、以及缺失改动清单，均在选工阶段失败。schedule/dispatch 同样核对 HEAD 与 GITHUB_SHA。取得所需固定对象后移除 remote 与 remote refs；固定对象及显式网络 URL 仍可达，不宣称完全网络隔离。只执行候选代码，不 checkout、编译或执行 base 判官。
 
@@ -427,7 +427,6 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 | 入口 | 义务 |
 |---|---|
-| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 接受 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 与 `StrataLint.Lean.Tests` 的完整仓库相对项目路径。发行方按锁文件还原依赖并构建测试程序集（locked restore/build）。主仓运行发布的程序集，未指定过滤器时执行该项目的完整测试。`StrataLint.TestEvidence` 只引用 Engineering 与 Runtime，须校验本次生成的 TRX，确认所选测试程序集有实际通过的测试。缺少组件、项目不受支持、使用绝对路径或解决方案路径、无测试匹配、缺失结果、测试失败或触发 infrastructure hang guard 均须非零退出，不回退到 Tools 整包。 |
 | `make selftest` | 执行 selftest 的放行与拒绝判据。 |
 | `make compile-proof PROOF=capability-proof` / `make compile-proof PROOF=banned-api-proof` | Run the [pinned Rust driver](../../../Meta/admission-compile-proof/mise.toml) with .NET SDK 10.0.103. The capability proof requires CS7036 for the missing `metaClear` argument. The banned API proof requires RS0030 at all 27 marked locations. Use a direct or exec-forwarded `dotnet`. A launcher that waits for a separate child can fail if the driver cannot identify that child. |
 | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` | 生成指定模块及其编译依赖的报告。 |
@@ -439,7 +438,7 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 准入程序读取 `Meta/admission-selftest/source.json` 选择治理源码，并按其中的 `inventory_sha256` 核验清单。
 
-`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate`，消费 `Meta/ci-units.json` 的 `CI_UNITS` 与执行声明，运行适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
+`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate`，消费 `Meta/ci-units.json` 的 `CI_UNITS` 与执行声明，运行适用单元、实际子检查和已登记的收据校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make check-fast` 只提供快速 Rust 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
 
 **共用检查边界。** `ci_contract.py` 消费唯一声明，不解释 workflow、不建立影响图或通用调度器。current 的报告适用性、定向目标、源码 delta 范围及编译审计、Fourier source evidence 的选择取同一契约；单元的 project/command、dotnet、lean 与依赖恢复声明也在该契约内，不在本地或 workflow 维护副本。检查所有者输出实际 check id、原始 exit 与解释；普通检查保留实际退出码。超时、取消保留原始退出；前置拒绝门失败时，其守护的后继明确 blocked，不声称已执行，也不等同未适用；已进入阶段中前置满足的独立适用检查继续给出结果，保留原有可达性与退出语义。make 外层仍遵守其原有 0/2，分类诊断以检查所有者输出为准。
 
@@ -463,7 +462,7 @@ current 在定向 Lean 和 Scribe 检查就绪后运行选中的 Fourier source 
 
 hosted 成功单元输出实际执行的 unit id，current 在所选检查成功后输出自身 id；required 同时核对该输出与命中表及 needs 的作业名一致。缺失或错配的成功执行身份也拒绝；本地不生成 NEEDS 或认证远端结果。
 
-current/delta 在谓词级分开，不能用空 changes 或 base=candidate 模拟 current。delta-only 定义域及债务收缩范围保持，包括 SL-029 混面告警与 SL-030/031/032。delta 不合取测试或其它作业的执行证据；合取由 required check `required` 承担。测试拓扑仍检查候选中的生产/测试关系和测试间依赖；工具仓维护测试项目的运行登记。
+current/delta 在谓词级分开，不能用空 changes 或 base=candidate 模拟 current。delta-only 定义域及债务收缩范围保持，包括 SL-029 混面告警与 SL-030/031/032。delta 不合取测试或其它作业的执行证据；合取由 required check `required` 承担。Admission reads project ownership and dependency metadata from the engineering inventory. This inventory does not schedule test projects.
 
 **登记与材料。** `Meta/engineering-projects.json` version 1 严格声明项目 path、assembly、role、include/exclude、references、owner、owned_test_assembly、test_partition、root_namespace、namespace_exclude、global_namespace_exceptions，及顶层 rule_build_inputs。程序集身份、测试归属、Compile 与 namespace 检查按登记消费；历史 reader 只读取自身需要的项目声明，不执行历史程序。不从 MSBuild、目录名称、反射、调用图或 IO 效果推导 CI 选工。
 
@@ -505,11 +504,13 @@ GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建
 | --- | --- |
 | checkout、事件身份核对、选工、Actions cache 下载、校验与解包、工具链安装、NuGet restore、缓存准备及写回运输 | 不计入；仍受各自网络错误处理、元数据请求超时及平台 360m 总上限约束 |
 | judge / fallback Lean producer 的 .NET 编译，报告输入核对、复用判定、capture、prepare、publish，Lake 原生编译与报告生成 | 计入同一剩余余额 |
-| compiled audit 的实际编译及执行、所选 .NET 测试及 TRX 检查、current / delta / Scribe 规则 | 计入同一剩余余额；测试程序内部的夹具构建、restore、安装和挂起防护属于被测执行，保留原 guard，不属于 CI 工具准备 |
+| compiled audit 的实际编译及执行、current / delta / Scribe 规则 | 计入同一剩余余额；测试程序内部的夹具构建、restore、安装和挂起防护属于被测执行，保留原 guard，不属于 CI 工具准备 |
 
-source 在 judge cache 恢复后初始化余额；judge 与命中测试的 NuGet restore 经共享 executor 的准备路径执行，不扣余额，编译 judge 使用 `--no-restore`。continuation 在所选依赖准备前恢复剩余余额，使独立准备失败仍可保留有效输入上的报告 fallback。定向报告准备使用可用的候选 producer DLL，或在编译阶段构建工作树的 producer。工具链安装和缓存下载计入准备阶段。`with-cache-reader` 在原 writer guard 内完成自身嵌套准备后才给实际命令计费，保留冷构建拒绝、原失败与 guard 释放。报告外层 supervisor 在该普通 CI 调用中使用 360m 的准备/计算总上限，实际计算仍扣 120m 余额，其他调用和测试 guard 不改。报告 `reuse` 在 GitHub Actions 下不下载 Release：既有 Release fetch 与 freshness 分支在网络取回前跳过；本地 Release 的既有策略不变。缓存辅助工具的 bootstrap 属于准备；项目与报告编译不能搬到准备阶段。
+source 在 judge cache 恢复后初始化余额；judge 的 NuGet restore 经共享 executor 的准备路径执行，不扣余额，编译 judge 使用 `--no-restore`。continuation 在所选依赖准备前恢复剩余余额，使独立准备失败仍可保留有效输入上的报告 fallback。定向报告准备使用可用的候选 producer DLL，或在编译阶段构建工作树的 producer。工具链安装和缓存下载计入准备阶段。`with-cache-reader` 在原 writer guard 内完成自身嵌套准备后才给实际命令计费，保留冷构建拒绝、原失败与 guard 释放。报告外层 supervisor 在该普通 CI 调用中使用 360m 的准备/计算总上限，实际计算仍扣 120m 余额，其他调用和测试 guard 不改。报告 `reuse` 在 GitHub Actions 下不下载 Release：既有 Release fetch 与 freshness 分支在网络取回前跳过；本地 Release 的既有策略不变。缓存辅助工具的 bootstrap 属于准备；项目与报告编译不能搬到准备阶段。
 
-`ci-unit` 按 project 或所声明锁文件闭包先 restore NuGet，再由同一预算 owner 初始化 job 本地余额文件，用一次 GNU `timeout` 调用包住所选 test/command；`timeout-minutes` 输入为 1..360 的整数，默认 120；相应 canonical .NET 入口使用 `--no-restore`，测试新建项目保留自身 restore 行为。嵌套的计费入口继承外层测试计时，不重复扣费，也不暂停测试计时。普通 PR 和 push 缺少兼容种子时仍构建选中目标。报告阶段沿用 PR 的 `current.report_paths`，目前为 `*`。路径未选中 current 时跳过整个 current；命中 current 的纯理论路径沿用同一准备和定向检查，定向清单没有 Lean 目标时不运行 Lean 构建。
+The `filemap` and `omega-consumer` units in `Meta/ci-units.json` run commands without a .NET project or a NuGet restore.
+
+普通 PR 和 push 缺少兼容种子时仍构建选中目标。报告阶段沿用 PR 的 `current.report_paths`，目前为 `*`。路径未选中 current 时跳过整个 current；命中 current 的纯理论路径沿用同一准备和定向检查，定向清单没有 Lean 目标时不运行 Lean 构建。
 
 平台 360m 上限涵盖准备、计算、上传和清理。独占发布任务中的分片编译与汇总作业各有 360m job 上限。
 
@@ -555,7 +556,7 @@ source 在 judge cache 恢复后初始化余额；judge 与命中测试的 NuGet
 
 [普通 CI](../../../.github/workflows/ci-current.yml) · [编译发布](../../../.github/workflows/cache-release-publish.yml) · [报告发布](../../../.github/workflows/report-release-publish.yml) · [Truth 发布](../../../.github/workflows/truth-release-publish.yml)
 
-**退出与部署。** raw 0 为成功，1 为候选检查失败，2 为输入/基础设施失败，3 只表示 SL-022 保护面变更标注。只有其余义务已通过才可将 3 归一为 workflow 成功；make 配方失败会折叠为 2，报告时保留底层退出码与 Block 列表。缺失报告或无效 TRX 不得成为成功。
+**退出与部署。** raw 0 为成功，1 为候选检查失败，2 为输入/基础设施失败，3 只表示 SL-022 保护面变更标注。只有其余义务已通过才可将 3 归一为 workflow 成功；make 配方失败会折叠为 2，报告时保留底层退出码与 Block 列表。缺失必需报告不得成为成功。
 
 工作流不新增文本形状测试；消费 workflow 的生产逻辑可以使用既有合成夹具。实际事件、候选版本、required 名称、权限、覆盖、缓存与性能必须依 CLAUDE.md §8.12 真跑核验。integration 保持每个原始 PR 的独立复测和稳定条数要求，部署资格与本地实现/测试成功分开报告。产物只保留正式结果、必要实验程序与读数，不保存迁移流水。
 
@@ -639,7 +640,7 @@ recipe(A11)→ `Meta/papergen`(决定论):拉 Blueprint 散文 + **语法生成�
 # 第七部:CI 作业与结果
 
 `ci-current.yml` 的 `detect` 与本地 gate 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 判定命中单元。
-current、FILEMAP、selftest、编译反证与各测试项目分别运行；
+Run `make selftest`, `make compile-proof PROOF=capability-proof` and `make compile-proof PROOF=banned-api-proof` locally.
 `required` 合取实际命中单元的成功与未命中单元的跳过。
 普通 PR 和 push 的 current 使用定向 Lean 目标与 Scribe 输入。整库缓存由独立 producer 刷新。
 作业、缓存和退出契约见 A22；本节不维护第二份作业清单。
@@ -997,10 +998,9 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 核对指定 Lean 模块、utility 输入及 imports / 发射所选 Scribe | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` / `make emit [PATHS=<NUL分隔路径文件>]` |
 | 构建并冻结形式化模块 | `make deposit GID=<gid>` |
 | 摄入、查阅、覆盖或退役理论 atom | 在[理论源仓](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev)运行相应 Make 目标 |
-| 快速 .NET 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
+| 快速 Rust 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
 | 基线到当前工作树的完整增量检查 | `make gate BASE=<40位commit-SHA>` |
 | 完整 .NET 解决方案构建 | 在通过校验的固定源码独立检出中运行 `make -C tools dotnet`。[获取固定源码并构建](../../CONTRIBUTING.md#build-the-managed-tools-solution) |
-| 完整 .NET 解决方案测试 | 从主仓根目录按[全量测试步骤](../../CONTRIBUTING.md#test-the-full-managed-solution)选择当前宿主提交与固定的工具源码，运行整份解决方案。 |
 | 数学门 / 本地 CI 准入流程 | `make test` / `make gate` |
 | 建 PR | `make pr HEAD=<分支> MESSAGE=<消息文件>`（首行为标题；默认自动合并并等 required CI；`AUTO_MERGE=0` 关闭自动合并；`DRAFT=1` 创建草稿后直接返回；`pr-open` 同义） |
 | 等指定 PR 提交的 CI | `make pr-watch PR=<编号> HEAD_SHA=<40位commit-SHA>` |

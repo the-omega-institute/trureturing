@@ -4,7 +4,19 @@
 
 For a complete two-change listing of minimal threshold winners and odd radius at least three, opposite-parity minimizing pairs require at least radius plus five axes.
 
-**Definition 1.1 (Tied pairs in opposite parity classes).**
+**Theorem 1.1 (A bound on nested pairs bounds all opposite parity optima).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.lower_bound_for_opposite_parity_minimal_winner_pairs`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.lower_bound_for_opposite_parity_minimal_winner_pairs` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural weights and quota, a complete two-change listing and odd radius at least three, assume opposite parity optimal pairs exist. Any common lower bound on the axis count that applies to oppositely nested optimal pairs then holds for this listing.
+
+**Definition 1.2 (Tied pairs in opposite parity classes).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.oppositeParityPairsAtCost`
 
@@ -16,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.oppositeParit
 
 Four subsets of the finite numbered axes are minimal winners for given natural weights and quota. The first and third rows and the second and fourth rows form two pairs, both with the given cost at the specified natural radius. The two rows within each pair have the same size parity. These parities differ between the pairs.
 
-**Theorem 1.2 (Opposite-parity optima force a large axis set).**
+**Theorem 1.3 (Opposite-parity optima force a large axis set).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.small_radius_for_opposite_parity_minimal_winner_pairs`
 
@@ -32,6 +44,7 @@ The four-point inequality bounds the sum of the sorted cyclic diagonal costs by 
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.lower_bound_for_opposite_parity_minimal_winner_pairs`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.oppositeParityPairsAtCost`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdPairOptima.small_radius_for_opposite_parity_minimal_winner_pairs`
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)
