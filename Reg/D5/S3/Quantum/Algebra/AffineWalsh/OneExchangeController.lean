@@ -182,15 +182,26 @@ private abbrev arena : Arena where
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
-  exact (by decide : (0 : Word) ≠ 13) (congrArg Prod.snd (law 5 0))
+  have halt : (((compile biTagReference (by decide)).wordTable.get 5).get 0).2 =
+      (13 : Word) := by
+    decide +kernel
+  have conflict : (0 : Word) = 13 := by
+    calc
+      (0 : Word) = (erased.readout () 5 0).2 := rfl
+      _ = _ := congrArg Prod.snd (law 5 0)
+      _ = 13 := halt
+  exact (by decide : (0 : Word) ≠ 13) conflict
 
 private theorem actual_depends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
   refine ⟨0, 0, 3, ?_⟩
-  change controlWords 0 0 ≠ controlWords 0 3
-  rw [controlWords_eq_table, controlWords_eq_table]
-  decide +kernel
+  intro same
+  have different : ((compile biTagReference (by decide)).wordTable.get 0).get 0 ≠
+      ((compile biTagReference (by decide)).wordTable.get 0).get 3 := by
+    decide +kernel
+  apply different
+  exact (controlWords_eq_table 0 0).symm.trans (same.trans (controlWords_eq_table 0 3))
 
 def family : Registration arena (type_of% @controlWords_eq_table) where
   actual := actual
