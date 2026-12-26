@@ -150,7 +150,7 @@
     {"path": "D5/X_Assumptions/REGISTRY.md", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "D5/X_Frontier/HeartsAuthorizations.md", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Directory.Build.props", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": []},
-    {"path": "Directory.Packages.props", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": []},
+    {"path": "Directory.Packages.props", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Evidence/D5/S1/Words/BasePhiNegativePrefixTrident.result.json", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case119/Formula.result.json", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case119/Trace.result.json", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
