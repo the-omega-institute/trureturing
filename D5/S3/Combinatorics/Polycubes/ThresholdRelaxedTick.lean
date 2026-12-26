@@ -10,6 +10,7 @@ import D5.S3.Combinatorics.Polycubes.ThresholdPairOptima
 import D5.S3.Combinatorics.Polycubes.ThresholdPairCarriers
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
 import D5.S3.Combinatorics.Polycubes.IntervalHeightDual
+import Mathlib.Algebra.Order.Floor.Ring
 
 /-! Two-change threshold covers preserve the floored tick for odd r ≥ 3 and k ≤ r + 4. -/
 

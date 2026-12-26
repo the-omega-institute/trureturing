@@ -7,6 +7,7 @@
    digest: The two-change restriction and threshold weights constrain equal and nested optimal pair carriers. -/
 
 import D5.S3.Combinatorics.Polycubes.IntervalThresholdObstruction
+import Mathlib.Data.Finset.Card
 
 /-! The two-change restriction and threshold weights constrain equal and nested optimal pair carriers. -/
 
