@@ -4,7 +4,21 @@
 
 Two interval linear programs recover the grouped integer score on a two-change row path.
 
-**Theorem 1.1 (Two height residues recover the exact grouped maximin score).**
+**Theorem 1.1 (Binary interval columns imply total unimodularity).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalGroupedScore.all_interval_cols_tu`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/IntervalGroupedScore.all_interval_cols_tu` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Alexander Schrijver (2017). *A Course in Combinatorial Optimization*. URL: <https://homepages.cwi.nl/~lex/files/dict.pdf>.
+
+*Commentary.*
+
+In each column the entries are zero or one and the ones are consecutive in the finite row order. Every square minor then has determinant zero, one or minus one. This is the interval-matrix argument of Corollary 8.4c with the interval convention transposed.
+
+**Theorem 1.2 (Two height residues recover the exact grouped maximin score).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalGroupedScore.grouped_best_eq_residue_max`
 
@@ -26,6 +40,7 @@ When the original offsets agree modulo four, the translated offsets still agree 
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalGroupedScore.all_interval_cols_tu`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalGroupedScore.grouped_best_eq_residue_max`
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)
