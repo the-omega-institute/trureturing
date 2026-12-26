@@ -384,7 +384,6 @@
     {"path": "Meta/research-deposit-ledger/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/research-deposit/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/research-header-check/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
-    {"path": "Meta/research-renderer-corpus/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/research-seat-attempt/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": []},
     {"path": "Meta/research-worktree/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},
     {"path": "Meta/review-briefs/mise.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
