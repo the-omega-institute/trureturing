@@ -73,6 +73,9 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
                 "The leftward marker read starts a rightward scan, adds two zeros, marks the "
                 + "selected production cells as processed and restores the original delimited "
                 + "data region on its leftward return."),
+            Result("print-separator-cycle", "print_separator_cycle", "Return after appending a separator",
+                "The second printing branch appends a separator followed by a zero. The return "
+                + "preserves the full old data region and stops at the green marker on its left."),
             Result("terminal-print-return", "terminal_print_return", "Preserve the delimited terminal region",
                 "When the rightward pass starts just to the right of the left sentinel, the "
                 + "return scan restores every marked bit and delimiter. The resulting tape "

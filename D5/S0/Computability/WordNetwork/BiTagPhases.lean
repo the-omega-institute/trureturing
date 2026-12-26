@@ -83,11 +83,7 @@ private theorem step_equivalent {a b c : Configuration}
   change qa = qb at same
   subst qb
   change ta.Equivalent tb at tape
-  unfold Complexity.step at hs ⊢
-  change ((match biTagReference.code qa ta.read with
-    | .halt flag => Sum.inl (flag, ta)
-    | .step a d q => Sum.inr ⟨q, (ta.write a).move d⟩) :
-      (Bool × Complexity.Tape) ⊕ Configuration) = Sum.inr c at hs
+  simp only [Complexity.step] at hs ⊢
   rw [← tape.read]
   cases op : biTagReference.code qa ta.read with
   | halt flag => simp [op] at hs
@@ -542,8 +538,17 @@ private theorem restore_markedRightLetter (symbols : List Complexity.Symbol)
   | cons a rest ih =>
     have head := valid a List.mem_cons_self
     have tail : soundEdge rest := fun x hx => valid x (List.mem_cons_of_mem a hx)
-    rcases head with rfl | rfl <;>
-      simp [printLeftLetter, markedRightLetter, b, g, sep, ih tail]
+    rw [List.map_cons, ih tail]
+    rcases head with rfl | rfl <;> rfl
+
+private theorem recover_right_marks (symbols : List Complexity.Symbol)
+    (valid : soundEdge symbols) :
+    (symbols.reverse.map markedRightLetter).reverse.map printLeftLetter = symbols := by
+  have reverseMarked :
+      (symbols.reverse.map markedRightLetter).reverse = symbols.map markedRightLetter := by
+    rw [← List.map_reverse, List.reverse_reverse]
+  rw [reverseMarked, List.map_map]
+  exact restore_markedRightLetter symbols valid
 
 /-- One complete return through a three-green marker appends two bits to
 the data and restores the old data symbols under the same left scan. -/
@@ -573,8 +578,47 @@ theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
     cases xs <;> rfl
   have restore := print_left_prefix marked left b [b, b] (markedRightLetter_scannable region clean)
   have path := afterMoves_add (afterMoves_add (afterMoves_add enter scan) (turn marked)) restore
-  simpa [marked, region, List.reverse_map, List.reverse_reverse, List.map_map,
-    Function.comp_def, restore_markedRightLetter _ clean] using path
+  have recover : marked.reverse.map printLeftLetter = region := recover_right_marks region clean
+  have length : marked.length = region.length := by simp [marked]
+  rw [recover, length] at path
+  simpa only [region, List.cons_append] using path
+
+/-- The separator branch costs one additional right-edge transition and
+one fewer transition to start the leftward return. It restores the same
+data region, with a separator and a zero appended. -/
+theorem print_separator_cycle (data left : List Complexity.Symbol)
+    (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep)
+    (valid : soundEdge data) :
+    afterMoves (4 + ((b :: b :: marker :: data).length + 3) +
+      (b :: b :: marker :: data).length)
+        ⟨2, ⟨g :: g :: b :: left, marker :: (data ++ [.blank])⟩⟩ =
+      some ⟨2, ⟨left, g :: b :: b :: marker :: (data ++ [sep, b])⟩⟩ := by
+  let region := b :: b :: marker :: data
+  have clean : soundEdge region := by
+    intro a ha
+    simp only [region, List.mem_cons] at ha
+    rcases ha with rfl | rfl | rfl | ha
+    · exact Or.inl rfl
+    · exact Or.inl rfl
+    · exact hm
+    · exact valid a ha
+  let marked := region.reverse.map markedRightLetter
+  have enter := print_marker_select left (data ++ [.blank]) marker hm true
+  have scan := right_scan_writes_separator region (g :: left) clean
+  rw [scanRightLeft_eq region _ clean] at scan
+  have turn (xs : List Complexity.Symbol) :
+      (match xs ++ g :: left with
+      | [] => (⟨2, ⟨[], [.blank, sep, b]⟩⟩ : Configuration)
+      | a :: rest => ⟨2, ⟨rest, [a, sep, b]⟩⟩) =
+        printLeftStart xs left g [sep, b] := by
+    cases xs <;> rfl
+  rw [turn] at scan
+  have restore := print_left_prefix marked left g [sep, b] (markedRightLetter_scannable region clean)
+  have path := afterMoves_add (afterMoves_add enter scan) restore
+  have recover : marked.reverse.map printLeftLetter = region := recover_right_marks region clean
+  have length : marked.length = region.length := by simp [marked]
+  rw [recover, length] at path
+  simpa only [region, List.cons_append] using path
 
 /-- If there is no further production marker, the right printing pass
 and its left return preserve the complete delimited data region up to
@@ -594,8 +638,10 @@ theorem terminal_print_return (symbols left : List Complexity.Symbol)
   rw [run_after_moves _ (afterMoves_add scan (enter marked))]
   have finish := halt_after_print_prefix marked left [b, b]
     (markedRightLetter_scannable symbols valid)
-  simpa [marked, List.reverse_map, List.reverse_reverse, List.map_map, Function.comp_def,
-    restore_markedRightLetter symbols valid] using finish
+  have recover : marked.reverse.map printLeftLetter = symbols := recover_right_marks symbols valid
+  have length : marked.length = symbols.length := by simp [marked]
+  rw [recover, length] at finish
+  exact finish
 
 /-- The special second-letter length has residue five, but it is
 strictly below the genuine terminal marker even for the largest letter. -/
