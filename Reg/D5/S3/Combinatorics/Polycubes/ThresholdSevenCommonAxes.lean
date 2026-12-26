@@ -324,6 +324,79 @@ def companionRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   options := #[]
 
 
+private abbrev smallerWitnessArena : Arena where
+  signature := signature
+  Law T := ∀ {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ} (rows : Fin (n + 1) → Finset (Fin k))
+    (_ : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (_ : ∀ j, T.readout () n (changes (fun i c => decide (c ∈ rows i)) j) ≤ 2)
+    {A B C D K : Finset (Fin k)} {t : Fin k}
+    (_ : B ∩ D = K) (_ : B ∪ D = univ) (_ : t ∉ K)
+    (_ : A ∩ C = insert t K) (_ : A.card = K.card + 2) (_ : K.card + 2 < C.card)
+    (_ : A.card % 2 = C.card % 2)
+    (_ : B.card % 2 ≠ A.card % 2) (_ : D.card % 2 ≠ A.card % 2)
+    (_ : minimalWinner w q A) (_ : minimalWinner w q B)
+    (_ : minimalWinner w q C) (_ : minimalWinner w q D)
+    (_ : ∀ U V, minimalWinner w q U → minimalWinner w q V →
+      k + r * K.card ≤ carrierCost r U V), False
+
+private theorem smaller_witness_matches_source
+    (T : Realization signature)
+    (observe : ∀ (n : ℕ) (indices : Finset (Fin n)), T.readout () n indices = indices.card) :
+    smallerWitnessArena.Law T ↔ (type_of% @smaller_witness_at_a_common_core) := by
+  simp only [observe]
+
+private theorem rejects_smaller_witness_relaxation : ¬ smallerWitnessArena.Law relaxedReadout := by
+  intro law
+  apply rejects_companion_relaxation
+  intro k n r w q rows complete changes A B C D K t core cover tK meet aSize cSize
+    bOdd dOdd mA mB mC mD lower
+  exact law rows complete changes core cover tK meet aSize (by omega) (by omega)
+    bOdd dOdd mA mB mC mD lower
+
+def smallerWitnessChanges : Registration smallerWitnessArena (type_of% @smaller_witness_at_a_common_core) where
+  actual := actualReadout
+  bridge := (smaller_witness_matches_source actualReadout (fun _ _ => rfl)).symm
+  variation := ⟨(smaller_witness_matches_source actualReadout (fun _ _ => rfl)).mpr
+    (@smaller_witness_at_a_common_core), relaxedReadout, rejects_smaller_witness_relaxation⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rejects_smaller_witness_relaxation
+  dependence := columnChanges.dependence
+
+def smallerWitnessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@smaller_witness_at_a_common_core) (Realization signature) Unit Unit where
+  unitName := Lean.Name.str
+    `D5.S3.Combinatorics.Polycubes.ThresholdSevenCommonAxes.smaller_witness_at_a_common_core
+    "__information_unit"
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.ThresholdSevenCommonAxes.smallerWitnessChanges
+  realizationSource := none
+  generated := false
+  arena := .source ⟨smallerWitnessArena⟩
+  objectArena := .source ⟨smallerWitnessArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source smallerWitnessArena ⟨smallerWitnessChanges⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ indices => indices.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.ThresholdSevenCommonAxes
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "domain",
+        "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
 /-- The ten-axis witness also has opposite-parity minimizing pairs when it is listed without a change bound. -/
 theorem relaxed_seven_axis_optima :
     ∃ (w : Fin 10 → ℕ) (q target n : ℕ) (rows : Fin (n + 1) → Finset (Fin 10)),

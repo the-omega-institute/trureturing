@@ -182,7 +182,7 @@ private theorem nested_eight_excluded {k n r : ℕ} {w : Fin k → ℕ} {q targe
     exact eleven_axis_two_gained_axes_excluded rows complete bound
       minimum' gCore cover meet gt gx tx sizeA sizeC bOdd dOdd mA mB mC mD
 
-private theorem eight_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
+theorem eight_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
     (rows : Fin (n+1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)

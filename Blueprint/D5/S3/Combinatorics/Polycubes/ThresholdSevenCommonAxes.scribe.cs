@@ -11,6 +11,11 @@ internal sealed class ThresholdSevenCommonAxesDocument : IScribeDocumentDefiniti
         "Threshold exchanges constrain ties when the covering anchors share two axes.",
         H("Covering threshold anchors with two common axes"),
         Blocks(
+            Describe.Lean(DescribeId.Create("smaller-witness-at-a-common-core"),
+                DeclarationHandle.Create(Module + ".smaller_witness_at_a_common_core"),
+                H("A singleton private part at a shared core"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let two minimal winning anchors cover k axes and share K. A minimal winner of size |K|+2 and a larger minimal winner of the same row-size parity intersect in K and one additional axis. If both anchors have the opposite parity and all minimal-winner pairs cost at least k+r|K|, the witnesses cannot occur."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("two-common-axes-obstruction"),
                 DeclarationHandle.Create(Module + ".two_common_axes_obstruction"),
                 H("Two shared anchor axes exclude opposite-parity minimizing pairs"),
@@ -52,6 +57,7 @@ internal sealed class ThresholdSevenCommonAxesDocument : IScribeDocumentDefiniti
                     "Their common row-size parity cannot be opposite to the parities of both anchors."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoveringExchanges")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber")),

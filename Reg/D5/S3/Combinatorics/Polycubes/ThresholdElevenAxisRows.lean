@@ -207,5 +207,22 @@ def changeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   familyRecord := none
   options := #[]
 
+
+/-- The complete eleven-axis threshold listing used for the relaxed two-gain law. -/
+theorem relaxed_two_gain_pair :
+    ∃ (w : Fin 11 → ℕ) (q n : ℕ) (rows : Fin (n+1) → Finset (Fin 11))
+      (A B C D : Finset (Fin 11)) (g t x : Fin 11),
+      (∀ S, minimalWinner w q S ↔ ∃ i, rows i = S) ∧
+      minimalWinner w q A ∧ minimalWinner w q B ∧ minimalWinner w q C ∧ minimalWinner w q D ∧
+      B ∩ D = {g} ∧ B ∪ D = univ ∧ t ∉ ({g} : Finset (Fin 11)) ∧
+      x ∉ ({g} : Finset (Fin 11)) ∧ t ≠ x ∧ A ∩ C = insert t (insert x {g}) ∧
+      A.card = 4 ∧ C.card = 4 ∧ B.card % 2 = 1 ∧ D.card % 2 = 1 ∧
+      (∀ S T, minimalWinner w q S → minimalWinner w q T → 14 ≤ carrierCost 3 S T) := by
+  obtain ⟨n,rows,complete⟩ := relaxed_listing
+  exact ⟨w,43,n,rows,A,B,C,D,g,0,1,complete,sample_A,sample_B,sample_C,sample_D,
+    by decide +kernel,by decide +kernel,by decide,by decide,by decide,by decide +kernel,
+    by decide +kernel,by decide +kernel,by decide +kernel,by decide +kernel,
+    fun _ _ mS mT => pair_minimum mS.1 mT.1⟩
+
 end
 end Reg.D5.S3.Combinatorics.Polycubes.ThresholdElevenAxisRows
