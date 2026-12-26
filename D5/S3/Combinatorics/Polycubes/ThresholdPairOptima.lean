@@ -30,10 +30,6 @@ private theorem carrierOverlap_comm_left {k : ℕ} (A C B D : Finset (Fin k)) :
     carrierOverlap A C B D = carrierOverlap C A B D := by
   simp only [carrierOverlap, union_comm A C, inter_comm A C]
 
-private theorem carrierOverlap_comm_right {k : ℕ} (A C B D : Finset (Fin k)) :
-    carrierOverlap A C B D = carrierOverlap A C D B := by
-  simp only [carrierOverlap, union_comm B D, inter_comm B D]
-
 private theorem carrierOverlap_comm_pairs {k : ℕ} (A C B D : Finset (Fin k)) :
     carrierOverlap A C B D = carrierOverlap B D A C := by
   simp only [carrierOverlap, inter_comm (A ∪ C) (B ∪ D), inter_comm (A ∩ C) (B ∩ D)]
