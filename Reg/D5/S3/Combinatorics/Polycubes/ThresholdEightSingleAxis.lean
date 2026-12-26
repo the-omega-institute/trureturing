@@ -191,5 +191,26 @@ def changeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   familyRecord := none
   options := #[]
 
+
+/-- The complete eleven-axis sample used when relaxing its column-change bound. -/
+theorem relaxed_eleven_axis_pair :
+    ∃ (w : Fin 11 → ℕ) (q n : ℕ) (rows : Fin (n+1) → Finset (Fin 11))
+      (A B C D : Finset (Fin 11)) (g t : Fin 11),
+      (∀ S, minimalWinner w q S ↔ ∃ i, rows i = S) ∧
+      minimalWinner w q A ∧ minimalWinner w q B ∧ minimalWinner w q C ∧ minimalWinner w q D ∧
+      B ∩ D = {g} ∧ B ∪ D = univ ∧ t ≠ g ∧ A ∩ C = {g,t} ∧
+      A.card = 5 ∧ C.card = 5 ∧ B.card = 6 ∧ D.card = 6 ∧
+      carrierCost 3 A C = 14 ∧
+      (∀ S T, minimalWinner w q S → minimalWinner w q T → 14 ≤ carrierCost 3 S T) ∧
+      ({1,5,6} : Finset (Fin 11)) ⊆ A \ C ∧
+      ({2,7,8} : Finset (Fin 11)) ⊆ C \ A ∧
+      (1 : Fin 11) ∈ B ∧ (2 : Fin 11) ∈ B ∧
+      (5 : Fin 11) ∉ B ∧ (6 : Fin 11) ∉ B ∧ (7 : Fin 11) ∉ B ∧ (8 : Fin 11) ∉ B ∧
+      ({g,t} : Finset (Fin 11)) ⊆ B := by
+  obtain ⟨n,rows,complete⟩ := relaxed_listing
+  refine ⟨w,17,n,rows,A,B,C,D,g,0,complete,sample_A,sample_B,sample_C,sample_D,
+    ?_,?_,?_,?_,?_,?_,?_,?_,?_,fun _ _ mS mT => pair_minimum mS.1 mT.1,?_⟩
+  all_goals decide +kernel
+
 end
 end Reg.D5.S3.Combinatorics.Polycubes.ThresholdEightSingleAxis

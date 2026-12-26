@@ -197,7 +197,7 @@ private theorem core_small_companion {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
         first | exact (ne rfl).elim | exact noCA.1 | exact noCA.2 |
           exact noWA.1 | exact noWA.2 | exact noWC | exact noCW
 
-private theorem smaller_witness_at_a_common_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
+theorem smaller_witness_at_a_common_core {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
