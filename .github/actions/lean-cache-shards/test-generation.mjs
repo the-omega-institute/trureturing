@@ -876,59 +876,52 @@ esac
   assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
 });
 
-test('truth publication follows the completed release on protected dev and keeps its first pin', async t => {
-  const { root, env } = await fixture(t);
-  const pinned = 'b'.repeat(40);
-  const marker = join(root, 'marker.json');
-  const ref = 'refs/heads/lean-modules-published-report';
-  const outputs = join(root, 'outputs');
-  const version = 'lean-modules-' + pinned + '-report';
-  const report = JSON.stringify({ schema: 'lean-module-shards-v1', version, source: pinned,
-    kind: 'report', compiler_version: 'lean-modules-' + pinned });
-  await writeFile(join(root, 'index.json'), report);
-  await writeFile(join(root, 'release.json'), JSON.stringify({ tag_name: version, draft: false, prerelease: false,
-    assets: [{ id: 123, state: 'uploaded', name: 'index.json', size: Buffer.byteLength(report),
-      digest: 'sha256:' + createHash('sha256').update(report).digest('hex') }] }));
+for (const [scenario, rejection] of [
+  ['missing', /expected one live pin report-pin-current-7/],
+  ['corrupt', /generation pin digest mismatch/],
+]) test('Truth recovers from a ' + scenario + ' Report pin without binding an unsaved source', async t => {
+  const { root, env, requests } = await fixture(t);
+  const entry = fileURLToPath(new URL('../../scripts/truth-mirror.py', import.meta.url));
+  await writeFile(join(root, 'selection.json'), JSON.stringify({ source: '', parent_run: null }));
+  const zipped = spawnSync('python3', ['-I', '-m', 'zipfile', '-c', 'pin.zip', 'selection.json'],
+    { cwd: root, encoding: 'utf8' });
+  assert.equal(zipped.status, 0, zipped.stderr);
+  const archive = await readFile(join(root, 'pin.zip'));
+  for (const phase of ['backlog', 'current']) {
+    const artifact = { name: 'report-pin-' + phase + '-7', id: phase === 'backlog' ? 11 : 12,
+      expired: false, workflow_run: { id: 7, head_branch: 'dev' }, size_in_bytes: archive.length,
+      digest: 'sha256:' + createHash('sha256').update(archive).digest('hex') };
+    await writeFile(join(root, phase), JSON.stringify({ artifacts: [artifact] }));
+  }
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
+set -eu
 case "$*" in
-  *actions/runs/7/artifacts*) cat artifacts.json ;;
-  *git/matching-refs/heads/lean-modules-published-report) cat marker.json ;;
-  *git/matching-refs/tags/lean-modules-*) cat tag-refs.json ;;
-  *releases/tags/lean-modules-*) cat release.json ;;
-  *releases/assets/123) cat index.json ;;
-  *branches/dev*) echo '{"protected":true,"commit":{"sha":"${pinned}"}}' ;;
-  'run download 7 '*) echo '${pinned}' > pin/source ;;
+  *actions/runs/7/artifacts*name=report-pin-backlog-7*) cat backlog ;;
+  *actions/runs/7/artifacts*name=report-pin-current-7*) cat current ;;
+  *actions/artifacts/11/zip|*actions/artifacts/12/zip) echo "$*" >> requests; cat pin.zip ;;
   *) exit 2 ;;
 esac
 `, { mode: 0o755 });
-  const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
-  const invoke = (name, attempt = '1') => spawnSync('python3', ['-B', command, '--published', 'report'], {
-    cwd: root, encoding: 'utf8', env: { ...env, GITHUB_EVENT_NAME: name,
-      GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: attempt, GITHUB_OUTPUT: outputs },
-  });
-  await writeFile(join(root, 'artifacts.json'), '{"artifacts":[]}');
-  await writeFile(join(root, 'tag-refs.json'), '[]');
-  await writeFile(marker, JSON.stringify([{ ref: ref + '-old', object: { sha: pinned } }]));
-  const absent = invoke('schedule');
-  assert.equal(absent.status, 0, absent.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=\nupload=false\n');
-  await rm(outputs);
-  await writeFile(join(root, 'tag-refs.json'), JSON.stringify([{ ref: 'refs/tags/' + version,
-    object: { type: 'commit', sha: pinned } }]));
-  await writeFile(marker, JSON.stringify([{ ref, object: { sha: pinned } }]));
-  for (const name of ['schedule', 'workflow_run', 'workflow_dispatch']) {
-    const result = invoke(name);
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(await readFile(outputs, 'utf8'), `source=${pinned}\nupload=true\n`);
-    await rm(outputs);
-  }
-  await writeFile(marker, JSON.stringify([{ ref, object: { sha: 'bad-source' } }]));
-  assert.match(invoke('schedule').stderr, /lowercase 40-hex string/);
-  await rm(marker);
-  await writeFile(join(root, 'artifacts.json'), '{"artifacts":[{"name":"generation-pin-7","expired":false}]}');
-  const resume = invoke('schedule', '2');
-  assert.equal(resume.status, 0, resume.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), `source=${pinned}\nupload=false\n`);
+  const select = () => spawnSync('python3', ['-I', entry, 'generations'], { cwd: root, encoding: 'utf8',
+    env: { ...env, REPORT_RUN: '7', GITHUB_RUN_ID: '9', GITHUB_RUN_ATTEMPT: '1' } });
+  const saved = join(root, 'pin/sources.json');
+  const current = await readFile(join(root, 'current'));
+  const broken = JSON.parse(current);
+  if (scenario === 'missing') broken.artifacts.length = 0;
+  else broken.artifacts[0].digest = 'sha256:' + '0'.repeat(64);
+  await writeFile(join(root, 'current'), JSON.stringify(broken));
+  const rejected = select();
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, rejection);
+  await assert.rejects(readFile(saved), { code: 'ENOENT' });
+  await assert.rejects(readFile(env.GITHUB_OUTPUT), { code: 'ENOENT' });
+  await writeFile(join(root, 'current'), current);
+  const recovered = select();
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.deepEqual(JSON.parse(await readFile(saved, 'utf8')), []);
+  assert.equal(await readFile(env.GITHUB_OUTPUT, 'utf8'), 'source=\nsource_index=\nolder=\nolder_index=\nupload=true\n');
+  const reads = (await requests()).trim().split('\n').map(line => line.split('/').at(-2));
+  assert.deepEqual(reads, scenario === 'missing' ? ['11', '11', '12'] : ['11', '12', '11', '12']);
 });
 
 test('the report publisher pins the latest compatible compiler release and reuses its pin on retry', async t => {
@@ -1694,7 +1687,7 @@ test('release deployments follow the pinned source through cancellation, retry a
       head_repository: { full_name: fullName }, created_at };
     const rows = [], statuses = [];
     const attempts = new Map();
-    let recoveryJob = environment === 'cache-release' ? 'publish / coordinate' : 'publish';
+    let recoveryJob = environment === 'cache-release' ? 'publish / coordinate' : 'older-publish';
     const writerDescription = environment === 'cache-release' ? name + ' (writer v2)' : name;
     let loseResponse = environment === 'cache-release';
     const api = {
@@ -1794,10 +1787,21 @@ test('release deployments follow the pinned source through cancellation, retry a
     await write();
     assert.equal(rows.length, 6);
     if (environment === 'truth-release') {
+      await assert.rejects(track(github, context, ''), /invalid release deployment source/);
+      for (const eventName of ['schedule', 'workflow_dispatch']) {
+        await assert.rejects(track(github, { ...context, eventName }, source), /protected publisher/);
+      }
       const jobs = { pin: { result: 'success' }, build: { result: 'success', outputs: { existing: 'release' } },
         publish: { result: 'skipped' } };
       await track(github, context, source, jobs);
       assert.equal(statuses.at(-1).state, 'success');
+      for (const result of ['cancelled', 'failure', 'success']) {
+        context.runId++;
+        const final = { result: result === 'success' ? 'success' : 'skipped' };
+        await track(github, context, source, { pin: {result: 'success', outputs: {older: 'b'.repeat(40)}},
+          'older-build': {result: 'success'}, 'older-publish': {result}, build: final, publish: final });
+        assert.equal(statuses.at(-1).state, result === 'cancelled' ? 'error' : result);
+      }
     }
     if (environment === 'cache-release') {
       attempts.set(id + '/6', { ...run, run_attempt: 6, status: 'completed', conclusion: 'failure' });
@@ -1842,6 +1846,6 @@ test('release deployments follow the pinned source through cancellation, retry a
     }
     process.env.GITHUB_REF_PROTECTED = 'false';
     await assert.rejects(write(), /protected publisher/);
-    assert.equal(rows.length, environment === 'cache-release' ? 16 : 6);
+    assert.equal(rows.length, environment === 'cache-release' ? 16 : 9);
   }
 });

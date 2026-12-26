@@ -105,6 +105,37 @@ class ReportReaderTest(unittest.TestCase):
         self.assertEqual([asset for tag, asset in calls if asset.endswith("-report") and tag != self.tag],
                          ["mixed.tar.gz-report", "added.tar.gz-report"])
 
+    def test_module_map_includes_reuse_and_changes_but_no_removed_rows(self):
+        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
+        inventory = self.root / "modules.json"
+        reader.read_reports(self.root.as_uri(), self.current, self.destination, base_directory=self.base,
+                            previous=self.release, inventory=inventory, index_digest=digest)
+        self.assertEqual(json.loads(inventory.read_bytes()),
+                         {n: n + ".lean" for n in ("Added", "Changed", "Moved", "Same")})
+
+    def test_inventory_requires_bound_digest_and_complete_download(self):
+        inventory = self.root / "modules.json"
+        for digest in (None, "sha256:" + "0" * 64):
+            with self.assertRaisesRegex(ValueError, "generation pin"):
+                reader.read_reports(self.root.as_uri(), self.current, self.destination,
+                                    inventory=inventory, index_digest=digest)
+            self.assertFalse(inventory.exists())
+        self.index["shards"]["mixed"]["sha256"] = "0" * 64
+        self.write_index(self.current, self.index)
+        digest = "sha256:" + hashlib.sha256((self.root / self.current / "index.json").read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "differs from the index"):
+            reader.read_reports(self.root.as_uri(), self.current, self.destination,
+                                inventory=inventory, index_digest=digest)
+        self.assertFalse(inventory.exists())
+
+    def test_inventory_rejects_ambiguous_and_empty_names(self):
+        self.assertEqual(reader.module_inventory(dict(targets={"D5.A": {}})), {"D5.A": "D5/A.lean"})
+        for name in ("", "..", "A..B", "D5/A", "x\\y", "A\0B", ".A", "A."):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "module name"):
+                reader.module_inventory(dict(targets={name: {}}))
+        with self.assertRaisesRegex(ValueError, "empty"):
+            reader.module_inventory(dict(targets={}))
+
     def test_all_keys_reused_in_new_source(self):
         self.write_index(self.old, self.index)
         _, calls = self.read(self.release)
@@ -247,18 +278,36 @@ class ReportReaderTest(unittest.TestCase):
         expected = dict(expected, source_commit="a"*40)
         unrelated = dict(unrelated, source_commit="b"*40)
         compare = self.enterContext(patch.object(reader, "gh_read", side_effect=[
-            b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"ahead"}', b'{"status":"behind"}',
+            b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"behind"}', b'{"status":"behind"}',
         ]))
         with patch.object(reader, "history_query", side_effect=pages) as query:
             self.assertEqual(reader.select_release("owner/repo", "d"*40), (expected, None))
             self.assertEqual(query.call_args_list[1].kwargs, {"endCursor": "p2"})
             self.assertEqual(compare.call_args.args[-1], f"repos/owner/repo/compare/{'a'*40}...{'d'*40}?per_page=1")
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (None, expected))
+            self.assertEqual(reader.select_release("owner/repo", "d"*40), (None, None))
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "b"*40, retry=True), (None, unrelated))
+            self.assertEqual(reader.select_release("owner/repo", "b"*40), (None, unrelated))
         with patch.object(reader, "history_query", side_effect=pages):
             self.assertEqual(reader.select_release("owner/repo", "a"*40), (None, expected))
+
+    def test_pending_mirror_reenters_verification_without_becoming_an_input(self):
+        pending = dict(source_commit="b" * 40, description=reader.PENDING)
+        accepted = dict(source_commit="a" * 40)
+        with patch.object(reader, "source_history", return_value=[pending, accepted]), \
+                patch.object(reader, "compare_sources", return_value="ahead"):
+            self.assertEqual(reader.select_release("owner/repo", "b" * 40), (None, pending))
+            self.assertEqual(reader.select_release("owner/repo", "c" * 40), (accepted, None))
+
+    def test_history_stops_at_the_confirmed_cutover(self):
+        rows = [dict(tagName=name) for name in ("new", reader.CADENCE_BASE, "archival")]
+        with patch.object(reader, "published_truth_releases", return_value=rows), \
+                patch.object(reader, "release_source", side_effect=lambda _, row: row["tagName"]) as read:
+            actual = list(reader.source_history("owner/repo", through=reader.CADENCE_BASE))
+            self.assertEqual([r["source_commit"] for r in actual], ["new", reader.CADENCE_BASE])
+            self.assertEqual(read.call_count, 2)
+            with self.assertRaisesRegex(ValueError, "cutover"):
+                list(reader.source_history("owner/repo", through="missing"))
 
     def test_record_overrides_description_and_tag_target(self):
         release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source},

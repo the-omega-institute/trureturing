@@ -20,6 +20,10 @@ REPORT_TAG = re.compile(r"lean-modules-([0-9a-f]{40})-report")
 REPORT_ASSET_TAG = re.compile(REPORT_TAG.pattern + r"(?:-part-([2-9]|[1-9][0-9]+))?")
 PUBLICATION = "truth-release-publication.v1.json"
 TRUTH_TAG = r"truth-release-([0-9a-f]{64})"
+PENDING = "<!-- truth-public-admission-pending -->"
+# Last confirmed publication when Report-driven catch-up was introduced.
+# Earlier Reports stay archival. The record, not the tag target, gives the base.
+CADENCE_BASE = "truth-release-b816f24b3df9d435e423276681801851a04962ddbbdcddaa775c219f564eb937"
 OID = r"[0-9a-f]{40}"
 # Only the row assembler and Blueprint index builder read predecessor data.
 REUSE_FILES = {PUBLICATION, "raw-lean-report.json", "blueprint-index.v1.json"}
@@ -84,7 +88,7 @@ def published_truth_releases(repository):
         repository(owner: $owner, name: $name) {
           releases(first: 100, after: $endCursor) {
             nodes {
-              tagName publishedAt isPrerelease isDraft
+              tagName publishedAt isPrerelease isDraft description
               releaseAssets(first: 4) { nodes { name size digest } }
             }
             pageInfo { hasNextPage endCursor }
@@ -136,9 +140,14 @@ def release_source(repository, release):
         return publication_source(tag, json.loads(path.read_bytes()))
 
 
-def source_history(repository):
+def source_history(repository, *, through=None):
     # Preserve publication order while fetching only small records in bounded batches.
     releases = published_truth_releases(repository)
+    if through:
+        end = next((i for i, row in enumerate(releases) if row["tagName"] == through), None)
+        if end is None:
+            raise ValueError("missing Truth publication at the Report cutover")
+        releases = releases[:end + 1]
     with ThreadPoolExecutor(max_workers=6) as pool:
         for start in range(0, len(releases), 12):
             batch = releases[start:start + 12]
@@ -154,26 +163,23 @@ def compare_sources(repository, base, head):
     return json.loads(body)["status"]
 
 
-def select_release(repository, source, *, retry=False):
+def select_release(repository, source, *, through=None):
     if not re.fullmatch(OID, source):
         raise ValueError("invalid pinned Truth source")
     releases = []
-    for release in source_history(repository):
+    for release in source_history(repository, through=through):
         if release["source_commit"] == source:
             return None, release
         releases.append(release)
-    predecessor = None
     for release in releases:
+        if PENDING in (release.get("description") or ""):
+            continue
         status = compare_sources(repository, release["source_commit"], source)
-        if status in ("identical", "behind"):
-            return None, release
-        if status == "ahead" and predecessor is None:
-            predecessor = release
-            if not retry:
-                break
-        if status not in ("ahead", "diverged"):
+        if status == "ahead":
+            return release, None
+        if status not in ("behind", "diverged"):
             raise ValueError(f"unexpected commit comparison: {status}")
-    return predecessor, None
+    return None, None
 
 
 def load_report_index(path, version):
@@ -271,7 +277,19 @@ def prepare_base(base, index, release, stage, destination):
     return reusable
 
 
-def read_reports(base, version, destination, *, base_directory=None, previous=None):
+def module_inventory(index):
+    # The protected Report is authoritative for the set, including reused rows.
+    modules = {}
+    for name in index["targets"]:
+        if not all(name.split(".")) or any(c in name for c in "/\\\0"):
+            raise ValueError(f"invalid published module name: {name!r}")
+        modules[name] = name.replace(".", "/") + ".lean"
+    if not modules:
+        raise ValueError("empty published module inventory")
+    return modules
+
+
+def read_reports(base, version, destination, *, base_directory=None, previous=None, inventory=None, index_digest=None):
     tag = REPORT_TAG.fullmatch(version)
     if not tag:
         raise ValueError(f"invalid report release: {version}")
@@ -285,7 +303,13 @@ def read_reports(base, version, destination, *, base_directory=None, previous=No
         stage = Path(temporary)
         asset = stage / "asset"
         download(base, version, "index.json", asset)
+        if inventory is not None:
+            with asset.open("rb") as file:
+                if "sha256:" + hashlib.file_digest(file, "sha256").hexdigest() != index_digest:
+                    raise ValueError("Report index differs from the generation pin")
         index = load_report_index(asset, version)
+        if inventory is not None:
+            modules = module_inventory(index)
         reused = prepare_base(base, index, previous, stage, base_directory) if previous else set()
         needed = index["targets"].keys() - reused
         shards = 0
@@ -299,6 +323,10 @@ def read_reports(base, version, destination, *, base_directory=None, previous=No
                         raise ValueError(f"report shard differs from the index: {shard['asset']}")
                 copy_reports(asset, members, destination)
                 shards += 1
+        if inventory is not None:
+            manifest = stage / "modules.json"
+            manifest.write_text(json.dumps(modules) + "\n")
+            manifest.replace(inventory)
         print(f"TRUTH_RELEASE_REPORTS reused={len(reused)} downloaded_shards={shards} release={version}", flush=True)
     return None
 
@@ -308,12 +336,11 @@ if __name__ == "__main__" and sys.argv[1:2] == ["select"]:
     parser.add_argument("source")
     parser.add_argument("selection", type=Path, nargs="?")
     args = parser.parse_args(sys.argv[2:])
-    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source,
-                                       retry=os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1")
+    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source, through=CADENCE_BASE)
     if args.selection:
         args.selection.write_text(json.dumps(previous))
     if covered:
-        print(f"Source {args.source} is covered by {covered['tagName']} at {covered['source_commit']}", flush=True)
+        print(f"Source {args.source} already published in {covered['tagName']} at {covered['source_commit']}", flush=True)
         with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
             print("existing=" + covered["tagName"], file=output)
 elif __name__ == "__main__":
@@ -323,6 +350,11 @@ elif __name__ == "__main__":
     parser.add_argument("destination", type=Path, help="Inspector module report directory")
     parser.add_argument("--previous-bundle", type=Path, help="stage the prior record, report, Blueprint index and row selection here")
     parser.add_argument("--selection", type=Path, help="predecessor chosen for this source")
+    parser.add_argument("--inventory", type=Path, help="write the confirmed module map for the Truth assembler")
+    parser.add_argument("--index-digest", help="Report index SHA-256 from the generation pin")
     args = parser.parse_args()
+    if (args.inventory is None) != (args.index_digest is None):
+        parser.error("--inventory and --index-digest must be used together")
     read_reports(args.base, args.version, args.destination, base_directory=args.previous_bundle,
+                 inventory=args.inventory, index_digest=args.index_digest,
                  previous=json.loads(args.selection.read_bytes()) if args.selection else None)
