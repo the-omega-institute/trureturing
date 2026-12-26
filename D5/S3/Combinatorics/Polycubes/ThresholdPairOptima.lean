@@ -4,12 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Finset.Sort]
    utility: none
-   digest: Opposite-parity optima cross and require at least radius plus five axes. -/
+   digest: Opposite-parity optima of two-change threshold covers require at least radius plus five axes at odd radius at least three. -/
 
 import D5.S3.Combinatorics.Polycubes.IntervalThresholdObstruction
 import D5.S3.Combinatorics.Polycubes.ThresholdPairCarriers
 
-/-! Opposite-parity optima cross and require at least radius plus five axes. -/
+/-! At odd radius at least three, opposite-parity optima of complete two-change threshold
+listings cross and require at least radius plus five axes. -/
 
 set_option autoImplicit false
 

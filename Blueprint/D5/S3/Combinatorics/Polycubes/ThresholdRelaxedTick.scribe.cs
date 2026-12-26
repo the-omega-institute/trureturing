@@ -8,7 +8,8 @@ internal sealed class ThresholdRelaxedTickDocument : IScribeDocumentDefinition
     private const string Module = Directory + "ThresholdRelaxedTick";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Real and integer grouped fills have equal floored ticks in the large odd-radius range.",
+        "A complete two-change listing of minimal threshold winners gives equal real and grid floored ticks " +
+        "at odd radius at least three with at most radius plus four axes.",
         H("Floored tick equality for threshold covers at large odd radii"),
         Blocks(
             Describe.Lean(DescribeId.Create("least-raw-pair"),
@@ -37,32 +38,30 @@ internal sealed class ThresholdRelaxedTickDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Under the same threshold, order and radius conditions, the grouped tick evaluator " +
-                        "returns the floor of the real tick formula at its attained maximum, converted to a " +
-                        "natural number. The distance is any natural number in this grouped formula.")),
+                        "Under the same threshold, order and radius conditions, let s be an attained real " +
+                        "maximum, r the radius, k the axis count and D any natural distance. The grouped tick " +
+                        "evaluator returns the floor of (2(r + 1)D − kr + s) / 2 converted by Int.toNat.")),
                     Paragraph(Text(
                         "The two residue optima subtract the rounding penalties of their chosen row pairs. " +
                         "A gap of two requires unrounded minimizing pairs from both parity classes. The " +
                         "crossing and threshold obstructions rule this out in the stated range. The grid " +
                         "score has the axis-count parity, so the common offset gives an even grid numerator. " +
                         "An extra point does not change its floor after division by two."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("rectangle-fill-time"),
-                DeclarationHandle.Create(Module + ".large_odd_rectangle_fill_tick_relaxation"),
-                H("The actual least rectangular fill time"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "In the rectangular model, number the bilateral axes and assume the sign family is " +
-                    "nonempty and the distance is at least the bilateral-axis count. Take the complete family " +
-                    "of inclusion-minimal feasible positive sets and a two-change listing of those sets. " +
-                    "At an odd radius of at least three with at most radius plus four bilateral axes, the least " +
-                    "attainable fill time equals the floor of the real grouped tick formula. The weight of " +
-                    "an axis is its margin gap. The floor is evaluated at an attained real maximum. Smaller " +
-                    "odd radii with at least radius plus five axes are outside the result."))), DescribeRole.Theorem)),
+            Paragraph(Text(
+                "For a rectangle, let k be the bilateral-axis count, take D ≥ k and assume a nonempty sign " +
+                "family. Number the bilateral axes and use their nonnegative margin gaps as weights. The " +
+                "sign threshold h is twice D minus the base capacity, so the natural quota is the " +
+                "Int.toNat conversion of floor((h + total weight + 1) / 2). Every feasible positive set " +
+                "contains an inclusion-minimal feasible set. A complete two-change listing of these minimal " +
+                "sets therefore supplies the inclusion cover required by rectangle_tick_eq. For a least " +
+                "attainable tick n at width r + 1 and distance D, the grouped evaluator returns n. In the " +
+                "stated radius range this identifies n with the same floor converted by Int.toNat. " +
+                "The odd-radius range 3 ≤ r ≤ k − 5 remains outside this argument."))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalHeightDual")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalGroupedScore")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairOptima")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedFillTick")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoverSearch"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "OddClassBoundaryFill"))
         ]));
 }

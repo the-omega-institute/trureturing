@@ -39,9 +39,10 @@ internal sealed class ThresholdPairCarriersDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "At positive radius, let the first pair be globally minimizing among minimal winners. " +
                     "Replace one axis of its first row by an absent axis with at least as much weight. " +
-                    "If both axes are absent from its second row, require the removed axis to be outside " +
-                    "the other pair's union and the new axis to be in it. If both axes belong to the " +
-                    "second row, require the corresponding change with the other pair's intersection. " +
+                    "Require one of two cases. Both axes are absent from the second row, with the " +
+                    "removed axis outside the other pair's union and the new axis inside it. Or both " +
+                    "axes belong to the second row, with the removed axis outside the other pair's " +
+                    "intersection and the new axis inside it. " +
                     "Then the replacement row is again minimal winning, with unchanged size and cost, " +
                     "and the two pairs' overlap increases by one."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("nested-carrier-boundary"),

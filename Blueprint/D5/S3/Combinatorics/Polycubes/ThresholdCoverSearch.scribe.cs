@@ -12,12 +12,6 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
         "A search for at most five minimal feasible sets determines whether a rectangle admits an inclusion cover with at most four rows.",
         H("Finding a Four-Row Inclusion Cover"),
         Blocks(
-            Describe.Lean(DescribeId.Create("positive-set-quota"),
-                DeclarationHandle.Create(Module + ".positiveSetQuota"),
-                H("From a signed threshold to a natural quota"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For natural axis weights and an integer signed threshold, a subset is the positive set of a feasible sign vector exactly when its weight meets the following quota. Add the total weight and one to the signed threshold, divide by two with integer division, and convert to a natural number."))),
-                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("rectangle-cover-search"),
                 DeclarationHandle.Create(Module + ".rectangle_cover_search"),

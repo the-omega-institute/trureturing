@@ -4,7 +4,31 @@
 
 Three one-axis winning extensions impose a necessary condition on row orders.
 
-**Definition 1.1 (Winning sets).**
+**Theorem 1.1 (Restriction can only remove membership changes).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.restrict_changes`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.restrict_changes` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a Boolean column on a nonempty finite row order, each adjacent change in a strictly increasing subsequence contains a full-order change in its own interval. Thus the subsequence has at most as many changes as the original order.
+
+**Theorem 1.2 (A winning coalition contains a minimal winner).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.minimal_inside`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.minimal_inside` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a finite numbered axis set with natural weights and quota, every winning subset contains a winning subset all of whose proper subsets lose.
+
+**Definition 1.3 (Winning sets).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.winning`
 
@@ -16,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.winn
 
 A set wins when the sum of its nonnegative weights meets the quota.
 
-**Definition 1.2 (Minimal winning sets).**
+**Definition 1.4 (Minimal winning sets).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.minimalWinner`
 
@@ -28,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.mini
 
 A set is a minimal winner if it wins and every proper subset loses.
 
-**Theorem 1.3 (Three one-axis extensions force three changes).**
+**Theorem 1.5 (Three one-axis extensions force three changes).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.threshold_three_extensions_obstruct_two_changes`
 
@@ -47,6 +71,8 @@ Suppose that each of the three columns changes at most twice on the line. Closin
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.minimalWinner`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.minimal_inside`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.restrict_changes`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.threshold_three_extensions_obstruct_two_changes`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction.winning`
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)

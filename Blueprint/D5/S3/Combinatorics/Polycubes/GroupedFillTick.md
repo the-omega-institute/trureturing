@@ -4,7 +4,31 @@
 
 An integer score table recovers the earliest full tick from a supplied feasible cover.
 
-**Theorem 1.1 (The grouped score table returns the least attainable tick).**
+**Definition 1.1 (The signed row coefficient).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.rowSign`
+
+*Formalization.* `D5/S3/Combinatorics/Polycubes/GroupedFillTick.rowSign` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A listed row receives coefficient one if it occurs in the supplied membership pattern and negative one otherwise.
+
+**Theorem 1.2 (Occupied patterns partition the numbered axes).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.sum_axesAt`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/GroupedFillTick.sum_axesAt` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any family of subsets of the finite numbered axes, the sum of the numbers of axes in each occupied membership pattern equals the total number of axes.
+
+**Theorem 1.3 (The grouped score table returns the least attainable tick).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.rectangle_tick_eq`
 
@@ -22,7 +46,7 @@ Start the table at zero. A group update counts reachable predecessors along its 
 
 The least-tick identity converts the optimum to the returned tick. For k axes and m enumerated rows, the table contains one entry per integer point in the m-coordinate box of radius k times the integer part of half the radius. Each group scans exactly that many cells, independently of its window length. Arithmetic bit complexity and measured running time are separate.
 
-**Theorem 1.2 (Four singleton rows return tick seven at width two).**
+**Theorem 1.4 (Four singleton rows return tick seven at width two).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.four_singletons_tick_two`
 
@@ -38,6 +62,8 @@ The supplied cover of four axes contains each singleton. The coarse distance is 
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.four_singletons_tick_two`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.rectangle_tick_eq`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.rowSign`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedFillTick.sum_axesAt`
 - Dependency: [D5/S3/Combinatorics/Polycubes/ComplementaryFillShift](ComplementaryFillShift.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/MembershipParityFill](MembershipParityFill.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch](ThresholdCoverSearch.md)

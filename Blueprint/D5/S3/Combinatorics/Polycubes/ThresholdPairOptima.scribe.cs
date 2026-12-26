@@ -8,7 +8,8 @@ internal sealed class ThresholdPairOptimaDocument : IScribeDocumentDefinition
     private const string Module = Directory + "ThresholdPairOptima";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Opposite-parity minimizing row pairs require at least radius plus five axes.",
+        "For a complete two-change listing of minimal threshold winners and odd radius at least three, " +
+        "opposite-parity minimizing pairs require at least radius plus five axes.",
         H("The radius bound for opposite-parity minimizing pairs"),
         Blocks(
             Describe.Lean(DescribeId.Create("opposite-parity-pairs-at-cost"),
@@ -32,8 +33,8 @@ internal sealed class ThresholdPairOptimaDocument : IScribeDocumentDefinition
                         "three, if two pairs in opposite parity classes attain the global minimum pair " +
                         "cost, then the axis count is at least radius plus five.")),
                     Paragraph(Text(
-                        "The four-point inequality makes the sorted cyclic diagonals no costlier than " +
-                        "either other pairing. Mixed-parity pairs cost strictly more than the common " +
+                        "The four-point inequality bounds the sum of the sorted cyclic diagonal costs " +
+                        "by the sum for either other pairing. Mixed-parity pairs cost strictly more than the common " +
                         "optimum, so the original pairs must cross. Among all such optima choose two " +
                         "pairs with maximum overlap of their unions and intersections. The allowed " +
                         "exchanges force both comparisons to be nested. Equal carriers and the " +

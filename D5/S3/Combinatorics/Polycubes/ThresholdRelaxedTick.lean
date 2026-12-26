@@ -4,15 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Order.Floor.Ring]
    utility: none
-   digest: The real relaxation preserves the floored rectangle fill tick at large odd radii. -/
+   digest: Two-change threshold covers preserve the floored tick for odd r ≥ 3 and k ≤ r + 4. -/
 
-import D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 import D5.S3.Combinatorics.Polycubes.ThresholdPairOptima
 import D5.S3.Combinatorics.Polycubes.ThresholdPairCarriers
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
 import D5.S3.Combinatorics.Polycubes.IntervalHeightDual
 
-/-! The real relaxation preserves the floored rectangle fill tick at large odd radii. -/
+/-! Two-change threshold covers preserve the floored tick for odd r ≥ 3 and k ≤ r + 4. -/
 
 set_option autoImplicit false
 
@@ -23,7 +22,6 @@ open D5.S3.Combinatorics.Polycubes.MembershipParityFill
 open D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
 open D5.S3.Combinatorics.Polycubes.IntervalHeightDual
 open D5.S3.Combinatorics.Polycubes.IntervalThresholdObstruction
-open D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 
 open D5.S3.Combinatorics.Polycubes.ThresholdPairCarriers D5.S3.Combinatorics.Polycubes.ThresholdPairOptima
 
@@ -722,55 +720,6 @@ theorem large_odd_threshold_equal_floored_tick {k m r : ℕ}
   rw [show (2 : ℝ) = ((2 : ℤ) : ℝ) by norm_num,
     Int.floor_div_cast_of_nonneg (by decide : (0 : ℤ) ≤ 2), Int.floor_intCast]
   exact tick
-
-
-open D5.S3.Combinatorics.Polycubes.CooperativeFillTime
-open D5.S3.Combinatorics.Polycubes.ConvexFillRate
-open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
-open D5.S3.Combinatorics.Polycubes.OrderedFillProbe
-
-/-- For a rectangle with a complete two-change listing of its minimal feasible sets, the real grouped formula gives the least attainable floored tick at large odd radii. -/
-theorem large_odd_rectangle_fill_tick_relaxation
-    {d k r : ℕ} (L R : Fin d → ℕ) (D n : ℕ) (e : Fin k ≃ Axis L R)
-    (nonempty : (signFamily L R D).Nonempty) (bilateral_le : (bilateralAxes L R).card ≤ D)
-    (M : Finset (Finset (Fin k))) {m : ℕ} (rows : Fin (m + 1) → ↥M)
-    (onto : Function.Surjective rows)
-    (minimal : let F := (thresholdSigns (marginGap L R ∘ e)
-        (2 * (D : ℤ) - baseCapacity L R)).image posSet
-      ∀ S, S ∈ M ↔ S ∈ F ∧ ∀ T ⊂ S, T ∉ F)
-    (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
-    (rge : 3 ≤ r) (odd : r % 2 = 1) (rlarge : k ≤ r + 4)
-    (attains : AttainableBy L R (r + 1) D n)
-    (least : ∀ s, AttainableBy L R (r + 1) D s → n ≤ s) :
-    ∃ s : ℝ, IsGreatest (realScores M r rows) s ∧
-      n = ⌊(2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + s) / 2⌋.toNat := by
-  let h := 2 * (D : ℤ) - baseCapacity L R
-  let F := (thresholdSigns (marginGap L R ∘ e) h).image posSet
-  let w (i : Fin k) : ℕ := (marginGap L R (e i)).toNat
-  let q := ((h + ∑ i, (w i : ℤ) + 1) / 2).toNat
-  have main (S : Finset (Fin k)) : S ∈ F ↔ winning w q S := by
-    have cast : (fun i => (w i : ℤ)) = marginGap L R ∘ e := by
-      funext i
-      exact Int.toNat_of_nonneg (abs_nonneg _)
-    have tmp := positiveSetQuota w h S
-    change _ ↔ winning w q S at tmp
-    rw [cast] at tmp
-    exact tmp
-  have threshold (S : Finset (Fin k)) : S ∈ M ↔ minimalWinner w q S := by
-    have hS := minimal S
-    change S ∈ M ↔ S ∈ F ∧ ∀ T ⊂ S, T ∉ F at hS
-    rw [hS]
-    simp only [main, minimalWinner]
-  have reduced : M ⊆ F := fun S hS => (main S).mpr ((threshold S).mp hS).1
-  have covers : ∀ S ∈ F, ∃ U ∈ M, U ⊆ S := by
-    intro S hS
-    obtain ⟨U, sub, minU⟩ := minimal_inside ((main S).mp hS)
-    exact ⟨U, (threshold U).mpr minU, sub⟩
-  obtain ⟨s, sBest, sTick⟩ := large_odd_threshold_equal_floored_tick w q D rows onto threshold
-    bound rge odd rlarge
-  have nTick := rectangle_tick_eq L R D r n e nonempty bilateral_le M rows onto
-    reduced covers attains least
-  exact ⟨s, sBest, Option.some.inj (nTick.symm.trans sTick)⟩
 
 
 end D5.S3.Combinatorics.Polycubes.ThresholdRelaxedTick
