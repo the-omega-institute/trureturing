@@ -89,7 +89,7 @@ contains every edge visible in a block, the bound is attained. -/
 theorem incidence_bound [Fintype E] [Fintype B] (G : SimpleGraph X) (u v : E → X)
     (h : EdgePacking G u v) (blocks : B → Finset X) :
     (∀ misses : B → Finset X,
-      (∀ b, misses b ⊆ blocks b ∧ (G.induce (blocks b : Set X)).IsVertexCover
+      (∀ b, (G.induce (blocks b : Set X)).IsVertexCover
         {x | x.val ∈ misses b}) →
       ∑ e, incidence blocks (u e) (v e) ≤ ∑ b, (misses b).card) ∧
     ((∀ b ⦃x y⦄, x ∈ blocks b → y ∈ blocks b → G.Adj x y →
@@ -103,7 +103,7 @@ theorem incidence_bound [Fintype E] [Fintype B] (G : SimpleGraph X) (u v : E →
   · intro misses hm
     rw [← sum_present]
     exact Finset.sum_le_sum fun b _ =>
-      local_lower G u v h (blocks b) (misses b) (hm b).2
+      local_lower G u v h (blocks b) (misses b) (hm b)
   · intro complete
     let misses (b : B) := (present (blocks b) u v).image u
     refine ⟨misses,fun b => ⟨?_,?_⟩,?_⟩
@@ -122,7 +122,7 @@ theorem incidence_bound [Fintype E] [Fintype B] (G : SimpleGraph X) (u v : E →
     · simp only [misses,Finset.card_image_of_injOn h.2.1.injOn]
       exact sum_present blocks u v
 
-/-- The union of all columnwise disagreeing pairs in two-point partitions. -/
+/-- The union of all columnwise disagreeing pairs in involution orbits. -/
 def involutionGraph (sw : C → X → X) (inv : ∀ c, Function.Involutive (sw c))
     (truth : C → X → Bool) : SimpleGraph X where
   Adj x y := ∃ c, sw c x = y ∧ truth c x ≠ truth c y
@@ -178,7 +178,8 @@ theorem exists_two_conflicts [Fintype X] (sw : C → X → X)
     (inv : ∀ c, Function.Involutive (sw c)) (truth : C → X → Bool)
     (hne : ∃ c, Even ((Finset.univ.filter fun x => truth c x = true).card) ∧
       (∀ x, truth c x = true → sw c x ≠ x) ∧ ∃ x, truth c x ≠ truth c (sw c x)) :
-    ∃ u v : Fin 2 → X, EdgePacking (involutionGraph sw inv truth) u v := by
+    ∃ (c : C) (u : Fin 2 → X), EdgePacking (involutionGraph sw inv truth) u (sw c ∘ u) ∧
+      ∀ i, truth c (u i) = true ∧ truth c (sw c (u i)) = false := by
   classical
   obtain ⟨c,he,free,x,hx⟩ := hne
   let S := Finset.univ.filter fun i => truth c i = true ∧ truth c (sw c i) = false
@@ -200,13 +201,14 @@ theorem exists_two_conflicts [Fintype X] (sw : C → X → X)
     fin_cases i <;> fin_cases j <;> simp [u,hab,Ne.symm hab] at hh ⊢
   have hm (i : Fin 2) : u i ∈ S := by
     fin_cases i <;> simp [u,ha,hb]
-  refine ⟨u,sw c ∘ u,⟨?_,hu,(inv c).injective.comp hu,?_⟩⟩
+  have labels (i : Fin 2) := (Finset.mem_filter.mp (hm i)).2
+  refine ⟨c,u,⟨?_,hu,(inv c).injective.comp hu,?_⟩,labels⟩
   · intro i
-    have ht := (Finset.mem_filter.mp (hm i)).2
+    have ht := labels i
     exact ⟨c,rfl,by simp [ht.1,ht.2]⟩
   · intro i j hij
-    have ht := (Finset.mem_filter.mp (hm i)).2.1
-    have hf := (Finset.mem_filter.mp (hm j)).2.2
+    have ht := (labels i).1
+    have hf := (labels j).2
     rw [hij] at ht
     exact Bool.false_ne_true (hf.symm.trans ht)
 

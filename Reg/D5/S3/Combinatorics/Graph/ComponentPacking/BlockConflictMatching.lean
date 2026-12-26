@@ -40,7 +40,7 @@ private abbrev arena : Arena where
   Law R := ∀ {X : Type u} {E : Type e} {B : Type b} [Fintype E] [FB : Fintype B]
     (G : SimpleGraph X) (l r : E → X), EdgePacking G l r → ∀ blocks : B → Finset X,
     (∀ misses : B → Finset X,
-      (∀ b, misses b ⊆ blocks b ∧ (G.induce (blocks b : Set X)).IsVertexCover
+      (∀ b, (G.induce (blocks b : Set X)).IsVertexCover
         {x | x.val ∈ misses b}) →
       ∑ j, R.readout () ⟨X,E,B,FB,l,r,blocks⟩ j ≤ ∑ b, (misses b).card) ∧
     ((∀ b ⦃x y⦄, x ∈ blocks b → y ∈ blocks b → G.Adj x y →
@@ -66,7 +66,7 @@ private theorem bad : ¬ arena.{u,e,b}.Law rejected.{u,e,b} := by
       change (⟨0⟩ : Row.{u}) ≠ ⟨1⟩
       decide
   have result := (H (⊤ : SimpleGraph Row.{u}) l.{u,e} r.{u,e} packed
-    (fun _ : Block.{b} => ∅)).1 (fun _ => ∅) fun _ => ⟨le_rfl,by simp⟩
+    (fun _ : Block.{b} => ∅)).1 (fun _ => ∅) fun _ => by simp
   change (∑ _ : Edge.{e}, (1 : ℕ)) ≤ ∑ _ : Block.{b}, (∅ : Finset Row.{u}).card at result
   simp at result
 
@@ -153,7 +153,8 @@ private abbrev arena : Arena where
     (inv : ∀ c, Function.Involutive (sw c)) (truth : C → X → Bool),
       (∃ c, Even (R.readout () ⟨X,C,FX,truth⟩ c) ∧
         (∀ x, truth c x = true → sw c x ≠ x) ∧ ∃ x, truth c x ≠ truth c (sw c x)) →
-      ∃ l r : Fin 2 → X, EdgePacking (involutionGraph sw inv truth) l r
+      ∃ (c : C) (l : Fin 2 → X), EdgePacking (involutionGraph sw inv truth) l (sw c ∘ l) ∧
+        ∀ i, truth c (l i) = true ∧ truth c (sw c (l i)) = false
 
 private abbrev Row := ULift.{u} Bool
 private abbrev Column := ULift.{e} Unit
@@ -172,12 +173,12 @@ private theorem bad : ¬ arena.{u,e}.Law rejected.{u,e} := by
       decide
     · change (⟨false⟩ : Row.{u}) ≠ ⟨true⟩
       decide
-  obtain ⟨l,r,h⟩ := H sw.{u,e} inv truth.{u,e}
+  obtain ⟨c,l,h,_⟩ := H sw.{u,e} inv truth.{u,e}
     ⟨⟨()⟩, ⟨0,rfl⟩, fun x _ => free ⟨()⟩ x, ⟨false⟩, by decide⟩
   have hl : Function.Surjective l := by
     have hb := (Fintype.bijective_iff_injective_and_card l).2 ⟨h.2.1,by simp [Row]⟩
     exact hb.2
-  obtain ⟨k,hk⟩ := hl (r 0)
+  obtain ⟨k,hk⟩ := hl (sw c (l 0))
   exact h.2.2.2 k 0 hk
 
 def source : Registration arena.{u,e} (type_of% @exists_two_conflicts.{u,e}) where
