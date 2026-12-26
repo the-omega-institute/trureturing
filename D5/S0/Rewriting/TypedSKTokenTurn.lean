@@ -10,6 +10,8 @@ import D5.S0.Computability.BinaryMachine.StackMachine
 import Mathlib.Tactic.FinCases
 import Lean.Elab.Tactic.Omega
 
+/-! A finite controller reverses a sequence of complete marked blocks. -/
+
 set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKTokenTurn
@@ -22,12 +24,11 @@ inductive Packet : Word → Prop where
   | unary (b : Bool) (n : Nat) :
       Packet (false :: b :: false :: (List.replicate n true ++ [false]))
 
-/-- Read a header, preserve the unary payload if present, and push the header
-backwards. Two whole-stack transfers return the result to register zero. -/
-def turn : Machine where
-  stacks := 2
-  states := 34
-  start := 0
+/-- Reverse the order of complete blocks and return the result to register zero. -/
+def turn : Machine := {
+  stacks := 2,
+  states := 34,
+  start := 0,
   code := fun q => match q.val with
     | 0 => .pop 0 27 1 2
     | 1 => .pop 0 34 3 4
@@ -64,6 +65,7 @@ def turn : Machine where
     | 32 => .push 0 true 30
     | 33 => .halt true
     | _ => .halt false
+}
 
 /-- The register order is input or output, reversed packets, and transfer scratch. -/
 def slots (xs ys zs : Word) : Registers turn.stacks := fun i =>
@@ -180,11 +182,11 @@ private theorem unary_bit (b : Bool) (xs ys : Word) (fuel : Nat) :
     atState (if b then 11 else 8) (true :: xs) ys [] fuel =
       atState (if b then 11 else 8) xs (true :: ys) [] (fuel - 2) := by
   cases b
-  · simp only [Bool.false_eq_true, if_false]
+  · change atState 8 (true :: xs) ys [] fuel = atState 8 xs (true :: ys) [] (fuel - 2)
     rw [pop0 8 34 19 9 rfl]
     simp only [branch, List.tail_cons]
     rw [push1 9 true 8 rfl, Nat.sub_sub]
-  · simp only [if_pos (rfl : true = true)]
+  · change atState 11 (true :: xs) ys [] fuel = atState 11 xs (true :: ys) [] (fuel - 2)
     rw [pop0 11 34 21 12 rfl]
     simp only [branch, List.tail_cons]
     rw [push1 12 true 11 rfl, Nat.sub_sub]
@@ -198,7 +200,7 @@ private theorem unary_run (b : Bool) (n : Nat) (xs ys : Word) (fuel : Nat) :
     cases b <;> simp [emitState, pop0 8 34 19 9 rfl, pop0 11 34 21 12 rfl, branch]
   | succ n ih =>
     rw [List.replicate_succ, List.cons_append, unary_bit, ih]
-    rw [List.replicate_succ', List.append_assoc, List.singleton_append]
+    rw [← List.replicate_succ, List.replicate_succ', List.append_assoc, List.singleton_append]
     congr 1
     omega
 
@@ -212,9 +214,9 @@ private theorem packet_run {word : Word} (h : Packet word) (xs ys : Word) (fuel 
     simp only [List.cons_append, List.nil_append, List.length_cons, List.length_nil]
     rw [read_header, head, emit_header, Nat.sub_sub]
   | unary b n =>
-    simp only [List.cons_append, List.append_assoc, List.singleton_append]
+    simp only [List.cons_append, List.append_assoc]
     rw [read_header, unary_start, unary_run, emit_header]
-    simp only [List.length_cons, List.length_append, List.length_replicate, List.length_singleton]
+    simp only [List.length_cons, List.length_append, List.length_replicate, List.length_nil]
     congr 1
     omega
 
@@ -291,7 +293,9 @@ private theorem finish (xs : Word) (fuel : Nat) :
       if 1 ≤ fuel then some (true, slots xs [] []) else none := by
   cases fuel with
   | zero => rfl
-  | succ n => rw [if_pos (Nat.succ_pos n)] <;> rfl
+  | succ n =>
+    have enough : 1 ≤ n + 1 := by omega
+    rw [ite_eq_left enough] <;> rfl
 
 /-- Exact cost and output on complete blocks, including the empty stream. -/
 theorem turn_run (blocks : List Word) (valid : ∀ b ∈ blocks, Packet b) (fuel : Nat) :
@@ -303,9 +307,7 @@ theorem turn_run (blocks : List Word) (valid : ∀ b ∈ blocks, Packet b) (fuel
   simp only [branch, List.tail_nil]
   rw [transfer12, List.append_nil, transfer20, List.append_nil, List.reverse_reverse,
     List.length_reverse, reverse_length, finish]
-  by_cases h : 6 * blocks.flatten.length + 4 ≤ fuel
-  · rw [if_pos h, if_pos (by omega)]
-  · rw [if_neg h, if_neg (by omega)]
+  split <;> split <;> first | rfl | omega
 
 -- A truncated header and a missing unary terminator take the distinct rejecting exit.
 example : (runInput turn 3 [false]).map Prod.fst = some false := rfl
