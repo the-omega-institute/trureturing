@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 49ee7af18c0b9d213642bc7eb36b728246b11936
+  TRUTH_TOOLS_COMMIT: a101d256fce41a5dccc66b4ddb3658a3c7302a92
 
 # Successful Report owners can publish two generations. Worker completions
 # must not take a place in the publisher queue.
@@ -180,34 +180,17 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Restore Scribe resource inputs
-        if: steps.reports.outputs.existing == ''
-        id: scribe-cache
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ runner.temp }}/truth-scribe
-          key: truth-scribe-v1-${{ env.GENERATION }}
-          restore-keys: truth-scribe-v1-
       - name: Generate and package the Truth bundle
         id: generate
         if: steps.reports.outputs.existing == ''
         env:
           TRUTH_RELEASE_REPORT_MODULES: ${{ runner.temp }}/truth-modules.json
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
-          TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
         run: |
           bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
           record=$(sha256sum "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json")
           printf 'record_sha256=%s\n' "${record%% *}" >> "$GITHUB_OUTPUT"
-      - name: Save the prepared Scribe resources
-        if: steps.generate.outputs.scribe_cache_ready == 'true' && steps.scribe-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ runner.temp }}/truth-scribe
-          key: truth-scribe-v1-${{ env.GENERATION }}
       - id: upload
         if: steps.reports.outputs.existing == ''
         uses: actions/upload-artifact@v7
@@ -439,34 +422,17 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Restore Scribe resource inputs
-        if: steps.reports.outputs.existing == ''
-        id: scribe-cache
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ runner.temp }}/truth-scribe
-          key: truth-scribe-v1-${{ env.GENERATION }}
-          restore-keys: truth-scribe-v1-
       - name: Generate and package the Truth bundle
         id: generate
         if: steps.reports.outputs.existing == ''
         env:
           TRUTH_RELEASE_REPORT_MODULES: ${{ runner.temp }}/truth-modules.json
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
-          TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
         run: |
           bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
           record=$(sha256sum "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json")
           printf 'record_sha256=%s\n' "${record%% *}" >> "$GITHUB_OUTPUT"
-      - name: Save the prepared Scribe resources
-        if: steps.generate.outputs.scribe_cache_ready == 'true' && steps.scribe-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ runner.temp }}/truth-scribe
-          key: truth-scribe-v1-${{ env.GENERATION }}
       - id: upload
         if: steps.reports.outputs.existing == ''
         uses: actions/upload-artifact@v7
