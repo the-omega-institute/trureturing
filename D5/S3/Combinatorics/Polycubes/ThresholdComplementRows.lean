@@ -387,8 +387,7 @@ private theorem two_axis_anchor_prevents_companion {k n : ℕ} {w : Fin k → �
 private abbrev weight {k : ℕ} (w : Fin k → ℕ) (S : Finset (Fin k)) :=
   ∑ i ∈ S, w i
 
-/-- The sum of the weights of three distinct axes. -/
-theorem triple_weight {k : ℕ} (w : Fin k → ℕ) {t a b : Fin k}
+private theorem triple_weight {k : ℕ} (w : Fin k → ℕ) {t a b : Fin k}
     (ta : t ≠ a) (tb : t ≠ b) (ab : a ≠ b) :
     weight w {t,a,b} = w t + w a + w b := by
   unfold weight

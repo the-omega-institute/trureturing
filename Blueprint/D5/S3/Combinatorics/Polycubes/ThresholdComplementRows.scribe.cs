@@ -65,11 +65,6 @@ internal sealed class ThresholdComplementRowsDocument : IScribeDocumentDefinitio
                         "count. Thus every winning triple is minimal. A heaviest-axis exchange, a " +
                         "crossed trade, or replacement in a complementary row supplies a third incomparable " +
                         "winner. The cases correspond to the placement of the four private axes."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("triple-weight"),
-                DeclarationHandle.Create(Module + ".triple_weight"),
-                H("Weight of three distinct axes"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The weight of a row of three distinct axes is the sum of their weights."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("winner-of-triple-weight"),
                 DeclarationHandle.Create(Module + ".winner_of_triple_weight"),
                 H("Minimal winners of size three"),

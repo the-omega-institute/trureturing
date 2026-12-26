@@ -41,6 +41,7 @@ internal sealed class ThresholdSevenTickDocument : IScribeDocumentDefinition
                         "the least such tick. GroupedFillTick.rectangle_tick_eq identifies the grid evaluator with some n, " +
                         "so n is the real-score floor above. The odd-radius range 3 ≤ r ≤ k − 8 remains open."))), DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdSevenCommonAxes")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdBoundaryTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdExtendedTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
