@@ -143,7 +143,7 @@ theorem wide_pair_single_common_axis_excluded {k n r : ℕ}
           rw [decomposition,card_insert_of_notMem ng,card_union_of_disjoint disj,one] at oppD
           omega
         exact single_outside_axis_exchange_excluded rows complete bound mA mB mC mD
-          core cover (by simp) (by simp) (by simpa using tg) meet aFace
+          (t := t) core cover (by simp) (by simp) (by simpa using tg) meet aFace
           (Or.inr (by rw [pair_comm])) hz dD dB dA dC (by simpa using minimum)
     by_cases ai : ((A \ C) ∩ B).Nonempty
     · by_cases ci : ((C \ A) ∩ B).Nonempty

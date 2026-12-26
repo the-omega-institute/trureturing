@@ -153,7 +153,7 @@ private theorem nested_nine_excluded {k n r : ℕ} {w : Fin k → ℕ} {q target
       have cSize : C.card = K.card + 3 := by omega
       have coeff : (r+1)*K.card = r*K.card+K.card := by rw [Nat.add_mul,Nat.one_mul]
       refine covering_two_gains_with_singleton_private_parts rows complete bound
-        rfl cover newWidth radius ?_ tK xK tx meet aSize cSize
+        rfl cover newWidth radius odd ?_ tK xK tx meet aSize cSize
         (by rwa [← aSize]) mA mB mC mD
       intro U V mU mV
       have h := lower U V mU mV

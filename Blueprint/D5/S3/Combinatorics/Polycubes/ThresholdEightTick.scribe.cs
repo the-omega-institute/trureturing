@@ -15,7 +15,7 @@ internal sealed class ThresholdEightTickDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".eight_axis_exclusion"),
                 H("Exclusion of opposite-parity minima through eight extra axes"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. For odd r≥3, k≤r+8, and a global pair-cost lower bound, there are no two minimal-winner pairs of opposite row-size parities that both attain the bound."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. For odd r≥3, k≤r+8, and a global pair-cost lower bound, there are no two minimal-winner pairs, each internally of one row-size parity and of opposite parities to each other, that both attain the bound."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("threshold-equal-floored-tick-through-eight"),
                 DeclarationHandle.Create(Module + ".threshold_equal_floored_tick_through_eight"),
                 H("Equal floored ticks through radius plus eight"),

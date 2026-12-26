@@ -34,7 +34,7 @@ private abbrev arena : Arena where
     (_ : ∀ j, T.readout () n (changes (fun i c => decide (c ∈ rows i)) j) ≤ 2)
     {A B C D K : Finset (Fin k)} {t x : Fin k}
     (_ : B ∩ D = K) (_ : B ∪ D = univ) (_ : k = K.card+2*r+4)
-    (_ : 3 ≤ r)
+    (_ : 3 ≤ r) (_ : r % 2 = 1)
     (_ : ∀ S T, minimalWinner w q S → minimalWinner w q T →
       (r+1)*K.card+2*r+4 ≤ carrierCost r S T)
     (_ : t ∉ K) (_ : x ∉ K) (_ : t ≠ x) (_ : A ∩ C = insert t (insert x K))
@@ -54,7 +54,7 @@ private theorem rejects_relaxed_readout : ¬ arena.Law relaxedReadout := by
   obtain ⟨w,q,n,rows,A,B,C,D,g,t,x,complete,mA,mB,mC,mD,core,cover,tg,xg,tx,meet,
     aSize,cSize,bOdd,_,minimum⟩ := ThresholdElevenAxisRows.relaxed_two_gain_pair
   exact law (r := 3) rows complete (fun _ => Nat.zero_le _)
-    core cover (by simp) (by decide) (fun S T mS mT => by simpa using minimum S T mS mT)
+    core cover (by simp) (by decide) (by decide) (fun S T mS mT => by simpa using minimum S T mS mT)
     tg xg tx meet (by simpa using aSize) (by simpa using cSize)
     (by simp [bOdd]) mA mB mC mD
 

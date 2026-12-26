@@ -19,6 +19,7 @@ internal sealed class ThresholdElevenAxisRowsDocument : IScribeDocumentDefinitio
                     Paragraph(Text("Take eleven axes and radius three. List all minimal winners of the same natural-weight threshold in one nonempty order with at most two membership changes per axis. Suppose every minimal-winner pair costs at least fourteen. Two odd-sized minimal winning anchors cover the axes and intersect in one axis. Two further minimal winners of size four cannot have an intersection consisting of the common anchor axis and two other distinct axes.")),
                     Paragraph(Text("Compare the placements of the two gained axes. If they split across the anchors, a weight exchange in the appropriate anchor supplies a third row in the two-change comparison. If they lie in one anchor, direct exchanges or the corresponding replacement lead to the same order obstruction. The global lower bound forces the replacements to keep the necessary intersection axes."))), DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoveringTwoGain")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber")),

@@ -20,7 +20,12 @@ internal sealed class ThresholdCoveringExchangesDocument : IScribeDocumentDefini
                 DeclarationHandle.Create(Module + ".two_private_axes_on_same_side_excluded"),
                 H("Two replacement axes on one side"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let two distinct minimal winning anchors cover the axes, and two further minimal winners contain the common anchor axes. If each further row has two distinct private axes on the same side of one anchor, their pair cannot attain the global carrier-cost minimum for positive r. Replace the lightest of these axes by either of the two private axes in the other row."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("Use one complete nonempty listing of all minimal winners of a natural-weight threshold with at most two changes per axis. Let two distinct minimal winning anchors cover the axes, and two further minimal winners contain the common anchor axes. If each further row has two distinct private axes and all four lie on the same side of one anchor, their pair cannot attain the global carrier-cost minimum for positive r. Replace the lightest of these axes by either of the two private axes in the other row."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("single-outside-axis-exchange-excluded"),
+                DeclarationHandle.Create(Module + ".single_outside_axis_exchange_excluded"),
+                H("Exchange with a single outside axis"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("In a complete nonempty two-change order of natural threshold minimal winners, let covering anchors B and D share core K. The intersection L of witnesses A and C equals A intersected with B, contains K, and contains a selected axis outside K. Require either empty K or L equal to K plus the selected axis. If C has one axis outside B, D has an axis outside B, A, and C, and the global pair-cost lower bound is k+r|K|, replacing the single outside axis or making a threshold trade forces three incomparable rows and yields a contradiction."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),

@@ -389,7 +389,7 @@ theorem covering_two_gains_with_singleton_private_parts {k n r : ℕ}
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K : Finset (Fin k)} {t x : Fin k}
     (core : B ∩ D = K) (cover : B ∪ D = univ) (width : k = K.card+2*r+4)
-    (radius : 3 ≤ r)
+    (radius : 3 ≤ r) (odd : r % 2 = 1)
     (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V →
       (r+1)*K.card+2*r+4 ≤ carrierCost r U V)
     (tK : t ∉ K) (xK : x ∉ K) (tx : t ≠ x) (meet : A ∩ C = insert t (insert x K))
@@ -442,7 +442,8 @@ theorem covering_two_gains_with_singleton_private_parts {k n r : ℕ}
     rw [Nat.mul_one] at upper
     omega
   have bLarge := large mB bOpp
-  have dLarge := large mD (by omega)
+  have dOpp : D.card % 2 ≠ (K.card + 3) % 2 := by omega
+  have dLarge := large mD dOpp
   have orient {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ)
       (bSize : B.card ≤ K.card+r+1) (dSize : D.card ≤ K.card+2*r)
       (bBig : K.card+4 ≤ B.card) (dBig : K.card+4 ≤ D.card)

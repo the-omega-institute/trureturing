@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 import Reg.D5.S3.Combinatorics.Polycubes.ThresholdEightSingleAxis
 import Reg.Support.SingleDependentReadout
 
-/-! The column-change observations for the two covering-anchor exchanges. -/
+/-! The column-change observations for covering-anchor exchanges. -/
 
 set_option autoImplicit false
 
@@ -202,6 +202,143 @@ def twoReplacementsChangesRegistration : Contract.Registration.{_, _, _, 0, 0, 0
     coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "domain", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev outsideArena : Arena where
+  signature := signature
+  Law T := ∀ {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
+    (rows : Fin (n+1) → Finset (Fin k))
+    (_ : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (_ : ∀ j, T.readout () n (changes (fun i c => decide (c ∈ rows i)) j) ≤ 2)
+    {A B C D K L : Finset (Fin k)} {t z d : Fin k}
+    (_ : minimalWinner w q A) (_ : minimalWinner w q B)
+    (_ : minimalWinner w q C) (_ : minimalWinner w q D)
+    (_ : B ∩ D = K) (_ : B ∪ D = univ)
+    (_ : K ⊆ L) (_ : t ∈ L) (_ : t ∉ K)
+    (_ : A ∩ C = L) (_ : A ∩ B = L)
+    (_ : K = ∅ ∨ L = insert t K) (_ : C \ B = {z})
+    (_ : d ∈ D) (_ : d ∉ B) (_ : d ∉ A) (_ : d ∉ C)
+    (_ : ∀ S T, minimalWinner w q S → minimalWinner w q T →
+      k + r * K.card ≤ carrierCost r S T), False
+
+private def outsideWeights : Fin 7 → ℕ := ![3,2,1,1,2,1,2]
+
+private theorem outsideMinimum {S T : Finset (Fin 7)}
+    (sWin : winning outsideWeights 6 S) (tWin : winning outsideWeights 6 T) :
+    7 ≤ carrierCost 7 S T := by
+  classical
+  by_cases disjoint : Disjoint S T
+  · have empty : S ∩ T = ∅ := disjoint_iff_inter_eq_empty.mp disjoint
+    have weight (U : Finset (Fin 7)) (proper : U ≠ univ) :
+        (∑ i ∈ U, outsideWeights i) < 12 := by
+      obtain ⟨j, hj⟩ : ∃ j, j ∉ U := by
+        by_contra! all
+        exact proper (eq_univ_of_forall all)
+      have total : (∑ i : Fin 7, outsideWeights i) = 12 := by decide +kernel
+      have positive : ∀ i, 0 < outsideWeights i := by decide +kernel
+      have upper := sum_le_sum_of_subset_of_nonneg (f := outsideWeights)
+        (subset_univ (insert j U)) (fun _ _ _ => Nat.zero_le _)
+      rw [sum_insert hj, total] at upper
+      have pos := positive j
+      omega
+    have full : S ∪ T = univ := by
+      by_contra missing
+      have upper := weight (S ∪ T) missing
+      have sum := sum_union_inter (s₁ := S) (s₂ := T) (f := outsideWeights)
+      rw [empty, sum_empty, add_zero] at sum
+      unfold winning at sWin tWin
+      omega
+    simp [carrierCost, full, empty]
+  · have positive : 0 < (S ∩ T).card := by
+      rw [card_pos]
+      exact not_disjoint_iff_nonempty_inter.mp disjoint
+    unfold carrierCost
+    omega
+
+private theorem matchOutsideSource
+    (T : Realization signature)
+    (observe : ∀ (n : ℕ) (indices : Finset (Fin n)), T.readout () n indices = indices.card) :
+    outsideArena.Law T ↔ (type_of% @single_outside_axis_exchange_excluded) := by
+  simp only [observe]
+
+private theorem rejectOutsideRelaxation : ¬ outsideArena.Law relaxedReadout := by
+  intro law
+  let A : Finset (Fin 7) := {0,3,4}
+  let B : Finset (Fin 7) := {0,1,2}
+  let C : Finset (Fin 7) := {0,1,5}
+  let D : Finset (Fin 7) := {3,4,5,6}
+  let Winning := {S : Finset (Fin 7) // minimalWinner outsideWeights 6 S}
+  letI (S : Finset (Fin 7)) : Decidable (minimalWinner outsideWeights 6 S) := by
+    unfold minimalWinner winning
+    infer_instance
+  have mA : minimalWinner outsideWeights 6 A := by decide +kernel
+  let _ : Nonempty Winning := ⟨⟨A, mA⟩⟩
+  classical
+  have positive := Fintype.card_pos (α := Winning)
+  let n := Fintype.card Winning - 1
+  have size : n + 1 = Fintype.card Winning := by dsimp [n]; omega
+  let e : Fin (n+1) ≃ Winning := (finCongr size).trans (Fintype.equivFin Winning).symm
+  have complete (S : Finset (Fin 7)) :
+      minimalWinner outsideWeights 6 S ↔ ∃ i, (e i).val = S := by
+    constructor
+    · intro wins
+      obtain ⟨i,hi⟩ := e.surjective ⟨S,wins⟩
+      exact ⟨i,congrArg Subtype.val hi⟩
+    · rintro ⟨i,rfl⟩
+      exact (e i).property
+  exact law (r := 7) (fun i => (e i).val) complete (fun _ => Nat.zero_le _)
+    (A := A) (B := B) (C := C) (D := D) (K := ∅) (L := {0}) (t := 0) (z := 5) (d := 6)
+    mA (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (empty_subset _) (mem_singleton_self _) (notMem_empty _)
+    (by decide +kernel) (by decide +kernel) (Or.inl rfl) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun _ _ mS mT => by simpa using outsideMinimum mS.1 mT.1)
+
+def outsideChanges : Registration outsideArena (type_of% @single_outside_axis_exchange_excluded) where
+  actual := actualReadout
+  bridge := (matchOutsideSource actualReadout (fun _ _ => rfl)).symm
+  variation := ⟨(matchOutsideSource actualReadout (fun _ _ => rfl)).mpr
+    (@single_outside_axis_exchange_excluded), relaxedReadout, rejectOutsideRelaxation⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rejectOutsideRelaxation
+  dependence := by
+    intro _
+    refine ⟨1, ∅, {0}, ?_⟩
+    change (0 : ℕ) ≠ 1
+    exact Nat.zero_ne_one
+
+def outsideChangesRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@single_outside_axis_exchange_excluded) (Realization signature) Unit Unit where
+  unitName := Lean.Name.str
+    `D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges.single_outside_axis_exchange_excluded
+    "__information_unit"
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges.outsideChanges
+  realizationSource := none
+  generated := false
+  arena := .source ⟨outsideArena⟩
+  objectArena := .source ⟨outsideArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source outsideArena ⟨outsideChanges⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ indices => indices.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
         "domain", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
