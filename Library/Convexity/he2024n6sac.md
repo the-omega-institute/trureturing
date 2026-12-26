@@ -25,3 +25,4 @@ appears in the paragraph following the graph-model table and in the
 discussion. The displayed graph of #111 has its primitive entropy
 vector, and the displayed graph of #207 has twice its primitive vector.
 [arXiv:2412.15364v3](https://arxiv.org/abs/2412.15364v3)
+[Published article](https://doi.org/10.1007/JHEP06(2025)055)
