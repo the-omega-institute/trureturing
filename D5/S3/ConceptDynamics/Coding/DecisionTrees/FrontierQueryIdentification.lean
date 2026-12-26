@@ -215,7 +215,7 @@ theorem depth_fixed_iff (S : Finset (Word q (n+1))) :
 private theorem card_prefixes (q n : ℕ) :
     (Finset.univ : Finset (Word q n)).card = (q+1)^n := by simp
 
-theorem fixed_full_budget (hq : 0 < q) (m : ℕ) :
+private theorem fixed_full_positive_length (hq : 0 < q) (m : ℕ) :
     (∃ S : Finset (Word q (n+1)), S.card ≤ m ∧ Function.Injective (fullTable S)) ↔
       (q+1)^n ≤ m := by
   constructor
@@ -240,7 +240,7 @@ private theorem missing_add (S : Finset (Word q (n+1))) :
   rw [card_prefixes] at hs
   omega
 
-theorem fixed_depth_budget (m : ℕ) :
+private theorem fixed_depth_positive_length (m : ℕ) :
     (∃ S : Finset (Word q (n+1)), S.card ≤ m ∧ Function.Injective (depthTable S)) ↔
       q * (q+1)^n ≤ m := by
   constructor
@@ -278,6 +278,44 @@ theorem fixed_depth_budget (m : ℕ) :
     obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp (contain y hy)
     have h : i = j := by simpa [f] using he
     exact congrArg f h
+
+private theorem word_eq_of_degenerate {q n : ℕ} (h : q = 0 ∨ n = 0)
+    (x y : Word q n) : x = y := by
+  rcases h with rfl | rfl
+  · funext i
+    apply Fin.ext
+    have hx := (x i).isLt
+    have hy := (y i).isLt
+    omega
+  · funext i
+    exact Fin.elim0 i
+
+/-- The minimum fixed budget with full responses, including unique-word cases. -/
+theorem fixed_full_budget (q n m : ℕ) :
+    (∃ S : Finset (Word q n), S.card ≤ m ∧ Function.Injective (fullTable S)) ↔
+      (if q = 0 ∨ n = 0 then 0 else (q+1)^(n-1)) ≤ m := by
+  by_cases he : q = 0 ∨ n = 0
+  · simp only [ite_eq_left he]
+    exact ⟨fun _ => Nat.zero_le _, fun _ =>
+      ⟨∅, Nat.zero_le _, fun x y _ => word_eq_of_degenerate he x y⟩⟩
+  · cases n with
+    | zero => exact (he (.inr rfl)).elim
+    | succ n =>
+      rw [ite_eq_right he, Nat.succ_sub_one]
+      exact fixed_full_positive_length (Nat.pos_of_ne_zero (fun h => he (.inl h))) m
+
+/-- The minimum fixed budget with depths alone, including the empty word. -/
+theorem fixed_depth_budget (q n m : ℕ) :
+    (∃ S : Finset (Word q n), S.card ≤ m ∧ Function.Injective (depthTable S)) ↔
+      (if n = 0 then 0 else q * (q+1)^(n-1)) ≤ m := by
+  cases n with
+  | zero =>
+    change _ ↔ 0 ≤ m
+    exact ⟨fun _ => Nat.zero_le _, fun _ =>
+      ⟨∅, Nat.zero_le _, fun x y _ => word_eq_of_degenerate (.inr rfl) x y⟩⟩
+  | succ n =>
+    rw [ite_eq_right (Nat.succ_ne_zero n), Nat.succ_sub_one]
+    exact fixed_depth_positive_length m
 
 abbrev DepthProtocol (q n : ℕ) := PassiveProtocol (Word q n) (fun _ => Option (Fin n))
 

@@ -482,14 +482,6 @@ private theorem tableFiber (S : Finset (Word q n)) (x y : Word q n) :
       intro i hi
       exact (h i ⟨f.val,f.property,fun j hj => hp j (lt_of_lt_of_le hj hi)⟩).symm
 
-private theorem headClass_iff {a : Fin (q+1)} {w : Word q (n+1)} :
-    Fin.cons a (Fin.tail w) = w ↔ w 0 = a := by
-  constructor
-  · intro h
-    simpa using (congrFun h 0).symm
-  · intro h
-    rw [← h,Fin.cons_self_tail]
-
 private def tailQueries (S : Finset (Word q (n+1))) (a : Fin (q+1)) : Finset (Word q n) :=
   (S.filter fun f => f 0 = a).image Fin.tail
 

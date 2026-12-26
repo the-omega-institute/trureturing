@@ -172,14 +172,14 @@ private def rejected : Realization sig :=
 
 private abbrev arena : Arena where
   signature := sig
-  Law R := ∀ {q n : ℕ} (_hq : 0 < q) (m : ℕ),
-    (∃ S : Finset (Word q (n+1)), S.card ≤ m ∧ Function.Injective (fullTable S)) ↔
-      (q+1)^n ≤ R.readout () () m
+  Law R := ∀ (q n m : ℕ),
+    (∃ S : Finset (Word q n), S.card ≤ m ∧ Function.Injective (fullTable S)) ↔
+      (if q = 0 ∨ n = 0 then 0 else (q+1)^(n-1)) ≤ R.readout () () m
 
 private theorem bad : ¬ arena.Law rejected := by
   intro H
-  have hf := (fixed_full_budget (q := 1) (n := 0) (by decide) 1).mpr (by decide)
-  have h := (H (q := 1) (n := 0) (by decide) 1).mp hf
+  have hf := (fixed_full_budget 1 1 1).mpr (by decide)
+  have h := (H 1 1 1).mp hf
   exact (by decide : ¬ 1 ≤ 0) h
 
 def source : Registration arena (type_of% @fixed_full_budget) where
@@ -214,8 +214,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "arg"]
-      stateBinder := 3
+      path := #["body", "body", "body", "arg", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -304,14 +304,14 @@ private def rejected : Realization sig :=
 
 private abbrev arena : Arena where
   signature := sig
-  Law R := ∀ {q n : ℕ} (m : ℕ),
-    (∃ S : Finset (Word q (n+1)), S.card ≤ m ∧ Function.Injective (depthTable S)) ↔
-      q * (q+1)^n ≤ R.readout () () m
+  Law R := ∀ (q n m : ℕ),
+    (∃ S : Finset (Word q n), S.card ≤ m ∧ Function.Injective (depthTable S)) ↔
+      (if n = 0 then 0 else q * (q+1)^(n-1)) ≤ R.readout () () m
 
 private theorem bad : ¬ arena.Law rejected := by
   intro H
-  have hf := (fixed_depth_budget (q := 1) (n := 0) 1).mpr (by decide)
-  have h := (H (q := 1) (n := 0) 1).mp hf
+  have hf := (fixed_depth_budget 1 1 1).mpr (by decide)
+  have h := (H 1 1 1).mp hf
   exact (by decide : ¬ 1 ≤ 0) h
 
 def source : Registration arena (type_of% @fixed_depth_budget) where
