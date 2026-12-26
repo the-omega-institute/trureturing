@@ -6,12 +6,12 @@
    utility: none
    digest: The shifted round direction law and its antipodal quadratic weight on the three-sphere. -/
 
-import D5.S3.Geometry.SphericalDesigns.RoundMoments
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Tactic
 
 open MeasureTheory Set Metric Filter
@@ -474,76 +474,116 @@ end Law
 
 section Four
 
-open D5.S3.Geometry.SphericalDesigns.RoundMoments (sphereEquiv roundMeasure_measurePreserving)
+variable [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
 
-abbrev Space4 := EuclideanSpace ℝ (Fin 4)
+/-- The antipodal measurable equivalence of the unit sphere. -/
+def antipode : Sphere E ≃ᵐ Sphere E :=
+  { toEquiv := {
+      toFun := fun x => ⟨-(x : E), mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, norm_sphere])⟩
+      invFun := fun x => ⟨-(x : E), mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, norm_sphere])⟩
+      left_inv := fun x => Subtype.ext (neg_neg (x : E))
+      right_inv := fun x => Subtype.ext (neg_neg (x : E)) }
+    measurable_toFun := measurable_subtype_coe.neg.subtype_mk
+    measurable_invFun := measurable_subtype_coe.neg.subtype_mk }
 
-/-- Negation of all coordinates on the unit three-sphere. -/
-abbrev antipode4 := sphereEquiv ((LinearIsometryEquiv.neg ℝ : Space4 ≃ₗᵢ[ℝ] Space4))
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E] in
+private theorem coe_antipode (u : Sphere E) : (antipode u : E) = -(u : E) := rfl
 
-private theorem coe_antipode4 (u : Sphere Space4) : (antipode4 u : Space4) = -(u : Space4) := rfl
+omit [Nontrivial E] in
+private theorem round_antipode : MeasurePreserving (antipode (E := E)) roundMeasure roundMeasure := by
+  let μ : Measure E := volume
+  have hmap : Measure.map (antipode (E := E)) μ.toSphere = μ.toSphere := by
+    ext s hs
+    rw [Measure.map_apply antipode.measurable hs,
+      μ.toSphere_apply' (antipode.measurable hs), μ.toSphere_apply' hs]
+    have hcone :
+        Ioo (0 : ℝ) 1 • (Subtype.val '' (antipode ⁻¹' s)) =
+          (fun x : E => -x) ⁻¹' (Ioo (0 : ℝ) 1 • (Subtype.val '' s)) := by
+      ext x
+      constructor
+      · rintro ⟨t, ht, _, ⟨u, hu, rfl⟩, rfl⟩
+        exact ⟨t, ht, _, ⟨antipode u, hu, rfl⟩, smul_neg t (u : E)⟩
+      · rintro ⟨t, ht, _, ⟨u, hu, rfl⟩, htu⟩
+        refine ⟨t, ht, _, ⟨antipode u, ?_, rfl⟩, ?_⟩
+        · change antipode (antipode u) ∈ s
+          have he : antipode (antipode u) = u := Subtype.ext (neg_neg (u : E))
+          rwa [he]
+        · change t • -(u : E) = x
+          change t • (u : E) = -x at htu
+          rw [smul_neg, htu, neg_neg]
+    let e : E ≃ₗᵢ[ℝ] E := LinearIsometryEquiv.neg ℝ
+    rw [hcone]
+    congr 1
+    exact e.measurePreserving.measure_preimage_equiv
+      (f := e.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv) _
+  refine ⟨antipode.measurable, ?_⟩
+  unfold roundMeasure
+  rw [Measure.map_smul _ antipode.measurable.aemeasurable, hmap]
 
-private theorem average_density_four {v : Space4} (hv : ‖v‖ < 1) (u : Sphere Space4) :
-    (directionDensity v u + directionDensity v (antipode4 u)) / 2 =
-      1 - ‖v‖ ^ 2 + 4 * ⟪v, (u : Space4)⟫ ^ 2 := by
-  have hn : Module.finrank ℝ Space4 - 1 = 3 := by
-    simp [Space4, finrank_euclideanSpace]
-  have hr : root v (antipode4 u) = root v u := by
+omit [FiniteDimensional ℝ E] [Nontrivial E] in
+private theorem average_density_four (hd : Module.finrank ℝ E = 4)
+    {v : E} (hv : ‖v‖ < 1) (u : Sphere E) :
+    (directionDensity v u + directionDensity v (antipode u)) / 2 =
+      1 - ‖v‖ ^ 2 + 4 * ⟪v, (u : E)⟫ ^ 2 := by
+  have hn : Module.finrank ℝ E - 1 = 3 := by simp [hd]
+  have hr : root v (antipode u) = root v u := by
     unfold root
-    rw [coe_antipode4, inner_neg_right, neg_sq]
-  have hi : ⟪v, (antipode4 u : Space4)⟫ = - ⟪v, (u : Space4)⟫ := by
-    rw [coe_antipode4, inner_neg_right]
+    rw [coe_antipode, inner_neg_right, neg_sq]
+  have hi : ⟪v, (antipode u : E)⟫ = - ⟪v, (u : E)⟫ := by
+    rw [coe_antipode, inner_neg_right]
   unfold directionDensity radius
   rw [hn, hr, hi]
   field_simp [(root_pos hv u).ne']
   nlinarith only [congrArg (fun a : ℝ => root v u * a) (root_sq hv u)]
 
+omit [Nontrivial E] in
 /-- For even integrable observables on the three-sphere, the shift law has a quadratic weight. -/
-theorem integral_shift_even (v : Space4) (hv : ‖v‖ < 1)
-    {f : Sphere Space4 → ℝ} (hf : Integrable f roundMeasure)
-    (he : ∀ᵐ u ∂roundMeasure, f (antipode4 u) = f u) :
+theorem integral_shift_even (hd : Module.finrank ℝ E = 4) (v : E) (hv : ‖v‖ < 1)
+    {f : Sphere E → ℝ} (hf : Integrable f roundMeasure)
+    (he : ∀ᵐ u ∂roundMeasure, f (antipode u) = f u) :
     (∫ u, f (shift v hv u) ∂roundMeasure) =
-      ∫ u, (1 - ‖v‖ ^ 2 + 4 * ⟪v, (u : Space4)⟫ ^ 2) * f u ∂roundMeasure := by
-  let μ := roundMeasure (E := Space4)
+      ∫ u, (1 - ‖v‖ ^ 2 + 4 * ⟪v, (u : E)⟫ ^ 2) * f u ∂roundMeasure := by
+  let : Nontrivial E := Module.finrank_pos_iff.mp (by rw [hd]; decide)
+  let μ := roundMeasure (E := E)
   let w := directionDensity v
   have hw : Continuous w := continuous_density v hv
-  have hd : Measure.map (shift v hv) μ = μ.withDensity (fun y => ENNReal.ofReal (w y)) :=
+  have hD : Measure.map (shift v hv) μ = μ.withDensity (fun y => ENNReal.ofReal (w y)) :=
     map_shift v hv
   have hmeas : AEStronglyMeasurable f (Measure.map (shift v hv) μ) := by
-    rw [hd]
+    rw [hD]
     exact hf.aestronglyMeasurable.mono_ac (withDensity_absolutelyContinuous _ _)
   have hI : (∫ u, f (shift v hv u) ∂μ) = ∫ u, w u * f u ∂μ := by
-    rw [← integral_map (continuous_shift v hv).measurable.aemeasurable hmeas, hd,
+    rw [← integral_map (continuous_shift v hv).measurable.aemeasurable hmeas, hD,
       integral_withDensity_eq_integral_toReal_smul hw.measurable.ennreal_ofReal
         (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
     apply integral_congr_ae
     exact ae_of_all _ fun u => by
       change (ENNReal.ofReal (w u)).toReal • f u = w u * f u
       rw [ENNReal.toReal_ofReal (density_pos hv u).le, smul_eq_mul]
-  have hanti : MeasurePreserving antipode4 μ μ :=
-    roundMeasure_measurePreserving (LinearIsometryEquiv.neg ℝ : Space4 ≃ₗᵢ[ℝ] Space4)
+  have hanti : MeasurePreserving antipode μ μ :=
+    round_antipode
   obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hw.continuousOn
-  have hbound (u : Sphere Space4) : ‖w u‖ ≤ C := hC u (mem_univ u)
+  have hbound (u : Sphere E) : ‖w u‖ ≤ C := hC u (mem_univ u)
   have hL : Integrable (fun u => w u * f u) μ :=
     hf.bdd_mul hw.measurable.aestronglyMeasurable (ae_of_all _ hbound)
-  have hR : Integrable (fun u => w (antipode4 u) * f u) μ :=
-    hf.bdd_mul (hw.measurable.comp antipode4.measurable).aestronglyMeasurable
-      (ae_of_all _ fun u => hbound (antipode4 u))
-  have hflip : (∫ u, w (antipode4 u) * f u ∂μ) = ∫ u, w u * f u ∂μ := by
+  have hR : Integrable (fun u => w (antipode u) * f u) μ :=
+    hf.bdd_mul (hw.measurable.comp antipode.measurable).aestronglyMeasurable
+      (ae_of_all _ fun u => hbound (antipode u))
+  have hflip : (∫ u, w (antipode u) * f u ∂μ) = ∫ u, w u * f u ∂μ := by
     calc
-      _ = ∫ u, (fun y => w y * f y) (antipode4 u) ∂μ := by
+      _ = ∫ u, (fun y => w y * f y) (antipode u) ∂μ := by
         apply integral_congr_ae
         filter_upwards [he] with u hu
         rw [hu]
       _ = _ := hanti.integral_comp' (fun y => w y * f y)
   change _ = ∫ u, _ ∂μ
-  simp_rw [← average_density_four hv]
+  simp_rw [← average_density_four hd hv]
   change (∫ u, f (shift v hv u) ∂μ) =
-    ∫ u, ((w u + w (antipode4 u)) / 2) * f u ∂μ
+    ∫ u, ((w u + w (antipode u)) / 2) * f u ∂μ
   rw [hI]
-  have hsplit (u : Sphere Space4) :
-      ((w u + w (antipode4 u)) / 2) * f u =
-        (1 / 2 : ℝ) * (w u * f u + w (antipode4 u) * f u) := by ring
+  have hsplit (u : Sphere E) :
+      ((w u + w (antipode u)) / 2) * f u =
+        (1 / 2 : ℝ) * (w u * f u + w (antipode u) * f u) := by ring
   simp_rw [hsplit]
   rw [integral_const_mul, integral_add hL hR, hflip]
   ring

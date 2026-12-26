@@ -40,6 +40,11 @@ private theorem norm_vector (n : ℕ) (i : Fin n) : ‖(vector n i : X.{u} n)‖
 private theorem density_zero {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (y : Sphere E) : directionDensity (0 : E) y = 1 := by
   simp [directionDensity, radius, root]
 
+private def observeInner (p : Params.{u}) (x : sphereState p) : ℝ :=
+  letI := p.2.1
+  letI := p.2.2.1
+  inner ℝ p.2.2.2 (x : p.1)
+
 namespace DirectionLaw
 
 private abbrev sig := signature Params.{u} sphereState (fun _ => ℝ)
@@ -138,60 +143,67 @@ end DirectionLaw
 
 namespace EvenIntegral
 
-private abbrev sig := signature (Sphere Space4) (fun _ => Space4) (fun _ => ℝ)
+private abbrev sig := signature Params.{u} sphereState (fun _ => ℝ)
 
-private def actual : Realization sig :=
-  realize sig (fun _ p x => inner ℝ x (p : Space4)) (fun e => nomatch e)
+private def actual : Realization sig.{u} :=
+  realize sig.{u} (fun _ p x => observeInner p x) (fun e => nomatch e)
 
-private def rejected : Realization sig :=
-  realize sig (fun _ _ _ => 1) (fun e => nomatch e)
+private def rejected : Realization sig.{u} :=
+  realize sig.{u} (fun _ _ _ => 1) (fun e => nomatch e)
 
 private abbrev arena : Arena where
-  signature := sig
-  Law R := ∀ (v : Space4) (hv : ‖v‖ < 1) {f : Sphere Space4 → ℝ}
+  signature := sig.{u}
+  Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (_hd : Module.finrank ℝ E = 4) (v : E) (hv : ‖v‖ < 1) {f : Sphere E → ℝ}
     (_hf : Integrable f roundMeasure)
-    (_he : ∀ᵐ u ∂roundMeasure, f (antipode4 u) = f u),
+    (_he : ∀ᵐ u ∂roundMeasure, f (antipode u) = f u),
     (∫ u, f (shift v hv u) ∂roundMeasure) =
-      ∫ u, (1 - ‖v‖ ^ 2 + 4 * (R.readout () u v) ^ 2) * f u ∂roundMeasure
+      ∫ u, (1 - ‖v‖ ^ 2 + 4 * (R.readout () ⟨E, inferInstance, inferInstance, v⟩ u) ^ 2) *
+        f u ∂roundMeasure
 
-private theorem bad : ¬ arena.Law rejected := by
+private theorem bad : ¬ arena.{u}.Law rejected.{u} := by
   intro H
-  let : IsProbabilityMeasure (roundMeasure (E := Space4)) :=
-    D5.S3.Geometry.SphericalDesigns.PolynomialMoments.roundMeasure_isProbabilityMeasure
-  have hz : ‖(0 : Space4)‖ < 1 := by simp
-  have h := H 0 hz (f := fun _ => 1) (integrable_const _) (ae_of_all _ fun _ => rfl)
-  change (∫ _ : Sphere Space4, (1 : ℝ) ∂roundMeasure) =
-    ∫ _ : Sphere Space4, (1 - ‖(0 : Space4)‖ ^ 2 + 4 * (1 : ℝ) ^ 2) * 1 ∂roundMeasure at h
+  let E := X.{u} 4
+  let : NeZero (volume : Measure E).toSphere := ⟨Measure.toSphere_ne_zero _⟩
+  let : IsProbabilityMeasure (roundMeasure (E := E)) := by unfold roundMeasure; infer_instance
+  have hd : Module.finrank ℝ E = 4 := by simp [E, X, finrank_euclideanSpace]
+  have hz : ‖(0 : E)‖ < 1 := by simp
+  have h := H hd (0 : E) hz (f := fun _ => 1) (integrable_const _) (ae_of_all _ fun _ => rfl)
+  change (∫ _ : Sphere E, (1 : ℝ) ∂roundMeasure) =
+    ∫ _ : Sphere E, (1 - ‖(0 : E)‖ ^ 2 + 4 * (1 : ℝ) ^ 2) * 1 ∂roundMeasure at h
   norm_num at h
 
-def source : Registration arena (type_of% @integral_shift_even) where
-  actual := actual
+def source : Registration arena.{u} (type_of% @integral_shift_even.{u}) where
+  actual := actual.{u}
   bridge := Iff.rfl
-  variation := ⟨@integral_shift_even, rejected, bad⟩
-  sensitivity := sensitivity arena.Law actual rejected bad
+  variation := ⟨@integral_shift_even.{u}, rejected.{u}, bad.{u}⟩
+  sensitivity := sensitivity arena.{u}.Law actual.{u} rejected.{u} bad.{u}
   dependence := by
     intro _
-    let x : Space4 := EuclideanSpace.single 0 1
-    have hn : ‖x‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 4)).norm_eq_one 0
-    let y : Sphere Space4 := ⟨x, mem_sphere_zero_iff_norm.mpr hn⟩
-    refine ⟨y, 0, x, ?_⟩
-    change inner ℝ (0 : Space4) x ≠ inner ℝ x x
-    norm_num [real_inner_self_eq_norm_sq, hn]
+    let E := X.{u} 4
+    let x : E := vector 4 0
+    have hn : ‖x‖ = 1 := norm_vector _ _
+    let y : Sphere E := ⟨x, mem_sphere_zero_iff_norm.mpr hn⟩
+    let z : Sphere E := ⟨-x, mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, hn])⟩
+    refine ⟨⟨E, inferInstance, inferInstance, x⟩, y, z, ?_⟩
+    change inner ℝ x x ≠ inner ℝ x (-x)
+    norm_num [inner_neg_right, real_inner_self_eq_norm_sq, hn]
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@integral_shift_even) (Realization sig) Unit Unit where
+    (@integral_shift_even.{u}) (Realization sig.{u}) Unit Unit where
   unitName := .str ``integral_shift_even "audit"
   realizationName := ``source
   realizationSource := none
   generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
   catalog := .anonymous
   localNames := false
-  realization := .source arena ⟨source⟩
+  realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ p x => inner ℝ x (p : Space4)) (fun e => nomatch e))
+  readout := some (realize sig.{u} (fun _ p x => observeInner p x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -199,10 +211,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.SphericalDesigns.ShiftedSphereDirection
     definition := none
-    coordinates := #[5]
+    coordinates := #[0, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "arg", "body", "fn", "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "body", "fn", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 12
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

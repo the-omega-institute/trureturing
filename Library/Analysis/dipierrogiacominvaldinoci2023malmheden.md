@@ -14,7 +14,7 @@ triage: anchor
 
 # Surface Jacobian of the ray-intersection map
 
-Equations (1.2)–(1.3) define the two intersections of a line through an interior point with the unit sphere. In Lemma 3.1, the positive ray with interior point (-v) gives the inverse of translating by (v) and projecting radially. Its surface Jacobian is the ((n-1))-st power of the ray length divided by the positive discriminant square root.
+Equations (1.2)–(1.3) define the two intersections of a line through an interior point with the unit sphere. Lemma 3.1 treats n ≥ 2. Its positive ray with interior point (-v) gives the inverse of translating by (v) and projecting radially. Its surface Jacobian is the ((n-1))-st power of the ray length divided by the positive discriminant square root.
 
 The Lean change of variables uses an ambient radial map and Haar polar coordinates. It identifies the pushforward measure on Borel sets and includes the one-dimensional sphere. In dimension four, averaging its density at opposite directions gives the quadratic weight for even integrands.
 
