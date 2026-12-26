@@ -823,7 +823,10 @@ research-deposit: export RESEARCH_BRANCH := $(value RESEARCH_BRANCH)
 research-deposit: export RESEARCH_TITLE := $(value RESEARCH_TITLE)
 research-deposit: export RESEARCH_TRAILER := $(value RESEARCH_TRAILER)
 research-deposit:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-research-deposit "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
+	@test -s Meta/research-deposit/mise.toml || { echo 'missing Meta/research-deposit/mise.toml' >&2; exit 2; }
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- \
+	  /bin/sh -ec 'operator=$$(mise --quiet which trureturing-research-deposit --tool http:trureturing-research-deposit); case "$$operator" in /*) ;; *) exit 2 ;; esac; CDPATH= cd "$$1"; exec "$$operator" "$$@"' research-deposit \
+	  "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
 
 # Re-emit a prose-only correction and amend the unpublished research deposit.
 .PHONY: research-amend
