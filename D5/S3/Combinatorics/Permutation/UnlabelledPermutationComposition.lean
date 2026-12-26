@@ -8,6 +8,7 @@
 
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Set.Card
+import Mathlib.GroupTheory.Perm.Support
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Tactic
 import D5.S3.ConceptDynamics.Restoration.TargetRecoveryCriterion
@@ -56,11 +57,7 @@ private theorem table_preswap [DecidableEq I] {a : I → K} {c : I → V}
       intro i _
       simp only [Equiv.trans_apply, comp_apply]
       congr 1
-      by_cases hx : i = x
-      · simpa [hx] using h
-      by_cases hy : i = y
-      · simpa [hy] using h.symm
-      rw [Equiv.swap_apply_of_ne_of_ne hx hy]
+      exact (Equiv.apply_swap_eq_self h i).symm
     _ = _ := by rw [Multiset.map_univ_val_equiv]
 
 private theorem table_postswap [DecidableEq I] {a : I → K} {c : I → V}
@@ -72,11 +69,7 @@ private theorem table_postswap [DecidableEq I] {a : I → K} {c : I → V}
   intro i _
   simp only [Equiv.trans_apply]
   congr 1
-  by_cases hx : A i = x
-  · simpa [hx] using h.symm
-  by_cases hy : A i = y
-  · simpa [hy] using h
-  rw [Equiv.swap_apply_of_ne_of_ne hx hy]
+  exact Equiv.apply_swap_eq_self h (A i)
 
 private theorem changed_row {a b : I → K} {c d : I → V}
     {A B A' B' : Equiv.Perm I} (ha : Injective a) (hc : Injective c)
@@ -241,60 +234,56 @@ private theorem codes_injective_of_composite {a b : I → K} {c d : I → V}
   exact ⟨(codes_injective_of_table hA).1, (codes_injective_of_table hB).1,
     (codes_injective_of_table hA).2, (codes_injective_of_table hB).2⟩
 
-omit [Fintype I] in
-private theorem moved_apply {A : Equiv.Perm I} {x : I} (hx : A x ≠ x) : A (A x) ≠ A x :=
-  fun h => hx (A.injective h)
 
-omit [Fintype I] in
+private theorem support_subset {A : Equiv.Perm I} [DecidableEq I] {S : Set I}
+    (h : ∀ x ∉ S, A x = x) : (A.support : Set I) ⊆ S := by
+  intro x hx
+  by_contra hn
+  exact (Equiv.Perm.mem_support.mp hx) (h x hn)
+
 private theorem fixes_of_subsingleton {S : Set I} {A : Equiv.Perm I}
     (h : ∀ x ∉ S, A x = x) (hS : S.Subsingleton) : A = Equiv.refl I := by
-  ext x
-  by_contra hx
-  have hxS : x ∈ S := by
-    by_contra hn
-    exact hx (h x hn)
-  have hyS : A x ∈ S := by
-    by_contra hn
-    exact moved_apply hx (h (A x) hn)
-  exact hx (hS hyS hxS)
+  classical
+  have hs : (A.support : Set I).Subsingleton := by
+    intro x hx y hy
+    exact hS (support_subset h hx) (support_subset h hy)
+  exact Equiv.Perm.card_support_le_one.mp (Finset.card_le_one.mpr hs)
 
-omit [Fintype I] in
 private theorem fixes_of_pair [DecidableEq I] {A : Equiv.Perm I} {x y : I}
     (h : ∀ z ∉ ({x, y} : Set I), A z = z) :
     A = Equiv.refl I ∨ A = Equiv.swap x y := by
-  by_cases he : A = Equiv.refl I
+  by_cases he : A = 1
   · exact Or.inl he
   right
-  have moved_in_pair (z : I) (hz : A z ≠ z) : z = x ∨ z = y := by
-    by_contra hn
-    exact hz (h z (by simpa using hn))
-  have hmove (z : I) (hz : A z ≠ z) : A z = x ∨ A z = y :=
-    moved_in_pair _ (moved_apply hz)
-  have hx : A x = y := by
-    by_cases hx : A x = x
-    · exfalso
-      apply he
-      ext z
-      change A z = z
-      by_contra hz
-      rcases moved_in_pair z hz with hzx | hzy
-      · exact hz (hzx ▸ hx)
-      · rcases hmove z hz with hy | hy
-        · exact hz (hy.trans (A.injective (hy.trans hx.symm)).symm)
-        · exact hz (hy.trans hzy.symm)
-    · exact (hmove x hx).resolve_left hx
-  have hy : A y = x := by
+  have hs : A.support ⊆ ({x, y} : Finset I) := by
+    intro z hz
+    simpa using support_subset h hz
+  have hlo := Equiv.Perm.two_le_card_support_of_ne_one he
+  have hhi := Finset.card_le_card hs
+  have hc : ({x, y} : Finset I).card = 2 := by
     by_cases hxy : x = y
-    · simpa [hxy] using hx
-    have hn : A y ≠ y := fun hey => hxy (A.injective (hx.trans hey.symm))
-    exact (hmove y hn).resolve_right hn
-  ext z
-  by_cases hz : z = x
-  · simpa [hz] using hx
-  by_cases hz' : z = y
-  · simpa [hz'] using hy
-  rw [Equiv.swap_apply_of_ne_of_ne hz hz']
-  exact h z (by simp [hz, hz'])
+    · subst y
+      have hhi' : A.support.card ≤ 1 := by
+        simpa only [Finset.insert_eq_of_mem (Finset.mem_singleton_self x), Finset.card_singleton] using hhi
+      omega
+    · simp [hxy]
+  rw [hc] at hhi
+  have heq : A.support = ({x, y} : Finset I) :=
+    Finset.eq_of_subset_of_card_le hs (hc ▸ hlo)
+  obtain ⟨a, b, hab, hA⟩ := Equiv.Perm.card_support_eq_two.mp (Nat.le_antisymm hhi hlo)
+  rw [hA, Equiv.Perm.support_swap hab] at heq
+  rw [hA]
+  have ha : a = x ∨ a = y := by
+    have : a ∈ ({x, y} : Finset I) := heq ▸ (by simp : a ∈ ({a, b} : Finset I))
+    simpa using this
+  have hb : b = x ∨ b = y := by
+    have : b ∈ ({x, y} : Finset I) := heq ▸ (by simp : b ∈ ({a, b} : Finset I))
+    simpa using this
+  rcases ha with ha | ha <;> rcases hb with hb | hb
+  · exact (hab (ha.trans hb.symm)).elim
+  · rw [ha, hb]
+  · rw [ha, hb, Equiv.swap_comm]
+  · exact (hab (ha.trans hb.symm)).elim
 
 private theorem equal_factors_of_one_side {a b : I → K} {c d : I → V}
     (ha : Injective a) (hb : Injective b) (hc : Injective c) (hd : Injective d)
