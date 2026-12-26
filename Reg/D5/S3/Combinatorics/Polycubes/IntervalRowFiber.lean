@@ -100,6 +100,70 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+universe u v
+
+private abbrev maximizerArena : Arena where
+  signature := signature
+  Law R := ∀ {M : Type u} {N : Type v} [Fintype M] [Fintype N]
+    (A : Matrix M N ℤ) (b : M → ℤ) (capacity : N → ℤ)
+    (_ : A.IsTotallyUnimodular) (_ : (boxFiber A b capacity).Nonempty)
+    (objective : (N → ℝ) →L[ℝ] ℝ),
+    ∃ z : N → ℤ, A *ᵥ z = b ∧ (∀ j, 0 ≤ z j ∧ z j ≤ capacity j) ∧
+      ∀ y ∈ boxFiber A b capacity, R.readout () () (objective y) (objective (fun j => (z j : ℝ)))
+
+private theorem reject_maximizer_false : ¬ maximizerArena.{u,v}.Law rejected := by
+  intro law
+  let M := ULift.{u} (Fin 0)
+  let N := ULift.{v} (Fin 0)
+  let A : Matrix M N ℤ := 0
+  have total : A.IsTotallyUnimodular := A.emptyRows_isTotallyUnimodular
+  have h0 : (0 : N → ℝ) ∈ boxFiber A 0 0 :=
+    ⟨funext (fun i => isEmptyElim i), fun j => isEmptyElim j⟩
+  obtain ⟨_, _, _, no⟩ := law A 0 0 total ⟨0, h0⟩ 0
+  exact no 0 h0
+
+def maximizerFamily : Registration maximizerArena.{u,v} (type_of% @integer_maximizer.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@integer_maximizer.{u,v}, rejected, reject_maximizer_false⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity _ _ _ reject_maximizer_false
+  dependence := real_order_dependence
+
+def maximizerRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@integer_maximizer.{u,v}) (Realization signature) Unit Unit where
+  unitName :=
+    Lean.Name.str `D5.S3.Combinatorics.Polycubes.IntervalRowFiber.integer_maximizer "__information_unit"
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.IntervalRowFiber.maximizerFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨maximizerArena.{u,v}⟩
+  objectArena := .source ⟨maximizerArena.{u,v}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source maximizerArena.{u,v} ⟨maximizerFamily.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.IntervalRowFiber
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "arg", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 
 end Reg.D5.S3.Combinatorics.Polycubes.IntervalRowFiber

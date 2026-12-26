@@ -150,7 +150,7 @@ private theorem integral_vertex (A : Matrix M N ℤ) (b : M → ℤ) (capacity :
   exact ⟨z, sub_eq_zero.mp zero⟩
 
 /-- An integral totally unimodular box fiber has an integer maximizer of any linear objective. -/
-private theorem integer_maximizer (A : Matrix M N ℤ) (b : M → ℤ) (capacity : N → ℤ)
+theorem integer_maximizer (A : Matrix M N ℤ) (b : M → ℤ) (capacity : N → ℤ)
     (total : A.IsTotallyUnimodular) (nonempty : (boxFiber A b capacity).Nonempty)
     (objective : (N → ℝ) →L[ℝ] ℝ) :
     ∃ z : N → ℤ, A *ᵥ z = b ∧ (∀ j, 0 ≤ z j ∧ z j ≤ capacity j) ∧
