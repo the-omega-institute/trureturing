@@ -384,54 +384,46 @@ private theorem interval_height_optimization {G : Type*} [Fintype G] {m : ℕ}
     push_cast
     linarith
 
-private def lowerHeight {I : Type*} [Fintype I] [Nonempty I] (h : I → ℤ) : ℤ :=
-  (univ.image h).min' (univ_nonempty.image h)
-
-private theorem le_lowerHeight {I : Type*} [Fintype I] [Nonempty I] (h : I → ℤ) (a : ℤ) :
-    a ≤ lowerHeight h ↔ ∀ i, a ≤ h i := by
-  classical
-  simp [lowerHeight, le_min'_iff]
-
-private theorem at_lowerHeight {I : Type*} [Fintype I] [Nonempty I] (h : I → ℤ) :
-    ∃ i, lowerHeight h = h i := by
+private theorem row_minimum_attained {m : ℕ} (h : Fin (m + 1) → ℤ) :
+    ∃ i, rowMinimum h = h i := by
   classical
   obtain ⟨i, _, hi⟩ := mem_image.mp (min'_mem (univ.image h) (univ_nonempty.image h))
   exact ⟨i, hi.symm⟩
 
-private def residueScore {I : Type*} [Fintype I] [Nonempty I]
-    (a h : I → ℤ) (s p e : ℤ) : ℤ :=
-  4 * lowerHeight (fun i => h i + (a i - e) / 2) + 2 * e + p - 2 * s
+private def residueScore {m : ℕ}
+    (a h : Fin (m + 1) → ℤ) (s p e : ℤ) : ℤ :=
+  4 * rowMinimum (fun i => h i + (a i - e) / 2) + 2 * e + p - 2 * s
 
-private theorem residue_bound {I : Type*} [Fintype I] [Nonempty I]
-    (a h : I → ℤ) (s p e : ℤ) :
-    residueScore a h s p e ≤ lowerHeight (fun i => 4 * h i + 2 * a i + p - 2 * s) := by
-  apply (le_lowerHeight _ _).mpr
+private theorem residue_bound {m : ℕ}
+    (a h : Fin (m + 1) → ℤ) (s p e : ℤ) :
+    residueScore a h s p e ≤ rowMinimum (fun i => 4 * h i + 2 * a i + p - 2 * s) := by
+  apply (le_rowMinimum _ _).mpr
   intro i
-  have hv := (le_lowerHeight (fun j => h j + (a j - e) / 2) _).mp le_rfl i
+  have hv := (le_rowMinimum (fun j => h j + (a j - e) / 2) _).mp le_rfl i
   unfold residueScore
   omega
 
-private theorem pair_residue_score {I : Type*} [Fintype I] [Nonempty I]
-    (a h : I → ℤ) (s p : ℤ) :
+private theorem pair_residue_score {m : ℕ}
+    (a h : Fin (m + 1) → ℤ) (s p : ℤ) :
     max (residueScore a h s p 0) (residueScore a h s p 1) =
-      lowerHeight (fun i => 4 * h i + 2 * a i + p - 2 * s) := by
-  let q := lowerHeight (fun i => 2 * h i + a i)
+      rowMinimum (fun i => 4 * h i + 2 * a i + p - 2 * s) := by
+  let q := rowMinimum (fun i => 2 * h i + a i)
   let e := q % 2
   let v := q / 2
   have decomposition : q = 2 * v + e := by dsimp [v,e]; omega
-  have hmin := (le_lowerHeight (fun i => 2 * h i + a i) q).mp le_rfl
-  have best : lowerHeight (fun i => 4 * h i + 2 * a i + p - 2 * s) = 2 * q + p - 2 * s := by
+  have hmin := (le_rowMinimum (fun i => 2 * h i + a i) q).mp le_rfl
+  have best : rowMinimum (fun i => 4 * h i + 2 * a i + p - 2 * s) = 2 * q + p - 2 * s := by
     apply le_antisymm
-    · obtain ⟨i, hi⟩ := at_lowerHeight (fun i => 2 * h i + a i)
-      have H := (le_lowerHeight (fun i => 4 * h i + 2 * a i + p - 2 * s) _).mp le_rfl i
+    · obtain ⟨i, hi⟩ := row_minimum_attained (fun i => 2 * h i + a i)
+      have H := (le_rowMinimum (fun i => 4 * h i + 2 * a i + p - 2 * s) _).mp le_rfl i
       change q = _ at hi
       omega
-    · apply (le_lowerHeight _ _).mpr
+    · apply (le_rowMinimum _ _).mpr
       intro i
       have := hmin i
       omega
-  have hle : v ≤ lowerHeight (fun i => h i + (a i - e) / 2) := by
-    apply (le_lowerHeight _ _).mpr
+  have hle : v ≤ rowMinimum (fun i => h i + (a i - e) / 2) := by
+    apply (le_rowMinimum _ _).mpr
     intro i
     have := hmin i
     omega
@@ -539,9 +531,9 @@ private theorem parity_class_optimal {m : ℕ} {G : Type*} [Fintype G]
     push_cast
     linarith
   · intro w hw
-    let h := lowerHeight (fun i => -(∑ g, B i g * w g) + shifted i)
+    let h := rowMinimum (fun i => -(∑ g, B i g * w g) + shifted i)
     have hl (i : Fin (m + 1)) : h + ∑ g, B i g * w g ≤ shifted i := by
-      have hi := (le_lowerHeight _ h).mp (le_rfl : h ≤ h) i
+      have hi := (le_rowMinimum _ h).mp (le_rfl : h ≤ h) i
       change h ≤ -(∑ g, B i g * w g) + shifted i at hi
       omega
     have hrow (i : Fin (m + 1)) :
@@ -780,7 +772,7 @@ theorem grouped_best_eq_residue_max {k m : ℕ}
     obtain ⟨y, box, hrow⟩ := (cover_oriented_threshold cover r rows complete w).mp hw
     let negLoad := fun i => -(∑ g, B i g * y g)
     let negSum := -(∑ g, y g)
-    have hmin := (le_lowerHeight (fun i => 4 * negLoad i + 2 * A i + p - 2 * negSum) w).mpr
+    have hmin := (le_rowMinimum (fun i => 4 * negLoad i + 2 * A i + p - 2 * negSum) w).mpr
       (fun i => by
         have h : w ≤ orientedRow member off cap y i := hrow i
         exact (row_eq y i) ▸ h)
