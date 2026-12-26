@@ -2,7 +2,7 @@
 slug: hughes-insertion-degree-no-gap
 bibkey: hughes2026a27755
 doi: null
-url: https://arxiv.org/abs/2608.27755v2
+url: https://arxiv.org/abs/2608.27755v1
 triage: theorem
 motivation_gids:
   - D5/S1/Words/HughesUnaryInsertion.inserted_spectrum
@@ -17,8 +17,9 @@ asks whether attaining degree $r$ forces every positive degree up to $r$
 to occur. Write $I_k$ for insertion of a source split into $k$ successive
 pieces into a host split into $k+1$ pieces. Empty pieces are allowed.
 Degree means the least positive $k$ over all source pairs and all such splits.
-Problem 1 asks whether a gap can arise for finite languages even if all
-individual pairs have gapless spectra.
+The conjecture is the sole target here. The same counterexample also answers
+Problem 1, which asks whether a gap can arise for finite languages even if
+all individual pairs have gapless spectra.
 
 ## Motivation
 
