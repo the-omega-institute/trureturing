@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/ObserverMemory/Dynamics/HiddenQueue
    mirror-E: none(waiver:symbolic-queue-fiber)
-   anchors: [D5/S3/ObserverMemory/Dynamics/ScheduledQueue.step]
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Fin]
    utility: none
    digest: Exact target fibers of one complete traversal of a hidden additive queue. -/
 
