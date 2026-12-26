@@ -581,7 +581,7 @@ theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
   have recover : marked.reverse.map printLeftLetter = region := recover_right_marks region clean
   have length : marked.length = region.length := by simp [marked]
   rw [recover, length] at path
-  simpa only [region, List.cons_append] using path
+  simpa only [region, List.cons_append, ite_eq_right (by decide : ¬ false = true)] using path
 
 /-- The separator branch costs one additional right-edge transition and
 one fewer transition to start the leftward return. It restores the same
@@ -618,7 +618,7 @@ theorem print_separator_cycle (data left : List Complexity.Symbol)
   have recover : marked.reverse.map printLeftLetter = region := recover_right_marks region clean
   have length : marked.length = region.length := by simp [marked]
   rw [recover, length] at path
-  simpa only [region, List.cons_append] using path
+  simpa only [region, List.cons_append, ite_eq_left (by decide : true = true)] using path
 
 /-- If there is no further production marker, the right printing pass
 and its left return preserve the complete delimited data region up to
