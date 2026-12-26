@@ -1,0 +1,16 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.FacialRandomEmbeddings;
+internal sealed class SubsetCrossCeilingNewtonDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Ordered cross-ceiling subset Newton criterion", H("Exact degree-restricted Newton cone for actual stochastic subset comparison"), Blocks(
+            Describe.Lean(DescribeId.Create("actual-ordered-cross-ceiling-newton-iff"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/SubsetCrossCeilingNewton.actual_ordered_cross_ceiling_newton_iff"),
+                H("Complete finite Newton criterion with a ceiling-difference cutoff"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Under the ordered support minima and ceilings and with the source ceiling below the total label count, actual real stochastic subset garbling on all common feasible latent sizes is equivalent to nonnegative Newton coefficients of the completed ratio up to the ceiling difference and zero coefficients at every higher observable order. The proof extends the unavailable source sizes by zero weighted mass, directly consumes the existing labelled weighted/stochastic Newton theorem, and forces the higher coefficients to vanish from actual zero source rows and Gregory-Newton shift positivity. The separate written support argument forces the ordered bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-ordered-cross-ceiling-quotient-witness"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/SubsetCrossCeilingNewton.actual_ordered_cross_ceiling_quotient_witness"),
+                H("Actual quotient polynomial witness on every cardinality"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact finite Newton cone constructs a falling-Pochhammer polynomial of degree at most the ceiling difference, evaluating to the completed normalization ratio on each actual target-feasible cardinality. It satisfies the required normalization identity on every labelled subset, including zero-mass source-infeasible cardinalities."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-ordered-cross-ceiling-polynomial-quotient"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/SubsetCrossCeilingNewton.actual_ordered_cross_ceiling_polynomial_quotient"),
+                H("Exact divisibility of actual subset normalizer polynomials"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Actual feasible ordered-bound cross-ceiling garbling forces an exact polynomial factorization of the literal cardinal normalizers. The quotient is the explicit degree-bounded Newton polynomial, and the proof uses every labelled cardinality and exact polynomial interpolation rather than an approximate fit. The complete converse is supplied by the preceding finite Newton criterion; the separate physical schedule specialization and forced support-order argument retain their written scope."))), DescribeRole.Theorem))));
+}
