@@ -40,7 +40,9 @@ Lean statement: `D5/S3/Algebra/FiniteRings/DepthOneAffineShears.normal_form`
 
 Zero and the individual coordinate basis vectors determine every coefficient. If the total edge set is finite, the maps with these coefficients are exactly the generated transformations.
 
-For a nonzero coefficient, scale its source before the unit shear and undo the source scaling afterwards. A zero coefficient needs the identity. Each shear preserves every source coordinate, so the weighted shears add their contributions independently. Apply the target slopes before the shears, and then apply the source slopes and all translations. This works for arbitrary slopes on both blocks, including zero.
+An infinite star shows why finite incoming sets alone cannot give unrestricted generation. With one source and infinitely many targets, any finite product of generators makes only finitely many targets depend on the source. The normal form with coefficient one on every edge is therefore outside the generated monoid.
+
+For a nonzero coefficient, scale its source before the unit shear and undo the source scaling afterwards. For a zero coefficient, use the identity. Each shear preserves every source coordinate, so the weighted shears add their contributions independently. Apply the target slopes before the shears, and then apply the source slopes and all translations. This works for arbitrary slopes on both blocks, including zero.
 
 In a composite, the new coefficient on an edge is the sum of its two original coefficients scaled by the appropriate target and source slopes. The source shifts entering the second map contribute to the new target shifts. This keeps the composite in the stated normal form.
 
