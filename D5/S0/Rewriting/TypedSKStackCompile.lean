@@ -1056,6 +1056,8 @@ private theorem right_split_exec (b : TypedSK.Ty) (stack left : List Bool) :
   have at0 := congrFun projection (0 : Fin 3)
   have at1 := congrFun projection (1 : Fin 3)
   have at3 := congrFun projection (2 : Fin 3)
+  change out 1 = (typePrefix b).reverse ++ [] at at1
+  rw [List.append_nil] at at1
   have exactOut : out = arrowSlots stack (typePrefix b).reverse left [] := by
     funext r
     fin_cases r
@@ -1084,6 +1086,8 @@ private theorem left_split_exec (a : TypedSK.Ty) (stack right : List Bool) :
   have at0 := congrFun projection (0 : Fin 3)
   have at2 := congrFun projection (1 : Fin 3)
   have at3 := congrFun projection (2 : Fin 3)
+  change out 2 = (typePrefix a).reverse ++ [] at at2
+  rw [List.append_nil] at at2
   have exactOut : out = arrowSlots stack right (typePrefix a).reverse [] := by
     funext r
     fin_cases r
@@ -1355,6 +1359,8 @@ private theorem split_argument_exec (arg : TypedSK.Ty) (stack : List Bool) :
   have at3 := congrFun projection (1 : Fin 3)
   have at2 := congrFun projection (2 : Fin 3)
   have at1 := retained 1 (by intro r; fin_cases r <;> decide)
+  change out 3 = (typePrefix arg).reverse ++ [] at at3
+  rw [List.append_nil] at at3
   have exactOut : out = arrowSlots stack [] [] (typePrefix arg).reverse := by
     funext r
     fin_cases r
