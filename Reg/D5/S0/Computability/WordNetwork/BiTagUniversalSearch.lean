@@ -40,7 +40,7 @@ private theorem rejected : ¬ arena.Law erased := by
     apply Nat.Partrec.Code.evaln_sound (k := 1)
     simp [Nat.Partrec.Code.ofNatCode, Nat.Partrec.Code.evaln, Option.mem_def, guard]
   change Code.zero.eval [1] = List.singleton <$> (Nat.Partrec.Code.ofNatCode 1).eval 0 at bad
-  have impossible : Part.some [0] = Part.some ([1] : List Nat) := by
+  have impossible : Part.some [0] = Part.some (List.singleton (1 : Nat)) := by
     simpa only [Code.zero_eval, Part.pure_eq_some, answer, Part.map_eq_map, Part.map_some] using bad
   cases Part.some_injective impossible
 
