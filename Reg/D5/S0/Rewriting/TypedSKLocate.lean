@@ -31,7 +31,10 @@ private abbrev arena : Arena where
 
 private def sample (n : Nat) : Request :=
   ⟨⟨.var n, [], [false :: true :: false :: (List.replicate n true ++ [false])],
-    by simp, .var n⟩, leaf true n, .var n, rfl⟩
+    by simp, .var n⟩, leaf true n, .var n, by
+      change ([false :: true :: false :: (List.replicate n true ++ [false])] : List (List Bool)).reverse.flatten =
+        false :: true :: false :: (List.replicate n true ++ [false])
+      simp only [List.reverse_singleton, List.flatten_cons, List.flatten_nil, List.append_nil]⟩
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
@@ -50,11 +53,12 @@ private theorem observed (index : Nat) :
   intro fuel enough
   obtain ⟨b, r, out, eq⟩ := h fuel
   rw [if_pos enough] at eq
-  rcases out with ⟨hb, _, hr⟩ | ⟨_, _, ⟨_, _, _, chosen, _, _⟩, _⟩
+  rcases out with ⟨hb, _, hr⟩ | ⟨_, _, ⟨_, selectedTerm, _, chosen, _, _⟩, _⟩
   · rw [hb, hr] at eq
     exact eq
-  · change Selected (.var index) _ at chosen
-    cases chosen
+  · have impossible : Selected (.var index) selectedTerm := by
+      simpa only [sample] using chosen
+    cases impossible
 
 private theorem actual_depends : ObservationalDependence readoutSignature actual := by
   intro role
@@ -67,8 +71,7 @@ private theorem actual_depends : ObservationalDependence readoutSignature actual
   have same := congrArg (fun pair : Bool × Registers 4 => pair.2 0)
     (Option.some.inj ((h₀ _ (Nat.le_max_left n m)).symm.trans
       (bad.trans (h₁ _ (Nat.le_max_right n m)))))
-  change [false, true, false, false] = [false, true, false, true, false] at same
-  cases same
+  simp [sample, _root_.D5.S0.Rewriting.TypedSKRootRewrite.slots, List.replicate_succ] at same
 
 def family : Registration arena (type_of% @locate_run) where
   actual := actual
