@@ -3,6 +3,8 @@ import D5.S0.Rewriting.TypedSKProofAcceptance
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Register the generic replay laws using the two concrete SK targets. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S0.Rewriting.TypedSKProofAcceptance
@@ -32,20 +34,20 @@ private theorem concreteWitness : ExecutionContract checkingTarget target := by
     have observed := replay fuel
     change readRun target fuel (encodeInput Γ t) = _ at observed
     by_cases fits : time ≤ fuel
-    · rw [if_pos fits, accepted] at observed
+    · rw [ite_eq_left fits, accepted] at observed
       have code := congrArg Prod.snd (Except.ok.inj observed)
       have decoded := congrArg decodeInput code
       rw [decodeInput_encodeInput, decodeInput_encodeInput] at decoded
-      have same := congrArg Prod.snd (Option.some.inj decoded)
+      have same : claimed = normal := congrArg Prod.snd (Option.some.inj decoded)
       subst claimed
       exact ⟨steps, ran, irreducible⟩
-    · rw [if_neg fits, accepted] at observed
+    · rw [ite_eq_right fits, accepted] at observed
       cases observed
   · intro Γ t a claimed steps typed path normal
     obtain ⟨_, _, time, _, _, _, unique, _, replay⟩ :=
       complete_replay Γ t a typed
     have observed := replay time
-    rw [if_pos (Nat.le_refl _), ← unique steps claimed path normal] at observed
+    rw [ite_eq_left (Nat.le_refl _), ← unique steps claimed path normal] at observed
     exact ⟨time, observed⟩
 
 private def context : List Ty := [.atom 0]
@@ -99,7 +101,7 @@ namespace Sound
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ {k l : Nat} {checker : Target k} {evaluator : Target l}
-    (valid : ExecutionContract checker evaluator) (Γ : List Ty) (t : Term) (a : Ty) (e : Evidence),
+    (_valid : ExecutionContract checker evaluator) (Γ : List Ty) (t : Term) (a : Ty) (e : Evidence),
     O.readout () ⟨k, l, checker, evaluator, Γ, t, a⟩ e = .ok () →
       HasType Γ t a ∧ HasType Γ e.normal a ∧ step? e.normal = none
 
@@ -159,7 +161,7 @@ namespace Completeness
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ {k l : Nat} {checker : Target k} {evaluator : Target l}
-    (valid : ExecutionContract checker evaluator) (Γ : List Ty) (t : Term) (a : Ty),
+    (_valid : ExecutionContract checker evaluator) (Γ : List Ty) (t : Term) (a : Ty),
     (∃ e, O.readout () ⟨k, l, checker, evaluator, Γ, t, a⟩ e = .ok ()) ↔ HasType Γ t a
 
 private theorem rejectsAllFails : ¬ arena.Law rejectsAll := by
@@ -232,7 +234,7 @@ private def rejectsAll : Realization readoutSignature :=
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ {k l : Nat} {checker : Target k} {evaluator : Target l}
-    (valid : ExecutionContract checker evaluator) (Γ : List Ty) (a : Ty),
+    (_valid : ExecutionContract checker evaluator) (Γ : List Ty) (a : Ty),
     Derives Γ a ↔ ∃ t e, O.readout () ⟨k, l, checker, evaluator, Γ, a, t⟩ e = .ok ()
 
 private theorem rejectsAllFails : ¬ arena.Law rejectsAll := by
