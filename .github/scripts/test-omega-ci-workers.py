@@ -1,6 +1,7 @@
 """Check cross-runner cuts and scoped producer receipts."""
 from collections import Counter
 import importlib
+import itertools
 import json
 import os
 import subprocess
@@ -377,6 +378,18 @@ class WorkerTests(unittest.TestCase):
         units[key(2)]["deps"] = []
         order = workers.profile_order(units, keys)
         self.assertEqual([units[k]["backend"] for k in order], ["product"] * 3 + ["reference"] * 2)
+
+    def test_registry_audits_follow_all_compilations_in_the_common_audit_batch(self):
+        units = dict([unit(0, []), unit(1, [0]), unit(2, [0]), unit(3, [2])])
+        for index, module in ((0, "D5.Item"), (1, "D5.Item"), (2, "Reg.Item"), (3, "Reg.Item")):
+            units[key(index)]["module"] = module
+        for index in (1, 3):
+            units[key(index)]["kind"] = "audit"
+        keys = [key(i) for i in range(4)]
+        order = workers.profile_order(units, keys)
+        self.assertEqual([units[k]["kind"] for k in order], ["compile", "compile", "audit", "audit"])
+        groups = [profile for profile, _ in itertools.groupby(order, lambda k: workers.unit_profile(units[k]))]
+        self.assertEqual(len(groups), 3)
 
     def test_missing_dependencies_and_incomplete_earlier_waves_fail(self):
         with self.assertRaisesRegex(ValueError, "omits a prerequisite"):
