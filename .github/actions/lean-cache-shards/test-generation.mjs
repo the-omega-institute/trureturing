@@ -946,17 +946,34 @@ test('the same readable module key retrieves either version and readers cannot p
     assert.equal(repeated.status, 0, repeated.stderr);
   }
   env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev';
+  env.LEAN_MODULE_READ_TRACE = '1';
+  function observed(result, hash, delivered) {
+    const lines = result.stderr.split('\n').filter(line => line.startsWith('MODULE_CACHE_READ '));
+    assert.equal(lines.length, 1);
+    const { ms, ...read } = JSON.parse(lines[0].slice('MODULE_CACHE_READ '.length));
+    assert.ok(Number.isInteger(ms) && ms >= 0);
+    assert.deepEqual(read, { key, version: 'sdk-version', digest: hash, delivered });
+  }
   for (const [hash, body] of versions) {
     const lookup = entry('pull_request', 'module-get', hash, 'restored');
+    observed(lookup, hash, true);
     assert.equal(lookup.status, 0, lookup.stderr);
     assert.equal(await readFile(join(root, 'restored'), 'utf8'), body);
     assert.equal(entry('push', 'module-put', hash, 'restored').status, 1);
   }
-  assert.equal(entry('push', 'module-get', '0'.repeat(64), 'restored').status, 4);
+  const miss = entry('push', 'module-get', '0'.repeat(64), 'restored');
+  assert.equal(miss.status, 4);
+  observed(miss, '0'.repeat(64), false);
   assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 2);
   const [hash] = versions.keys();
   await writeFile(join(root, key + '.' + hash), 'damaged');
-  assert.equal(entry('push', 'module-get', hash, 'restored').status, 5);
+  const corrupt = entry('push', 'module-get', hash, 'restored');
+  assert.equal(corrupt.status, 5);
+  observed(corrupt, hash, false);
+  await writeFile(join(root, key + '.' + hash), versions.get(hash));
+  const retry = entry('push', 'module-get', hash, 'restored');
+  assert.equal(retry.status, 0, retry.stderr);
+  observed(retry, hash, true);
 });
 
 test('the two protected publishers stage type-specific plans and reject retired workers', async t => {

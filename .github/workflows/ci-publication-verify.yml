@@ -459,19 +459,53 @@ jobs:
           (( ${#reports[@]} == 0 ))
 
   cache-shards:
-    name: Scoped recovery with Actions service ${{ matrix.cache-service }}
-    strategy:
-      fail-fast: false
-      matrix:
-        cache-service: [true, false]
+    name: Read scoped modules from Actions Cache
     if: github.event_name == 'push' && github.ref_protected
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/ci-lean-module-verify.yml
     with:
-      cache-service: ${{ matrix.cache-service }}
+      cache-service: true
       source: ${{ github.sha }}
+
+  release-shards:
+    name: Recover scoped modules without the cache endpoint
+    if: github.event_name == 'push' && github.ref_protected
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-lean-module-verify.yml
+    with:
+      source: ${{ github.sha }}
+
+  compare-shards:
+    name: Compare module sources, cache identities and recovered bytes
+    needs: [cache-shards, release-shards]
+    if: >-
+      always() && github.event_name == 'push' && github.ref_protected &&
+      (needs.cache-shards.outputs.selection != 'false' || needs.release-shards.outputs.selection != 'false')
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require two successful reads of the same artifacts
+        shell: bash
+        env:
+          CACHE: ${{ needs.cache-shards.outputs.recovery }}
+          RELEASE: ${{ needs.release-shards.outputs.recovery }}
+          CACHE_RESULT: ${{ needs.cache-shards.result }}
+          RELEASE_RESULT: ${{ needs.release-shards.result }}
+        run: |
+          echo "Attempt $GITHUB_RUN_ATTEMPT  Actions Cache=$CACHE_RESULT  Release=$RELEASE_RESULT"
+          if [[ $CACHE_RESULT != success || $RELEASE_RESULT != success || -z $CACHE || -z $RELEASE ]]; then
+            echo "::error::Both readers must finish and report their verified inputs and outputs"
+            exit 1
+          fi
+          jq -eS . <<< "$CACHE" > "$RUNNER_TEMP/actions.json"
+          jq -eS . <<< "$RELEASE" > "$RUNNER_TEMP/release.json"
+          diff -u --label Actions --label Release "$RUNNER_TEMP/actions.json" "$RUNNER_TEMP/release.json"
+          jq -r '"Matched source " + .source, .files' <<< "$CACHE"
 
   scribe:
     name: verify Scribe publication and fetch

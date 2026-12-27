@@ -427,7 +427,9 @@ async function moduleCacheEntry(key, digest, file) {
   // The user-visible key stays stable. The Actions SDK binds the content-specific
   // relative path into its cache version so two revisions of a shard can coexist.
   const path = join('build/lean-cache/modules', digest, 'payload');
-  const { cache, packageFile } = await loadCacheClient();
+  const { cache, packageFile, cacheVersion } = await loadCacheClient();
+  const started = performance.now();
+  let delivered = false;
   const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
   try {
@@ -448,9 +450,17 @@ async function moduleCacheEntry(key, digest, file) {
       process.exitCode = 5;
       throw new Error('module cache entry checksum mismatch');
     }
-    if (!put) await copyFile(path, file);
+    if (!put) {
+      await copyFile(path, file);
+      delivered = true;
+    }
   } finally {
     await rm(path, { force: true });
+    if (!put && env.LEAN_MODULE_READ_TRACE === '1') {
+      console.error('MODULE_CACHE_READ ' + JSON.stringify({
+        key, version: cacheVersion(path), digest, delivered, ms: Math.round(performance.now() - started),
+      }));
+    }
   }
 }
 
