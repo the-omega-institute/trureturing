@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Polycubes/GroupedEvenExceptionalColumn
-   generality: none
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedEvenExceptionalColumn
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Order.Round]
