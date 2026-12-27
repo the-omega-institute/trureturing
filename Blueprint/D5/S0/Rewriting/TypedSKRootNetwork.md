@@ -18,7 +18,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKRootNetwork.network_run`
 
 *Commentary.*
 
-For every structural K or S redex with enclosing bits, the network and the original tape controller have the same observation at every physical fuel. This includes exhaustion, the decision at a halt and the entire tape on both sides of the head. With the sufficient stack simulation budget, the network halts successfully and the returned head exposes the contracted stream. The caller supplies the selected redex and the already encoded home tape.
+For every structural K or S redex with enclosing bits, the loader derives the initial registers and home tape from the redex and encodes the tape for the network. At every physical fuel, the network matches the original controller started on that home tape, including exhaustion, the halting decision and the word encoding of the entire final tape. At or above the stack simulation budget for the redex, the network halts successfully and the returned head exposes the contracted stream.
 
 ## References
 

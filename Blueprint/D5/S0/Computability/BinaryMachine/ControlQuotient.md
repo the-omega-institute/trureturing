@@ -14,7 +14,7 @@ Lean statement: `D5/S0/Computability/BinaryMachine/ControlQuotient.certify`
 
 *Commentary.*
 
-For every live state, all four possible scanned symbols must preserve the live domain and agree with the representative after mapping successors to classes. The table also certifies the start class.
+The start state must be live and map to class zero. For each live state and each of the four scanned symbols, a move must have a live successor. After mapping successors to classes, the instruction must match the instruction from the chosen row source for the state's class. A row source may lie outside the live domain, and a class index may have no live preimage.
 
 **Theorem 1.2 (Exact execution from every live state).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S0/Computability/BinaryMachine/ControlQuotient.run_eq`
 
 *Commentary.*
 
-For any finite class count, any original machine, any live state and any input tape, both runs with the same fuel have identical observations. They have the same exhaustion behavior and return the same decision and full tape when they halt. Each step preserves the write and head movement and leaves the next original state live.
+Given a quotient table, start the original machine in a live state and the quotient in its class, with the same tape. At every fuel the runs exhaust fuel together or halt with the same decision and full tape. Each move preserves the written symbol and head movement and leaves the original successor live.
 
 ## References
 
