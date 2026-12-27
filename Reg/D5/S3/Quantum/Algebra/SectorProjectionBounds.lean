@@ -17,7 +17,7 @@ universe u v w
 
 set_option linter.checkUnivs false in
 private abbrev Params :=
-  (K : Type u) × (f : RCLike K) × (J : Type v) × (Fintype J) ×'
+  (K : Type u) × (f : RCLike K) × (J : Type v) × (_ft : Fintype J) ×
     ((V : J → Type w) × (n : ∀ j, NormedAddCommGroup (V j)) ×
       (_sp : ∀ j, @InnerProductSpace K (V j) f (n j).toSeminormedAddCommGroup) ×
       (∀ j, V j))
