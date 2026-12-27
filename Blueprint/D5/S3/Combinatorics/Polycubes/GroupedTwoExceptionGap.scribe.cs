@@ -25,7 +25,7 @@ internal sealed class GroupedTwoExceptionGapDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Use the same complete row order, even radius and two distinct exceptional occupied patterns as above. For any feasible count vector at a threshold at least two points above the grid optimum, each of the four specified membership pairs occurs in a row whose score is exactly the threshold.")),
-                    Paragraph(Text("For a specified pair, choose the nearest integer corner that makes those two bits adverse. Each of the other membership pairs loses at most zero points. If every row with the specified pair had strict slack, the minimum over the finitely many rows after rounding would be strictly above the threshold minus two. Optimizing on the integer fixed slice would then beat the grid optimum."))),
+                    Paragraph(Text("For a specified pair, choose the nearest integer corner that makes those two bits adverse. Each of the other membership pairs keeps or increases its score. If every row with the specified pair had strict slack, the minimum over the finitely many rows after rounding would be strictly above the threshold minus two. Optimizing on the integer fixed slice would then beat the grid optimum."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalGroupedScore")),
