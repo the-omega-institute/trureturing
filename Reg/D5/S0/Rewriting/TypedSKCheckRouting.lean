@@ -1,5 +1,5 @@
 import D5.S0.Rewriting.TypedSKCheckRouting
-import Reg.Support.TypedSKCheckRoutingSteps
+import Reg.Support.TypedSKCheckRouting.Steps
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
