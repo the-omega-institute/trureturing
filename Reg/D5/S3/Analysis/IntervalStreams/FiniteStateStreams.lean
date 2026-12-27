@@ -300,7 +300,7 @@ private theorem rejected_law : ¬ arena.Law allZero := by
   intro h
   have nested := Sequence.isDyadic_shrinking.nested
   obtain ⟨n, s⟩ := (settles_iff_finitely_many_values nested).1 ((h nested).2 ⟨0, settledZero⟩)
-  exact not_generatedBy_halfPower n.succ ((generated_iff_settled nested n).2 s)
+  exact not_generatedBy_shrinking n.succ ((generated_iff_settled nested n).2 s)
 
 def source : Registration arena (type_of% @settles_iff_finitely_many_values) where
   actual := actual
