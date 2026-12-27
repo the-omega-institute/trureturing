@@ -421,6 +421,16 @@ theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) 
     rw [← eq]
     exact ⟨rfl, Complexity.Tape.Equivalent.refl _⟩
 
+private theorem synchronized_nonempty {q h : Nat} (p : Input q h) (c : Configuration)
+    (sync : Synchronized p c) (present : p.beforeTag ≠ []) :
+    ∃ a extended rest spacers, p.beforeTag = a :: rest.map Prod.fst ∧
+      ConfigEquivalent c (synchronizedConfig p ((a, extended) :: rest) spacers) := by
+  obtain ⟨encoded, spacers, decodePrefix, shape⟩ := sync
+  cases encoded with
+  | nil => exact (present decodePrefix.symm).elim
+  | cons item rest =>
+    exact ⟨item.1, item.2, rest, spacers, decodePrefix.symm, by simpa using shape⟩
+
 private def countDividers (xs : List Complexity.Symbol) : Nat :=
   xs.countP fun s => match s with
     | .sep => true
@@ -468,14 +478,17 @@ theorem load_terminal_divider_count {q h : Nat} (p : Input q h)
   let aRows := as.map aRule
   let eRows := (List.finRange (h - 1)).reverse.flatMap fun tag =>
     as.map fun a => actionRule (p.productions tag a)
-  have lena : aRows.length = q := by simp [aRows, as]
+  have lettersCount : as.length = q := by simp only [as, List.length_reverse, List.length_finRange]
+  have lena : aRows.length = q := by simp only [aRows, List.length_map, lettersCount]
   have lene : eRows.length = (h - 1) * q := by
-    have rows (tags : List (Fin (h - 1))) :
-        (tags.flatMap fun tag => as.map fun a => actionRule (p.productions tag a)).length =
-          tags.length * q := by
-      induction tags with
+    have rows (entries : List (Fin (h - 1))) :
+        (entries.flatMap fun tag => as.map fun a => actionRule (p.productions tag a)).length =
+          entries.length * q := by
+      induction entries with
       | nil => simp
-      | cons t ts ih => simp [List.flatMap_cons, ih, as, Nat.add_mul, Nat.add_comm]
+      | cons entry rest ih =>
+        simp only [List.flatMap_cons, List.length_append, List.length_map, lettersCount, ih,
+          List.length_cons, Nat.succ_mul, Nat.add_comm]
     simpa only [eRows, List.length_reverse, List.length_finRange] using
       rows (List.finRange (h - 1)).reverse
   have aNE : aRows ≠ [] := by
@@ -591,20 +604,29 @@ theorem right_scan_writes_two (symbols left : List Complexity.Symbol)
 
 /-- A separator marker makes the fourth state append a separator and a zero.
 The return leaves the head on the last cell of the marked suffix. -/
+private theorem right_writes_separator (symbols left ending : List Complexity.Symbol)
+    (valid : soundEdge symbols) (boundary : ending = [] ∨ ending = [.blank]) :
+    afterMoves (symbols.length + 3) (atPrintRight left (symbols ++ ending) true) =
+      some (match scanRightLeft left symbols with
+        | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
+        | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
+  have scan := print_right_prefix_to symbols left ending true valid
+  have writes (marked : List Complexity.Symbol) :
+      afterMoves 3 (atPrintRight marked ending true) =
+        some (match marked with
+          | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
+          | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
+    rcases boundary with rfl | rfl <;> cases marked <;> rfl
+  exact afterMoves_add scan (writes _)
+
+/-- Append a separator and a zero at a blank right edge. -/
 theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
     (valid : soundEdge symbols) :
     afterMoves (symbols.length + 3) (atPrintRight left (symbols ++ [.blank]) true) =
       some (match scanRightLeft left symbols with
         | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
-        | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
-  have scan := print_right_prefix_to symbols left [.blank] true valid
-  have writes (marked : List Complexity.Symbol) :
-      afterMoves 3 (atPrintRight marked [.blank] true) =
-        some (match marked with
-          | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
-          | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
-    cases marked <;> rfl
-  exact afterMoves_add scan (writes _)
+        | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) :=
+  right_writes_separator symbols left [.blank] valid (Or.inr rfl)
 
 /-- The leftward scan uses the same four-instruction path at either a zero
 or a separator when the preceding two cells are green. The third cell
@@ -670,12 +692,12 @@ private theorem recover_right_marks (symbols : List Complexity.Symbol)
 
 /-- One complete return through a three-green marker appends two bits to
 the data and restores the old data symbols under the same left scan. -/
-theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
+private theorem print_zero_pair_cycle_at (data left ending : List Complexity.Symbol)
     (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep)
-    (valid : soundEdge data) :
+    (valid : soundEdge data) (boundary : ending = [] ∨ ending = [.blank]) :
     afterMoves (4 + ((b :: b :: marker :: data).length + 2) + 1 +
       (b :: b :: marker :: data).length)
-        ⟨2, ⟨g :: g :: g :: left, marker :: (data ++ [.blank])⟩⟩ =
+        ⟨2, ⟨g :: g :: g :: left, marker :: (data ++ ending)⟩⟩ =
       some ⟨2, ⟨left, b :: b :: b :: marker :: (data ++ [b, b])⟩⟩ := by
   let region := b :: b :: marker :: data
   have clean : soundEdge region := by
@@ -687,8 +709,8 @@ theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
     · exact hm
     · exact valid a ha
   let marked := region.reverse.map markedRightLetter
-  have enter := print_marker_select left (data ++ [.blank]) marker hm false
-  have scan := right_scan_writes_two region (b :: left) clean
+  have enter := print_marker_select left (data ++ ending) marker hm false
+  have scan := right_writes_end region (b :: left) ending clean boundary
   rw [scanRightLeft_eq region _ clean] at scan
   have turn (xs : List Complexity.Symbol) :
       afterMoves 1 ⟨2, ⟨xs ++ b :: left, [g, b]⟩⟩ =
@@ -700,6 +722,16 @@ theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
   have length : marked.length = region.length := by simp [marked]
   rw [recover, length] at path
   simpa only [region, List.cons_append, ite_eq_right (by decide : ¬ false = true)] using path
+
+/-- Append two zeros at a blank right edge and return to the left marker. -/
+theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
+    (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep)
+    (valid : soundEdge data) :
+    afterMoves (4 + ((b :: b :: marker :: data).length + 2) + 1 +
+      (b :: b :: marker :: data).length)
+        ⟨2, ⟨g :: g :: g :: left, marker :: (data ++ [.blank])⟩⟩ =
+      some ⟨2, ⟨left, b :: b :: b :: marker :: (data ++ [b, b])⟩⟩ :=
+  print_zero_pair_cycle_at data left [.blank] marker hm valid (Or.inr rfl)
 
 /-- The separator branch costs one additional right-edge transition and
 one fewer transition to start the leftward return. It restores the same
@@ -737,6 +769,235 @@ theorem print_separator_cycle (data left : List Complexity.Symbol)
   have length : marked.length = region.length := by simp [marked]
   rw [recover, length] at path
   simpa only [region, List.cons_append, if_true] using path
+
+private theorem soundEdge_append (a z : List Complexity.Symbol)
+    (ha : soundEdge a) (hz : soundEdge z) : soundEdge (a ++ z) := by
+  intro x hx
+  rcases List.mem_append.mp hx with h | h
+  · exact ha x h
+  · exact hz x h
+
+private theorem soundEdge_cons (a : Complexity.Symbol) (tail : List Complexity.Symbol)
+    (h : a = b ∨ a = sep) (valid : soundEdge tail) : soundEdge (a :: tail) := by
+  intro x hx
+  rcases List.mem_cons.mp hx with rfl | hx
+  · exact h
+  · exact valid x hx
+
+private theorem soundEdge_zeros (n : Nat) : soundEdge (List.replicate n b) :=
+  fun _ h => Or.inl (List.eq_of_mem_replicate h)
+
+/-- A production row contains a literal separator beyond its last two
+green cells. State u6 reads the second green cell and switches to the
+separator scanner, which starts on that literal separator. -/
+private theorem literal_separator_cycle (region left : List Complexity.Symbol)
+    (next : Complexity.Symbol) (valid : soundEdge region) (nonempty : region ≠ []) :
+    ∃ fuel, afterMoves fuel ⟨2, ⟨g :: g :: sep :: next :: left, region⟩⟩ =
+      some ⟨2, ⟨left, next :: sep :: b :: b :: (region ++ [sep, b])⟩⟩ := by
+  let printed := sep :: b :: b :: region
+  have clean : soundEdge printed := soundEdge_cons _ _ (Or.inr rfl)
+    (soundEdge_cons _ _ (Or.inl rfl) (soundEdge_cons _ _ (Or.inl rfl) valid))
+  have start : afterMoves 3 ⟨2, ⟨g :: g :: sep :: next :: left, region⟩⟩ =
+      some (atPrintRight (next :: left) printed true) := by
+    cases region with
+    | nil => exact False.elim (nonempty rfl)
+    | cons a tail =>
+      rcases valid a List.mem_cons_self with rfl | rfl <;> rfl
+  have scan := right_writes_separator printed (next :: left) [] clean (Or.inl rfl)
+  rw [List.append_nil, scanRightLeft_eq printed _ clean] at scan
+  let marked := printed.reverse.map markedRightLetter
+  have turn (xs : List Complexity.Symbol) :
+      (match xs ++ next :: left with
+        | [] => (⟨2, ⟨[], [.blank, sep, b]⟩⟩ : Configuration)
+        | a :: rest => ⟨2, ⟨rest, [a, sep, b]⟩⟩) =
+      printLeftStart xs left next [sep, b] := by
+    cases xs <;> rfl
+  rw [turn marked] at scan
+  have back := print_left_prefix marked left next [sep, b]
+    (markedRightLetter_scannable printed clean)
+  have recover : marked.reverse.map printLeftLetter = printed := recover_right_marks printed clean
+  rw [recover] at back
+  exact ⟨3 + (printed.length + 3) + marked.length,
+    afterMoves_add (afterMoves_add start scan) back⟩
+
+private theorem print_zero_pairs (n : Nat) (data left : List Complexity.Symbol)
+    (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep) (valid : soundEdge data) :
+    ∃ fuel, afterMoves fuel
+        ⟨2, ⟨List.replicate (3 * n) g ++ left, marker :: data⟩⟩ =
+      some ⟨2, ⟨left, List.replicate (3 * n) b ++
+        marker :: (data ++ List.replicate (2 * n) b)⟩⟩ := by
+  induction n generalizing data left marker with
+  | zero => exact ⟨0, by simp [afterMoves]⟩
+  | succ n ih =>
+    let tail := b :: b :: marker :: (data ++ [b, b])
+    have newData : soundEdge tail := soundEdge_cons _ _ (Or.inl rfl)
+      (soundEdge_cons _ _ (Or.inl rfl) (soundEdge_cons _ _ hm
+        (soundEdge_append _ _ valid (soundEdge_zeros 2))))
+    have first := print_zero_pair_cycle_at data (List.replicate (3 * n) g ++ left)
+      [] marker hm valid (Or.inl rfl)
+    rw [List.append_nil] at first
+    obtain ⟨more, rest⟩ := ih tail left b (Or.inl rfl) newData
+    have full := afterMoves_add first rest
+    have leftShape : List.replicate (3 * (n + 1)) g ++ left =
+        g :: g :: g :: (List.replicate (3 * n) g ++ left) := by
+      rw [show 3 * (n + 1) = 3 + 3 * n by omega,
+        ← List.replicate_append_replicate, List.append_assoc] <;> rfl
+    have restore : List.replicate (3 * n) b ++ b :: (tail ++ List.replicate (2 * n) b) =
+        List.replicate (3 * (n + 1)) b ++ marker :: (data ++ List.replicate (2 * (n + 1)) b) := by
+      have prefix : List.replicate (3 * (n + 1)) b =
+          List.replicate (3 * n) b ++ [b, b, b] := by
+        change List.replicate (3 * (n + 1)) b =
+          List.replicate (3 * n) b ++ List.replicate 3 b
+        rw [← List.replicate_append_replicate]
+        congr 1
+        omega
+      have suffix : List.replicate (2 * (n + 1)) b =
+          [b, b] ++ List.replicate (2 * n) b := by
+        change List.replicate (2 * (n + 1)) b =
+          List.replicate 2 b ++ List.replicate (2 * n) b
+        rw [← List.replicate_append_replicate]
+        congr 1
+        omega
+      simp only [prefix, suffix, tail, List.cons_append, List.nil_append, List.append_assoc]
+    refine ⟨_, ?_⟩
+    rw [leftShape, ← restore]
+    exact full
+
+private theorem print_separated_run (n : Nat) (data left : List Complexity.Symbol)
+    (valid : soundEdge data) :
+    ∃ fuel, afterMoves fuel
+        ⟨2, ⟨List.replicate (3 * n + 2) g ++ sep :: sep :: left, sep :: data⟩⟩ =
+      some ⟨2, ⟨left, sep :: sep :: b :: b :: (List.replicate (3 * n) b ++
+        sep :: (data ++ List.replicate (2 * n) b ++ [sep, b]))⟩⟩ := by
+  have leftShape : List.replicate (3 * n + 2) g ++ sep :: sep :: left =
+      List.replicate (3 * n) g ++ g :: g :: sep :: sep :: left := by
+    rw [← List.replicate_append_replicate, List.append_assoc] <;> rfl
+  obtain ⟨ticks, pairs⟩ := print_zero_pairs n data (g :: g :: sep :: sep :: left)
+    sep (Or.inr rfl) valid
+  let middle := List.replicate (3 * n) b ++ sep :: (data ++ List.replicate (2 * n) b)
+  have framed : soundEdge middle := soundEdge_append _ _ (soundEdge_zeros _)
+    (soundEdge_cons _ _ (Or.inr rfl) (soundEdge_append _ _ valid (soundEdge_zeros _)))
+  have nonempty : middle ≠ [] := by simp [middle]
+  obtain ⟨final, printed⟩ := literal_separator_cycle middle left sep framed nonempty
+  refine ⟨ticks + final, ?_⟩
+  rw [leftShape]
+  have path := afterMoves_add pairs printed
+  simpa only [middle, List.append_assoc, List.cons_append] using path
+
+/-- The selected ordinary-letter row yields its exact new letter block.
+The head stops at the preceding green-run separator, before restoration
+of the production text and the old data delimiter. -/
+theorem print_letter_row {q : Nat} (a : Fin q) (data left : List Complexity.Symbol)
+    (valid : soundEdge data) :
+    ∃ fuel, afterMoves fuel
+        ⟨2, ⟨List.replicate (12 * a.val + 2) g ++ sep :: sep :: left, sep :: data⟩⟩ =
+      some ⟨2, ⟨left, sep :: sep :: b :: b :: (List.replicate (12 * a.val) b ++
+        sep :: (data ++ List.replicate (8 * a.val) b ++ [sep, b]))⟩⟩ := by
+  simpa only [
+    show 3 * (4 * a.val) = 12 * a.val by omega,
+    show 2 * (4 * a.val) = 8 * a.val by omega] using print_separated_run (4 * a.val) data left valid
+
+private def fieldInput (n : Nat) (left : List Complexity.Symbol) : List Complexity.Symbol :=
+  List.replicate (3 * n + 2) g ++ sep :: sep :: left
+
+private def fieldOutput (n : Nat) (data : List Complexity.Symbol) : List Complexity.Symbol :=
+  sep :: b :: b :: (List.replicate (3 * n) b ++ sep :: (data ++ List.replicate (2 * n) b ++ [sep, b]))
+
+private theorem fieldOutput_valid (n : Nat) (data : List Complexity.Symbol) (valid : soundEdge data) :
+    soundEdge (fieldOutput n data) := by
+  have suffix : soundEdge (data ++ List.replicate (2 * n) b ++ [sep, b]) :=
+    soundEdge_append _ _ (soundEdge_append _ _ valid (soundEdge_zeros _))
+      (soundEdge_cons _ _ (Or.inr rfl) (soundEdge_zeros 1))
+  exact soundEdge_cons _ _ (Or.inr rfl) (soundEdge_cons _ _ (Or.inl rfl)
+    (soundEdge_cons _ _ (Or.inl rfl) (soundEdge_append _ _ (soundEdge_zeros _)
+      (soundEdge_cons _ _ (Or.inr rfl) suffix))))
+
+/-- Each separated field of a production is consumed by the actual
+printing transitions. The returned tape includes the marks needed to
+restore the production text. -/
+theorem print_separated_fields (fields : List Nat) (data left : List Complexity.Symbol)
+    (valid : soundEdge data) :
+    ∃ fuel, afterMoves fuel
+        ⟨2, ⟨fields.foldr fieldInput left, sep :: data⟩⟩ =
+      some ⟨2, ⟨left, sep :: fields.foldl (fun accumulated n => fieldOutput n accumulated) data⟩⟩ := by
+  induction fields generalizing data with
+  | nil => exact ⟨0, rfl⟩
+  | cons n fields ih =>
+    obtain ⟨first, printed⟩ := print_separated_run n data (fields.foldr fieldInput left) valid
+    obtain ⟨rest, next⟩ := ih (fieldOutput n data) (fieldOutput_valid n data valid)
+    exact ⟨first + rest, afterMoves_add printed next⟩
+
+private theorem finish_tag_print (k : Nat) (data left : List Complexity.Symbol)
+    (valid : soundEdge data) :
+    ∃ fuel, afterMoves fuel ⟨2, ⟨List.replicate (3 * k) g ++ sep :: left, sep :: data⟩⟩ =
+      some ⟨4, ⟨left, sep :: (List.replicate (3 * k) b ++ sep :: (data ++ List.replicate (2 * k) b))⟩⟩ := by
+  obtain ⟨fuel, printed⟩ := print_zero_pairs k data (sep :: left) sep (Or.inr rfl) valid
+  have turn : afterMoves 1
+      ⟨2, ⟨sep :: left, List.replicate (3 * k) b ++ sep :: (data ++ List.replicate (2 * k) b)⟩⟩ =
+      some ⟨4, ⟨left, sep :: (List.replicate (3 * k) b ++ sep :: (data ++ List.replicate (2 * k) b))⟩⟩ := by
+    cases k <;> rfl
+  exact ⟨fuel + 1, afterMoves_add printed turn⟩
+
+/-- Printing one or two letter fields and a nonterminal tag reaches
+the restoration state with the original suffix and the appended fields. -/
+theorem print_nonterminal_fields (fields : List Nat) (tagTriples : Nat)
+    (data left : List Complexity.Symbol) (valid : soundEdge data) :
+    let written := fields.foldl (fun acc n => fieldOutput n acc) data
+    ∃ fuel, afterMoves fuel
+        ⟨2, ⟨fields.foldr fieldInput (List.replicate (3 * tagTriples) g ++ sep :: left), sep :: data⟩⟩ =
+      some ⟨4, ⟨left, sep :: (List.replicate (3 * tagTriples) b ++
+        sep :: (written ++ List.replicate (2 * tagTriples) b))⟩⟩ := by
+  intro written
+  have written_valid : ∀ (ns : List Nat) (xs : List Complexity.Symbol), soundEdge xs →
+      soundEdge (ns.foldl (fun acc n => fieldOutput n acc) xs) := by
+    intro ns
+    induction ns with
+    | nil => exact fun _ h => h
+    | cons n ns ih => exact fun xs h => ih (fieldOutput n xs) (fieldOutput_valid n xs h)
+  obtain ⟨a, first⟩ := print_separated_fields fields data
+    (List.replicate (3 * tagTriples) g ++ sep :: left) valid
+  obtain ⟨k, last⟩ := finish_tag_print tagTriples written left (written_valid fields data valid)
+  exact ⟨a + k, afterMoves_add first last⟩
+
+private theorem begin_selected_print (marks left data : List Complexity.Symbol)
+    (markable : ∀ x ∈ marks, x = g ∨ x = .blank) (valid : soundEdge data) :
+    ∃ fuel, afterMoves fuel ⟨0, ⟨marks ++ sep :: left, sep :: data⟩⟩ =
+      some ⟨2, ⟨left, sep :: ((.blank :: marks).reverse.map printLeftLetter ++
+        (data ++ [b, b]))⟩⟩ := by
+  let combined := .blank :: marks
+  let touched := data.reverse.map markedRightLetter ++ combined
+  have enter : afterMoves 1 ⟨0, ⟨marks ++ sep :: left, sep :: data⟩⟩ =
+      some (atPrintRight (combined ++ sep :: left) data) := rfl
+  have scan := right_writes_end data (combined ++ sep :: left) [] valid (Or.inl rfl)
+  rw [List.append_nil, scanRightLeft_eq data _ valid] at scan
+  have returnAt (xs : List Complexity.Symbol) :
+      afterMoves 1 ⟨2, ⟨xs ++ sep :: left, [g, b]⟩⟩ =
+        some (printLeftStart xs left sep [b, b]) := by
+    cases xs <;> rfl
+  have clean : ∀ x ∈ touched, x = g ∨ x = .blank := by
+    intro x hx
+    rcases List.mem_append.mp hx with hx | hx
+    · exact markedRightLetter_scannable data valid x hx
+    · rcases List.mem_cons.mp hx with rfl | h
+      · exact Or.inr rfl
+      · exact markable x h
+  have back := print_left_prefix touched left sep [b, b] clean
+  have recover : touched.reverse.map printLeftLetter =
+      combined.reverse.map printLeftLetter ++ data := by
+    simp [touched, List.reverse_append, recover_right_marks data valid]
+  rw [recover] at back
+  have scans : afterMoves (data.length + 2) (atPrintRight (combined ++ sep :: left) data) =
+      some ⟨2, ⟨touched ++ sep :: left, [g, b]⟩⟩ := by
+    simpa only [touched, List.append_assoc] using scan
+  refine ⟨1 + (data.length + 2) + 1 + touched.length, ?_⟩
+  have chain := afterMoves_add (afterMoves_add (afterMoves_add enter scans) (returnAt touched)) back
+  simpa only [combined, List.append_assoc] using chain
+
+private theorem soundEdge_printed_marks (marks : List Complexity.Symbol) :
+    soundEdge (marks.map printLeftLetter) := by
+  intro x h
+  obtain ⟨a, _, rfl⟩ := List.mem_map.mp h
+  cases a <;> first | exact Or.inl rfl | exact Or.inr rfl
 
 /-- A terminal printing pass traverses the suffix and then the marked
 production cells. The halt keeps the complete restored region. -/
@@ -878,6 +1139,404 @@ private theorem restored_marks (spacers : Nat) (blocks : List (List Complexity.S
       List.replicate (n + spacers) b ++ [sep] := by
     rw [← List.append_assoc, List.replicate_append_replicate, Nat.add_comm spacers]
   simp only [List.append_assoc, List.cons_append, List.nil_append, frame]
+
+/-- Given the divider decomposition that selects a letter row, the
+actual transitions reach the restoration state with the appended
+letter and the untouched old data suffix. -/
+theorem indexed_letter_begins_restore {q : Nat} (a : Fin q)
+    (used left data : List Complexity.Symbol) (blocks : List (List Complexity.Symbol))
+    (markable : ∀ x ∈ used, x = g ∨ x = .blank) (green : ∀ block ∈ blocks, ∀ x ∈ block, x = g)
+    (valid : soundEdge data) :
+    let earlier := sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left)
+    let marks := (.blank :: covered used blocks).reverse.map printLeftLetter
+    ∃ fuel, afterMoves fuel
+        ⟨0, ⟨used ++ sep :: dividers earlier blocks,
+          List.replicate (blocks.length + 1) b ++ sep :: (data ++ [b])⟩⟩ =
+      some ⟨4, ⟨left, sep :: sep :: sep :: (List.replicate (12 * a.val + 2) b ++
+        sep :: (marks ++ data ++ List.replicate (8 * a.val + 3) b ++ [sep, b]))⟩⟩ := by
+  intro earlier marks
+  let remaining := List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left
+  have indexed := index_production_prefix blocks used earlier (sep :: (data ++ [b])) markable green
+  have markerOK := covered_scannable used blocks markable green
+  have dataOK := soundEdge_append data [b] valid (soundEdge_zeros 1)
+  obtain ⟨scanTicks, scan⟩ := begin_selected_print (covered used blocks) remaining (data ++ [b])
+    markerOK dataOK
+  let suffix := marks ++ ((data ++ [b]) ++ [b, b])
+  have suffixOK : soundEdge suffix := soundEdge_append _ _ (soundEdge_printed_marks _)
+    (soundEdge_append _ _ dataOK (soundEdge_zeros 2))
+  obtain ⟨printTicks, printed⟩ := print_letter_row a suffix (sep :: left) suffixOK
+  have turn : afterMoves 1 (⟨2, ⟨sep :: left,
+      sep :: sep :: b :: b :: (List.replicate (12 * a.val) b ++
+        sep :: (suffix ++ List.replicate (8 * a.val) b ++ [sep, b]))⟩⟩ : Configuration) =
+      some ⟨4, ⟨left, sep :: sep :: sep :: b :: b :: (List.replicate (12 * a.val) b ++
+        sep :: (suffix ++ List.replicate (8 * a.val) b ++ [sep, b]))⟩⟩ := rfl
+  have prefix : List.replicate (12 * a.val + 2) b = b :: b :: List.replicate (12 * a.val) b :=
+    rfl
+  have last : List.replicate (8 * a.val + 3) b = [b, b, b] ++ List.replicate (8 * a.val) b := by
+    change List.replicate (8 * a.val + 3) b = List.replicate 3 b ++ List.replicate (8 * a.val) b
+    rw [← List.replicate_append_replicate, Nat.add_comm]
+  have path := afterMoves_add (afterMoves_add (afterMoves_add indexed scan) printed) turn
+  exact ⟨_, by
+    simpa only [prefix, last, suffix, List.append_assoc, List.cons_append, List.nil_append]
+      using path⟩
+
+private def greenRows (rows : List Nat) : List (List Complexity.Symbol) :=
+  rows.map fun n => List.replicate (n * 2) g
+
+private theorem evenBlocks_join (bit : Complexity.Symbol) (xs ys : List Nat)
+    (tail : List Complexity.Symbol) :
+    evenBlocks bit (xs ++ ys) tail = evenBlocks bit xs (evenBlocks bit ys tail) := by
+  induction xs with
+  | nil => rfl
+  | cons n xs ih => simp only [List.cons_append, evenBlocks, ih]
+
+private theorem restoredLeft_join (xs ys : List Nat) (left : List Complexity.Symbol) :
+    restoredLeft (xs ++ ys) left = restoredLeft ys (restoredLeft xs left) := by
+  induction xs generalizing left with
+  | nil => rfl
+  | cons n xs ih => simp only [List.cons_append, restoredLeft, ih]
+
+private theorem markRows (rows : List Nat) (tail : List Complexity.Symbol) :
+    ((greenRows rows).flatMap (fun row => .blank :: row)).reverse.map printLeftLetter ++ tail =
+      evenBlocks b rows.reverse tail := by
+  induction rows generalizing tail with
+  | nil => rfl
+  | cons n rows ih =>
+    have digits : (List.replicate (n * 2) g).reverse.map printLeftLetter =
+        List.replicate (n * 2) b := by simp [printLeftLetter]
+    change ((.blank :: List.replicate (n * 2) g) ++
+      (greenRows rows).flatMap (fun row => .blank :: row)).reverse.map printLeftLetter ++ tail =
+      evenBlocks b (n :: rows).reverse tail
+    simp only [List.reverse_append,
+      List.reverse_cons, List.map_append, List.map_cons, List.map_nil, printLeftLetter,
+      digits, evenBlocks_join, evenBlocks, List.cons_append,
+      List.nil_append, List.append_assoc]
+    exact ih _
+
+private theorem indexedMarks (rows : List Nat) (spacers : Nat)
+    (tail : List Complexity.Symbol) :
+    (.blank :: covered (List.replicate (2 * spacers) g) (greenRows rows)).reverse.map
+        printLeftLetter ++ tail =
+      sep :: evenBlocks b rows.reverse
+        (List.replicate (2 * spacers + (rows.length + 1)) b ++ sep :: tail) := by
+  rw [covered_layout]
+  have greens (n : Nat) : (List.replicate n g).reverse.map printLeftLetter =
+      List.replicate n b := by simp [printLeftLetter]
+  have length : (greenRows rows).length = rows.length := by simp [greenRows]
+  rw [length]
+  have merge : List.replicate (2 * spacers) b ++ List.replicate (rows.length + 1) b =
+      List.replicate (2 * spacers + (rows.length + 1)) b := List.replicate_append_replicate
+  simp only [List.reverse_cons, List.reverse_append, List.map_append, List.map_cons, List.map_nil,
+    printLeftLetter, greens, List.singleton_append, List.cons_append, List.nil_append,
+    List.append_assoc]
+  rw [← List.append_assoc (List.replicate (2 * spacers) b), merge]
+  exact congrArg (sep :: ·) (markRows rows _)
+
+private theorem restored_dividers (rows : List Nat) (left : List Complexity.Symbol) :
+    restoredLeft rows.reverse (sep :: left) = sep :: dividers left (greenRows rows) := by
+  induction rows with
+  | nil => rfl
+  | cons n rows ih =>
+    rw [List.reverse_cons, restoredLeft_join, ih] <;> rfl
+
+/-- Index an odd-length letter representation to a row whose intervening
+green runs are all even. Printing appends the ordinary encoding, and
+restoration recovers the full production text and an even spacer. -/
+theorem rotate_selected_letter {q : Nat} (a : Fin q) (index spacers : Nat)
+    (rows : List Nat) (left data : List Complexity.Symbol)
+    (count : rows.length = 2 * index) (valid : soundEdge data) :
+    let earlier := sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left)
+    let program := sep :: dividers earlier (greenRows rows)
+    ∃ fuel, afterMoves fuel
+        ⟨0, ⟨List.replicate (2 * spacers) g ++ program,
+          List.replicate (2 * index + 1) b ++ sep :: (data ++ [b])⟩⟩ =
+      some ⟨0, ⟨List.replicate (2 * (spacers + index + 1)) g ++ program,
+        data ++ aData a ++ [b]⟩⟩ := by
+  intro earlier program
+  have markable (x : Complexity.Symbol) (h : x ∈ List.replicate (2 * spacers) g) :
+      x = g ∨ x = .blank := Or.inl (List.eq_of_mem_replicate h)
+  have green (block : List Complexity.Symbol) (hb : block ∈ greenRows rows)
+      (x : Complexity.Symbol) (hx : x ∈ block) : x = g := by
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hb
+    exact List.eq_of_mem_replicate hx
+  obtain ⟨ticks, printed⟩ := indexed_letter_begins_restore a (List.replicate (2 * spacers) g)
+    left data (greenRows rows) markable green valid
+  let more := [0, 0, 0, 6 * a.val + 1, 0] ++ rows.reverse
+  let half := spacers + index
+  let out := data ++ aData a ++ [b]
+  have suffix : data ++ List.replicate (8 * a.val + 3) b ++ [sep, b] = out := by
+    simp [out, aData, List.append_assoc]
+  have rowDigits : (6 * a.val + 1) * 2 = 12 * a.val + 2 := by omega
+  have oddSpan : List.replicate (2 * spacers + (rows.length + 1)) b =
+      List.replicate (half * 2) b ++ [b] := by
+    change List.replicate (2 * spacers + (rows.length + 1)) b =
+      List.replicate (half * 2) b ++ List.replicate 1 b
+    rw [← List.replicate_append_replicate, count]
+    congr 1
+    simp only [half]
+    omega
+  rw [show (greenRows rows).length = 2 * index by simpa [greenRows] using count] at printed
+  have markShape : (.blank :: covered (List.replicate (2 * spacers) g) (greenRows rows)).reverse.map
+      printLeftLetter ++ data ++ List.replicate (8 * a.val + 3) b ++ [sep, b] =
+      sep :: evenBlocks b rows.reverse (List.replicate (half * 2) b ++ b :: sep :: out) := by
+    calc
+      _ = (.blank :: covered (List.replicate (2 * spacers) g) (greenRows rows)).reverse.map
+          printLeftLetter ++ out := by rw [← suffix]; simp only [List.append_assoc]
+      _ = _ := by
+        rw [indexedMarks, oddSpan]
+        simp only [List.append_assoc, List.cons_append, List.nil_append]
+  have transition : afterMoves ticks
+      ⟨0, ⟨List.replicate (2 * spacers) g ++ program,
+        List.replicate (2 * index + 1) b ++ sep :: (data ++ [b])⟩⟩ =
+      some ⟨4, ⟨left, evenBlocks b more (List.replicate (half * 2) b ++ b :: sep :: out)⟩⟩ := by
+    simp only [program, earlier, more, evenBlocks_join, evenBlocks, Nat.zero_mul,
+      List.replicate_zero, List.nil_append, rowDigits]
+    rw [← markShape]
+    exact printed
+  have restored := restore_production_prefix more half left out
+  have production : restoredLeft more left = program := by
+    rw [show more = [0, 0, 0, 6 * a.val + 1] ++ (0 :: rows.reverse) by rfl, restoredLeft_join]
+    simp only [restoredLeft, Nat.zero_mul, List.replicate_zero, List.nil_append, rowDigits]
+    exact restored_dividers rows earlier
+  have pad : g :: g :: List.replicate (half * 2) g = List.replicate (2 * (spacers + index + 1)) g := by
+    have h : 2 * (spacers + index + 1) = half * 2 + 2 := by dsimp [half]; omega
+    rw [h] <;> rfl
+  have path := afterMoves_add transition restored
+  have leftPad : g :: g :: (List.replicate (half * 2) g ++ restoredLeft more left) =
+      List.replicate (2 * (spacers + index + 1)) g ++ program := by
+    rw [← List.cons_append, ← List.cons_append, pad, production]
+  rw [leftPad] at path
+  exact ⟨_, path⟩
+
+private theorem intercalate_snoc (gap : List Complexity.Symbol)
+    (rows : List (List Complexity.Symbol)) (nonempty : rows ≠ []) (last : List Complexity.Symbol) :
+    gap.intercalate (rows ++ [last]) = gap.intercalate rows ++ gap ++ last := by
+  induction rows with
+  | nil => exact False.elim (nonempty rfl)
+  | cons row rows ih =>
+    cases rows with
+    | nil => simp
+    | cons next rows =>
+      simp only [List.cons_append, List.intercalate_cons_cons] at ih ⊢
+      rw [ih (by simp)]
+      simp only [List.append_assoc]
+
+private theorem intercalate_rev (gap : List Complexity.Symbol)
+    (rows : List (List Complexity.Symbol)) :
+    (gap.intercalate rows).reverse = gap.reverse.intercalate (rows.reverse.map List.reverse) := by
+  induction rows with
+  | nil => rfl
+  | cons row rows ih =>
+    cases rows with
+    | nil => simp
+    | cons next rows =>
+      rw [List.intercalate_cons_cons, List.reverse_append, List.reverse_append, ih]
+      simp only [List.reverse_cons, List.map_append, List.map_singleton]
+      rw [intercalate_snoc _ _ (by simp)]
+      simp only [List.append_assoc]
+
+private def reversedLetterRow (a : Nat) : List Complexity.Symbol :=
+  sep :: (List.replicate (12 * a + 2) g ++ List.replicate 5 sep)
+
+private theorem finRange_values (q : Nat) : (List.finRange q).map Fin.val = List.range q := by
+  induction q with
+  | zero => rfl
+  | succ q ih =>
+    rw [List.finRange_succ_last, List.range_succ, List.map_append, List.map_map]
+    have same : ((fun x : Fin (q + 1) => x.val) ∘ Fin.castSucc) = Fin.val := by funext x; rfl
+    rw [same, ih] <;> rfl
+
+private theorem reverse_letter_section (q : Nat) :
+    (([sep, sep].intercalate (((List.finRange q).reverse).map aRule)) ++ [sep, sep, sep]).reverse =
+      [sep, sep, sep] ++ [sep, sep].intercalate ((List.range q).map reversedLetterRow) := by
+  have row (a : Fin q) : (aRule a).reverse = reversedLetterRow a.val := by
+    simp [aRule, reversedLetterRow, List.reverse_append, List.append_assoc]
+  have rows : (((List.finRange q).reverse).map aRule).reverse.map List.reverse =
+      (List.range q).map reversedLetterRow := by
+    rw [← List.map_reverse, List.reverse_reverse, List.map_map, ← finRange_values, List.map_map]
+    apply congrArg (fun f => (List.finRange q).map f)
+    funext a
+    exact row a
+  rw [List.reverse_append, intercalate_rev, rows] <;> rfl
+
+private theorem dividers_join (xs ys : List (List Complexity.Symbol)) (left : List Complexity.Symbol) :
+    dividers (dividers left ys) xs = dividers left (xs ++ ys) := by
+  induction xs with
+  | nil => rfl
+  | cons block xs ih => simp only [List.cons_append, dividers, ih]
+
+private def skippedLetter (a : Nat) : List Nat := 0 :: (6 * a + 1) :: List.replicate 6 0
+
+private theorem ordinary_selection (prior later : List Nat) (a : Nat)
+    (tail : List Complexity.Symbol) :
+    ∃ left, [sep, sep].intercalate ((prior ++ a :: later).map reversedLetterRow) ++ tail =
+      dividers
+        (sep :: (List.replicate (12 * a + 2) g ++ sep :: sep :: sep :: left))
+        (greenRows (prior.flatMap skippedLetter)) := by
+  induction prior with
+  | nil =>
+    cases later with
+    | nil =>
+      refine ⟨[sep, sep] ++ tail, ?_⟩
+      simp [reversedLetterRow, greenRows, dividers, List.append_assoc]
+    | cons next later =>
+      refine ⟨[sep, sep, sep, sep] ++
+        [sep, sep].intercalate ((next :: later).map reversedLetterRow) ++ tail, ?_⟩
+      simp [reversedLetterRow, greenRows, dividers, List.append_assoc]
+  | cons n prior ih =>
+    obtain ⟨left, rest⟩ := ih
+    have nonempty : ((prior ++ a :: later).map reversedLetterRow) ≠ [] := by simp
+    have part : greenRows ((n :: prior).flatMap skippedLetter) =
+        greenRows (skippedLetter n) ++ greenRows (prior.flatMap skippedLetter) := by
+      simp only [List.flatMap_cons, greenRows, List.map_append]
+    have prefix (suffix : List Complexity.Symbol) :
+        reversedLetterRow n ++ [sep, sep] ++ suffix =
+          dividers suffix (greenRows (skippedLetter n)) := by
+      have span : (6 * n + 1) * 2 = 12 * n + 2 := by omega
+      simp [reversedLetterRow, greenRows, skippedLetter, dividers, span, List.append_assoc]
+    refine ⟨left, ?_⟩
+    change [sep, sep].intercalate (reversedLetterRow n ::
+      (prior ++ a :: later).map reversedLetterRow) ++ tail = _
+    rw [List.intercalate_cons_of_ne_nil nonempty]
+    simp only [List.append_assoc]
+    rw [rest, part, ← dividers_join, ← prefix]
+    simp only [List.append_assoc]
+
+private theorem skipped_count (prior : List Nat) :
+    (prior.flatMap skippedLetter).length = 8 * prior.length := by
+  induction prior with
+  | nil => rfl
+  | cons a prior ih =>
+    simp only [List.flatMap_cons, List.length_append, skippedLetter, List.length_cons,
+      List.length_replicate, ih]
+    omega
+
+private theorem ascending_at {q : Nat} (a : Fin q) :
+    List.range q = List.range a.val ++ a.val :: List.range' (a.val + 1) (q - (a.val + 1)) := by
+  have sum : a.val + 1 + (q - (a.val + 1)) = q := Nat.add_sub_of_le a.isLt
+  calc
+    _ = List.range (a.val + 1) ++ List.range' (a.val + 1) (q - (a.val + 1)) := by
+      rw [List.range_eq_range', List.range_eq_range']
+      exact (List.range'_append_1.trans (by rw [sum])).symm
+    _ = _ := by rw [List.range_succ, List.append_assoc] <;> rfl
+
+/-- The nearest letter section of the actual production tape has the
+divider decomposition selected by a leading ordinary letter. -/
+theorem ordinary_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) :
+    ∃ rows left, rows.length = 2 * (4 * a.val + 1) ∧
+      (productionTape p).reverse = sep :: dividers
+        (sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left))
+        (greenRows rows) := by
+  let letters := (List.finRange q).reverse
+  let section := [sep, sep].intercalate (letters.map aRule) ++ [sep, sep, sep]
+  let mixed := (List.finRange (h - 1)).reverse.flatMap fun tag =>
+    letters.map fun letter => actionRule (p.productions tag letter)
+  let actions := if mixed.isEmpty then [] else [sep].intercalate mixed ++ [sep, sep]
+  let tail := ([.blank, g, b, sep, sep] ++ section ++ actions).reverse
+  obtain ⟨left, selected⟩ := ordinary_selection (List.range a.val)
+    (List.range' (a.val + 1) (q - (a.val + 1))) a.val tail
+  let rows := 0 :: 0 :: (List.range a.val).flatMap skippedLetter
+  refine ⟨rows, left, ?_, ?_⟩
+  · simp only [rows, List.length_cons, skipped_count, List.length_range]
+    omega
+  · change (([.blank, g, b, sep, sep] ++ section ++ actions) ++ section).reverse = _
+    have reverseSection : section.reverse = [sep, sep, sep] ++
+        [sep, sep].intercalate ((List.range q).map reversedLetterRow) :=
+      reverse_letter_section q
+    rw [List.reverse_append, reverseSection, ascending_at a]
+    simp only [List.append_assoc]
+    rw [selected] <;> rfl
+
+private theorem rotated_has_letter {q : Nat} (before after : List (Fin q)) (a : Fin q) :
+    before ≠ [] ∨ after ++ [a] ≠ [] := by
+  right
+  simp
+
+private theorem any_before_blocks {q h : Nat} (before : List (Fin q × Bool)) :
+    soundEdge (before.flatMap (beforeBlock h)) := by
+  induction before with
+  | nil => exact fun _ h => nomatch h
+  | cons item before ih =>
+    rw [List.flatMap_cons]
+    refine soundEdge_append _ _ ?_ ih
+    have block (n : Nat) : soundEdge (List.replicate n b ++ [sep]) :=
+      soundEdge_append _ _ (soundEdge_zeros n) (soundEdge_cons _ _ (Or.inr rfl)
+        (fun _ h => nomatch h))
+    unfold beforeBlock
+    split
+    · exact block _
+    · exact block _
+
+private theorem suffix_edge {q h : Nat} (p : Input q h) (before : List (Fin q × Bool)) :
+    soundEdge (before.flatMap (beforeBlock h) ++ eData q p.tag ++ p.afterTag.flatMap aData) := by
+  have tag : soundEdge (eData q p.tag) := by
+    unfold eData
+    split
+    · exact soundEdge_append _ _ (soundEdge_zeros _) (soundEdge_cons _ _ (Or.inr rfl)
+        (fun _ h => nomatch h))
+    · exact soundEdge_zeros _
+  have suffix (letters : List (Fin q)) : soundEdge (letters.flatMap aData) := by
+    induction letters with
+    | nil => exact fun _ h => nomatch h
+    | cons a letters ih =>
+      rw [List.flatMap_cons]
+      exact soundEdge_append _ _ (soundEdge_append _ _ (soundEdge_zeros _)
+        (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h))) ih
+  exact soundEdge_append _ _ (soundEdge_append _ _ (any_before_blocks before) tag) (suffix p.afterTag)
+
+private theorem rotate_leading_block {q h : Nat} (p : Input q h) (c : Configuration)
+    (a : Fin q) (extended : Bool) (before : List (Fin q × Bool)) (spacers index : Nat)
+    (entry : ConfigEquivalent c (synchronizedConfig p ((a, extended) :: before) spacers))
+    (block : beforeBlock h (a, extended) = List.replicate (2 * index + 1) b ++ [sep])
+    (selected : ∃ rows left, rows.length = 2 * index ∧
+      (productionTape p).reverse = sep :: dividers
+        (sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left))
+        (greenRows rows)) :
+    let next := { p with
+      beforeTag := before.map Prod.fst
+      afterTag := p.afterTag ++ [a]
+      hasLetter := rotated_has_letter _ _ a }
+    ∃ fuel after, 0 < fuel ∧ afterMoves fuel c = some after ∧ Synchronized next after ∧
+      ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none := by
+  intro next
+  obtain ⟨rows, left, count, production⟩ := selected
+  let data := before.flatMap (beforeBlock h) ++ eData q p.tag ++ p.afterTag.flatMap aData
+  obtain ⟨ticks, moves⟩ := rotate_selected_letter a index spacers rows left data count
+    (suffix_edge p before)
+  have exactStart :
+      afterMoves ticks (synchronizedConfig p ((a, extended) :: before) spacers) =
+        some (synchronizedConfig next before (spacers + index + 1)) := by
+    rw [← production] at moves
+    simpa only [synchronizedConfig, List.reverse_append, List.reverse_replicate, List.flatMap_cons,
+      block, List.flatMap_append, List.flatMap_singleton,
+      next, data, List.cons_append, List.append_assoc] using moves
+  have positive : 0 < ticks := by
+    by_contra no
+    have zero : ticks = 0 := by omega
+    rw [zero, afterMoves] at exactStart
+    have wrong := congrArg (fun cfg : Configuration => cfg.tape.left.length) (Option.some.inj exactStart)
+    simp only [synchronizedConfig, List.reverse_append, List.length_reverse, List.length_append,
+      List.length_replicate, next, productionTape] at wrong
+    omega
+  obtain ⟨after, ran, good⟩ := afterMoves_equivalent ⟨entry.1.symm, entry.2.symm⟩ exactStart
+  exact ⟨ticks, after, positive, ran, ⟨before, _, rfl, ⟨good.1.symm, good.2.symm⟩⟩,
+    fun n hn => run_none_before ran hn⟩
+
+/-- An ordinary leading letter rotates to the end and the machine returns
+to a synchronized configuration without an earlier halt. -/
+theorem ordinary_letter_step {q h : Nat} (p : Input q h) (c : Configuration)
+    (a : Fin q) (before : List (Fin q × Bool)) (spacers : Nat)
+    (entry : ConfigEquivalent c (synchronizedConfig p ((a, false) :: before) spacers)) :
+    let next := { p with
+      beforeTag := before.map Prod.fst
+      afterTag := p.afterTag ++ [a]
+      hasLetter := rotated_has_letter _ _ a }
+    ∃ fuel after, 0 < fuel ∧ afterMoves fuel c = some after ∧ Synchronized next after ∧
+      ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none := by
+  refine rotate_leading_block p c a false before spacers (4 * a.val + 1) entry ?_
+    (ordinary_letter_selection p a)
+  simp only [beforeBlock, Bool.false_eq_true, if_false, aData]
+  rw [show 2 * (4 * a.val + 1) + 1 = 8 * a.val + 3 by omega]
 
 private theorem halt_from_dividers (used : List Complexity.Symbol)
     (blocks : List (List Complexity.Symbol)) (symbols left : List Complexity.Symbol)
@@ -1113,6 +1772,80 @@ theorem loaded_terminal_halts {q h : Nat} (p : Input q h) (letters : 0 < q)
   rw [start]
   simpa only [textCount, List.append_assoc, List.singleton_append] using halt
 
+private theorem empty_blank_padding (symbols : List Complexity.Symbol)
+    (blank : Complexity.BlankEq [] symbols) :
+    symbols = List.replicate symbols.length .blank := by
+  induction symbols with
+  | nil => rfl
+  | cons a symbols ih =>
+    have head : Complexity.Symbol.blank = a := blank.head
+    subst a
+    have rest : Complexity.BlankEq [] symbols := blank.drop_one
+    simp only [List.length_cons, List.replicate_succ]
+    exact congrArg (.blank :: ·) (ih rest)
+
+private theorem trailing_blank_padding (text symbols : List Complexity.Symbol)
+    (same : Complexity.BlankEq (text ++ [b]) symbols) :
+    ∃ padding, symbols = (text ++ [b]) ++ List.replicate padding .blank := by
+  induction text generalizing symbols with
+  | nil =>
+    cases symbols with
+    | nil =>
+      have impossible : b = Complexity.Symbol.blank := same.head
+      cases impossible
+    | cons a symbols =>
+      have head : b = a := same.head
+      subst a
+      exact ⟨symbols.length, congrArg (b :: ·) (empty_blank_padding symbols same.drop_one)⟩
+  | cons a text ih =>
+    cases symbols with
+    | nil =>
+      obtain ⟨n, impossible⟩ := ih [] same.drop_one
+      simp [List.append_assoc] at impossible
+    | cons a' symbols =>
+      have head : a = a' := same.head
+      subst a'
+      obtain ⟨n, suffix⟩ := ih symbols same.drop_one
+      exact ⟨n, congrArg (a :: ·) suffix⟩
+
+/-- Any synchronized configuration with the terminal tag at its head
+has the same true halt and delimited payload. Explicit harmless blanks
+at the far end of the actual right tape are retained. -/
+theorem synchronized_terminal_halts {q h : Nat} (p : Input q h) (c : Configuration)
+    (letters : 0 < q) (tags : 2 ≤ h) (atHead : p.beforeTag = [])
+    (terminal : p.tag.val + 1 = h) (sync : Synchronized p c) :
+    ∃ fuel tape earlier spacers padding, Complexity.run biTagReference fuel c = some (true, tape) ∧
+      tape.right = (.blank :: b :: b :: (earlier ++ [sep, sep] ++
+        List.replicate (8 * q * (h + 1) + 5 + 2 * spacers) b ++ [sep] ++
+        p.afterTag.flatMap aData ++ [b, b, b])) ++ List.replicate padding .blank := by
+  obtain ⟨before, spacers, emptyBefore, shape⟩ := sync
+  have empty : before = [] := by
+    rw [atHead] at emptyBefore
+    cases before with
+    | nil => rfl
+    | cons head tail => simp at emptyBefore
+  subst before
+  let canon := { p with spacerBlocks := spacers }
+  have loaded : load canon = synchronizedConfig p [] spacers := by
+    simp [load, synchronizedConfig, dataTape, atHead, canon, productionTape]
+  rw [← loaded] at shape
+  obtain ⟨fuel, earlier, exactHalt⟩ := loaded_terminal_halts canon letters tags atHead terminal
+  let runPrefix := .blank :: b :: b :: (earlier ++ [sep, sep] ++
+    List.replicate (8 * q * (h + 1) + 5 + 2 * spacers) b ++ [sep] ++ p.afterTag.flatMap aData ++ [b, b])
+  let target : Complexity.Tape := ⟨[], runPrefix ++ [b]⟩
+  have paddedRun : Complexity.run biTagReference fuel (load canon) = some (true, target) := by
+    simpa only [target, runPrefix, canon, List.cons_append, List.nil_append, List.append_assoc]
+      using exactHalt
+  rcases c with ⟨q₀, tape₀⟩
+  rcases shape with ⟨sameState, equivalent⟩
+  change q₀ = (load canon).state at sameState
+  subst q₀
+  obtain ⟨tape, halted, eqTape⟩ := Complexity.run_some_of_equivalent biTagReference fuel
+    (load canon).state (load canon).tape tape₀ equivalent.symm true target paddedRun
+  obtain ⟨padding, right⟩ := trailing_blank_padding runPrefix tape.right eqTape.2
+  exact ⟨fuel, tape, earlier, spacers, padding, halted, by
+    simpa only [runPrefix, List.append_assoc, List.cons_append, List.nil_append] using right⟩
+
 /-- The special second-letter length has residue five, but it is
 strictly below the genuine terminal marker even for the largest letter. -/
 theorem special_letter_lt_terminal {q h : Nat} (a : Fin q) :
@@ -1124,5 +1857,793 @@ theorem special_letter_lt_terminal {q h : Nat} (a : Fin q) :
     rw [Nat.mul_add, Nat.mul_one]
   rw [hmul, expand]
   omega
+
+private def EvenDividerText (text : List Complexity.Symbol) : Prop :=
+  ∃ runs, text = dividers [] (greenRows runs)
+
+private theorem dividers_append_suffix (rows : List (List Complexity.Symbol))
+    (suffix : List Complexity.Symbol) : dividers [] rows ++ suffix = dividers suffix rows := by
+  induction rows with
+  | nil => rfl
+  | cons row rows ih => simp only [dividers, List.append_assoc, List.cons_append, ih]
+
+private theorem EvenDividerText.append {first second : List Complexity.Symbol}
+    (hfirst : EvenDividerText first) (hsecond : EvenDividerText second) :
+    EvenDividerText (first ++ second) := by
+  obtain ⟨a, rfl⟩ := hfirst
+  obtain ⟨z, rfl⟩ := hsecond
+  refine ⟨a ++ z, ?_⟩
+  rw [dividers_append_suffix, dividers_join]
+  simp only [greenRows, List.map_append]
+
+private theorem EvenDividerText.intercalate (gap : List Complexity.Symbol)
+    (rows : List (List Complexity.Symbol)) (gapEven : EvenDividerText gap)
+    (even : ∀ row ∈ rows, EvenDividerText row) : EvenDividerText (gap.intercalate rows) := by
+  induction rows with
+  | nil => exact ⟨[], rfl⟩
+  | cons head tail ih =>
+    have first := even head List.mem_cons_self
+    cases tail with
+    | nil => simpa only [List.intercalate_singleton] using first
+    | cons next rest =>
+      rw [List.intercalate_cons_cons]
+      simp only [List.append_assoc]
+      exact first.append (gapEven.append
+        (ih fun row member => even row (List.mem_cons_of_mem _ member)))
+
+private theorem reverse_action_even {q h : Nat} (rule : Production q h) :
+    EvenDividerText (actionRule rule).reverse := by
+  let tagRun (tag : Fin h) := (if tag.val + 1 = h then 6 * q + 4 else 0) + 6 * q * (tag.val + 1)
+  have tagCount (tag : Fin h) : tagRun tag * 2 =
+      (if tag.val + 1 = h then 12 * q + 8 else 0) + 12 * q * (tag.val + 1) := by
+    have mul : (6 * q * (tag.val + 1)) * 2 = 12 * q * (tag.val + 1) := by
+      change (6 * q * (tag.val + 1)) * 2 = (2 * 6) * q * (tag.val + 1)
+      ac_rfl
+    by_cases last : tag.val + 1 = h <;>
+      simp only [tagRun, last, if_true, if_false, Nat.add_mul, mul] <;> omega
+  have letterCount (a : Fin q) : (6 * a.val + 1) * 2 = 12 * a.val + 2 := by omega
+  have extendedCount (a : Fin q) : (6 * (h * q) + 6 * a.val + 4) * 2 =
+      12 * h * q + 12 * a.val + 8 := by
+    rw [show 12 * h * q = 12 * (h * q) by rw [Nat.mul_assoc]]
+    omega
+  cases rule with
+  | one a tag =>
+    refine ⟨[0, 6 * a.val + 1, 0, tagRun tag, 0, 0, 0], ?_⟩
+    simp only [actionRule, greenRows, dividers, List.map_cons, List.map_nil,
+      List.reverse_append, List.reverse_replicate, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.cons_append, List.append_assoc, tagCount, letterCount,
+      Nat.zero_mul, List.replicate_zero, List.append_nil] <;> rfl
+  | two first second tag =>
+    refine ⟨[0, 6 * first.val + 1, 0, 6 * (h * q) + 6 * second.val + 4, 0, tagRun tag, 0], ?_⟩
+    simp only [actionRule, greenRows, dividers, List.map_cons, List.map_nil,
+      List.reverse_append, List.reverse_replicate, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.cons_append, List.append_assoc, tagCount, letterCount, extendedCount,
+      Nat.zero_mul, List.replicate_zero, List.append_nil] <;> rfl
+
+private theorem reverse_letter_even {q : Nat} (a : Fin q) :
+    EvenDividerText (aRule a).reverse := by
+  refine ⟨[0, 6 * a.val + 1, 0, 0, 0, 0], ?_⟩
+  have span : (6 * a.val + 1) * 2 = 12 * a.val + 2 := by omega
+  simp only [aRule, greenRows, dividers, List.map_cons, List.map_nil, List.reverse_append,
+    List.reverse_replicate, List.reverse_cons, List.reverse_nil,
+    List.nil_append, List.cons_append, List.append_assoc, span, Nat.zero_mul, List.replicate_zero,
+    List.append_nil] <;> rfl
+
+private theorem even_dividers_count (rows : List Nat) (suffix : List Complexity.Symbol) :
+    countDividers (dividers suffix (greenRows rows)) = rows.length + countDividers suffix := by
+  have green (block : List Complexity.Symbol) (member : block ∈ greenRows rows) : isGreen block := by
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp member
+    exact fun _ h => List.eq_of_mem_replicate h
+  simpa only [greenRows, List.length_map] using dividers_count _ suffix green
+
+/-- An extended leading letter indexes its copy in the far letter section.
+All runs passed on the way have even length, so the same restoration
+lemma applies as for an ordinary leading letter. -/
+theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags : 2 ≤ h) :
+    ∃ rows left, rows.length = 2 * (4 * h * q + 4 * a.val + 2) ∧
+      (productionTape p).reverse = sep :: dividers
+        (sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left))
+        (greenRows rows) := by
+  let as := (List.finRange q).reverse
+  let aRows := as.map aRule
+  let eRows := (List.finRange (h - 1)).reverse.flatMap fun tag =>
+    as.map fun a => actionRule (p.productions tag a)
+  let section := [sep, sep].intercalate aRows ++ [sep, sep, sep]
+  let mixed := [sep].intercalate eRows ++ [sep, sep]
+  let base := [Complexity.Symbol.blank, g, b, sep, sep]
+  have letterCount : aRows.length = q := by simp [aRows, as]
+  have letterNE : aRows ≠ [] := by
+    intro empty
+    rw [empty, List.length_nil] at letterCount
+    exact (Nat.ne_of_lt (Nat.zero_lt_of_lt a.isLt)) letterCount
+  have actionCount : eRows.length = (h - 1) * q := by
+    have rows (ts : List (Fin (h - 1))) :
+        (ts.flatMap fun tag => as.map fun a => actionRule (p.productions tag a)).length =
+          ts.length * q := by
+      induction ts with
+      | nil => simp
+      | cons t ts ih => simp [List.flatMap_cons, ih, as, Nat.add_mul, Nat.add_comm]
+    simpa only [eRows, List.length_reverse, List.length_finRange] using
+      rows (List.finRange (h - 1)).reverse
+  have actionNE : eRows ≠ [] := by
+    intro empty
+    rw [empty, List.length_nil] at actionCount
+    exact (Nat.ne_of_lt (Nat.mul_pos (by omega) (Nat.zero_lt_of_lt a.isLt))) actionCount
+  have layout : (productionTape p).reverse = section.reverse ++ mixed.reverse ++
+      section.reverse ++ base.reverse := by
+    change (base ++ section ++ (if eRows.isEmpty then [] else mixed) ++ section).reverse = _
+    simp only [List.isEmpty_eq_false_iff.mpr actionNE, Bool.false_eq_true, if_false,
+      List.reverse_append, List.append_assoc]
+  have nearText : EvenDividerText ([sep, sep].intercalate (aRows.reverse.map List.reverse)) := by
+    refine EvenDividerText.intercalate _ _ ⟨[0, 0], rfl⟩ ?_
+    intro row member
+    obtain ⟨forward, occurs, rfl⟩ := List.mem_map.mp member
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp occurs)
+    exact reverse_letter_even i
+  have middleText : EvenDividerText mixed.reverse := by
+    have entries : EvenDividerText ([sep].intercalate (eRows.reverse.map List.reverse)) := by
+      refine EvenDividerText.intercalate _ _ ⟨[0], rfl⟩ ?_
+      intro row member
+      obtain ⟨forward, occurs, rfl⟩ := List.mem_map.mp member
+      obtain ⟨tag, _, forTag⟩ := List.mem_flatMap.mp (List.mem_reverse.mp occurs)
+      obtain ⟨i, _, rfl⟩ := List.mem_map.mp forTag
+      exact reverse_action_even (p.productions tag i)
+    change EvenDividerText (([sep].intercalate eRows ++ [sep, sep]).reverse)
+    rw [List.reverse_append, intercalate_rev]
+    exact (show EvenDividerText [sep, sep] from ⟨[0, 0], rfl⟩).append entries
+  have lead : ∃ lead, section.reverse ++ mixed.reverse = sep :: dividers [] (greenRows lead) := by
+    have head : section.reverse = sep :: ([sep, sep] ++
+        [sep, sep].intercalate (aRows.reverse.map List.reverse)) := by
+      simp only [section, List.reverse_append, intercalate_rev]
+      rfl
+    obtain ⟨rows, count⟩ := (show EvenDividerText [sep, sep] from ⟨[0, 0], rfl⟩).append
+      (nearText.append middleText)
+    exact ⟨rows, by rw [head, List.cons_append, List.append_assoc, count]⟩
+  obtain ⟨leadRows, lead⟩ := lead
+  have nearCount : countDividers section.reverse = 8 * q + 1 := by
+    have n := nonempty_count aRows [sep, sep] 6 letterNE (by
+      intro row member
+      obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
+      exact aRule_dividers i)
+    rw [letterCount, show countDividers [sep, sep] = 2 by rfl] at n
+    simp only [section, countDividers, List.countP_reverse, List.countP_append]
+    change countDividers ([sep, sep].intercalate aRows) + 3 = 8 * q + 1
+    omega
+  have midCount : countDividers mixed.reverse = 8 * ((h - 1) * q) + 1 := by
+    have n := nonempty_count eRows [sep] 7 actionNE (by
+      intro row member
+      obtain ⟨tag, _, forTag⟩ := List.mem_flatMap.mp member
+      obtain ⟨i, _, rfl⟩ := List.mem_map.mp forTag
+      exact actionRule_dividers (p.productions tag i))
+    rw [actionCount, show countDividers [sep] = 1 by rfl] at n
+    simp only [mixed, countDividers, List.countP_reverse, List.countP_append]
+    change countDividers ([sep].intercalate eRows) + 2 = 8 * ((h - 1) * q) + 1
+    omega
+  have leadCount : leadRows.length = 8 * h * q + 1 := by
+    have total := congrArg countDividers lead
+    have head (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
+        countDividers tail + 1 := List.countP_cons_of_pos rfl
+    rw [dividers_count_add, nearCount, midCount, head, even_dividers_count] at total
+    have expand : h = (h - 1) + 1 := by omega
+    conv_rhs => rw [expand, Nat.mul_add, Nat.add_mul, Nat.mul_one]
+    change 8 * q + 1 + (8 * ((h - 1) * q) + 1) = leadRows.length + 0 + 1 at total
+    omega
+  obtain ⟨left, selected⟩ := ordinary_selection (List.range a.val)
+    (List.range' (a.val + 1) (q - (a.val + 1))) a.val base.reverse
+  let farRows := 0 :: 0 :: (List.range a.val).flatMap skippedLetter
+  let boundary := sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left)
+  have far : section.reverse ++ base.reverse = sep :: dividers boundary (greenRows farRows) := by
+    rw [show section.reverse = [sep, sep, sep] ++
+      [sep, sep].intercalate ((List.range q).map reversedLetterRow) from reverse_letter_section q,
+      ascending_at a]
+    simp only [List.append_assoc]
+    rw [selected] <;> rfl
+  refine ⟨leadRows ++ 0 :: farRows, left, ?_, ?_⟩
+  · simp only [List.length_append, List.length_cons, farRows, skipped_count,
+      List.length_range, leadCount]
+    have mul : 8 * h * q = 2 * (4 * h * q) := by
+      rw [← Nat.mul_assoc 2 (4 * h) q, ← Nat.mul_assoc 2 4 h]
+    omega
+  · rw [layout, ← List.append_assoc section.reverse mixed.reverse
+      (section.reverse ++ base.reverse)]
+    rw [lead, far, List.cons_append, dividers_append_suffix]
+    change sep :: dividers (dividers boundary (greenRows (0 :: farRows))) (greenRows leadRows) = _
+    rw [dividers_join]
+    simp only [greenRows, List.map_append]
+
+/-- An extended leading letter denotes the same source rotation as an
+ordinary one. The fixed control writes its ordinary form at the end. -/
+theorem extended_letter_step {q h : Nat} (p : Input q h) (c : Configuration)
+    (a : Fin q) (before : List (Fin q × Bool)) (spacers : Nat) (tags : 2 ≤ h)
+    (entry : ConfigEquivalent c (synchronizedConfig p ((a, true) :: before) spacers)) :
+    let next := { p with
+      beforeTag := before.map Prod.fst
+      afterTag := p.afterTag ++ [a]
+      hasLetter := rotated_has_letter _ _ a }
+    ∃ fuel after, 0 < fuel ∧ afterMoves fuel c = some after ∧ Synchronized next after ∧
+      ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none := by
+  refine rotate_leading_block p c a true before spacers (4 * h * q + 4 * a.val + 2) entry ?_
+    (extended_letter_selection p a tags)
+  have span : 8 * h * q + 8 * a.val + 5 = 2 * (4 * h * q + 4 * a.val + 2) + 1 := by
+    have mul : 8 * h * q = 2 * (4 * h * q) := by
+      rw [← Nat.mul_assoc 2 (4 * h) q, ← Nat.mul_assoc 2 4 h]
+    omega
+  simp only [beforeBlock, if_true, span]
+
+private def markedFieldRuns (fields : List Nat) : List Nat :=
+  fields.reverse.flatMap fun n => [0, 3 * n + 1]
+
+private def appendedFieldRuns (fields : List Nat) : List Complexity.Symbol :=
+  fields.flatMap fun n => List.replicate (4 * n) b ++ [sep, b]
+
+private theorem evenBlocks_suffix (bit : Complexity.Symbol) (ns : List Nat)
+    (data suffix : List Complexity.Symbol) :
+    evenBlocks bit ns data ++ suffix = evenBlocks bit ns (data ++ suffix) := by
+  induction ns with
+  | nil => rfl
+  | cons n ns ih => simp only [evenBlocks, List.append_assoc, List.cons_append, ih]
+
+private theorem writtenFields_shape (fields : List Nat) (data : List Complexity.Symbol) :
+    (fields.map (· * 2)).foldl (fun acc n => fieldOutput n acc) data =
+      evenBlocks b (markedFieldRuns fields) (data ++ appendedFieldRuns fields) := by
+  induction fields generalizing data with
+  | nil => simp [markedFieldRuns, appendedFieldRuns, evenBlocks]
+  | cons n ns ih =>
+    have count : 3 * (n * 2) = 6 * n := by omega
+    have twice : 2 * (n * 2) = 4 * n := by omega
+    have runLength : (3 * n + 1) * 2 = 6 * n + 2 := by omega
+    have leading : List.replicate (6 * n + 2) b = b :: b :: List.replicate (6 * n) b := rfl
+    have one : fieldOutput (n * 2) data =
+        evenBlocks b [0, 3 * n + 1] (data ++ (List.replicate (4 * n) b ++ [sep, b])) := by
+      simp only [fieldOutput, evenBlocks, count, twice, runLength, leading, Nat.zero_mul,
+        List.replicate_zero, List.nil_append, List.append_assoc]
+    simp only [List.map_cons, List.foldl_cons, ih, one, markedFieldRuns, appendedFieldRuns,
+      List.reverse_cons, List.flatMap_append, List.flatMap_singleton, List.flatMap_cons]
+    rw [evenBlocks_join, evenBlocks_suffix]
+    simp only [List.append_assoc]
+
+private theorem restoredFields_shape (fields : List Nat) (left : List Complexity.Symbol) :
+    restoredLeft (markedFieldRuns fields) (sep :: left) =
+      sep :: (fields.map (· * 2)).foldr fieldInput left := by
+  induction fields with
+  | nil => rfl
+  | cons n ns ih =>
+    have runLength : (3 * n + 1) * 2 = 3 * (n * 2) + 2 := by omega
+    simp only [markedFieldRuns, List.reverse_cons, List.flatMap_append, List.flatMap_singleton,
+      restoredLeft_join, List.map_cons, List.foldr_cons]
+    rw [show restoredLeft (ns.reverse.flatMap fun i => [0, 3 * i + 1]) (sep :: left) =
+      sep :: (ns.map (· * 2)).foldr fieldInput left from ih]
+    simp only [restoredLeft, fieldInput, runLength, Nat.zero_mul, List.replicate_zero, List.nil_append]
+
+/-- From a selected row with an unbroken output tag, printing and restoring
+reach the next indexing state. The data suffix and every production cell
+are retained, and the new spacer accounts for the complete indexed span. -/
+theorem selected_action_unbroken_tag (fields rows : List Nat) (tagHalf index spacers : Nat)
+    (left data : List Complexity.Symbol) (count : rows.length = 2 * index) (valid : soundEdge data) :
+    let fieldLeft := (fields.map (· * 2)).foldr fieldInput
+      (List.replicate (6 * tagHalf) g ++ sep :: left)
+    let program := sep :: dividers (sep :: fieldLeft) (greenRows rows)
+    let output := data ++ [b, b, b] ++ appendedFieldRuns fields ++ List.replicate (4 * tagHalf) b
+    ∃ fuel, afterMoves fuel
+        ⟨0, ⟨List.replicate (2 * spacers) g ++ program,
+          List.replicate (2 * index + 1) b ++ sep :: (data ++ [b])⟩⟩ =
+      some ⟨0, ⟨List.replicate (2 * (spacers + index + 1)) g ++ program, output⟩⟩ := by
+  intro fieldLeft program output
+  let spacer := List.replicate (2 * spacers) g
+  let indexedRows := greenRows rows
+  let marks := (.blank :: covered spacer indexedRows).reverse.map printLeftLetter
+  let markedData := marks ++ (data ++ [b, b, b])
+  have markable (x : Complexity.Symbol) (h : x ∈ spacer) : x = g ∨ x = .blank :=
+    Or.inl (List.eq_of_mem_replicate h)
+  have green (row : List Complexity.Symbol) (hr : row ∈ indexedRows)
+      (x : Complexity.Symbol) (hx : x ∈ row) : x = g := by
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hr
+    exact List.eq_of_mem_replicate hx
+  have coveredOK := covered_scannable spacer indexedRows markable green
+  have dataOK := soundEdge_append data [b] valid (soundEdge_zeros 1)
+  have markedOK : soundEdge markedData := soundEdge_append _ _ (soundEdge_printed_marks _)
+    (soundEdge_append _ _ valid (soundEdge_zeros 3))
+  have indexed := index_production_prefix indexedRows spacer (sep :: fieldLeft)
+    (sep :: (data ++ [b])) markable green
+  have rowCount : indexedRows.length = 2 * index := by simpa [indexedRows, greenRows] using count
+  rw [rowCount] at indexed
+  obtain ⟨scanTime, scan⟩ := begin_selected_print (covered spacer indexedRows) fieldLeft (data ++ [b])
+    coveredOK dataOK
+  have scan' : afterMoves scanTime
+      ⟨0, ⟨covered spacer indexedRows ++ sep :: fieldLeft, sep :: (data ++ [b])⟩⟩ =
+      some ⟨2, ⟨fieldLeft, sep :: markedData⟩⟩ := by
+    simpa only [markedData, marks, List.append_assoc, List.cons_append, List.nil_append] using scan
+  obtain ⟨printTime, printed⟩ := print_nonterminal_fields (fields.map (· * 2)) (tagHalf * 2)
+    markedData left markedOK
+  let half := spacers + index
+  let restore := [0, 3 * tagHalf] ++ markedFieldRuns fields ++ rows.reverse
+  have tagLength : 3 * (tagHalf * 2) = 6 * tagHalf := by omega
+  have outputTag : 2 * (tagHalf * 2) = 4 * tagHalf := by omega
+  have markTail : marks ++ output =
+      sep :: evenBlocks b rows.reverse (List.replicate (half * 2) b ++ b :: sep :: output) := by
+    have span : List.replicate (2 * spacers + (rows.length + 1)) b =
+        List.replicate (half * 2) b ++ [b] := by
+      change List.replicate (2 * spacers + (rows.length + 1)) b =
+        List.replicate (half * 2) b ++ List.replicate 1 b
+      rw [← List.replicate_append_replicate, count]
+      congr 1
+      simp only [half]
+      omega
+    change (.blank :: covered (List.replicate (2 * spacers) g) (greenRows rows)).reverse.map
+      printLeftLetter ++ output = _
+    rw [indexedMarks, span]
+    simp only [List.append_assoc, List.cons_append, List.nil_append]
+  have printedShape :
+      sep :: (List.replicate (3 * (tagHalf * 2)) b ++ sep ::
+        ((fields.map (· * 2)).foldl (fun acc n => fieldOutput n acc) markedData ++
+          List.replicate (2 * (tagHalf * 2)) b)) =
+      evenBlocks b restore (List.replicate (half * 2) b ++ b :: sep :: output) := by
+    rw [writtenFields_shape, evenBlocks_suffix, outputTag, tagLength]
+    have suffix : (markedData ++ appendedFieldRuns fields) ++ List.replicate (4 * tagHalf) b =
+        marks ++ output := by simp only [markedData, output, List.append_assoc]
+    rw [suffix, markTail]
+    simp only [restore, evenBlocks_join, evenBlocks, Nat.zero_mul, List.replicate_zero,
+      List.nil_append, show 3 * tagHalf * 2 = 6 * tagHalf by omega]
+  have transition : afterMoves printTime ⟨2, ⟨fieldLeft, sep :: markedData⟩⟩ =
+      some ⟨4, ⟨left, evenBlocks b restore (List.replicate (half * 2) b ++ b :: sep :: output)⟩⟩ := by
+    have start : fieldLeft = (fields.map (· * 2)).foldr fieldInput
+        (List.replicate (3 * (tagHalf * 2)) g ++ sep :: left) := by simp only [fieldLeft, tagLength]
+    rw [start, ← printedShape]
+    exact printed
+  have production : restoredLeft restore left = program := by
+    simp only [restore, restoredLeft_join, restoredLeft, Nat.zero_mul, List.replicate_zero,
+      List.nil_append, show 3 * tagHalf * 2 = 6 * tagHalf by omega]
+    rw [restoredFields_shape, restored_dividers]
+    rfl
+  have finish := restore_production_prefix restore half left output
+  have pad : g :: g :: List.replicate (half * 2) g =
+      List.replicate (2 * (spacers + index + 1)) g := by
+    have lengthEq : 2 * (spacers + index + 1) = half * 2 + 2 := by dsimp only [half]; omega
+    rw [lengthEq] <;> rfl
+  have leftPad : g :: g :: (List.replicate (half * 2) g ++ restoredLeft restore left) =
+      List.replicate (2 * (spacers + index + 1)) g ++ program := by
+    rw [← List.cons_append, ← List.cons_append, pad, production]
+  have path := afterMoves_add (afterMoves_add (afterMoves_add indexed scan') transition) finish
+  rw [leftPad] at path
+  exact ⟨_, path⟩
+
+private theorem finRange_cut {n : Nat} (i : Fin n) :
+    List.finRange n = (List.finRange n).take i.val ++ i :: (List.finRange n).drop (i.val + 1) := by
+  have below : i.val < (List.finRange n).length := by simpa only [List.length_finRange] using i.isLt
+  have cell : (List.finRange n)[i.val]'below = i :=
+    (List.getElem_finRange below).trans (Fin.ext rfl)
+  have drop := List.drop_eq_getElem_cons below
+  rw [cell] at drop
+  rw [← drop, List.take_append_drop]
+
+private theorem action_bank_cut {q h : Nat} (p : Input q h) (e : Fin (h - 1)) (a : Fin q) :
+    ∃ prior later : List (Production q h), prior.length = e.val * q + a.val ∧
+      ((List.finRange (h - 1)).flatMap fun t => (List.finRange q).map (p.productions t)) =
+        prior ++ p.productions e a :: later := by
+  let priorTags := (List.finRange (h - 1)).take e.val
+  let priorLetters := (List.finRange q).take a.val
+  let earlier := priorTags.flatMap fun t => (List.finRange q).map (p.productions t)
+  let later := ((List.finRange q).drop (a.val + 1)).map (p.productions e) ++
+    ((List.finRange (h - 1)).drop (e.val + 1)).flatMap fun t => (List.finRange q).map (p.productions t)
+  have total (tags : List (Fin (h - 1))) :
+      (tags.flatMap fun t => (List.finRange q).map (p.productions t)).length = tags.length * q := by
+    induction tags with
+    | nil => simp
+    | cons t tags ih => simp [List.flatMap_cons, Nat.add_mul, ih, Nat.add_comm]
+  refine ⟨earlier ++ priorLetters.map (p.productions e), later, ?_, ?_⟩
+  · simp only [earlier, priorTags, priorLetters, List.length_append, List.length_map,
+      total, List.length_take, List.length_finRange, Nat.min_eq_left (Nat.le_of_lt a.isLt),
+      Nat.min_eq_left (Nat.le_of_lt e.isLt)]
+  · conv_lhs => rw [finRange_cut e]
+    simp only [List.flatMap_append, List.flatMap_cons]
+    have current : (List.finRange q).map (p.productions e) =
+        priorLetters.map (p.productions e) ++ p.productions e a ::
+          ((List.finRange q).drop (a.val + 1)).map (p.productions e) := by
+      conv_lhs => rw [finRange_cut a]
+      rfl
+    rw [current]
+    simp only [earlier, priorTags, later, List.append_assoc, List.cons_append]
+
+private theorem skipped_actions {q h : Nat} (rules : List (Production q h)) :
+    ∃ runs, runs.length = 8 * rules.length ∧
+      rules.flatMap (fun rule => (actionRule rule).reverse ++ [sep]) = dividers [] (greenRows runs) := by
+  induction rules with
+  | nil => exact ⟨[], rfl, rfl⟩
+  | cons rule rest ih =>
+    obtain ⟨tail, size, encoded⟩ := ih
+    obtain ⟨first, firstEq⟩ := reverse_action_even rule
+    have firstLength : first.length = 7 := by
+      have counted := congrArg countDividers firstEq
+      rw [even_dividers_count] at counted
+      simp only [countDividers, List.countP_reverse, List.countP_nil] at counted
+      change countDividers (actionRule rule) = first.length + 0 at counted
+      rw [actionRule_dividers] at counted
+      omega
+    refine ⟨first ++ 0 :: tail, ?_, ?_⟩
+    · simp only [List.length_append, List.length_cons, firstLength, size]
+      omega
+    · simp only [List.flatMap_cons, firstEq, encoded, List.append_assoc, List.singleton_append]
+      rw [dividers_append_suffix]
+      change dividers (dividers [] (greenRows (0 :: tail))) (greenRows first) = _
+      rw [dividers_join]
+      simp only [greenRows, List.map_append]
+
+private theorem preceding_action_rows {q h : Nat} (prior later : List (Production q h))
+    (chosen : Production q h) (far : List Complexity.Symbol) :
+    ∃ tail, [sep].intercalate ((prior ++ chosen :: later).map fun r => (actionRule r).reverse) ++
+        sep :: far = prior.flatMap (fun r => (actionRule r).reverse ++ [sep]) ++
+      (actionRule chosen).reverse ++ sep :: tail := by
+  induction prior with
+  | nil =>
+    cases later with
+    | nil => exact ⟨far, by simp⟩
+    | cons r rs =>
+      exact ⟨[sep].intercalate ((r :: rs).map fun r => (actionRule r).reverse) ++ sep :: far,
+        by simp only [List.nil_append, List.flatMap_nil, List.map_cons, List.intercalate_cons_cons,
+          List.append_assoc, List.singleton_append, List.cons_append]⟩
+  | cons r rs ih =>
+    obtain ⟨tail, split⟩ := ih
+    refine ⟨tail, ?_⟩
+    change [sep].intercalate ((actionRule r).reverse ::
+      (rs ++ chosen :: later).map (fun r => (actionRule r).reverse)) ++ sep :: far = _
+    rw [List.intercalate_cons_of_ne_nil (by simp)]
+    simp only [List.append_assoc]
+    rw [split]
+    simp only [List.flatMap_cons, List.append_assoc]
+
+/-- Indexing a nonterminal tag together with the next letter selects the
+actual production table entry. Each earlier production contributes eight
+indexed dividers and consists of even runs. -/
+theorem action_row_selection {q h : Nat} (p : Input q h) (e : Fin (h - 1)) (a : Fin q) :
+    ∃ rows left, rows.length = 2 * (4 * (e.val * q + a.val + q) + 1) ∧
+      (productionTape p).reverse = sep :: dividers
+        ((actionRule (p.productions e a)).reverse ++ sep :: left) (greenRows rows) := by
+  let as := (List.finRange q).reverse
+  let letterRows := as.map aRule
+  let section := [sep, sep].intercalate letterRows ++ [sep, sep, sep]
+  let eRows := (List.finRange (h - 1)).reverse.flatMap fun tag =>
+    as.map fun a => actionRule (p.productions tag a)
+  let forward := (List.finRange (h - 1)).flatMap fun tag => (List.finRange q).map (p.productions tag)
+  let base := [Complexity.Symbol.blank, g, b, sep, sep]
+  have reversed : eRows.reverse.map List.reverse = forward.map (fun rule => (actionRule rule).reverse) := by
+    have per (tag : Fin (h - 1)) : (as.map fun a => actionRule (p.productions tag a)).reverse =
+        (List.finRange q).map (fun a => actionRule (p.productions tag a)) := by
+      rw [← List.map_reverse]
+      simp only [as, List.reverse_reverse]
+    simp only [eRows, forward, List.reverse_flatMap, List.reverse_reverse, Function.comp_def,
+      per, List.map_flatMap, List.map_map]
+  obtain ⟨prior, later, lengthPrior, split⟩ := action_bank_cut p e a
+  change forward = _ at split
+  have eNE : eRows ≠ [] := by
+    intro no
+    have impossible : [] = (forward.map fun rule => (actionRule rule).reverse) := by
+      simpa only [no, List.reverse_nil, List.map_nil] using reversed
+    rw [split] at impossible
+    simp at impossible
+  have full : (productionTape p).reverse = section.reverse ++
+      ([sep, sep] ++ [sep].intercalate (forward.map (fun rule => (actionRule rule).reverse))) ++
+      section.reverse ++ base.reverse := by
+    change (base ++ section ++
+      (if eRows.isEmpty then [] else [sep].intercalate eRows ++ [sep, sep]) ++ section).reverse = _
+    simp only [List.isEmpty_eq_false_iff.mpr eNE, Bool.false_eq_true, if_false, List.reverse_append,
+      intercalate_rev, reversed, List.append_assoc] <;> rfl
+  have nearText : EvenDividerText ([sep, sep].intercalate (letterRows.reverse.map List.reverse)) := by
+    refine EvenDividerText.intercalate _ _ ⟨[0, 0], rfl⟩ ?_
+    intro row member
+    obtain ⟨forward, occurs, rfl⟩ := List.mem_map.mp member
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp occurs)
+    exact reverse_letter_even i
+  obtain ⟨nearRows, nearEq⟩ :=
+    (show EvenDividerText [sep, sep] from ⟨[0, 0], rfl⟩).append nearText
+  have near : section.reverse = sep :: dividers [] (greenRows nearRows) := by
+    rw [← nearEq]
+    simp only [section, List.reverse_append, intercalate_rev] <;> rfl
+  have nearLength : nearRows.length = 8 * q := by
+    have rowsCount : letterRows.length = q := by simp [letterRows, as]
+    have rowsNE : letterRows ≠ [] := by
+      intro empty
+      rw [empty, List.length_nil] at rowsCount
+      exact (Nat.ne_of_lt (Nat.zero_lt_of_lt a.isLt)) rowsCount
+    have paper := nonempty_count letterRows [sep, sep] 6 rowsNE (by
+      intro row member
+      obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
+      exact aRule_dividers i)
+    rw [rowsCount, show countDividers [sep, sep] = 2 by rfl] at paper
+    have counted := congrArg countDividers near
+    have head (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
+        countDividers tail + 1 := List.countP_cons_of_pos rfl
+    rw [head, even_dividers_count] at counted
+    simp only [section, countDividers, List.countP_reverse, List.countP_append] at counted
+    change countDividers ([sep, sep].intercalate letterRows) + 3 = nearRows.length + 0 + 1 at counted
+    omega
+  obtain ⟨skipped, skippedLength, skippedEq⟩ := skipped_actions prior
+  obtain ⟨left, chosen⟩ := preceding_action_rows prior later (p.productions e a)
+    (dividers [] (greenRows nearRows) ++ base.reverse)
+  refine ⟨nearRows ++ [0, 0] ++ skipped, left, ?_, ?_⟩
+  · simp only [List.length_append, List.length_cons, List.length_nil, nearLength, skippedLength,
+      lengthPrior]
+    omega
+  · rw [full, split, near]
+    simp only [List.append_assoc, List.cons_append]
+    rw [chosen, skippedEq]
+    have attach (rows : List Nat) (tail : List Complexity.Symbol) :
+        dividers [] (greenRows rows) ++ tail = dividers tail (greenRows rows) :=
+      dividers_append_suffix _ _
+    have layout : sep :: (dividers [] (greenRows nearRows) ++
+        (dividers [] (greenRows [0, 0]) ++
+          (dividers [] (greenRows skipped) ++ ((actionRule (p.productions e a)).reverse ++ sep :: left)))) = _ := by
+      rw [attach skipped, attach [0, 0], attach nearRows, dividers_join, dividers_join]
+      simp only [greenRows, List.map_append, List.append_assoc]
+    simpa only [List.cons_append, List.append_assoc] using layout
+
+private def emittedTag {q h : Nat} : Production q h → Fin h
+  | .one _ tag => tag
+  | .two _ _ tag => tag
+
+private def emittedBlocks {q h : Nat} : Production q h → List (Fin q × Bool)
+  | .one a _ => [(a, false)]
+  | .two a second _ => [(a, false), (second, true)]
+
+private def actionLetterFields {q h : Nat} : Production q h → List Nat
+  | .one a _ => [2 * a.val]
+  | .two a second _ => [2 * a.val, 2 * (h * q) + 2 * second.val + 1]
+
+private def actionTagFields {q h : Nat} (tag : Fin h) : List Nat :=
+  if tag.val + 1 = h then [2 * (q * (h + 1)) + 1] else []
+
+private def actionFields {q h : Nat} (rule : Production q h) : List Nat :=
+  actionLetterFields rule ++ actionTagFields (q := q) (emittedTag rule)
+
+private def actionTagHalf {q h : Nat} (tag : Fin h) : Nat :=
+  if tag.val + 1 = h then 0 else 2 * (q * (tag.val + 1))
+
+private theorem action_field_spans {q h : Nat} (rule : Production q h)
+    (left : List Complexity.Symbol) :
+    ∃ tail, (actionRule rule).reverse ++ sep :: left = sep ::
+      ((actionFields rule).map (· * 2)).foldr fieldInput
+        (List.replicate (6 * actionTagHalf (q := q) (emittedTag rule)) g ++ sep :: tail) := by
+  have spanA (n : Nat) : 3 * ((2 * n) * 2) + 2 = 12 * n + 2 := by omega
+  have spanAExtra (n : Nat) : 3 * ((2 * (h * q) + 2 * n + 1) * 2) + 2 =
+      12 * h * q + 12 * n + 8 := by
+    rw [Nat.mul_assoc 12 h q]
+    omega
+  have spanTag (tag : Fin h) : 6 * (2 * (q * (tag.val + 1))) = 12 * q * (tag.val + 1) := by
+    rw [Nat.mul_assoc 12 q (tag.val + 1)]
+    omega
+  have terminal (tag : Fin h) (last : tag.val + 1 = h) :
+      3 * ((2 * (q * (h + 1)) + 1) * 2) + 2 = 12 * q + 8 + 12 * q * (tag.val + 1) := by
+    rw [last, Nat.mul_add q h 1, Nat.mul_one, Nat.mul_assoc 12 q h]
+    omega
+  cases rule with
+  | one first tag =>
+    by_cases last : tag.val + 1 = h
+    · refine ⟨sep :: sep :: left, ?_⟩
+      simp only [actionRule, actionFields, actionLetterFields, actionTagFields, actionTagHalf,
+        emittedTag, last, if_true, List.reverse_append, List.reverse_replicate, List.reverse_cons,
+        List.reverse_nil, List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil,
+        List.append_assoc, List.cons_append, List.singleton_append, List.nil_append,
+        fieldInput, spanA, terminal tag last, Nat.mul_zero, List.replicate_zero] <;> rfl
+    · refine ⟨sep :: sep :: sep :: sep :: left, ?_⟩
+      simp only [actionRule, actionFields, actionLetterFields, actionTagFields, actionTagHalf,
+        emittedTag, last, if_false, List.reverse_append, List.reverse_replicate, List.reverse_cons,
+        List.reverse_nil, List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil,
+        List.append_assoc, List.cons_append, List.singleton_append, List.nil_append,
+        fieldInput, spanA, spanTag, Nat.zero_add] <;> rfl
+  | two first second tag =>
+    by_cases last : tag.val + 1 = h
+    · refine ⟨left, ?_⟩
+      simp only [actionRule, actionFields, actionLetterFields, actionTagFields, actionTagHalf,
+        emittedTag, last, if_true, List.reverse_append, List.reverse_replicate, List.reverse_cons,
+        List.reverse_nil, List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil,
+        List.append_assoc, List.cons_append, List.singleton_append, List.nil_append,
+        fieldInput, spanA, spanAExtra, terminal tag last, Nat.mul_zero, List.replicate_zero] <;> rfl
+    · refine ⟨sep :: sep :: left, ?_⟩
+      simp only [actionRule, actionFields, actionLetterFields, actionTagFields, actionTagHalf,
+        emittedTag, last, if_false, List.reverse_append, List.reverse_replicate, List.reverse_cons,
+        List.reverse_nil, List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil,
+        List.append_assoc, List.cons_append, List.singleton_append, List.nil_append,
+        fieldInput, spanA, spanAExtra, spanTag, Nat.zero_add] <;> rfl
+
+private theorem one_zero_prefix (n : Nat) : b :: List.replicate n b = List.replicate (1 + n) b := by
+  rw [Nat.add_comm]
+  rfl
+
+private theorem one_zero_suffix (n : Nat) : List.replicate n b ++ [b] = List.replicate (1 + n) b := by
+  change List.replicate n b ++ List.replicate 1 b = _
+  rw [List.replicate_append_replicate, Nat.add_comm]
+
+private theorem action_output_shape {q h : Nat} (rule : Production q h) (data : List Complexity.Symbol) :
+    data ++ [b, b, b] ++ appendedFieldRuns (actionFields rule) ++
+        List.replicate (4 * actionTagHalf (q := q) (emittedTag rule)) b =
+      data ++ (emittedBlocks rule).flatMap (beforeBlock h) ++ eData q (emittedTag rule) ++ [b] := by
+  have mergeA (n : Nat) : [b, b, b] ++ List.replicate (4 * (2 * n)) b =
+      List.replicate (8 * n + 3) b := by
+    change List.replicate 3 b ++ List.replicate (4 * (2 * n)) b = _
+    rw [List.replicate_append_replicate]
+    congr 1
+    omega
+  have mergeExtra (n : Nat) : b :: List.replicate (4 * (2 * (h * q) + 2 * n + 1)) b =
+      List.replicate (8 * h * q + 8 * n + 5) b := by
+    rw [one_zero_prefix, Nat.mul_assoc 8 h q]
+    congr 1
+    omega
+  have mergeTerminal : b :: List.replicate (4 * (2 * (q * (h + 1)) + 1)) b =
+      List.replicate (8 * q * (h + 1) + 5) b := by
+    rw [one_zero_prefix, Nat.mul_assoc 8 q (h + 1)]
+    congr 1
+    omega
+  have unbroken (tag : Fin h) : b :: List.replicate (4 * (2 * (q * (tag.val + 1)))) b =
+      List.replicate (8 * q * (tag.val + 1)) b ++ [b] := by
+    rw [one_zero_prefix, one_zero_suffix, Nat.mul_assoc 8 q (tag.val + 1)]
+    congr 1
+    omega
+  have ordinary (a : Fin q) (rest : List Complexity.Symbol) :
+      [b, b, b] ++ (List.replicate (4 * (2 * a.val)) b ++ ([sep, b] ++ rest)) =
+        aData a ++ b :: rest := by
+    rw [← List.append_assoc [b, b, b], mergeA]
+    simp only [aData, List.append_assoc, List.cons_append, List.nil_append]
+  have extended (a : Fin q) (rest : List Complexity.Symbol) :
+      b :: (List.replicate (4 * (2 * (h * q) + 2 * a.val + 1)) b ++ ([sep, b] ++ rest)) =
+        beforeBlock h (a, true) ++ b :: rest := by
+    rw [← List.cons_append, mergeExtra]
+    simp only [beforeBlock, if_true, List.append_assoc, List.cons_append, List.nil_append]
+  have finalBlock (tag : Fin h) (last : tag.val + 1 = h) :
+      b :: (List.replicate (4 * (2 * (q * (h + 1)) + 1)) b ++ [sep, b]) = eData q tag ++ [b] := by
+    rw [← List.cons_append, mergeTerminal]
+    simp only [eData, if_pos last, List.append_assoc, List.singleton_append]
+  have otherTag (tag : Fin h) (notLast : ¬tag.val + 1 = h) :
+      b :: List.replicate (4 * (2 * (q * (tag.val + 1)))) b = eData q tag ++ [b] := by
+    simpa only [eData, if_neg notLast] using unbroken tag
+  cases rule with
+  | one first tag =>
+    by_cases last : tag.val + 1 = h
+    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false,
+        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_pos last,
+        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
+        Nat.mul_zero, List.replicate_zero, List.append_nil, List.append_assoc]
+      simp only [ordinary, finalBlock tag last, List.append_assoc]
+    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false,
+        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_neg last,
+        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
+        List.append_nil, List.append_assoc]
+      simp only [ordinary, otherTag tag last, List.append_assoc]
+  | two first second tag =>
+    by_cases last : tag.val + 1 = h
+    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false, if_true,
+        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_pos last,
+        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
+        Nat.mul_zero, List.replicate_zero, List.append_nil, List.append_assoc]
+      simp only [ordinary, extended, finalBlock tag last, beforeBlock, if_true, List.append_assoc]
+    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false, if_true,
+        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_neg last,
+        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
+        List.append_nil, List.append_assoc]
+      simp only [ordinary, extended, otherTag tag last, beforeBlock, if_true, List.append_assoc]
+
+/-- A leading nonterminal tag consumes the next letter and selects the
+actual row of the source table. The fixed machine appends the row's one or
+two letters and its tag, with the special second-letter form when needed.
+The successor is synchronized, and all intervening ticks are continuing. -/
+theorem nonterminal_tag_step {q h : Nat} (p : Input q h) (c : Configuration)
+    (e : Fin (h - 1)) (a : Fin q) (tail : List (Fin q))
+    (atHead : p.beforeTag = []) (tagIndex : p.tag.val = e.val) (letters : p.afterTag = a :: tail)
+    (sync : Synchronized p c) :
+    let next := match p.productions e a with
+      | .one first tag =>
+        { p with beforeTag := tail ++ [first], tag := tag, afterTag := [],
+          hasLetter := Or.inl (by simp) }
+      | .two first second tag =>
+        { p with beforeTag := tail ++ [first, second], tag := tag, afterTag := [],
+          hasLetter := Or.inl (by simp) }
+    ∃ fuel after, 0 < fuel ∧ afterMoves fuel c = some after ∧ Synchronized next after ∧
+      ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none := by
+  intro next
+  obtain ⟨before, spacers, noLetters, entry⟩ := sync
+  have noneBefore : before = [] := by
+    rw [atHead] at noLetters
+    cases before with
+    | nil => rfl
+    | cons head rest => simp at noLetters
+  subst before
+  let rule := p.productions e a
+  let index := 4 * (e.val * q + a.val + q) + 1
+  let data := tail.flatMap aData
+  let pending := tail.map (fun a => (a, false)) ++ emittedBlocks rule
+  let afterSpacers := spacers + index + 1
+  have ordinary (xs : List (Fin q)) :
+      (xs.map (fun a => (a, false))).flatMap (beforeBlock h) = xs.flatMap aData := by
+    induction xs with
+    | nil => rfl
+    | cons a xs ih => simp [beforeBlock, ih]
+  have decodedBefore : pending.map Prod.fst = next.beforeTag := by
+    cases law : p.productions e a <;>
+      simp [next, pending, rule, law, emittedBlocks, Function.comp_def]
+  have decodedTag : emittedTag rule = next.tag := by
+    cases law : p.productions e a <;> simp [next, rule, law, emittedTag]
+  have emptyRight : next.afterTag = [] := by
+    cases law : p.productions e a <;> simp [next, law]
+  have sameProgram : productionTape next = productionTape p := by
+    cases law : p.productions e a <;> simp [next, law, productionTape]
+  obtain ⟨rows, left, count, selected⟩ := action_row_selection p e a
+  obtain ⟨earlier, fieldLayout⟩ := action_field_spans rule left
+  change (productionTape p).reverse = sep :: dividers ((actionRule rule).reverse ++ sep :: left)
+    (greenRows rows) at selected
+  rw [fieldLayout] at selected
+  obtain ⟨ticks, moved⟩ := selected_action_unbroken_tag (actionFields rule) rows
+    (actionTagHalf (q := q) (emittedTag rule)) index spacers earlier data count
+    (by
+      intro s hs
+      obtain ⟨x, _, hx⟩ := List.mem_flatMap.mp hs
+      have one : soundEdge (aData x) := by
+        exact soundEdge_append _ _ (soundEdge_zeros _)
+          (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h))
+      exact one s hx)
+  have nonterminal : ¬p.tag.val + 1 = h := by have below := e.isLt; omega
+  have readCount : 8 * q * (p.tag.val + 1) + (8 * a.val + 3) = 2 * index + 1 := by
+    rw [tagIndex, Nat.mul_assoc 8 q, Nat.mul_add q, Nat.mul_one, Nat.mul_comm q e.val,
+      Nat.mul_add 8]
+    simp only [index]
+    omega
+  have start : (synchronizedConfig p [] spacers).tape.right =
+      List.replicate (2 * index + 1) b ++ sep :: (data ++ [b]) := by
+    simp only [synchronizedConfig, List.flatMap_nil, List.nil_append, eData, nonterminal, if_false,
+      letters, List.flatMap_cons, aData, List.append_assoc, List.singleton_append, data]
+    rw [← List.append_assoc, List.replicate_append_replicate, readCount] <;> rfl
+  have endTape : (synchronizedConfig next pending afterSpacers).tape.right =
+      data ++ [b, b, b] ++ appendedFieldRuns (actionFields rule) ++
+        List.replicate (4 * actionTagHalf (q := q) (emittedTag rule)) b := by
+    rw [action_output_shape]
+    simp only [synchronizedConfig, pending, List.flatMap_append, ordinary, emptyRight,
+      List.flatMap_nil, List.nil_append, data, decodedTag, List.append_assoc]
+  have startConfig : synchronizedConfig p [] spacers =
+      ⟨0, ⟨List.replicate (2 * spacers) g ++ (productionTape p).reverse,
+        List.replicate (2 * index + 1) b ++ sep :: (data ++ [b])⟩⟩ := by
+    change (⟨0, ⟨(synchronizedConfig p [] spacers).tape.left,
+      (synchronizedConfig p [] spacers).tape.right⟩⟩ : Configuration) = _
+    rw [start]
+    simp only [synchronizedConfig, List.reverse_append, List.reverse_replicate] <;> rfl
+  have endConfig : synchronizedConfig next pending afterSpacers =
+      ⟨0, ⟨List.replicate (2 * afterSpacers) g ++ (productionTape p).reverse,
+        data ++ [b, b, b] ++ appendedFieldRuns (actionFields rule) ++
+          List.replicate (4 * actionTagHalf (q := q) (emittedTag rule)) b⟩⟩ := by
+    change (⟨0, ⟨(synchronizedConfig next pending afterSpacers).tape.left,
+      (synchronizedConfig next pending afterSpacers).tape.right⟩⟩ : Configuration) = _
+    rw [endTape]
+    simp only [synchronizedConfig, sameProgram, List.reverse_append, List.reverse_replicate] <;> rfl
+  have exactPath : afterMoves ticks (synchronizedConfig p [] spacers) =
+      some (synchronizedConfig next pending afterSpacers) := by
+    rw [startConfig, endConfig, selected]
+    exact moved
+  have positive : 0 < ticks := by
+    by_contra no
+    have zero : ticks = 0 := by omega
+    rw [zero, afterMoves] at exactPath
+    have lengthEq := congrArg (fun cfg : Configuration => cfg.tape.left.length) (Option.some.inj exactPath)
+    rw [startConfig, endConfig] at lengthEq
+    simp only [Complexity.Config.tape, Complexity.Tape.left, List.length_append,
+      List.length_replicate, afterSpacers] at lengthEq
+    omega
+  obtain ⟨after, ran, related⟩ := afterMoves_equivalent ⟨entry.1.symm, entry.2.symm⟩ exactPath
+  exact ⟨ticks, after, positive, ran, ⟨pending, afterSpacers, decodedBefore,
+    ⟨related.1.symm, related.2.symm⟩⟩, fun n hn => run_none_before ran hn⟩
+
+/-- A nonempty synchronized prefix rotates its first source letter. Either
+physical encoding is accepted, and no earlier tick halts. -/
+theorem synchronized_rotation {q h : Nat} (p : Input q h) (c : Configuration)
+    (a : Fin q) (tail : List (Fin q)) (tags : 2 ≤ h) (before : p.beforeTag = a :: tail)
+    (sync : Synchronized p c) :
+    let next := { p with beforeTag := tail, afterTag := p.afterTag ++ [a],
+      hasLetter := Or.inr (by simp) }
+    ∃ fuel after, 0 < fuel ∧ afterMoves fuel c = some after ∧ Synchronized next after ∧
+      ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none := by
+  intro next
+  have present : p.beforeTag ≠ [] := by simp [before]
+  obtain ⟨head, extended, rest, spacers, decodePrefix, shape⟩ := synchronized_nonempty p c sync present
+  rw [before] at decodePrefix
+  obtain ⟨first, others⟩ := List.cons.inj decodePrefix
+  subst head
+  cases extended with
+  | false => simpa only [← others, next] using ordinary_letter_step p c a rest spacers shape
+  | true => simpa only [← others, next] using extended_letter_step p c a rest spacers tags shape
 
 end D5.S0.Computability.WordNetwork.BiTagPhases

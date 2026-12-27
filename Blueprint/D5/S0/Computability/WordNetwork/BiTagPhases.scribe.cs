@@ -80,6 +80,70 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
             Result("print-separator-cycle", "print_separator_cycle", "Return after appending a separator",
                 "The second printing branch appends a separator followed by a zero. The return "
                 + "preserves the full old data region and stops at the green marker on its left."),
+            Result("print-letter-row", "print_letter_row", "Print the selected ordinary-letter row",
+                "For a letter of index a, the selected row contains 12a green cells in groups of three. "
+                + "Each group appends two zeros. The last two green cells and the literal separator "
+                + "append a separator and a zero. The theorem records the whole output region "
+                + "at the next separator, before the restoration scan."),
+            Result("print-separated-fields", "print_separated_fields", "Print consecutive production fields",
+                "Read a list of separated green runs from right to left. Each run prints its "
+                + "own zero pairs and separator, then preserves the marked region for the next run."),
+            Result("print-nonterminal-fields", "print_nonterminal_fields", "Start restoration after a tag",
+                "After the separated fields the unbroken tag run prints two zeros per triple. "
+                + "The next divider starts restoration with the entire printed region on the right."),
+            Result("selected-action-unbroken-tag", "selected_action_unbroken_tag",
+                "Restore the full tape after a selected row with an unbroken tag",
+                "Each printed field contributes an even marked run before the data and a separated "
+                + "new run after it. Restore these marked fields in reverse order, then the indexed "
+                + "prefix and spacer. The original data remains, followed by the appended fields "
+                + "and the unbroken tag run. The premise specifies the selected row layout."),
+            Result("action-row-selection", "action_row_selection",
+                "Select the actual nonterminal production row",
+                "Reading from the data end reverses the action rows into ascending tag and "
+                + "letter order. All preceding rows contribute eight separators each, and the "
+                + "near letter section and entry separators account for the remaining index."),
+            Result("nonterminal-tag-step", "nonterminal_tag_step",
+                "Take the source production at a leading nonterminal tag",
+                "The combined tag and letter run selects exactly the actual table row. The "
+                + "second letter of a two-letter row uses its extended block. A terminal output "
+                + "tag uses a separated field. The other output tags use an unbroken run. The "
+                + "complete instruction path restores synchronization after a positive number "
+                + "of moves and excludes an earlier halt."),
+            Result("indexed-letter-restore", "indexed_letter_begins_restore",
+                "Read the appended letter at the start of restoration",
+                "A finite divider prefix runs from indexing to the selected row. The right scan and "
+                + "return keep the old data suffix, replace the old sentinel with the start of the "
+                + "appended letter, and place the head at the production restoration boundary."),
+            Result("rotate-selected-letter", "rotate_selected_letter",
+                "Restore the synchronized shape after an ordinary-letter rotation",
+                "Even indexed runs restore their green cells and dividers in order. The odd run "
+                + "made from the spacer and the old letter ends at its delimiter. The machine then "
+                + "returns to the first state with that letter appended and an even spacer."),
+            Result("ordinary-letter-selection", "ordinary_letter_selection",
+                "Locate an ordinary letter's production on the actual tape",
+                "The nearest letter section is read in increasing letter order. Each prior "
+                + "row contributes eight indexed dividers, in addition to the three at the "
+                + "spacer boundary."),
+            Result("ordinary-letter-step", "ordinary_letter_step",
+                "Rotate one leading ordinary letter to the source tail",
+                "The selected row restores the entire production region and moves the leading "
+                + "letter to the tail. The remaining prefix may contain longer letter blocks. "
+                + "The run stays in continuing transitions until the next synchronized boundary."),
+            Result("extended-letter-selection", "extended_letter_selection",
+                "Locate an extended letter in the far letter section",
+                "After the first divider, the scan crosses the rest of the near letter section, "
+                + "the entire nonempty action section and the rows preceding the letter in the far "
+                + "section. All intervening green runs have even length."),
+            Result("extended-letter-step", "extended_letter_step",
+                "Rotate one leading extended letter to the source tail",
+                "The far letter row writes the ordinary form of the same letter. The full tape "
+                + "returns to a synchronized configuration after a positive number of continuing "
+                + "moves, with no earlier halt."),
+            Result("synchronized-rotation", "synchronized_rotation",
+                "Rotate the first letter of any admitted synchronized prefix",
+                "Decode the first represented pair and inspect its representation flag. The two "
+                + "proved paths cover both encodings, with identical source rotation and continued "
+                + "synchronization."),
             Result("terminal-print-return", "terminal_print_return", "Preserve the delimited terminal region",
                 "When the rightward pass starts just to the right of the left sentinel, the "
                 + "return scan restores every marked bit and delimiter. The resulting tape "
@@ -99,6 +163,11 @@ internal sealed class BiTagPhasesDocument : IScribeDocumentDefinition
                 "When the original loader starts on the last tag in a system with at least two tags, "
                 + "the divider count and the terminal path apply to the actual loaded tape. The final tape "
                 + "has the two separators, the exact positive marker, every suffix letter and the three final zeros."),
+            Result("synchronized-terminal-halt", "synchronized_terminal_halts",
+                "Halt with a terminal tag at a later synchronization point",
+                "Use the current even spacer in the canonical terminal run. Agreement at every "
+                + "tape offset preserves both its finite halt and its decision. On the actual tape, "
+                + "every cell after the last payload zero is an optional exterior blank."),
             Result("special-letter-length", "special_letter_lt_terminal",
                 "Distinguish a special letter from the terminal marker",
                 "The upper bound on the letter index separates the two lengths even though "
