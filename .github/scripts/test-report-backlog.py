@@ -4,7 +4,6 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import tempfile
 import unittest
 from unittest.mock import call, patch
 import zipfile
@@ -38,12 +37,6 @@ class GitHub:
         self.calls = []
         self.protected = True
 
-    def history(self, tip, marker):
-        self.calls.append(("history", tip, marker))
-        chain = [C, B, A, BASE]
-        chain = chain[chain.index(tip):]
-        return chain if marker is None else chain[:chain.index(marker)]
-
     def release(self, version, source):
         self.refs[version] = {"sha": source, "type": "commit", "url": "unused"}
         self.releases[version] = {"tag_name": version, "draft": False, "prerelease": False, "assets": []}
@@ -56,19 +49,11 @@ class GitHub:
         self.releases[version]["assets"].append(row)
         return row
 
-    def report(self, source, plan="publication-layout.json", parent=None):
+    def report(self, source):
         version = tag(source, report=True)
         self.release(version, source)
-        if plan == "publication-layout.json":
-            self.asset(version, plan, {"version": version, "kind": "report"})
-        elif plan == "report-progress-v1.json":
-            layout = {"schema": "report-progress-v1", "source": source}
-            if parent is not None:
-                layout["compiler_parent"] = {"run": parent[0], "attempt": parent[1]}
-            self.asset(version, plan, layout)
-        elif plan == "index.json":
-            self.asset(version, plan, dict(schema="lean-module-shards-v1", kind="report",
-                                           source=source, version=version, compiler_version=tag(source)))
+        self.asset(version, "index.json", dict(schema="lean-module-shards-v1", kind="report",
+                                               source=source, version=version, compiler_version=tag(source)))
         return version
 
     def compiler(self, source, *, historical=False, legacy=False):
@@ -100,11 +85,10 @@ class GitHub:
 
     def api(self, path, *, pages=False):
         self.calls.append(path)
-        if path.startswith("git/matching-refs/tags/"):
-            prefix = path.removeprefix("git/matching-refs/tags/").partition("?")[0]
-            rows = [{"ref": f"refs/tags/{version}", "object": obj}
+        if path.startswith("git/matching-refs/tags/") and not pages:
+            prefix = path.removeprefix("git/matching-refs/tags/")
+            return [{"ref": f"refs/tags/{version}", "object": obj}
                     for version, obj in self.refs.items() if version.startswith(prefix)]
-            return [rows[:1], rows[1:]] if pages else rows
         if path.startswith("git/matching-refs/heads/"):
             name = path.rsplit("/", 1)[1]
             source = self.ref["report" if name.endswith("-report") else "compiler"]
@@ -140,7 +124,7 @@ class GitHub:
         raise AssertionError(args)
 
 
-class SelectorTests(unittest.TestCase):
+class PublicationAndParentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         runtime = os.environ.get("TRURETURING_REPORT_SESSION")
@@ -157,22 +141,18 @@ class SelectorTests(unittest.TestCase):
     def setUp(self):
         self.remote = GitHub()
         self.enterContext(patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}))
-        self.enterContext(patch.object(backlog, "first_parents", self.remote.history))
-        self.enterContext(patch.object(backlog.pin, "first_parents", self.remote.history))
         self.enterContext(patch.object(backlog.pin, "api", self.remote.api))
         self.enterContext(patch.object(backlog.pin, "gh_read", self.remote.gh))
 
-    def test_report_receipt_without_branch_skips_only_finished_work(self):
+    def test_report_receipt_without_marker_binds_the_exact_index(self):
         remote = self.remote
         remote.ref["report"] = None
-        version = remote.report(A, "index.json")
-        staged = remote.report(C, "index.json")
-        remote.compiler(C, historical=True)
+        version = remote.report(A)
+        staged = remote.report(C)
         row = remote.releases[version]["assets"][0]
         self.assertEqual(backlog.publication_status("report", A), "staged")
         remote.asset(version, "published.json", dict(index_digest=row["digest"], version=version))
         self.assertEqual(backlog.publication_status("report", A), "published")
-        self.assertEqual(backlog.select_backlog(), (C, None))
         remote.asset(staged, "published.json", dict(index_digest=row["digest"], version=staged))
         with self.assertRaisesRegex(ValueError, "promotion differs"):
             backlog.publication_status("report", C)
@@ -191,23 +171,21 @@ class SelectorTests(unittest.TestCase):
             self.assertEqual(backlog.publication_status("compiler", C), "published")
             marker.assert_called_once_with("compiler")
 
-    def test_verified_report_index_and_backlog_keep_a_newer_candidate(self):
+    def test_verified_report_and_staged_candidate_have_distinct_status(self):
         remote = self.remote
         remote.ref["report"] = None
-        old = remote.report(A, "index.json")
-        new = remote.report(C, "index.json")
+        old = remote.report(A)
+        new = remote.report(C)
         remote.releases[old]["assets"][0]["label"] = "verified-report-index"
         remote.releases[new]["assets"][0]["name"] = "candidate-index.json"
-        remote.compiler(C, historical=True)
         remote.releases[old]["assets"].append(dict(name="published.json", id=159, state="starter", size=0))
         self.assertEqual(backlog.publication_status("report", A), "published")
         self.assertEqual(backlog.publication_status("report", C), "staged")
-        self.assertEqual(backlog.select_backlog(), (C, None))
 
     def test_report_marker_rejects_a_conflicting_receipt(self):
         remote = self.remote
         remote.ref["report"] = A
-        version = remote.report(A, "index.json")
+        version = remote.report(A)
         self.assertEqual(backlog.publication_status("report", A), "published")
         remote.asset(version, "published.json", dict(index_digest="sha256:" + "0" * 64, version=version))
         with self.assertRaisesRegex(ValueError, "promotion differs"):
@@ -225,83 +203,36 @@ class SelectorTests(unittest.TestCase):
                     remote.releases[tag(B)]["draft"] = True
                 else:
                     del remote.releases[tag(B)]
-                self.assertEqual(backlog.pin.published_source("compiler"), A)
                 self.assertEqual(backlog.publication_status("compiler", A), "published")
                 self.assertEqual(backlog.publication_status("compiler", B), "missing")
                 self.assertEqual(backlog.publication_status("compiler", C), "staged")
 
-    def test_report_parent_uses_verified_indices_and_ignores_a_newer_candidate(self):
-        remote = self.remote
-        remote.ref["compiler"] = BASE
-        remote.compiler(BASE)
-        remote.compiler(B)
-        remote.releases[tag(B)]["assets"][0]["label"] = "verified-compiler-index"
-        remote.release(tag(C), C)
-        remote.asset(tag(C), "candidate-index.json",
-                     dict(schema=backlog.INDEX_SCHEMA, source=C, kind="compiler", version=tag(C)))
-        remote.compiler(SIDE)
-        remote.releases[tag(SIDE)]["assets"][0]["label"] = "verified-compiler-index"
-        self.assertEqual(backlog.pin.published_source("compiler"), B)
-        self.assertEqual(backlog.publication_status("compiler", C), "staged")
-        remote.ref["compiler"] = None
-        self.assertEqual(backlog.pin.published_source("compiler"), B)
-        self.assertNotIn("releases/tags/" + tag(SIDE), remote.calls)
-
-    def test_report_parent_requires_a_verified_compiler_index(self):
+    def test_compiler_index_becomes_published_after_verification(self):
         remote = self.remote
         remote.compiler(A)
-        remote.compiler(BASE)
         remote.ref["compiler"] = BASE
-        self.assertEqual(backlog.pin.published_source("compiler"), BASE)
         self.assertEqual(backlog.publication_status("compiler", A), "staged")
         remote.releases[tag(A)]["assets"][0]["label"] = "verified-compiler-index"
-        self.assertEqual(backlog.pin.published_source("compiler"), A)
         self.assertEqual(backlog.publication_status("compiler", A), "published")
 
-    def test_event_b_finishes_interrupted_a_then_requeries_live_c(self):
-        remote = self.remote
-        version_a = remote.report(A, "report-progress-v1.json")
-        remote.compiler(A, historical=True)
-        overflow = version_a + "-part-2"
-        remote.release(overflow, A)
-        remote.asset(overflow, "early-report-fixture.tar.gz", {"fixture": True})
-        event_b = remote.run(11, B, head=B)
-        with tempfile.TemporaryDirectory() as tmp:
-            event = Path(tmp) / "event.json"
-            event.write_text(json.dumps({"action": "in_progress", "workflow_run": event_b}))
-            with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_run", "GITHUB_EVENT_PATH": str(event)}):
-                self.assertEqual(backlog.select_backlog(), (A, None))
-                self.assertFalse(any(isinstance(call, str) and call.startswith("actions/") for call in remote.calls))
-                self.assertNotIn("releases/tags/" + overflow, remote.calls)
+    def test_newest_active_compiler_uses_the_pinned_source_not_the_run_head(self):
+        self.remote.run(11, B, head=B)
+        self.remote.run(12, C, head=B, attempt=2)
+        current = backlog.active_compiler_runs()[0]
+        self.assertEqual((current["id"], current["run_attempt"]), (12, 2))
+        self.assertEqual(backlog.recorded_parent_source(current["id"]), C)
+        self.assertEqual(current["head_sha"], B)
 
-                # A failed after staging its complete index. A duplicate wake still owns A.
-                remote.asset(version_a, "index.json",
-                             dict(schema="lean-module-shards-v1", kind="report", source=A,
-                                  version=version_a, compiler_version=tag(A)))
-                remote.run(12, C, head=B, attempt=2)
-                self.assertEqual(backlog.select_backlog(), (A, None))
-                self.assertEqual(remote.ref["report"], BASE)
-
-                remote.ref["report"] = A
-                self.assertEqual(backlog.select_backlog(), ("", None))
-                self.assertEqual(backlog.publication_status("report", A), "published")
-                current = backlog.active_compiler_runs()[0]
-                self.assertEqual((current["id"], current["run_attempt"]), (12, 2))
-                self.assertEqual(backlog.recorded_parent_source(current["id"]), C)
-                self.assertEqual(current["head_sha"], B)
-                self.assertEqual(backlog.select_backlog(), ("", None))
-
-    def test_historical_compiler_is_exact_and_first_parent_order_beats_tag_order(self):
-        remote = self.remote
-        remote.report(B)
-        remote.report(A)
-        remote.report(SIDE)
-        remote.report(BASE)
-        remote.compiler(B, historical=True)
-        remote.compiler(A, historical=True)
-        self.assertEqual(backlog.select_backlog(), (A, None))
-        for skipped in (B, SIDE, BASE):
-            self.assertNotIn("releases/tags/" + tag(skipped, report=True), remote.calls)
+    def test_parent_source_ignores_expired_pins_and_rejects_live_duplicates(self):
+        self.remote.run(11, A)
+        pins = self.remote.artifacts[11]
+        pins[0]["expired"] = True
+        self.assertIsNone(backlog.recorded_parent_source(11))
+        pins.append(dict(pins[0], expired=False))
+        self.assertEqual(backlog.recorded_parent_source(11), A)
+        pins.append(pins[-1].copy())
+        with self.assertRaisesRegex(ValueError, "single unexpired artifact"):
+            backlog.recorded_parent_source(11)
 
     def test_waiting_retry_with_an_older_pin_does_not_claim_the_writer(self):
         self.remote.run(10, A)
@@ -372,101 +303,47 @@ class SelectorTests(unittest.TestCase):
             backlog.matching_parent(A)
         self.assertEqual(self.remote.calls[-1], "actions/runs/11")
 
-    def test_initial_report_accepts_current_compiler_and_ignores_overflow_only(self):
+    def test_matching_parent_ignores_forks_and_matches_a_waiting_retry_by_pin(self):
         remote = self.remote
-        remote.ref["report"] = None
-        overflow = tag(A, report=True) + "-part-12"
-        remote.release(overflow, A)
-        remote.asset(overflow, "report-progress-v1.json", {"schema": "report-progress-v1", "source": A})
-        remote.report(B, "not-started")
-        remote.report(C, "index.json")
-        remote.compiler(C)
-        self.assertEqual(backlog.select_backlog(), (C, None))
-        self.assertIn(("history", C, None), remote.calls)
-        self.assertNotIn("releases/tags/" + overflow, remote.calls)
-
-    def test_staged_compiler_blocks_ahead_source_and_finds_current_matching_attempt(self):
-        remote = self.remote
-        remote.report(A, "report-progress-v1.json")
-        remote.compiler(A)
-        remote.report(C, "publication-layout.json")
-        remote.compiler(C)
-        remote.run(13, A, attempt=1, head=C, status="waiting")["run_attempt"] = 2
+        owner = remote.run(13, A, head=C, status="waiting")
+        owner["run_attempt"] = 2
         remote.run(14, C, head=A)
         remote.run(15, A, origin="fork/project")
-        self.assertEqual(backlog.select_backlog(), (A, 13))
+        self.assertIs(backlog.matching_parent(A), owner)
         self.assertNotIn("actions/runs/15", remote.calls)
-        self.assertNotIn("releases/tags/" + tag(C, report=True), remote.calls)
 
-    def test_failed_unpromoted_compiler_blocks_until_same_source_is_published(self):
-        remote = self.remote
-        remote.report(A, "report-progress-v1.json", parent=(13, 1))
-        remote.compiler(A)
-        remote.report(C)
-        remote.compiler(C)
-        remote.run(13, A, status="completed", conclusion="failure")
-        remote.run(14, C)
-        self.assertEqual(backlog.select_backlog(), (A, 13))
-        self.assertEqual(remote.ref["report"], BASE)
-        remote.compiler(A, historical=True)
-        self.assertEqual(backlog.select_backlog(), (A, None))
-
-    def test_persisted_plan_recovers_failed_parent_on_a_new_wake(self):
-        remote = self.remote
-        remote.report(A, "report-progress-v1.json", parent=(13, 2))
-        parent = remote.run(13, A, attempt=3, status="completed", conclusion="failure")
-        remote.run(14, C)
-        self.assertEqual(backlog.select_backlog(), (A, 13))
-        parent["run_attempt"] = 1
-        with patch.object(backlog, "phase_query", wraps=backlog.phase_query) as phase:
-            with self.assertRaisesRegex(ValueError, "predates its persisted report plan"):
-                backlog.select_backlog()
-            phase.assert_called_with("pending", ["missing", [13, 2], [13, 1, "completed", "failure"]])
-        parent["run_attempt"] = 2
-        self.assertEqual(backlog.select_backlog(), (A, 13))
-
-    def test_missing_exact_compiler_stays_pending_when_compiler_marker_is_newer(self):
-        self.remote.report(A, "report-progress-v1.json")
-        self.remote.run(13, A)
-        self.assertEqual(backlog.select_backlog(), (A, 13))
+    def test_matching_parent_recovers_a_saved_run_after_failure(self):
+        parent = self.remote.run(13, A, attempt=3, status="completed", conclusion="failure")
+        self.remote.run(14, C)
+        self.assertIs(backlog.matching_parent(A, 13), parent)
 
     def test_legacy_compiler_cannot_supply_split_report(self):
         self.remote.compiler(C, legacy=True)
-        self.assertIsNone(backlog.pin.published_source("compiler"))
         self.assertEqual(backlog.publication_status("compiler", C), "legacy")
-
-    def test_partial_reservations_and_drafts_do_not_count_as_started(self):
-        interrupted = self.remote.report(A, "not-started")
-        self.remote.releases[interrupted]["assets"].append({"name": "publication-layout.json", "state": "starter",
-                                                           "size": 0})
-        draft = self.remote.report(B)
-        self.remote.releases[draft]["draft"] = True
-        self.remote.refs[tag(C, report=True)] = {"sha": C, "type": "commit"}
-        self.assertEqual(backlog.select_backlog(), ("", None))
 
     def test_rejects_mismatched_release_tag_and_mutated_metadata(self):
         version = self.remote.report(A)
+        self.remote.ref["report"] = A
         self.remote.refs[version]["sha"] = SIDE
         with self.assertRaisesRegex(ValueError, "differs from its protected source"):
-            backlog.select_backlog()
+            backlog.publication_status("report", A)
         self.remote.refs[version]["sha"] = A
         row = self.remote.releases[version]["assets"][0]
         self.remote.assets[row["id"]] += b"\n"
         with self.assertRaisesRegex(ValueError, "differs from its digest or size"):
-            backlog.select_backlog()
+            backlog.publication_status("report", A)
 
     def test_rejects_promotion_receipt_for_other_index(self):
-        self.remote.report(A)
         self.remote.compiler(A, historical=True)
         row = self.remote.releases[tag(A)]["assets"][0]
         row["digest"] = "sha256:" + "a" * 64
         with self.assertRaisesRegex(ValueError, "promotion differs from its index"):
-            backlog.select_backlog()
+            backlog.publication_status("compiler", A)
 
     def test_rejects_unprotected_dev(self):
         self.remote.protected = False
         with self.assertRaisesRegex(ValueError, "dev must be protected"):
-            backlog.select_backlog()
+            backlog.pin.protected_tip("dev")
 
 
 class HistoryTests(unittest.TestCase):

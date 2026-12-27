@@ -1,19 +1,16 @@
-"""Select and observe protected compiler runs for the exclusive report publisher."""
+"""Observe protected compiler sessions and authenticate plans for the Report coordinator."""
 
-import argparse
 from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import re
-import time
 import zipfile
 
 import report_backlog as backlog
-from report_backlog import (LIVE_RUN_STATES, MAX_INDEX, SHA, _archive_checks, compiler_origin, named_artifact,
-                            outputs, phase_query, pin, positive_id, run_artifacts, session_state, unique_object)
+from report_backlog import (LIVE_RUN_STATES, MAX_INDEX, SHA, _archive_checks, compiler_origin,
+                            pin, positive_id, run_artifacts, session_state, unique_object)
 
 
 def require_first_parent(source):
@@ -35,34 +32,6 @@ def live(row):
 
 def current_attempt(run, attempt):
     return session_state(run, attempt, compiler_run(run)) == "active"
-
-
-def parent_finished(run, attempt):
-    parent = compiler_run(run)
-    if parent["run_attempt"] != attempt:
-        raise ValueError(f"compiler parent {run}/{attempt} changed identity or attempt")
-    if parent["status"] == "completed" and parent["conclusion"] == "success":
-        return True
-    if not live(parent):
-        raise ValueError(f"compiler parent {run}/{attempt} ended with {parent['conclusion'] or parent['status']}")
-    return False
-
-
-def parent_source(run, attempt):
-    while True:
-        source = backlog.recorded_parent_source(run)
-        if source:
-            return source
-        if parent_finished(run, attempt):
-            pages = pin.api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-            if any(job["name"] in ("pin", "publish / pin") and job["run_id"] == run
-                   and job["run_attempt"] == attempt and job["conclusion"] == "success"
-                   and any(step["name"] == pin.SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
-                           for step in job.get("steps", []))
-                   for page in pages for job in page["jobs"]):
-                return None
-            raise ValueError(f"successful compiler parent {run}/{attempt} has no source pin")
-        time.sleep(20)
 
 
 def plan_job(run, attempt, jobs, history):
@@ -165,102 +134,3 @@ def read_compiler_plan(source, session):
     if not plan_matches(source, plan):
         raise ValueError(f"compiler plan {run}/{attempt} has invalid metadata for source {source}")
     return plan if current_attempt(run, attempt) else None
-
-
-def writer_source(row):
-    """False skips this waiter. None refreshes the entire compiler listing."""
-    run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
-    observation = [attempt, None, None, None]
-    source = None
-    while True:
-        action = phase_query("writer", observation)
-        if action == "pin":
-            source = backlog.recorded_parent_source(run)
-            observation[1] = bool(source)
-        elif action == "session":
-            observation[2] = current_attempt(run, attempt)
-        elif action == "jobs":
-            observation[3] = backlog.compiler_writer_started(row)
-        elif action == "admit":
-            return source
-        elif action == "next":
-            return False
-        elif action == "await":
-            return parent_source(run, attempt)
-        else:
-            raise ValueError("invalid compiler writer decision")
-
-
-def select_report(phase):
-    # First drain a started source, including one whose compiler is still live.
-    if phase == "backlog":
-        return backlog.select_backlog()
-    # Query the service again after the old report's verified promotion. The
-    # workflow_run payload identifies the wake, which may be hours old now.
-    while candidates := backlog.active_compiler_runs():
-        for row in candidates:
-            source = writer_source(row)
-            if source is False:
-                continue
-            if source:
-                return source, row["id"]
-            break
-        # A new owner may be acquiring the lock or uploading its pin.
-        time.sleep(20)
-    return pin.published_source("compiler") or "", None
-
-
-def observe_compiler(source, parent):
-    row = backlog.matching_parent(source, positive_id(parent)) if parent is not None else None
-    if live(row):
-        outputs(parent_run=row["id"])
-        return
-    status = backlog.publication_status("compiler", source)
-    if status in {"missing", "staged"}:
-        hints = dict(parent_run=row["id"]) if row else {}
-        outputs(cache_source=source, **hints)
-    elif status != "published":
-        raise ValueError(f"exact compiler publication {source} is {status}")
-
-
-def pin_report_phase(phase):
-    run = os.environ["GITHUB_RUN_ID"]
-    name = f"report-pin-{phase}-{run}"
-    directory = Path(os.environ["RUNNER_TEMP"]) / "pin"
-    directory.mkdir(exist_ok=True)
-    pin_file = directory / "selection.json"
-    prior = (named_artifact(run_artifacts(run), name)
-             if os.environ["GITHUB_RUN_ATTEMPT"] != "1" else None)
-    requested = os.environ.get("REPORT_BACKFILL_SOURCE")
-    if prior:
-        pin.gh_read("run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", name, "--dir", str(directory))
-        selection = json.loads(pin_file.read_bytes())
-        source, parent = selection["source"], selection["parent_run"]
-    else:
-        if os.environ["GITHUB_RUN_ATTEMPT"] != "1" and any(
-                job["conclusion"] == "success" and job["name"].removeprefix("writer / ") == f"{phase} / pin"
-                for page in pin.api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True) for job in page["jobs"]):
-            raise ValueError(f"successful {phase} selection has lost its source pin")
-        source, parent = (requested, None) if requested else select_report(phase)
-        pin_file.write_text(json.dumps({"source": source, "parent_run": parent}) + "\n")
-    if requested:
-        if phase != "backlog" or requested != source or parent is not None:
-            raise ValueError("published Report backfill differs from its pinned source")
-        require_first_parent(source)
-        for kind in ("compiler", "report"):
-            if backlog.publication_status(kind, source) != "published":
-                raise ValueError(f"published Report backfill requires the exact {kind} publication")
-        outputs(already_published="true", cache_source=source)
-    elif source:
-        require_first_parent(source)
-        if backlog.publication_status("report", source) == "published":
-            outputs(already_published="true")
-        else:
-            observe_compiler(source, parent)
-    outputs(source=source, upload=str(prior is None).lower())
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pin-report-phase", choices=("backlog", "current"), required=True)
-    pin_report_phase(parser.parse_args().pin_report_phase)
