@@ -26,34 +26,149 @@ fn equal(path: &[u8], target: &[u8]) -> bool {
     true
 }
 
+#[cfg(verus_keep_ghost)]
+verus! {
+spec fn pin_at(paths: Seq<u8>, i: int) -> bool {
+    let end = i + b"Meta/tools-release.json"@.len();
+    0 <= i && end <= paths.len()
+        && (i == 0 || paths[i - 1] == 0)
+        && (end == paths.len() || paths[end] == 0)
+        && paths.subrange(i, end) == b"Meta/tools-release.json"@
+}
+
+spec fn selected(base: Seq<u8>, reference: Seq<u8>, paths: Seq<u8>) -> bool {
+    (base == b"dev"@ || reference == b"refs/heads/dev"@)
+        && exists|i: int| pin_at(paths, i)
+}
+}
+
+// A changed path occupies a whole NUL-delimited record, including a last
+// record that ends at EOF. Paths need not be UTF-8.
 #[cfg_attr(verus_keep_ghost, verus_spec(check =>
-    ensures check == ((base@ == b"dev"@ || reference@ == b"refs/heads/dev"@)
-        && path@ == b"Meta/tools-release.json"@)
+    ensures check == selected(base@, reference@, paths@)
 ))]
-pub fn inspect(base: &[u8], reference: &[u8], path: &[u8]) -> bool {
-    equal(path, b"Meta/tools-release.json")
-        && (equal(base, b"dev") || equal(reference, b"refs/heads/dev"))
+fn needs_pin(base: &[u8], reference: &[u8], paths: &[u8]) -> bool {
+    if !equal(base, b"dev") && !equal(reference, b"refs/heads/dev") {
+        return false;
+    }
+    let pin = b"Meta/tools-release.json";
+    let mut i = 0;
+    #[cfg_attr(verus_keep_ghost, verus_spec(
+        invariant
+            i <= paths.len(),
+            pin@ == b"Meta/tools-release.json"@,
+            base@ == b"dev"@ || reference@ == b"refs/heads/dev"@,
+            forall|j: int| 0 <= j < i ==> !pin_at(paths@, j),
+        decreases paths.len() - i
+    ))]
+    while i < paths.len() {
+        if (i == 0 || paths[i - 1] == 0) && paths.len() - i >= pin.len() {
+            let end = i + pin.len();
+            if (end == paths.len() || paths[end] == 0) && equal(&paths[i..end], pin) {
+                #[cfg(verus_keep_ghost)]
+                proof! { assert(pin_at(paths@, i as int)); }
+                return true;
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+const OMEGA: &str =
+    "Omega sources belong in the-omega-institute/omegamath. Only removal is allowed here.";
+const RETIRED: &str = "Meta/tools-release.json has been retired. Use component releases.";
+
+type Listing = Option<(bool, Vec<u8>)>;
+type Manifest = Option<(Vec<u8>, Vec<u8>, Vec<u8>)>;
+
+#[cfg(verus_keep_ghost)]
+verus! {
+// None is an I/O error. A failed command can also have partial stdout.
+#[verifier::prophetic]
+spec fn query_result<W: Fn(&'static str, Vec<u8>) -> bool>(
+    reply: Listing, message: &'static str, write: W, code: u8,
+) -> bool {
+    match reply {
+        None => code == 2,
+        Some((success, bytes)) =>
+            if !success { code == 2 }
+            else if bytes@.len() == 0 { code == 0 }
+            else {
+                (code == 1 && write.ensures((message, bytes), true))
+                || (code == 2 && write.ensures((message, bytes), false))
+            }
+    }
+}
 }
 
 #[cfg_attr(verus_keep_ghost, verus_spec(code =>
-    ensures
-        (code == 0) == (success && !present),
-        (code == 1) == (success && present),
-        (code == 2) == !success,
+    requires forall|bytes: Vec<u8>| write.requires((message, bytes)),
+    ensures query_result(reply, message, *write, code),
 ))]
-pub fn verdict(success: bool, present: bool) -> u8 {
-    if !success {
-        2
-    } else if present {
-        1
+fn verdict<W: Fn(&'static str, Vec<u8>) -> bool>(
+    reply: Listing,
+    message: &'static str,
+    write: &W,
+) -> u8 {
+    match reply {
+        Some((true, bytes)) => {
+            if bytes.is_empty() {
+                0
+            } else if write(message, bytes) {
+                1
+            } else {
+                2
+            }
+        }
+        _ => 2,
+    }
+}
+
+#[cfg_attr(verus_keep_ghost, verus_spec(code =>
+    // The reader is callable only after a clean Omega diff. The tree query
+    // needs only the matching case. No particular I/O outcome is assumed.
+    requires
+        query_result(changes, OMEGA, write, 0) ==> read.requires(()),
+        query_result(changes, OMEGA, write, 0) ==> (forall|base: Vec<u8>, reference: Vec<u8>, paths: Vec<u8>|
+            read.ensures((), Some((base, reference, paths)))
+                && #[trigger] selected(base@, reference@, paths@) ==> query.requires(())),
+        forall|message: &'static str, bytes: Vec<u8>| write.requires((message, bytes)),
+    ensures
+        code <= 2,
+        if query_result(changes, OMEGA, write, 0) {
+            exists|m: Manifest| read.ensures((), m) && match m {
+                None => code == 2,
+                Some((base, reference, paths)) =>
+                    if selected(base@, reference@, paths@) {
+                        exists|r: Listing| query.ensures((), r) && #[trigger] query_result(r, RETIRED, write, code)
+                    } else { code == 0 }
+            }
+        } else {
+            query_result(changes, OMEGA, write, code) && code != 0
+        },
+))]
+fn check<R, Q, W>(changes: Listing, read: R, query: Q, write: W) -> u8
+where
+    R: FnOnce() -> Manifest,
+    Q: FnOnce() -> Listing,
+    W: Fn(&'static str, Vec<u8>) -> bool,
+{
+    let omega = verdict(changes, OMEGA, &write);
+    if omega != 0 {
+        return omega;
+    }
+    let Some((base, reference, paths)) = read() else {
+        return 2;
+    };
+    if needs_pin(&base, &reference, &paths) {
+        verdict(query(), RETIRED, &write)
     } else {
         0
     }
 }
 
-// Git supplies the change kinds and tree membership. Both queries use the
-// candidate already checked by isolate-required-job, never the sparse files.
-// verus-boundary 97e7555c99df5fda324af28e9c5448e120bfafc1a9c99583c907fa4ac591a4bf Return the checked status and report I/O errors to the runner.
+// verus-boundary 97e7555c99df5fda324af28e9c5448e120bfafc1a9c99583c907fa4ac591a4bf Supply the candidate's Git, environment, file and stderr operations and return the checked exit code.
 #[cfg(not(verus_keep_ghost))]
 fn main() -> std::process::ExitCode {
     use std::{
@@ -61,73 +176,74 @@ fn main() -> std::process::ExitCode {
         io::{self, Write},
         process::{Command, ExitCode, Stdio},
     };
+    type Input<T> = Result<T, Box<dyn std::error::Error>>;
 
-    // verus-boundary 609fdfcd96c22fe2292e03f4fae3bdd582c5555006a92d3f839167fe9a2d9d51 Run Git and pass its completion and output presence to verdict.
-    fn query(args: &[&str], refusal: &str) -> io::Result<u8> {
+    // verus-boundary 609fdfcd96c22fe2292e03f4fae3bdd582c5555006a92d3f839167fe9a2d9d51 Capture Git's completion and raw stdout for the checked candidate.
+    fn git(args: &[&str]) -> Input<(bool, Vec<u8>)> {
         let result = Command::new("git")
             .env("GIT_NO_LAZY_FETCH", "1")
             .args(args)
             .stderr(Stdio::inherit())
             .output()?;
-        let code = verdict(result.status.success(), !result.stdout.is_empty());
-        if code == 1 {
-            let mut err = io::stderr().lock();
-            writeln!(err, "{refusal}")?;
-            err.write_all(&result.stdout)?;
-        }
-        Ok(code)
+        Ok((result.status.success(), result.stdout))
     }
 
-    // verus-boundary 9ecd87bb6dc31b35949c25e9c5ddcd3c3b3397e21e39764437e024e508cf4194 Read the bound checkout and path records, call inspect and forward the Git verdict.
-    fn check() -> Result<u8, Box<dyn std::error::Error>> {
-        let sha = env::var("GITHUB_SHA")?;
+    // verus-boundary 9ecd87bb6dc31b35949c25e9c5ddcd3c3b3397e21e39764437e024e508cf4194 Log errors from the operating system and expose missing observations as None.
+    fn observe<T>(operation: impl FnOnce() -> Input<T>) -> Option<T> {
+        operation()
+            .inspect_err(|error| {
+                let _ = writeln!(io::stderr(), "Cannot check candidate paths: {error}");
+            })
+            .ok()
+    }
+
+    // Both Git calls use the same candidate, independent of the sparse checkout.
+    let mut sha = String::new();
+    let changes = observe(|| {
+        sha = env::var("GITHUB_SHA")?;
         let base = env::var("CI_BASE")?;
-        let omega = query(
-            &[
-                "diff",
-                "--no-renames",
-                "--diff-filter=d",
-                "--name-status",
+        git(&[
+            "diff",
+            "--no-renames",
+            "--diff-filter=d",
+            "--name-status",
+            "--end-of-options",
+            &base,
+            &sha,
+            "--",
+            "src/Omega*",
+            "strict/Omega*",
+        ])
+    });
+    let read = || {
+        observe(|| {
+            let target = env::var("GITHUB_BASE_REF").unwrap_or_default();
+            let reference = env::var("GITHUB_REF")?;
+            let paths = fs::read(env::args_os().nth(1).ok_or("missing changed paths")?)?;
+            Ok((target.into_bytes(), reference.into_bytes(), paths))
+        })
+    };
+    let query = || {
+        observe(|| {
+            git(&[
+                "ls-tree",
+                "--full-tree",
+                "--name-only",
                 "--end-of-options",
-                &base,
                 &sha,
                 "--",
-                "src/Omega*",
-                "strict/Omega*",
-            ],
-            "Omega sources belong in the-omega-institute/omegamath. Only removal is allowed here.",
-        )?;
-        if omega != 0 {
-            return Ok(omega);
-        }
-        let target = env::var("GITHUB_BASE_REF").unwrap_or_default();
-        let reference = env::var("GITHUB_REF")?;
-        let paths = fs::read(env::args_os().nth(1).ok_or("missing changed paths")?)?;
-        if paths
-            .split(|&b| b == 0)
-            .any(|path| inspect(target.as_bytes(), reference.as_bytes(), path))
-        {
-            return Ok(query(
-                &[
-                    "ls-tree",
-                    "--full-tree",
-                    "--name-only",
-                    "--end-of-options",
-                    &sha,
-                    "--",
-                    "Meta/tools-release.json",
-                ],
-                "Meta/tools-release.json has been retired. Use component releases.",
-            )?);
-        }
-        Ok(0)
-    }
-
-    match check() {
-        Ok(code) => ExitCode::from(code),
-        Err(error) => {
-            eprintln!("Cannot check candidate paths: {error}");
-            ExitCode::from(2)
-        }
-    }
+                "Meta/tools-release.json",
+            ])
+        })
+    };
+    let write = |message: &'static str, bytes: Vec<u8>| {
+        observe(|| {
+            let mut err = io::stderr().lock();
+            writeln!(err, "{message}")?;
+            err.write_all(&bytes)?;
+            Ok(())
+        })
+        .is_some()
+    };
+    ExitCode::from(check(changes, read, query, write))
 }
