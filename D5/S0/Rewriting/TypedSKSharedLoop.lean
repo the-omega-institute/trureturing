@@ -200,12 +200,12 @@ def machine : Complexity.StackMachine.Machine where
     else if h : q.val < 129 then
       lift (k := 4) (n := 51) (by decide) 77
         (fun b => if b then .goto 129 else if q.val = 87 then .goto 265 else .halt false)
-        (TypedSKLocate.locate.code ⟨q.val - 77, by omega⟩)
+        (TypedSKLocate.locate.code ⟨q.val - 77, show q.val - 77 < 52 from by omega⟩)
     else if q.val < 267 then contraction (q.val - 129)
     else if h : q.val < 302 then
       lift (k := 2) (n := 34) (by decide) 267
         (fun b => if b then .goto 302 else .halt false)
-        (TypedSKTokenTurn.turn.code ⟨q.val - 267, by omega⟩)
+        (TypedSKTokenTurn.turn.code ⟨q.val - 267, show q.val - 267 < 35 from by omega⟩)
     else if q.val = 302 then .pop 3 304 303 0
     else .halt (q.val == 303)
 
@@ -751,9 +751,6 @@ private theorem join (lo left right : Nat)
 
 -- Divide the kernel checks into bounded intervals. Their union is the
 -- entire original control index space, including the unused product slots.
-                  (block 16640 128 (by decide +kernel))
-                  (block 16768 38 (by decide +kernel))))))))))
-
 private theorem allRows : Checked 0 15256 :=
   (join 0 7680 7576
     (join 0 3840 3840
@@ -999,7 +996,7 @@ private theorem checkedEdge (q : Fin (original.states + 1)) (hq : live q) (a : S
     edgeOK q a = true := by
   have hi : q.val < 15256 := q.isLt
   have row := allRows q.val hi
-  simp only [Nat.zero_add, rowOK, dite_eq_left q.isLt, Fin.eta, if_pos hq,
+  simp only [Nat.zero_add, rowOK, dite_eq_left q.isLt, Fin.eta, ite_eq_left hq,
     Bool.and_eq_true] at row
   cases a with
   | blank => exact row.1.1.1
@@ -1027,7 +1024,7 @@ def certificate : QuotientTable original where
     by_cases eq : q = representative (image q)
     · rw [← eq]
     · have h := checkedEdge q hq a
-      simp only [edgeOK, Bool.and_eq_true, if_neg eq, decide_eq_true_eq] at h
+      simp only [edgeOK, Bool.and_eq_true, ite_eq_right eq, decide_eq_true_eq] at h
       exact h.2
 
 def compact : Machine := quotientMachine original certificate
