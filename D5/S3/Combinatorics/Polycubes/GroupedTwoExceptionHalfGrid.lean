@@ -7,6 +7,7 @@
    digest: A two-point score gap with two exceptional occupied groups forces a half-grid witness. -/
 
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
+import Mathlib.Algebra.Order.Round
 
 /-! Half-grid witnesses for a two-point gap above the integer maximin. -/
 

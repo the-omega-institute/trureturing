@@ -17,7 +17,7 @@ internal sealed class GroupedTwoExceptionHalfGridDocument : IScribeDocumentDefin
                 DeclarationHandle.Create(Module + ".half_grid_of_two_point_gap"),
                 H("Half-integral counts attain the threshold at a two-point gap"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Take a complete nonempty cover order at even radius. Choose two distinct occupied membership patterns and require every other pattern to change at most twice. If the grouped grid optimum is p and a real score threshold s is feasible with s at least p plus two, there are integer doubled counts within the doubled group capacities whose half-counts attain s on every row."))),
+                Blocks(Paragraph(Text("Take a complete nonempty cover order at even radius. Choose two distinct occupied membership patterns and require every other pattern to change at most twice. If the grouped grid optimum is p and a real score threshold s is feasible with s at least p plus two, there are integer doubled counts within the doubled group capacities whose half-counts give a score of at least s on every row."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalGroupedScore")),
