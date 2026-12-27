@@ -87,7 +87,7 @@ theorem run_word_network (program : StackMachine.Machine) (fuel : Nat) (input : 
         some (.inr (out.1, WordNetwork.encodeTape tape))
     rw [entry, WordNetwork.run_encode, runInitial]
     rfl
-  · simpa [WordNetwork.encodeTape, WordNetwork.Tape.size, initial] using size
+  · simpa [WordNetwork.encodeTape, WordNetwork.Tape.size, Complexity.Tape.size, initial] using size
 
 /-- The framing pass uses register 0 for incoming bits and register 1 for
 pending frames. Their codes are 00 for a type, 01 for a term and 1 for a
@@ -312,6 +312,30 @@ private theorem setRight (xs ys replace : List Bool) :
   funext j
   fin_cases j <;> rfl
 
+private theorem comparePopLeft (q e z o : Fin 9) (op : frameComparison.code q = .pop 0 e z o)
+    (xs ys : List Bool) (fuel : Nat) :
+    StackMachine.run frameComparison (fuel + 1) ⟨q, pairRegisters xs ys⟩ =
+      StackMachine.run frameComparison fuel
+        ⟨StackMachine.branch xs e z o, pairRegisters xs.tail ys⟩ := by
+  simp only [StackMachine.run, op, readLeft, setLeft] <;> rfl
+
+private theorem comparePopRight (q e z o : Fin 9) (op : frameComparison.code q = .pop 1 e z o)
+    (xs ys : List Bool) (fuel : Nat) :
+    StackMachine.run frameComparison (fuel + 1) ⟨q, pairRegisters xs ys⟩ =
+      StackMachine.run frameComparison fuel
+        ⟨StackMachine.branch ys e z o, pairRegisters xs ys.tail⟩ := by
+  simp only [StackMachine.run, op, readRight, setRight] <;> rfl
+
+private theorem compareEqualBit (bit : Bool) (xs ys : List Bool) (fuel : Nat) :
+    StackMachine.run frameComparison (fuel + 4)
+      ⟨0, pairRegisters (false :: bit :: xs) (false :: bit :: ys)⟩ =
+      StackMachine.run frameComparison fuel ⟨0, pairRegisters xs ys⟩ := by
+  cases bit <;>
+    simp only [comparePopLeft 0 8 1 6 rfl, comparePopLeft 1 8 2 3 rfl,
+      comparePopRight 2 8 4 8 rfl, comparePopRight 3 8 5 8 rfl,
+      comparePopRight 4 8 0 8 rfl, comparePopRight 5 8 8 0 rfl,
+      StackMachine.branch, List.tail_cons]
+
 /-- At equal inputs the comparator halts after four steps per payload bit
 plus the two terminator reads and the halt. It leaves both suffixes intact. -/
 theorem frameComparison_agree (payload left right : List Bool) :
@@ -326,10 +350,7 @@ theorem frameComparison_agree (payload left right : List Bool) :
     have fuel : 4 * (bit :: payload).length + 3 = (4 * payload.length + 3) + 4 := by
       simp only [List.length_cons]
       omega
-    rw [fuel]
-    cases bit <;>
-      simp [StackMachine.run, frameComparison, frameBits, StackMachine.branch, readLeft, readRight,
-        setLeft, setRight, ih]
+    simpa only [fuel, frameBits, List.cons_append, compareEqualBit] using ih
 
 /-- Over complete internal frames the actual decision is equality of their
 bit strings. The same bound suffices for unequal lengths and unequal bits. -/
@@ -353,9 +374,13 @@ theorem frameComparison_exact (first second left right : List Bool) :
         simp [StackMachine.run, frameComparison, frameBits, StackMachine.branch,
           pairRegisters, setLeft, setRight]
     | cons other second =>
-      cases bit <;> cases other <;>
-        simp [StackMachine.run, frameComparison, frameBits, StackMachine.branch,
-          pairRegisters, setLeft, setRight, ih]
+      by_cases head : bit = other
+      · subst other
+        simpa only [frameBits, List.cons_append, compareEqualBit, List.cons.injEq, eq_self,
+          true_and] using ih second
+      · cases bit <;> cases other <;>
+          simp_all [StackMachine.run, frameComparison, frameBits, StackMachine.branch,
+            pairRegisters, setLeft, setRight]
 
 example :
     (StackMachine.run frameComparison 5
@@ -396,6 +421,8 @@ private theorem prefix_exact (a b : TypedSK.Ty) (xs ys : List Bool)
     cases b with
     | atom m =>
       have payload := (List.cons.inj eq).2
+      change (List.replicate n true ++ [false]) ++ xs =
+        (List.replicate m true ++ [false]) ++ ys at payload
       have words : List.replicate n true ++ false :: xs =
           List.replicate m true ++ false :: ys := by
         simpa only [List.append_assoc, List.singleton_append] using payload
@@ -411,6 +438,8 @@ private theorem prefix_exact (a b : TypedSK.Ty) (xs ys : List Bool)
       contradiction
     | arr l' r' =>
       have payload := (List.cons.inj eq).2
+      change (typePrefix l ++ typePrefix r) ++ xs =
+        (typePrefix l' ++ typePrefix r') ++ ys at payload
       have words : typePrefix l ++ (typePrefix r ++ xs) =
           typePrefix l' ++ (typePrefix r' ++ ys) := by
         simpa only [List.append_assoc] using payload
@@ -497,7 +526,7 @@ private theorem segment_atom_name (delimited : Bool) (n fuel : Nat) (rest saved 
     simp [StackProgram.run, StackProgram.step, typeSegmentFor, StackMachine.branch]
   | succ n ih =>
     have time : fuel + (2 * (n + 1) + 2) = (fuel + (2 * n + 2)) + 2 := by omega
-    rw [show n.succ = n + 1 from rfl, time]
+    rw [time]
     have take : List.replicate (n + 1) true ++ false :: rest =
         true :: (List.replicate n true ++ false :: rest) := rfl
     have two :
@@ -640,6 +669,16 @@ private theorem index_set_selected (input index saved selected value : List Bool
 attribute [local simp] index_read_input index_read_index index_read_saved index_read_selected
   index_set_input index_set_index index_set_saved index_set_selected
 
+private theorem index_move_bit (picked bit : Bool) (fuel : Nat) (delimited : Bool)
+    (input index saved selected : List Bool) :
+    StackProgram.run (indexSelect delimited) (fuel + 4) (if picked then 7 else 1)
+      (indexSlots (false :: bit :: input) index saved selected) =
+    StackProgram.run (indexSelect delimited) fuel (if picked then 7 else 1)
+      (indexSlots input index (if picked then saved else bit :: false :: saved)
+        (if picked then bit :: false :: selected else selected)) := by
+  cases picked <;> cases bit <;>
+    simp [indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch]
+
 private theorem index_move_frame (picked : Bool) (payload : List Bool) (fuel : Nat)
     (delimited : Bool)
     (input index saved selected : List Bool) :
@@ -657,10 +696,26 @@ private theorem index_move_frame (picked : Bool) (payload : List Bool) (fuel : N
     have time : fuel + (4 * (bit :: rest).length + 2) = (fuel + (4 * rest.length + 2)) + 4 := by
       simp only [List.length_cons]
       omega
-    rw [time]
-    cases picked <;> cases bit <;>
-      simp [indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch, frameBits,
-        List.reverse_cons, List.append_assoc, ih]
+    simp only [time, frameBits, List.cons_append, index_move_bit]
+    cases picked
+    · simpa [List.reverse_cons, List.append_assoc] using ih (bit :: false :: saved) selected
+    · simpa [List.reverse_cons, List.append_assoc] using ih saved (bit :: false :: selected)
+
+private theorem index_skip_frame (payload : List Bool) (fuel : Nat) (delimited : Bool)
+    (input index saved selected : List Bool) :
+    StackProgram.run (indexSelect delimited) (fuel + (4 * payload.length + 2)) 1
+      (indexSlots (frameBits payload ++ input) index saved selected) =
+    StackProgram.run (indexSelect delimited) fuel 0
+      (indexSlots input index ((frameBits payload).reverse ++ saved) selected) :=
+  index_move_frame false payload fuel delimited input index saved selected
+
+private theorem index_pick_frame (payload : List Bool) (fuel : Nat) (delimited : Bool)
+    (input index saved selected : List Bool) :
+    StackProgram.run (indexSelect delimited) (fuel + (4 * payload.length + 2)) 7
+      (indexSlots (frameBits payload ++ input) index saved selected) =
+    StackProgram.run (indexSelect delimited) fuel 13
+      (indexSlots input index saved ((frameBits payload).reverse ++ selected)) :=
+  index_move_frame true payload fuel delimited input index saved selected
 
 private def skippedFrameCost : List (List Bool) → Nat
   | [] => 0
@@ -696,7 +751,7 @@ private theorem index_skip (frames : List (List Bool)) (fuel : Nat)
       simp [indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch,
         List.replicate_succ, List.append_assoc]
     rw [pop]
-    rw [index_move_frame false frame (fuel + skippedFrameCost frames) delimited]
+    rw [index_skip_frame frame (fuel + skippedFrameCost frames) delimited]
     simpa [List.reverse_append, List.append_assoc] using
       ih ((frameBits frame).reverse ++ saved)
 
@@ -716,13 +771,13 @@ theorem frameIndex_hit (earlier : List (List Bool)) (payload rest saved output :
   have time : 4 * payload.length + 4 = (1 + (4 * payload.length + 2)) + 1 := by omega
   rw [time]
   have pop :
-      StackProgram.run frameIndexProgram ((1 + (4 * payload.length + 2)) + 1) 0
+      StackProgram.run (indexSelect false) ((1 + (4 * payload.length + 2)) + 1) 0
         (indexSlots (frameBits payload ++ rest) [] ((earlier.flatMap frameBits).reverse ++ saved) output) =
-        StackProgram.run frameIndexProgram (1 + (4 * payload.length + 2)) 7
+        StackProgram.run (indexSelect false) (1 + (4 * payload.length + 2)) 7
           (indexSlots (frameBits payload ++ rest) [] ((earlier.flatMap frameBits).reverse ++ saved)
             output) := by
-    simp [frameIndexProgram, indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch]
-  rw [pop, index_move_frame true payload 1 false] <;> rfl
+    simp [indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch]
+  rw [pop, index_pick_frame payload 1 false] <;> rfl
 
 /-- The selector rejects an index at or beyond the end of the context.
 The bound counts the complete skipped frames and the final failed read. -/
@@ -730,35 +785,12 @@ theorem frameIndex_miss (frames : List (List Bool)) (extra : Nat) (saved output 
     ∃ registers, StackProgram.run frameIndexProgram (3 + skippedFrameCost frames)
       frameIndexProgram.start (indexSlots (frames.flatMap frameBits)
         (List.replicate (frames.length + extra) true) saved output) = some (false, registers) := by
-  -- An extra pending marker has no effect until every complete frame is read.
-  induction frames generalizing saved with
-  | nil =>
-    cases extra <;>
-      simp [frameIndexProgram, indexSelect, indexSlots, skippedFrameCost, StackProgram.run,
-        StackProgram.step, StackMachine.branch]
-  | cons frame frames ih =>
-    have time : 3 + skippedFrameCost (frame :: frames) =
-        ((3 + skippedFrameCost frames) + (4 * frame.length + 2)) + 1 := by
-      simp only [skippedFrameCost]
-      omega
-    rw [time]
-    have count : (frame :: frames).length + extra = (frames.length + extra) + 1 := by
-      simp only [List.length_cons]
-      omega
-    rw [count]
-    have step :
-        StackProgram.run frameIndexProgram (((3 + skippedFrameCost frames) +
-            (4 * frame.length + 2)) + 1) frameIndexProgram.start
-          (indexSlots ((frame :: frames).flatMap frameBits)
-            (List.replicate (frames.length + extra + 1) true) saved output) =
-          StackProgram.run frameIndexProgram ((3 + skippedFrameCost frames) +
-            (4 * frame.length + 2)) 1
-            (indexSlots (frameBits frame ++ frames.flatMap frameBits)
-              (List.replicate (frames.length + extra) true) saved output) := by
-      simp [frameIndexProgram, indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch,
-        List.replicate_succ]
-    rw [step, index_move_frame false frame (3 + skippedFrameCost frames) false]
-    exact ih ((frameBits frame).reverse ++ saved)
+  change ∃ registers, StackProgram.run (indexSelect false) (3 + skippedFrameCost frames) 0
+    (indexSlots (frames.flatMap frameBits) (List.replicate (frames.length + extra) true) saved output) =
+      some (false, registers)
+  rw [List.replicate_add, ← List.append_nil (frames.flatMap frameBits), index_skip]
+  cases extra <;>
+    simp [indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch, List.replicate_succ]
 
 private theorem frameIndex_delimited_hit (earlier : List (List Bool))
     (payload rest suffix : List Bool) :
@@ -777,7 +809,7 @@ private theorem frameIndex_delimited_hit (earlier : List (List Bool))
       StackProgram.run (indexSelect true) (1 + (4 * payload.length + 2)) 7
         (indexSlots (frameBits payload ++ rest) suffix ((earlier.flatMap frameBits).reverse ++ []) []) := by
     simp [indexSelect, StackProgram.run, StackProgram.step, StackMachine.branch]
-  rw [pop, index_move_frame true payload 1 true]
+  rw [pop, index_pick_frame payload 1 true]
   simp [indexSelect, StackProgram.run, StackProgram.step]
 
 private theorem frameIndex_delimited_miss (frames : List (List Bool))
@@ -976,8 +1008,8 @@ theorem typeApplication_atom (name : Nat) (xs argument : List Bool) :
 def arrowSlots (stack right left pending : List Bool) : StackMachine.Registers 3 :=
   fun r => if r = 0 then stack else if r = 1 then right else if r = 2 then left else pending
 
-private def rightSplitSlot (slot : Fin 3) : Fin 4 := ![0, 1, 3] slot
-private def leftSplitSlot (slot : Fin 3) : Fin 4 := ![0, 2, 3] slot
+private def rightSplitSlot : Fin 3 → Fin 4 := ![0, 1, 3]
+private def leftSplitSlot : Fin 3 → Fin 4 := ![0, 2, 3]
 
 private def pushArrow {k : Nat} (dst : Fin (k + 1)) : StackProgram.Program k Bool where
   start := false
@@ -1286,8 +1318,8 @@ theorem typeS_exec (a b c : TypedSK.Ty) (stack : List Bool) :
 
 private abbrev ApplicationControl := Fin 12 ⊕ (Fin 4 ⊕ Fin 13)
 
-private def splitArgumentSlot (slot : Fin 3) : Fin 4 := ![0, 3, 2] slot
-private def checkArgumentSlot (slot : Fin 3) : Fin 4 := ![0, 1, 2] slot
+private def splitArgumentSlot : Fin 3 → Fin 4 := ![0, 3, 2]
+private def checkArgumentSlot : Fin 3 → Fin 4 := ![0, 1, 2]
 
 /-- Apply the finite comparison to the two top words of a real concatenated
 type stack. The first phase removes one complete argument from register 0. -/
@@ -1498,20 +1530,18 @@ private theorem emit_unary (n fuel : Nat) (rest saved pending : List Bool) :
     simp [emitPostfix, StackProgram.run, StackProgram.step, StackMachine.branch]
   | succ n ih =>
     have time : fuel + (2 * (n + 1) + 2) = (fuel + (2 * n + 2)) + 2 := by omega
-    rw [show n.succ = n + 1 from rfl, time, List.replicate_succ, List.cons_append]
+    have input : List.replicate (n + 1) true ++ false :: rest =
+        true :: (List.replicate n true ++ false :: rest) := rfl
     have take :
         StackProgram.run emitPostfix ((fuel + (2 * n + 2)) + 2) 4
           (segmentSlots (true :: (List.replicate n true ++ false :: rest)) saved pending) =
         StackProgram.run emitPostfix (fuel + (2 * n + 2)) 4
           (segmentSlots (List.replicate n true ++ false :: rest) (true :: saved) pending) := by
       simp [emitPostfix, StackProgram.run, StackProgram.step, StackMachine.branch]
-    rw [take, ih]
-    have ordered : true :: (List.replicate n true ++ saved) =
+    have ordered : List.replicate (n + 1) true ++ saved =
         List.replicate n true ++ true :: saved := by
-      calc
-        _ = List.replicate (n + 1) true ++ saved := rfl
-        _ = _ := by rw [List.replicate_succ', List.append_assoc] <;> rfl
-    rw [ordered]
+      rw [List.replicate_succ', List.append_assoc] <;> rfl
+    rw [time, input, take, ih, ordered]
 
 /-- States 0 and 7 delimit the processing of a single prefix type. State 7
 then reads the continuation marker that was saved when its parent opened. -/
@@ -1856,17 +1886,17 @@ private theorem readUnary_replay (atom : Bool) (name fuel : Nat) (rest saved : L
     simp [readUnaryPayload, StackProgram.run, StackProgram.step, StackMachine.branch]
   | succ n ih =>
     have time : fuel + (2 * (n + 1) + 1) = (fuel + (2 * n + 1)) + 2 := by omega
-    rw [show n.succ = n + 1 from rfl, time, List.replicate_succ, List.cons_append]
+    have input : List.replicate (n + 1) true ++ false :: rest =
+        true :: (List.replicate n true ++ false :: rest) := rfl
     have advance :
         StackProgram.run (readUnaryPayload atom) ((fuel + (2 * n + 1)) + 2) 1
             (pairRegisters (true :: (List.replicate n true ++ false :: rest)) saved) =
           StackProgram.run (readUnaryPayload atom) (fuel + (2 * n + 1)) 1
             (pairRegisters (List.replicate n true ++ false :: rest) (true :: saved)) := by
       simp [readUnaryPayload, StackProgram.run, StackProgram.step, StackMachine.branch]
-    rw [advance, ih]
     have order : List.replicate (n + 1) true ++ saved = List.replicate n true ++ true :: saved := by
       rw [List.replicate_succ', List.append_assoc] <;> rfl
-    rw [order]
+    rw [time, input, advance, ih, order]
 
 theorem readUnary_atom (name : Nat) (rest stack : List Bool) :
     StackProgram.run (readUnaryPayload true) (2 * name + 4) 0
