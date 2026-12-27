@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKStackCompile
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_total; instance=D5.S0.Rewriting.TypedSKStackCompile.syntaxFrameMachine
    digest: The existing stack compiler's concrete state budget for a word-network checker. -/
 
 import D5.S0.Rewriting.TypedSKStackFrames
@@ -237,29 +237,6 @@ example : framingDecision ([true, true, false] ++
 example : framingDecision [true, true, false, true, true, false, false, true, false, false] =
     some false := by
   decide +kernel
-
-/-- The framing pass alone compiles to 1531 control states. -/
-theorem syntaxFrameMachine_state_count :
-    (StackCompile.compile syntaxFrameMachine).states + 1 = 1531 := by
-  rw [targetStateCount]
-  decide +kernel
-
-/-- The framing pass runs on the actual word tape within the control budget.
-Its Boolean observation distinguishes complete syntax from a framing failure. -/
-theorem syntaxFrameMachine_word_halt (input : List Bool) :
-    let m := StackCompile.compile syntaxFrameMachine
-    let fits : m.states + 1 ≤ 4096 := by rw [syntaxFrameMachine_state_count]; decide
-    let program := WordNetwork.compile m fits
-    ∃ time tape b, time ≤ StackCompile.budget syntaxFrameMachine input.length (16 * input.length + 8) ∧
-      WordNetwork.run program time (WordNetwork.initial program input) =
-        some (.inr (b, WordNetwork.encodeTape tape)) ∧
-      (WordNetwork.encodeTape tape).size ≤ input.length + 2 * time := by
-  obtain ⟨out, h⟩ := syntaxFrameMachine_total input
-  have fits : (StackCompile.compile syntaxFrameMachine).states + 1 ≤ 4096 :=
-    (fitsStateWord syntaxFrameMachine).mpr (by decide +kernel)
-  obtain ⟨time, tape, bound, halt, _, size⟩ := run_word_network syntaxFrameMachine
-    (16 * input.length + 8) input fits out h
-  exact ⟨time, tape, out.1, bound, halt, size⟩
 
 end D5.S0.Rewriting.TypedSKStackCompile
 

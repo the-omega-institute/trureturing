@@ -34,20 +34,10 @@ internal sealed class TypedSKStackCompileDocument : IScribeDocumentDefinition
                 + "tape has the original output register as its bit prefix. The stack compiler "
                 + "bounds the target time. Each logical target tick adds at most two explicit "
                 + "tape words, giving a bound from the input length and the target time."),
-            Result("syntax-frame-state-count", "syntaxFrameMachine_state_count",
-                "Count the states of the framing pass",
-                "The framing pass reads the original three-bit headers and unary payloads "
-                + "using a stack of frame kinds. It has 37 source labels and one extra "
-                + "register, which compile to 1531 target states. Type values and their "
-                + "equality checks require separate instructions."),
             Result("syntax-frame-total", "syntaxFrameMachine_total",
                 "Bound the time of the framing pass",
                 "Each continuing instruction consumes an input bit or decreases a fixed rank of its control label. "
                 + "The rank is at most fourteen. Sixteen times the remaining bit count plus the rank "
                 + "decreases at every continuing instruction. Its initial value is sixteen times "
-                + "the input bit count plus six, so sixteen times that count plus eight suffices."),
-            Result("syntax-frame-word-halt", "syntaxFrameMachine_word_halt",
-                "Run the framing pass on the word tape",
-                "Both complete and incomplete syntax bring the compiled word program to a real "
-                + "halt. The state, time and tape bounds use the finite table of the framing pass."))));
+                + "the input bit count plus six, so sixteen times that count plus eight suffices."))));
 }

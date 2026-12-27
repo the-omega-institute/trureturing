@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKSyntaxInput
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKSyntaxInput.preflight_run; instance=D5.S0.Rewriting.TypedSKSyntaxInput.preflight
    digest: The literal framing machine accepts the unmodified encoding of annotated SK syntax. -/
 
 import D5.S0.Rewriting.TypedSKCodec
@@ -662,7 +662,8 @@ theorem preflight_accepts_and_clears (Γ : List Ty) (t : Term) :
 /-- The preflight's ordinary one-tape compiler uses 2171 control states.
 The halt retains the original input and reports its exact grammar decision. -/
 theorem preflight_word_halt (input : Bits) :
-    let fits : (StackCompile.compile preflight).states + 1 ≤ 4096 := by decide +kernel
+    let fits : (StackCompile.compile preflight).states + 1 ≤ 4096 :=
+      (fitsStateWord preflight).mpr (by decide +kernel)
     (StackCompile.compile preflight).states + 1 = 2171 ∧
       ∃ steps tape decision, steps ≤ StackCompile.budget preflight input.length (21 * input.length + 14) ∧
         WordNetwork.run (WordNetwork.compile (StackCompile.compile preflight) fits) steps
