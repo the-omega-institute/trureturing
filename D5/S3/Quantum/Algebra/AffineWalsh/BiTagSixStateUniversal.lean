@@ -140,9 +140,10 @@ private theorem loaded_halt (p : PartrecCode) (x : Nat) :
         ∃ b tag letters out, 0 < b ∧ b ≤ ticks ∧
           BiTagTerminalReadout.decodeWords sourceLetters (sourceControl + 2) tape =
             some (tag, letters) ∧ readNumbered out = some value ∧
-          ∀ k, (runSource sourceStep k (translate p x) =
-            if k < b then none else some ([], tag, letters)) ∧
-            (execute k p x = if k < b then none else some out) := by
+          ∀ k, (k < b → runSource sourceStep k (translate p x) = none ∧
+            execute k p x = none) ∧
+            (b ≤ k → runSource sourceStep k (translate p x) = some ([], tag, letters) ∧
+              execute k p x = some out) := by
   intro ticks decision tape observed
   have halted : run (compile biTagReference (by decide)) ticks (initialConfig p x) =
       some (.inr (decision, tape)) := by
@@ -169,11 +170,16 @@ private theorem loaded_halt (p : PartrecCode) (x : Nat) :
   refine ⟨accepted, value, observedValue, (source_value_iff p x value).mpr
     ⟨b, out, executed, read⟩, b, tag, letters, out, positive, bounded, decoded, read, ?_⟩
   intro k
-  refine ⟨profile k, ?_⟩
-  rw [execute, profile k]
-  split
-  · rfl
-  · rw [execute, first] at executed
+  have atBudget := profile k
+  constructor
+  · intro early
+    rw [if_pos early] at atBudget
+    exact ⟨atBudget, by rw [execute, atBudget]; rfl⟩
+  · intro enough
+    rw [if_neg (Nat.not_lt_of_ge enough)] at atBudget
+    refine ⟨atBudget, ?_⟩
+    rw [execute, atBudget]
+    rw [execute, first] at executed
     exact executed
 
 /-- Each halt of the original word program or its circuit has a true
@@ -190,9 +196,10 @@ theorem word_halt_value (p : PartrecCode) (x : Nat) :
         ∃ b tag letters out, 0 < b ∧ b ≤ ticks ∧
           BiTagTerminalReadout.decodeWords sourceLetters (sourceControl + 2) tape =
             some (tag, letters) ∧ readNumbered out = some value ∧
-          ∀ k, (runSource sourceStep k (translate p x) =
-            if k < b then none else some ([], tag, letters)) ∧
-            (execute k p x = if k < b then none else some out)) ∧
+          ∀ k, (k < b → runSource sourceStep k (translate p x) = none ∧
+            execute k p x = none) ∧
+            (b ≤ k → runSource sourceStep k (translate p x) = some ([], tag, letters) ∧
+              execute k p x = some out)) ∧
     (∀ value, value ∈ p.eval x ↔
       ∃ ticks tape, run (compile biTagReference (by decide)) ticks (initialConfig p x) =
         some (.inr (true, tape)) ∧ readValue tape = some value) ∧

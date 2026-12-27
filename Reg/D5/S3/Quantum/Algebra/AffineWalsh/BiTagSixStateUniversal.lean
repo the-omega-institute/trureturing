@@ -61,9 +61,10 @@ private abbrev arena : Arena where
         ∃ b tag letters out, 0 < b ∧ b ≤ ticks ∧
           BiTagTerminalReadout.decodeWords sourceLetters (sourceControl + 2) tape =
             some (tag, letters) ∧ readNumbered out = some value ∧
-          ∀ k, (runSource sourceStep k (translate p x) =
-            if k < b then none else some ([], tag, letters)) ∧
-            (execute k p x = if k < b then none else some out)) ∧
+          ∀ k, (k < b → runSource sourceStep k (translate p x) = none ∧
+            execute k p x = none) ∧
+            (b ≤ k → runSource sourceStep k (translate p x) = some ([], tag, letters) ∧
+              execute k p x = some out)) ∧
     (∀ value, value ∈ p.eval x ↔
       ∃ ticks tape, run (compile biTagReference (by decide)) ticks (initialConfig p x) =
         some (.inr (true, tape)) ∧ readValue tape = some value) ∧
