@@ -1,5 +1,6 @@
 import D5.S0.Computability.WordNetwork.BiTagPhases
 import Reg.Support.BiTagPhase.PhaseReadouts
+import LeanInformationAuditInterface.Contract.Registration
 
 set_option autoImplicit false
 
