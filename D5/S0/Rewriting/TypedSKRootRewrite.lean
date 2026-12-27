@@ -389,10 +389,19 @@ private theorem set_slot3 (x y z u v a : Word) :
 private theorem set_slot4 (x y z u v a : Word) :
     set (slots x y z u v) 4 a = slots x y z u a := by
   funext j
-  by_cases h : j = 4 <;> simp [set_apply, slots, h]
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => Fin.elim0 j) j
+  rfl
 
 private theorem skip_step (q next : Fin 5)
-    (op : skipHeader.code.code q = .pop 0 4 next next)
+    (op : skipHeader.code.code q = .pop 0 (show skipHeader.Label from (4 : Fin 5)) next next)
     (b : Bool) (x y z : Word) :
     step skipHeader.code q (slots (b :: x) y z [] []) =
       .inr (next, slots x y z [] []) := by
@@ -408,20 +417,20 @@ private theorem read_keep (x : Subtree) (tail out spare : Word) :
     Runs (readInto 1) (slots (x.bits ++ tail) out spare [] []) (readCost x)
       (slots tail (x.bits.reverse ++ out) spare [] []) := by
   have run := read_tree (d := 1) (by decide) (by decide) (slots [] [] spare [] []) x tail out
-  simpa only [buf, set_slot0, set_slot1, set_slot4] using run
+  simpa only [Runs, readInto, buf, scan, set_slot0, set_slot1, set_slot4] using run
 
 private theorem read_spare (x : Subtree) (tail out spare : Word) :
     Runs (readInto 2) (slots (x.bits ++ tail) out spare [] []) (readCost x)
       (slots tail out (x.bits.reverse ++ spare) [] []) := by
   have run := read_tree (d := 2) (by decide) (by decide) (slots [] out [] [] []) x tail spare
-  simpa only [buf, set_slot0, set_slot2, set_slot4] using run
+  simpa only [Runs, readInto, buf, scan, set_slot0, set_slot2, set_slot4] using run
 
 private theorem write_run (w tail out spare : Word) :
     Runs (writeOut w) (slots tail out spare [] []) (2 * w.length + 1)
       (slots tail (w ++ out) spare [] []) := by
   have h := Complexity.StackControl.exec_write 1 w (slots tail out spare [] [])
   have dst : slots tail out spare [] [] 1 = out := rfl
-  simpa only [dst, set_slot1] using h
+  simpa only [Runs, writeOut, dst, set_slot1] using h
 
 private theorem to_scratch (tail out spare : Word) :
     Runs (move 2 3) (slots tail out spare [] []) (2 * spare.length + 2)
@@ -429,7 +438,7 @@ private theorem to_scratch (tail out spare : Word) :
   have h := Complexity.StackWords.exec_transfer 2 3 (by decide) (slots tail out spare [] [])
   have src : slots tail out spare [] [] 2 = spare := rfl
   have dst : slots tail out spare [] [] 3 = [] := rfl
-  simpa only [src, dst, List.append_nil, set_slot2, set_slot3] using h
+  simpa only [Runs, move, Complexity.StackWords.transfer, src, dst, List.append_nil, set_slot2, set_slot3] using h
 
 private theorem from_scratch (tail out tmp : Word) :
     Runs (move 3 1) (slots tail out [] tmp []) (2 * tmp.length + 2)
@@ -437,7 +446,7 @@ private theorem from_scratch (tail out tmp : Word) :
   have h := Complexity.StackWords.exec_transfer 3 1 (by decide) (slots tail out [] tmp [])
   have src : slots tail out [] tmp [] 3 = tmp := rfl
   have dst : slots tail out [] tmp [] 1 = out := rfl
-  simpa only [src, dst, set_slot3, set_slot1] using h
+  simpa only [Runs, move, Complexity.StackWords.transfer, src, dst, set_slot3, set_slot1] using h
 
 private theorem fan_run (tail out tmp : Word) :
     Runs fan (slots tail out [] tmp []) (3 * tmp.length + 2)
@@ -447,7 +456,7 @@ private theorem fan_run (tail out tmp : Word) :
   have src : slots tail out [] tmp [] 3 = tmp := rfl
   have dst : slots tail out [] tmp [] 1 = out := rfl
   have dst' : slots tail out [] tmp [] 2 = [] := rfl
-  simpa only [src, dst, dst', Complexity.StackWords.map_identity, List.append_nil,
+  simpa only [Runs, fan, Complexity.StackWords.scatter, src, dst, dst', Complexity.StackWords.map_identity, List.append_nil,
     set_slot3, set_slot1, set_slot2] using h
 
 private theorem finish_run (tail out spare : Word) :
@@ -457,13 +466,13 @@ private theorem finish_run (tail out spare : Word) :
       (slots tail out [] [] []) := by
     have h := Complexity.StackWords.exec_clear 2 (slots tail out spare [] [])
     have src : slots tail out spare [] [] 2 = spare := rfl
-    simpa only [src, set_slot2] using h
+    simpa only [Runs, dropSpare, Complexity.StackWords.clear, src, set_slot2] using h
   have put : Runs (move 1 0) (slots tail out [] [] []) (2 * out.length + 2)
       (slots (out.reverse ++ tail) [] [] [] []) := by
     have h := Complexity.StackWords.exec_transfer 1 0 (by decide) (slots tail out [] [] [])
     have src : slots tail out [] [] [] 1 = out := rfl
     have dst : slots tail out [] [] [] 0 = tail := rfl
-    simpa only [src, dst, set_slot1, set_slot0] using h
+    simpa only [Runs, move, Complexity.StackWords.transfer, src, dst, set_slot1, set_slot0] using h
   exact link clear put
 
 private theorem retime_run {p : Script} {r o : Registers 4} {t u : Nat}
@@ -510,8 +519,8 @@ private theorem s_exec (pre : Word) (x h g c b a : Subtree) (tail : Word) :
   have copy : Runs fan (slots afterX start [] (x.bits.reverse ++ []).reverse [])
       (3 * (x.bits.reverse ++ []).reverse.length + 2)
       (slots afterX firstX x.bits.reverse [] []) := by
-    simpa only [firstX, List.reverse_reverse, List.append_nil] using
-      fan_run afterX start (x.bits.reverse ++ []).reverse
+    have copied := fan_run afterX start x.bits
+    simpa only [firstX, List.append_nil, List.reverse_reverse] using copied
   have replay : Runs (move 3 1) (slots (app ++ gPart) (app ++ afterH) [] x.bits.reverse.reverse [])
       (2 * x.bits.reverse.reverse.length + 2)
       (slots (app ++ gPart) secondX [] [] []) := by
