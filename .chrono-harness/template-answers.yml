@@ -65,12 +65,12 @@ tool_versions:
     chrono-host-release: v0.2.3
     chrono-inputs: v0.2.2
     chrono-instructions: v0.1.28
-    chrono-judge-ci: v0.2.0
+    chrono-judge-ci: v0.2.1
     chrono-judge-cost: v0.1.11
     chrono-judge-filemap: v0.1.24
     chrono-judge-mixed: v0.1.13
     chrono-judge-projects: v0.2.1
-    chrono-judge-registration: v0.2.7
+    chrono-judge-registration: v0.2.8
     chrono-judge-routes: v0.2.1
     chrono-judge-workflow: v0.1.21
     chrono-pr: v0.3.0
