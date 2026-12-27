@@ -27,6 +27,6 @@ internal sealed class GroupedTwoExceptionRefutationDocument : IScribeDocumentDef
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedEvenExceptionalColumn")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalGroupedScore")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedFillTick")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "NaturalThresholdTwoExceptionRefutation"))
+            DocumentEdge.NarrativeReference.ToDocument(GidRef.Create(Directory + "NaturalThresholdTwoExceptionRefutation"))
         ]));
 }

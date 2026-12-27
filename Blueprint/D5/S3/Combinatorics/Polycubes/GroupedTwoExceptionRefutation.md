@@ -28,4 +28,4 @@ The claim quantifies over natural radius and distance, arbitrary finite covers w
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedEvenExceptionalColumn](GroupedEvenExceptionalColumn.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalGroupedScore](IntervalGroupedScore.md)
-- Dependency: [D5/S3/Combinatorics/Polycubes/NaturalThresholdTwoExceptionRefutation](NaturalThresholdTwoExceptionRefutation.md)
+- Narrative reference: [D5/S3/Combinatorics/Polycubes/NaturalThresholdTwoExceptionRefutation](NaturalThresholdTwoExceptionRefutation.md)
