@@ -13,7 +13,7 @@ namespace Reg.D5.S0.Rewriting.TypedSKStackCompile
 open _root_.Complexity
 open _root_.D5.S0.Computability
 open _root_.D5.S0.Rewriting.TypedSK (Ty)
-open _root_.D5.S0.Rewriting.TypedSKCodec (encodeResult putTokens tyTokens)
+open _root_.D5.S0.Rewriting.TypedSKCodec (Token encodeResult putToken putTokens tyTokens)
 open _root_.D5.S0.Rewriting.TypedSKStackCompile
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
@@ -584,5 +584,161 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end ContextVariableMiss
 
+namespace TokenFold
+
+private abbrev readoutSignature : Signature :=
+  signature Unit (fun _ => List Token) (fun _ => List Bool)
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ tokens => putTokens tokens) (fun e => nomatch e)
+
+private def erased : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => []) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ tokens : List Token, O.readout () () tokens = tokens.foldr putToken []
+
+private theorem replacement_fails : ¬ arena.Law erased := by
+  intro law
+  have bad := law [.arrow]
+  change ([] : List Bool) = [false, false, true] at bad
+  cases bad
+
+private theorem depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  refine ⟨(), [], [.arrow], ?_⟩
+  intro same
+  change ([] : List Bool) = [false, false, true] at same
+  cases same
+
+def family : Registration arena (type_of% @putTokens_eq_foldr) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@putTokens_eq_foldr, erased, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual erased replacement_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@putTokens_eq_foldr) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKStackCompile.putTokens_eq_foldr.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKStackCompile.TokenFold.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature (fun _ _ tokens => putTokens tokens) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKStackStorage
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end TokenFold
+
 end
 end Reg.D5.S0.Rewriting.TypedSKStackCompile
+
+namespace Reg.D5.S0.Rewriting.TypedSKCheckMachine
+
+open _root_.D5.S0.Rewriting.TypedSKCodec (putToken)
+open _root_.D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
+open LeanInformationAudit
+
+noncomputable section
+
+namespace UnaryAtomPacket
+
+private abbrev readoutSignature : Signature :=
+  signature Nat
+    (fun _ => List Bool) (fun _ => List Bool)
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ name tail => putToken (.atom name) tail) (fun e => nomatch e)
+
+private def erased : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => []) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ (name : Nat) (tail : List Bool),
+    O.readout () name tail = false :: false :: false :: (List.replicate name true ++ false :: tail)
+
+private theorem replacement_fails : ¬ arena.Law erased := by
+  intro law
+  have bad := law 0 []
+  change ([] : List Bool) = [false, false, false, false] at bad
+  cases bad
+
+private theorem depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  refine ⟨0, [], [true], ?_⟩
+  intro same
+  change [false, false, false, false] = [false, false, false, false, true] at same
+  cases same
+
+def family : Registration arena (type_of% @unary_atom_packet) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@unary_atom_packet, erased, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual erased replacement_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@unary_atom_packet) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKCheckMachine.unary_atom_packet.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKCheckMachine.UnaryAtomPacket.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature
+    (fun _ name tail => putToken (.atom name) tail) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKStackStorage
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end UnaryAtomPacket
+
+end
+end Reg.D5.S0.Rewriting.TypedSKCheckMachine

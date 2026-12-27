@@ -18,6 +18,7 @@ postfix codec. The proof treats types and annotations as syntax. -/
 namespace D5.S0.Rewriting.TypedSKSyntaxInput
 
 open TypedSK TypedSKCodec TypedSKStackCompile
+open TypedSKCheckMachine (unary_atom_packet)
 open Complexity D5.S0.Computability
 
 def frameSlots (input frames : Bits) : StackMachine.Registers 1 :=
@@ -52,31 +53,9 @@ private theorem no_accept_at_zero (state : Fin 37) (input frames : Bits) :
   change (none : Option Bool) = some true at accepts
   cases accepts
 
-private theorem putTokens_eq_foldr (tokens : List Token) :
-    putTokens tokens = tokens.foldr putToken [] := by
-  induction tokens with
-  | nil => rfl
-  | cons token tokens ih => simp only [putTokens, List.foldr, ih]
-
-private theorem foldTokens (ts us : List Token) (tail : Bits) :
-    (ts ++ us).foldr putToken tail = ts.foldr putToken (us.foldr putToken tail) :=
-  List.foldr_append
-
-private theorem unaryAtom (n : Nat) (tail : Bits) :
-    putToken (.atom n) tail = false :: false :: false :: (List.replicate n true ++ false :: tail) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have old := congrArg (fun w : Bits => w.drop 3) ih
-    change (putToken (.atom n) tail).drop 3 = List.replicate n true ++ false :: tail at old
-    have expand :
-        putToken (.atom (n + 1)) tail = false :: false :: false :: true ::
-          ((putToken (.atom n) tail).drop 3) := rfl
-    rw [expand, old, List.replicate_succ, List.cons_append]
-
 private theorem unaryVar (n : Nat) (tail : Bits) :
     putToken (.var n) tail = false :: true :: false :: (List.replicate n true ++ false :: tail) := by
-  have payload := congrArg (fun w : Bits => w.drop 3) (unaryAtom n tail)
+  have payload := congrArg (fun w : Bits => w.drop 3) (unary_atom_packet n tail)
   change (putToken (.atom n) tail).drop 3 = List.replicate n true ++ false :: tail at payload
   have header : putToken (.var n) tail = false :: true :: false ::
       ((putToken (.atom n) tail).drop 3) := rfl
@@ -108,7 +87,7 @@ private theorem consumeAtom (n fuel : Nat) (bits frames : Bits) :
     fromFrameState (fuel + (n + 6)) 0 (putToken (.atom n) bits) frames =
       fromFrameState fuel 0 bits (typeSlot frames) := by
   have ticks : fuel + (n + 6) = (fuel + (n + 3)) + 3 := by omega
-  rw [ticks, unaryAtom]
+  rw [ticks, unary_atom_packet]
   simpa [fromFrameState, StackMachine.run, syntaxFrameMachine, StackMachine.branch] using atomName n fuel bits frames
 
 private theorem consumeVar (n fuel : Nat) (bits frames : Bits) :
@@ -158,7 +137,7 @@ private theorem consumeType (ty : Ty) (fuel : Nat) (bits frames : Bits) :
   induction ty generalizing fuel bits frames with
   | atom n => exact consumeAtom n fuel bits frames
   | arr a b ha hb =>
-    simp only [typeFuel, tyTokens, foldTokens, List.foldr, ← Nat.add_assoc]
+    simp only [typeFuel, tyTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
     rw [ha, hb]
     exact consumeArrow fuel bits frames
 
@@ -174,15 +153,15 @@ private theorem consumeTerm (term : Term) (fuel : Nat) (bits frames : Bits) :
   induction term generalizing fuel bits frames with
   | var n => exact consumeVar n fuel bits frames
   | k a b =>
-    simp only [termFuel, termTokens, foldTokens, List.foldr, ← Nat.add_assoc]
+    simp only [termFuel, termTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
     rw [consumeType a, consumeType b]
     exact consumeK fuel bits frames
   | s a b c =>
-    simp only [termFuel, termTokens, foldTokens, List.foldr, ← Nat.add_assoc]
+    simp only [termFuel, termTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
     rw [consumeType a, consumeType b, consumeType c]
     exact consumeS fuel bits frames
   | app f x hf hx =>
-    simp only [termFuel, termTokens, foldTokens, List.foldr, ← Nat.add_assoc]
+    simp only [termFuel, termTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
     rw [hf, hx]
     exact consumeApp fuel bits frames
 
@@ -196,7 +175,7 @@ private theorem consumeContext (Γ : List Ty) (fuel : Nat) (bits frames : Bits) 
   induction Γ generalizing fuel bits frames with
   | nil => exact consumeEmpty fuel bits frames
   | cons a rest ih =>
-    simp only [contextFuel, contextTokens, foldTokens, List.foldr, ← Nat.add_assoc]
+    simp only [contextFuel, contextTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
     rw [ih, consumeType a]
     exact consumeAssumption fuel bits frames
 
@@ -207,7 +186,7 @@ theorem framing_accepts_encoding (Γ : List Ty) (t : Term) :
       some (true, frameSlots [] []) := by
   refine ⟨6 + termFuel t + contextFuel Γ, ?_⟩
   change fromFrameState (6 + termFuel t + contextFuel Γ) 0 (encodeInput Γ t) [] = _
-  simp only [encodeInput, putTokens_eq_foldr, foldTokens]
+  simp only [encodeInput, putTokens_eq_foldr, List.foldr_append]
   rw [consumeContext, consumeTerm]
   simp [fromFrameState, termSlot, contextSlot, StackMachine.run, syntaxFrameMachine, StackMachine.branch]
 
@@ -355,7 +334,7 @@ theorem framing_accepts_packet (fuel : Nat) (bits frames : Bits)
         right
         cases a <;> cases b <;> cases c
         · obtain ⟨name, rest, _, word, _, _⟩ := framing_accepts_unary_header false fuel bits frames accept
-          exact ⟨.atom name, rest, by rw [unaryAtom, word]⟩
+          exact ⟨.atom name, rest, by rw [unary_atom_packet, word]⟩
         · exact ⟨.arrow, bits, rfl⟩
         · obtain ⟨name, rest, _, word, _, _⟩ := framing_accepts_unary_header true fuel bits frames accept
           exact ⟨.var name, rest, by rw [unaryVar, word]⟩
@@ -572,7 +551,7 @@ private theorem accepted_input (fuel : Nat) (bits : Bits) (frames : List SyntaxF
         obtain ⟨remaining, smaller, continued⟩ := accepting_frame_step token frames after next fuel tail accept
         obtain ⟨Γ, t, accepted⟩ := ih remaining smaller tail after continued
         refine ⟨Γ, t, ?_⟩
-        rw [frameStep_tokens token frames after next, foldTokens] at accepted
+        rw [frameStep_tokens token frames after next, List.foldr_append] at accepted
         exact accepted
 
 /-- The physical framing pass accepts exactly the words that the existing
@@ -607,22 +586,6 @@ theorem framing_rejects_malformed (input : Bits) (invalid : decodeInput input = 
     rw [invalid] at decoded
     cases decoded
 
-private def framingOp : StackMachine.Instruction 1 36 → StackProgram.Op 1 (Fin 37)
-  | .halt b => .halt b
-  | .goto q => .goto q
-  | .push j b q => .push j b q
-  | .pop j e z o => .pop j e z o
-  | .peek j e z o => .peek j e z o
-
-private def framingProgram : StackProgram.Program 1 (Fin 37) :=
-  ⟨0, fun state => framingOp (syntaxFrameMachine.code state)⟩
-
-private theorem framingProgram_code :
-    (fun state : Fin 37 => StackProgram.compileOp (StackProgram.Encoding.fin 36)
-      (framingOp (syntaxFrameMachine.code state))) = syntaxFrameMachine.code := by
-  funext state
-  cases syntaxFrameMachine.code state <;> rfl
-
 def preflightSlots (input copy scratch : Bits) : StackMachine.Registers 2 :=
   ![input, copy, scratch]
 
@@ -638,7 +601,7 @@ private theorem framingRegisters_injective : Function.Injective framingRegisters
   omega
 
 private def preflightProgram := StackProgram.seq (StackWords.copy (k := 2) 0 1 2)
-  (StackFrame.lift framingRegisters framingProgram)
+  (StackFrame.lift framingRegisters (TypedSKCheckMachine.asProgram syntaxFrameMachine))
 
 private def preflightEncoding := StackProgram.Encoding.sum StackWords.copyMapEncoding
   (StackProgram.Encoding.fin 36)
@@ -658,19 +621,15 @@ private theorem preflight_join (input : Bits) (time : Nat) (decision : Bool)
     ∃ elapsed final, elapsed ≤ 5 * input.length + 6 + time ∧
       StackMachine.runInput preflight elapsed input = some (decision, final) ∧
       final 0 = input ∧ StackFrame.pull framingRegisters final = output := by
-  have compiled : StackMachine.run (StackProgram.compile framingProgram (StackProgram.Encoding.fin 36))
-      time ⟨0, frameSlots input []⟩ = some (decision, output) := by
-    let observe (code : Fin 37 → StackMachine.Instruction 1 36) :
-        Option (Bool × StackMachine.Registers 1) :=
-      StackMachine.run ⟨1, 36, 0, code⟩ time ⟨0, frameSlots input []⟩
-    have same := congrArg observe framingProgram_code
-    change observe syntaxFrameMachine.code = some (decision, output) at ran
-    exact same.trans ran
-  have framed : StackProgram.run framingProgram time 0 (frameSlots input []) = some (decision, output) :=
-    (StackProgram.compile_run framingProgram (StackProgram.Encoding.fin 36) time 0 _).symm.trans compiled
-  obtain ⟨steps, fits, step⟩ := StackProgram.run_exists_exec framingProgram time 0 _ _ framed
+  let frameProgram := TypedSKCheckMachine.asProgram syntaxFrameMachine
+  have framed : StackProgram.run frameProgram time frameProgram.start
+      (frameSlots input []) = some (decision, output) :=
+    (TypedSKCheckMachine.asProgram_run syntaxFrameMachine time frameProgram.start
+      (frameSlots input [])).trans ran
+  obtain ⟨steps, fits, step⟩ := StackProgram.run_exists_exec frameProgram time
+    frameProgram.start _ _ framed
   obtain ⟨final, lifted, results, kept⟩ := StackFrame.exec_lift framingRegisters
-    framingRegisters_injective framingProgram step (copySlots input input []) (framing_after_copy input)
+    framingRegisters_injective frameProgram step (copySlots input input []) (framing_after_copy input)
   have duplicate : StackProgram.Exec (StackWords.copy (k := 2) 0 1 2) (.inl false)
       (copySlots input [] []) (5 * input.length + 6) (true, copySlots input input []) := by
     have init := StackWords.exec_copy (k := 2) 0 1 2 (by decide) (by decide) (by decide)

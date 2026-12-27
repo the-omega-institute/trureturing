@@ -3,9 +3,10 @@
    mirror-B: none(waiver:finite-state-control)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKCheckNetwork.checker_network_total; instance=D5/S0/Rewriting/TypedSKCheckNetwork.network
    digest: The annotated SK checker has an exact single-tape control quotient of 4008 states. -/
 
+import D5.S0.Computability.BinaryMachine.ControlQuotient
 import D5.S0.Rewriting.TypedSKCheckMachine
 import D5.S0.Rewriting.TypedSKCheckNetworkData
 
@@ -13,90 +14,19 @@ set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKCheckNetwork
 
-open Complexity (Machine Symbol Tape Instruction)
+open Complexity (Machine Tape)
 open D5.S0.Computability
+open D5.S0.Computability.BinaryMachine.ControlQuotient
+open D5.S0.Computability.BinaryMachine.ControlQuotient.Checked (block join)
 open TypedSKCheckMachine (checker)
 
 private def original : Machine := Complexity.StackCompile.compile checker
 
-private structure QuotientTable (m : Machine) where
-  live : Fin (m.states + 1) → Prop
-  image : Fin (m.states + 1) → Fin 4008
-  representative : Fin 4008 → Fin (m.states + 1)
-  startLive : live m.start
-  startZero : image m.start = 0
-  closed : ∀ q, live q → ∀ a w d next, m.code q a = .step w d next → live next
-  agrees : ∀ q, live q → ∀ a,
-    (m.code (representative (image q)) a).mapState image = (m.code q a).mapState image
-
-private def quotientMachine (m : Machine) (cert : QuotientTable m) : Machine where
-  states := 4007
-  start := cert.image m.start
-  code q a := (m.code (cert.representative q) a).mapState cert.image
-
-private theorem preserve (m : Machine) (cert : QuotientTable m)
-    (fuel : Nat) (q : Fin (m.states + 1)) (t : Tape) (hq : cert.live q) :
-    Complexity.run (quotientMachine m cert) fuel ⟨cert.image q, t⟩ =
-      Complexity.run m fuel ⟨q, t⟩ := by
-  induction fuel generalizing q t with
-  | zero => rfl
-  | succ n ih =>
-    simp only [Complexity.run, quotientMachine, cert.agrees q hq]
-    cases hs : m.code q t.read with
-    | halt b => rfl
-    | step w d next =>
-      exact ih next ((t.write w).move d) (cert.closed q hq t.read w d next hs)
-
-private def classNumber (q : Fin (original.states + 1)) : Nat :=
-  Nat.shiftRight (Data.classPage (q.val / 128)) (12 * (q.val % 128)) % 4096
-
-private abbrev live (q : Fin (original.states + 1)) : Prop := classNumber q < 4008
-
-private def image (q : Fin (original.states + 1)) : Fin 4008 :=
-  if h : live q then ⟨classNumber q, h⟩ else 0
-
-private def representative (c : Fin 4008) : Fin (original.states + 1) :=
-  let x := Nat.shiftRight (Data.repPage (c.val / 128)) (16 * (c.val % 128)) % 65536
-  ⟨x % (original.states + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩
-
-private def successorOK : Instruction (original.states + 1) → Bool
-  | .halt _ => true
-  | .step _ _ q => decide (live q)
-
-/-- Check the actual controller's instruction, including the decision at a
-halt and all three fields at a move. A representative agrees with itself. -/
-private def edgeOK (q : Fin (original.states + 1)) (a : Symbol) : Bool :=
-  let i := original.code q a
-  successorOK i &&
-    (if q = representative (image q) then true
-     else decide ((original.code (representative (image q)) a).mapState image = i.mapState image))
-
-private def rowOK (n : Nat) : Bool :=
-  if h : n < original.states + 1 then
-    let q : Fin (original.states + 1) := ⟨n, h⟩
-    if live q then
-      edgeOK q .blank && edgeOK q (.bit false) && edgeOK q (.bit true) && edgeOK q .sep
-    else true
-  else false
-
-private def Checked (lo width : Nat) : Prop := ∀ i, i < width → rowOK (lo + i) = true
-
-private theorem block (lo width : Nat)
-    (h : (List.range width).all (fun i => rowOK (lo + i)) = true) : Checked lo width :=
-  fun i hi => List.all_eq_true.mp h i (List.mem_range.mpr hi)
-
-private theorem join (lo left right : Nat)
-    (h₁ : Checked lo left) (h₂ : Checked (lo + left) right) :
-    Checked lo (left + right) := by
-  intro i hi
-  by_cases h : i < left
-  · exact h₁ i h
-  · have eq : lo + i = lo + left + (i - left) := by omega
-    rw [eq]
-    exact h₂ (i - left) (by omega)
+private def candidate : Candidate original 4007 :=
+  Candidate.ofPages Data.classPage Data.repPage
 
 -- Divide the kernel checks into bounded intervals. Their union is the
-private theorem allRows : Checked 0 18605 :=
+private theorem allRows : Checked candidate.rowOK 0 18605 :=
   (join 0 9280 9325
     (join 0 4608 4672
       (join 0 2304 2304
@@ -679,40 +609,10 @@ private theorem allRows : Checked 0 18605 :=
                     (block 18496 64 (by decide +kernel))
                     (block 18560 45 (by decide +kernel)))))))))))
 
-private theorem checkedEdge (q : Fin (original.states + 1)) (hq : live q) (a : Symbol) :
-    edgeOK q a = true := by
-  have hi : q.val < 18605 := q.isLt
-  have row := allRows q.val hi
-  simp only [Nat.zero_add, rowOK, dite_eq_left q.isLt, Fin.eta, if_pos hq,
-    Bool.and_eq_true] at row
-  cases a with
-  | blank => exact row.1.1.1
-  | bit b =>
-    cases b
-    · exact row.1.1.2
-    · exact row.1.2
-  | sep => exact row.2
-
 /-- The input data are checked against the original instruction table before
 they are used as a proof-carrying control quotient. -/
-private def certificate : QuotientTable original where
-  live := live
-  image := image
-  representative := representative
-  startLive := by decide +kernel
-  startZero := by decide +kernel
-  closed := by
-    intro q hq a w d next hs
-    have h := checkedEdge q hq a
-    simp only [edgeOK, Bool.and_eq_true, hs, successorOK, decide_eq_true_eq] at h
-    exact h.1
-  agrees := by
-    intro q hq a
-    by_cases eq : q = representative (image q)
-    · rw [← eq]
-    · have h := checkedEdge q hq a
-      simp only [edgeOK, Bool.and_eq_true, if_neg eq, decide_eq_true_eq] at h
-      exact h.2
+private def certificate : QuotientTable original 4007 :=
+  certify candidate allRows (by decide +kernel) (by decide +kernel)
 
 private def compact : Machine := quotientMachine original certificate
 
@@ -737,7 +637,7 @@ theorem network_run (fuel : Nat) (input : List Bool) :
     WordNetwork.initial_encode compact compact_fits input
   have compactRun : Complexity.run compact fuel (Complexity.initial compact input) =
       Complexity.runInput original fuel input :=
-    preserve original certificate fuel original.start (Tape.ofInput input) certificate.startLive
+    run_eq 4007 original certificate fuel original.start (Tape.ofInput input) certificate.startLive
   change WordNetwork.run network fuel (WordNetwork.initial network input) =
     encodeResult (Complexity.runInput original fuel input)
   calc

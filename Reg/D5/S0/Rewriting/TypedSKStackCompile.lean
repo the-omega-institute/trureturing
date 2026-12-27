@@ -502,3 +502,167 @@ end FramingTotal
 
 end
 end Reg.D5.S0.Rewriting.TypedSKStackCompile
+
+namespace Reg.D5.S0.Rewriting.TypedSKCheckMachine
+
+open _root_.Complexity
+open _root_.D5.S0.Rewriting.TypedSKCheckMachine (asProgram asProgram_run op_eq_of_compiled_eq)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
+open LeanInformationAudit
+
+noncomputable section
+
+namespace CompiledOperation
+
+private abbrev readoutSignature : Signature :=
+  signature (Σ _ : Nat, Nat)
+    (fun p => StackProgram.Op p.1 (Fin (p.2 + 1)))
+    (fun p => StackMachine.Instruction p.1 p.2)
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ p op => StackProgram.compileOp (.fin p.2) op) (fun e => nomatch e)
+
+private def erased : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => .halt false) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ {k n : Nat} {left right : StackProgram.Op k (Fin (n + 1))}
+    (h : O.readout () ⟨k, n⟩ left = StackProgram.compileOp (.fin n) right),
+  left = right
+
+private theorem replacement_fails : ¬ arena.Law erased := by
+  intro law
+  have bad := law (k := 0) (n := 0) (left := .halt true) (right := .halt false) rfl
+  cases bad
+
+private theorem depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  refine ⟨⟨0, 0⟩, .halt false, .halt true, ?_⟩
+  intro same
+  change StackMachine.Instruction.halt false = StackMachine.Instruction.halt true at same
+  cases same
+
+def family : Registration arena (type_of% @op_eq_of_compiled_eq) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@op_eq_of_compiled_eq, erased, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual erased replacement_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@op_eq_of_compiled_eq) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKCheckMachine.op_eq_of_compiled_eq.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKCheckMachine.CompiledOperation.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature
+    (fun _ p op => StackProgram.compileOp (.fin p.2) op) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKStackCompile
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CompiledOperation
+
+namespace ProgramRun
+
+private abbrev readoutSignature : Signature :=
+  signature (Σ m : StackMachine.Machine, Σ _ : Fin (m.states + 1), StackMachine.Registers m.stacks)
+    (fun _ => Nat) (fun p => Option (Bool × StackMachine.Registers p.1.stacks))
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ p fuel => StackProgram.run (asProgram p.1) fuel p.2.1 p.2.2) (fun e => nomatch e)
+
+private def erased : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => none) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ (m : StackMachine.Machine) (fuel : Nat)
+    (q : Fin (m.states + 1)) (r : StackMachine.Registers m.stacks),
+  O.readout () ⟨m, q, r⟩ fuel = StackMachine.run m fuel ⟨q, r⟩
+
+private def haltMachine : StackMachine.Machine :=
+  ⟨0, 0, 0, fun _ => .halt true⟩
+
+private theorem replacement_fails : ¬ arena.Law erased := by
+  intro law
+  have bad := law haltMachine 1 0 (fun _ => [])
+  change (none : Option (Bool × StackMachine.Registers 0)) = some (true, fun _ => []) at bad
+  cases bad
+
+private theorem depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  refine ⟨⟨haltMachine, 0, fun _ => []⟩, 0, 1, ?_⟩
+  intro same
+  change (none : Option (Bool × StackMachine.Registers 0)) = some (true, fun _ => []) at same
+  cases same
+
+def family : Registration arena (type_of% @asProgram_run) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@asProgram_run, erased, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual erased replacement_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@asProgram_run) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKCheckMachine.asProgram_run.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKCheckMachine.ProgramRun.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature
+    (fun _ p fuel => StackProgram.run (asProgram p.1) fuel p.2.1 p.2.2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKStackCompile
+    definition := none
+    coordinates := #[0, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ProgramRun
+
+end
+end Reg.D5.S0.Rewriting.TypedSKCheckMachine

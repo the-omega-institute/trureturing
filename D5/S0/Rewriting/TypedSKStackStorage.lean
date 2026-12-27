@@ -12,9 +12,24 @@ import D5.S0.Rewriting.TypedSKCodec
 
 set_option autoImplicit false
 
+namespace D5.S0.Rewriting.TypedSKCheckMachine
+
+theorem unary_atom_packet (name : Nat) (tail : List Bool) :
+    TypedSKCodec.putToken (.atom name) tail =
+      false :: false :: false :: (List.replicate name true ++ false :: tail) := by
+  induction name with
+  | zero => rfl
+  | succ n ih =>
+    have payload := congrArg (fun xs : List Bool => xs.drop 3) ih
+    rw [List.replicate_succ, List.cons_append]
+    exact congrArg (fun xs : List Bool => false :: false :: false :: true :: xs) payload
+
+end D5.S0.Rewriting.TypedSKCheckMachine
+
 namespace D5.S0.Rewriting.TypedSKStackCompile
 
 open Complexity
+open D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet)
 
 def prefixCost : TypedSK.Ty → Nat
   | .atom n => 2 * n + 5
@@ -405,20 +420,21 @@ def emitTime : TypedSK.Ty → Nat
   | .atom n => 2 * n + 6
   | .arr a b => emitTime a + emitTime b + 8
 
+theorem putTokens_eq_foldr (tokens : List Token) :
+    putTokens tokens = tokens.foldr putToken [] := by
+  induction tokens with
+  | nil => rfl
+  | cons token tokens ih => simp only [putTokens, List.foldr, ih]
+
 private theorem packet_append (token : Token) (tail : List Bool) :
     putToken token tail = putToken token [] ++ tail := by
-  have payload (n : Nat) (xs ys : List Bool) :
-      putToken (.atom n) (xs ++ ys) = putToken (.atom n) xs ++ ys := by
-    induction n generalizing xs ys with
-    | zero => rfl
-    | succ n ih =>
-      have same := congrArg (fun word : List Bool => word.drop 3) (ih xs ys)
-      exact congrArg (fun word : List Bool => false :: false :: false :: true :: word) same
   cases token with
-  | atom n => exact payload n [] tail
+  | atom n => simp only [unary_atom_packet, List.append_nil, List.cons_append, List.append_assoc]
   | var n =>
-    have same := congrArg (fun word : List Bool => word.drop 3) (payload n [] tail)
-    exact congrArg (fun word : List Bool => false :: true :: false :: word) same
+    change false :: true :: false :: (putToken (.atom n) tail).drop 3 =
+      (false :: true :: false :: (putToken (.atom n) []).drop 3) ++ tail
+    simp only [unary_atom_packet, List.drop_succ_cons, List.drop_zero,
+      List.append_nil, List.cons_append, List.append_assoc]
   | arrow | k | s | app | emptyContext | addAssumption => rfl
 
 private theorem packets_append (left right : List Token) :
@@ -429,16 +445,6 @@ private theorem packets_append (left right : List Token) :
     simp only [List.cons_append, putTokens, ih]
     rw [packet_append token (putTokens left ++ putTokens right),
       packet_append token (putTokens left), List.append_assoc]
-
-private theorem atom_packet (n : Nat) :
-    putTokens (tyTokens (.atom n)) =
-      false :: false :: false :: (List.replicate n true ++ [false]) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have suffix := congrArg (fun word : List Bool => word.drop 3) ih
-    rw [List.replicate_succ, List.cons_append]
-    exact congrArg (fun word : List Bool => false :: false :: false :: true :: word) suffix
 
 private theorem emit_unary (n fuel : Nat) (rest saved pending : List Bool) :
     StackProgram.run emitPostfix (fuel + (2 * n + 2)) 4
@@ -484,8 +490,9 @@ private theorem emit_type (ty : TypedSK.Ty) (fuel : Nat) (rest saved pending : L
             (false :: false :: false :: saved) pending) := by
       simp [emitPostfix, StackProgram.run, StackProgram.step, StackMachine.branch,
         typePrefix, List.append_assoc]
-    rw [start, emit_unary, atom_packet]
-    simp [List.reverse_cons, List.reverse_append, List.append_assoc]
+    rw [start, emit_unary]
+    simp [tyTokens, putTokens, unary_atom_packet, List.reverse_cons, List.reverse_append,
+      List.append_assoc]
   | arr a b ha hb =>
     let outer := fuel + 4
     let right := outer + emitTime b

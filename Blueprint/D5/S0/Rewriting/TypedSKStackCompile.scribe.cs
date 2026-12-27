@@ -16,6 +16,10 @@ internal sealed class TypedSKStackCompileDocument : IScribeDocumentDefinition
         "The existing stack compiler's concrete state budget for a word-network checker.",
         H("State capacity of the compiled stack controller"),
         Blocks(
+            Result("typed-sk-op-eq-of-compiled-eq", "op_eq_of_compiled_eq", "Finite operation encoding",
+                "The finite-label operation encoding is injective."),
+            Result("typed-sk-asprogram-run", "asProgram_run", "Run the literal stack table",
+                "Reading the same table as a stack program preserves the bounded run from every register frame."),
             Result("target-state-count", "targetStateCount", "Count the complete finite table",
                 "For Q source control labels and k additional registers, the compiler has "
                 + "Q(3k + 38) + k + 13 target states. The count includes initialization, the "

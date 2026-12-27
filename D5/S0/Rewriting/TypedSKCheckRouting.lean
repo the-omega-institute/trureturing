@@ -72,28 +72,6 @@ private def segment {k : Nat} {L : Type} (registers : Fin (k + 1) → Fin (Stack
     StackProgram.mapOp (fun label => .current (encoding.encode label).val) route
       (remapped.code (encoding.decode q))⟩
 
-private def asOp {k n : Nat} :
-    StackMachine.Instruction k n → StackProgram.Op k (Fin (n + 1))
-  | .halt decision => .halt decision
-  | .goto next => .goto next
-  | .push r b next => .push r b next
-  | .pop r e z o => .pop r e z o
-  | .peek r e z o => .peek r e z o
-
-def asProgram (m : StackMachine.Machine) :
-    StackProgram.Program m.stacks (Fin (m.states + 1)) :=
-  ⟨m.start, fun q => asOp (m.code q)⟩
-
-private theorem asOp_compileOp {k n : Nat} (op : StackProgram.Op k (Fin (n + 1))) :
-    asOp (StackProgram.compileOp (.fin n) op) = op := by
-  cases op <;> rfl
-
-theorem op_eq_of_compiled_eq {k n : Nat} {left right : StackProgram.Op k (Fin (n + 1))}
-    (h : StackProgram.compileOp (.fin n) left = StackProgram.compileOp (.fin n) right) :
-    left = right :=
-  (asOp_compileOp left).symm.trans
-    ((congrArg (asOp (k := k) (n := n)) h).trans (asOp_compileOp right))
-
 private def returnHeader : Bool → StackProgram.Op Stacks Address
   | true => .goto (.enter .header)
   | false => .goto (.enter .rejected)
@@ -456,18 +434,8 @@ def packets (tokens : List TypedSKCodec.Token) (tail : List Bool) : List Bool :=
   tokens.foldr TypedSKCodec.putToken tail
 
 theorem packet_append (left right : List TypedSKCodec.Token) (tail : List Bool) :
-    packets (left ++ right) tail = packets left (packets right tail) := by
-  simp [packets, List.foldr_append]
-
-theorem unary_atom_packet (name : Nat) (tail : List Bool) :
-    TypedSKCodec.putToken (.atom name) tail =
-      false :: false :: false :: (List.replicate name true ++ false :: tail) := by
-  induction name with
-  | zero => rfl
-  | succ n ih =>
-    have payload := congrArg (fun xs : List Bool => xs.drop 3) ih
-    rw [List.replicate_succ, List.cons_append]
-    exact congrArg (fun xs : List Bool => false :: false :: false :: true :: xs) payload
+    packets (left ++ right) tail = packets left (packets right tail) :=
+  List.foldr_append
 
 def typeReadCost : TypedSK.Ty → Nat
   | .atom n => 2 * n + 7
@@ -742,15 +710,5 @@ theorem application_walk (fn argument : TypedSK.Ty) (input context stack : List 
       simp only [decide_eq_false_iff_not.mpr equal] at trace
       exact ⟨time, result, by simp only [applyCost]; omega,
         routed_walk applyProgram applyLabel onPacketResult apply_code trace⟩
-
-theorem asProgram_run (m : StackMachine.Machine) (fuel : Nat)
-    (q : Fin (m.states + 1)) (r : StackMachine.Registers m.stacks) :
-    StackProgram.run (asProgram m) fuel q r = StackMachine.run m fuel ⟨q, r⟩ := by
-  induction fuel generalizing q r with
-  | zero => rfl
-  | succ fuel ih =>
-    have operation : (asProgram m).code q = asOp (m.code q) := rfl
-    cases code : m.code q <;>
-      simp only [StackProgram.run, StackProgram.step, operation, StackMachine.run, code, asOp, ih]
 
 end D5.S0.Rewriting.TypedSKCheckMachine

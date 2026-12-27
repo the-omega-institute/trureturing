@@ -491,18 +491,21 @@ private theorem preflight_code (q : Fin (TypedSKSyntaxInput.preflight.states + 1
 private def inputRegisters (input : List Bool) : StackMachine.Registers Stacks :=
   fun i => if i = 0 then input else []
 
-private theorem grammar_accepted (Γ : List TypedSK.Ty) (t : TypedSK.Term) :
-    ∃ steps, steps ≤ 21 * (TypedSKCodec.encodeInput Γ t).length + 14 ∧
-      Walk (phaseEntry .preflight) (inputRegisters (TypedSKCodec.encodeInput Γ t)) steps
-        (phaseEntry .header) (frame (TypedSKCodec.encodeInput Γ t) [] []) := by
-  let input := TypedSKCodec.encodeInput Γ t
+private theorem lift_preflight (input : List Bool) {fuel : Nat} {decision : Bool}
+    {out : StackMachine.Registers TypedSKSyntaxInput.preflight.stacks}
+    (ran : StackMachine.runInput TypedSKSyntaxInput.preflight fuel input = some (decision, out)) :
+    ∃ steps registers, steps ≤ fuel ∧
+      StackProgram.Exec preflightProgram preflightProgram.start
+        (inputRegisters input) steps (decision, registers) ∧
+      StackFrame.pull ![0, 6, 7] registers = out ∧
+      ∀ slot, (∀ j : Fin 3, slot ≠ (![0, 6, 7] : Fin 3 → Fin 8) j) →
+        registers slot = inputRegisters input slot := by
   let check := TypedSKSyntaxInput.preflight
   let initial := (StackMachine.initial check input).registers
-  obtain ⟨fuel, budget, h⟩ := TypedSKSyntaxInput.preflight_accepts_and_clears Γ t
   have converted : StackProgram.run (asProgram check) fuel (asProgram check).start initial =
-      some (true, TypedSKSyntaxInput.preflightSlots input [] []) := by
+      some (decision, out) := by
     rw [asProgram_run]
-    exact h
+    exact ran
   obtain ⟨steps, used, trace⟩ := StackProgram.run_exists_exec _ _ _ _ _ converted
   have project : StackFrame.pull ![0, 6, 7] (inputRegisters input) = initial := by
     funext i
@@ -510,6 +513,15 @@ private theorem grammar_accepted (Γ : List TypedSK.Ty) (t : TypedSK.Term) :
   have injective : Function.Injective (![0, 6, 7] : Fin 3 → Fin 8) := by decide +kernel
   obtain ⟨registers, lifted, projected, retained⟩ :=
     StackFrame.exec_lift ![0, 6, 7] injective (asProgram check) trace (inputRegisters input) project
+  exact ⟨steps, registers, used, lifted, projected, retained⟩
+
+private theorem grammar_accepted (Γ : List TypedSK.Ty) (t : TypedSK.Term) :
+    ∃ steps, steps ≤ 21 * (TypedSKCodec.encodeInput Γ t).length + 14 ∧
+      Walk (phaseEntry .preflight) (inputRegisters (TypedSKCodec.encodeInput Γ t)) steps
+        (phaseEntry .header) (frame (TypedSKCodec.encodeInput Γ t) [] []) := by
+  let input := TypedSKCodec.encodeInput Γ t
+  obtain ⟨fuel, budget, h⟩ := TypedSKSyntaxInput.preflight_accepts_and_clears Γ t
+  obtain ⟨steps, registers, used, lifted, projected, retained⟩ := lift_preflight input h
   have exactRegs : registers = frame input [] [] := by
     funext i
     fin_cases i
@@ -537,19 +549,7 @@ private theorem grammar_component (input : List Bool)
     · obtain ⟨Γ, t, h⟩ := grammar.mp rfl
       simp only [invalid, reduceCtorEq] at h
   subst decision
-  let check := TypedSKSyntaxInput.preflight
-  let initial := (StackMachine.initial check input).registers
-  have converted : StackProgram.run (asProgram check) time (asProgram check).start initial =
-      some (false, out) := by
-    rw [asProgram_run]
-    exact ran
-  obtain ⟨steps, fits, trace⟩ := StackProgram.run_exists_exec _ _ _ _ _ converted
-  have project : StackFrame.pull ![0, 6, 7] (inputRegisters input) = initial := by
-    funext i
-    fin_cases i <;> rfl
-  have injective : Function.Injective (![0, 6, 7] : Fin 3 → Fin 8) := by decide +kernel
-  obtain ⟨registers, lifted, projected, _⟩ :=
-    StackFrame.exec_lift ![0, 6, 7] injective (asProgram check) trace (inputRegisters input) project
+  obtain ⟨steps, registers, fits, lifted, projected, _⟩ := lift_preflight input ran
   exact ⟨steps, registers, le_trans fits budget, lifted, (congrFun projected 0).trans kept⟩
 
 private def malformedLabel (q : Fin 4) : Fin (states + 1) := place .malformed q
@@ -707,6 +707,20 @@ private theorem result_exec (ty : TypedSK.Ty) (Γ : List TypedSK.Ty) :
   simp only [time, bits, resultCost, typeSize]
   omega
 
+private theorem physical_stack_run (input : List Bool) {time : Nat} {decision : Bool} {r : Registers}
+    (ran : StackProgram.Exec virtualProgram (phaseEntry .preflight) (inputRegisters input)
+      time (decision, r)) :
+    ∃ registers, StackMachine.runInput checker time input = some (decision, registers) ∧
+      registers 0 = r 0 := by
+  have permutation : Function.Injective physicalSlots := by decide +kernel
+  have initial : StackFrame.pull physicalSlots (StackMachine.initial checker input).registers =
+      inputRegisters input := by
+    funext i
+    fin_cases i <;> rfl
+  obtain ⟨out, actual, same, _⟩ := StackFrame.exec_lift physicalSlots permutation virtualProgram
+    ran (StackMachine.initial checker input).registers initial
+  exact ⟨out, StackProgram.compile_exec (.fin states) actual, congrFun same 0⟩
+
 /-- On malformed raw input the actual checker terminates with the
 canonical malformed code. The semantic phase is never entered. -/
 theorem checker_malformed (input : List Bool) (invalid : TypedSKCodec.decodeInput input = none) :
@@ -722,46 +736,15 @@ theorem checker_malformed (input : List Bool) (invalid : TypedSKCodec.decodeInpu
   have trace : StackProgram.Exec virtualProgram (place .preflight preflightProgram.start)
       (inputRegisters input) (pre + (input.length + 4)) (false, out) :=
     prefixWalk.finish wrote
-  have permutation : Function.Injective physicalSlots := by
-    change ∀ a b : Fin 8, physicalSlots a = physicalSlots b → a = b
-    decide +kernel
-  have initial : StackFrame.pull physicalSlots (StackMachine.initial checker input).registers =
-      inputRegisters input := by
-    funext i
-    fin_cases i <;> rfl
-  obtain ⟨final, actual, agrees, _⟩ :=
-    StackFrame.exec_lift physicalSlots permutation virtualProgram trace
-      (StackMachine.initial checker input).registers initial
-  have runChecker := StackProgram.compile_exec (.fin states) actual
-  exact ⟨_, final, by omega, runChecker, (congrFun agrees 0).trans payload⟩
-
-private theorem packets_exact (tokens : List TypedSKCodec.Token) :
-    packets tokens [] = TypedSKCodec.putTokens tokens := by
-  induction tokens with
-  | nil => rfl
-  | cons token rest ih =>
-    change TypedSKCodec.putToken token (packets rest []) =
-      TypedSKCodec.putToken token (TypedSKCodec.putTokens rest)
-    rw [ih]
-
-private theorem physical_stack_run (input : List Bool) {time : Nat} {decision : Bool} {r : Registers}
-    (ran : StackProgram.Exec virtualProgram (phaseEntry .preflight) (inputRegisters input)
-      time (decision, r)) :
-    ∃ registers, StackMachine.runInput checker time input = some (decision, registers) ∧
-      registers 0 = r 0 := by
-  have permutation : Function.Injective physicalSlots := by decide +kernel
-  have initial : StackFrame.pull physicalSlots (StackMachine.initial checker input).registers =
-      inputRegisters input := by
-    funext i
-    fin_cases i <;> rfl
-  obtain ⟨out, actual, same, _⟩ := StackFrame.exec_lift physicalSlots permutation virtualProgram
-    ran (StackMachine.initial checker input).registers initial
-  exact ⟨out, StackProgram.compile_exec (.fin states) actual, congrFun same 0⟩
+  obtain ⟨final, runChecker, agrees⟩ := physical_stack_run input trace
+  exact ⟨_, final, by omega, runChecker, agrees.trans payload⟩
 
 private theorem frame_weights (Γ : List TypedSK.Ty) (t : TypedSK.Term) :
     (TypedSKCodec.encodeInput Γ t).length = contextWeight Γ + termWeight t := by
-  simp only [TypedSKCodec.encodeInput, ← packets_exact, packets_weight_append,
-    contextWeight, termWeight]
+  change (TypedSKCodec.putTokens (TypedSKCodec.contextTokens Γ ++ TypedSKCodec.termTokens t)).length = _
+  rw [putTokens_eq_foldr]
+  change (packets (TypedSKCodec.contextTokens Γ ++ TypedSKCodec.termTokens t) []).length = _
+  exact packets_weight_append _ _
 
 private theorem context_cost_within (Γ : List TypedSK.Ty) (t : TypedSK.Term) :
     contextReadCost Γ ≤ 60 * ((TypedSKCodec.encodeInput Γ t).length + 1) ^ 2 := by
@@ -793,7 +776,8 @@ private theorem result_cost_within (Γ : List TypedSK.Ty) (t : TypedSK.Term) (ty
   have frame := frame_weights Γ t
   have emitted := emitTime_le ty
   have words := typeWeight_le_size ty
-  simp only [typeWeight, packets_exact] at words
+  change ((TypedSKCodec.tyTokens ty).foldr TypedSKCodec.putToken []).length ≤ _ at words
+  rw [← putTokens_eq_foldr] at words
   dsimp only [resultCost]
   omega
 
@@ -826,8 +810,7 @@ theorem checker_total (input : List Bool) :
     let raw := TypedSKCodec.encodeInput Γ t
     have packetsRaw : raw = packets (TypedSKCodec.contextTokens Γ)
         (packets (TypedSKCodec.termTokens t) []) := by
-      simpa only [raw, TypedSKCodec.encodeInput, packets_exact] using
-        (packet_append (TypedSKCodec.contextTokens Γ) (TypedSKCodec.termTokens t) [])
+      simp only [raw, TypedSKCodec.encodeInput, putTokens_eq_foldr, packets, List.foldr_append]
     obtain ⟨grammarTime, grammarBound, grammar⟩ := grammar_accepted Γ t
     obtain ⟨contextTime, contextBound, loaded⟩ :=
       context_walk Γ (packets (TypedSKCodec.termTokens t) [])

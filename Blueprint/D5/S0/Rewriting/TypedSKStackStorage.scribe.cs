@@ -16,6 +16,10 @@ internal sealed class TypedSKStackStorageDocument : IScribeDocumentDefinition
         "The storage operations split and select complete types, maintain the context, and write a canonical result.",
         H("Type stacks, context frames and result encoding"),
         Blocks(
+            Result("typed-sk-unary-atom-packet", "unary_atom_packet", "Atomic type packet",
+                "The original atom packet contains the three header bits, the unary name, its terminal zero and the supplied suffix."),
+            Result("token-fold", "putTokens_eq_foldr", "Serialize a sequence of tokens",
+                "Folding the original token encoder from the empty suffix gives the complete original bit sequence."),
             Result("type-segment-run", "typeSegment_run", "Split a concatenation of internal types",
                 "The machine starts with one pending subtree. An arrow replaces the current "
                 + "subtree with two, and an atom reads its unary name through the terminating "

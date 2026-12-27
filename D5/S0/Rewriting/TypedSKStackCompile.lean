@@ -45,26 +45,6 @@ theorem fitsStateWord (program : StackMachine.Machine) :
       (program.states + 1) * (3 * program.stacks + 38) + program.stacks + 13 ≤ 4096 := by
   rw [targetStateCount]
 
-private theorem run_size_bound (m : Machine) (fuel : Nat) (c : Config m)
-    (out : Bool × Tape) (h : run m fuel c = some out) :
-    out.2.size ≤ c.tape.size + 2 * fuel := by
-  induction fuel generalizing c with
-  | zero => cases h
-  | succ n ih =>
-    rw [run_succ, step] at h
-    cases hs : m.code c.state c.tape.read with
-    | halt b =>
-      rw [hs] at h
-      cases Option.some.inj h
-      change c.tape.size ≤ c.tape.size + 2 * (n + 1)
-      omega
-    | step a d q =>
-      rw [hs] at h
-      have next : out.2.size ≤ ((c.tape.write a).move d).size + 2 * n :=
-        ih ⟨q, (c.tape.write a).move d⟩ h
-      have growth := Tape.move_write_size_le a d c.tape
-      omega
-
 /-- A successful finite stack run, within the state-word budget, gives an
 actual word-network halt with the same decision and output register. Each
 target tick allocates at most two additional explicit tape words. -/
@@ -81,7 +61,7 @@ theorem run_word_network (program : StackMachine.Machine) (fuel : Nat) (input : 
   let m := StackCompile.compile program
   obtain ⟨time, tape, le, runTape, output⟩ := StackCompile.simulate program fuel input out h
   have runInitial : run m time (initial m input) = some (out.1, tape) := runTape
-  have size := run_size_bound m time (initial m input) (out.1, tape) runInitial
+  have size := Complexity.run_size_le m time (initial m input) (out.1, tape) runInitial
   refine ⟨time, tape, le, ?_, output, ?_⟩
   · have entry : WordNetwork.initial (WordNetwork.compile m fits) input =
         WordNetwork.encodeConfig m fits (initial m input) :=
@@ -283,3 +263,41 @@ theorem syntaxFrameMachine_word_halt (input : List Bool) :
   exact ⟨time, tape, out.1, bound, halt, size⟩
 
 end D5.S0.Rewriting.TypedSKStackCompile
+
+namespace D5.S0.Rewriting.TypedSKCheckMachine
+
+open Complexity
+
+private def asOp {k n : Nat} :
+    StackMachine.Instruction k n → StackProgram.Op k (Fin (n + 1))
+  | .halt decision => .halt decision
+  | .goto next => .goto next
+  | .push r b next => .push r b next
+  | .pop r e z o => .pop r e z o
+  | .peek r e z o => .peek r e z o
+
+def asProgram (m : StackMachine.Machine) :
+    StackProgram.Program m.stacks (Fin (m.states + 1)) :=
+  ⟨m.start, fun q => asOp (m.code q)⟩
+
+private theorem asOp_compileOp {k n : Nat} (op : StackProgram.Op k (Fin (n + 1))) :
+    asOp (StackProgram.compileOp (.fin n) op) = op := by
+  cases op <;> rfl
+
+theorem op_eq_of_compiled_eq {k n : Nat} {left right : StackProgram.Op k (Fin (n + 1))}
+    (h : StackProgram.compileOp (.fin n) left = StackProgram.compileOp (.fin n) right) :
+    left = right :=
+  (asOp_compileOp left).symm.trans
+    ((congrArg (asOp (k := k) (n := n)) h).trans (asOp_compileOp right))
+
+theorem asProgram_run (m : StackMachine.Machine) (fuel : Nat)
+    (q : Fin (m.states + 1)) (r : StackMachine.Registers m.stacks) :
+    StackProgram.run (asProgram m) fuel q r = StackMachine.run m fuel ⟨q, r⟩ := by
+  induction fuel generalizing q r with
+  | zero => rfl
+  | succ fuel ih =>
+    have operation : (asProgram m).code q = asOp (m.code q) := rfl
+    cases code : m.code q <;>
+      simp only [StackProgram.run, StackProgram.step, operation, StackMachine.run, code, asOp, ih]
+
+end D5.S0.Rewriting.TypedSKCheckMachine
