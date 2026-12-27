@@ -95,17 +95,17 @@ private theorem span_rejected : ¬ spanArena.{u,v,w}.Law mapRejected.{u,v} := by
   · exact rejected_identity bad
   · simp [Fintype.card_ulift, ZMod.card] at impossible
 
-def factorSource : Registration factorArena.{u,v} (type_of% @factor_iff.{u,v}) where
+def factorSource.{U,V} : Registration factorArena.{U,V} (type_of% @factor_iff.{U,V}) where
   actual := mapActual
   bridge := Iff.rfl
-  variation := ⟨@factor_iff.{u,v}, mapRejected, factor_rejected⟩
+  variation := ⟨@factor_iff.{U,V}, mapRejected, factor_rejected⟩
   sensitivity := sensitivity factorArena.Law mapActual mapRejected factor_rejected
   dependence := map_depends
 
-def spanSource : Registration spanArena.{u,v,w} (type_of% @mem_fixedSpan_iff.{u,v,w}) where
+def spanSource.{U,V,W} : Registration spanArena.{U,V,W} (type_of% @mem_fixedSpan_iff.{U,V,W}) where
   actual := mapActual
   bridge := Iff.rfl
-  variation := ⟨@mem_fixedSpan_iff.{u,v,w}, mapRejected, span_rejected⟩
+  variation := ⟨@mem_fixedSpan_iff.{U,V,W}, mapRejected, span_rejected⟩
   sensitivity := sensitivity spanArena.Law mapActual mapRejected span_rejected
   dependence := map_depends
 
@@ -165,34 +165,34 @@ private theorem rank_depends : ObservationalDependence powersSignature.{v} rankA
     ((Fintype.card Binary.{v} - 1)^2 + 2)^1
   simp [Fintype.card_ulift, ZMod.card]
 
-def cardSource : Registration cardArena.{u,v} (type_of% @card_fixedPoint.{u,v}) where
+def cardSource.{U,V} : Registration cardArena.{U,V} (type_of% @card_fixedPoint.{U,V}) where
   actual := cardActual
   bridge := Iff.rfl
-  variation := ⟨@card_fixedPoint.{u,v}, powerRejected, card_rejected⟩
+  variation := ⟨@card_fixedPoint.{U,V}, powerRejected, card_rejected⟩
   sensitivity := sensitivity cardArena.Law cardActual powerRejected card_rejected
   dependence := card_depends
 
-def rankSource : Registration rankArena.{u,v,w} (type_of% @finrank_fixedSpan.{u,v,w}) where
+def rankSource.{U,V,W} : Registration rankArena.{U,V,W} (type_of% @finrank_fixedSpan.{U,V,W}) where
   actual := rankActual
   bridge := Iff.rfl
-  variation := ⟨@finrank_fixedSpan.{u,v,w}, powerRejected, rank_rejected⟩
+  variation := ⟨@finrank_fixedSpan.{U,V,W}, powerRejected, rank_rejected⟩
   sensitivity := sensitivity rankArena.Law rankActual powerRejected rank_rejected
   dependence := rank_depends
 
-def factorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@factor_iff.{u,v}) (Realization mapsSignature) Unit Unit where
+def factorAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@factor_iff.{U,V}) (Realization mapsSignature.{U,V}) Unit Unit where
   unitName := .str ``factor_iff "audit"
   realizationName := ``factorSource
   realizationSource := none
   generated := false
-  arena := .source ⟨factorArena.{u,v}⟩
-  objectArena := .source ⟨factorArena.{u,v}⟩
+  arena := .source ⟨factorArena.{U,V}⟩
+  objectArena := .source ⟨factorArena.{U,V}⟩
   catalog := .anonymous
   localNames := false
-  realization := .source factorArena.{u,v} ⟨factorSource.{u,v}⟩
+  realization := .source factorArena.{U,V} ⟨factorSource.{U,V}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some mapActual
+  readout := some mapActual.{U,V}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -211,20 +211,20 @@ def factorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-def spanAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@mem_fixedSpan_iff.{u,v,w}) (Realization mapsSignature) Unit Unit where
+def spanAudit.{U,V,W} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@mem_fixedSpan_iff.{U,V,W}) (Realization mapsSignature.{U,V}) Unit Unit where
   unitName := .str ``mem_fixedSpan_iff "audit"
   realizationName := ``spanSource
   realizationSource := none
   generated := false
-  arena := .source ⟨spanArena.{u,v,w}⟩
-  objectArena := .source ⟨spanArena.{u,v,w}⟩
+  arena := .source ⟨spanArena.{U,V,W}⟩
+  objectArena := .source ⟨spanArena.{U,V,W}⟩
   catalog := .anonymous
   localNames := false
-  realization := .source spanArena.{u,v,w} ⟨spanSource.{u,v,w}⟩
+  realization := .source spanArena.{U,V,W} ⟨spanSource.{U,V,W}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some mapActual
+  readout := some mapActual.{U,V}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -243,20 +243,20 @@ def spanAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-def cardAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@card_fixedPoint.{u,v}) (Realization powersSignature) Unit Unit where
+def cardAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@card_fixedPoint.{U,V}) (Realization powersSignature.{V}) Unit Unit where
   unitName := .str ``card_fixedPoint "audit"
   realizationName := ``cardSource
   realizationSource := none
   generated := false
-  arena := .source ⟨cardArena.{u,v}⟩
-  objectArena := .source ⟨cardArena.{u,v}⟩
+  arena := .source ⟨cardArena.{U,V}⟩
+  objectArena := .source ⟨cardArena.{U,V}⟩
   catalog := .anonymous
   localNames := false
-  realization := .source cardArena.{u,v} ⟨cardSource.{u,v}⟩
+  realization := .source cardArena.{U,V} ⟨cardSource.{U,V}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some cardActual
+  readout := some cardActual.{V}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -275,20 +275,20 @@ def cardAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-def rankAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@finrank_fixedSpan.{u,v,w}) (Realization powersSignature) Unit Unit where
+def rankAudit.{U,V,W} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@finrank_fixedSpan.{U,V,W}) (Realization powersSignature.{V}) Unit Unit where
   unitName := .str ``finrank_fixedSpan "audit"
   realizationName := ``rankSource
   realizationSource := none
   generated := false
-  arena := .source ⟨rankArena.{u,v,w}⟩
-  objectArena := .source ⟨rankArena.{u,v,w}⟩
+  arena := .source ⟨rankArena.{U,V,W}⟩
+  objectArena := .source ⟨rankArena.{U,V,W}⟩
   catalog := .anonymous
   localNames := false
-  realization := .source rankArena.{u,v,w} ⟨rankSource.{u,v,w}⟩
+  realization := .source rankArena.{U,V,W} ⟨rankSource.{U,V,W}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some rankActual
+  readout := some rankActual.{V}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
