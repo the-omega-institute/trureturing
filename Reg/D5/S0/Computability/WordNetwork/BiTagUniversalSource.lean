@@ -405,4 +405,149 @@ noncomputable def registration :
 
 end UniversalCode
 
+namespace SourceSupport
+
+private abbrev signature := Reg.Support.SingleDependentReadout.signature
+  Unit (fun _ => ToPartrec.Code) (fun _ => Finset NativeLabel)
+
+private noncomputable def actual : Realization signature :=
+  realize signature (fun _ _ u => support u) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => ∅) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ u : ToPartrec.Code,
+    letI : Inhabited Λ' := ⟨trNormal u Cont'.halt⟩
+    TM0.Supports (sourceMachine u) (R.readout () () u : Set NativeLabel)
+
+private theorem rejected_fails : ¬ arena.Law erased := by
+  intro lawful
+  exact Finset.notMem_empty _
+    (show _ ∈ (∅ : Finset NativeLabel) from (lawful ToPartrec.Code.zero').1)
+
+private abbrev haltLabel : Λ' := .ret Cont'.halt
+private abbrev tailLabel : Λ' := trNormal ToPartrec.Code.tail Cont'.halt
+private abbrev zeroLabel : Λ' := trNormal ToPartrec.Code.zero' Cont'.halt
+
+private abbrev afterPop : TM2.Stmt Track Λ' Store :=
+  .branch (fun s => s.elim true natEnd) (.goto fun _ => haltLabel) (.goto fun _ => tailLabel)
+
+private abbrev afterPush : TM2.Stmt Track Λ' Store := .goto fun _ => haltLabel
+
+private abbrev popState : SingleLabel :=
+  .go K'.main (.pop fun _ value => value) afterPop
+
+private abbrev pushState : SingleLabel :=
+  .go K'.main (.push fun _ => Γ'.cons) afterPush
+
+private abbrev loadThenReturn : TM1.Stmt Alphabet SingleLabel Store :=
+  .load (fun _ _ => none) (.goto fun _ _ => TM2to1.Λ'.ret afterPop)
+
+private theorem mem_support_iff {u : ToPartrec.Code}
+    {s : TM1.Stmt Alphabet SingleLabel Store} :
+    ((some s, none) : NativeLabel) ∈ support u ↔
+      ∃ label ∈ TM2to1.trSupp stackProgram (codeSupp u Cont'.halt),
+        s ∈ TM1.stmts₁ (singleProgram label) := by
+  classical
+  simp only [support, TM1to0.trStmts, Finset.mem_product, Finset.mem_univ, and_true,
+    TM1.stmts, Finset.mem_insertNone, Option.mem_def, Option.some.injEq,
+    forall_eq', Finset.mem_biUnion]
+
+private theorem tail_mem :
+    ((some loadThenReturn, none) : NativeLabel) ∈ support ToPartrec.Code.tail := by
+  classical
+  refine mem_support_iff.2 ⟨popState, ?_, ?_⟩
+  · have entry : tailLabel ∈ codeSupp ToPartrec.Code.tail Cont'.halt :=
+      codeSupp_self _ _ (trStmts₁_self _)
+    refine Finset.mem_biUnion.2 ⟨tailLabel, entry, Finset.mem_insert_of_mem ?_⟩
+    change popState ∈ TM2to1.trStmts₁ (.pop K'.main (fun _ value => value) afterPop)
+    rw [TM2to1.trStmts₁]
+    exact Finset.mem_union.2 (Or.inl (Finset.mem_insert_self _ _))
+  · rw [singleProgram, popState, TM2to1.tr, TM2to1.trStAct, TM1.stmts₁]
+    apply Finset.mem_insert_of_mem
+    refine Finset.mem_union.2 (Or.inl ?_)
+    rw [TM1.stmts₁]
+    exact Finset.mem_insert_of_mem (Finset.mem_union.2 (Or.inl TM1.stmts₁_self))
+
+private theorem zero_not_mem :
+    ((some loadThenReturn, none) : NativeLabel) ∉ support ToPartrec.Code.zero' := by
+  classical
+  intro included
+  obtain ⟨label, hLabel, hStmt⟩ := mem_support_iff.1 included
+  obtain ⟨entry, hEntry, hLabel⟩ := Finset.mem_biUnion.1 hLabel
+  have entries : entry = zeroLabel ∨ entry = haltLabel := by
+    simpa only [codeSupp_zero, contSupp_halt, Finset.union_empty, trNormal, trStmts₁,
+      Finset.mem_insert, Finset.mem_singleton] using hEntry
+  rcases entries with rfl | rfl
+  · rcases Finset.mem_insert.1 hLabel with rfl | hNested
+    · simp [singleProgram, zeroLabel, stackProgram, PartrecToTM2.tr, TM2to1.tr,
+        TM2to1.trNormal, TM1.stmts₁, loadThenReturn] at hStmt
+    · change label ∈ TM2to1.trStmts₁
+        (.branch (fun (_ : Store) => true) (.push K'.main (fun _ => Γ'.cons) afterPush)
+          afterPush) at hNested
+      have nested : label = pushState ∨ label = TM2to1.Λ'.ret afterPush := by
+        simpa only [TM2to1.trStmts₁, Finset.union_empty, Finset.mem_insert,
+          Finset.mem_singleton, pushState] using hNested
+      rcases nested with rfl | rfl
+      · simp [singleProgram, pushState, TM2to1.tr, TM2to1.trStAct,
+          TM1.stmts₁, loadThenReturn] at hStmt
+      · simp [singleProgram, afterPush, TM2to1.tr, TM2to1.trNormal,
+          TM1.stmts₁, loadThenReturn] at hStmt
+  · rcases Finset.mem_insert.1 hLabel with rfl | hNested
+    · simp [singleProgram, haltLabel, stackProgram, PartrecToTM2.tr_ret_halt, TM2to1.tr,
+        TM2to1.trNormal, TM1.stmts₁, loadThenReturn] at hStmt
+    · change label ∈ TM2to1.trStmts₁ (.load (fun _ => none) .halt) at hNested
+      simpa [TM2to1.trStmts₁] using hNested
+
+private theorem actual_depends : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), ToPartrec.Code.tail, ToPartrec.Code.zero', ?_⟩
+  change support ToPartrec.Code.tail ≠ support ToPartrec.Code.zero'
+  intro same
+  exact zero_not_mem (same ▸ tail_mem)
+
+noncomputable def family : Registration arena (type_of% @source_support) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@source_support, erased, rejected_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased rejected_fails
+  dependence := actual_depends
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@source_support) (Realization signature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagUniversalSource.source_support.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagUniversalSource.SourceSupport.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ u => support u) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagUniversalSource
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SourceSupport
+
 end Reg.D5.S0.Computability.WordNetwork.BiTagUniversalSource
