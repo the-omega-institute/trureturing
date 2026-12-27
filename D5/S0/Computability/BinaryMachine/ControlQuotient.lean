@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Computability/BinaryMachine/ControlQuotient
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S0/Rewriting/TypedSKSharedLoop.loop_run; instance=D5/S0/Rewriting/TypedSKSharedLoop.certificate
    digest: Checked finite control quotients preserve the complete tape observation at every fuel. -/
 
 import D5.S0.Computability.BinaryMachine.Machine
