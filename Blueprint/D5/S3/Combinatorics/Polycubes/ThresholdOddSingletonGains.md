@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A covering pair cannot tie opposite-parity threshold winners that each have one private axis at odd radius.
+At odd radius, two covering anchors cannot tie two threshold witnesses of the opposite parity when each witness has one private axis.
 
 The repeated-row pair cost forces both witness sizes to equal |K|+g+1. If the shared witness axes all lie in one anchor, the cost bound forces both private axes outside that anchor. If the gains split, the sum of the two anchor capacities equals twice the global lower bound. The parity of the anchor sizes rules out equality and forces one capacity strictly below the bound. A weight-dominating exchange then produces a forbidden third incomparable minimal winner.
 
