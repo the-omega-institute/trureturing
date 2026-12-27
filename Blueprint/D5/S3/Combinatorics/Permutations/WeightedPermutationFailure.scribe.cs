@@ -37,7 +37,7 @@ internal sealed class WeightedPermutationFailureDocument : IScribeDocumentDefini
             Describe.Lean(DescribeId.Create("weighted-pool-failures"),
                 DeclarationHandle.Create(Owner + "pool_failure_bound"), H("Failure count in a restricted pool"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("If the first row's self-weight is at most its cross-weight, each unordered exchange pair wholly present in any pool forces at least one failure among the two queries at its two assignments. Each assignment belongs to at most one exchange pair, so counting these failures with their query row gives at least the number of pairs."))),
+                Blocks(Paragraph(Text("For two distinct query rows with nondecreasing weight maps, if the first row's self-weight is at most its cross-weight, each unordered exchange pair wholly present in any pool forces at least one failure among the two queries at its two assignments. Each assignment belongs to at most one exchange pair, so counting these failures with their query row gives at least the number of pairs."))),
                 DescribeRole.Theorem)),
         []));
 }
