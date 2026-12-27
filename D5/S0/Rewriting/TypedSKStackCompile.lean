@@ -255,9 +255,8 @@ theorem syntaxFrameMachine_word_halt (input : List Bool) :
         some (.inr (b, WordNetwork.encodeTape tape)) ∧
       (WordNetwork.encodeTape tape).size ≤ input.length + 2 * time := by
   obtain ⟨out, h⟩ := syntaxFrameMachine_total input
-  have fits : (StackCompile.compile syntaxFrameMachine).states + 1 ≤ 4096 := by
-    rw [syntaxFrameMachine_state_count]
-    decide
+  have fits : (StackCompile.compile syntaxFrameMachine).states + 1 ≤ 4096 :=
+    (fitsStateWord syntaxFrameMachine).mpr (by decide +kernel)
   obtain ⟨time, tape, bound, halt, _, size⟩ := run_word_network syntaxFrameMachine
     (16 * input.length + 8) input fits out h
   exact ⟨time, tape, out.1, bound, halt, size⟩

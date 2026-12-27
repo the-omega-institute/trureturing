@@ -291,11 +291,6 @@ private theorem frame_set_input (input next context types : List Bool) :
   funext i
   fin_cases i <;> rfl
 
-private theorem frame_set_type (input context types next : List Bool) :
-    StackMachine.set (frame input context types) 2 next = frame input context next := by
-  funext i
-  fin_cases i <;> rfl
-
 theorem header_walk (a b c : Bool) (input context types : List Bool) :
     Walk (phaseEntry .header) (frame (a :: b :: c :: input) context types) 3
       (phaseEntry (headerTarget a b c)) (frame input context types) := by

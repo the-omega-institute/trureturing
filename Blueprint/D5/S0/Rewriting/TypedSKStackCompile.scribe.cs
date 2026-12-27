@@ -42,9 +42,10 @@ internal sealed class TypedSKStackCompileDocument : IScribeDocumentDefinition
                 + "equality checks require separate instructions."),
             Result("syntax-frame-total", "syntaxFrameMachine_total",
                 "Bound the time of the framing pass",
-                "Each input instruction consumes a bit or reaches an earlier control label. "
-                + "Every other continuing instruction decreases a fixed rank of its label. "
-                + "Together they give a halting bound of sixteen times the bit count plus eight."),
+                "Each continuing instruction consumes an input bit or decreases a fixed rank of its control label. "
+                + "The rank is at most fourteen. Sixteen times the remaining bit count plus the rank "
+                + "decreases at every continuing instruction. Its initial value is sixteen times "
+                + "the input bit count plus six, so sixteen times that count plus eight suffices."),
             Result("syntax-frame-word-halt", "syntaxFrameMachine_word_halt",
                 "Run the framing pass on the word tape",
                 "Both complete and incomplete syntax bring the compiled word program to a real "

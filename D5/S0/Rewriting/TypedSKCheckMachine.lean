@@ -554,9 +554,6 @@ private theorem grammar_component (input : List Bool)
 
 private def malformedLabel (q : Fin 4) : Fin (states + 1) := place .malformed q
 
-private theorem malformed_entry :
-    stateIndex (entry .malformed) = malformedLabel 0 := rfl
-
 private theorem malformed_code (q : Fin 4) :
     virtualProgram.code (malformedLabel q) =
       let ops : Vector (StackProgram.Op Stacks (Fin (states + 1))) 4 := #v[
