@@ -10,6 +10,10 @@ import D5.S3.Combinatorics.Polycubes.ThresholdTenTick
 import D5.S3.Combinatorics.Polycubes.ThresholdTwoGainPrivateRows
 import D5.S3.Combinatorics.Polycubes.ThresholdOddSingletonGains
 
+import Batteries.Tactic.OpenPrivate
+
+/-! The grouped floor at odd radius through eleven extra axes. -/
+
 open Finset
 open D5.S3.Combinatorics.Polycubes
 open IntervalThresholdObstruction ThresholdPairCarriers IntervalRowFiber ThresholdComplementRows
@@ -19,6 +23,8 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Polycubes.ThresholdElevenTick
 
 open ThresholdPairOptima ThresholdExtendedTick ThresholdRelaxedTick IntervalGroupedScore GroupedFillTick ThresholdCoveringOneGain ThresholdCoveringTwoGain ThresholdTenTick ThresholdTwoGainPrivateRows ThresholdOddSingletonGains
+
+open private ten_axis_exclusion from D5.S3.Combinatorics.Polycubes.ThresholdTenTick
 
 private theorem radius_plus_eleven_carrier_count {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     {A B C D : Finset (Fin k)} (radius : 3 ≤ r) (odd : r % 2 = 1) (width : k = r + 11)
@@ -80,15 +86,15 @@ private theorem radius_plus_eleven_carrier_count {k r : ℕ} {w : Fin k → ℕ}
   · rw [iTwo, Nat.mul_two] at total
     exact Or.inr (Or.inl ⟨iTwo, by omega⟩)
   have iThree : I = 3 := by omega
-  rw [iThree, Nat.mul_comm (r+1) 3,
-    show 3 * (r+1) = r+r+r+3 by omega] at total
+  rw [iThree, Nat.mul_comm (r + 1) 3,
+    show 3 * (r + 1) = r + r + r + 3 by omega] at total
   exact Or.inr (Or.inr ⟨iThree,by omega,by omega,by omega⟩)
 
 private theorem nested_eleven_excluded {k n r : ℕ} {w : Fin k → ℕ} {q target : ℕ}
-    (rows : Fin (n+1) → Finset (Fin k))
+    (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    (width : k = r+11) (radius : 3 ≤ r) (odd : r % 2 = 1)
+    (width : k = r + 11) (radius : 3 ≤ r) (odd : r % 2 = 1)
     (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
       target ≤ carrierCost r S T)
     {A B C D : Finset (Fin k)}
@@ -153,7 +159,7 @@ private theorem nested_eleven_excluded {k n r : ℕ} {w : Fin k → ℕ} {q targ
       change ((A ∩ C) \ K) ∪ K = A ∩ C at h
       rw [ht,singleton_union] at h
       exact h.symm
-    have reached : carrierCost r A C = k+r*K.card := by
+    have reached : carrierCost r A C = k + r * K.card := by
       rw [costAC,← costBD]
       simp [carrierCost,cover,K]
     exact covering_one_gain_excludes_opposite_optima rows complete bound
@@ -166,16 +172,16 @@ private theorem nested_eleven_excluded {k n r : ℕ} {w : Fin k → ℕ} {q targ
       change ((A ∩ C) \ K) ∪ K = A ∩ C at h
       rw [eq,insert_union,singleton_union] at h
       exact h.symm
-    have small (p : (A \ C).card + (C \ A).card = 2) (newWidth : k = K.card+2*r+4) : False := by
-      have aSize : A.card = K.card+3 := by omega
-      have cSize : C.card = K.card+3 := by omega
-      have coeff : (r+1)*K.card = r*K.card+K.card := by rw [Nat.add_mul,Nat.one_mul]
+    have small (p : (A \ C).card + (C \ A).card = 2) (newWidth : k = K.card + 2 * r + 4) : False := by
+      have aSize : A.card = K.card + 3 := by omega
+      have cSize : C.card = K.card + 3 := by omega
+      have coeff : (r + 1) * K.card = r * K.card + K.card := by rw [Nat.add_mul,Nat.one_mul]
       refine covering_two_gains_with_singleton_private_parts rows complete bound
         rfl cover newWidth radius odd ?_ tK xK tx meet aSize cSize
         (by rwa [← aSize]) mA mB mC mD
       intro U V mU mV
       have h := lower U V mU mV
-      change (r+1)*K.card+2*r+4 ≤ carrierCost r U V
+      change (r + 1) * K.card + 2 * r + 4 ≤ carrierCost r U V
       rw [coeff]
       omega
     have meetSize : (A ∩ C).card = K.card + 2 := by omega
@@ -185,7 +191,7 @@ private theorem nested_eleven_excluded {k n r : ℕ} {w : Fin k → ℕ} {q targ
     have gap := card_sdiff_add_card_eq_card unions
     rw [card_pair_optima_of_nested_carriers unions intersections.subset tied,cover,
       card_univ,Fintype.card_fin,two,Nat.mul_two] at gap
-    change r+r+(A ∪ C).card = k at gap
+    change r + r + (A ∪ C).card = k at gap
     have countAC := card_union_add_card_inter A C
     rcases branch with ⟨rThree,⟨short,coreFour⟩ | ⟨four,coreTwo⟩ | ⟨six,coreEmpty⟩⟩ |
         ⟨rFive,⟨short,coreTwo⟩ | ⟨four,coreEmpty⟩⟩ | ⟨rSeven,short,coreEmpty⟩
@@ -204,17 +210,17 @@ private theorem nested_eleven_excluded {k n r : ℕ} {w : Fin k → ℕ} {q targ
       (by omega) (by omega) (by omega) (by omega) (by omega) bOpp dOpp lower
 
 private theorem eleven_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q target : ℕ)
-    (rows : Fin (n+1) → Finset (Fin k))
+    (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T)
-    (width : k ≤ r+11) (radius : 3 ≤ r) (odd : r % 2 = 1)
+    (width : k ≤ r + 11) (radius : 3 ≤ r) (odd : r % 2 = 1)
     (opt : ∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D) : False := by
-  by_cases earlier : k ≤ r+10
+  by_cases earlier : k ≤ r + 10
   · exact ten_axis_exclusion w q target rows complete bound minimum earlier radius odd opt
-  have eq : k = r+11 := by omega
+  have eq : k = r + 11 := by omega
   have lower := lower_bound_for_opposite_parity_minimal_winner_pairs
-    (lower := r+12) w q target rows complete bound minimum opt radius odd
+    (lower := r + 12) w q target rows complete bound minimum opt radius odd
     (fun _ _ _ _ witness distinct unions intersections =>
       (nested_eleven_excluded rows complete bound eq radius odd minimum witness distinct unions intersections).elim)
   omega

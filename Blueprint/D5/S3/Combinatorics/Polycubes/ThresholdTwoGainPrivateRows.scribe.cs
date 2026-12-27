@@ -24,6 +24,7 @@ internal sealed class ThresholdTwoGainPrivateRowsDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("Use the same covering anchors, shared core, distinct gains, pair-cost lower bound and parity premises. The total witness size is 2|K|+10 and the width is |K|+2r+8. For odd 3≤r≤5, pairing a witness against both anchors excludes a witness with only one private axis. The remaining size splits use either a balanced short witness or two equal-sized witnesses. The two-change order rules out the extra incomparable row in each case."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoveringExchanges")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdBalancedPrivateRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber"))

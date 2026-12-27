@@ -11,11 +11,6 @@ internal sealed class ThresholdCoveringTwoGainDocument : IScribeDocumentDefiniti
         "Covering anchors exclude a two-axis gain when each witness has a single private axis.",
         H("Two gains with singleton private parts"),
         Blocks(
-            Describe.Lean(DescribeId.Create("winning-replacement"),
-                DeclarationHandle.Create(Module + ".winning_replacement"),
-                H("Replacing an axis by one of greater or equal weight"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In a winning row, replace an axis by an absent axis whose weight is at least as large. The sum of weights still meets the threshold."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("covering-two-gains-with-singleton-private-parts"),
                 DeclarationHandle.Create(Module + ".covering_two_gains_with_singleton_private_parts"),
                 H("Two gains with a single private axis per row"),

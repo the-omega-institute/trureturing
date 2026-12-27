@@ -9,6 +9,10 @@
 import D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 import D5.S3.Combinatorics.Polycubes.ThresholdCoveringTwoGain
 
+import Batteries.Tactic.OpenPrivate
+
+/-! Covering exchanges with singleton private parts at odd radius. -/
+
 open Finset
 open D5.S3.Combinatorics.Polycubes
 open IntervalThresholdObstruction ThresholdPairCarriers IntervalRowFiber ThresholdComplementRows
@@ -19,8 +23,11 @@ namespace D5.S3.Combinatorics.Polycubes.ThresholdOddSingletonGains
 
 open ThresholdCoveringExchanges ThresholdCoveringTwoGain
 
+open private carrierCost_of_sizes from D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
+open private winning_replacement from D5.S3.Combinatorics.Polycubes.ThresholdCoveringTwoGain
+
 private theorem split_gains_with_singleton_private_parts_at_odd_radius {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    (rows : Fin (n+1) → Finset (Fin k))
+    (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K L : Finset (Fin k)} {t x a c : Fin k}
@@ -32,8 +39,8 @@ private theorem split_gains_with_singleton_private_parts_at_odd_radius {k n r : 
     (aB : a ∈ B) (cB : c ∈ B)
     (tB : t ∈ B) (tD : t ∉ D) (tL : t ∈ L) (xD : x ∈ D) (xB : x ∉ B) (xL : x ∈ L)
     (positive : 1 ≤ r)
-    (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → k+r*K.card ≤ carrierCost r U V)
-    (capacity : B.card + (L.card+1) + (r-1)*((L ∩ B).card) < k+r*K.card) :
+    (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → k + r * K.card ≤ carrierCost r U V)
+    (capacity : B.card + (L.card + 1) + (r - 1) * ((L ∩ B).card) < k + r * K.card) :
     False := by
   classical
   have tx : t ≠ x := fun e => xB (e ▸ tB)
@@ -103,7 +110,7 @@ private theorem split_gains_with_singleton_private_parts_at_odd_radius {k n r : 
       rw [card_insert_of_notMem (fun h => xB (mem_of_mem_erase h)),card_erase_of_mem tB] at count
       omega
     have retained {P : Finset (Fin k)} {u : Fin k}
-        (pEq : P = insert u L) (pSize : P.card = L.card+1) (mP : minimalWinner w q P) :
+        (pEq : P = insert u L) (pSize : P.card = L.card + 1) (mP : minimalWinner w q P) :
         u ∈ W := by
       by_contra away
       have left : W ∩ P ⊆ insert x ((L ∩ B).erase t) := by
@@ -120,7 +127,7 @@ private theorem split_gains_with_singleton_private_parts_at_odd_radius {k n r : 
       have pos := card_pos.mpr ⟨t,mem_inter.mpr ⟨tL,tB⟩⟩
       rw [Nat.sub_add_cancel pos] at hi
       rw [carrierCost_of_sizes positive] at cost
-      have mul := Nat.mul_le_mul_left (r-1) hi
+      have mul := Nat.mul_le_mul_left (r - 1) hi
       omega
     have aW := retained aEq (by rw [aEq,card_insert_of_notMem aL]) mA
     have cW := retained cEq (by rw [cEq,card_insert_of_notMem cL]) mC
@@ -136,18 +143,18 @@ private theorem split_gains_with_singleton_private_parts_at_odd_radius {k n r : 
       (outside xB xC noX) (inside cB cC (notPrivate cB cL))
 
 private theorem same_anchor_gains_with_singleton_private_parts_at_odd_radius {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    (rows : Fin (n+1) → Finset (Fin k))
+    (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K L : Finset (Fin k)} {a c : Fin k}
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (core : B ∩ D = K) (cover : B ∪ D = univ) (common : K ⊆ L)
-    (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → k+r*K.card ≤ carrierCost r U V)
+    (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → k + r * K.card ≤ carrierCost r U V)
     (meet : A ∩ C = L) (lB : L ⊆ B) (gain : K.card < L.card)
-    (belowCut : (r+1)*L.card < k+r*K.card)
+    (belowCut : (r + 1) * L.card < k + r * K.card)
     (aEq : A = insert a L) (cEq : C = insert c L)
-    (dSize : K.card+3 ≤ D.card)
+    (dSize : K.card + 3 ≤ D.card)
     (aB : a ∉ B) (cB : c ∉ B) : False := by
   classical
   have aA : a ∈ A := aEq.symm ▸ mem_insert_self _ _
@@ -159,9 +166,9 @@ private theorem same_anchor_gains_with_singleton_private_parts_at_odd_radius {k 
     obtain ⟨W,sub,mW⟩ := minimal_inside win
     have tiny := (card_le_card sub).trans small
     have low := minimum W W mW mW
-    change k+r*K.card ≤ carrierCost r W W at low
+    change k + r * K.card ≤ carrierCost r W W at low
     simp only [carrierCost,union_self,inter_self] at low
-    have scaled := Nat.mul_le_mul_left (r+1) tiny
+    have scaled := Nat.mul_le_mul_left (r + 1) tiny
     simp only [Nat.add_mul,Nat.one_mul] at scaled belowCut
     omega
   obtain ⟨t,tL,tNe⟩ : ∃ t ∈ L, t ∉ K := by
@@ -209,7 +216,7 @@ private theorem same_anchor_gains_with_singleton_private_parts_at_odd_radius {k 
   have cNoL : c ∉ L := fun h => cB (lB h)
   let X := insert d L
   by_cases wins : winning w q X
-  · have sx : X.card = L.card+1 := by dsimp [X]; rw [card_insert_of_notMem dL]
+  · have sx : X.card = L.card + 1 := by dsimp [X]; rw [card_insert_of_notMem dL]
     have mX : minimalWinner w q X := ⟨wins, fun P proper => noSmall (by have h := card_lt_card proper; omega)⟩
     have dX : d ∈ X := mem_insert_self _ _
     exact close mX (fun i hi => mem_insert_of_mem (common hi)) (outside aB aA (by simp [X,da.symm,aNoL]))
@@ -273,35 +280,35 @@ private theorem same_anchor_gains_with_singleton_private_parts_at_odd_radius {k 
     exact close mW gW (inside uB uW uA) (inside tB tA tW) (inside uB uW uC) (inside tB tC tW)
 
 theorem covering_gains_with_singleton_private_parts_odd_radius_excluded {k n g r : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    (rows : Fin (n+1) → Finset (Fin k))
+    (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
     {A B C D K L : Finset (Fin k)}
     (mA : minimalWinner w q A) (mB : minimalWinner w q B)
     (mC : minimalWinner w q C) (mD : minimalWinner w q D)
     (core : B ∩ D = K) (cover : B ∪ D = univ)
-    (meet : A ∩ C = L) (lSize : L.card = K.card+g) (common : K ⊆ L) (width : k = K.card+(r+1)*g+2) (enoughGains : 2 ≤ g) (radius : 3 ≤ r) (odd : r % 2 = 1)
-    (total : A.card+C.card = 2*(K.card+g+1))
+    (meet : A ∩ C = L) (lSize : L.card = K.card + g) (common : K ⊆ L) (width : k = K.card + (r + 1) * g + 2) (enoughGains : 2 ≤ g) (radius : 3 ≤ r) (odd : r % 2 = 1)
+    (total : A.card + C.card = 2 * (K.card + g + 1))
     (bOdd : B.card % 2 ≠ A.card % 2) (dOdd : D.card % 2 ≠ A.card % 2)
-    (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → k+r*K.card ≤ carrierCost r U V) : False := by
+    (minimum : ∀ U V, minimalWinner w q U → minimalWinner w q V → k + r * K.card ≤ carrierCost r U V) : False := by
   classical
   have positive : 1 ≤ r := by omega
-  have rStep : r-1+1 = r := Nat.sub_add_cancel positive
-  have belowCut : (r+1)*L.card < k+r*K.card := by
+  have rStep : r - 1 + 1 = r := Nat.sub_add_cancel positive
+  have belowCut : (r + 1) * L.card < k + r * K.card := by
     rw [lSize,Nat.mul_add,Nat.add_mul,Nat.one_mul]
     omega
-  have noSmall {T : Finset (Fin k)} (mT : minimalWinner w q T) : K.card+g+1 ≤ T.card := by
+  have noSmall {T : Finset (Fin k)} (mT : minimalWinner w q T) : K.card + g + 1 ≤ T.card := by
     have cost := minimum T T mT mT
     simp only [carrierCost,union_self,inter_self] at cost
     have greater : L.card < T.card := by
       by_contra! h
-      have scaled := Nat.mul_le_mul_left (r+1) h
+      have scaled := Nat.mul_le_mul_left (r + 1) h
       simp only [Nat.add_mul,Nat.one_mul] at scaled belowCut
       omega
     omega
-  have aSize : A.card = K.card+g+1 := by have pa := noSmall mA; have pc := noSmall mC; omega
-  have cSize : C.card = K.card+g+1 := by omega
-  have decompose {P : Finset (Fin k)} (sub : L ⊆ P) (sz : P.card = K.card+g+1) :
+  have aSize : A.card = K.card + g + 1 := by have pa := noSmall mA; have pc := noSmall mC; omega
+  have cSize : C.card = K.card + g + 1 := by omega
+  have decompose {P : Finset (Fin k)} (sub : L ⊆ P) (sz : P.card = K.card + g + 1) :
       ∃ u, u ∉ L ∧ P = insert u L := by
     have add := card_sdiff_add_card_eq_card sub
     obtain ⟨u,e⟩ := card_eq_one.mp (show (P \ L).card = 1 by omega)
@@ -314,10 +321,10 @@ theorem covering_gains_with_singleton_private_parts_odd_radius_excluded {k n g r
   have bLarge := noSmall mB
   have dLarge := noSmall mD
   have qFull {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ)
-      (bOdd : B.card % 2 ≠ A.card % 2) (dLarge : K.card+g+1 ≤ D.card)
+      (bOdd : B.card % 2 ≠ A.card % 2) (dLarge : K.card + g + 1 ≤ D.card)
       (mB : minimalWinner w q B) (mD : minimalWinner w q D) (lB : L ⊆ B) : False := by
     have outside {P : Finset (Fin k)} {p : Fin k} (pEq : P = insert p L)
-        (pSize : P.card = K.card+g+1) (mP : minimalWinner w q P) : p ∉ B := by
+        (pSize : P.card = K.card + g + 1) (mP : minimalWinner w q P) : p ∉ B := by
       intro h
       have sub : P ⊆ B := pEq.symm ▸ insert_subset_iff.mpr ⟨h,lB⟩
       have same := minimal_same_of_subset mB sub mP.1
@@ -330,11 +337,11 @@ theorem covering_gains_with_singleton_private_parts_odd_radius_excluded {k n g r
   · exact qFull core cover bOdd dLarge mB mD allB
   by_cases allD : L ⊆ D
   · exact qFull (by rwa [inter_comm D B]) (by rwa [union_comm D B]) dOdd bLarge mD mB allD
-  have anchorTotal : B.card + D.card = k+K.card := by
+  have anchorTotal : B.card + D.card = k + K.card := by
     have counts := card_union_add_card_inter B D
     rw [core,cover,card_univ,Fintype.card_fin] at counts
     omega
-  have parts : (L ∩ B).card + (L ∩ D).card = 2*K.card+g := by
+  have parts : (L ∩ B).card + (L ∩ D).card = 2 * K.card + g := by
     have all : (L ∩ B) ∪ (L ∩ D) = L := by rw [← inter_union_distrib_left, cover, inter_univ]
     have shared : (L ∩ B) ∩ (L ∩ D) = K := by
       ext i
@@ -350,10 +357,10 @@ theorem covering_gains_with_singleton_private_parts_odd_radius_excluded {k n g r
     omega
   have each {B D : Finset (Fin k)} (core : B ∩ D = K) (cover : B ∪ D = univ)
       (mB : minimalWinner w q B) (mD : minimalWinner w q D)
-      (notAllB : ¬ L ⊆ B) (notAllD : ¬ L ⊆ D) (tight : B.card+(K.card+g+1)+(r-1)*(L ∩ B).card < k+r*K.card) :
+      (notAllB : ¬ L ⊆ B) (notAllD : ¬ L ⊆ D) (tight : B.card + (K.card + g + 1) + (r - 1) * (L ∩ B).card < k + r * K.card) :
       False := by
     have privateInB {P : Finset (Fin k)} {u : Fin k}
-        (pEq : P = insert u L) (pSize : P.card = K.card+g+1) (mP : minimalWinner w q P) : u ∈ B := by
+        (pEq : P = insert u L) (pSize : P.card = K.card + g + 1) (mP : minimalWinner w q P) : u ∈ B := by
       by_contra uB
       have sub : P ∩ B ⊆ L ∩ B := by
         intro i hi
@@ -364,7 +371,7 @@ theorem covering_gains_with_singleton_private_parts_odd_radius_excluded {k n g r
       have cap := card_le_card sub
       have low := minimum P B mP mB
       rw [carrierCost_of_sizes positive] at low
-      have scaled := Nat.mul_le_mul_left (r-1) cap
+      have scaled := Nat.mul_le_mul_left (r - 1) cap
       omega
     obtain ⟨t,tL,tD⟩ : ∃ i ∈ L, i ∉ D := by
       by_contra! all
@@ -378,34 +385,34 @@ theorem covering_gains_with_singleton_private_parts_odd_radius_excluded {k n g r
       core cover common meet aEq cEq aL cL (privateInB aEq aSize mA)
       (privateInB cEq cSize mC) tB tD tL xD xB xL positive minimum (by simpa only [lSize] using tight)
   have sumIntersections :
-      (r-1)*(L ∩ B).card+(r-1)*(L ∩ D).card = (r-1)*(2*K.card+g) := by
+      (r - 1) * (L ∩ B).card + (r - 1) * (L ∩ D).card = (r - 1) * (2 * K.card + g) := by
     rw [← Nat.mul_add,parts]
-  have atCore : (r-1)*(2*K.card)+2*K.card = 2*(r*K.card) := by
-    have merged : (r-1)*K.card+K.card = r*K.card := by
+  have atCore : (r - 1) * (2 * K.card) + 2 * K.card = 2 * (r * K.card) := by
+    have merged : (r - 1) * K.card + K.card = r * K.card := by
       calc
-        _ = (r-1+1)*K.card := by rw [Nat.add_mul,Nat.one_mul]
+        _ = (r - 1 + 1) * K.card := by rw [Nat.add_mul,Nat.one_mul]
         _ = _ := by rw [rStep]
     rw [Nat.mul_left_comm,← Nat.mul_add,merged]
-  have atGains : (r-1)*g+2*g = (r+1)*g := by
+  have atGains : (r - 1) * g + 2 * g = (r + 1) * g := by
     rw [← Nat.add_mul]
-    have h : r-1+2 = r+1 := by omega
+    have h : r - 1 + 2 = r + 1 := by omega
     rw [h]
   rw [Nat.mul_add] at sumIntersections
   have bothSum :
-      B.card+(K.card+g+1)+(r-1)*(L ∩ B).card +
-      (D.card+(K.card+g+1)+(r-1)*(L ∩ D).card) = 2*(k+r*K.card) := by omega
-  have predEven : (r-1) % 2 = 0 := by omega
-  have productEven : (r+1)*g % 2 = 0 := by
-    have even : (r+1) % 2 = 0 := by omega
+      B.card + (K.card + g + 1) + (r - 1) * (L ∩ B).card +
+      (D.card + (K.card + g + 1) + (r - 1) * (L ∩ D).card) = 2 * (k + r * K.card) := by omega
+  have predEven : (r - 1) % 2 = 0 := by omega
+  have productEven : (r + 1) * g % 2 = 0 := by
+    have even : (r + 1) % 2 = 0 := by omega
     simp [Nat.mul_mod,even]
-  have coreParity : (r*K.card) % 2 = K.card % 2 := by
+  have coreParity : (r * K.card) % 2 = K.card % 2 := by
     rw [Nat.mul_mod,odd,one_mul,Nat.mod_mod]
-  have floorEven : (k+r*K.card) % 2 = 0 := by omega
-  have capacityOdd : (B.card+(K.card+g+1)+(r-1)*(L ∩ B).card) % 2 = 1 := by
-    have extraEven : ((r-1)*(L ∩ B).card) % 2 = 0 := by simp [Nat.mul_mod,predEven]
+  have floorEven : (k + r * K.card) % 2 = 0 := by omega
+  have capacityOdd : (B.card + (K.card + g + 1) + (r - 1) * (L ∩ B).card) % 2 = 1 := by
+    have extraEven : ((r - 1) * (L ∩ B).card) % 2 = 0 := by simp [Nat.mul_mod,predEven]
     omega
-  have oneSmall : B.card+(K.card+g+1)+(r-1)*(L ∩ B).card < k+r*K.card ∨
-      D.card+(K.card+g+1)+(r-1)*(L ∩ D).card < k+r*K.card := by omega
+  have oneSmall : B.card + (K.card + g + 1) + (r - 1) * (L ∩ B).card < k + r * K.card ∨
+      D.card + (K.card + g + 1) + (r - 1) * (L ∩ D).card < k + r * K.card := by omega
   rcases oneSmall with smallB | smallD
   · exact each core cover mB mD allB allD smallB
   · exact each (by rwa [inter_comm D B]) (by rwa [union_comm D B]) mD mB allD allB smallD

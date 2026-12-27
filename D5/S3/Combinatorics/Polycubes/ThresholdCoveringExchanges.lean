@@ -15,7 +15,7 @@ namespace D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 open Finset
 open IntervalThresholdObstruction IntervalRowFiber ThresholdPairCarriers ThresholdComplementRows
 
-theorem carrierCost_of_sizes {k r : ℕ} (positive : 1 ≤ r)
+private theorem carrierCost_of_sizes {k r : ℕ} (positive : 1 ≤ r)
     (S T : Finset (Fin k)) :
     carrierCost r S T = S.card + T.card + (r-1) * (S ∩ T).card := by
   have total := card_union_add_card_inter S T

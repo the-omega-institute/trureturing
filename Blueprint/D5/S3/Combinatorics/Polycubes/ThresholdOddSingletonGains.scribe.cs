@@ -11,7 +11,7 @@ internal sealed class ThresholdOddSingletonGainsDocument : IScribeDocumentDefini
         "A covering pair cannot tie opposite-parity threshold winners that each have one private axis at odd radius.",
         H("Singleton private parts with multiple gains"),
         Blocks(
-            Paragraph(Text("The repeated-row pair cost forces both witness sizes to equal |K|+g+1. If the shared witness axes all lie in one anchor, the cost bound forces both private axes outside that anchor. If the gains split, the sum of the two anchor capacities forces one below the global lower bound. A weight-dominating exchange then produces a forbidden third incomparable minimal winner.")),
+            Paragraph(Text("The repeated-row pair cost forces both witness sizes to equal |K|+g+1. If the shared witness axes all lie in one anchor, the cost bound forces both private axes outside that anchor. If the gains split, the sum of the two anchor capacities equals twice the global lower bound. The parity of the anchor sizes rules out equality and forces one capacity strictly below the bound. A weight-dominating exchange then produces a forbidden third incomparable minimal winner.")),
             Describe.Lean(DescribeId.Create("covering-gains-with-singleton-private-parts-odd-radius-excluded"),
                 DeclarationHandle.Create(Module + ".covering_gains_with_singleton_private_parts_odd_radius_excluded"),
                 H("Odd-radius exclusion with one private axis per witness"),
