@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.Polycubes.ThresholdOddRadiusTick
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! The exact grouped floor readout at every odd radius at least three. -/
+/-! The exact grouped floor readout at every odd radius. -/
 
 set_option autoImplicit false
 
@@ -32,7 +32,7 @@ private abbrev arena : Arena where
     {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M)
     (_ : Function.Surjective rows) (_ : ∀ S, S ∈ M ↔ minimalWinner w q S)
     (_ : ∀ g, (changes (groupMember rows) g).card ≤ 2)
-    (_ : 3 ≤ r) (_ : r % 2 = 1),
+    (_ : r % 2 = 1),
     ∃ s : ℝ, IsGreatest (realScores M r rows) s ∧
       T.readout () () (rectangleTick D r M rows)
         (some (⌊(2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + s) / 2⌋.toNat))
@@ -55,7 +55,7 @@ private theorem rejects_empty_readout : ¬ arena.Law emptyReadout := by
   have bound (g : ↥(groups cover)) : (changes (groupMember rows) g).card ≤ 2 :=
     (Finset.card_le_univ _).trans (by simp)
   obtain ⟨_, _, impossible⟩ := law (r := 3) weights 0 0 rows complete minimal bound
-    (by decide) (by decide)
+    (by decide)
   exact impossible
 
 def groupedFloorFamily : Registration arena (type_of% @threshold_equal_floored_tick_at_odd_radius) where
@@ -96,7 +96,7 @@ def groupedRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "fn", "fn"]
+        "body", "body", "body", "body", "body", "arg", "body", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

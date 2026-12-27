@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Finset.Card]
    utility: none
-   digest: Threshold winners determine the grouped tick at every odd radius at least three. -/
+   digest: Threshold winners determine the grouped tick at every odd radius. -/
 
 import D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 import D5.S3.Combinatorics.Polycubes.ThresholdCoveringOneGain
@@ -677,27 +677,37 @@ private theorem odd_radius_axis_exclusion {k n r : ℕ} (w : Fin k → ℕ) (q t
       (fun _ _ _ _ witness distinct unions nested => (reject witness distinct unions nested).elim)
     omega
 
-/-- The real grouped maximum gives the same floored tick at every odd radius at least three. -/
+/-- The real grouped maximum gives the same floored tick at every odd radius. -/
 theorem threshold_equal_floored_tick_at_odd_radius {k m r : ℕ}
     (w : Fin k → ℕ) (q D : ℕ)
     {M : Finset (Finset (Fin k))} (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
     (threshold : ∀ S, S ∈ M ↔ minimalWinner w q S)
     (bound : ∀ g, (changes (groupMember rows) g).card ≤ 2)
-    (radius : 3 ≤ r) (odd : r % 2 = 1) :
+    (odd : r % 2 = 1) :
     ∃ s : ℝ, IsGreatest (realScores M r rows) s ∧
       rectangleTick D r M rows = some (⌊(2 * ((r : ℝ) + 1) * D - (k : ℝ) * r + s) / 2⌋.toNat) := by
   apply threshold_equal_floored_tick_of_pair_exclusion w q D rows onto threshold bound odd
   intro target minimum opt
-  let R i := (rows i).val
-  have complete (S : Finset (Fin k)) : minimalWinner w q S ↔ ∃ i, R i = S := by
-    rw [← threshold]
-    constructor
-    · intro h
-      obtain ⟨i, hi⟩ := onto ⟨S, h⟩
-      exact ⟨i, congrArg Subtype.val hi⟩
-    · rintro ⟨i, rfl⟩
-      exact (rows i).property
-  exact odd_radius_axis_exclusion w q target R complete (axis_changes_of_group_changes rows bound)
-    minimum radius odd opt
+  by_cases one : r = 1
+  · subst r
+    obtain ⟨A, B, C, E, mA, mB, mC, mE, costAC, costBE, acPar, bePar, abPar⟩ := opt
+    have a := minimum A A mA mA
+    have b := minimum B B mB mB
+    have c := minimum C C mC mC
+    have e := minimum E E mE mE
+    simp only [carrierCost_of_sizes (by decide : 1 ≤ 1), Nat.sub_self, zero_mul, Nat.add_zero]
+      at a b c e costAC costBE
+    omega
+  · let R i := (rows i).val
+    have complete (S : Finset (Fin k)) : minimalWinner w q S ↔ ∃ i, R i = S := by
+      rw [← threshold]
+      constructor
+      · intro h
+        obtain ⟨i, hi⟩ := onto ⟨S, h⟩
+        exact ⟨i, congrArg Subtype.val hi⟩
+      · rintro ⟨i, rfl⟩
+        exact (rows i).property
+    exact odd_radius_axis_exclusion w q target R complete (axis_changes_of_group_changes rows bound)
+      minimum (by omega) odd opt
 
 end D5.S3.Combinatorics.Polycubes.ThresholdOddRadiusTick
