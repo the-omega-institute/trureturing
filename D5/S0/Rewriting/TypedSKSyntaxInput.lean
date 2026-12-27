@@ -454,12 +454,12 @@ private theorem accepting_frame_step (token : Token) (frames next : List SyntaxF
   have enough : packetCost token < fuel := by
     by_contra notEnough
     have acceptShort := accepted_then accept (Nat.le_of_not_gt notEnough)
-    have none : fromFrameState (packetCost token) 0 (putToken token tail) (frameMarks frames) = none := by
-      have exhausted := consumes_frame_step token frames next step 0 tail
-      rw [Nat.zero_add] at exhausted
-      exact exhausted
+    have exhausted : fromFrameState (packetCost token) 0 (putToken token tail) (frameMarks frames) = none := by
+      have replay := consumes_frame_step token frames next step 0 tail
+      rw [Nat.zero_add] at replay
+      exact replay
     unfold accepted at acceptShort
-    rw [none] at acceptShort
+    rw [exhausted] at acceptShort
     change (none : Option Bool) = some true at acceptShort
     cases acceptShort
   refine ⟨fuel - packetCost token, ?_, ?_⟩
@@ -660,9 +660,12 @@ private theorem preflight_join (input : Bits) (time : Nat) (decision : Bool)
       final 0 = input ∧ StackFrame.pull framingRegisters final = output := by
   have compiled : StackMachine.run (StackProgram.compile framingProgram (StackProgram.Encoding.fin 36))
       time ⟨0, frameSlots input []⟩ = some (decision, output) := by
-    let observe (code : Fin 37 → StackMachine.Instruction 1 36) :=
+    let observe (code : Fin 37 → StackMachine.Instruction 1 36) :
+        Option (Bool × StackMachine.Registers 1) :=
       StackMachine.run ⟨1, 36, 0, code⟩ time ⟨0, frameSlots input []⟩
-    exact (congrArg observe framingProgram_code).trans ran
+    have same := congrArg observe framingProgram_code
+    change observe syntaxFrameMachine.code = some (decision, output) at ran
+    exact same.trans ran
   have framed : StackProgram.run framingProgram time 0 (frameSlots input []) = some (decision, output) :=
     (StackProgram.compile_run framingProgram (StackProgram.Encoding.fin 36) time 0 _).symm.trans compiled
   obtain ⟨steps, fits, step⟩ := StackProgram.run_exists_exec framingProgram time 0 _ _ framed
