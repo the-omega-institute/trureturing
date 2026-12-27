@@ -1,6 +1,5 @@
 """Pin a protected dev commit for this publication and its retries."""
 
-import argparse
 import hashlib
 import json
 import os
@@ -275,21 +274,21 @@ def release_sources(tip, marker, refs):
 
 
 def published_source(kind, *, tip=None, include_legacy=False):
+    """Find the most recent compiler publication on protected dev."""
     marker = marker_source(kind)
     refs = publication_refs(kind)
     if not refs:
         return None
     tip = tip or protected_tip("dev")
-    suffix = "-report" if kind == "report" else ""
     for source in release_sources(tip, marker, refs):
-        assets = exact_release(PREFIX + source + suffix, source, refs[source])
+        assets = exact_release(PREFIX + source, source, refs[source])
         status = index_status(kind, source, assets, marker)
         if status == "published" or (include_legacy and status == "legacy"):
             return source
     return None
 
 
-def pin(*, published=None, skip_published=None, select_compiler=None):
+def pin(*, select_compiler):
     run = os.environ["GITHUB_RUN_ID"]
     name = "generation-pin-" + run
     directory = Path(os.environ["RUNNER_TEMP"]) / "pin"
@@ -303,7 +302,7 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
     prior = [artifact for artifact in artifacts if artifact["name"] == name]
     if len(prior) > 1 or any(artifact["expired"] for artifact in prior):
         raise ValueError("expected a single unexpired source pin")
-    tip = None if published else protected_tip("dev")
+    tip = protected_tip("dev")
     if not prior and retry:
         if artifacts or any(job["name"] in ("pin", "publish / pin") and job["conclusion"] == "success"
                             and not any(step["name"] == SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
@@ -311,30 +310,23 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
                             for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
                             for job in page["jobs"]):
             raise ValueError("successful earlier work has lost its source pin")
-    if not prior and select_compiler:
+    if not prior:
         workflow_source = os.environ["GITHUB_WORKFLOW_SHA"]
         if workflow_source != tip:
             print(f"Skipping queued compiler workflow {workflow_source}; protected dev is {tip}", flush=True)
             with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
                 print("source=\nupload=false\nsuperseded=true\nskipped_unpinned=true", file=output)
             return
-    marker = None
-    if skip_published:
-        marker = (published_source("compiler", tip=tip, include_legacy=True)
-                  if skip_published == "compiler" else marker_source(skip_published))
-    selected = select_compiler(tip, marker) if select_compiler else tip
+    marker = published_source("compiler", tip=tip, include_legacy=True)
+    selected = select_compiler(tip, marker)
     if prior:
         gh_read("run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", name, "--dir", str(directory))
         source = file.read_text().strip()
     else:
-        source = published_source(published) if published else selected
-        if source is None:
-            with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-                print("source=\nupload=false", file=output)
-            return
+        source = selected
     if len(source) != 40 or any(ch not in "0123456789abcdef" for ch in source):
         raise ValueError("invalid pinned commit")
-    if tip is not None and source != tip:
+    if source != tip:
         ancestor = api(f"compare/{source}...{tip}?per_page=1")["merge_base_commit"]["sha"]
         if ancestor != source:
             raise ValueError("pinned source is outside protected dev history")
@@ -342,8 +334,8 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
     if marker and marker != source:
         status = api(f"compare/{marker}...{source}?per_page=1")["status"]
         if status not in ("ahead", "behind"):
-            raise ValueError(f"{skip_published} marker and pinned source have incompatible histories: {status}")
-    if prior and select_compiler and source != selected and source != marker:
+            raise ValueError(f"compiler marker and pinned source have incompatible histories: {status}")
+    if prior and source != selected and source != marker:
         # This run's earlier jobs and workers already consume its immutable pin.
         print(f"Skipping prior compiler pin {source}; next publication source is {selected}", flush=True)
         with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
@@ -357,11 +349,3 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
             print("already_published=true", file=output)
         elif status == "behind":
             print("superseded=true", file=output)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--published", choices=("compiler", "report"), help="pin the upstream publication")
-    parser.add_argument("--skip-published", choices=("compiler", "report"), help="reuse the current publication")
-    args = parser.parse_args()
-    pin(published=args.published, skip_published=args.skip_published)

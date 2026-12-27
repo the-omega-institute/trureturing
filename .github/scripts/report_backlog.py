@@ -213,7 +213,7 @@ def matched_writer(row):
     raise ValueError("invalid compiler writer decision")
 
 
-def matching_parent(source, *saved_runs):
+def matching_parent(source, saved_run=None):
     """Find the current attempt that owns a pending source, with an optional saved run ID."""
     def read_run(run):
         row = pin.api(f"actions/runs/{run}")
@@ -223,9 +223,8 @@ def matching_parent(source, *saved_runs):
         return row
 
     runs = dict.fromkeys(positive_id(row["id"]) for row in active_compiler_runs())
-    for run in saved_runs:
-        if run is not None:
-            runs[positive_id(run)] = None
+    if saved_run is not None:
+        runs[positive_id(saved_run)] = None
     ended = None
     for run in runs:
         read_run(run)
@@ -282,7 +281,7 @@ def compiler_source(tip, marker):
     return tip
 
 
-def select_backlog(*, parent_run=None):
+def select_backlog():
     """Return Actions outputs for the oldest outstanding publication, if any."""
     outputs = dict(source="", pending_source="", pending_reason="", parent_run="", parent_attempt="", parent_active="")
     marker = pin.marker_source("report")
@@ -319,7 +318,7 @@ def select_backlog(*, parent_run=None):
         if saved is not None:
             saved_run = positive_id(saved["run"])
             positive_id(saved["attempt"])
-        parent = matching_parent(source, saved_run, parent_run)
+        parent = matching_parent(source, saved_run)
         if native:
             reason = phase_query("pending", [compiler, [saved_run, saved["attempt"]] if saved else None,
                                  [parent["id"], parent["run_attempt"], parent["status"],
@@ -342,22 +341,8 @@ def select_backlog(*, parent_run=None):
     return outputs
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--parent-run", type=int, help="saved compiler run ID to check for a pending report")
-    mode.add_argument("--pin-compiler", action="store_true", help="pin the next compiler publication")
-    args = parser.parse_args()
-    if args.pin_compiler:
-        pin.pin(skip_published="compiler", select_compiler=compiler_source)
-        return
-    result = select_backlog(parent_run=args.parent_run)
-    if os.environ.get("GITHUB_OUTPUT"):
-        outputs(**result)
-    else:
-        for name, value in result.items():
-            print(f"{name}={value}")
-
-
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pin-compiler", action="store_true", required=True, help="pin the next compiler publication")
+    parser.parse_args()
+    pin.pin(select_compiler=compiler_source)
