@@ -247,8 +247,7 @@ private theorem native_bounded (u : ToPartrec.Code) :
     Bounded (BiTagUniversalSource.sourceMachine u) (nativeStart u) := by
   letI : Inhabited Λ' := ⟨trNormal u .halt⟩
   refine ⟨BiTagUniversalSource.support u, ?_⟩
-  have support := TM1to0.tr_supports BiTagUniversalSource.singleProgram
-    (TM2to1.tr_supports BiTagUniversalSource.stackProgram (PartrecToTM2.tr_supports u Cont'.halt))
+  have support := BiTagUniversalSource.source_support u
   exact ⟨support.1, fun hq transition => support.2 transition hq⟩
 
 /-- Discover a closed list by reading the actual native table with all

@@ -35,7 +35,7 @@ theorem exact_query (program : PartrecCode) (argument : Nat) :
   change (Part.some argument).bind program.eval = program.eval argument
   exact Part.bind_some argument program.eval
 
-private theorem fixed_code : ∃ u : ToPartrec.Code, Universal u := by
+theorem fixed_code : ∃ u : ToPartrec.Code, Universal u := by
   have evaluator : Partrec (fun e => (Nat.Partrec.Code.ofNatCode e).eval 0) :=
     Nat.Partrec.Code.eval_part.comp
       ((Computable.ofNat PartrecCode).of_eq (fun _ => rfl)) (Computable.const 0)
@@ -75,7 +75,7 @@ noncomputable def support (u : ToPartrec.Code) : Finset NativeLabel :=
   letI := stackStart u
   TM1to0.trStmts singleProgram (TM2to1.trSupp stackProgram (codeSupp u Cont'.halt))
 
-private theorem source_support (u : ToPartrec.Code) :
+theorem source_support (u : ToPartrec.Code) :
     letI := stackStart u
     TM0.Supports (sourceMachine u) (support u : Set NativeLabel) := by
   letI := stackStart u

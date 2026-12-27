@@ -261,17 +261,7 @@ private abbrev arena : Arena where
 
 private theorem rejected_fails : ¬ arena.Law FullTrack.rejected := by
   intro law
-  -- The intervention must fail on an actual universal code. Establish its
-  -- existence from the pinned compiler's Partrec interface.
-  have evaluator : Partrec (fun e => (Nat.Partrec.Code.ofNatCode e).eval 0) :=
-    Nat.Partrec.Code.eval_part.comp
-      ((Computable.ofNat PartrecCode).of_eq (fun _ => rfl)) (Computable.const 0)
-  obtain ⟨u, eval⟩ := ToPartrec.Code.exists_code (Nat.Partrec'.part_iff₁.mpr evaluator)
-  have universal : Universal u := by
-    intro e
-    have singleton : (pure : Nat → List Nat) = List.singleton := funext List.pure_def
-    simpa only [List.Vector.head, singleton, Part.map_eq_map] using
-      eval (⟨[e], rfl⟩ : List.Vector Nat 1)
+  obtain ⟨u, universal⟩ := fixed_code
   have bad := law universal (query Nat.Partrec.Code.zero 0)
   change (evaluate u (query Nat.Partrec.Code.zero 0)).map
       (fun _ => ListBlank.mk []) =
@@ -335,5 +325,84 @@ noncomputable def registration :
   options := #[]
 
 end NativeTrack
+
+
+namespace UniversalCode
+
+private abbrev signature := Reg.Support.SingleDependentReadout.signature
+  Unit (fun _ => ToPartrec.Code) (fun _ => ToPartrec.Code)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ u => u) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => ToPartrec.Code.zero') (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∃ u : ToPartrec.Code, Universal (R.readout () () u)
+
+private theorem rejected_fails : ¬ arena.Law erased := by
+  rintro ⟨_, counterexample⟩
+  have evaluated := counterexample (query Nat.Partrec.Code.succ 0)
+  change ToPartrec.Code.zero'.eval [query Nat.Partrec.Code.succ 0] =
+    List.singleton <$> (Nat.Partrec.Code.ofNatCode (query Nat.Partrec.Code.succ 0)).eval 0
+    at evaluated
+  rw [exact_query] at evaluated
+  simp only [ToPartrec.Code.zero'_eval, Part.pure_eq_some] at evaluated
+  change Part.some (0 :: [query Nat.Partrec.Code.succ 0]) =
+    Part.some (List.singleton (1 : Nat)) at evaluated
+  have unequal : (0 : Nat) = 1 :=
+    congrArg List.headI (Part.some_injective evaluated)
+  cases unequal
+
+private theorem actual_depends : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), ToPartrec.Code.zero', ToPartrec.Code.succ, ?_⟩
+  change ToPartrec.Code.zero' ≠ ToPartrec.Code.succ
+  intro same
+  cases same
+
+def family : Registration arena (type_of% @fixed_code) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨fixed_code, erased, rejected_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased rejected_fails
+  dependence := actual_depends
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@fixed_code) (Realization signature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagUniversalSource.fixed_code.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagUniversalSource.UniversalCode.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ u => u) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagUniversalSource
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end UniversalCode
 
 end Reg.D5.S0.Computability.WordNetwork.BiTagUniversalSource

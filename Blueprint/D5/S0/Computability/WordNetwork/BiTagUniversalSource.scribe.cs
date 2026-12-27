@@ -30,7 +30,13 @@ internal sealed class BiTagUniversalSourceDocument : IScribeDocumentDefinition
                 "For every list code satisfying the universal evaluation law and every natural "
                 + "query number, the partial native evaluation projected to the main track "
                 + "equals the reversed, terminated binary encoding of the decoded numerical "
-                + "program evaluated at zero. Definedness agrees on the whole domain."))));
+                + "program evaluated at zero. Definedness agrees on the whole domain."),
+            Theorem("source_support", "The translated control support is closed",
+                "For every list code, its compiled single-tape machine starts in the specified finite set. "
+                + "From any label in the set, a defined transition on any scanned symbol stays in it."),
+            Theorem("fixed_code", "A fixed list code evaluates all numerical queries",
+                "There exists one list code whose partial evaluation on each singleton numeric query "
+                + "is exactly the singleton result of the decoded numerical program evaluated at zero."))));
 
     private static DocumentBlock Theorem(string name, string title, string prose) =>
         Describe.Lean(

@@ -95,15 +95,6 @@ private theorem exact_eval (p : PartrecCode) (x : Nat) :
     t.map BiTagUniversalSource.mainTrack) native).trans
       observed
 
-/-- Every translation satisfies the chosen source loader's domain. It
-has a nonempty word and an initial right tape that decodes to that word. -/
-theorem translate_admitted (p : PartrecCode) (x : Nat) :
-    2 ≤ controlSize + 2 ∧ (translate p x).afterTag ≠ [] ∧
-    BiTagSource.loadInitial (translate p x) = some (BiTagInput.load (translate p x)) ∧
-    BiTagSource.decodeRight alphabetSize (controlSize + 2) (BiTagInput.load (translate p x)).tape.right =
-      some ([], (initial p x).state, (initial p x).ring) :=
-  BiTagSourceAdapter.admitted_input productions (initial p x)
-
 /-- Partial evaluation and actual terminating bi-tag runs have exactly
 the same values. The value is decoded solely from the resulting tape. -/
 theorem source_value_iff (p : PartrecCode) (x value : Nat) :
