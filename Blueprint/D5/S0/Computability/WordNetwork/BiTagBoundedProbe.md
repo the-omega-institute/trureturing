@@ -34,4 +34,5 @@ The same hypothesis on the bounded body makes the assembled search program a uni
 
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagBoundedProbe.interpreter_correct`
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagBoundedProbe.probe_spec`
+- Dependency: [D5/S0/Computability/WordNetwork/BiTagCodePrimitives](BiTagCodePrimitives.md)
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagUniversalSearch](BiTagUniversalSearch.md)
