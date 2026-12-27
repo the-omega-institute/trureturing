@@ -489,3 +489,9 @@ theorem single_outside_axis_exchange_excluded {k n r : ℕ}
 
 
 end D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
+
+namespace D5.S3.Combinatorics.Polycubes
+
+export ThresholdCoveringExchanges (carrierCost_of_sizes)
+
+end D5.S3.Combinatorics.Polycubes
