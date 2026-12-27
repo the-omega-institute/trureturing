@@ -2,8 +2,8 @@
    generality: G
    mirror-B: D5/B/S3/ConceptDynamics/TargetRisk/CoordinateRecoveryDomain
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   utility: none
    anchors: []
+   utility: none
    digest: Sharp finite Cartesian domain size for labels recovered from every coordinate. -/
 
 import Mathlib.Data.Fintype.BigOperators
