@@ -6,7 +6,7 @@
    utility: none
    digest: Three row-pair minima determine the real and grid optima with one exceptional pattern. -/
 
-import D5.S3.Combinatorics.Polycubes.IntervalHeightDual
+import D5.S3.Combinatorics.Polycubes.ThresholdRelaxedTick
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
 
 set_option autoImplicit false
@@ -15,16 +15,13 @@ open Finset
 open D5.S3.Combinatorics.Polycubes.IntervalHeightDual
 open D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
+open ThresholdRelaxedTick.PairBounds
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima
 
 section
 
 variable {G : Type} [Fintype G] {m : ℕ}
-
-def realPairCost (B : Matrix (Fin (m + 1)) G ℤ) (d : Fin (m + 1) → ℝ)
-    (c : G → ℝ) (i j : Fin (m + 1)) : ℝ :=
-  d i + d j + ∑ g, if B i g = 0 ∧ B j g = 0 then c g else 0
 
 private theorem real_exceptional_slice_pair_iff
     (B : Matrix (Fin (m + 1)) G ℤ)
@@ -35,24 +32,19 @@ private theorem real_exceptional_slice_pair_iff
     (∃ (t : ℝ) (x : G → ℝ), (∀ g, 0 ≤ x g ∧ x g ≤ c g) ∧
       (∀ i, t + ∑ g, (B i g : ℝ) * x g ≤ d i - u i * z) ∧
       S ≤ 2 * t + (∑ g, x g) + z) ↔
-    (∀ i j, S ≤ realPairCost B d c i j + (1 - u i - u j) * z) := by
+    (∀ i j, S ≤ pairPrice B d c (i, j) + (1 - u i - u j) * z) := by
   constructor
   · rintro ⟨t, x, box, rows, score⟩ i j
-    have cap (g : G) : x g - (B i g : ℝ) * x g - (B j g : ℝ) * x g ≤
-        if B i g = 0 ∧ B j g = 0 then c g else 0 := by
-      obtain ⟨lo, hi⟩ := box g
-      rcases bit i g with h | h <;> rcases bit j g with k | k <;>
-        simp [h, k] <;> linarith
-    have h := sum_le_sum (fun g (_ : g ∈ univ) => cap g)
-    simp only [sum_sub_distrib] at h
-    unfold realPairCost
-    nlinarith [rows i, rows j]
+    have bound := pair_price_bounds B (fun i => d i - u i * z) c bit box rows (i, j)
+    unfold pairPrice at bound ⊢
+    dsimp only at bound
+    nlinarith
   · intro bound
     obtain ⟨t, x, i, j, box, rows, optimum, _⟩ :=
       height_pair_of_intervals B bit interval (fun i => d i - u i * z) c pos
     refine ⟨t, x, box, rows, ?_⟩
     have h := bound i j
-    unfold realPairCost at h
+    unfold pairPrice at h
     nlinarith
 
 private theorem integer_exceptional_slice_pair_iff
@@ -64,7 +56,7 @@ private theorem integer_exceptional_slice_pair_iff
     (∃ (t : ℤ) (x : G → ℤ), (∀ g, 0 ≤ x g ∧ x g ≤ c g) ∧
       (∀ i, t + ∑ g, B i g * x g ≤ d i - u i * z) ∧
       S ≤ 2 * t + (∑ g, x g) + z) ↔
-    (∀ i j, (S : ℝ) ≤ realPairCost B (fun k => d k) (fun g => c g) i j +
+    (∀ i j, (S : ℝ) ≤ pairPrice B (fun k => d k) (fun g => c g) (i, j) +
       (1 - (u i : ℝ) - (u j : ℝ)) * (z : ℝ)) := by
   have real_iff := real_exceptional_slice_pair_iff B bit interval
     (fun k => (d k : ℝ)) (fun g => (c g : ℝ)) (fun g => by exact_mod_cast pos g)
@@ -109,7 +101,7 @@ private theorem integer_exceptional_score_pair_iff
     (∃ x : G → ℤ, (∀ g, 0 ≤ x g ∧ x g ≤ c g) ∧
       ∀ i, q ≤ a i + (∑ g, x g) + z - 2 * ((∑ g, B i g * x g) + u i * z)) ↔
     (∃ e ∈ ({0, 1} : Finset ℤ), ∀ i j, (q - e : ℤ) ≤
-      realPairCost B (fun k => (((a k - e) / 2 : ℤ) : ℝ)) (fun g => c g) i j +
+      pairPrice B (fun k => (((a k - e) / 2 : ℤ) : ℝ)) (fun g => c g) (i, j) +
         (1 - (u i : ℝ) - (u j : ℝ)) * (z : ℝ)) := by
   have pair (e : ℤ) := integer_exceptional_slice_pair_iff B bit interval
     (fun i => (a i - e) / 2) c pos u z (q - e)
@@ -141,7 +133,7 @@ private theorem real_exceptional_score_pair_iff
     (u : Fin (m + 1) → ℝ) (z q : ℝ) :
     (∃ x : G → ℝ, (∀ g, 0 ≤ x g ∧ x g ≤ c g) ∧
       ∀ i, q ≤ a i + (∑ g, x g) + z - 2 * ((∑ g, (B i g : ℝ) * x g) + u i * z)) ↔
-    (∀ i j, q ≤ realPairCost B (fun k => a k / 2) c i j + (1 - u i - u j) * z) := by
+    (∀ i j, q ≤ pairPrice B (fun k => a k / 2) c (i, j) + (1 - u i - u j) * z) := by
   rw [← real_exceptional_slice_pair_iff B bit interval (fun k => a k / 2) c pos u z q]
   constructor
   · rintro ⟨x, box, rows⟩
@@ -295,7 +287,7 @@ private theorem grouped_integer_pair_threshold {k m r : ℕ}
     achieves (groupedBest M r rows) (2 * q + p) ↔
       ∃ z : ℤ, 0 ≤ z ∧ z ≤ cap exception ∧
         ∃ e ∈ ({0, 1} : Finset ℤ), ∀ i j, (q - e : ℤ) ≤
-          realPairCost B (fun l => (((a l - e) / 2 : ℤ) : ℝ)) (fun g => cap g.val) i j +
+          pairPrice B (fun l => (((a l - e) / 2 : ℤ) : ℝ)) (fun g => cap g.val) (i, j) +
             (1 - (u i : ℝ) - (u j : ℝ)) * (z : ℝ) := by
   intro member off cap O p a B u
   have normalized := grouped_threshold_iff_normalized (r := r) M rows complete q
@@ -330,7 +322,7 @@ private theorem grouped_real_pair_threshold {k m r : ℕ}
     let u := fun i => opposedCol member i exception
     2 * q + (p : ℝ) ∈ realScores M r rows ↔
       ∃ z : ℝ, 0 ≤ z ∧ z ≤ (cap exception : ℝ) ∧
-        ∀ i j, q ≤ realPairCost B (fun l => (a l : ℝ) / 2) (fun g => cap g.val) i j +
+        ∀ i j, q ≤ pairPrice B (fun l => (a l : ℝ) / 2) (fun g => cap g.val) (i, j) +
           (1 - (u i : ℝ) - (u j : ℝ)) * z := by
   intro member off cap O p a B u
   have normalized := real_threshold_iff_normalized (r := r) M rows q
@@ -527,14 +519,14 @@ theorem grouped_real_optimum_one_exception {k m r : ℕ}
     let B : Matrix (Fin (m + 1)) {g : ↥(groups M) // g ≠ exception} ℤ :=
       fun i g => opposedCol member i g.val
     let u : Fin (m + 1) → Bool := fun i => decide (member i exception ≠ member 0 exception)
-    let A := realPairCost B (fun l => (a l : ℝ) / 2) (fun g => cap g.val)
+    let A := fun i j => pairPrice B (fun l => (a l : ℝ) / 2) (fun g => cap g.val) (i, j)
     ∃ L N R : ℝ, IsLeast (pairCostsWithBits A u false false) L ∧
       IsLeast (pairCostsWithBits A u false true) N ∧ IsLeast (pairCostsWithBits A u true true) R ∧
       IsGreatest (realScores M r rows)
         (2 * min N (min (L + (cap exception : ℝ)) (min R ((L + R) / 2))) + (p : ℝ)) := by
   intro member off cap O p a B u A
   have symm (i j : Fin (m + 1)) : A i j = A j i := by
-    unfold A realPairCost
+    unfold A pairPrice
     rw [add_comm ((a i : ℝ) / 2) ((a j : ℝ) / 2)]
     simp only [and_comm]
   have colorEq (i : Fin (m + 1)) : (opposedCol member i exception : ℝ) =
@@ -576,8 +568,8 @@ private theorem integerPairCost_cast {G : Type} [Fintype G] {m : ℕ}
     (B : Matrix (Fin (m + 1)) G ℤ) (d : Fin (m + 1) → ℤ) (c : G → ℤ)
     (i j : Fin (m + 1)) :
     (integerPairCost B d c i j : ℝ) =
-      realPairCost B (fun l => (d l : ℝ)) (fun g => (c g : ℝ)) i j := by
-  unfold integerPairCost realPairCost
+      pairPrice B (fun l => (d l : ℝ)) (fun g => (c g : ℝ)) (i, j) := by
+  unfold integerPairCost pairPrice
   push_cast
   rfl
 
@@ -633,8 +625,8 @@ theorem grouped_integer_optimum_one_exception {k m r : ℕ}
     have h := grouped_integer_pair_threshold (r := r) M rows complete exception regular q
     dsimp only at h
     have hcast (e : ℤ) (i j : Fin (m + 1)) :
-        (A e i j : ℝ) = realPairCost B (fun l => (((a l - e) / 2 : ℤ) : ℝ))
-          (fun g => cap g.val) i j := integerPairCost_cast B _ _ _ _
+        (A e i j : ℝ) = pairPrice B (fun l => (((a l - e) / 2 : ℤ) : ℝ))
+          (fun g => cap g.val) (i, j) := integerPairCost_cast B _ _ _ _
     rw [h]
     constructor
     · rintro ⟨z, lo, hi, e, he, row⟩

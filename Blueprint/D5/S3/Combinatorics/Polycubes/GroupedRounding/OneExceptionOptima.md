@@ -42,3 +42,4 @@ These formulas determine the two grouped optima. For an odd-radius natural-thres
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OneExceptionOptima.grouped_real_optimum_one_exception`
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalGroupedScore](../IntervalGroupedScore.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalHeightDual](../IntervalHeightDual.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/ThresholdRelaxedTick](../ThresholdRelaxedTick.md)

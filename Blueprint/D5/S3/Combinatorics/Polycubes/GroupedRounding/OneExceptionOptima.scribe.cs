@@ -31,6 +31,7 @@ internal sealed class OneExceptionOptimaDocument : IScribeDocumentDefinition
             Paragraph(Text("These formulas determine the two grouped optima. For an odd-radius natural-threshold cover with mixed offset residues, compare their difference to two score points to decide whether the real-score floor can exceed the grid tick, with the wall-free rectangle and exact tick hypotheses in force."))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "IntervalGroupedScore")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "IntervalHeightDual"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "IntervalHeightDual")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "ThresholdRelaxedTick"))
         ]));
 }

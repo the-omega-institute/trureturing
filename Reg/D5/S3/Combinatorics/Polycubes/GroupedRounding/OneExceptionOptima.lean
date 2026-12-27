@@ -11,6 +11,7 @@ open _root_.D5.S3.Combinatorics.Polycubes
 open _root_.D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
+open ThresholdRelaxedTick.PairBounds
 open LeanInformationAudit
 
 
@@ -75,7 +76,7 @@ private abbrev realArena : Arena where
     let B : Matrix (Fin (m + 1)) {g : ↥(groups M) // g ≠ exception} ℤ :=
       fun i g => opposedCol member i g.val
     let u : Fin (m + 1) → Bool := fun i => decide (member i exception ≠ member 0 exception)
-    let A := realPairCost B (fun l => (a l : ℝ) / 2) (fun g => cap g.val)
+    let A := fun i j => pairPrice B (fun l => (a l : ℝ) / 2) (fun g => cap g.val) (i, j)
     ∃ L N R : ℝ, IsLeast (pairCostsWithBits A u false false) L ∧
       IsLeast (pairCostsWithBits A u false true) N ∧ IsLeast (pairCostsWithBits A u true true) R ∧
       IsGreatest (realScores M r rows)
