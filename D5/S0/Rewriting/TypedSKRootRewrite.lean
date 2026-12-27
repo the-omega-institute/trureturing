@@ -115,26 +115,29 @@ private theorem load_src {d : Fin 5} (h0 : d ≠ 0) (r : Registers 4) (x y p : W
 private theorem load_dst {d : Fin 5} (h4 : d ≠ 4) (r : Registers 4) (x y p : Word) :
     buf d r x y p d = y := by simp [buf, h4]
 
+private theorem set_apply {n : Nat} (r : Registers n) (k j : Fin (n + 1)) (value : Word) :
+    set r k value j = if j = k then value else r j := rfl
+
 private theorem store_src {d : Fin 5} (h0 : d ≠ 0) (r : Registers 4) (x y p z : Word) :
     set (buf d r x y p) 0 z = buf d r z y p := by
   funext j
   by_cases a : j = 0
   · subst j
-    simp [buf, h0.symm]
-  · simp [buf, set, a]
+    simp [buf, set_apply, h0.symm]
+  · simp [buf, set_apply, a]
 
 private theorem store_dst {d : Fin 5} (h4 : d ≠ 4) (r : Registers 4) (x y p z : Word) :
     set (buf d r x y p) d z = buf d r x z p := by
   funext j
   by_cases a : j = d
   · subst j
-    simp [buf, h4]
-  · simp [buf, set, a]
+    simp [buf, set_apply, h4]
+  · simp [buf, set_apply, a]
 
 private theorem store_marks (d : Fin 5) (r : Registers 4) (x y p z : Word) :
     set (buf d r x y p) 4 z = buf d r x y z := by
   funext j
-  by_cases a : j = 4 <;> simp [buf, set, a]
+  by_cases a : j = 4 <;> simp [buf, set_apply, a]
 
 private theorem bit {d : Fin 5} (h0 : d ≠ 0) (h4 : d ≠ 4)
     (r : Registers 4) (q z o next : Fin 25) (b : Bool)
@@ -366,27 +369,27 @@ def entry (r : Redex) : Config machine :=
 private theorem set_slot0 (x y z u v a : Word) :
     set (slots x y z u v) 0 a = slots a y z u v := by
   funext j
-  by_cases h : j = 0 <;> simp [set, slots, h]
+  by_cases h : j = 0 <;> simp [set_apply, slots, h]
 
 private theorem set_slot1 (x y z u v a : Word) :
     set (slots x y z u v) 1 a = slots x a z u v := by
   funext j
-  by_cases h : j = 1 <;> simp [set, slots, h]
+  by_cases h : j = 1 <;> simp [set_apply, slots, h]
 
 private theorem set_slot2 (x y z u v a : Word) :
     set (slots x y z u v) 2 a = slots x y a u v := by
   funext j
-  by_cases h : j = 2 <;> simp [set, slots, h]
+  by_cases h : j = 2 <;> simp [set_apply, slots, h]
 
 private theorem set_slot3 (x y z u v a : Word) :
     set (slots x y z u v) 3 a = slots x y z a v := by
   funext j
-  by_cases h : j = 3 <;> simp [set, slots, h]
+  by_cases h : j = 3 <;> simp [set_apply, slots, h]
 
 private theorem set_slot4 (x y z u v a : Word) :
     set (slots x y z u v) 4 a = slots x y z u a := by
   funext j
-  by_cases h : j = 4 <;> simp [set, slots, h]
+  by_cases h : j = 4 <;> simp [set_apply, slots, h]
 
 private theorem skip_step (q next : Fin 5)
     (op : skipHeader.code.code q = .pop 0 4 next next)
