@@ -610,3 +610,9 @@ theorem lower_bound_for_opposite_parity_minimal_winner_pairs {k n r lower : ℕ}
       minimum A B C D opt (by omega) odd) existsOptima hr nested
 
 end D5.S3.Combinatorics.Polycubes.ThresholdPairOptima
+
+namespace D5.S3.Combinatorics.Polycubes
+
+export _root_.D5.S3.Combinatorics.Polycubes.ThresholdPairOptima (mixed_cost_higher)
+
+end D5.S3.Combinatorics.Polycubes
