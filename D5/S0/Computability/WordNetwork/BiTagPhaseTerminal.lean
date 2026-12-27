@@ -7,6 +7,8 @@
    digest: Execute the terminal tag and preserve the full halting tape. -/
 
 import D5.S0.Computability.WordNetwork.BiTagPhaseIndexPrint
+import Lean.Elab.Tactic.Omega
+import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 

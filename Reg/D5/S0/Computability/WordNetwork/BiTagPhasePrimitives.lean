@@ -2,6 +2,7 @@ import D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
 import Reg.Support.BiTagPhase.PhaseReadouts
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Lean.Elab.Tactic.Omega
 
 set_option autoImplicit false
 

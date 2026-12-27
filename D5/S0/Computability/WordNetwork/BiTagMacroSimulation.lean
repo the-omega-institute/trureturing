@@ -6,6 +6,7 @@
    utility: none
    digest: The six-state machine preserves continuing bi-tag steps and complete terminal observations. -/
 
+import D5.S0.Computability.WordNetwork.BiTagPhaseTerminal
 import D5.S0.Computability.WordNetwork.BiTagPhases
 import D5.S0.Computability.WordNetwork.BiTagSource
 import D5.S0.Computability.WordNetwork.BiTagTerminalReadout

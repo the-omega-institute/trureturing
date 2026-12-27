@@ -7,9 +7,9 @@
    digest: Execute the selected nonterminal production and restore synchronization. -/
 
 import D5.S0.Computability.WordNetwork.BiTagPhaseRotation
-import D5.S0.Computability.WordNetwork.BiTagPhaseTerminal
 import D5.S0.Computability.WordNetwork.BiTagSource
 import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
+import Lean.Elab.Tactic.Omega
 
 set_option autoImplicit false
 

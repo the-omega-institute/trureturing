@@ -8,6 +8,7 @@
 
 import D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
 import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
+import Lean.Elab.Tactic.Omega
 
 set_option autoImplicit false
 

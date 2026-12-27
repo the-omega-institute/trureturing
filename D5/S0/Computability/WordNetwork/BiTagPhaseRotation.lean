@@ -8,6 +8,8 @@
 
 import D5.S0.Computability.WordNetwork.BiTagPhaseIndexPrint
 import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
+import Lean.Elab.Tactic.Omega
+import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 

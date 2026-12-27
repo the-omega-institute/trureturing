@@ -24,7 +24,7 @@ internal sealed class BiTagPhaseIndexPrintDocument : IScribeDocumentDefinition
             Result("action-rule-dividers", "actionRule_dividers", "Count the dividers of an action rule",
                 "A one-letter or two-letter action rule has seven separators."),
             Result("nonempty-count", "nonempty_count", "Count the dividers of intercalated rows",
-                "The count with one extra copy of the gap count is the number of rows times the common row count plus the gap count per row."),
+                "Take a nonempty list of rows, each with n separators, and a gap with k separators. Intercalating the gap between consecutive rows gives a separator count that, after adding k, equals the number of rows times (n + k)."),
             Result("sound-edge-append", "soundEdge_append", "Concatenate admissible print edges",
                 "All symbols in the concatenation are zero bits or separators if both edges satisfy that condition."),
             Result("sound-edge-cons", "soundEdge_cons", "Extend an admissible print edge",
@@ -54,9 +54,9 @@ internal sealed class BiTagPhaseIndexPrintDocument : IScribeDocumentDefinition
             Result("restored-left-join", "restoredLeft_join", "Concatenate runs in restoration order",
                 "Restoring the first group and then the second restores exactly the concatenated list of runs."),
             Result("indexed-marks", "indexedMarks", "Identify the printed encoding of indexed green rows",
-                "The reversed marks form the reversed even runs, followed by the spacer and divider count in zeros, the separator and the unchanged tail."),
+                "The printed word starts with a separator. Read the row lengths in reverse order. Each length n contributes 2n zeros followed by a separator. For s spacers and r rows, the remaining run has 2s + r + 1 zeros. A closing separator and the unchanged tail follow."),
             Result("restored-dividers", "restored_dividers", "Restore the literal green rows and their dividers",
                 "Restoring the reversed list of green run lengths recovers the separator followed by the original divided rows and left suffix."),
             Result("halt-from-dividers", "halt_from_dividers", "Read the complete halt after the final divider",
-                "For a scannable prefix, green rows and admissible data, indexing and printing run to a true halt with the exact left suffix and printed right tape."))));
+                "Start in state u1. From the head outward, the left tape contains used cells (green or blank), a separator, green rows each followed by a separator, the sentinel b, g, blank and the left suffix. The right tape begins with one b per row plus one more b, then a separator and data consisting only of b and separators. The table halts with result true and leaves only the suffix on the left. On the right it leaves a blank, two b symbols, the printed marks, the data and two final b symbols. To print the marks, prepend a blank to the covered prefix, reverse the list and map blanks to separators and green cells to b."))));
 }
