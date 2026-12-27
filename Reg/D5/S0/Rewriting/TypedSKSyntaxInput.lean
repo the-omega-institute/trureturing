@@ -41,7 +41,7 @@ private theorem frameDepends : ObservationalDependence frameSignature frameActua
 namespace FramingEncoding
 
 private abbrev readoutSignature : Signature :=
-  signature (List Ty × Term) (fun _ => Nat) (fun _ => Option (Bool × Complexity.StackMachine.Registers 1))
+  signature (Σ _ : List Ty, Term) (fun _ => Nat) (fun _ => Option (Bool × Complexity.StackMachine.Registers 1))
 
 private def actual : Realization readoutSignature :=
   realize readoutSignature (fun _ p fuel => Complexity.StackMachine.runInput syntaxFrameMachine fuel (encodeInput p.1 p.2))
@@ -53,7 +53,7 @@ private def exhausted : Realization readoutSignature :=
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (Γ : List Ty) (t : Term),
-    ∃ fuel, O.readout () (Γ, t) fuel = some (true, frameSlots [] [])
+    ∃ fuel, O.readout () ⟨Γ, t⟩ fuel = some (true, frameSlots [] [])
 
 private theorem replacement_fails : ¬ arena.Law exhausted := by
   intro law
@@ -64,7 +64,7 @@ private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
   obtain ⟨fuel, done⟩ := framing_accepts_encoding [] (.var 0)
-  refine ⟨([], .var 0), 0, fuel, ?_⟩
+  refine ⟨⟨[], .var 0⟩, 0, fuel, ?_⟩
   intro same
   change none = Complexity.StackMachine.runInput syntaxFrameMachine fuel (encodeInput [] (.var 0)) at same
   rw [done] at same
@@ -116,7 +116,7 @@ end FramingEncoding
 namespace UnaryHeader
 
 private abbrev readoutSignature : Signature :=
-  signature (Bool × Bits × Bits) (fun _ => Nat) (fun _ => Option Bool)
+  signature (Σ _ : Bool, Σ _ : Bits, Bits) (fun _ => Nat) (fun _ => Option Bool)
 
 private def actual : Realization readoutSignature :=
   realize readoutSignature
@@ -129,7 +129,7 @@ private def forged : Realization readoutSignature :=
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (variableName : Bool) (fuel : Nat) (payload frames : Bits)
-    (accepts : O.readout () (variableName, payload, frames) fuel = some true),
+    (accepts : O.readout () ⟨variableName, payload, frames⟩ fuel = some true),
     ∃ name rest remaining, payload = List.replicate name true ++ false :: rest ∧
       remaining + (name + 6) = fuel ∧
       (fromFrameState remaining 0 rest (unarySlot variableName frames)).map Prod.fst = some true
@@ -142,7 +142,7 @@ private theorem replacement_fails : ¬ arena.Law forged := by
 private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
-  refine ⟨(true, [false], [true]), 0, 30, ?_⟩
+  refine ⟨⟨true, [false], [true]⟩, 0, 30, ?_⟩
   change (fromFrameState 0 0 [false, true, false, false] [true]).map Prod.fst ≠
     (fromFrameState 30 0 [false, true, false, false] [true]).map Prod.fst
   decide +kernel
@@ -179,9 +179,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 2, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "domain", "fn", "arg"]
-      stateBinder := 1
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg", "fn", "fn", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -191,23 +191,25 @@ end UnaryHeader
 
 namespace Packet
 
+open Classical
+
 private abbrev readoutSignature : Signature :=
-  signature (Bits × Bits) (fun _ => Nat) (fun _ => Prop)
+  signature (Σ _ : Bits, Bits) (fun _ => Nat) (fun _ => Bool)
 
 private def actual : Realization readoutSignature :=
-  realize readoutSignature (fun _ p fuel => accepted fuel p.1 p.2) (fun e => nomatch e)
+  realize readoutSignature (fun _ p fuel => decide (accepted fuel p.1 p.2)) (fun e => nomatch e)
 
 private def forged : Realization readoutSignature :=
-  realize readoutSignature (fun _ _ _ => True) (fun e => nomatch e)
+  realize readoutSignature (fun _ _ _ => true) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := readoutSignature
-  Law O := ∀ (fuel : Nat) (bits frames : Bits) (accept : O.readout () (bits, frames) fuel),
+  Law O := ∀ (fuel : Nat) (bits frames : Bits) (accept : O.readout () ⟨bits, frames⟩ fuel = true),
     bits = [] ∨ ∃ token rest, bits = putToken token rest
 
 private theorem replacement_fails : ¬ arena.Law forged := by
   intro law
-  rcases law 0 [false] [] trivial with empty | ⟨token, rest, packet⟩
+  rcases law 0 [false] [] rfl with empty | ⟨token, rest, packet⟩
   · cases empty
   · have length := congrArg List.length packet
     cases token <;> simp only [putToken, List.length_cons, List.length_nil] at length <;> omega
@@ -217,21 +219,23 @@ private theorem depends : ObservationalDependence readoutSignature actual := by
   cases role
   let input := encodeInput [] (.var 0)
   obtain ⟨fuel, done⟩ := framing_accepts_encoding [] (.var 0)
-  refine ⟨(input, []), 0, fuel, ?_⟩
-  intro same
-  change accepted 0 input [] = accepted fuel input [] at same
+  refine ⟨⟨input, []⟩, 0, fuel, ?_⟩
   have positive : accepted fuel input [] := by
     unfold accepted
     change (Complexity.StackMachine.runInput syntaxFrameMachine fuel input).map Prod.fst = some true
     rw [done] <;> rfl
-  have impossible : accepted 0 input [] := Eq.mpr same positive
-  change (none : Option Bool) = some true at impossible
-  cases impossible
+  have zero : ¬ accepted 0 input [] := by
+    intro impossible
+    change (none : Option Bool) = some true at impossible
+    cases impossible
+  change decide (accepted 0 input []) ≠ decide (accepted fuel input [])
+  simp [zero, positive]
 
 def family : Registration arena (type_of% @framing_accepts_packet) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@framing_accepts_packet, forged, replacement_fails⟩
+  bridge := by simp [arena, actual, realize]
+  variation := ⟨by simpa [arena, actual, realize] using @framing_accepts_packet,
+    forged, replacement_fails⟩
   sensitivity := sensitivity arena.Law actual forged replacement_fails
   dependence := depends
 
@@ -249,7 +253,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize readoutSignature
-    (fun _ p fuel => accepted fuel p.1 p.2) (fun e => nomatch e))
+    (fun _ p fuel => decide (accepted fuel p.1 p.2)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -262,8 +266,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "body", "domain"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -328,25 +332,53 @@ end FramingExact
 
 namespace FramingMalformed
 
-private abbrev arena : Arena where
-  signature := frameSignature
-  Law O := ∀ (input : Bits) (invalid : decodeInput input = none),
-    ∃ out, O.readout () input (16 * input.length + 8) = some (false, out)
+private abbrev readoutSignature : Signature :=
+  signature Unit (fun _ => Bits) (fun _ => Option (Bool × Complexity.StackMachine.Registers 1))
 
-private theorem replacement_fails : ¬ arena.Law frameExhausted := by
+private def actual : Realization readoutSignature :=
+  realize readoutSignature
+    (fun _ _ input => Complexity.StackMachine.runInput syntaxFrameMachine (16 * input.length + 8) input)
+    (fun e => nomatch e)
+
+private def exhausted : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => none) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ (input : Bits) (invalid : decodeInput input = none),
+    ∃ out, O.readout () () input = some (false, out)
+
+private theorem replacement_fails : ¬ arena.Law exhausted := by
   intro law
   obtain ⟨_, h⟩ := law [] rfl
   cases h
 
+private theorem depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  let input := encodeInput [] (.var 0)
+  obtain ⟨badOut, bad⟩ := framing_rejects_malformed [] rfl
+  obtain ⟨fuel, good⟩ := framing_accepts_encoding [] (.var 0)
+  refine ⟨(), [], input, ?_⟩
+  intro same
+  change Complexity.StackMachine.runInput syntaxFrameMachine (16 * ([] : Bits).length + 8) [] =
+    Complexity.StackMachine.runInput syntaxFrameMachine (16 * input.length + 8) input at same
+  have rejected : Complexity.StackMachine.runInput syntaxFrameMachine (16 * input.length + 8) input =
+      some (false, badOut) := same.symm.trans bad
+  have impossible := Complexity.StackMachine.run_deterministic syntaxFrameMachine
+    (Complexity.StackMachine.initial syntaxFrameMachine input) rejected good
+  have decisions := congrArg Prod.fst impossible
+  cases decisions
+
 def family : Registration arena (type_of% @framing_rejects_malformed) where
-  actual := frameActual
+  actual := actual
   bridge := Iff.rfl
-  variation := ⟨@framing_rejects_malformed, frameExhausted, replacement_fails⟩
-  sensitivity := sensitivity arena.Law frameActual frameExhausted replacement_fails
-  dependence := frameDepends
+  variation := ⟨@framing_rejects_malformed, exhausted, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual exhausted replacement_fails
+  dependence := depends
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@framing_rejects_malformed) (Realization frameSignature) Unit Unit where
+    (@framing_rejects_malformed) (Realization readoutSignature) Unit Unit where
   unitName := `D5.S0.Rewriting.TypedSKSyntaxInput.framing_rejects_malformed.audit
   realizationName := `Reg.D5.S0.Rewriting.TypedSKSyntaxInput.FramingMalformed.family
   realizationSource := none
@@ -358,8 +390,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize frameSignature
-    (fun _ input fuel => Complexity.StackMachine.runInput syntaxFrameMachine fuel input) (fun e => nomatch e))
+  readout := some (realize readoutSignature
+    (fun _ _ input => Complexity.StackMachine.runInput syntaxFrameMachine (16 * input.length + 8) input)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -367,12 +400,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Rewriting.TypedSKSyntaxInput
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -459,7 +492,7 @@ end PreflightRun
 namespace PreflightClears
 
 private abbrev readoutSignature : Signature :=
-  signature (List Ty × Term) (fun _ => Nat) (fun _ => Option (Bool × Complexity.StackMachine.Registers 2))
+  signature (Σ _ : List Ty, Term) (fun _ => Nat) (fun _ => Option (Bool × Complexity.StackMachine.Registers 2))
 
 private def actual : Realization readoutSignature :=
   realize readoutSignature (fun _ p fuel => Complexity.StackMachine.runInput preflight fuel (encodeInput p.1 p.2))
@@ -472,7 +505,7 @@ private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (Γ : List Ty) (t : Term),
     ∃ steps, steps ≤ 21 * (encodeInput Γ t).length + 14 ∧
-      O.readout () (Γ, t) steps = some (true, preflightSlots (encodeInput Γ t) [] [])
+      O.readout () ⟨Γ, t⟩ steps = some (true, preflightSlots (encodeInput Γ t) [] [])
 
 private theorem replacement_fails : ¬ arena.Law exhausted := by
   intro law
@@ -483,7 +516,7 @@ private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
   obtain ⟨fuel, _, done⟩ := preflight_accepts_and_clears [] (.var 0)
-  refine ⟨([], .var 0), 0, fuel, ?_⟩
+  refine ⟨⟨[], .var 0⟩, 0, fuel, ?_⟩
   intro same
   change none = Complexity.StackMachine.runInput preflight fuel (encodeInput [] (.var 0)) at same
   rw [done] at same
@@ -552,6 +585,7 @@ private def exhausted : Realization readoutSignature :=
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ input : Bits,
+    let _fits : (Complexity.StackCompile.compile preflight).states + 1 ≤ 4096 := fits
     (Complexity.StackCompile.compile preflight).states + 1 = 2171 ∧
       ∃ steps tape decision, steps ≤ Complexity.StackCompile.budget preflight input.length (21 * input.length + 14) ∧
         O.readout () input steps = some (.inr (decision, WordNetwork.encodeTape tape)) ∧
