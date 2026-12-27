@@ -1,4 +1,4 @@
-"""Exercise report source handoff, exact retry ownership, and promotion boundaries."""
+"""Exercise Report readers, worker handoff, and compiler session and plan checks."""
 
 import hashlib
 import io
@@ -179,92 +179,22 @@ esac
             tool = "trureturing-compiled-judge-runtime"
             runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
                                                "--", "/usr/bin/which", tool], env=env, text=True).strip()
-        cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime,
-                                         TRURETURING_REPORT_PHASE=runtime))
+        cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime,
+                                         TRURETURING_REPORT_PLAN=runtime))
 
     def setUp(self):
         self.old, self.live = "a" * 40, "b" * 40
         self.repo = "owner/project"
-        directory = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, {
-            "RUNNER_TEMP": directory, "GITHUB_REPOSITORY": self.repo, "GITHUB_RUN_ID": "88",
-            "GITHUB_RUN_ATTEMPT": "1", "GITHUB_EVENT_NAME": "workflow_run",
-            "GITHUB_OUTPUT": str(Path(directory) / "outputs"), "GITHUB_REF": "refs/heads/dev",
-            "GITHUB_REF_PROTECTED": "true",
-            "GITHUB_WORKFLOW_REF": self.repo + "/.github/workflows/report-release-publish.yml@refs/heads/dev",
-        }))
+        self.enterContext(patch.dict(os.environ, GITHUB_REPOSITORY=self.repo))
         self.backlog = Mock()
         self.enterContext(patch.object(schedule, "backlog", self.backlog))
         self.enterContext(patch.object(schedule, "require_first_parent"))
-        self.outputs = self.enterContext(patch.object(schedule, "outputs"))
 
     def run_row(self, attempt, **changes):
         row = dict(id=42, run_attempt=attempt, status="completed", conclusion="failure",
                    head_branch="dev", path=".github/workflows/cache-release-publish.yml", event="push",
                    repository={"full_name": self.repo}, head_repository={"full_name": self.repo})
         return dict(row, **changes)
-
-    def test_verified_old_source_precedes_a_new_active_lookup_on_the_same_wake(self):
-        self.backlog.select_backlog.return_value = self.old, None
-        self.backlog.publication_status.side_effect = lambda kind, source: (
-            "staged" if kind == "report" and source == self.live else "published")
-        schedule.pin_report_phase("backlog")
-        self.outputs.assert_has_calls([call(already_published="true"), call(source=self.old, upload="true")])
-        self.backlog.active_compiler_runs.assert_not_called()
-        self.backlog.active_compiler_runs.return_value = [self.run_row(2, status="in_progress", conclusion=None)]
-        self.backlog.compiler_writer_started.return_value = True
-        self.backlog.matching_parent.return_value = self.backlog.active_compiler_runs.return_value[0]
-        with patch.object(schedule, "parent_source", return_value=self.live) as source:
-            schedule.pin_report_phase("current")
-        source.assert_called_once_with(42, 2)
-        self.backlog.matching_parent.assert_called_once_with(self.live, 42)
-        self.outputs.assert_has_calls([call(parent_run=42), call(source=self.live, upload="true")])
-
-    def test_explicit_published_backfill_uses_only_its_pinned_source(self):
-        self.enterContext(patch.dict(os.environ, REPORT_BACKFILL_SOURCE=self.old))
-        self.backlog.publication_status.return_value = "published"
-        with patch.object(schedule, "select_report") as select:
-            schedule.pin_report_phase("backlog")
-            select.assert_not_called()
-        self.outputs.assert_has_calls([call(already_published="true", cache_source=self.old),
-                                       call(source=self.old, upload="true")])
-        self.backlog.publication_status.assert_has_calls([call("compiler", self.old), call("report", self.old)])
-        self.assertEqual(json.loads(Path(os.environ["RUNNER_TEMP"], "pin/selection.json").read_text()),
-                         {"source": self.old, "parent_run": None})
-        for missing in ("compiler", "report"):
-            self.outputs.reset_mock()
-            self.backlog.publication_status.side_effect = lambda kind, source: "staged" if kind == missing else "published"
-            with self.assertRaisesRegex(ValueError, "exact " + missing):
-                schedule.pin_report_phase("backlog")
-            self.outputs.assert_not_called()
-
-    def test_pending_old_source_without_compiler_pins_work_for_the_waiter(self):
-        self.backlog.select_backlog.return_value = self.old, None
-        self.backlog.publication_status.return_value = "missing"
-        schedule.pin_report_phase("backlog")
-        self.outputs.assert_has_calls([call(cache_source=self.old), call(source=self.old, upload="true")])
-        self.assertEqual(Path(os.environ["RUNNER_TEMP"], "pin", "selection.json").read_text(),
-                         json.dumps(dict(source=self.old, parent_run=None)) + "\n")
-
-    def test_failed_compiler_keeps_source_and_run_for_the_waiter(self):
-        self.backlog.select_backlog.return_value = self.old, 42
-        self.backlog.matching_parent.return_value = self.run_row(2)
-        self.backlog.publication_status.return_value = "staged"
-        schedule.pin_report_phase("backlog")
-        self.outputs.assert_has_calls([call(cache_source=self.old, parent_run=42),
-                                       call(source=self.old, upload="true")])
-        self.backlog.active_compiler_runs.assert_not_called()
-        self.backlog.publication_status.return_value = "published"
-        schedule.pin_report_phase("backlog")
-        self.outputs.assert_called_with(source=self.old, upload="true")
-
-    def test_retry_preserves_a_successful_pin_under_the_writer(self):
-        with (patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2"),
-              patch.object(schedule, "run_artifacts", return_value=[]),
-              patch.object(schedule.pin, "api", return_value=[{"jobs": [{"name": "writer / current / pin",
-                                                                         "conclusion": "success"}]}]),
-              self.assertRaisesRegex(ValueError, "lost its source pin")):
-            schedule.pin_report_phase("current")
 
     def test_automatic_and_manual_wakes_enter_the_same_exclusive_report_job(self):
         workflows = Path(__file__).resolve().parents[1] / "workflows"
@@ -336,30 +266,21 @@ esac
                     result = subprocess.run(["bash", "-c", command], env=dict(env, LANE=lane))
                     self.assertEqual(result.returncode == 0, valid)
 
-    def test_accepted_compiler_parent_has_the_exact_repository_workflow_attempt_and_dispatch_owner(self):
+    def test_compiler_run_checks_id_repository_workflow_and_dispatch_owner(self):
         row = self.run_row(2, status="in_progress", conclusion=None)
         manual = dict(row, event="workflow_dispatch", actor=dict(login="loning"), triggering_actor=dict(login="loning"))
         with patch.object(schedule.pin, "api", return_value=manual):
-            self.assertFalse(schedule.parent_finished(42, 2))
-        for changes in (dict(run_attempt=3), dict(head_repository=dict(full_name="fork/project")),
-                        dict(head_branch="feature"), dict(path="another-workflow.yml"),
+            self.assertEqual(schedule.compiler_run(42), manual)
+        for changes in (dict(id=43), dict(repository=dict(full_name="other/project")),
+                        dict(head_repository=dict(full_name="fork/project")), dict(head_branch="feature"),
+                        dict(path="another-workflow.yml"), dict(actor=dict(login="someone")),
                         dict(triggering_actor=dict(login="someone")), dict(event="pull_request")):
             with self.subTest(changes=changes), patch.object(schedule.pin, "api", return_value=dict(manual, **changes)):
                 with self.assertRaisesRegex(ValueError, "identity or attempt"):
-                    schedule.parent_finished(42, 2)
+                    schedule.compiler_run(42)
 
     def test_protected_session_and_plan_lifetime(self):
         import report_backlog as backlog
-        self.assertEqual(backlog.phase_query("backlog", [[self.live, self.old], [self.live, self.old], None]),
-                         [self.old, self.live])
-        self.assertEqual(backlog.phase_query("pending", ["missing", [42, 2], [42, 1, "waiting", None]]), "stale")
-        self.backlog.active_compiler_runs.return_value = [self.run_row(2, id=43), self.run_row(1)]
-        self.backlog.compiler_writer_started.return_value = False
-        self.backlog.recorded_parent_source.return_value = self.live
-        with patch.object(schedule, "current_attempt", return_value=True):
-            self.assertEqual(schedule.select_report("current"), (self.live, 42))
-        self.backlog.recorded_parent_source.assert_called_once_with(42)
-        self.backlog.compiler_writer_started.assert_called_once_with(self.run_row(2, id=43))
         row = self.run_row(2, status="in_progress", conclusion=None)
         self.assertEqual(backlog.session_state(42, 2, row), "active")
         self.assertEqual(backlog.session_state(42, 1, row), "changed")
@@ -450,40 +371,6 @@ esac
             self.assertEqual([schedule.compiler_session(self.old, 42) for _ in range(4)], [None, None, None, artifact])
         self.assertEqual(plan.call_args_list, [call(42, 3), call(73, 1)])
         self.assertEqual(self.backlog.matching_parent.call_args_list, [call(self.old, 42)] * 4)
-
-    def test_first_attempt_durable_pin_avoids_job_inventory(self):
-        self.backlog.active_compiler_runs.return_value = [self.run_row(1)]
-        self.backlog.recorded_parent_source.return_value = self.live
-        with patch.object(schedule, "current_attempt", return_value=True):
-            self.assertEqual(schedule.select_report("current"), (self.live, 42))
-        self.backlog.compiler_writer_started.assert_not_called()
-
-    def test_waiting_intake_rechecks_ownership_and_stale_skip_uses_latest_publication(self):
-        self.backlog.active_compiler_runs.side_effect = [[self.run_row(2)], [self.run_row(2)], []]
-        self.backlog.compiler_writer_started.side_effect = [False, True]
-        with patch.object(schedule, "parent_source", return_value=None), \
-                patch.object(schedule.time, "sleep") as sleep, \
-                patch.object(schedule.pin, "published_source", return_value=self.old):
-            self.assertEqual(schedule.select_report("current"), (self.old, None))
-            self.assertEqual(sleep.call_count, 2)
-
-    def test_new_waiter_and_intentional_skip_yield_to_the_pinned_writer(self):
-        waiter, writer = self.run_row(2, id=43), self.run_row(2)
-        self.backlog.active_compiler_runs.return_value = [waiter, writer]
-        self.backlog.compiler_writer_started.side_effect = [False, True]
-        with patch.object(schedule, "parent_source", return_value=self.live) as source:
-            self.assertEqual(schedule.select_report("current"), (self.live, 42))
-        source.assert_called_once_with(42, 2)
-
-        self.backlog.recorded_parent_source.return_value = None
-        job = dict(name="publish / pin", run_id=42, run_attempt=1, conclusion="success",
-                   steps=[dict(name=schedule.pin.SUPERSEDED_WORKFLOW_STEP, conclusion="success")])
-        with patch.object(schedule, "parent_finished", return_value=True), \
-                patch.object(schedule.pin, "api", return_value=[dict(jobs=[job])]):
-            self.assertIsNone(schedule.parent_source(42, 1))
-            job["steps"] = []
-            with self.assertRaisesRegex(ValueError, "no source pin"):
-                schedule.parent_source(42, 1)
 
     def test_read_authenticates_plan_bytes_and_source_across_attempt_rollover(self):
         expected = dict(schema=schedule.pin.INDEX_SCHEMA, source=self.old, version=schedule.pin.PREFIX + self.old,

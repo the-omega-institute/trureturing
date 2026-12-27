@@ -34,20 +34,28 @@ jobs:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/compiler-pin/mise.toml
             /Meta/report-publisher-facts/mise.toml
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_schedule.py
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml
         with:
           version: 2026.11.12
           working_directory: Meta/report-publisher-facts
           install_args: http:trureturing-compiled-judge-runtime
           env: false
           cache: false
+          github_token: ''
+          github_job_token: ''
+      - name: Install the Report source selector
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        run: mise -C Meta/compiler-pin install http:trureturing-compiler-publication
       - id: pin
         continue-on-error: true
         env:
@@ -56,12 +64,13 @@ jobs:
           REPORT_BACKFILL_SOURCE: ${{ inputs.backfill_source }}
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml:${{ github.workspace }}/Meta/compiler-pin/mise.toml
         run: |
           runtime=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)
           "$runtime" --help | grep -wq report-phase
           TRURETURING_REPORT_PHASE="$runtime" TRURETURING_REPORT_SESSION="$runtime" \
-            python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
+            mise -C Meta/compiler-pin exec http:trureturing-compiler-publication -- \
+            trureturing-compiler-publication pin-report-phase "$PHASE"
       - name: Surface a pending or invalid report pin
         if: steps.pin.outcome == 'failure'
         run: exit 1

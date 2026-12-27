@@ -10,7 +10,6 @@ import tempfile
 import time
 
 
-SUPERSEDED_WORKFLOW_STEP = "Record superseded compiler workflow"
 PREFIX = "lean-modules-"
 VERIFIED_COMPILER_INDEX = "verified-compiler-index"
 VERIFIED_REPORT_INDEX = "verified-report-index"
@@ -258,30 +257,3 @@ def publication_status(kind, source):
     assets = exact_release(tag, source, ref)
     marker = marker_source(kind) if uploaded(assets, "index.json") else None
     return index_status(kind, source, assets, marker)
-
-
-def release_sources(tip, marker, refs):
-    """Visit tagged first parents, fetching history before the legacy marker only on demand."""
-    recent = first_parents(tip, marker)
-    if marker:
-        recent.append(marker)
-    yield from (source for source in recent if source in refs)
-    if marker and refs.keys() - set(recent):
-        for source in first_parents(marker, None)[1:]:
-            if source in refs:
-                yield source
-
-
-def published_source(kind):
-    """Find the most recent compiler publication on protected dev."""
-    marker = marker_source(kind)
-    refs = publication_refs(kind)
-    if not refs:
-        return None
-    tip = protected_tip("dev")
-    for source in release_sources(tip, marker, refs):
-        assets = exact_release(PREFIX + source, source, refs[source])
-        status = index_status(kind, source, assets, marker)
-        if status == "published":
-            return source
-    return None
