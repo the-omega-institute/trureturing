@@ -18,6 +18,9 @@ internal sealed class TypedSKStackStorageDocument : IScribeDocumentDefinition
         Blocks(
             Result("typed-sk-unary-atom-packet", "unary_atom_packet", "Atomic type packet",
                 "The original atom packet contains the three header bits, the unary name, its terminal zero and the supplied suffix."),
+            Result("typed-sk-unary-variable-packet", "unary_variable_packet", "Variable packet",
+                "The variable header is followed by the same unary payload and suffix as an atom. "
+                + "Framing and type checking use this packet equality."),
             Result("token-fold", "putTokens_eq_foldr", "Serialize a sequence of tokens",
                 "Folding the original token encoder from the empty suffix gives the complete original bit sequence."),
             Result("type-segment-run", "typeSegment_run", "Split a concatenation of internal types",

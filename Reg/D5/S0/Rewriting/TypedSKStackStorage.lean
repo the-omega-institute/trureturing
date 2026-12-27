@@ -660,7 +660,7 @@ end Reg.D5.S0.Rewriting.TypedSKStackCompile
 namespace Reg.D5.S0.Rewriting.TypedSKCheckMachine
 
 open _root_.D5.S0.Rewriting.TypedSKCodec (putToken)
-open _root_.D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet)
+open _root_.D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet unary_variable_packet)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
@@ -739,6 +739,79 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end UnaryAtomPacket
+
+namespace UnaryVariablePacket
+
+private abbrev readoutSignature : Signature :=
+  signature Nat
+    (fun _ => List Bool) (fun _ => List Bool)
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ name tail => putToken (.var name) tail) (fun e => nomatch e)
+
+private def erased : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => []) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ (name : Nat) (tail : List Bool),
+    O.readout () name tail = false :: true :: false :: (List.replicate name true ++ false :: tail)
+
+private theorem replacement_fails : ¬ arena.Law erased := by
+  intro law
+  have bad := law 0 []
+  change ([] : List Bool) = [false, true, false, false] at bad
+  cases bad
+
+private theorem depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  refine ⟨0, [], [true], ?_⟩
+  intro same
+  change [false, true, false, false] = [false, true, false, false, true] at same
+  cases same
+
+def family : Registration arena (type_of% @unary_variable_packet) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@unary_variable_packet, erased, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual erased replacement_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@unary_variable_packet) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKCheckMachine.unary_variable_packet.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKCheckMachine.UnaryVariablePacket.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature
+    (fun _ name tail => putToken (.var name) tail) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKStackStorage
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end UnaryVariablePacket
 
 end
 end Reg.D5.S0.Rewriting.TypedSKCheckMachine

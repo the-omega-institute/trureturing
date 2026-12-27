@@ -81,12 +81,6 @@ private theorem Walk.register_length {q d : Label} {r out : Registers} {time : N
         omega
     omega
 
-private theorem unary_variable_packet (name : Nat) (tail : List Bool) :
-    TypedSKCodec.putToken (.var name) tail =
-      false :: true :: false :: (List.replicate name true ++ false :: tail) := by
-  have payload := congrArg (fun xs : List Bool => xs.drop 3) (unary_atom_packet name tail)
-  exact congrArg (fun xs : List Bool => false :: true :: false :: xs) payload
-
 private def typeSize (ty : TypedSK.Ty) : Nat := (typePrefix ty).length
 
 private def typeWeight (ty : TypedSK.Ty) : Nat := (packets (TypedSKCodec.tyTokens ty) []).length

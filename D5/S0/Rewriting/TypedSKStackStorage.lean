@@ -24,12 +24,19 @@ theorem unary_atom_packet (name : Nat) (tail : List Bool) :
     rw [List.replicate_succ, List.cons_append]
     exact congrArg (fun xs : List Bool => false :: false :: false :: true :: xs) payload
 
+/-- The variable tag precedes the same unary payload as an atomic type. -/
+theorem unary_variable_packet (name : Nat) (tail : List Bool) :
+    TypedSKCodec.putToken (.var name) tail =
+      false :: true :: false :: (List.replicate name true ++ false :: tail) := by
+  have payload := congrArg (fun xs : List Bool => xs.drop 3) (unary_atom_packet name tail)
+  exact congrArg (fun xs : List Bool => false :: true :: false :: xs) payload
+
 end D5.S0.Rewriting.TypedSKCheckMachine
 
 namespace D5.S0.Rewriting.TypedSKStackCompile
 
 open Complexity
-open D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet)
+open D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet unary_variable_packet)
 
 def prefixCost : TypedSK.Ty → Nat
   | .atom n => 2 * n + 5
@@ -430,11 +437,7 @@ private theorem packet_append (token : Token) (tail : List Bool) :
     putToken token tail = putToken token [] ++ tail := by
   cases token with
   | atom n => simp only [unary_atom_packet, List.nil_append, List.cons_append, List.append_assoc]
-  | var n =>
-    change false :: true :: false :: (putToken (.atom n) tail).drop 3 =
-      (false :: true :: false :: (putToken (.atom n) []).drop 3) ++ tail
-    simp only [unary_atom_packet, List.drop_succ_cons, List.drop_zero,
-      List.nil_append, List.cons_append, List.append_assoc]
+  | var n => simp only [unary_variable_packet, List.nil_append, List.cons_append, List.append_assoc]
   | arrow | k | s | app | emptyContext | addAssumption => rfl
 
 private theorem packets_append (left right : List Token) :

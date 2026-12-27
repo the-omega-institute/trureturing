@@ -18,7 +18,7 @@ postfix codec. The proof treats types and annotations as syntax. -/
 namespace D5.S0.Rewriting.TypedSKSyntaxInput
 
 open TypedSK TypedSKCodec TypedSKStackCompile
-open TypedSKCheckMachine (unary_atom_packet)
+open TypedSKCheckMachine (unary_atom_packet unary_variable_packet)
 open Complexity D5.S0.Computability
 
 def frameSlots (input frames : Bits) : StackMachine.Registers 1 :=
@@ -53,14 +53,6 @@ private theorem no_accept_at_zero (state : Fin 37) (input frames : Bits) :
   change (none : Option Bool) = some true at accepts
   cases accepts
 
-private theorem unaryVar (n : Nat) (tail : Bits) :
-    putToken (.var n) tail = false :: true :: false :: (List.replicate n true ++ false :: tail) := by
-  have payload := congrArg (fun w : Bits => w.drop 3) (unary_atom_packet n tail)
-  change (putToken (.atom n) tail).drop 3 = List.replicate n true ++ false :: tail at payload
-  have header : putToken (.var n) tail = false :: true :: false ::
-      ((putToken (.atom n) tail).drop 3) := rfl
-  rw [header, payload]
-
 private theorem atomName (n fuel : Nat) (bits frames : Bits) :
     fromFrameState (fuel + (n + 3)) 7 (List.replicate n true ++ false :: bits) frames =
       fromFrameState fuel 0 bits (typeSlot frames) := by
@@ -94,7 +86,7 @@ private theorem consumeVar (n fuel : Nat) (bits frames : Bits) :
     fromFrameState (fuel + (n + 6)) 0 (putToken (.var n) bits) frames =
       fromFrameState fuel 0 bits (termSlot frames) := by
   have ticks : fuel + (n + 6) = (fuel + (n + 3)) + 3 := by omega
-  rw [ticks, unaryVar]
+  rw [ticks, unary_variable_packet]
   simpa [fromFrameState, StackMachine.run, syntaxFrameMachine, StackMachine.branch] using variableName n fuel bits frames
 
 private theorem consumeArrow (fuel : Nat) (bits frames : Bits) :
@@ -134,7 +126,7 @@ private def typeFuel : Ty → Nat
 private theorem consumeType (ty : Ty) (fuel : Nat) (bits frames : Bits) :
     fromFrameState (fuel + typeFuel ty) 0 ((tyTokens ty).foldr putToken bits) frames =
       fromFrameState fuel 0 bits (typeSlot frames) := by
-  induction type generalizing fuel bits frames with
+  induction ty generalizing fuel bits frames with
   | atom n => exact consumeAtom n fuel bits frames
   | arr a b ha hb =>
     simp only [typeFuel, tyTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
@@ -337,7 +329,7 @@ theorem framing_accepts_packet (fuel : Nat) (bits frames : Bits)
           exact ⟨.atom name, rest, by rw [unary_atom_packet, word]⟩
         · exact ⟨.arrow, bits, rfl⟩
         · obtain ⟨name, rest, _, word, _, _⟩ := framing_accepts_unary_header true fuel bits frames accept
-          exact ⟨.var name, rest, by rw [unaryVar, word]⟩
+          exact ⟨.var name, rest, by rw [unary_variable_packet, word]⟩
         · exact ⟨.k, bits, rfl⟩
         · exact ⟨.s, bits, rfl⟩
         · exact ⟨.app, bits, rfl⟩
