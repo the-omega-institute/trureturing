@@ -32,14 +32,14 @@ section
 
 private abbrev Cfg := Complexity.Config biTagReference
 
-private def afterMoves : Nat → Cfg → Option Cfg
+def afterMoves : Nat → Complexity.Config biTagReference → Option (Complexity.Config biTagReference)
   | 0, c => some c
   | n + 1, c =>
     match Complexity.step biTagReference c with
     | .inl _ => none
     | .inr next => afterMoves n next
 
-private theorem run_after_moves {n : Nat} {c last : Cfg} (more : Nat)
+theorem run_after_moves {n : Nat} {c last : Complexity.Config biTagReference} (more : Nat)
     (h : afterMoves n c = some last) :
     Complexity.run biTagReference (n + more) c = Complexity.run biTagReference more last := by
   induction n generalizing c with
