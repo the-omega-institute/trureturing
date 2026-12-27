@@ -52,9 +52,10 @@ theorem complete_replay (Γ : List Ty) (t : Term) : Correct Γ t (replay Γ t) :
       (TypedSKSharedLoop.load (encodeInput Γ t)) =
       some (.inr (true, WordNetwork.encodeTape tape)) at observed
     rw [observed]
-    change (match WordNetwork.decodeTape (WordNetwork.encodeTape tape) with
-      | none => .error .unreadableTape
-      | some decoded => .ok (true, decoded.output)) = .ok (true, encodeInput Γ u)
+    change ((match WordNetwork.decodeTape (WordNetwork.encodeTape tape) with
+      | none => Except.error ReadError.unreadableTape
+      | some decoded => Except.ok (true, decoded.output)) : Except ReadError (Bool × Bits)) =
+      Except.ok (true, encodeInput Γ u)
     rw [WordNetwork.decode_encode_tape]
     change Except.ok (true, tape.output) = .ok (true, encodeInput Γ u)
     rw [output]
