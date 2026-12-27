@@ -11,8 +11,7 @@ internal sealed class GroupedTwoExceptionHalfGridDocument : IScribeDocumentDefin
         "Half-grid certificates for a two-point score gap above the integer optimum.",
         H("Half-grid certificates with two exceptional groups"),
         Blocks(
-            Paragraph(Text("At even radius the original row offsets vanish and the root-oriented offsets differ by multiples of four. Round just the two exceptional normalized counts. The other columns form intervals, so an integral interval optimizer attains the optimum on the fixed slice. Each rounded count costs at most one point per row because its coefficient is two or negative two. A smaller total loss would give an integer score above the known grid optimum. Thus both exceptional counts lie exactly halfway between adjacent integers.")),
-            Paragraph(Text("Keep those two values fixed and double the counts and offsets of the interval problem. Its right-hand sides and capacities are now integers, so an integral optimizer preserves the doubled score. Halving and undoing the root orientation gives a half-grid certificate. At radius two the doubled count of a group lies between zero and twice the number of axes in the group, so it can be distributed among its axes with each axis taking one of zero, one, and two. This reduces the search for a two-point gap at radius two to finite half-grid feasibility for each fixed cover.")),
+            Paragraph(Text("The shared gap theorem gives a half-grid witness. At radius two the doubled group counts can be split among the axes of each group, with each axis taking a value of zero, one, or two.")),
             Describe.Lean(DescribeId.Create("half-grid-of-two-point-gap"),
                 DeclarationHandle.Create(Module + ".half_grid_of_two_point_gap"),
                 H("Half-integral counts attain the threshold at a two-point gap"),
@@ -20,8 +19,6 @@ internal sealed class GroupedTwoExceptionHalfGridDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("Take a complete nonempty cover order at even radius. Choose two distinct occupied membership patterns and require every other pattern to change at most twice. If the grouped grid optimum is p and a real score threshold s is feasible with s at least p plus two, there are integer doubled counts within the doubled group capacities whose half-counts give a score of at least s on every row."))),
                 DescribeRole.Theorem)),
         [
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalGroupedScore")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedFillTick"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedTwoExceptionGap"))
         ]));
 }
