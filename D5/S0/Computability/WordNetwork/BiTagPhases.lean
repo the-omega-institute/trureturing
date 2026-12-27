@@ -848,16 +848,12 @@ private theorem print_zero_pairs (n : Nat) (data left : List Complexity.Symbol)
           List.replicate (3 * n) b ++ [b, b, b] := by
         change List.replicate (3 * (n + 1)) b =
           List.replicate (3 * n) b ++ List.replicate 3 b
-        rw [← List.replicate_append_replicate]
-        congr 1
-        omega
+        rw [List.replicate_append_replicate, show 3 * (n + 1) = 3 * n + 3 by omega]
       have suffix : List.replicate (2 * (n + 1)) b =
           [b, b] ++ List.replicate (2 * n) b := by
         change List.replicate (2 * (n + 1)) b =
           List.replicate 2 b ++ List.replicate (2 * n) b
-        rw [← List.replicate_append_replicate]
-        congr 1
-        omega
+        rw [List.replicate_append_replicate, show 2 * (n + 1) = 2 + 2 * n by omega]
       simp only [frontRun, suffix, tail, List.cons_append, List.nil_append, List.append_assoc]
     refine ⟨_, ?_⟩
     rw [leftShape, ← restore]
@@ -1176,7 +1172,7 @@ theorem indexed_letter_begins_restore {q : Nat} (a : Fin q)
     rfl
   have last : List.replicate (8 * a.val + 3) b = [b, b, b] ++ List.replicate (8 * a.val) b := by
     change List.replicate (8 * a.val + 3) b = List.replicate 3 b ++ List.replicate (8 * a.val) b
-    rw [← List.replicate_append_replicate, Nat.add_comm]
+    rw [List.replicate_append_replicate, Nat.add_comm]
   have path := afterMoves_add (afterMoves_add (afterMoves_add indexed scan) printed) turn
   exact ⟨_, by
     simpa only [rowRun, last, suffix, List.append_assoc, List.cons_append, List.nil_append]
@@ -1452,9 +1448,8 @@ theorem ordinary_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) :
     have reverseSection : letterSection.reverse = [sep, sep, sep] ++
         [sep, sep].intercalate ((List.range q).map reversedLetterRow) :=
       reverse_letter_section q
-    rw [List.reverse_append, reverseSection, ascending_at a]
-    simp only [List.append_assoc]
-    rw [selected] <;> rfl
+    rw [List.reverse_append, reverseSection, ascending_at a, List.append_assoc [sep, sep, sep],
+      selected] <;> rfl
 
 private theorem rotated_has_letter {q : Nat} (before after : List (Fin q)) (a : Fin q) :
     before ≠ [] ∨ after ++ [a] ≠ [] := by
@@ -1516,7 +1511,9 @@ private theorem rotate_leading_block {q h : Nat} (p : Input q h) (c : Configurat
       afterMoves ticks (synchronizedConfig p ((a, extended) :: before) spacers) =
         some (synchronizedConfig next before (spacers + index + 1)) := by
     rw [← production] at moves
-    simpa only [synchronizedConfig, List.reverse_append, List.reverse_replicate, List.flatMap_cons,
+    have sameProgram : productionTape next = productionTape p := rfl
+    simp only [synchronizedConfig, sameProgram, show biTagReference.start = 0 from rfl]
+    simpa only [List.reverse_append, List.reverse_replicate, List.flatMap_cons,
       block, List.flatMap_append, List.flatMap_singleton, List.flatMap_nil, List.nil_append,
       next, data, List.cons_append, List.append_assoc] using moves
   have positive : 0 < ticks := by
@@ -2042,7 +2039,11 @@ theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags 
         countDividers tail + 1 := List.countP_cons_of_pos rfl
     rw [dividers_count_add, nearCount, midCount, head, even_dividers_count] at total
     have expand : h = (h - 1) + 1 := by omega
-    conv_rhs => rw [expand, Nat.mul_add, Nat.add_mul, Nat.mul_one]
+    have expandedProduct : 8 * h * q = 8 * ((h - 1) * q) + 8 * q := by
+      calc
+        8 * h * q = 8 * ((h - 1) + 1) * q := congrArg (fun n => 8 * n * q) expand
+        _ = _ := by ring
+    rw [expandedProduct]
     change 8 * q + 1 + (8 * ((h - 1) * q) + 1) = leadRows.length + 0 + 1 at total
     omega
   obtain ⟨left, selected⟩ := ordinary_selection (List.range a.val)
@@ -2061,8 +2062,7 @@ theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags 
     have mul : 8 * h * q = 2 * (4 * h * q) := by
       rw [← Nat.mul_assoc 2 (4 * h) q, ← Nat.mul_assoc 2 4 h]
     omega
-  · rw [layout, ← List.append_assoc letterSection.reverse mixed.reverse
-      (letterSection.reverse ++ base.reverse)]
+  · rw [layout, List.append_assoc (letterSection.reverse ++ mixed.reverse)]
     rw [lead, far, List.cons_append, dividers_append_suffix]
     change sep :: dividers (dividers boundary (greenRows (0 :: farRows))) (greenRows leadRows) = _
     rw [dividers_join]
@@ -2113,11 +2113,11 @@ private theorem writtenFields_shape (fields : List Nat) (data : List Complexity.
     have one : fieldOutput (n * 2) data =
         evenBlocks b [0, 3 * n + 1] (data ++ (List.replicate (4 * n) b ++ [sep, b])) := by
       simp only [fieldOutput, evenBlocks, count, twice, runLength, leading, Nat.zero_mul,
-        List.replicate_zero, List.nil_append, List.append_assoc]
+        List.replicate_zero, List.nil_append, List.cons_append, List.append_assoc]
     simp only [List.map_cons, List.foldl_cons, ih, one, markedFieldRuns, appendedFieldRuns,
-      List.reverse_cons, List.flatMap_append, List.flatMap_singleton, List.flatMap_cons]
-    rw [evenBlocks_join, evenBlocks_suffix]
-    simp only [List.append_assoc]
+      List.reverse_cons, List.flatMap_append, List.flatMap_singleton, List.flatMap_cons,
+      List.flatMap_nil, List.append_nil]
+    rw [evenBlocks_join, evenBlocks_suffix] <;> simp only [List.append_assoc]
 
 private theorem restoredFields_shape (fields : List Nat) (left : List Complexity.Symbol) :
     restoredLeft (markedFieldRuns fields) (sep :: left) =
@@ -2173,7 +2173,8 @@ theorem selected_action_unbroken_tag (fields rows : List Nat) (tagHalf index spa
   obtain ⟨printTime, printed⟩ := print_nonterminal_fields (fields.map (· * 2)) (tagHalf * 2)
     markedData left markedOK
   let half := spacers + index
-  let restore := [0, 3 * tagHalf] ++ markedFieldRuns fields ++ rows.reverse
+  -- The leading blank in the marked region was printed as a separator.
+  let restore := [0, 3 * tagHalf] ++ markedFieldRuns fields ++ (0 :: rows.reverse)
   have tagLength : 3 * (tagHalf * 2) = 6 * tagHalf := by omega
   have outputTag : 2 * (tagHalf * 2) = 4 * tagHalf := by omega
   have markTail : marks ++ output =
@@ -2211,8 +2212,7 @@ theorem selected_action_unbroken_tag (fields rows : List Nat) (tagHalf index spa
   have production : restoredLeft restore left = program := by
     simp only [restore, restoredLeft_join, restoredLeft, Nat.zero_mul, List.replicate_zero,
       List.nil_append, show 3 * tagHalf * 2 = 6 * tagHalf by omega]
-    rw [restoredFields_shape, restored_dividers]
-    rfl
+    rw [restoredFields_shape, restored_dividers] <;> rfl
   have finish := restore_production_prefix restore half left output
   have pad : g :: g :: List.replicate (half * 2) g =
       List.replicate (2 * (spacers + index + 1)) g := by
@@ -2391,7 +2391,9 @@ theorem action_row_selection {q h : Nat} (p : Input q h) (e : Fin (h - 1)) (a : 
       dividers_append_suffix _ _
     have layout : sep :: (dividers [] (greenRows nearRows) ++
         (dividers [] (greenRows [0, 0]) ++
-          (dividers [] (greenRows skipped) ++ ((actionRule (p.productions e a)).reverse ++ sep :: left)))) = _ := by
+          (dividers [] (greenRows skipped) ++ ((actionRule (p.productions e a)).reverse ++ sep :: left)))) =
+        sep :: dividers ((actionRule (p.productions e a)).reverse ++ sep :: left)
+          (greenRows (nearRows ++ [0, 0] ++ skipped)) := by
       rw [attach skipped, attach [0, 0], attach nearRows, dividers_join, dividers_join]
       simp only [greenRows, List.map_append, List.append_assoc]
     simpa only [List.cons_append, List.append_assoc] using layout
@@ -2514,31 +2516,35 @@ private theorem action_output_shape {q h : Nat} (rule : Production q h) (data : 
   have otherTag (tag : Fin h) (notLast : ¬tag.val + 1 = h) :
       b :: List.replicate (4 * (2 * (q * (tag.val + 1)))) b = eData q tag ++ [b] := by
     simpa only [eData, if_neg notLast] using unbroken tag
+  have tagShape (tag : Fin h) :
+      b :: (appendedFieldRuns (actionTagFields (q := q) tag) ++
+        List.replicate (4 * actionTagHalf (q := q) tag) b) = eData q tag ++ [b] := by
+    by_cases last : tag.val + 1 = h
+    · simpa only [actionTagFields, actionTagHalf, if_pos last, appendedFieldRuns,
+        List.flatMap_singleton, Nat.mul_zero, List.replicate_zero, List.append_nil]
+        using finalBlock tag last
+    · simpa only [actionTagFields, actionTagHalf, if_neg last, appendedFieldRuns,
+        List.flatMap_nil, List.nil_append] using otherTag tag last
+  have fieldCons (n : Nat) (rest : List Nat) :
+      appendedFieldRuns (n :: rest) =
+        (List.replicate (4 * n) b ++ [sep, b]) ++ appendedFieldRuns rest := by
+    simp only [appendedFieldRuns, List.flatMap_cons]
+  have ordinaryBlock (a : Fin q) : beforeBlock h (a, false) = aData a := rfl
   cases rule with
   | one first tag =>
-    by_cases last : tag.val + 1 = h
-    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false,
-        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_pos last,
-        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
-        Nat.mul_zero, List.replicate_zero, List.append_nil, List.append_assoc]
-      simp only [ordinary, finalBlock tag last, List.append_assoc]
-    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false,
-        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_neg last,
-        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
-        List.append_nil, List.append_assoc]
-      simp only [ordinary, otherTag tag last, List.append_assoc]
+    change data ++ [b, b, b] ++ appendedFieldRuns (2 * first.val :: actionTagFields (q := q) tag) ++
+        List.replicate (4 * actionTagHalf (q := q) tag) b = _
+    rw [fieldCons]
+    simp only [emittedBlocks, emittedTag, List.flatMap_singleton, ordinaryBlock, List.append_assoc]
+    rw [ordinary, tagShape] <;> simp only [List.append_assoc]
   | two first second tag =>
-    by_cases last : tag.val + 1 = h
-    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false, if_true,
-        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_pos last,
-        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
-        Nat.mul_zero, List.replicate_zero, List.append_nil, List.append_assoc]
-      simp only [ordinary, extended, finalBlock tag last, beforeBlock, if_true, List.append_assoc]
-    · simp only [emittedBlocks, emittedTag, beforeBlock, Bool.false_eq_true, if_false, if_true,
-        actionFields, actionLetterFields, actionTagFields, actionTagHalf, if_neg last,
-        appendedFieldRuns, List.singleton_append, List.flatMap_cons, List.flatMap_nil,
-        List.append_nil, List.append_assoc]
-      simp only [ordinary, extended, otherTag tag last, beforeBlock, if_true, List.append_assoc]
+    change data ++ [b, b, b] ++ appendedFieldRuns
+        (2 * first.val :: (2 * (h * q) + 2 * second.val + 1) :: actionTagFields (q := q) tag) ++
+        List.replicate (4 * actionTagHalf (q := q) tag) b = _
+    rw [fieldCons, fieldCons]
+    simp only [emittedBlocks, emittedTag, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      ordinaryBlock, List.append_assoc]
+    rw [ordinary, extended, tagShape] <;> simp only [List.append_assoc]
 
 /-- A leading nonterminal tag consumes the next letter and selects the
 actual row of the source table. The fixed machine appends the row's one or
