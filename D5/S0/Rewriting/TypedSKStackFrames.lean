@@ -10,6 +10,7 @@ import D5.S0.Computability.BinaryMachine.StackProgram
 import D5.S0.Rewriting.TypedSK
 import Lean.Elab.Tactic.Omega
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
