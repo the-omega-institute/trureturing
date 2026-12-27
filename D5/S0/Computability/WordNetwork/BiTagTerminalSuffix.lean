@@ -31,15 +31,18 @@ private theorem backwardData_cons {q : Nat} (h marker : Nat)
     backwardData h marker earlier (a :: letters) =
       List.replicate (letterLength h a) b ++ sep :: backwardData h marker earlier letters := by
   simp only [backwardData, terminalTape, List.tail_cons, List.reverse_reverse, List.replicate_zero,
-    List.nil_append, List.drop_succ_cons, List.drop_zero]
-  change (List.replicate (letterLength h a) b ++ sep :: _) ++ _ =
-    List.replicate (letterLength h a) b ++ sep :: (_ ++ _)
+    List.nil_append, List.drop_succ_cons, List.drop_zero, List.append_assoc]
+  with_unfolding_all
+    change (List.replicate (letterLength h a) b ++ (sep :: _)) ++
+        (List.replicate marker b ++ sep :: sep :: earlier) =
+      List.replicate (letterLength h a) b ++
+        (sep :: (_ ++ (List.replicate marker b ++ sep :: sep :: earlier)))
   simp only [List.append_assoc, List.cons_append]
 
 private theorem terminalTape_layout {q : Nat} (h marker padding : Nat)
     (left earlier : List Complexity.Symbol) (letters : List (Letter q)) :
     terminalTape h marker padding left earlier letters =
-      ⟨left, .blank :: (List.replicate padding .blank ++
+      ⟨left, Complexity.Symbol.blank :: (List.replicate padding Complexity.Symbol.blank ++
         b :: b :: b :: sep :: backwardData h marker earlier letters.reverse).reverse⟩ := by
   simp only [backwardData, terminalTape, List.tail_cons, List.reverse_reverse] <;> rfl
 
@@ -58,7 +61,7 @@ private theorem reverse_ordinary_data {q : Nat} (h marker : Nat)
     simp only [List.map_cons, backwardData_cons, List.reverse_append, List.reverse_cons,
       List.reverse_replicate, letterLength, Bool.false_eq_true, ite_false, List.append_assoc,
       List.singleton_append, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    simpa only [aData, List.append_assoc, List.singleton_append] using ih (aData a ++ suffix)
+    simpa only [aData, List.append_assoc, List.cons_append] using ih (aData a ++ suffix)
 
 /-- A tape with the specified terminal layout decodes to the terminal tag
 and the ordinary letters in order. The left tape, earlier right-side cells,
@@ -75,7 +78,7 @@ theorem decode_ordinary_suffix {q : Nat} (h marker : Nat) (hh : 0 < h) (hm : 0 <
     rw [terminalTape_layout]
     simp only [ordinary, ← List.map_reverse, List.reverse_append, List.reverse_cons,
       List.reverse_reverse, List.reverse_replicate, List.nil_append, List.append_nil,
-      List.append_assoc, List.cons_append, List.singleton_append, reverse_ordinary_data]
+      List.append_assoc, List.cons_append, reverse_ordinary_data]
   rw [← shape, decode_terminal h marker hh hm]
   have values : Letter.value ∘ (fun a : Fin q => (⟨a, false⟩ : Letter q)) = id := rfl
   simp only [ordinary, List.map_map, values, List.map_id]
