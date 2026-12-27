@@ -51,21 +51,33 @@ private abbrev arena : Arena where
         (originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val))
           (fun g => (z g : ℝ) / 2) i))
 
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro law
+private theorem paired_star_regular_changes :
+    ∀ g, g ≠ asGroup 1 → g ≠ asGroup 5 → (changes (groupMember order) g).card ≤ 2 := by
   have measured : ∀ i : Fin 8, i ≠ 1 → i ≠ 5 → (changes axisBit i).card ≤ 2 := by
     decide +kernel
-  have bound (g : ↥(groups cover)) (ha : g ≠ asGroup 1) (hb : g ≠ asGroup 5) :
-      (changes (groupMember order) g).card ≤ 2 := by
-    obtain ⟨i, rfl⟩ := axisGroups.surjective g
-    change (changes (groupMember order) (asGroup i)).card ≤ 2
-    rw [grouped_change_count]
-    exact measured i (fun h => ha (congrArg asGroup h)) (fun h => hb (congrArg asGroup h))
-  have ne : asGroup 1 ≠ asGroup 5 := by
-    intro h
-    exact (by decide : (1 : Fin 8) ≠ 5) (axisGroups.injective h)
-  obtain ⟨_, _, _, impossible⟩ := law (r := 2) cover order complete (asGroup 1) (asGroup 5) ne
-    bound (by decide) 0 paired_star_grouped_best 2 paired_star_real_score_of_groups.1 (by norm_num)
+  intro g ha hb
+  obtain ⟨i, rfl⟩ := axisGroups.surjective g
+  change (changes (groupMember order) (asGroup i)).card ≤ 2
+  rw [grouped_change_count]
+  exact measured i (fun h => ha (congrArg asGroup h)) (fun h => hb (congrArg asGroup h))
+
+private theorem paired_star_distinct : asGroup 1 ≠ asGroup 5 := by
+  intro h
+  exact (by decide : (1 : Fin 8) ≠ 5) (axisGroups.injective h)
+
+theorem paired_star_gap_witness :
+    ∃ (M : Finset (Finset (Fin 8))) (rows : Fin 8 → ↥M) (a b : ↥(groups M)),
+      Function.Surjective rows ∧ a ≠ b ∧
+      (∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2) ∧
+      groupedBest M 2 rows = some 0 ∧ (2 : ℝ) ∈ realScores M 2 rows :=
+  ⟨cover, order, asGroup 1, asGroup 5, complete, paired_star_distinct,
+    paired_star_regular_changes, paired_star_grouped_best, paired_star_real_score_of_groups.1⟩
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro law
+  obtain ⟨M, rows, a, b, onto, distinct, regular, grid, real⟩ := paired_star_gap_witness
+  obtain ⟨_, _, _, impossible⟩ := law (r := 2) M rows onto a b distinct regular
+    (by decide) 0 grid 2 real (by norm_num)
   exact impossible 0
 
 def family : Registration arena (type_of% @midpoints_and_half_grid_of_two_point_gap) where

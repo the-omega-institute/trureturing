@@ -397,4 +397,9 @@ theorem midpoints_and_half_grid_of_two_point_gap {k m r : ℕ}
   refine ⟨fun x hx hrows => ?_, half_grid_of_two_point_gap M rows onto a b ab bound even p grid s hs gap⟩
   exact original_gap_forces_midpoints M rows onto a b ab bound even p grid s gap x hx hrows
 
+-- Expose the existing slice to the tight-row proof while preserving frozen declaration names.
+namespace FixedSlice
+export D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionGap (score fixed_slice)
+end FixedSlice
+
 end D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionGap
