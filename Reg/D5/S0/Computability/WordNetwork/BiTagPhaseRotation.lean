@@ -1,4 +1,5 @@
 import D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+import Reg.Support.BiTagPhase.RotationLayouts
 import Reg.D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
 
 set_option autoImplicit false
@@ -85,6 +86,264 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end SynchronizedRotation
+
+namespace RotationLayouts
+
+open PhaseCounting
+
+namespace IntercalateReverse
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@intercalate_rev) (Realization reverseSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.intercalate_rev.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.IntercalateReverse.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize reverseSignature (fun _ _ xs => xs.reverse) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end IntercalateReverse
+
+namespace DividersJoin
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@dividers_join) (Realization dividersSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.dividers_join.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.DividersJoin.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize dividersSignature (fun _ rows suffix => dividers suffix rows) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end DividersJoin
+
+namespace DividersAppendSuffix
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@dividers_append_suffix) (Realization dividersSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.dividers_append_suffix.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.DividersAppendSuffix.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize dividersSignature (fun _ rows suffix => dividers suffix rows) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end DividersAppendSuffix
+
+namespace EvenDividerIntercalate
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@EvenDividerText.intercalate) (Realization intercalateSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.EvenDividerText.intercalate.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.EvenDividerIntercalate.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize intercalateSignature (fun _ gap rows => gap.intercalate rows) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end EvenDividerIntercalate
+
+namespace ReverseActionEven
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@reverse_action_even) (Realization reverseSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.reverse_action_even.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.ReverseActionEven.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize reverseSignature (fun _ _ xs => xs.reverse) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ReverseActionEven
+
+namespace ReverseLetterEven
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@reverse_letter_even) (Realization reverseSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.reverse_letter_even.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.ReverseLetterEven.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize reverseSignature (fun _ _ xs => xs.reverse) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ReverseLetterEven
+
+namespace EvenDividersCount
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@even_dividers_count) (Realization dividerCount) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.even_dividers_count.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.EvenDividersCount.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize dividerCount (fun _ _ word => countDividers word) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end EvenDividersCount
+
+end RotationLayouts
 
 end
 end Reg.D5.S0.Computability.WordNetwork.BiTagPhases

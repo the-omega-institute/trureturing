@@ -116,7 +116,7 @@ def covered (used : List Complexity.Symbol) :
   | [] => extendUsed used []
   | block :: blocks => covered (extendUsed used block) blocks
 
-private def indexTicks (used : List Complexity.Symbol) : List (List Complexity.Symbol) → Nat
+def indexTicks (used : List Complexity.Symbol) : List (List Complexity.Symbol) → Nat
   | [] => 2 * used.length + 3
   | block :: blocks => (2 * used.length + 3) + indexTicks (extendUsed used block) blocks
 
@@ -200,7 +200,7 @@ def restoredLeft (ns : List Nat) (left : List Complexity.Symbol) :
   | [] => left
   | n :: rest => restoredLeft rest (sep :: (List.replicate (n * 2) g ++ left))
 
-private def evenFuel : List Nat → Nat
+def evenFuel : List Nat → Nat
   | [] => 0
   | n :: rest => n * 2 + 1 + evenFuel rest
 
