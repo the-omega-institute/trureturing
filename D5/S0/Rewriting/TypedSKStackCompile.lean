@@ -1060,7 +1060,7 @@ private theorem right_split_exec (b : TypedSK.Ty) (stack left : List Bool) :
     funext r
     fin_cases r
     · exact at0
-    · simpa only [List.append_nil] using at1
+    · exact at1
     · exact unchanged
     · exact at3
   exact ⟨steps, bound, exactOut ▸ executed⟩
@@ -1089,7 +1089,7 @@ private theorem left_split_exec (a : TypedSK.Ty) (stack right : List Bool) :
     fin_cases r
     · exact at0
     · exact unchanged
-    · simpa only [List.append_nil] using at2
+    · exact at2
     · exact at3
   exact ⟨steps, bound, exactOut ▸ executed⟩
 
@@ -1361,7 +1361,7 @@ private theorem split_argument_exec (arg : TypedSK.Ty) (stack : List Bool) :
     · exact at0
     · exact at1
     · exact at2
-    · simpa only [List.append_nil] using at3
+    · exact at3
   exact ⟨steps, by omega, exactOut ▸ executed⟩
 
 private theorem transferArgument (argument : TypedSK.Ty) (stack : List Bool) :
@@ -1741,6 +1741,8 @@ theorem contextBind_exec (ty : TypedSK.Ty) (Γ : List TypedSK.Ty) :
       simp [StackProgram.step, installFrame, reversed]
     change StackProgram.run installFrame ((3 * bits.length + 2) + 1) 0 reversed = _
     rw [StackProgram.run, start]
+    change StackProgram.run installFrame (3 * bits.length + 2) 1
+      (segmentSlots [] (true :: old) bits.reverse) = _
     rw [install_frame_payload bits (true :: old), frame_end]
     simp only [List.append_assoc, List.singleton_append]
   obtain ⟨time, le, exec⟩ := StackProgram.run_exists_exec _ _ _ _ _ built
