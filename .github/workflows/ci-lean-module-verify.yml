@@ -314,10 +314,14 @@ jobs:
           STAGED: ${{ inputs.staged }}
           SHARD_RELEASE_TAG: ${{ inputs.exact && format('lean-modules-{0}-report', inputs.source) || '' }}
           EXACT: ${{ inputs.exact }}
+          SERVICE: ${{ inputs.cache-service }}
         shell: bash
         run: |
           if [[ "$EXACT" == false ]]; then
             export LEAN_CACHE_OBSERVE=1 LEAN_MODULE_READ_TRACE=1
+            if [[ "$SERVICE" == false ]]; then
+              unset ACTIONS_RESULTS_URL ACTIONS_CACHE_URL ACTIONS_CACHE_SERVICE_V2
+            fi
             exec > >(tee "$RUNNER_TEMP/module-recovery.log") 2>&1
           fi
           mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
