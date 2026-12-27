@@ -3,7 +3,7 @@
    mirror-B: none(waiver:finite-state-control)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKCheckMachine.checker_total; instance=D5/S0/Rewriting/TypedSKCheckMachine.checker
    digest: A fixed stack controller reads the annotated SK bit stream and emits the original result code. -/
 
 import D5.S0.Rewriting.TypedSKCheckAnnotations
