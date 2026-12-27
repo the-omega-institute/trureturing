@@ -2,7 +2,7 @@
 
 **A scientific method for AI to discover truth and find its next question.**
 
-[Download the latest Truth bundle and DAG](https://github.com/the-omega-institute/trureturing/releases/latest) ·
+[Download the latest Truth bundle](https://github.com/the-omega-institute/trureturing/releases/latest) ·
 [View Truth publication runs](https://github.com/the-omega-institute/trureturing/actions/workflows/truth-release-publish.yml)
 
 [Vision](docs/VISION.md) · [Film](#film) · [Start](#start-your-journey) · [Method](#from-questions-to-knowledge) ·

@@ -21,9 +21,11 @@ REPORT_ASSET_TAG = re.compile(REPORT_TAG.pattern + r"(?:-part-([2-9]|[1-9][0-9]+
 PUBLICATION = "truth-release-publication.v1.json"
 TRUTH_TAG = r"truth-release-([0-9a-f]{64})"
 OID = r"[0-9a-f]{40}"
-BUNDLE_FILES = {
-    PUBLICATION, "release-manifest.v1.json", "source-snapshot.v1.json", "truth-graph.v1.json",
-    "raw-lean-report.json", "truth-export.v1.json", "blueprint-index.v1.json", "SHA256SUMS",
+# Only the row assembler and Blueprint index builder read predecessor data.
+REUSE_FILES = {PUBLICATION, "raw-lean-report.json", "blueprint-index.v1.json"}
+BUNDLE_FILES = REUSE_FILES | {
+    "release-manifest.v1.json", "source-snapshot.v1.json", "truth-graph.v1.json",
+    "truth-export.v1.json", "SHA256SUMS",
 }
 
 
@@ -201,18 +203,20 @@ def load_report_index(path, version):
 
 
 def copy_base_bundle(archive, destination):
-    copied = set()
+    seen = set()
     with tarfile.open(archive, "r|gz") as contents:
         for member in contents:
             name = member.name.removeprefix("./")
             if name not in BUNDLE_FILES:
                 continue
-            if not member.isfile() or name in copied:
+            if not member.isfile() or name in seen:
                 raise ValueError(f"invalid Truth Release bundle member: {member.name}")
+            seen.add(name)
+            if name not in REUSE_FILES:
+                continue
             with contents.extractfile(member) as source, (destination / name).open("xb") as output:
                 shutil.copyfileobj(source, output)
-            copied.add(name)
-    return copied == BUNDLE_FILES
+    return seen == BUNDLE_FILES
 
 
 def compatible_report(path):
@@ -317,7 +321,7 @@ elif __name__ == "__main__":
     parser.add_argument("base", help="GitHub Releases download URL prefix")
     parser.add_argument("version", help="pinned lean-modules-<commit>-report tag")
     parser.add_argument("destination", type=Path, help="Inspector module report directory")
-    parser.add_argument("--previous-bundle", type=Path, help="stage the prior Truth bundle and row selection here")
+    parser.add_argument("--previous-bundle", type=Path, help="stage the prior record, report, Blueprint index and row selection here")
     parser.add_argument("--selection", type=Path, help="predecessor chosen for this source")
     args = parser.parse_args()
     read_reports(args.base, args.version, args.destination, base_directory=args.previous_bundle,
