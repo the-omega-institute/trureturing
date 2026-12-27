@@ -96,68 +96,34 @@ public theorem fixed_frame_displacement_dot (start p u v : Quaternion) :
 
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-/-- The dot product of two commutators with `p` is minus the sum of the two
-mixed displacement readings. -/
-private theorem commutator_dot (p u v : Quaternion) :
-    Eq (((p.mul u).sub (u.mul p)).dot ((p.mul v).sub (v.mul p)))
-      (Int.zero.sub (((displacement p u).dot v).add ((displacement p v).dot u))) :=
-  let values := valuesWithQuaternion p (valuesWithQuaternion u (valuesWithQuaternion v .nil))
-  let four := Nat.zero.succ.succ.succ.succ
-  let P := Coordinates.variables Nat.zero
-  let U := Coordinates.variables four
-  let V := Coordinates.variables (four.add four)
-  let DU := (coordinatesSub (P.mul U) (U.mul P)).mul P.conj
-  let DV := (coordinatesSub (P.mul V) (V.mul P)).mul P.conj
-  ((coordinatesSub (P.mul U) (U.mul P)).dot (coordinatesSub (P.mul V) (V.mul P))).sound
-    (Expr.zero.sub ((DU.dot V).add (DV.dot U))) values rfl
-
-set_option allowUnsafeReducibility true in
-attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-private theorem mul_zero_sub (m s : Int) :
-    Eq (m.mul (Int.zero.sub s)) (Int.zero.sub (m.mul s)) :=
-  let M := Expr.var Nat.zero
-  let S := Expr.var Nat.zero.succ
-  (M.mul (Expr.zero.sub S)).sound (Expr.zero.sub (M.mul S)) (.cons m (.cons s .nil)) rfl
-
 /-- The symmetric pair of fixed-frame readings equals minus the displacement
 Gram after multiplication by the squared right norm. -/
 public theorem displacement_gram_eq_neg_symmetric (p u v : Quaternion) :
     Eq ((displacement p u).dot (displacement p v))
       (Int.zero.sub ((p.dot p).mul
         (((displacement p u).dot v).add ((displacement p v).dot u)))) :=
-  let sum := ((displacement p u).dot v).add ((displacement p v).dot u)
-  (Quaternion.dot_mul_right p.conj ((p.mul u).sub (u.mul p)) ((p.mul v).sub (v.mul p))).trans
-    ((Eq.map₂ Int.mul (Quaternion.dot_conj p p) (commutator_dot p u v)).trans
-      (mul_zero_sub (p.dot p) sum))
-
-set_option allowUnsafeReducibility true in
-attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-/-- The antisymmetric part of the two mixed displacement readings is the
-oriented volume. -/
-private theorem displacement_dot_antisymmetric (p u v : Quaternion) :
-    Eq (((displacement p u).dot v).sub ((displacement p v).dot u))
-      ((Int.two.mul Int.two).mul (p.w.mul (imaginaryVolume p u v))) :=
   let values := valuesWithQuaternion p (valuesWithQuaternion u (valuesWithQuaternion v .nil))
   let four := Nat.zero.succ.succ.succ.succ
   let P := Coordinates.variables Nat.zero
   let U := Coordinates.variables four
   let V := Coordinates.variables (four.add four)
-  let DU := (coordinatesSub (P.mul U) (U.mul P)).mul P.conj
-  let DV := (coordinatesSub (P.mul V) (V.mul P)).mul P.conj
-  let two := Expr.one.double
-  ((DU.dot V).sub (DV.dot U)).sound ((two.mul two).mul (P.w.mul (coordinateVolume P U V)))
-    values rfl
+  let CU := coordinatesSub (P.mul U) (U.mul P)
+  let CV := coordinatesSub (P.mul V) (V.mul P)
+  let DU := CU.mul P.conj
+  let DV := CV.mul P.conj
+  let sum := ((displacement p u).dot v).add ((displacement p v).dot u)
+  have commutators : Eq (((p.mul u).sub (u.mul p)).dot ((p.mul v).sub (v.mul p)))
+      (Int.zero.sub sum) :=
+    (CU.dot CV).sound (Expr.zero.sub ((DU.dot V).add (DV.dot U))) values rfl
+  have move (m s : Int) : Eq (m.mul (Int.zero.sub s)) (Int.zero.sub (m.mul s)) :=
+    let M := Expr.var Nat.zero
+    let S := Expr.var Nat.zero.succ
+    (M.mul (Expr.zero.sub S)).sound (Expr.zero.sub (M.mul S)) (.cons m (.cons s .nil)) rfl
+  (Quaternion.dot_mul_right p.conj ((p.mul u).sub (u.mul p)) ((p.mul v).sub (v.mul p))).trans
+    ((Eq.map₂ Int.mul (Quaternion.dot_conj p p) commutators).trans (move (p.dot p) sum))
 
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-private theorem centered_reading (m a b : Int) :
-    Eq (((Int.two.mul m).mul a).add (Int.zero.sub (m.mul (a.add b)))) (m.mul (a.sub b)) :=
-  let M := Expr.var Nat.zero
-  let A := Expr.var Nat.zero.succ
-  let B := Expr.var Nat.zero.succ.succ
-  (((Expr.one.double.mul M).mul A).add (Expr.zero.sub (M.mul (A.add B)))).sound
-    (M.mul (A.sub B)) (.cons m (.cons a (.cons b .nil))) rfl
-
 /-- Centering the directed reading by the displacement Gram retains the oriented
 volume without division by the right norm. -/
 public theorem centered_displacement_dot (p u v : Quaternion) :
@@ -166,50 +132,60 @@ public theorem centered_displacement_dot (p u v : Quaternion) :
     let dv := displacement p v
     Eq (((Int.two.mul m).mul (du.dot v)).add (du.dot dv))
       ((Int.two.mul Int.two).mul (m.mul (p.w.mul (imaginaryVolume p u v)))) :=
+  let values := valuesWithQuaternion p (valuesWithQuaternion u (valuesWithQuaternion v .nil))
+  let four := Nat.zero.succ.succ.succ.succ
+  let P := Coordinates.variables Nat.zero
+  let U := Coordinates.variables four
+  let V := Coordinates.variables (four.add four)
+  let CU := coordinatesSub (P.mul U) (U.mul P)
+  let CV := coordinatesSub (P.mul V) (V.mul P)
+  let DU := CU.mul P.conj
+  let DV := CV.mul P.conj
+  let two := Expr.one.double
   let m := p.dot p
   let du := displacement p u
   let dv := displacement p v
   let volume := p.w.mul (imaginaryVolume p u v)
-  let four := Int.two.mul Int.two
+  let fourInt := Int.two.mul Int.two
+  have antisymmetric : Eq ((du.dot v).sub (dv.dot u)) (fourInt.mul volume) :=
+    ((DU.dot V).sub (DV.dot U)).sound ((two.mul two).mul (P.w.mul (coordinateVolume P U V)))
+      values rfl
+  have reading (m a b : Int) :
+      Eq (((Int.two.mul m).mul a).add (Int.zero.sub (m.mul (a.add b)))) (m.mul (a.sub b)) :=
+    let M := Expr.var Nat.zero
+    let A := Expr.var Nat.zero.succ
+    let B := Expr.var Nat.zero.succ.succ
+    (((two.mul M).mul A).add (Expr.zero.sub (M.mul (A.add B)))).sound
+      (M.mul (A.sub B)) (.cons m (.cons a (.cons b .nil))) rfl
   (congrArg ((Int.two.mul m).mul (du.dot v)).add
     (displacement_gram_eq_neg_symmetric p u v)).trans
-    ((centered_reading m (du.dot v) (dv.dot u)).trans
-      ((congrArg m.mul (displacement_dot_antisymmetric p u v)).trans
-        ((Int.mul_assoc m four volume).symm.trans
-          ((congrArg (fun k : Int => k.mul volume) (Int.mul_comm m four)).trans
-            (Int.mul_assoc four m volume)))))
+    ((reading m (du.dot v) (dv.dot u)).trans
+      ((congrArg m.mul antisymmetric).trans
+        ((Int.mul_assoc m fourInt volume).symm.trans
+          ((congrArg (fun k : Int => k.mul volume) (Int.mul_comm m fourInt)).trans
+            (Int.mul_assoc fourInt m volume)))))
 
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-private theorem mul_sub (a b c : Quaternion) :
-    Eq ((a.mul b).sub (a.mul c)) (a.mul (b.sub c)) :=
-  let values := valuesWithQuaternion a (valuesWithQuaternion b (valuesWithQuaternion c .nil))
-  let four := Nat.zero.succ.succ.succ.succ
-  let A := Coordinates.variables Nat.zero
-  let B := Coordinates.variables four
-  let C := Coordinates.variables (four.add four)
-  let lhs := coordinatesSub (A.mul B) (A.mul C)
-  let rhs := A.mul (coordinatesSub B C)
-  Quaternion.ext (lhs.w.sound rhs.w values rfl) (lhs.x.sound rhs.x values rfl)
-    (lhs.y.sound rhs.y values rfl) (lhs.z.sound rhs.z values rfl)
-
-set_option allowUnsafeReducibility true in
-attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-private theorem sub_mul (a b c : Quaternion) :
-    Eq ((a.mul c).sub (b.mul c)) ((a.sub b).mul c) :=
-  let values := valuesWithQuaternion a (valuesWithQuaternion b (valuesWithQuaternion c .nil))
-  let four := Nat.zero.succ.succ.succ.succ
-  let A := Coordinates.variables Nat.zero
-  let B := Coordinates.variables four
-  let C := Coordinates.variables (four.add four)
-  let lhs := coordinatesSub (A.mul C) (B.mul C)
-  let rhs := (coordinatesSub A B).mul C
-  Quaternion.ext (lhs.w.sound rhs.w values rfl) (lhs.x.sound rhs.x values rfl)
-    (lhs.y.sound rhs.y values rfl) (lhs.z.sound rhs.z values rfl)
-
 private theorem displacement_after_translation (start p u : Quaternion) :
     Eq (((start.mul (p.mul u)).mul p.conj).sub (start.mul (u.mul (p.mul p.conj))))
       (start.mul (displacement p u)) :=
+  let four := Nat.zero.succ.succ.succ.succ
+  let A := Coordinates.variables Nat.zero
+  let B := Coordinates.variables four
+  let C := Coordinates.variables (four.add four)
+  have mul_sub (a b c : Quaternion) : Eq ((a.mul b).sub (a.mul c)) (a.mul (b.sub c)) :=
+    let values := valuesWithQuaternion a (valuesWithQuaternion b (valuesWithQuaternion c .nil))
+    let lhs := coordinatesSub (A.mul B) (A.mul C)
+    let rhs := A.mul (coordinatesSub B C)
+    Quaternion.ext (lhs.w.sound rhs.w values rfl) (lhs.x.sound rhs.x values rfl)
+      (lhs.y.sound rhs.y values rfl) (lhs.z.sound rhs.z values rfl)
+  have sub_mul (a b c : Quaternion) : Eq ((a.mul c).sub (b.mul c)) ((a.sub b).mul c) :=
+    let values := valuesWithQuaternion a (valuesWithQuaternion b (valuesWithQuaternion c .nil))
+    let lhs := coordinatesSub (A.mul C) (B.mul C)
+    let rhs := (coordinatesSub A B).mul C
+    Quaternion.ext (lhs.w.sound rhs.w values rfl) (lhs.x.sound rhs.x values rfl)
+      (lhs.y.sound rhs.y values rfl) (lhs.z.sound rhs.z values rfl)
   (Eq.map₂ Quaternion.sub (Quaternion.mul_assoc start (p.mul u) p.conj)
     (congrArg start.mul (Quaternion.mul_assoc u p p.conj).symm)).trans
     ((mul_sub start ((p.mul u).mul p.conj) ((u.mul p).mul p.conj)).trans
