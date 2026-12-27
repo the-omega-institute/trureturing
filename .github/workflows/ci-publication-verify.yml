@@ -459,13 +459,18 @@ jobs:
           (( ${#reports[@]} == 0 ))
 
   cache-shards:
-    name: Check scoped Lean cache recovery and cold fallback
+    name: Scoped recovery with Actions service ${{ matrix.cache-service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cache-service: [true, false]
     if: github.event_name == 'push' && github.ref_protected
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/ci-lean-module-verify.yml
     with:
+      cache-service: ${{ matrix.cache-service }}
       source: ${{ github.sha }}
 
   scribe:
