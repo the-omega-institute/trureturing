@@ -226,8 +226,8 @@ jobs:
           LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_RESTORE_ARTIFACTS: 'true'
-          # The ARM64 runner has four vCPUs. Each product or hosted compiler uses its pinned -j1.
-          OMEGA_LAKE_THREADS: '4'
+          # Limit concurrent Lake jobs to reduce ARM64 memory pressure during cold product builds.
+          OMEGA_LAKE_THREADS: '2'
         with:
           operation: omega-unit-worker
       - name: Install the pinned Omega result writer
