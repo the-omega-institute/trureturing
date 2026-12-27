@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Algebra/PlaneClosedLie/QuadraticDirection
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Algebra.Lie.Subalgebra]
+   anchors: [mathlib/module/Mathlib.Algebra.Lie.Basic]
    utility: none
    digest: Lie algebras with one element X for which ad X is quadratic modulo X. -/
 import Mathlib.Algebra.Lie.Basic
