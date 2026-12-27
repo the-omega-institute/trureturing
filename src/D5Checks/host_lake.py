@@ -44,7 +44,10 @@ def interface_layout():
 
 def unit_profile(unit):
     """Units sharing one backend and Lake workspace can execute in a single batch."""
-    return unit["kind"], unit["backend"], unit["module"].split(".", 1)[0] in {"Reg", "LeanInformationAuditInterface"}
+    registry = unit["module"].split(".", 1)[0] in {"Reg", "LeanInformationAuditInterface"}
+    # An audit reads compiled modules from the search path and enters no Lake workspace. A second
+    # process for the registry modules would load and compare their D5 imports again.
+    return unit["kind"], unit["backend"], registry and unit["kind"] != "audit"
 
 
 def upstream_portable():
