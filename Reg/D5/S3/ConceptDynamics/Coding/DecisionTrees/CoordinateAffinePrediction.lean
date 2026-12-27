@@ -26,35 +26,35 @@ local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 set_option linter.checkUnivs false in
 private abbrev Params :=
-  Σ I : Type u, Σ K : Type v, Field K × Fintype I × Fintype K × (I → K) × (I → K)
+  Σ _ : Type u, Type v
 
 set_option linter.checkUnivs false in
-private abbrev sig := signature Params.{u,v} (fun p => (p.1 → p.2.1) → ℕ) (fun _ => ℕ)
+private abbrev sig := signature Params.{u,v} (fun p => (p.1 → p.2) → ℕ) (fun p => (p.1 → p.2) → ℕ)
 
 private def actual : Realization sig.{u,v} :=
-  realize sig (fun _ ⟨I, K, f, i, k, a, b⟩ w => @bound I K f i k a b w) (fun e => nomatch e)
+  realize sig (fun _ _ n => n) (fun e => nomatch e)
 
 private def rejectedZero : Realization sig.{u,v} :=
-  realize sig (fun _ _ _ => 0) (fun e => nomatch e)
+  realize sig (fun _ _ _ _ => 0) (fun e => nomatch e)
 
 private def rejectedOne : Realization sig.{u,v} :=
-  realize sig (fun _ _ _ => 1) (fun e => nomatch e)
+  realize sig (fun _ _ _ _ => 1) (fun e => nomatch e)
 
 set_option linter.checkUnivs false in
 private abbrev fixedArena : Arena where
   signature := sig.{u,v}
-  Law Q := ∀ {I : Type u} {K : Type v} [f : Field K] [i : Fintype I] [k : Fintype K]
+  Law Q := ∀ {I : Type u} {K : Type v} [Field K] [Fintype I] [Fintype K]
     (u v : I → K) (w : (I → K) → ℕ),
-    (∀ decode, score u v w decode ≤ Q.readout () ⟨I, K, f, i, k, u, v⟩ w) ∧
+    (∀ decode, score u v w decode ≤ bound u v (Q.readout () ⟨I, K⟩ w)) ∧
     ∃ decode, score u v w decode = bound u v w ∧ ∀ x, hitCount u v x (decode x) =
       Fintype.card K ^ Fintype.card I * Fintype.card K ^ matchCount u v x
 
 set_option linter.checkUnivs false in
 private abbrev globalArena : Arena where
   signature := sig.{u,v}
-  Law Q := ∀ {I : Type u} {K : Type v} [f : Field K] [i : Fintype I] [k : Fintype K]
+  Law Q := ∀ {I : Type u} {K : Type v} [Field K] [Fintype I] [Fintype K]
     (w : (I → K) → ℕ),
-    (∃ z, (∀ u v, Q.readout () ⟨I, K, f, i, k, u, v⟩ w ≤ bound z (fun _ => 1) w) ∧
+    (∃ z, (∀ u v, bound u v (Q.readout () ⟨I, K⟩ w) ≤ bound z (fun _ => 1) w) ∧
       ∃ decode, score z (fun _ => 1) w decode = bound z (fun _ => 1) w) ∧
     ∀ u v, (∀ u' v', bound u' v' w ≤ bound u v w) ↔
       (∀ x, w x = 0) ∨ ((∀ i, v i ≠ 0) ∧
@@ -74,7 +74,9 @@ private theorem fixed_bad : ¬ fixedArena.{u,v}.Law rejectedZero.{u,v} := by
   let z : Index.{u} → Scalar.{v} := fun _ => 0
   obtain ⟨d, hd, _⟩ := (optimal_fixed z z (fun _ => 1)).2
   have bad := (h z z (fun _ => 1)).1 d
-  change score z z (fun _ => 1) d ≤ 0 at bad
+  change score z z (fun _ => 1) d ≤ bound z z (fun _ => 0) at bad
+  have hz : bound z z (fun _ => 0) = 0 := by simp [bound]
+  rw [hz] at bad
   rw [hd] at bad
   exact (not_lt_of_ge bad) (positive_bound z z)
 
@@ -83,17 +85,16 @@ private theorem global_bad : ¬ globalArena.{u,v}.Law rejectedOne.{u,v} := by
   let z : Index.{u} → Scalar.{v} := fun _ => 0
   obtain ⟨query, hle, _⟩ := (@h Index.{u} Scalar.{v} _ _ _ (fun _ => 0)).1
   have bad := hle z z
-  change 1 ≤ bound query (fun _ => 1) (fun _ => 0) at bad
-  simp [bound] at bad
+  change bound z z (fun _ => 1) ≤ bound query (fun _ => 1) (fun _ => 0) at bad
+  have hz : bound query (fun _ => 1) (fun _ => 0) = 0 := by simp [bound]
+  rw [hz] at bad
+  exact (not_lt_of_ge bad) (positive_bound z z)
 
 private theorem depends : ObservationalDependence sig.{u,v} actual.{u,v} := by
   intro _
-  let z : Index.{u} → Scalar.{v} := fun _ => 0
-  refine ⟨⟨Index.{u}, Scalar.{v}, inferInstance, inferInstance, inferInstance, z, z⟩,
-    fun _ => 0, fun _ => 1, ?_⟩
-  change bound z z (fun _ => 0) ≠ bound z z (fun _ => 1)
-  have hz : bound z z (fun _ => 0) = 0 := by simp [bound]
-  exact hz.symm ▸ ne_of_lt (positive_bound z z)
+  refine ⟨⟨Index.{u}, Scalar.{v}⟩, fun _ => 0, fun _ => 1, ?_⟩
+  intro heq
+  exact zero_ne_one (congrFun heq (fun _ => 0))
 
 def fixedSource.{U,V} : Registration fixedArena.{U,V} (type_of% @optimal_fixed.{U,V}) where
   actual := actual
@@ -124,7 +125,7 @@ def fixedAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize sig.{U,V}
-    (fun _ ⟨I, K, f, i, k, a, b⟩ w => @bound I K f i k a b w) (fun e => nomatch e))
+    (fun _ _ w => w) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -132,10 +133,10 @@ def fixedAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.CoordinateAffinePrediction
     definition := none
-    coordinates := #[0, 1, 2, 3, 4, 5, 6]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "fn", "arg", "body", "arg"]
+        "fn", "arg", "body", "arg", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none
@@ -158,7 +159,7 @@ def globalAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize sig.{U,V}
-    (fun _ ⟨I, K, f, i, k, a, b⟩ w => @bound I K f i k a b w) (fun e => nomatch e))
+    (fun _ _ w => w) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -166,10 +167,10 @@ def globalAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.CoordinateAffinePrediction
     definition := none
-    coordinates := #[0, 1, 2, 3, 4, 7, 8]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg",
-        "body", "fn", "arg", "body", "body", "fn", "arg"]
+        "body", "fn", "arg", "body", "body", "fn", "arg", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
