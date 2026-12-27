@@ -28,7 +28,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKExecutableAcceptance.accept_sound`
 
 *Commentary.*
 
-At the supplied budgets the two networks halt on the original input. The first tape carries the declared type result. The second decodes to the same context and the claimed term. The source strategy reaches that irreducible term in finitely many steps, preserving the input type.
+When the submission is accepted, both networks halt at the supplied budgets on the original input. The first tape carries the declared type result. The second decodes to the original context and the claimed normal term. Both terms have the declared type. The source strategy reaches the claimed term in finitely many steps and cannot reduce it further.
 
 **Theorem 1.3 (Completeness for the submitted annotated term).**
 
