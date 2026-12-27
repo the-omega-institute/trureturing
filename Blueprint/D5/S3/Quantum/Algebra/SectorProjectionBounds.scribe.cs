@@ -29,7 +29,7 @@ internal sealed class SectorProjectionBoundsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("signed-gap-maximum"),
                 DeclarationHandle.Create(Owner + "gap_maximum"), H("Maximum signed mass difference"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Quantum/watrous2018theory")),
                 Blocks(
                     Paragraph(Text("In a sector let A and B be the two square norms and let C be the modulus of their inner product. Add the square root of (A plus B) squared minus four times C squared to B minus A, then divide the result by two. This is the maximum of the second captured mass minus the first. Independent projections attain the sum of these maxima.")),
                     Paragraph(Text("Adjust the phase of the second vector to make the overlap real. The square-norm difference after projection can then be written using a reflection applied to the sum of the vectors and paired with their difference. Cauchy–Schwarz bounds this pairing. Reflect across the span of the bisector sum to send the vector sum to a positive multiple of the difference. The bisector is formed from two equal-norm vectors and its span may be the zero subspace. When the original sum or difference vanishes the cross term is already zero.")),
