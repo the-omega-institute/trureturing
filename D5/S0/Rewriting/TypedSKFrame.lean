@@ -112,17 +112,14 @@ private theorem termPackets (t : Term) : Form t (blocks (termTokens t)) := by
     rw [packet, variableBits]
     exact .var n
   | k a b =>
-    simp only [termTokens, blocks, List.map_append, List.map_cons, List.map_nil,
-      ← List.append_assoc]
+    simp only [termTokens, blocks, List.map_append, List.map_cons, List.map_nil]
     exact .k a b _ (passiveAppend (typePackets a) (typePackets b))
   | s a b c =>
-    simp only [termTokens, blocks, List.map_append, List.map_cons, List.map_nil,
-      ← List.append_assoc]
+    simp only [termTokens, blocks, List.map_append, List.map_cons, List.map_nil]
     exact .s a b c _ (passiveAppend (passiveAppend (typePackets a) (typePackets b))
       (typePackets c))
   | app f x hf hx =>
-    simp only [termTokens, blocks, List.map_append, List.map_cons, List.map_nil,
-      ← List.append_assoc]
+    simp only [termTokens, blocks, List.map_append, List.map_cons, List.map_nil]
     exact .app hf hx
 
 private def typeTree : (a : Ty) → {w : Subtree // TypeTree a w}
@@ -135,13 +132,14 @@ private def termTree : (t : Term) → {w : Subtree // TermTree t w}
   | .s a b c => ⟨_, .s (typeTree a).property (typeTree b).property (typeTree c).property⟩
   | .app f x => ⟨_, .app (termTree f).property (termTree x).property⟩
 
+private theorem reverseSingleton (t : Token) : (blocks [t]).reverse.flatten = packet t := by
+  simp only [blocks, List.map_cons, List.map_nil, List.reverse_singleton, List.flatten_cons,
+    List.flatten_nil, List.append_nil]
+
 private theorem typeOrder {a : Ty} {w : Subtree} (h : TypeTree a w) :
     (blocks (tyTokens a)).reverse.flatten = w.bits := by
   induction h with
-  | atom n =>
-    change packet (.atom n) = _
-    rw [packet, atomBits]
-    rfl
+  | atom n => rw [tyTokens, reverseSingleton, packet, atomBits] <;> rfl
   | arr _ _ ih₁ ih₂ =>
     simp only [tyTokens, blocks, List.map_append, List.reverse_append, List.flatten_append,
       List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.flatten_cons,
@@ -152,10 +150,7 @@ private theorem typeOrder {a : Ty} {w : Subtree} (h : TypeTree a w) :
 private theorem termOrder {t : Term} {w : Subtree} (h : TermTree t w) :
     (blocks (termTokens t)).reverse.flatten = w.bits := by
   induction h with
-  | var n =>
-    change packet (.var n) = _
-    rw [packet, variableBits]
-    rfl
+  | var n => rw [termTokens, reverseSingleton, packet, variableBits] <;> rfl
   | k ha hb =>
     have ia := typeOrder ha
     have ib := typeOrder hb
@@ -193,6 +188,10 @@ def stream (Γ : List Ty) (t : Term) : List Word :=
 
 def reversed (Γ : List Ty) (t : Term) : Word := (stream Γ t).reverse.flatten
 
+private theorem requestStream (Γ : List Ty) (t : Term) :
+    (request Γ t).input.context ++ (request Γ t).input.packets = stream Γ t := by
+  simp only [request, stream, blocks, List.map_append]
+
 private theorem bytes (Γ : List Ty) (t : Term) :
     (request Γ t).input.bytes = encodeInput Γ t := by
   change (blocks (contextTokens Γ) ++ blocks (termTokens t)).flatten = _
@@ -201,10 +200,7 @@ private theorem bytes (Γ : List Ty) (t : Term) :
 
 private theorem reversedFrame (Γ : List Ty) (t : Term) :
     reversed Γ t = (request Γ t).termTree.bits ++ (request Γ t).input.context.reverse.flatten := by
-  simp only [reversed, stream, blocks, List.map_append]
-  have h := termOrder (termTree t).property
-  unfold blocks at h
-  rw [List.reverse_append, List.flatten_append, h] <;> rfl
+  rw [reversed, ← requestStream Γ t, List.reverse_append, List.flatten_append, (request Γ t).order]
 
 private theorem complete (Γ : List Ty) (t : Term) :
     (label t).red = true ↔ ∃ u, TypedSK.Step t u :=
@@ -255,7 +251,7 @@ private theorem exactChoice (Γ : List Ty) (t : Term) {b : Bool} {r : Registers 
   unfold Decides
   rcases out with ⟨hb, hn, hr⟩ | ⟨hb, redex, ⟨before, u, w, pick, tree, after⟩, hr⟩
   · rw [isNormal Γ t hn]
-    exact ⟨hb, hr⟩
+    exact ⟨hb, by simpa only [requestStream Γ t, reversed] using hr⟩
   · have chosen : step? t = some u := selected Γ pick
     rw [chosen]
     refine ⟨hb, redex, ?_, hr, ?_⟩
@@ -303,17 +299,17 @@ theorem frame_run (Γ : List Ty) (t : Term) : Correct Γ t (observe Γ t) := by
     exact scan
   · obtain ⟨n, pos, atFuel⟩ := TypedSKLocate.locate_run (request Γ t)
     obtain ⟨b, r, out, atTime⟩ := atFuel n
-    rw [if_pos (Nat.le_refl _)] at atTime
+    rw [ite_eq_left (Nat.le_refl _)] at atTime
     refine ⟨n, pos, b, r, exactChoice Γ t out, ?_⟩
     intro fuel
     obtain ⟨b', r', _, runAt⟩ := atFuel fuel
     change run locate fuel (TypedSKLocate.start (request Γ t)) = _
     split
     · rename_i enough
-      rw [if_pos enough] at runAt
+      rw [ite_eq_left enough] at runAt
       exact runAt.trans (congrArg some (Complexity.StackMachine.run_deterministic locate _ runAt atTime))
     · rename_i small
-      rw [if_neg small] at runAt
+      rw [ite_eq_right small] at runAt
       exact runAt
   · intro fuel
     have packets : ∀ w ∈ (stream Γ t).reverse, Packet w :=
