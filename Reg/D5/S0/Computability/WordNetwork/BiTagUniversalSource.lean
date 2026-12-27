@@ -451,9 +451,11 @@ private theorem mem_support_iff {u : ToPartrec.Code}
       ∃ label ∈ TM2to1.trSupp stackProgram (codeSupp u Cont'.halt),
         s ∈ TM1.stmts₁ (singleProgram label) := by
   classical
-  simp only [support, TM1to0.trStmts, Finset.mem_product, Finset.mem_univ, and_true,
-    TM1.stmts, Finset.mem_insertNone, Option.mem_def, Option.some.injEq,
-    forall_eq', Finset.mem_biUnion]
+  change (some s, (none : Store)) ∈ Finset.product
+    (TM1.stmts singleProgram (TM2to1.trSupp stackProgram (codeSupp u Cont'.halt)))
+    (Finset.univ : Finset Store) ↔ _
+  simp only [Finset.mem_product, Finset.mem_univ, and_true, TM1.stmts,
+    Finset.some_mem_insertNone, Finset.mem_biUnion]
 
 private theorem tail_mem :
     ((some loadThenReturn, none) : NativeLabel) ∈ support ToPartrec.Code.tail := by
@@ -471,35 +473,47 @@ private theorem tail_mem :
     rw [TM1.stmts₁]
     exact Finset.mem_insert_of_mem (Finset.mem_union.2 (Or.inl TM1.stmts₁_self))
 
-private theorem zero_not_mem :
-    ((some loadThenReturn, none) : NativeLabel) ∉ support ToPartrec.Code.zero' := by
+private theorem zero_stack_labels {label : SingleLabel}
+    (nested : label ∈ TM2to1.trStmts₁ (stackProgram zeroLabel)) :
+    label = pushState ∨ label = TM2to1.Λ'.ret afterPush := by
   classical
-  intro included
-  obtain ⟨label, hLabel, hStmt⟩ := mem_support_iff.1 included
+  rw [stackProgram, zeroLabel, trNormal, PartrecToTM2.tr_push] at nested
+  simpa only [TM2to1.trStmts₁, Finset.union_empty, Finset.mem_insert,
+    Finset.mem_singleton, Option.getD_some, pushState, afterPush, haltLabel] using nested
+
+private theorem zero_statement_not_mem {label : SingleLabel}
+    (hLabel : label ∈ TM2to1.trSupp stackProgram (codeSupp ToPartrec.Code.zero' Cont'.halt)) :
+    loadThenReturn ∉ TM1.stmts₁ (singleProgram label) := by
+  classical
+  intro hStmt
   obtain ⟨entry, hEntry, hLabel⟩ := Finset.mem_biUnion.1 hLabel
   have entries : entry = zeroLabel ∨ entry = haltLabel := by
     simpa only [codeSupp_zero, contSupp_halt, Finset.union_empty, trNormal, trStmts₁,
       Finset.mem_insert, Finset.mem_singleton] using hEntry
   rcases entries with rfl | rfl
   · rcases Finset.mem_insert.1 hLabel with rfl | hNested
-    · simp [singleProgram, zeroLabel, stackProgram, PartrecToTM2.tr, TM2to1.tr,
-        TM2to1.trNormal, TM1.stmts₁, loadThenReturn] at hStmt
-    · change label ∈ TM2to1.trStmts₁
-        (.branch (fun (_ : Store) => true) (.push K'.main (fun _ => Γ'.cons) afterPush)
-          afterPush) at hNested
-      have nested : label = pushState ∨ label = TM2to1.Λ'.ret afterPush := by
-        simpa only [TM2to1.trStmts₁, Finset.union_empty, Finset.mem_insert,
-          Finset.mem_singleton, pushState] using hNested
-      rcases nested with rfl | rfl
-      · simp [singleProgram, pushState, TM2to1.tr, TM2to1.trStAct,
-          TM1.stmts₁, loadThenReturn] at hStmt
-      · simp [singleProgram, afterPush, TM2to1.tr, TM2to1.trNormal,
-          TM1.stmts₁, loadThenReturn] at hStmt
+    · simp only [singleProgram, TM2to1.tr, stackProgram, zeroLabel, trNormal,
+        PartrecToTM2.tr_push, TM2to1.trNormal, TM1.stmts₁, Finset.mem_insert,
+        Finset.mem_union, Finset.mem_singleton, loadThenReturn, reduceCtorEq, or_false] at hStmt
+    · rcases zero_stack_labels hNested with rfl | rfl
+      · simp only [singleProgram, pushState, TM2to1.tr, TM2to1.trStAct, TM1.stmts₁,
+          Finset.mem_insert, Finset.mem_union, Finset.mem_singleton,
+          loadThenReturn, reduceCtorEq, or_false] at hStmt
+      · simp only [singleProgram, afterPush, TM2to1.tr, TM2to1.trNormal, TM1.stmts₁,
+          Finset.mem_insert, Finset.mem_union, Finset.mem_singleton,
+          loadThenReturn, reduceCtorEq, or_false] at hStmt
   · rcases Finset.mem_insert.1 hLabel with rfl | hNested
-    · simp [singleProgram, haltLabel, stackProgram, PartrecToTM2.tr_ret_halt, TM2to1.tr,
-        TM2to1.trNormal, TM1.stmts₁, loadThenReturn] at hStmt
-    · change label ∈ TM2to1.trStmts₁ (.load (fun _ => none) .halt) at hNested
-      simpa [TM2to1.trStmts₁] using hNested
+    · simp only [singleProgram, TM2to1.tr, stackProgram, haltLabel, PartrecToTM2.tr_ret_halt,
+        TM2to1.trNormal, TM1.stmts₁, Finset.mem_insert, Finset.mem_singleton,
+        loadThenReturn, TM1.Stmt.load.injEq, reduceCtorEq, and_false, or_false] at hStmt
+    · rw [stackProgram, haltLabel, PartrecToTM2.tr_ret_halt] at hNested
+      simpa only [TM2to1.trStmts₁, Finset.notMem_empty] using hNested
+
+private theorem zero_not_mem :
+    ((some loadThenReturn, none) : NativeLabel) ∉ support ToPartrec.Code.zero' := by
+  intro included
+  obtain ⟨label, hLabel, hStmt⟩ := mem_support_iff.1 included
+  exact zero_statement_not_mem hLabel hStmt
 
 private theorem actual_depends : ObservationalDependence signature actual := by
   intro _
