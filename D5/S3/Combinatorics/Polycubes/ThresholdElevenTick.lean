@@ -10,8 +10,6 @@ import D5.S3.Combinatorics.Polycubes.ThresholdTenTick
 import D5.S3.Combinatorics.Polycubes.ThresholdTwoGainPrivateRows
 import D5.S3.Combinatorics.Polycubes.ThresholdOddSingletonGains
 
-import Batteries.Tactic.OpenPrivate
-
 /-! The grouped floor at odd radius through eleven extra axes. -/
 
 open Finset
@@ -23,8 +21,6 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Polycubes.ThresholdElevenTick
 
 open ThresholdPairOptima ThresholdExtendedTick ThresholdRelaxedTick IntervalGroupedScore GroupedFillTick ThresholdCoveringOneGain ThresholdCoveringTwoGain ThresholdTenTick ThresholdTwoGainPrivateRows ThresholdOddSingletonGains
-
-open private ten_axis_exclusion from D5.S3.Combinatorics.Polycubes.ThresholdTenTick
 
 private theorem radius_plus_eleven_carrier_count {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     {A B C D : Finset (Fin k)} (radius : 3 ≤ r) (odd : r % 2 = 1) (width : k = r + 11)

@@ -9,8 +9,6 @@
 import D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 import D5.S3.Combinatorics.Polycubes.ThresholdCoveringTwoGain
 
-import Batteries.Tactic.OpenPrivate
-
 /-! Covering exchanges with singleton private parts at odd radius. -/
 
 open Finset
@@ -22,9 +20,6 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Polycubes.ThresholdOddSingletonGains
 
 open ThresholdCoveringExchanges ThresholdCoveringTwoGain
-
-open private carrierCost_of_sizes from D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
-open private winning_replacement from D5.S3.Combinatorics.Polycubes.ThresholdCoveringTwoGain
 
 private theorem split_gains_with_singleton_private_parts_at_odd_radius {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
