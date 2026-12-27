@@ -448,5 +448,78 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end CanonicalResult
 
+namespace BuildSound
+
+private abbrev readoutSignature : Signature :=
+  signature Token (fun _ => List Frame) (fun _ => Option (List Frame))
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ token stack => build token stack) (fun e => nomatch e)
+
+private def emptied : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => some []) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ {t : Token} {stack next : List Frame},
+    O.readout () t stack = some next → stackTokens next = stackTokens stack ++ [t]
+
+private theorem emptied_fails : ¬ arena.Law emptied := by
+  intro law
+  have impossible := law (t := .atom 0) (stack := []) (next := []) rfl
+  change ([] : List Token) = [.atom 0] at impossible
+  cases impossible
+
+private theorem actual_depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  refine ⟨.atom 0, [], [.term (.var 0)], ?_⟩
+  intro same
+  change build (.atom 0) [] = build (.atom 0) [.term (.var 0)] at same
+  have sizes : (some 1 : Option Nat) = some 2 := congrArg (Option.map List.length) same
+  cases sizes
+
+def family : Registration arena (type_of% @build_sound) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@build_sound, emptied, emptied_fails⟩
+  sensitivity := sensitivity arena.Law actual emptied emptied_fails
+  dependence := actual_depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@build_sound) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKCodec.build_sound.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKCodec.BuildSound.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature
+    (fun _ token stack => build token stack) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKCodec
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end BuildSound
+
 end
 end Reg.D5.S0.Rewriting.TypedSKCodec

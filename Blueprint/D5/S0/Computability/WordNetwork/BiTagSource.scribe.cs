@@ -10,6 +10,16 @@ internal sealed class BiTagSourceDocument : IScribeDocumentDefinition
         "A bi-tag step uses its production table, and the initial right tape determines its dataword.",
         H("Bi-tag source steps and the two-sided initial tape"),
         Blocks(
+            Describe.Lean(
+                DescribeId.Create("bi-tag-source-produce"),
+                DeclarationHandle.Create(Prefix + "produce"),
+                H("Build the nonterminal successor"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Keep the unconsumed letters, append the production's one or two letters "
+                    + "and its new tag, and carry forward the production table and spacer count."))),
+                DescribeRole.Definition),
             Theorem("source_step_spec", "Source steps",
                 "A leading letter moves to the end. A leading terminal tag returns the "
                 + "present dataword. A leading nonterminal tag and the letter after it "
