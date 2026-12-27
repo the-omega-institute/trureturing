@@ -18,7 +18,8 @@ open LeanInformationAudit
 
 noncomputable section
 
-open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance (checkingTarget normalizingTarget checker_replay)
+open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance
+  (checkingTarget normalizingTarget checker_replay)
 open _root_.D5.S0.Rewriting.TypedSKCodec (encodeInput encodeResult)
 
 open _root_.D5.S0.Computability
@@ -45,7 +46,8 @@ private theorem concreteWitness : ExecutionContract checkingTarget normalizingTa
       _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accept_sound Γ t a e ok
     exact ⟨steps, path, stop⟩
   · intro Γ t a claimed steps typed path normal
-    obtain ⟨e, ok⟩ := (_root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accepted_iff_type Γ t a).mpr typed
+    obtain ⟨e, ok⟩ :=
+      (_root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accepted_iff_type Γ t a).mpr typed
     obtain ⟨_, _, stop, n, _, _, ran, _⟩ :=
       _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accept_sound Γ t a e ok
     obtain ⟨_, _, _, _, _, _, _, _, unique, _⟩ := (TypedSKTerminal.terminal_run Γ t).2 a typed
@@ -58,7 +60,8 @@ private def context : List Ty := [.atom 0]
 private def emptyEvidence : Evidence := ⟨0, 0, .var 0⟩
 
 private def submitted : Evidence :=
-  ⟨Complexity.StackCompile.budget TypedSKCheckMachine.checker 14 (TypedSKCheckMachine.stackBudget 14),
+  ⟨Complexity.StackCompile.budget TypedSKCheckMachine.checker 14
+      (TypedSKCheckMachine.stackBudget 14),
     TypedSKSharedLoop.budget word 186, .var 0⟩
 
 private theorem checkerResult :
@@ -118,7 +121,8 @@ private theorem submittedOK :
     change Except.ok (true, tape.output) = .ok (true, [true, false, false, false, false])
     rw [code]
   · obtain ⟨tape, halt, code⟩ := normalizerResult
-    have home : normalizingTarget.initial (encodeInput context (.var 0)) = TypedSKSharedLoop.load word :=
+    have home : normalizingTarget.initial (encodeInput context (.var 0)) =
+        TypedSKSharedLoop.load word :=
       (TypedSKTerminal.terminal_run context (.var 0)).1.symm
     unfold readRun
     rw [home, show normalizingTarget.program = TypedSKSharedLoop.network from rfl, halt]
@@ -131,20 +135,21 @@ private theorem submittedOK :
     rw [code]
 
 private theorem typedVar : HasType context (.var 0) (.atom 0) :=
-  (_root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accept_sound context (.var 0) (.atom 0) submitted submittedOK).1
+  (_root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accept_sound
+    context (.var 0) (.atom 0) submitted submittedOK).1
 
 private theorem typedNormal :
     HasType context submitted.normal (.atom 0) ∧ step? submitted.normal = none :=
   (accept_sound concreteWitness context (.var 0) (.atom 0) submitted submittedOK).2
 
-private theorem distinguishEvidence (e : Evidence)
-    (approved : accept checkingTarget normalizingTarget context (.var 0) (.atom 0) e = .ok ()) :
-    accept checkingTarget normalizingTarget context (.var 0) (.atom 0) emptyEvidence ≠
+private theorem distinguishEvidence :
+    ∃ e, accept checkingTarget normalizingTarget context (.var 0) (.atom 0) emptyEvidence ≠
       accept checkingTarget normalizingTarget context (.var 0) (.atom 0) e := by
+  refine ⟨submitted, ?_⟩
   intro same
   have zero : accept checkingTarget normalizingTarget context (.var 0) (.atom 0)
       emptyEvidence = .error (.checkRun .fuel) := rfl
-  have impossible := zero.symm.trans (same.trans approved)
+  have impossible := zero.symm.trans (same.trans submittedOK)
   cases impossible
 
 private abbrev Parameters :=
@@ -168,8 +173,9 @@ private def rejectsAll : Realization readoutSignature :=
 private theorem actualDepends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
+  obtain ⟨e, differs⟩ := distinguishEvidence
   exact ⟨⟨_, _, checkingTarget, normalizingTarget, context, .var 0, .atom 0⟩,
-    emptyEvidence, submitted, distinguishEvidence submitted submittedOK⟩
+    emptyEvidence, e, differs⟩
 
 namespace Replay
 
@@ -388,8 +394,9 @@ private theorem rejectsAllFails : ¬ arena.Law rejectsAll := by
 private theorem actualDepends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
+  obtain ⟨e, differs⟩ := distinguishEvidence
   exact ⟨⟨_, _, checkingTarget, normalizingTarget, context, .atom 0, .var 0⟩,
-    emptyEvidence, submitted, distinguishEvidence submitted submittedOK⟩
+    emptyEvidence, e, differs⟩
 
 def family : Registration arena (type_of% @derives_iff_acceptance) where
   actual := actual
