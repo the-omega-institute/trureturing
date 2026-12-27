@@ -76,7 +76,7 @@ private theorem gotoTick {q dst : Fin 305} (op : machine.code q = .goto dst) (r 
 private theorem runTick {p q : Position} (step : tick p = some q) (fuel : Nat) :
     atState p.1 p.2 fuel = atState q.1 q.2 (fuel - 1) := by
   cases fuel with
-  | zero => simp only [atState, Nat.zero_sub, run]
+  | zero => simp only [atState, Nat.zero_sub, run] <;> rfl
   | succ fuel =>
     unfold atState
     rw [Nat.succ_sub_one, run]
@@ -194,7 +194,7 @@ private def scanBridge : Bridge traversal where
     intro q
     have small : q.val < 77 := q.isLt
     have bound : q.val < 305 := by omega
-    simp only [machine, position, Nat.zero_add, Nat.mod_eq_of_lt bound, dite_eq_left small, Fin.eta]
+    simp only [machine, position, Nat.zero_add, Nat.mod_eq_of_lt bound, dite_eq_left small]
     cases h : traversal.code q with
     | halt b => cases b <;> simp only [mapped] <;> first | trivial | rfl
     | _ => simp only [mapped] <;> rfl
@@ -534,7 +534,22 @@ private theorem restore (Γ : List Ty) (t : Term) (q : Fin 305) (flag : Bool)
   rw [(turnFrame Γ t flag).2]
   change atBits 302 (encodeInput Γ t) [] [] [flag] [] (fuel - 1 - restoreTime Γ t) = _
   rw [pop3 302 304 303 0 rfl]
-  cases flag <;> simp [branch, Nat.sub_sub, atBits, atState, Nat.add_assoc]
+  cases flag <;> simp [branch, Nat.sub_sub, atBits, atState, Nat.add_assoc] <;> rfl
+
+private def codeDecision (q : Fin 305) (op : Instruction 4 304) :
+    Decidable (machine.code q = op) :=
+  Complexity.StackMachine.instDecidableEqInstruction
+    (show Instruction 4 304 from machine.code q) op
+
+private theorem checkedCode (q : Fin 305) (op : Instruction 4 304)
+    (check : @decide _ (codeDecision q op) = true) : machine.code q = op :=
+  @of_decide_eq_true _ (codeDecision q op) check
+
+private theorem normalReturnCode : machine.code 265 = .push 3 false 267 :=
+  checkedCode 265 (.push 3 false 267) (by decide +kernel)
+
+private theorem continuingReturnCode : machine.code 266 = .push 3 true 267 :=
+  checkedCode 266 (.push 3 true 267) (by decide +kernel)
 
 private theorem haltAt (q : Fin 305) (r : Registers 4) (n : Nat)
     (op : machine.code q = .halt true) : atState q r (n + 1) = some (true, r) := by
@@ -564,7 +579,7 @@ private theorem restorePath (Γ : List Ty) (t : Term) :
       some (frame Γ t) := by
   have pushStep : tick (266, slots (reversed Γ t) [] [] [] []) =
       some (267, slots (reversed Γ t) [] [] [true] []) := by
-    exact (pushTick (show machine.code 266 = .push 3 true 267 from rfl) _).trans
+    exact (pushTick continuingReturnCode (slots (reversed Γ t) [] [] [] [])).trans
       (congrArg (fun r : Registers 4 => some (267, r))
         (set3 (reversed Γ t) [] [] [] [] [true]))
   have push : follow 1 (266, slots (reversed Γ t) [] [] [] []) =
@@ -580,8 +595,15 @@ private theorem restorePath (Γ : List Ty) (t : Term) :
     rw [follow, popStep]
     change some (0, slots (encodeInput Γ t) [] [] [] []) =
       some (0, (initial machine (encodeInput Γ t)).registers)
-    rw [entrySlots]
-  exact appendPath (appendPath push (turnFrame Γ t true).1) pop
+    rw [entrySlots] <;> rfl
+  have turned : follow (1 + restoreTime Γ t) (266, slots (reversed Γ t) [] [] [] []) =
+      some (302, slots (encodeInput Γ t) [] [] [true] []) :=
+    @appendPath (266, slots (reversed Γ t) [] [] [] [])
+      (267, slots (reversed Γ t) [] [] [true] []) (302, slots (encodeInput Γ t) [] [] [true] [])
+      1 (restoreTime Γ t) push (turnFrame Γ t true).1
+  exact @appendPath (266, slots (reversed Γ t) [] [] [] [])
+    (302, slots (encodeInput Γ t) [] [] [true] []) (frame Γ t)
+    (1 + restoreTime Γ t) 1 turned pop
 
 /-- Both branches have a positive duration. The continuing branch follows
 the actual controller to the original-code entry for the successor. -/
@@ -602,9 +624,15 @@ private theorem round (Γ : List Ty) (t : Term) :
       (1 + restoreTime Γ t + 1) + 1, by omega, ?_⟩
     intro fuel
     change atState 0 (initial machine (encodeInput Γ t)).registers fuel = _
-    rw [(firstScan Γ t).2 fuel, normalRun Γ t h, restore Γ t 265 false rfl, finish]
-    simp only [head, Nat.sub_sub]
-    split <;> split <;> first | rfl | omega
+    rw [(firstScan Γ t).2 fuel, normalRun Γ t h]
+    have restored := restore Γ t 265 false normalReturnCode
+      (fuel - scanTime Γ t -
+        normalTime (reversed Γ t) (List.replicate (width (label t).head) true ++ [false]) (trail t))
+    exact restored.trans (by
+      change atState 303 (slots (encodeInput Γ t) [] [] [] []) _ = _
+      rw [finish]
+      simp only [head, Nat.sub_sub]
+      split <;> split <;> first | rfl | omega)
   | some u =>
     obtain ⟨n, hn, b, r, output, chosen⟩ := (frame_run Γ t).2.1
     unfold TypedSKFrame.Decides at output
@@ -617,10 +645,20 @@ private theorem round (Γ : List Ty) (t : Term) :
     have reached := seg.2.1
     change follow (cost redex - 1) (129, (entry redex).registers) =
       some (266, slots (outputWord redex) [] [] [] []) at reached
-    have path := appendPath (appendPath (firstScan Γ t).1 locate.1) reached
+    have located : follow (scanTime Γ t + n) (frame Γ t) =
+        some (129, (entry redex).registers) :=
+      @appendPath (frame Γ t) (77, (TypedSKLocate.start (request Γ t)).registers)
+        (129, (entry redex).registers) (scanTime Γ t) n (firstScan Γ t).1 locate.1
+    have path : follow (scanTime Γ t + n + (cost redex - 1)) (frame Γ t) =
+        some (266, slots (outputWord redex) [] [] [] []) :=
+      @appendPath (frame Γ t) (129, (entry redex).registers)
+        (266, slots (outputWord redex) [] [] [] []) (scanTime Γ t + n) (cost redex - 1)
+        located reached
     rw [hw] at path
     refine ⟨scanTime Γ t + n + (cost redex - 1) + (1 + restoreTime Γ u + 1), by omega,
-      appendPath path (restorePath Γ u), ?_⟩
+      @appendPath (frame Γ t) (266, slots (reversed Γ u) [] [] [] []) (frame Γ u)
+        (scanTime Γ t + n + (cost redex - 1)) (1 + restoreTime Γ u + 1)
+        path (restorePath Γ u), ?_⟩
     intro fuel
     change atState 0 (initial machine (encodeInput Γ t)).registers fuel =
       atState 0 (initial machine (encodeInput Γ u)).registers _
@@ -631,9 +669,13 @@ private theorem round (Γ : List Ty) (t : Term) :
     have root : ∀ k, atState 129 (entry redex).registers k =
         atState 266 (slots (outputWord redex) [] [] [] []) (k - (cost redex - 1)) :=
       transit
-    rw [root, hw, restore Γ u 266 true rfl]
-    simp only [Nat.sub_sub]
-    rw [entrySlots]
+    rw [root, hw]
+    have restored := restore Γ u 266 true continuingReturnCode
+      (fuel - scanTime Γ t - n - (cost redex - 1))
+    exact restored.trans (by
+      change atState 0 (slots (encodeInput Γ u) [] [] [] []) _ = _
+      simp only [Nat.sub_sub]
+      rw [entrySlots] <;> rfl)
 
 private theorem finiteRun (Γ : List Ty) (n : Nat) (t u : Term)
     (steps : advance n t = some u) (normalForm : step? u = none) :
