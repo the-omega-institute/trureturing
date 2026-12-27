@@ -36,5 +36,14 @@ internal sealed class TerminalOnlyObstructionDocument : IScribeDocumentDefinitio
                     + "step writes the separator, moves left, and returns to u1 on another "
                     + "blank. Thus no fuel budget yields a halt observation. This result "
                     + "concerns the current loader's empty-table convention."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("run-after-moves"),
+                DeclarationHandle.Create(Prefix + "run_after_moves"),
+                H("Use continuing moves as a run prefix"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "After the counted continuing moves, the remaining fuel yields the later observation."))),
                 DescribeRole.Theorem))));
 }
