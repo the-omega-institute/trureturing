@@ -482,7 +482,7 @@ Truth 保持独立 CD。`truth-release-publish.yml` 只跟随同仓受保护 `de
 
 从切换时已发的 `9199d20c` 之后，按第一父链从旧到新补齐缺少同源 Truth 的报告。每次最多两代，来源清单随运行保存，重试沿用同一清单。只有早先尝试均失败或取消且明确跳过清单上传，才能从原报告运行重新取源。没有清单且上传结果不明时停止，由下一次正式报告接续。每代分别构建、签名和发布，整批以末代来源记一次部署。前代失败即停，下次正式报告成功后继续补缺。迟到报告可补发，Latest 只向前推进。公开镜像在通过线上验签和准入后清除待验标记。即使已有更新的 Latest，迟到的旧代仍须完成准入，待验镜像不能供后代复用。
 
-Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth Release 时直接返回其发布坐标。对新来源，读取最近发布且来源为当前提交祖先的正式 Truth Release，按其发布坐标找到同一来源的独立报告索引。两个索引的报告有效键相同的模块复用上次发布的原始报告行。新增或报告键变化的模块从当前索引指定的物理 Release 分片提取 ZIP，移除的模块退出当前报告。首次发布、旧 Truth Release 尚无独立报告索引或基线格式不兼容时，读取当前完整报告集。下载分片须与当前索引登记的归档长度和 SHA-256 相符，并含全部所选 ZIP。源码钉版的 Inspector 汇总当前模块报告。Scribe 按选定源码生成并验证资源包。Truth 发布器读取 `Generated/scribe-release/scribe-resources.zip`。工作流独立钉住的 `trureturing-harness-truth` 发布器负责生成含结构化依赖图的 truth bundle。发布阶段无需安装 Lean、恢复编译器产物、重新验证报告或编译 Lean 项目。发布清单的 `required_checks` 为空。归档发布到 GHCR，`truth-release-<digest>` GitHub Release 提供同一归档与发布坐标。
+Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth Release 时直接返回其发布坐标。对新来源，读取最近发布且来源为当前提交祖先的正式 Truth Release，按其发布坐标找到同一来源的独立报告索引。两个索引的报告有效键相同的模块复用上次发布的原始报告行。新增或报告键变化的模块从当前索引指定的物理 Release 分片提取 ZIP，移除的模块退出当前报告。首次发布、旧 Truth Release 尚无独立报告索引或基线格式不兼容时，读取当前完整报告集。下载分片须与当前索引登记的归档长度和 SHA-256 相符，并含全部所选 ZIP。Truth 读取器按源码固定的 Inspector 编码解码所选 ZIP，将变更行和复用计划交给工作流固定的 Lean deposit 汇总。Scribe 按选定源码生成并验证资源包。Truth 发布器读取 `Generated/scribe-release/scribe-resources.zip`。工作流独立钉住的 `trureturing-harness-truth` 发布器负责生成含结构化依赖图的 truth bundle。发布阶段无需安装 Lean、恢复编译器产物、重新验证报告或编译 Lean 项目。发布清单的 `required_checks` 为空。归档发布到 GHCR，`truth-release-<digest>` GitHub Release 提供同一归档与发布坐标。
 
 GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建。镜像发布和 Latest 更新使用作业自带的 `GITHUB_TOKEN`。源码版本取自 `truth-release-publication.v1.json` 的 `source_commit`，可与标签指向的提交不同。增量构建、重试和 Latest 排序均按发布记录中的源码版本判断。公开镜像仍须核对标签摘要、源码树、归档和 OCI 来源证明。
 
