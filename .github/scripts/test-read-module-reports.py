@@ -281,23 +281,39 @@ class ReportReaderTest(unittest.TestCase):
             b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"behind"}', b'{"status":"behind"}',
         ]))
         with patch.object(reader, "history_query", side_effect=pages) as query:
-            self.assertEqual(reader.select_release("owner/repo", "d"*40), (expected, None))
+            self.assertEqual(reader.select_release("owner/repo", "d"*40, need_previous=True), (expected, None))
             self.assertEqual(query.call_args_list[1].kwargs, {"endCursor": "p2"})
             self.assertEqual(compare.call_args.args[-1], f"repos/owner/repo/compare/{'a'*40}...{'d'*40}?per_page=1")
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "d"*40), (None, None))
+            self.assertEqual(reader.select_release("owner/repo", "d"*40, need_previous=True), (None, None))
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "b"*40), (None, unrelated))
+            self.assertEqual(reader.select_release("owner/repo", "b"*40, need_previous=True), (None, unrelated))
         with patch.object(reader, "history_query", side_effect=pages):
-            self.assertEqual(reader.select_release("owner/repo", "a"*40), (None, expected))
+            self.assertEqual(reader.select_release("owner/repo", "a"*40, need_previous=True), (None, expected))
 
     def test_pending_mirror_reenters_verification_without_becoming_an_input(self):
         pending = dict(source_commit="b" * 40, description=reader.PENDING)
         accepted = dict(source_commit="a" * 40)
         with patch.object(reader, "source_history", return_value=[pending, accepted]), \
                 patch.object(reader, "compare_sources", return_value="ahead"):
-            self.assertEqual(reader.select_release("owner/repo", "b" * 40), (None, pending))
-            self.assertEqual(reader.select_release("owner/repo", "c" * 40), (accepted, None))
+            self.assertEqual(reader.select_release("owner/repo", "b" * 40, need_previous=True), (None, pending))
+            self.assertEqual(reader.select_release("owner/repo", "c" * 40, need_previous=True), (accepted, None))
+
+    def test_publication_retry_needs_an_exact_record_but_no_ancestor(self):
+        accepted = dict(source_commit="a" * 40)
+        pending = dict(source_commit="b" * 40, description=reader.PENDING)
+        with patch.object(reader, "source_history", return_value=[accepted, pending]), \
+                patch.object(reader, "compare_sources", side_effect=OSError("compare unavailable")) as compare:
+            def select(key):
+                return reader.select_release("owner/repo", key * 40, need_previous=False)
+
+            self.assertEqual(select("a"), (None, accepted))
+            self.assertEqual(select("b"), (None, pending))
+            self.assertEqual(select("c"), (None, None))
+            compare.assert_not_called()
+            with self.assertRaisesRegex(OSError, "compare unavailable"):
+                reader.select_release("owner/repo", "c" * 40, need_previous=True)
+            compare.assert_called_once_with("owner/repo", "a" * 40, "c" * 40)
 
     def test_history_stops_at_the_confirmed_cutover(self):
         rows = [dict(tagName=name) for name in ("new", reader.CADENCE_BASE, "archival")]
@@ -308,7 +324,7 @@ class ReportReaderTest(unittest.TestCase):
             self.assertEqual(read.call_count, 2)
             rows.pop(1)
             with self.assertRaisesRegex(ValueError, "cutover"):
-                reader.select_release("owner/repo", self.source)
+                reader.select_release("owner/repo", self.source, need_previous=True)
             self.assertEqual(read.call_count, 2)
 
     def test_record_overrides_description_and_tag_target(self):
@@ -320,13 +336,14 @@ class ReportReaderTest(unittest.TestCase):
                 patch.object(reader, "published_truth_releases", return_value=[release]), \
                 patch.object(reader, "download", side_effect=record) as fetch, \
                 patch.object(reader, "gh_read", return_value=b'{"status":"ahead"}'):
-            previous, covered = reader.select_release("owner/repo", self.source)
+            previous, covered = reader.select_release("owner/repo", self.source, need_previous=True)
             self.assertIsNone(covered)
             self.assertEqual(previous["source_commit"], "a" * 40)
             fetch.assert_called_once()
             self.files[reader.PUBLICATION] = self.files[reader.PUBLICATION].replace(b"a"*40, b"b"*40)
-            with self.assertRaisesRegex(ValueError, "published digest"):
-                reader.select_release("owner/repo", self.source)
+            for build in (False, True):
+                with self.subTest(build=build), self.assertRaisesRegex(ValueError, "published digest"):
+                    reader.select_release("owner/repo", self.source, need_previous=build)
 
     def test_rejects_mismatched_record_or_changed_baseline(self):
         record = json.loads(self.files[reader.PUBLICATION])

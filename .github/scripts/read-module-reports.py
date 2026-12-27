@@ -162,14 +162,16 @@ def compare_sources(repository, base, head):
     return json.loads(body)["status"]
 
 
-def select_release(repository, source):
+def select_release(repository, source, *, need_previous):
     if not re.fullmatch(OID, source):
         raise ValueError("invalid pinned Truth source")
     releases = []
     for release in source_history(repository):
         if release["source_commit"] == source:
             return None, release
-        releases.append(release)
+        # A publication retry only checks whether this exact source is covered.
+        if need_previous:
+            releases.append(release)
     for release in releases:
         if PENDING in (release.get("description") or ""):
             continue
@@ -327,7 +329,8 @@ if __name__ == "__main__" and sys.argv[1:2] == ["select"]:
     parser.add_argument("source")
     parser.add_argument("selection", type=Path, nargs="?")
     args = parser.parse_args(sys.argv[2:])
-    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source)
+    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source,
+                                       need_previous=args.selection is not None)
     if args.selection:
         args.selection.write_text(json.dumps(previous))
     if covered:
