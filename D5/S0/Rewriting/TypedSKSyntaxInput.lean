@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKSyntaxInput
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKSyntaxInput.preflight_run; instance=D5.S0.Rewriting.TypedSKSyntaxInput.preflight
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKSyntaxInput.preflight_run; instance=D5/S0/Rewriting/TypedSKSyntaxInput.preflight
    digest: The literal framing machine accepts the unmodified encoding of annotated SK syntax. -/
 
 import D5.S0.Rewriting.TypedSKCodec

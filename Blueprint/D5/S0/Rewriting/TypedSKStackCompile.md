@@ -64,19 +64,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKStackCompile.run_word_network`
 
 The actual compiled word program halts with the same decision, and its decoded tape has the original output register as its bit prefix. The stack compiler bounds the target time. Each logical target tick adds at most two explicit tape words, giving a bound from the input length and the target time.
 
-**Theorem 1.6 (Count the states of the framing pass).**
-
-Lean statement: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_state_count`
-
-*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_state_count` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The framing pass reads the original three-bit headers and unary payloads using a stack of frame kinds. It has 37 source labels and one extra register, which compile to 1531 target states. Type values and their equality checks require separate instructions.
-
-**Theorem 1.7 (Bound the time of the framing pass).**
+**Theorem 1.6 (Bound the time of the framing pass).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_total`
 
@@ -88,27 +76,13 @@ Lean statement: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_total`
 
 Each continuing instruction consumes an input bit or decreases a fixed rank of its control label. The rank is at most fourteen. Sixteen times the remaining bit count plus the rank decreases at every continuing instruction. Its initial value is sixteen times the input bit count plus six, so sixteen times that count plus eight suffices.
 
-**Theorem 1.8 (Run the framing pass on the word tape).**
-
-Lean statement: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_word_halt`
-
-*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_word_halt` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Both complete and incomplete syntax bring the compiled word program to a real halt. The state, time and tape bounds use the finite table of the framing pass.
-
 ## References
 
 - Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.asProgram_run`
 - Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.fitsStateWord`
 - Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.op_eq_of_compiled_eq`
 - Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.run_word_network`
-- Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_state_count`
 - Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_total`
-- Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_word_halt`
 - Truth anchor: `D5/S0/Rewriting/TypedSKStackCompile.targetStateCount`
 - Dependency: [D5/S0/Computability/BinaryMachine/StackCompile](../Computability/BinaryMachine/StackCompile.md)
 - Dependency: [D5/S0/Computability/BinaryMachine/StackFrame](../Computability/BinaryMachine/StackFrame.md)

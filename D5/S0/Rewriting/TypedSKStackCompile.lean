@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKStackCompile
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_total; instance=D5.S0.Rewriting.TypedSKStackCompile.syntaxFrameMachine
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine_total; instance=D5/S0/Rewriting/TypedSKStackCompile.syntaxFrameMachine
    digest: The existing stack compiler's concrete state budget for a word-network checker. -/
 
 import D5.S0.Rewriting.TypedSKStackFrames
