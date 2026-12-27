@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 7de196ef82616bd8a6d4822e2653b29c3cad22ca
+  TRUTH_TOOLS_COMMIT: 285633efb9dd853cd68edcd75853c09bd14f739b
 
 # Successful Report owners can publish two generations. Worker completions
 # must not take a place in the publisher queue.
@@ -58,6 +58,18 @@ jobs:
             /.github/scripts/truth-mirror.py
             /.github/scripts/release-deployment.cjs
           persist-credentials: false
+      - name: Check out the pinned Truth publisher
+        uses: actions/checkout@v7
+        with:
+          repository: the-omega-institute/trureturing-harness-truth
+          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
+          path: truth-tools
+          persist-credentials: false
+      - name: Build the pinned Truth history reader
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          cargo +1.95.0 build --release --locked --manifest-path "$GITHUB_WORKSPACE/truth-tools/tools/truth-history/Cargo.toml" --target-dir "$RUNNER_TEMP/truth-target"
       - name: Pin published Report generations in source order
         id: pin
         env:
@@ -114,20 +126,25 @@ jobs:
             /.github/scripts/read-module-reports.py
             /Meta/truth-lean-closure/mise.toml
           persist-credentials: false
-      - name: Select the previous Truth release
-        id: reports
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ env.GENERATION }}
-        run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Check out the pinned Truth publisher
-        if: steps.reports.outputs.existing == ''
         uses: actions/checkout@v7
         with:
           repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
+      - name: Build the pinned Truth history reader
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          cargo +1.95.0 build --release --locked --manifest-path "$GITHUB_WORKSPACE/truth-tools/tools/truth-history/Cargo.toml" --target-dir "$RUNNER_TEMP/truth-target"
+      - name: Select the previous Truth release
+        id: reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ env.GENERATION }}
+        run: |
+          "$RUNNER_TEMP/truth-target/release/truth-history" select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Set up mise for the source workspace pins
         if: steps.reports.outputs.existing == ''
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
@@ -231,21 +248,26 @@ jobs:
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
           persist-credentials: false
-      - name: Check for a completed Truth release before retrying publication
-        if: github.run_attempt > 1 && env.EXISTING == ''
-        id: recheck
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ env.GENERATION }}
-        run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE"
       - name: Check out the pinned Truth publisher
-        if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: actions/checkout@v7
         with:
           repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
+      - name: Build the pinned Truth history reader
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          cargo +1.95.0 build --release --locked --manifest-path "$GITHUB_WORKSPACE/truth-tools/tools/truth-history/Cargo.toml" --target-dir "$RUNNER_TEMP/truth-target"
+      - name: Check for a completed Truth release before retrying publication
+        if: github.run_attempt > 1 && env.EXISTING == ''
+        id: recheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ env.GENERATION }}
+        run: |
+          "$RUNNER_TEMP/truth-target/release/truth-history" select "$SOURCE"
       - if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: actions/download-artifact@v8
         with:
@@ -356,20 +378,25 @@ jobs:
             /.github/scripts/read-module-reports.py
             /Meta/truth-lean-closure/mise.toml
           persist-credentials: false
-      - name: Select the previous Truth release
-        id: reports
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ env.GENERATION }}
-        run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Check out the pinned Truth publisher
-        if: steps.reports.outputs.existing == ''
         uses: actions/checkout@v7
         with:
           repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
+      - name: Build the pinned Truth history reader
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          cargo +1.95.0 build --release --locked --manifest-path "$GITHUB_WORKSPACE/truth-tools/tools/truth-history/Cargo.toml" --target-dir "$RUNNER_TEMP/truth-target"
+      - name: Select the previous Truth release
+        id: reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ env.GENERATION }}
+        run: |
+          "$RUNNER_TEMP/truth-target/release/truth-history" select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Set up mise for the source workspace pins
         if: steps.reports.outputs.existing == ''
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
@@ -473,21 +500,26 @@ jobs:
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
           persist-credentials: false
-      - name: Check for a completed Truth release before retrying publication
-        if: github.run_attempt > 1 && env.EXISTING == ''
-        id: recheck
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ env.GENERATION }}
-        run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE"
       - name: Check out the pinned Truth publisher
-        if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: actions/checkout@v7
         with:
           repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
+      - name: Build the pinned Truth history reader
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          cargo +1.95.0 build --release --locked --manifest-path "$GITHUB_WORKSPACE/truth-tools/tools/truth-history/Cargo.toml" --target-dir "$RUNNER_TEMP/truth-target"
+      - name: Check for a completed Truth release before retrying publication
+        if: github.run_attempt > 1 && env.EXISTING == ''
+        id: recheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ env.GENERATION }}
+        run: |
+          "$RUNNER_TEMP/truth-target/release/truth-history" select "$SOURCE"
       - if: env.EXISTING == '' && steps.recheck.outputs.existing == ''
         uses: actions/download-artifact@v8
         with:

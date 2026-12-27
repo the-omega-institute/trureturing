@@ -72,6 +72,11 @@ def pin_document(pin, run, name, member, *, attempt=None):
         return value
 
 
+def truth_history():
+    program = Path(os.environ["RUNNER_TEMP"]) / "truth-target/release/truth-history"
+    return json.loads(subprocess.check_output([program, "history"]))
+
+
 def report_generations(pin, run):
     """The owner can complete backlog and current in one run. Drain old gaps first."""
     bound = set()
@@ -85,11 +90,11 @@ def report_generations(pin, run):
     if not bound:
         return []
 
-    records = list(reader["source_history"](REPO))
+    records = truth_history()
     base = records[-1]["source_commit"]
     # A pending mirror still needs public admission. It can be selected
     # for verification but cannot supply predecessor rows or close a gap.
-    published = {r["source_commit"] for r in records if reader["PENDING"] not in (r.get("description") or "")}
+    published = {r["source_commit"] for r in records if not r["pending"]}
     history = pin["first_parents"](pin["protected_tip"]("dev"), base) + [base]
     for source in bound.difference(history):
         if compare(source, base) != "ahead":
@@ -268,7 +273,7 @@ def read_coordinate(release, assets):
 def can_restore_latest(tag, source):
     """Only the newest verified mirror since the cutover may reclaim Latest."""
     found = False
-    for release in reader["source_history"](REPO):
+    for release in truth_history():
         if release["tagName"] == tag:
             if release["source_commit"] != source:
                 raise ValueError("verified source changed during Latest recovery")

@@ -44,8 +44,8 @@ class ReportGenerations(unittest.TestCase):
                         exact_release=Mock(side_effect=lambda tag, src, ref: {"index.json": dict(digest=digest(src.encode()))}),
                         index_status=Mock(return_value="published"),
                         publication_status=Mock(return_value="published"))
-        self.records = [dict(source_commit=self.base, tagName="base")]
-        self.enterContext(patch.dict(mirror.reader, source_history=Mock(return_value=self.records)))
+        self.records = [dict(source_commit=self.base, tagName="base", pending=False)]
+        self.enterContext(patch.object(mirror, "truth_history", return_value=self.records))
         self.latest = {"tag_name": "base"}
         self.enterContext(patch.object(mirror, "api", return_value=self.latest))
 
@@ -61,7 +61,7 @@ class ReportGenerations(unittest.TestCase):
             return [row["source"] for row in selection]
 
     def published(self, source, latest=True):
-        self.records.insert(0, dict(source_commit=source, tagName=source))
+        self.records.insert(0, dict(source_commit=source, tagName=source, pending=False))
         if latest:
             self.latest.update(tag_name=source)
 
@@ -92,9 +92,9 @@ class ReportGenerations(unittest.TestCase):
     def test_late_mirror_needs_admission_even_after_a_newer_latest(self):
         self.published(self.b)
         self.published(self.a, latest=False)
-        self.records[0]["description"] = mirror.reader["PENDING"]
+        self.records[0]["pending"] = True
         self.assertEqual(self.select(current=self.b), [self.a])
-        self.records[0]["description"] = "admitted"
+        self.records[0]["pending"] = False
         self.assertEqual(self.select(current=self.b), [])
 
     def test_recover_latest_by_source_order_after_publication_interruption(self):
@@ -526,8 +526,8 @@ class PublicMirror(unittest.TestCase):
         rows = [dict(tagName=self.tag, source_commit=self.source),
                 dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
         values = self.verify()
-        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo: rows,
-                                     compare_sources=lambda repo, base, head: mirror.compare(base, head)))
+        self.enterContext(patch.object(mirror, "truth_history", return_value=rows))
+        self.enterContext(patch.dict(mirror.reader, compare_sources=lambda repo, base, head: mirror.compare(base, head)))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):
                 self.latest = {"id": 30, "tag_name": product}

@@ -1,7 +1,6 @@
-"""Select published report rows and fetch replacement ZIPs from the published report shards."""
+"""Reuse compatible report rows and fetch replacement ZIPs from the published report shards."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -10,7 +9,6 @@ import re
 import runpy
 import shutil
 import subprocess
-import sys
 import tarfile
 import tempfile
 from urllib.parse import quote
@@ -21,9 +19,6 @@ REPORT_ASSET_TAG = re.compile(REPORT_TAG.pattern + r"(?:-part-([2-9]|[1-9][0-9]+
 PUBLICATION = "truth-release-publication.v1.json"
 TRUTH_TAG = r"truth-release-([0-9a-f]{64})"
 PENDING = "<!-- truth-public-admission-pending -->"
-# Last confirmed publication when Report-driven catch-up was introduced.
-# Earlier Reports stay archival. The record, not the tag target, gives the base.
-CADENCE_BASE = "truth-release-b816f24b3df9d435e423276681801851a04962ddbbdcddaa775c219f564eb937"
 OID = r"[0-9a-f]{40}"
 # Only the row assembler and Blueprint index builder read predecessor data.
 REUSE_FILES = {PUBLICATION, "raw-lean-report.json", "blueprint-index.v1.json"}
@@ -82,33 +77,6 @@ def history_query(repository, query, **variables):
     return response["data"]["repository"]
 
 
-def published_truth_releases(repository):
-    query = """
-      query($owner: String!, $name: String!, $endCursor: String) {
-        repository(owner: $owner, name: $name) {
-          releases(first: 100, after: $endCursor) {
-            nodes {
-              tagName publishedAt isPrerelease isDraft description
-              releaseAssets(first: 4) { nodes { name size digest } }
-            }
-            pageInfo { hasNextPage endCursor }
-          }
-        }
-      }"""
-    releases = []
-    cursor = None
-    while True:
-        page = history_query(repository, query, endCursor=cursor)["releases"]
-        releases.extend(r for r in page["nodes"] if not r["isDraft"] and not r["isPrerelease"]
-                        and re.fullmatch(TRUTH_TAG, r["tagName"]))
-        if not page["pageInfo"]["hasNextPage"]:
-            return sorted(releases, key=lambda r: r["publishedAt"], reverse=True)
-        next_cursor = page["pageInfo"]["endCursor"]
-        if not next_cursor or next_cursor == cursor:
-            raise ValueError("invalid public Truth release cursor")
-        cursor = next_cursor
-
-
 def release_digest(tag):
     match = re.fullmatch(TRUTH_TAG, tag)
     if not match:
@@ -131,56 +99,11 @@ def checked_asset(path, release):
         raise ValueError(f"asset differs from published digest or size: {path.name}")
 
 
-def release_source(repository, release):
-    with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / PUBLICATION
-        tag = release["tagName"]
-        download(f"https://github.com/{repository}/releases/download", tag, PUBLICATION, path)
-        checked_asset(path, release)
-        return publication_source(tag, json.loads(path.read_bytes()))
-
-
-def source_history(repository):
-    # Preserve publication order while fetching only small records in bounded batches.
-    releases = published_truth_releases(repository)
-    end = next((i for i, row in enumerate(releases) if row["tagName"] == CADENCE_BASE), None)
-    if end is None:
-        raise ValueError("missing Truth publication at the Report cutover")
-    releases = releases[:end + 1]
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        for start in range(0, len(releases), 12):
-            batch = releases[start:start + 12]
-            sources = pool.map(lambda row: release_source(repository, row), batch)
-            for release, source in zip(batch, sources):
-                yield dict(release, source_commit=source)
-
-
 def compare_sources(repository, base, head):
     if base == head:
         return "identical"
     body = gh_read("api", "--include", f"repos/{repository}/compare/{base}...{head}?per_page=1")
     return json.loads(body)["status"]
-
-
-def select_release(repository, source, *, need_previous):
-    if not re.fullmatch(OID, source):
-        raise ValueError("invalid pinned Truth source")
-    releases = []
-    for release in source_history(repository):
-        if release["source_commit"] == source:
-            return None, release
-        # A publication retry only checks whether this exact source is covered.
-        if need_previous:
-            releases.append(release)
-    for release in releases:
-        if PENDING in (release.get("description") or ""):
-            continue
-        status = compare_sources(repository, release["source_commit"], source)
-        if status == "ahead":
-            return release, None
-        if status not in ("behind", "diverged"):
-            raise ValueError(f"unexpected commit comparison: {status}")
-    return None, None
 
 
 def load_report_index(path, version):
@@ -324,20 +247,7 @@ def read_reports(base, version, destination, *, base_directory, previous, invent
         print(f"TRUTH_RELEASE_REPORTS reused={len(reused)} downloaded_shards={shards} release={version}", flush=True)
 
 
-if __name__ == "__main__" and sys.argv[1:2] == ["select"]:
-    parser = argparse.ArgumentParser(description="Select the published predecessor for a pinned source")
-    parser.add_argument("source")
-    parser.add_argument("selection", type=Path, nargs="?")
-    args = parser.parse_args(sys.argv[2:])
-    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source,
-                                       need_previous=args.selection is not None)
-    if args.selection:
-        args.selection.write_text(json.dumps(previous))
-    if covered:
-        print(f"Source {args.source} already published in {covered['tagName']} at {covered['source_commit']}", flush=True)
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-            print("existing=" + covered["tagName"], file=output)
-elif __name__ == "__main__":
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="GitHub Releases download URL prefix")
     parser.add_argument("version", help="pinned lean-modules-<commit>-report tag")
