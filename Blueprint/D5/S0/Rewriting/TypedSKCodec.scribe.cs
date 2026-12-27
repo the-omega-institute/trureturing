@@ -22,6 +22,10 @@ internal sealed class TypedSKCodecDocument : IScribeDocumentDefinition
             Result("input-roundtrip", "decodeInput_encodeInput", "Read back the entire input",
                 "For every finite context and annotated term, reading the encoding returns the "
                 + "original context and term. The input carries syntax, including all type annotations."),
+            Result("syntax-token-step", "build_sound", "Account for one consumed token",
+                "A successful syntax-stack step adds exactly the consumed token to the "
+                + "stack serialization, in bottom-to-top order. The physical framing proof "
+                + "uses this same constructor step and serialization."),
             Result("canonical-input", "decodeInput_exact", "A successful parse consumes the encoding",
                 "Whenever the parser returns a context and term, the whole input equals the "
                 + "encoding of those two objects. The token scan and the syntax stack both "
