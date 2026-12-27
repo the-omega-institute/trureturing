@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdTwoGainPrivateRows.cover
 
 *Commentary.*
 
-Use the same covering anchors, shared core, distinct gains, pair-cost lower bound and parity premises. The total witness size is 2|K|+10 and the width is |K|+2r+8. For odd 3≤r≤5, pairing a witness against both anchors excludes a witness with only one private axis. The remaining size splits use either a balanced short witness or two equal-sized witnesses. The two-change order rules out the extra incomparable row in each case.
+Use the same covering anchors, shared core, distinct gains, pair-cost lower bound and parity premises. The total witness size is 2|K|+10 and the width is |K|+2r+8. For odd 3≤r≤5, pairing a witness against both anchors excludes a witness with only one private axis. The remaining private-axis counts are two and four, or three and three. For the unequal counts, the placement of the gains and the anchor sizes determine which exchange applies. For equal counts a separate exchange applies. The global pair-cost bound and the two-change order exclude those configurations.
 
 ## References
 
