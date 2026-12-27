@@ -535,6 +535,7 @@ function publisherFacts(helpers, env, op) {
   bind('OWNERS', facts, 'report-owners');
   bind('PROJECTIONS', facts, 'report-projections');
   bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
+  bind('PHASE', op === 'coordinate', 'report-phase');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
   bind('WORKER_OWNER', worker, 'report-worker-owner');

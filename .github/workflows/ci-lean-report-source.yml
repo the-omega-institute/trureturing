@@ -197,17 +197,31 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_schedule.py
+          sparse-checkout: /Meta/compiler-pin/mise.toml
           persist-credentials: false
+      - name: Install the release reader
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/compiler-pin
+          install_args: http:trureturing-compiler-publication
+          env: false
+          cache: false
+          github_token: ''
+          github_job_token: ''
       - name: Verify successful compiler publication at the same source
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
-        run: python3 .github/scripts/report_schedule.py --require-compiler-release "$SOURCE"
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        run: mise -C Meta/compiler-pin exec http:trureturing-compiler-publication -- trureturing-compiler-publication require-compiler-release "$SOURCE"
 
   publish:
     needs: [pin, compiler-ready]
@@ -236,16 +250,30 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_schedule.py
+          sparse-checkout: /Meta/compiler-pin/mise.toml
           persist-credentials: false
+      - name: Install the release reader
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/compiler-pin
+          install_args: http:trureturing-compiler-publication
+          env: false
+          cache: false
+          github_token: ''
+          github_job_token: ''
       - name: Confirm the exact report release before proceeding
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
-        run: python3 .github/scripts/report_schedule.py --confirm-report "$SOURCE"
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        run: mise -C Meta/compiler-pin exec http:trureturing-compiler-publication -- trureturing-compiler-publication confirm-report "$SOURCE"
 
   backfill-final-units:
     needs: [pin, confirm, publish]

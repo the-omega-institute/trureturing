@@ -39,7 +39,9 @@ class CoordinatorTests(unittest.TestCase):
                                               "--", "/usr/bin/which", tool], env=env, text=True).strip()
             cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_DISPATCH=reader))
         from restore_report_progress import _archive_checks
-        cls.reader = staticmethod(_archive_checks(os.environ["TRURETURING_REPORT_DISPATCH"]))
+        runtime = os.environ["TRURETURING_REPORT_DISPATCH"]
+        cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime))
+        cls.reader = staticmethod(_archive_checks(runtime))
 
     def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
         reads = []
