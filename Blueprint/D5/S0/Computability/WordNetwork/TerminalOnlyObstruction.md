@@ -28,8 +28,21 @@ $$\neg claim$$
 
 After 960 successful moves the head is beyond the original left tape. In state u1 it sees a blank and the left list is empty. Each subsequent step writes the separator, moves left, and returns to u1 on another blank. Thus no fuel budget yields a halt observation. This result concerns the current loader's empty-table convention.
 
+**Theorem 1.3 (Use continuing moves as a run prefix).**
+
+Lean statement: `D5/S0/Computability/WordNetwork/TerminalOnlyObstruction.run_after_moves`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Computability/WordNetwork/TerminalOnlyObstruction.run_after_moves` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+After the counted continuing moves, the remaining fuel yields the later observation.
+
 ## References
 
 - Truth anchor: `D5/S0/Computability/WordNetwork/TerminalOnlyObstruction.claim`
 - Truth anchor: `D5/S0/Computability/WordNetwork/TerminalOnlyObstruction.result`
+- Truth anchor: `D5/S0/Computability/WordNetwork/TerminalOnlyObstruction.run_after_moves`
 - Dependency: [D5/S0/Computability/WordNetwork/Simulation](Simulation.md)
