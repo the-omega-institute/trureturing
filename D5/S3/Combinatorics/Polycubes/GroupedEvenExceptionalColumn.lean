@@ -299,4 +299,8 @@ theorem grouped_even_tick_with_at_most_one_exception {k m r : ℕ} (D : ℕ)
       Int.floor_div_cast_of_nonneg (by decide : (0 : ℤ) ≤ 2), Int.floor_intCast]
     rfl
 
+namespace Slice
+export D5.S3.Combinatorics.Polycubes.GroupedEvenExceptionalColumn (orientedScore one_column_slice_rounding)
+end Slice
+
 end D5.S3.Combinatorics.Polycubes.GroupedEvenExceptionalColumn
