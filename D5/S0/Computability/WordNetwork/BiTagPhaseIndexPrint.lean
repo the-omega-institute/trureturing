@@ -7,12 +7,14 @@
    digest: Index, restore and print with the literal six-state machine. -/
 
 import D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
+import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
 
 set_option autoImplicit false
 
 namespace D5.S0.Computability.WordNetwork.BiTagPhases
 
 open BiTagInput
+open TerminalOnlyObstruction (afterMoves run_after_moves)
 
 /-- In u1, the leftward indexing pass changes the consecutive green
 symbols to binary zero and stops scanning the next boundary cell. -/
@@ -111,6 +113,17 @@ def dividers (left : List Complexity.Symbol) :
 private def extendUsed (used block : List Complexity.Symbol) : List Complexity.Symbol :=
   g :: (used ++ .blank :: block)
 
+private theorem extendUsed_scannable (used block : List Complexity.Symbol)
+    (allowed : ∀ a ∈ used, a = g ∨ a = .blank) (plain : ∀ a ∈ block, a = g) :
+    ∀ a ∈ extendUsed used block, a = g ∨ a = .blank := by
+  intro a h
+  simp only [extendUsed, List.mem_cons, List.mem_append] at h
+  rcases h with rfl | h | rfl | h
+  · exact Or.inl rfl
+  · exact allowed a h
+  · exact Or.inr rfl
+  · exact Or.inl (plain a h)
+
 def covered (used : List Complexity.Symbol) :
     List (List Complexity.Symbol) → List Complexity.Symbol
   | [] => extendUsed used []
@@ -138,15 +151,8 @@ theorem index_production_prefix (blocks : List (List Complexity.Symbol))
   | cons block blocks ih =>
     have first := index_next_divider used (dividers left (block :: blocks))
       (List.replicate (blocks.length + 1) b ++ right) valid
-    have more : ∀ a ∈ extendUsed used block, a = g ∨ a = .blank := by
-      intro a ha
-      simp only [extendUsed, List.mem_cons, List.mem_append] at ha
-      rcases ha with h | h | h | h
-      · exact Or.inl h
-      · exact valid a h
-      · exact Or.inr h
-      · exact Or.inl (green block List.mem_cons_self a h)
-    have remaining := ih (extendUsed used block) more
+    have remaining := ih (extendUsed used block)
+      (extendUsed_scannable used block valid (green block List.mem_cons_self))
       (fun next hn => green next (List.mem_cons_of_mem block hn))
     have first' :
         afterMoves (2 * used.length + 3)
@@ -473,18 +479,12 @@ private theorem print_zero_pair_cycle_at (data left ending : List Complexity.Sym
   simpa only [region, List.cons_append, ite_eq_right (by decide : ¬ false = true)] using path
 
 theorem soundEdge_append (a z : List Complexity.Symbol)
-    (ha : soundEdge a) (hz : soundEdge z) : soundEdge (a ++ z) := by
-  intro x hx
-  rcases List.mem_append.mp hx with h | h
-  · exact ha x h
-  · exact hz x h
+    (ha : soundEdge a) (hz : soundEdge z) : soundEdge (a ++ z) :=
+  List.forall_mem_append.mpr ⟨ha, hz⟩
 
 theorem soundEdge_cons (a : Complexity.Symbol) (tail : List Complexity.Symbol)
-    (h : a = b ∨ a = sep) (valid : soundEdge tail) : soundEdge (a :: tail) := by
-  intro x hx
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact h
-  · exact valid x hx
+    (h : a = b ∨ a = sep) (valid : soundEdge tail) : soundEdge (a :: tail) :=
+  List.forall_mem_cons.mpr ⟨h, valid⟩
 
 theorem soundEdge_zeros (n : Nat) : soundEdge (List.replicate n b) :=
   fun _ h => Or.inl (List.eq_of_mem_replicate h)
@@ -685,20 +685,11 @@ theorem dividers_count (blocks : List (List Complexity.Symbol)) (left : List Com
 theorem covered_scannable (used : List Complexity.Symbol)
     (blocks : List (List Complexity.Symbol)) (scannable : ∀ a ∈ used, a = g ∨ a = .blank)
     (green : ∀ block ∈ blocks, isGreen block) : ∀ a ∈ covered used blocks, a = g ∨ a = .blank := by
-  have extend (used block : List Complexity.Symbol)
-      (allowed : ∀ a ∈ used, a = g ∨ a = .blank) (plain : isGreen block) :
-      ∀ a ∈ extendUsed used block, a = g ∨ a = .blank := by
-    intro a h
-    simp only [extendUsed, List.mem_cons, List.mem_append] at h
-    rcases h with rfl | h | rfl | h
-    · exact Or.inl rfl
-    · exact allowed a h
-    · exact Or.inr rfl
-    · exact Or.inl (plain a h)
   induction blocks generalizing used with
-  | nil => exact extend used [] scannable (fun _ h => nomatch h)
+  | nil => exact extendUsed_scannable used [] scannable (fun _ h => nomatch h)
   | cons block blocks ih =>
-    exact ih (extendUsed used block) (extend used block scannable (green block List.mem_cons_self))
+    exact ih (extendUsed used block)
+      (extendUsed_scannable used block scannable (green block List.mem_cons_self))
       (fun row h => green row (List.mem_cons_of_mem block h))
 
 theorem covered_layout (used : List Complexity.Symbol)

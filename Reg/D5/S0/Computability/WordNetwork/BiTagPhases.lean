@@ -1,5 +1,5 @@
 import D5.S0.Computability.WordNetwork.BiTagPhases
-import Reg.D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
+import Reg.Support.BiTagPhase.PhaseReadouts
 
 set_option autoImplicit false
 
@@ -7,6 +7,8 @@ namespace Reg.D5.S0.Computability.WordNetwork.BiTagPhases
 
 open _root_.D5.S0.Computability.WordNetwork
 open BiTagInput
+open _root_.D5.S0.Computability.WordNetwork.BiTagSource (produce)
+open _root_.D5.S0.Computability.WordNetwork.TerminalOnlyObstruction (afterMoves)
 open _root_.D5.S0.Computability.WordNetwork.BiTagPhases
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
@@ -24,19 +26,7 @@ private abbrev arena : Arena where
     (e : Fin (h - 1)) (a : Fin q) (tail : List (Fin q))
     (atHead : p.beforeTag = []) (tagIndex : p.tag.val = e.val) (letters : p.afterTag = a :: tail)
     (sync : Synchronized p c),
-    let next := match p.productions e a with
-      | .one first tag =>
-        { p with
-          beforeTag := tail ++ [first]
-          tag := tag
-          afterTag := []
-          hasLetter := Or.inl (by simp) }
-      | .two first second tag =>
-        { p with
-          beforeTag := tail ++ [first, second]
-          tag := tag
-          afterTag := []
-          hasLetter := Or.inl (by simp) }
+    let next := produce p tail (p.productions e a)
     ∃ fuel after, 0 < fuel ∧ R.readout () c fuel = some after ∧ Synchronized next after ∧
       ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none
 

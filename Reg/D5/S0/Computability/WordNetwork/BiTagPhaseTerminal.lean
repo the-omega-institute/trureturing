@@ -1,5 +1,5 @@
 import D5.S0.Computability.WordNetwork.BiTagPhaseTerminal
-import Reg.D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
+import Reg.Support.BiTagPhase.PhaseReadouts
 
 set_option autoImplicit false
 

@@ -8,12 +8,16 @@
 
 import D5.S0.Computability.WordNetwork.BiTagPhaseRotation
 import D5.S0.Computability.WordNetwork.BiTagPhaseTerminal
+import D5.S0.Computability.WordNetwork.BiTagSource
+import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
 
 set_option autoImplicit false
 
 namespace D5.S0.Computability.WordNetwork.BiTagPhases
 
 open BiTagInput
+open BiTagSource (produce)
+open TerminalOnlyObstruction (afterMoves)
 
 private def fieldInput (n : Nat) (left : List Complexity.Symbol) : List Complexity.Symbol :=
   List.replicate (3 * n + 2) g ++ sep :: sep :: left
@@ -545,19 +549,7 @@ theorem nonterminal_tag_step {q h : Nat} (p : Input q h) (c : Configuration)
     (e : Fin (h - 1)) (a : Fin q) (tail : List (Fin q))
     (atHead : p.beforeTag = []) (tagIndex : p.tag.val = e.val) (letters : p.afterTag = a :: tail)
     (sync : Synchronized p c) :
-    let next := match p.productions e a with
-      | .one first tag =>
-        { p with
-          beforeTag := tail ++ [first]
-          tag := tag
-          afterTag := []
-          hasLetter := Or.inl (by simp) }
-      | .two first second tag =>
-        { p with
-          beforeTag := tail ++ [first, second]
-          tag := tag
-          afterTag := []
-          hasLetter := Or.inl (by simp) }
+    let next := produce p tail (p.productions e a)
     ∃ fuel after, 0 < fuel ∧ afterMoves fuel c = some after ∧ Synchronized next after ∧
       ∀ n, n ≤ fuel → Complexity.run biTagReference n c = none := by
   intro next
@@ -575,18 +567,16 @@ theorem nonterminal_tag_step {q h : Nat} (p : Input q h) (c : Configuration)
   let afterSpacers := spacers + index + 1
   have ordinary (xs : List (Fin q)) :
       (xs.map (fun a => (a, false))).flatMap (beforeBlock h) = xs.flatMap aData := by
-    induction xs with
-    | nil => rfl
-    | cons a xs ih => simp [beforeBlock, ih]
+    exact List.flatMap_map _ _ xs
   have decodedBefore : pending.map Prod.fst = next.beforeTag := by
     cases law : p.productions e a <;>
-      simp [next, pending, rule, law, emittedBlocks, Function.comp_def]
+      simp [next, produce, pending, rule, law, emittedBlocks, Function.comp_def]
   have decodedTag : emittedTag rule = next.tag := by
-    cases law : p.productions e a <;> simp [next, rule, law, emittedTag]
+    cases law : p.productions e a <;> simp [next, produce, rule, law, emittedTag]
   have emptyRight : next.afterTag = [] := by
-    cases law : p.productions e a <;> simp [next, law]
+    cases law : p.productions e a <;> simp [next, produce, law]
   have sameProgram : productionTape next = productionTape p := by
-    cases law : p.productions e a <;> simp [next, law, productionTape]
+    cases law : p.productions e a <;> simp [next, produce, law, productionTape]
   obtain ⟨rows, left, count, selected⟩ := action_row_selection p e a
   obtain ⟨earlier, fieldLayout⟩ := action_field_spans rule left
   change (productionTape p).reverse = sep :: dividers ((actionRule rule).reverse ++ sep :: left)
@@ -594,13 +584,9 @@ theorem nonterminal_tag_step {q h : Nat} (p : Input q h) (c : Configuration)
   rw [fieldLayout] at selected
   obtain ⟨ticks, moved⟩ := selected_action_unbroken_tag (actionFields rule) rows
     (actionTagHalf (q := q) (emittedTag rule)) index spacers earlier data count
-    (by
-      intro s hs
-      obtain ⟨x, _, hx⟩ := List.mem_flatMap.mp hs
-      have one : soundEdge (aData x) := by
-        exact soundEdge_append _ _ (soundEdge_zeros _)
-          (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h))
-      exact one s hx)
+    (List.forall_mem_flatMap.mpr fun _ _ =>
+      soundEdge_append _ _ (soundEdge_zeros _)
+        (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h)))
   have nonterminal : ¬p.tag.val + 1 = h := by have below := e.isLt; omega
   have readCount : 8 * q * (p.tag.val + 1) + (8 * a.val + 3) = 2 * index + 1 := by
     rw [tagIndex, Nat.mul_assoc 8 q, Nat.mul_add q, Nat.mul_one, Nat.mul_comm q e.val,
@@ -646,9 +632,10 @@ theorem nonterminal_tag_step {q h : Nat} (p : Input q h) (c : Configuration)
     simp only [Complexity.Config.tape, Complexity.Tape.left, List.length_append,
       List.length_replicate, afterSpacers] at lengthEq
     omega
-  obtain ⟨after, ran, related⟩ := afterMoves_equivalent ⟨entry.1.symm, entry.2.symm⟩ exactPath
+  obtain ⟨after, ran, related⟩ :=
+    afterMoves_equivalent (Complexity.Status.Equivalent.symm entry) exactPath
   exact ⟨ticks, after, positive, ran, ⟨pending, afterSpacers, decodedBefore,
-    ⟨related.1.symm, related.2.symm⟩⟩, fun n hn => run_none_before ran hn⟩
+    Complexity.Status.Equivalent.symm related⟩, fun n hn => run_none_before ran hn⟩
 
 
 end D5.S0.Computability.WordNetwork.BiTagPhases

@@ -11,6 +11,7 @@ import D5.S0.Computability.WordNetwork.BiTagSource
 import D5.S0.Computability.WordNetwork.BiTagTerminalReadout
 import D5.S0.Computability.WordNetwork.BiTagTerminalSuffix
 import D5.S0.Computability.WordNetwork.BiTagClockwise
+import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
 import Lean.Elab.Tactic.Omega
 
 set_option autoImplicit false
@@ -19,6 +20,7 @@ namespace D5.S0.Computability.WordNetwork.BiTagMacroSimulation
 
 open BiTagInput BiTagSource BiTagPhases
 open BiTagClockwise (runSource)
+open TerminalOnlyObstruction (afterMoves run_after_moves)
 
 /-- Every continuing step of the actual source has a positive synchronized
 simulation. No machine run can halt at or before the completion of this
@@ -42,23 +44,9 @@ theorem source_continuation {q h : Nat} (p next : Input q h)
       change (p.beforeTag ≠ [] ∨ p.tag.val + 1 ≠ h) ∧ _ at spec
       have live : tag.val + 1 ≠ h := spec.1.resolve_left (fun H => H rfl)
       let e : Fin (h - 1) := ⟨tag.val, by have bound := tag.isLt; omega⟩
-      let expected := match rules e a with
-        | .one first t =>
-          { p with
-            beforeTag := tail ++ [first]
-            tag := t
-            afterTag := []
-            hasLetter := Or.inl (by simp) }
-        | .two first second t =>
-          { p with
-            beforeTag := tail ++ [first, second]
-            tag := t
-            afterTag := []
-            hasLetter := Or.inl (by simp) }
+      let expected := produce p tail (rules e a)
       have source : sourceStep p = .inr expected := by
-        simp only [p, sourceStep, dif_neg live]
-        change Sum.inr _ = Sum.inr expected
-        cases entry : rules e a <;> simp only [expected, entry] <;> rfl
+        simp only [p, sourceStep, dif_neg live] <;> rfl
       have equal : expected = next := Sum.inr.inj (source.symm.trans transition)
       rw [← equal]
       exact nonterminal_tag_step p c e a tail rfl rfl rfl sync

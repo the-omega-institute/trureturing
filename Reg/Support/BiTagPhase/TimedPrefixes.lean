@@ -8,6 +8,7 @@ namespace Reg.D5.S0.Computability.WordNetwork.BiTagPhases
 
 open _root_.D5.S0.Computability.WordNetwork
 open BiTagInput
+open _root_.D5.S0.Computability.WordNetwork.TerminalOnlyObstruction (afterMoves)
 open _root_.D5.S0.Computability.WordNetwork.BiTagPhases
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)

@@ -15,8 +15,6 @@ internal sealed class BiTagPhasePrimitivesDocument : IScribeDocumentDefinition
         "Counted moves and synchronization for the six-state bi-tag machine.",
         H("Continuing moves and initial synchronization"),
         Blocks(
-            Result("run-after-moves", "run_after_moves", "Use continuing moves as a run prefix",
-                "After the counted continuing moves, the remaining fuel yields the later observation."),
             Result("initial-synchronization", "load_synchronized", "Initialize the synchronized layout",
                 "The original loader starts with the fixed production text and the chosen even "
                 + "spacer. All initially loaded letters have the ordinary block encoding."),

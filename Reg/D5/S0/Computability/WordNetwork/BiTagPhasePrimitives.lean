@@ -1,4 +1,5 @@
 import D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
+import Reg.Support.BiTagPhase.PhaseReadouts
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -8,6 +9,7 @@ namespace Reg.D5.S0.Computability.WordNetwork.BiTagPhases
 
 open _root_.D5.S0.Computability.WordNetwork
 open BiTagInput
+open _root_.D5.S0.Computability.WordNetwork.TerminalOnlyObstruction (afterMoves)
 open _root_.D5.S0.Computability.WordNetwork.BiTagPhases
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
@@ -15,110 +17,7 @@ open LeanInformationAudit
 
 noncomputable section
 
-private def halted : Configuration := ⟨5, ⟨[], []⟩⟩
-
-namespace PhaseReadouts
-
-private def inputAtTag (tag : Fin 2) : Input 1 2 :=
-  ⟨fun _ _ => .one 0 1, [], tag, [0], Or.inr (by simp), 0⟩
-
-def workingInput : Input 1 2 := inputAtTag 0
-
-def terminalInput : Input 1 2 := inputAtTag 1
-
-abbrev runSignature : Signature :=
-  signature Configuration (fun _ => Nat) (fun _ => Option (Bool × Complexity.Tape))
-
-def runActual : Realization runSignature :=
-  realize runSignature (fun _ c fuel => Complexity.run biTagReference fuel c) (fun e => nomatch e)
-
-def runAbsent : Realization runSignature :=
-  realize runSignature (fun _ _ _ => none) (fun e => nomatch e)
-
-theorem runDepends : ObservationalDependence runSignature runActual := by
-  intro role
-  cases role
-  refine ⟨halted, 0, 1, ?_⟩
-  intro same
-  change (none : Option (Bool × Complexity.Tape)) = some (true, ⟨[], []⟩) at same
-  cases same
-
-abbrev moveSignature : Signature :=
-  signature Configuration (fun _ => Nat) (fun _ => Option Configuration)
-
-def moveActual : Realization moveSignature :=
-  realize moveSignature (fun _ c fuel => afterMoves fuel c) (fun e => nomatch e)
-
-def moveAbsent : Realization moveSignature :=
-  realize moveSignature (fun _ _ _ => none) (fun e => nomatch e)
-
-theorem moveDepends : ObservationalDependence moveSignature moveActual := by
-  intro role
-  cases role
-  refine ⟨halted, 0, 1, ?_⟩
-  intro same
-  change (some halted : Option Configuration) = none at same
-  cases same
-
-end PhaseReadouts
-
 open PhaseReadouts
-
-namespace RunAfterMoves
-
-private abbrev arena : Arena where
-  signature := runSignature
-  Law R := ∀ {n : Nat} {c next : Configuration} (fuel : Nat)
-    (h : afterMoves n c = some next),
-    R.readout () c (n + fuel) = Complexity.run biTagReference fuel next
-
-private theorem absent_fails : ¬ arena.Law runAbsent := by
-  intro law
-  have impossible : (none : Option (Bool × Complexity.Tape)) = some (true, ⟨[], []⟩) :=
-    law (n := 0) (c := halted) (next := halted) 1 rfl
-  cases impossible
-
-def family : Registration arena (type_of% @run_after_moves) where
-  actual := runActual
-  bridge := Iff.rfl
-  variation := ⟨@run_after_moves, runAbsent, absent_fails⟩
-  sensitivity := sensitivity arena.Law runActual runAbsent absent_fails
-  dependence := runDepends
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@run_after_moves) (Realization runSignature) Unit Unit where
-  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.run_after_moves.__information_unit
-  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RunAfterMoves.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize runSignature
-    (fun _ c fuel => Complexity.run biTagReference fuel c) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
-    definition := none
-    coordinates := #[1]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end RunAfterMoves
 
 namespace LoadSynchronized
 

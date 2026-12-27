@@ -159,11 +159,8 @@ private theorem terminal_frame_for_spacer (spacers : Nat) (blocks : List (List C
   exact ⟨ticks, earlier, by simpa only [dividers, List.nil_append, List.append_assoc] using stop⟩
 
 private theorem isIndexText_append (xs ys : List Complexity.Symbol)
-    (hx : isIndexText xs) (hy : isIndexText ys) : isIndexText (xs ++ ys) := by
-  intro a member
-  rcases List.mem_append.mp member with h | h
-  · exact hx a h
-  · exact hy a h
+    (hx : isIndexText xs) (hy : isIndexText ys) : isIndexText (xs ++ ys) :=
+  List.forall_mem_append.mpr ⟨hx, hy⟩
 
 private theorem isIndexText_replicate_g (n : Nat) : isIndexText (List.replicate n g) :=
   fun _ h => Or.inl (List.eq_of_mem_replicate h)
@@ -252,16 +249,11 @@ private theorem load_left_text {q h : Nat} (p : Input q h) :
 
 private theorem raw_data_edge {q : Nat} (letters : List (Fin q)) :
     soundEdge (letters.flatMap aData ++ [b]) := by
-  have plain (a : Fin q) : soundEdge (aData a) := by
-    intro s member
-    rcases List.mem_append.mp member with bits | stop
-    · exact Or.inl (List.eq_of_mem_replicate bits)
-    · exact Or.inr (List.mem_singleton.mp stop)
-  intro s member
-  rcases List.mem_append.mp member with inputs | finish
-  · obtain ⟨a, _, occurs⟩ := List.mem_flatMap.mp inputs
-    exact plain a s occurs
-  · exact Or.inl (List.mem_singleton.mp finish)
+  have plain : soundEdge (letters.flatMap aData) :=
+    List.forall_mem_flatMap.mpr fun _ _ =>
+      soundEdge_append _ _ (soundEdge_zeros _)
+        (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h))
+  exact soundEdge_append _ _ plain (soundEdge_zeros 1)
 
 /-- For the admitted loader domain, a terminal E at the head gives a real
 halt of the fixed six-state program. The original suffix and the final two

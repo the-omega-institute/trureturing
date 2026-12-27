@@ -7,12 +7,14 @@
    digest: Rotate ordinary and extended letters through the corresponding production rows. -/
 
 import D5.S0.Computability.WordNetwork.BiTagPhaseIndexPrint
+import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
 
 set_option autoImplicit false
 
 namespace D5.S0.Computability.WordNetwork.BiTagPhases
 
 open BiTagInput
+open TerminalOnlyObstruction (afterMoves)
 
 private theorem synchronized_nonempty {q h : Nat} (p : Input q h) (c : Configuration)
     (sync : Synchronized p c) (present : p.beforeTag ≠ []) :
@@ -319,14 +321,11 @@ private theorem suffix_edge {q h : Nat} (p : Input q h) (before : List (Fin q ×
     · exact soundEdge_append _ _ (soundEdge_zeros _) (soundEdge_cons _ _ (Or.inr rfl)
         (fun _ h => nomatch h))
     · exact soundEdge_zeros _
-  have suffix (letters : List (Fin q)) : soundEdge (letters.flatMap aData) := by
-    induction letters with
-    | nil => exact fun _ h => nomatch h
-    | cons a letters ih =>
-      rw [List.flatMap_cons]
-      exact soundEdge_append _ _ (soundEdge_append _ _ (soundEdge_zeros _)
-        (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h))) ih
-  exact soundEdge_append _ _ (soundEdge_append _ _ (any_before_blocks before) tag) (suffix p.afterTag)
+  have suffix : soundEdge (p.afterTag.flatMap aData) :=
+    List.forall_mem_flatMap.mpr fun _ _ =>
+      soundEdge_append _ _ (soundEdge_zeros _)
+        (soundEdge_cons _ _ (Or.inr rfl) (fun _ h => nomatch h))
+  exact soundEdge_append _ _ (soundEdge_append _ _ (any_before_blocks before) tag) suffix
 
 private theorem rotate_leading_block {q h : Nat} (p : Input q h) (c : Configuration)
     (a : Fin q) (extended : Bool) (before : List (Fin q × Bool)) (spacers index : Nat)
@@ -364,8 +363,9 @@ private theorem rotate_leading_block {q h : Nat} (p : Input q h) (c : Configurat
     simp only [synchronizedConfig, List.reverse_append, List.length_reverse, List.length_append,
       List.length_replicate, next, productionTape] at wrong
     omega
-  obtain ⟨after, ran, good⟩ := afterMoves_equivalent ⟨entry.1.symm, entry.2.symm⟩ exactStart
-  exact ⟨ticks, after, positive, ran, ⟨before, _, rfl, ⟨good.1.symm, good.2.symm⟩⟩,
+  obtain ⟨after, ran, good⟩ :=
+    afterMoves_equivalent (Complexity.Status.Equivalent.symm entry) exactStart
+  exact ⟨ticks, after, positive, ran, ⟨before, _, rfl, Complexity.Status.Equivalent.symm good⟩,
     fun n hn => run_none_before ran hn⟩
 
 /-- An ordinary leading letter rotates to the end and the machine returns

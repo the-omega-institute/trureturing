@@ -1,6 +1,6 @@
 import D5.S0.Computability.WordNetwork.BiTagPhaseRotation
 import Reg.Support.BiTagPhase.RotationLayouts
-import Reg.D5.S0.Computability.WordNetwork.BiTagPhasePrimitives
+import Reg.Support.BiTagPhase.PhaseReadouts
 
 set_option autoImplicit false
 
@@ -8,6 +8,7 @@ namespace Reg.D5.S0.Computability.WordNetwork.BiTagPhases
 
 open _root_.D5.S0.Computability.WordNetwork
 open BiTagInput
+open _root_.D5.S0.Computability.WordNetwork.TerminalOnlyObstruction (afterMoves)
 open _root_.D5.S0.Computability.WordNetwork.BiTagPhases
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)

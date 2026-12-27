@@ -6,8 +6,8 @@
    utility: none
    digest: Count continuing moves and represent synchronized bi-tag configurations. -/
 
-import D5.S0.Computability.WordNetwork.Simulation
-import D5.S0.Computability.BinaryMachine.TapeEquiv
+import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
+import D5.S0.Computability.BinaryMachine.Execution
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring
 
@@ -16,17 +16,9 @@ set_option autoImplicit false
 namespace D5.S0.Computability.WordNetwork.BiTagPhases
 
 open BiTagInput
+open TerminalOnlyObstruction (afterMoves run_after_moves)
 
 abbrev Configuration := Complexity.Config biTagReference
-
-/-- Follow exactly the requested number of continuing transitions. This
-fails if a halting instruction is encountered within those transitions. -/
-def afterMoves : Nat → Configuration → Option Configuration
-  | 0, c => some c
-  | n + 1, c =>
-    match Complexity.step biTagReference c with
-    | .inl _ => none
-    | .inr next => afterMoves n next
 
 theorem afterMoves_add {m n : Nat} {c middle last : Configuration}
     (first : afterMoves m c = some middle) (second : afterMoves n middle = some last) :
@@ -43,22 +35,6 @@ theorem afterMoves_add {m n : Nat} {c middle last : Configuration}
       rw [Nat.succ_add, afterMoves, hs]
       exact ih (by simpa [afterMoves, hs] using first)
 
-/-- Every successful counted continuation leaves later observations unchanged
-when used as a prefix of a run. -/
-theorem run_after_moves {n : Nat} {c next : Configuration} (fuel : Nat)
-    (h : afterMoves n c = some next) :
-    Complexity.run biTagReference (n + fuel) c = Complexity.run biTagReference fuel next := by
-  induction n generalizing c with
-  | zero =>
-    have hc : c = next := Option.some.inj h
-    subst c
-    simp
-  | succ n ih =>
-    rw [Nat.succ_add, Complexity.run_succ]
-    cases hs : Complexity.step biTagReference c with
-    | inl result => simp [afterMoves, hs] at h
-    | inr nextState => exact ih (by simpa [afterMoves, hs] using h)
-
 /-- A certified prefix of continuing moves cannot already have halted. -/
 theorem run_none_before {n fuel : Nat} {c next : Configuration}
     (h : afterMoves n c = some next) (le : fuel ≤ n) :
@@ -73,25 +49,22 @@ theorem run_none_before {n fuel : Nat} {c next : Configuration}
     cases hall
 
 def ConfigEquivalent (a b : Configuration) : Prop :=
-  a.state = b.state ∧ a.tape.Equivalent b.tape
+  Complexity.Status.Equivalent (.running a) (.running b)
 
 private theorem step_equivalent {a b c : Configuration}
     (h : ConfigEquivalent a b) (hs : Complexity.step biTagReference a = .inr c) :
     ∃ d, Complexity.step biTagReference b = .inr d ∧ ConfigEquivalent c d := by
-  rcases a with ⟨qa, ta⟩
-  rcases b with ⟨qb, tb⟩
-  rcases h with ⟨same, tape⟩
-  change qa = qb at same
-  subst qb
-  change ta.Equivalent tb at tape
-  simp only [Complexity.step] at hs ⊢
-  rw [← tape.read]
-  cases op : biTagReference.code qa ta.read with
-  | halt flag => simp [op] at hs
-  | step letter direction next =>
-    simp only [op, Sum.inr.injEq] at hs
-    subst c
-    exact ⟨⟨next, (tb.write letter).move direction⟩, rfl, rfl, (tape.write letter).move direction⟩
+  have tick := Complexity.tick_equivalent biTagReference (.running a) (.running b) h
+  simp only [Complexity.tick, hs] at tick
+  cases hb : Complexity.step biTagReference b with
+  | inl result =>
+    rcases result with ⟨flag, tape⟩
+    have impossible : False := by
+      simpa only [hb, Complexity.Status.Equivalent] using tick
+    exact impossible.elim
+  | inr d =>
+    refine ⟨d, by first | rfl | exact hb, ?_⟩
+    simpa only [hb] using tick
 
 /-- The same finite continuing path exists on equivalent tapes. Each
 configuration agrees at every tape offset, regardless of exterior blanks. -/
@@ -137,13 +110,11 @@ theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) 
   · simp [List.map_map, Function.comp_def]
   · have ordinary (letters : List (Fin q)) :
         (letters.map (fun a => (a, false))).flatMap (beforeBlock h) = letters.flatMap aData := by
-      induction letters with
-      | nil => rfl
-      | cons a tail ih => simp [beforeBlock, ih]
+      exact List.flatMap_map _ _ letters
     have eq : load p = synchronizedConfig p (p.beforeTag.map fun a => (a, false)) p.spacerBlocks := by
       simp only [load, synchronizedConfig, dataTape, ordinary]
     rw [← eq]
-    exact ⟨rfl, Complexity.Tape.Equivalent.refl _⟩
+    exact Complexity.Status.Equivalent.refl biTagReference (.running (load p))
 
 
 end D5.S0.Computability.WordNetwork.BiTagPhases
