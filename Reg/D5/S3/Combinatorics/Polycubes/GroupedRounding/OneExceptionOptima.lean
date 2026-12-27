@@ -44,7 +44,7 @@ theorem varies :
 end OneExceptionZeroRadius
 
 private abbrev realSignature : Signature where
-  Params := ℤ
+  Params := Unit
   State _ := ℝ
   Role := Unit
   finiteRole := inferInstance
@@ -54,10 +54,10 @@ private abbrev realSignature : Signature where
   finiteAnchor := inferInstance
 
 private def actualReal : Realization realSignature :=
-  realize realSignature (fun _ p q => 2 * q + (p : ℝ)) (fun e => nomatch e)
+  realize realSignature (fun _ _ q => 2 * q) (fun e => nomatch e)
 
 private def shiftedReal : Realization realSignature :=
-  realize realSignature (fun _ p q => 2 * q + (p : ℝ) + 1) (fun e => nomatch e)
+  realize realSignature (fun _ _ q => 2 * q + 1) (fun e => nomatch e)
 
 private abbrev realArena : Arena where
   signature := realSignature
@@ -79,7 +79,7 @@ private abbrev realArena : Arena where
     ∃ L N R : ℝ, IsLeast (pairCostsWithBits A u false false) L ∧
       IsLeast (pairCostsWithBits A u false true) N ∧ IsLeast (pairCostsWithBits A u true true) R ∧
       IsGreatest (realScores M r rows)
-        (V.readout () p (min N (min (L + (cap exception : ℝ)) (min R ((L + R) / 2)))))
+        (V.readout () () (min N (min (L + (cap exception : ℝ)) (min R ((L + R) / 2)))) + (p : ℝ))
 
 private theorem reject_real_shift : ¬ realArena.Law shiftedReal := by
   intro law
@@ -100,8 +100,8 @@ private theorem reject_real_shift : ¬ realArena.Law shiftedReal := by
 
 private theorem real_observation_varies : ObservationalDependence realSignature actualReal := by
   intro _
-  refine ⟨0, 0, 1, ?_⟩
-  change 2 * (0 : ℝ) + ((0 : ℤ) : ℝ) ≠ 2 * 1 + ((0 : ℤ) : ℝ)
+  refine ⟨(), 0, 1, ?_⟩
+  change 2 * (0 : ℝ) ≠ 2 * 1
   norm_num
 
 private theorem real_arena_bridge :
@@ -112,7 +112,7 @@ private theorem real_arena_bridge :
 
 
 private abbrev integerSignature : Signature where
-  Params := ℤ
+  Params := Unit
   State _ := ℤ
   Role := Unit
   finiteRole := inferInstance
@@ -122,10 +122,10 @@ private abbrev integerSignature : Signature where
   finiteAnchor := inferInstance
 
 private def actualInteger : Realization integerSignature :=
-  realize integerSignature (fun _ p q => 2 * q + p) (fun e => nomatch e)
+  realize integerSignature (fun _ _ q => 2 * q) (fun e => nomatch e)
 
 private def shiftedInteger : Realization integerSignature :=
-  realize integerSignature (fun _ p q => 2 * q + p + 1) (fun e => nomatch e)
+  realize integerSignature (fun _ _ q => 2 * q + 1) (fun e => nomatch e)
 
 private abbrev integerArena : Arena where
   signature := integerSignature
@@ -154,7 +154,7 @@ private abbrev integerArena : Arena where
       IsLeast (pairCostsWithBits (fun i j => (A 1 i j : ℝ)) u false false) (L₁ : ℝ) ∧
       IsLeast (pairCostsWithBits (fun i j => (A 1 i j : ℝ)) u false true) (N₁ : ℝ) ∧
       IsLeast (pairCostsWithBits (fun i j => (A 1 i j : ℝ)) u true true) (R₁ : ℝ) ∧
-      groupedBest M r rows = some (V.readout () p (max (opt L₀ N₀ R₀) (opt L₁ N₁ R₁ + 1)))
+      groupedBest M r rows = some (V.readout () () (max (opt L₀ N₀ R₀) (opt L₁ N₁ R₁ + 1)) + p)
 
 private theorem reject_integer_shift : ¬ integerArena.Law shiftedInteger := by
   intro law
@@ -182,8 +182,8 @@ private theorem reject_integer_shift : ¬ integerArena.Law shiftedInteger := by
 
 private theorem integer_observation_varies : ObservationalDependence integerSignature actualInteger := by
   intro _
-  refine ⟨0, 0, 1, ?_⟩
-  change 2 * (0 : ℤ) + 0 ≠ 2 * 1 + 0
+  refine ⟨(), 0, 1, ?_⟩
+  change 2 * (0 : ℤ) ≠ 2 * 1
   decide +kernel
 
 private theorem integer_arena_bridge :
@@ -213,7 +213,7 @@ def realAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source realArena ⟨realFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actualReal
+  readout := some (realize realSignature (fun _ _ q => 2 * q) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -221,14 +221,14 @@ def realAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima
     definition := none
-    coordinates := #[12]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "arg",
-        "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg"]
+        "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg", "arg"]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -254,7 +254,7 @@ def integerAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source integerArena ⟨integerFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actualInteger
+  readout := some (realize integerSignature (fun _ _ q => 2 * q) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -262,16 +262,16 @@ def integerAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima
     definition := none
-    coordinates := #[13]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body",
         "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg",
-        "arg", "arg", "arg"]
+        "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg", "arg"]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
