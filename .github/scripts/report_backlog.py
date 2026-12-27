@@ -243,8 +243,7 @@ def matching_parent(source, saved_run=None):
 
 
 def select_backlog():
-    """Return Actions outputs for the oldest outstanding publication, if any."""
-    outputs = dict(source="", pending_source="", pending_reason="", parent_run="", parent_attempt="", parent_active="")
+    """Return the oldest unfinished Report source and its optional compiler run."""
     marker = pin.marker_source("report")
     refs = {row["ref"].removeprefix("refs/tags/"): row["object"]
             for row in pin.api("git/matching-refs/tags/" + PREFIX)}
@@ -271,7 +270,7 @@ def select_backlog():
         compiler = publication_status("compiler", source)
         ready = phase_query("release", [status, True, compiler]) == "ready" if native else compiler == "published"
         if ready:
-            return dict(outputs, source=source)
+            return source, None
         progress_name = OWNER_LAYOUT if OWNER_LAYOUT in assets else "report-progress-v1.json"
         progress = plan if name == progress_name else read_report_plan(tag, source, assets, progress_name)
         saved = progress.get("compiler_parent") if progress else None
@@ -281,22 +280,13 @@ def select_backlog():
             positive_id(saved["attempt"])
         parent = matching_parent(source, saved_run)
         if native:
-            reason = phase_query("pending", [compiler, [saved_run, saved["attempt"]] if saved else None,
-                                 [parent["id"], parent["run_attempt"], parent["status"],
-                                  parent["conclusion"]] if parent else None])
-            active = reason == "compiler-active"
+            stale = phase_query("pending", [
+                compiler, [saved_run, saved["attempt"]] if saved else None,
+                [parent["id"], parent["run_attempt"], parent["status"], parent["conclusion"]] if parent else None,
+            ]) == "stale"
         else:
-            active = parent is not None and parent["status"] in LIVE_RUN_STATES and parent["conclusion"] is None
-            reason = f"compiler-{compiler}"
-            if parent and parent["id"] == saved_run and parent["run_attempt"] < saved["attempt"]:
-                reason = "stale"
-            elif active:
-                reason = "compiler-active"
-            elif parent and parent["status"] == "completed" and parent["conclusion"] != "success":
-                reason = "compiler-failed"
-        if reason == "stale":
+            stale = parent is not None and parent["id"] == saved_run and parent["run_attempt"] < saved["attempt"]
+        if stale:
             raise ValueError(f"compiler attempt for {source} predates its persisted report plan")
-        return dict(outputs, pending_source=source, pending_reason=reason,
-                    parent_run=parent["id"] if parent else "", parent_attempt=parent["run_attempt"] if parent else "",
-                    parent_active=str(active).lower())
-    return outputs
+        return source, parent["id"] if parent else None
+    return "", None

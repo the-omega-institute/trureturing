@@ -192,7 +192,7 @@ esac
         return dict(row, **changes)
 
     def test_verified_old_source_precedes_a_new_active_lookup_on_the_same_wake(self):
-        self.backlog.select_backlog.return_value = dict(source=self.old, pending_source="", parent_run="")
+        self.backlog.select_backlog.return_value = self.old, None
         self.backlog.publication_status.side_effect = lambda kind, source: (
             "staged" if kind == "report" and source == self.live else "published")
         schedule.pin_report_phase("backlog")
@@ -206,7 +206,7 @@ esac
             schedule.pin_report_phase("current")
         source.assert_called_once_with(42, 2)
         self.backlog.matching_parent.assert_called_once_with(self.live, 42)
-        self.outputs.assert_called_with(source=self.live, upload="true")
+        self.outputs.assert_has_calls([call(parent_run=42), call(source=self.live, upload="true")])
 
     def test_explicit_published_backfill_uses_only_its_pinned_source(self):
         self.enterContext(patch.dict(os.environ, REPORT_BACKFILL_SOURCE=self.old))
@@ -227,20 +227,19 @@ esac
             self.outputs.assert_not_called()
 
     def test_pending_old_source_without_compiler_pins_work_for_the_waiter(self):
-        self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run="")
+        self.backlog.select_backlog.return_value = self.old, None
         self.backlog.publication_status.return_value = "missing"
         schedule.pin_report_phase("backlog")
-        self.outputs.assert_has_calls([call(cache_source=self.old, parent_active="false"),
-                                       call(source=self.old, upload="true")])
+        self.outputs.assert_has_calls([call(cache_source=self.old), call(source=self.old, upload="true")])
         self.assertEqual(Path(os.environ["RUNNER_TEMP"], "pin", "selection.json").read_text(),
                          json.dumps(dict(source=self.old, parent_run=None)) + "\n")
 
-    def test_failed_compiler_keeps_source_and_attempt_for_the_waiter(self):
-        self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run=42)
+    def test_failed_compiler_keeps_source_and_run_for_the_waiter(self):
+        self.backlog.select_backlog.return_value = self.old, 42
         self.backlog.matching_parent.return_value = self.run_row(2)
         self.backlog.publication_status.return_value = "staged"
         schedule.pin_report_phase("backlog")
-        self.outputs.assert_has_calls([call(cache_source=self.old, parent_active="false", parent_run=42, parent_attempt=2),
+        self.outputs.assert_has_calls([call(cache_source=self.old, parent_run=42),
                                        call(source=self.old, upload="true")])
         self.backlog.active_compiler_runs.assert_not_called()
         self.backlog.publication_status.return_value = "published"
@@ -288,7 +287,6 @@ esac
         self.assertNotIn("  progress:\n", source)
         self.assertNotIn("strategy:", source)
         self.assertNotIn("steps.compiler_plan", source)
-        self.assertNotIn("needs.pin.outputs.parent_active", source)
         self.assertLess(worker.index("report_coordinator.py verify"), worker.index("ref: ${{ inputs.source }}"))
         verifier, source_checkout = worker.split("- name: Check out the verified report source", 1)
         self.assertIn("path: report-verifier\n", verifier)
@@ -331,21 +329,19 @@ esac
         with self.assertRaisesRegex(ValueError, "staged"):
             schedule.require_publication("report", self.old)
         with patch.object(schedule.time, "sleep", side_effect=TimeoutError), self.assertRaises(TimeoutError):
-            schedule.require_compiler_release(self.old, None)
+            schedule.require_compiler_release(self.old)
         self.outputs.assert_not_called()
 
-    def test_exact_publication_from_later_attempt_satisfies_carried_report_pin(self):
+    def test_exact_publication_satisfies_carried_report_pin(self):
         self.backlog.publication_status.return_value = "published"
-        with patch.object(schedule, "parent_finished") as parent:
-            schedule.require_compiler_release(self.old, (42, 1))
-        parent.assert_not_called()
+        schedule.require_compiler_release(self.old)
         self.backlog.publication_status.assert_called_once_with("compiler", self.old)
         self.outputs.assert_called_once_with(ready="true")
 
-    def test_changed_attempt_waits_through_pause_until_same_source_publication(self):
+    def test_waits_through_pause_until_same_source_publication(self):
         self.backlog.publication_status.side_effect = ["missing", "missing", "staged", "published"]
         with patch.object(schedule.time, "sleep", side_effect=lambda _: self.outputs.assert_not_called()) as sleep:
-            schedule.require_compiler_release(self.old, (42, 1))
+            schedule.require_compiler_release(self.old)
         self.assertEqual(sleep.call_count, 3)
         self.assertEqual(self.backlog.publication_status.call_args_list, [call("compiler", self.old)] * 4)
         self.outputs.assert_called_once_with(ready="true")
@@ -401,23 +397,6 @@ esac
             for change in [dict(expired=True), dict(created_at="2026-01-01T10:05:00.000001Z")]:
                 with patch.dict(artifact, change), self.assertRaisesRegex(ValueError, "effective plan job"):
                     schedule.effective_plan_artifact(42, 2)
-
-    def test_compiler_plan_artifact_must_be_created_by_the_effective_plan_job(self):
-        job = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
-                   started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
-        coordinate = dict(name="publish / coordinate", run_id=42, run_attempt=2, status="in_progress")
-        artifact = dict(name="module-plan-42", id=123, expired=False, created_at="2026-01-01T10:04:00Z",
-                        digest="sha256:" + "a" * 64)
-        with patch.object(schedule, "parent_finished", return_value=False), \
-                patch.object(schedule.pin, "api", return_value=[dict(jobs=[job, coordinate])]), \
-                patch.object(schedule, "run_artifacts", return_value=[artifact]):
-            schedule.wait_compiler_plan(42, 2)
-            self.outputs.assert_called_with(artifact_id=123)
-            self.outputs.reset_mock()
-            artifact["created_at"] = "2026-01-01T10:06:00Z"
-            with self.assertRaisesRegex(ValueError, "effective plan job"):
-                schedule.wait_compiler_plan(42, 2)
-            self.outputs.assert_not_called()
 
     def test_publisher_selects_one_job_before_requesting_the_compiler_artifact(self):
         plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=2,
