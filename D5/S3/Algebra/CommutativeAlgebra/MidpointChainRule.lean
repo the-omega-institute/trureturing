@@ -1,6 +1,6 @@
-/- GID: D5/S3/Calculus/MidpointChainRule
+/- GID: D5/S3/Algebra/CommutativeAlgebra/MidpointChainRule
    generality: G
-   mirror-B: D5/B/S3/Calculus/MidpointChainRule
+   mirror-B: D5/B/S3/Algebra/CommutativeAlgebra/MidpointChainRule
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
@@ -25,7 +25,7 @@ noncomputable section
 
 @[expose] public section
 
-namespace D5.S3.Calculus.MidpointChainRule
+namespace D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
 
 open Omega Omega.Calculus
 
@@ -54,4 +54,4 @@ theorem midpoint_cube_defect (law : r.Laws) {m x₀ x : I → A} (i : I)
       (r.mul (r.mul (r.sub (x i) (x₀ i)) (r.sub (x i) (x₀ i))) (r.sub (x i) (x₀ i))) :=
   CoordinatePolynomial.four_mul_cube_defect law i midpoint
 
-end D5.S3.Calculus.MidpointChainRule
+end D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule

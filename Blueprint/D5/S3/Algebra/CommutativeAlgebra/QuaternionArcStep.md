@@ -14,7 +14,7 @@ A quaternion v is pure when its real part re(v) is zero. The arc step from s in 
 
 $$\forall s \in Quaternions, v \in Quaternions,\; \operatorname{re}\left(v\right) = 0 \Rightarrow \left({(s \cdot {(1 + eta \cdot v - \frac{eta^{2} \cdot \left|v\right|^{2}}{2})})} \cdot {\overline{s \cdot {(1 + eta \cdot v - \frac{eta^{2} \cdot \left|v\right|^{2}}{2})}}} = 1 \Leftrightarrow \left|s\right|^{2} = 1\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/QuaternionArcStep.arc_step_norm_one_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/CommutativeAlgebra/QuaternionArcStep.arc_step_norm_one_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -28,7 +28,7 @@ This is Omega.Calculus.ArcMicrostep.arc_step_unit_iff.
 
 $$\forall v \in Quaternions,\; \operatorname{re}\left(v\right) = 0 \Rightarrow \left(\left(\left(\forall q \in JetQuaternions,\; q \cdot {(1 - \frac{eta \cdot v}{2})} = 1 + \frac{eta \cdot v}{2} \Leftrightarrow q = {(1 + eta \cdot v - \frac{eta^{2} \cdot \left|v\right|^{2}}{2})}\right) \land {(1 - \frac{eta \cdot v}{2})} \cdot {(1 + eta \cdot v - \frac{eta^{2} \cdot \left|v\right|^{2}}{2})} = 1 + \frac{eta \cdot v}{2}\right) \land \left(\exists t \in JetQuaternions,\; {(1 - \frac{eta \cdot v}{2})} \cdot t = 1 \land t \cdot {(1 - \frac{eta \cdot v}{2})} = 1\right)\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/QuaternionArcStep.arc_step_cayley_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/CommutativeAlgebra/QuaternionArcStep.arc_step_cayley_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -40,5 +40,5 @@ The clauses are Omega.Calculus.ArcMicrostep.arc_unique, arc_cayley and line_inve
 
 ## References
 
-- Truth anchor: `D5/S3/Calculus/QuaternionArcStep.arc_step_cayley_iff`
-- Truth anchor: `D5/S3/Calculus/QuaternionArcStep.arc_step_norm_one_iff`
+- Truth anchor: `D5/S3/Algebra/CommutativeAlgebra/QuaternionArcStep.arc_step_cayley_iff`
+- Truth anchor: `D5/S3/Algebra/CommutativeAlgebra/QuaternionArcStep.arc_step_norm_one_iff`

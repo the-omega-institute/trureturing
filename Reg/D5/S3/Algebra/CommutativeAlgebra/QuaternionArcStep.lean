@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Calculus.QuaternionArcStep
+import D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep
 import Reg.Support.UniverseSingleReadout
 
 /-! Observations of the squared norm of the start and of the second-order arc. The rejected families
@@ -10,10 +10,10 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 noncomputable section
-namespace Reg.D5.S3.Calculus.QuaternionArcStep
+namespace Reg.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
-open _root_.D5.S3.Calculus.QuaternionArcStep
+open _root_.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep
 open Omega (CommRingOps FiniteRatio RingJet2 RingQuaternion rationalRing rationalRingLaws)
 open Omega.Calculus.ArcMicrostep
 
@@ -88,8 +88,8 @@ def family : Registration arena (type_of% @arc_step_norm_one_iff) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@arc_step_norm_one_iff) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Calculus.QuaternionArcStep.NormOne.arc_step_norm_one_iff
-  realizationName := `Reg.D5.S3.Calculus.QuaternionArcStep.NormOne.family
+  unitName := `Reg.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep.NormOne.arc_step_norm_one_iff
+  realizationName := `Reg.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep.NormOne.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -106,7 +106,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Calculus.QuaternionArcStep
+    owner := `D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
@@ -174,8 +174,8 @@ def family : Registration arena (type_of% @arc_step_cayley_iff) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@arc_step_cayley_iff) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Calculus.QuaternionArcStep.Cayley.arc_step_cayley_iff
-  realizationName := `Reg.D5.S3.Calculus.QuaternionArcStep.Cayley.family
+  unitName := `Reg.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep.Cayley.arc_step_cayley_iff
+  realizationName := `Reg.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep.Cayley.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -192,7 +192,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Calculus.QuaternionArcStep
+    owner := `D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep
     definition := none
     coordinates := #[0, 1, 2, 4]
     readouts := #[{
@@ -207,4 +207,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Cayley
 
-end Reg.D5.S3.Calculus.QuaternionArcStep
+end Reg.D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep

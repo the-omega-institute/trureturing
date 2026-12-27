@@ -1,6 +1,6 @@
-/- GID: D5/S3/Calculus/QuaternionArcStep
+/- GID: D5/S3/Algebra/CommutativeAlgebra/QuaternionArcStep
    generality: G
-   mirror-B: D5/B/S3/Calculus/QuaternionArcStep
+   mirror-B: D5/B/S3/Algebra/CommutativeAlgebra/QuaternionArcStep
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
@@ -25,7 +25,7 @@ noncomputable section
 
 @[expose] public section
 
-namespace D5.S3.Calculus.QuaternionArcStep
+namespace D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep
 
 open Omega Omega.Calculus.ArcMicrostep
 
@@ -62,4 +62,4 @@ theorem arc_step_cayley_iff (law : r.Laws) {half : A}
   Omega.And.intro (arc_unique law one_half pure)
     (Omega.And.intro (arc_cayley law one_half pure).right (line_inverse law half v))
 
-end D5.S3.Calculus.QuaternionArcStep
+end D5.S3.Algebra.CommutativeAlgebra.QuaternionArcStep

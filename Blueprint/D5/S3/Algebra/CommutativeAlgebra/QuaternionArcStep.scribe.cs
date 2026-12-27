@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Calculus;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.CommutativeAlgebra;
 
 internal sealed class QuaternionArcStepDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Calculus/QuaternionArcStep";
+    private const string Module = "D5/S3/Algebra/CommutativeAlgebra/QuaternionArcStep";
 
     public DocumentDefinition Create()
     {

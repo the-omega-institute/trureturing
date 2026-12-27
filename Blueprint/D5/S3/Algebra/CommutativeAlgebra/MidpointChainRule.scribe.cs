@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Calculus;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.CommutativeAlgebra;
 
 internal sealed class MidpointChainRuleDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Calculus/MidpointChainRule";
+    private const string Module = "D5/S3/Algebra/CommutativeAlgebra/MidpointChainRule";
 
     public DocumentDefinition Create()
     {

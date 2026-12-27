@@ -14,7 +14,7 @@ The points m, s and x satisfy m + m = s + x in every coordinate, so m is a midpo
 
 $$\forall F \in Polynomials,\; \forall m \in Points, s \in Points, x \in Points,\; \left(\operatorname{degree}\left(F\right) \le 2 \land m + m = s + x\right) \Rightarrow F\left(x\right) - F\left(s\right) = \operatorname{derivative}\left(F, m, x - s\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/MidpointChainRule.midpoint_chain_rule` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/CommutativeAlgebra/MidpointChainRule.midpoint_chain_rule` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -28,7 +28,7 @@ This is Omega.Calculus.CoordinatePolynomial.midpoint_chain_rule.
 
 $$\forall i \in Indices,\; \forall m \in Points, s \in Points, x \in Points,\; m + m = s + x \Rightarrow 4 \cdot {({(\left(cube_{i}\right)\left(x\right) - \left(cube_{i}\right)\left(s\right))} - \operatorname{derivative}\left(cube_{i}, m, x - s\right))} = {(x_{i} - s_{i})}^{3}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Calculus/MidpointChainRule.midpoint_cube_defect` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Algebra/CommutativeAlgebra/MidpointChainRule.midpoint_cube_defect` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -40,5 +40,5 @@ This is Omega.Calculus.CoordinatePolynomial.four_mul_cube_defect.
 
 ## References
 
-- Truth anchor: `D5/S3/Calculus/MidpointChainRule.midpoint_chain_rule`
-- Truth anchor: `D5/S3/Calculus/MidpointChainRule.midpoint_cube_defect`
+- Truth anchor: `D5/S3/Algebra/CommutativeAlgebra/MidpointChainRule.midpoint_chain_rule`
+- Truth anchor: `D5/S3/Algebra/CommutativeAlgebra/MidpointChainRule.midpoint_cube_defect`

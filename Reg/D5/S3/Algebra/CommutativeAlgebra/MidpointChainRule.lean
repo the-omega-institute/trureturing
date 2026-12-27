@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Calculus.MidpointChainRule
+import D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
 import Reg.Support.UniverseSingleReadout
 
 /-! Observations of the two finite differences. The rejected families have the value zero and are
@@ -9,10 +9,10 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 noncomputable section
-namespace Reg.D5.S3.Calculus.MidpointChainRule
+namespace Reg.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
-open _root_.D5.S3.Calculus.MidpointChainRule
+open _root_.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
 open Omega (CommRingOps intRing intRingLaws)
 open Omega.Calculus (CoordinatePolynomial)
 
@@ -74,8 +74,8 @@ def family : Registration arena (type_of% @midpoint_chain_rule) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@midpoint_chain_rule) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Calculus.MidpointChainRule.ChainRule.midpoint_chain_rule
-  realizationName := `Reg.D5.S3.Calculus.MidpointChainRule.ChainRule.family
+  unitName := `Reg.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule.ChainRule.midpoint_chain_rule
+  realizationName := `Reg.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule.ChainRule.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -93,7 +93,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Calculus.MidpointChainRule
+    owner := `D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
     definition := none
     coordinates := #[0, 1, 2, 3, 6, 7]
     readouts := #[{
@@ -160,8 +160,8 @@ def family : Registration arena (type_of% @midpoint_cube_defect) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@midpoint_cube_defect) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Calculus.MidpointChainRule.CubeDefect.midpoint_cube_defect
-  realizationName := `Reg.D5.S3.Calculus.MidpointChainRule.CubeDefect.family
+  unitName := `Reg.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule.CubeDefect.midpoint_cube_defect
+  realizationName := `Reg.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule.CubeDefect.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -183,7 +183,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Calculus.MidpointChainRule
+    owner := `D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
     definition := none
     coordinates := #[0, 1, 2, 3, 5, 6, 7]
     readouts := #[{
@@ -198,4 +198,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end CubeDefect
 
-end Reg.D5.S3.Calculus.MidpointChainRule
+end Reg.D5.S3.Algebra.CommutativeAlgebra.MidpointChainRule
