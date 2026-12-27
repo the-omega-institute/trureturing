@@ -134,7 +134,7 @@ private def typeFuel : Ty → Nat
 private theorem consumeType (ty : Ty) (fuel : Nat) (bits frames : Bits) :
     fromFrameState (fuel + typeFuel ty) 0 ((tyTokens ty).foldr putToken bits) frames =
       fromFrameState fuel 0 bits (typeSlot frames) := by
-  induction ty generalizing fuel bits frames with
+  induction type generalizing fuel bits frames with
   | atom n => exact consumeAtom n fuel bits frames
   | arr a b ha hb =>
     simp only [typeFuel, tyTokens, List.foldr_append, List.foldr, ← Nat.add_assoc]
@@ -344,36 +344,11 @@ theorem framing_accepts_packet (fuel : Nat) (bits frames : Bits)
         · exact ⟨.emptyContext, bits, rfl⟩
         · exact ⟨.addAssumption, bits, rfl⟩
 
-private inductive SyntaxFrame where
-  | ty (a : Ty)
-  | term (t : Term)
-  | context (Γ : List Ty)
-
-private def frameMarks : List SyntaxFrame → Bits
+private def frameMarks : List TypedSKCodec.Frame → Bits
   | [] => []
-  | .ty _ :: rest => typeSlot (frameMarks rest)
+  | .type _ :: rest => typeSlot (frameMarks rest)
   | .term _ :: rest => termSlot (frameMarks rest)
   | .context _ :: rest => contextSlot (frameMarks rest)
-
-private def frameTokens : SyntaxFrame → List Token
-  | .ty a => tyTokens a
-  | .term t => termTokens t
-  | .context Γ => contextTokens Γ
-
-private def prefixTokens : List SyntaxFrame → List Token
-  | [] => []
-  | frame :: rest => prefixTokens rest ++ frameTokens frame
-
-private def frameStep : Token → List SyntaxFrame → Option (List SyntaxFrame)
-  | .atom n, frames => some (.ty (.atom n) :: frames)
-  | .var n, frames => some (.term (.var n) :: frames)
-  | .arrow, .ty b :: .ty a :: frames => some (.ty (.arr a b) :: frames)
-  | .k, .ty b :: .ty a :: frames => some (.term (.k a b) :: frames)
-  | .s, .ty c :: .ty b :: .ty a :: frames => some (.term (.s a b c) :: frames)
-  | .app, .term x :: .term f :: frames => some (.term (.app f x) :: frames)
-  | .emptyContext, frames => some (.context [] :: frames)
-  | .addAssumption, .ty a :: .context Γ :: frames => some (.context (a :: Γ) :: frames)
-  | _, _ => none
 
 private def packetCost : Token → Nat
   | .atom n | .var n => n + 6
@@ -382,19 +357,11 @@ private def packetCost : Token → Nat
   | .emptyContext => 4
   | .addAssumption => 7
 
-private theorem frameStep_tokens (token : Token) (frames next : List SyntaxFrame)
-    (step : frameStep token frames = some next) :
-    prefixTokens next = prefixTokens frames ++ [token] := by
-  cases token <;> simp only [frameStep] at step <;> (try split at step) <;> try contradiction
-  all_goals
-    obtain rfl := Option.some.inj step
-    simp [prefixTokens, frameTokens, tyTokens, termTokens, contextTokens, List.append_assoc]
-
-private theorem consumes_frame_step (token : Token) (frames next : List SyntaxFrame)
-    (step : frameStep token frames = some next) (fuel : Nat) (tail : Bits) :
+private theorem consumes_frame_step (token : Token) (frames next : List TypedSKCodec.Frame)
+    (step : build token frames = some next) (fuel : Nat) (tail : Bits) :
     fromFrameState (fuel + packetCost token) 0 (putToken token tail) (frameMarks frames) =
       fromFrameState fuel 0 tail (frameMarks next) := by
-  cases token <;> simp only [frameStep] at step <;> (try split at step) <;> try contradiction
+  cases token <;> simp only [build] at step <;> (try split at step) <;> try contradiction
   all_goals
     obtain rfl := Option.some.inj step
     simp only [packetCost, frameMarks]
@@ -426,8 +393,8 @@ private theorem accepted_then {fuel : Nat} {input frames : Bits}
   unfold accepted
   rw [run] <;> rfl
 
-private theorem accepting_frame_step (token : Token) (frames next : List SyntaxFrame)
-    (step : frameStep token frames = some next) (fuel : Nat) (tail : Bits)
+private theorem accepting_frame_step (token : Token) (frames next : List TypedSKCodec.Frame)
+    (step : build token frames = some next) (fuel : Nat) (tail : Bits)
     (accept : accepted fuel (putToken token tail) (frameMarks frames)) :
     ∃ remaining, remaining < fuel ∧ accepted remaining tail (frameMarks next) := by
   have enough : packetCost token < fuel := by
@@ -459,37 +426,37 @@ private theorem rejected_never_accept (fuel test : Nat) (bits frames : Bits)
     rw [← same] at observed
     simp [observed] at reject
 
-private theorem rejected_frame_step (token : Token) (frames : List SyntaxFrame) (tail : Bits)
-    (error : frameStep token frames = none) :
+private theorem rejected_frame_step (token : Token) (frames : List TypedSKCodec.Frame) (tail : Bits)
+    (error : build token frames = none) :
     (fromFrameState 12 0 (putToken token tail) (frameMarks frames)).map Prod.fst = some false := by
   cases token with
-  | atom n => simp [frameStep] at error
-  | var n => simp [frameStep] at error
-  | emptyContext => simp [frameStep] at error
+  | atom n => simp [build] at error
+  | var n => simp [build] at error
+  | emptyContext => simp [build] at error
   | arrow | k =>
     cases frames with
     | nil => rfl
     | cons head rest =>
       cases head with
-      | ty b =>
+      | type b =>
         cases rest with
         | nil => rfl
-        | cons prev rest => cases prev <;> first | rfl | simp [frameStep] at error
+        | cons prev rest => cases prev <;> first | rfl | simp [build] at error
       | term | context => rfl
   | s =>
     cases frames with
     | nil => rfl
     | cons top rest =>
       cases top with
-      | ty c =>
+      | type c =>
         cases rest with
         | nil => rfl
         | cons mid rest =>
           cases mid with
-          | ty b =>
+          | type b =>
             cases rest with
             | nil => rfl
-            | cons prev rest => cases prev <;> first | rfl | simp [frameStep] at error
+            | cons prev rest => cases prev <;> first | rfl | simp [build] at error
           | term | context => rfl
       | term | context => rfl
   | app =>
@@ -500,58 +467,59 @@ private theorem rejected_frame_step (token : Token) (frames : List SyntaxFrame) 
       | term x =>
         cases rest with
         | nil => rfl
-        | cons prev rest => cases prev <;> first | rfl | simp [frameStep] at error
-      | ty | context => rfl
+        | cons prev rest => cases prev <;> first | rfl | simp [build] at error
+      | type | context => rfl
   | addAssumption =>
     cases frames with
     | nil => rfl
     | cons head rest =>
       cases head with
-      | ty a =>
+      | type a =>
         cases rest with
         | nil => rfl
-        | cons prev rest => cases prev <;> first | rfl | simp [frameStep] at error
+        | cons prev rest => cases prev <;> first | rfl | simp [build] at error
       | term | context => rfl
 
-private theorem accepting_end (fuel : Nat) (frames : List SyntaxFrame)
+private theorem accepting_end (fuel : Nat) (frames : List TypedSKCodec.Frame)
     (accept : accepted fuel [] (frameMarks frames)) :
     ∃ Γ t, frames = [.term t, .context Γ] := by
   cases frames with
   | nil => exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
   | cons head rest =>
     cases head with
-    | ty | context => exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
+    | type | context => exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
     | term t =>
       cases rest with
       | nil => exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
       | cons prev rest =>
         cases prev with
-        | ty | term => exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
+        | type | term => exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
         | context Γ =>
           cases rest with
           | nil => exact ⟨Γ, t, rfl⟩
           | cons head tail =>
             cases head <;> exact (rejected_never_accept fuel 7 [] _ rfl accept).elim
 
-private theorem accepted_input (fuel : Nat) (bits : Bits) (frames : List SyntaxFrame)
+private theorem accepted_input (fuel : Nat) (bits : Bits) (frames : List TypedSKCodec.Frame)
     (accept : accepted fuel bits (frameMarks frames)) :
-    ∃ Γ t, (prefixTokens frames).foldr putToken bits = encodeInput Γ t := by
+    ∃ Γ t, (stackTokens frames).foldr putToken bits = encodeInput Γ t := by
   induction fuel using Nat.strongRecOn generalizing bits frames with
   | ind fuel ih =>
     rcases framing_accepts_packet fuel bits (frameMarks frames) accept with empty | ⟨token, tail, packet⟩
     · subst bits
       obtain ⟨Γ, t, rfl⟩ := accepting_end fuel frames accept
-      exact ⟨Γ, t, by simp only [encodeInput, prefixTokens, frameTokens, List.nil_append,
-        putTokens_eq_foldr]⟩
+      refine ⟨Γ, t, ?_⟩
+      change (contextTokens Γ ++ termTokens t).foldr putToken [] = encodeInput Γ t
+      rw [encodeInput, putTokens_eq_foldr]
     · subst bits
-      cases next : frameStep token frames with
+      cases next : build token frames with
       | none =>
         exact (rejected_never_accept fuel 12 _ _ (rejected_frame_step token frames tail next) accept).elim
       | some after =>
         obtain ⟨remaining, smaller, continued⟩ := accepting_frame_step token frames after next fuel tail accept
         obtain ⟨Γ, t, accepted⟩ := ih remaining smaller tail after continued
         refine ⟨Γ, t, ?_⟩
-        rw [frameStep_tokens token frames after next, List.foldr_append] at accepted
+        rw [build_sound next, List.foldr_append] at accepted
         exact accepted
 
 /-- The physical framing pass accepts exactly the words that the existing

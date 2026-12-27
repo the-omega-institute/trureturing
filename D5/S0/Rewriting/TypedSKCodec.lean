@@ -210,12 +210,12 @@ def contextTokens : List Ty → List Token
   | [] => [.emptyContext]
   | a :: Γ => contextTokens Γ ++ tyTokens a ++ [.addAssumption]
 
-private inductive Frame where
+inductive Frame where
   | type (ty : Ty)
   | term (t : Term)
   | context (types : List Ty)
 
-private def build : Token → List Frame → Option (List Frame)
+def build : Token → List Frame → Option (List Frame)
   | .atom n, stack => some (.type (.atom n) :: stack)
   | .arrow, .type b :: .type a :: stack => some (.type (.arr a b) :: stack)
   | .var i, stack => some (.term (.var i) :: stack)
@@ -265,11 +265,11 @@ private def frameTokens : Frame → List Token
   | .term t => termTokens t
   | .context Γ => contextTokens Γ
 
-private def stackTokens : List Frame → List Token
+def stackTokens : List Frame → List Token
   | [] => []
   | frame :: stack => stackTokens stack ++ frameTokens frame
 
-private theorem build_sound {t : Token} {stack next : List Frame}
+theorem build_sound {t : Token} {stack next : List Frame}
     (h : build t stack = some next) : stackTokens next = stackTokens stack ++ [t] := by
   cases t <;> simp only [build] at h <;> (try split at h) <;> try contradiction
   all_goals
