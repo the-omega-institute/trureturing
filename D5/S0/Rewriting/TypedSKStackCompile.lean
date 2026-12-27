@@ -12,6 +12,7 @@ import D5.S0.Computability.BinaryMachine.StackWords
 import D5.S0.Computability.WordNetwork.Simulation
 import D5.S0.Rewriting.TypedSK
 import D5.S0.Rewriting.TypedSKCodec
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -87,7 +88,8 @@ theorem run_word_network (program : StackMachine.Machine) (fuel : Nat) (input : 
         some (.inr (out.1, WordNetwork.encodeTape tape))
     rw [entry, WordNetwork.run_encode, runInitial]
     rfl
-  · simpa [WordNetwork.encodeTape, WordNetwork.Tape.size, Complexity.Tape.size, initial] using size
+  · simp only [initial, Tape.size_ofInput] at size
+    simpa only [WordNetwork.encodeTape, WordNetwork.Tape.size, Tape.size, List.length_map] using size
 
 /-- The framing pass uses register 0 for incoming bits and register 1 for
 pending frames. Their codes are 00 for a type, 01 for a term and 1 for a
@@ -317,24 +319,30 @@ private theorem comparePopLeft (q e z o : Fin 9) (op : frameComparison.code q = 
     StackMachine.run frameComparison (fuel + 1) ⟨q, pairRegisters xs ys⟩ =
       StackMachine.run frameComparison fuel
         ⟨StackMachine.branch xs e z o, pairRegisters xs.tail ys⟩ := by
-  simp only [StackMachine.run, op, readLeft, setLeft] <;> rfl
+  simp only [StackMachine.run, op]
+  erw [readLeft, setLeft]
 
 private theorem comparePopRight (q e z o : Fin 9) (op : frameComparison.code q = .pop 1 e z o)
     (xs ys : List Bool) (fuel : Nat) :
     StackMachine.run frameComparison (fuel + 1) ⟨q, pairRegisters xs ys⟩ =
       StackMachine.run frameComparison fuel
         ⟨StackMachine.branch ys e z o, pairRegisters xs ys.tail⟩ := by
-  simp only [StackMachine.run, op, readRight, setRight] <;> rfl
+  simp only [StackMachine.run, op]
+  erw [readRight, setRight]
 
 private theorem compareEqualBit (bit : Bool) (xs ys : List Bool) (fuel : Nat) :
     StackMachine.run frameComparison (fuel + 4)
       ⟨0, pairRegisters (false :: bit :: xs) (false :: bit :: ys)⟩ =
       StackMachine.run frameComparison fuel ⟨0, pairRegisters xs ys⟩ := by
-  cases bit <;>
-    simp only [comparePopLeft 0 8 1 6 rfl, comparePopLeft 1 8 2 3 rfl,
-      comparePopRight 2 8 4 8 rfl, comparePopRight 3 8 5 8 rfl,
-      comparePopRight 4 8 0 8 rfl, comparePopRight 5 8 8 0 rfl,
-      StackMachine.branch, List.tail_cons]
+  cases bit
+  · exact (comparePopLeft 0 8 1 6 rfl (false :: false :: xs) (false :: false :: ys) (fuel + 3)).trans
+      ((comparePopLeft 1 8 2 3 rfl (false :: xs) (false :: false :: ys) (fuel + 2)).trans
+        ((comparePopRight 2 8 4 8 rfl xs (false :: false :: ys) (fuel + 1)).trans
+          (comparePopRight 4 8 0 8 rfl xs (false :: ys) fuel)))
+  · exact (comparePopLeft 0 8 1 6 rfl (false :: true :: xs) (false :: true :: ys) (fuel + 3)).trans
+      ((comparePopLeft 1 8 2 3 rfl (true :: xs) (false :: true :: ys) (fuel + 2)).trans
+        ((comparePopRight 3 8 5 8 rfl xs (false :: true :: ys) (fuel + 1)).trans
+          (comparePopRight 5 8 8 0 rfl xs (true :: ys) fuel)))
 
 /-- At equal inputs the comparator halts after four steps per payload bit
 plus the two terminator reads and the halt. It leaves both suffixes intact. -/
@@ -1015,6 +1023,11 @@ private def pushArrow {k : Nat} (dst : Fin (k + 1)) : StackProgram.Program k Boo
   start := false
   code q := if q then .halt true else .push dst true true
 
+private theorem pushArrow_exec {k : Nat} (dst : Fin (k + 1)) (r : StackMachine.Registers k) :
+    StackProgram.Exec (pushArrow dst) false r 2
+      (true, StackMachine.set r dst (true :: r dst)) :=
+  .next rfl (.halt rfl)
+
 /-- The postfix arrow instruction consumes two whole internal types from the
 stack and puts their prefix encoding in function order. The three scratch
 registers end empty. -/
@@ -1118,9 +1131,8 @@ theorem typeArrow_exec (a b : TypedSK.Ty) (stack : List Bool) :
       funext r
       fin_cases r <;>
         simp [both, arrowSlots, StackMachine.set, typePrefix, List.append_assoc]
-    apply StackProgram.Exec.next (q' := true)
-    · simp only [pushArrow, StackProgram.step, Bool.false_eq_true, if_false, output]
-    · exact .halt rfl
+    rw [← output]
+    exact pushArrow_exec 0 both
   have all := StackProgram.exec_seq _ _ hr (StackProgram.exec_seq _ _ hl
     (StackProgram.exec_seq _ _ rightBack (StackProgram.exec_seq _ _ leftBack finish)))
   exact ⟨nr + (nl + ((2 * (typePrefix b).length + 2) +
@@ -1156,7 +1168,7 @@ private theorem appendAnnotation_exec {k : Nat} (src dst scratch : Fin (k + 1))
         simp [output, step, empty, srcTemp, srcDst]
       · by_cases onTemp : a = scratch
         · subst a
-          simp [output, step, empty, Ne.symm dstTemp]
+          simp [output, step, StackMachine.set, empty, Ne.symm dstTemp, Ne.symm srcTemp]
         · simp [output, step, StackMachine.set, onTarget, onSource, onTemp]
   have time : (2 * (r src).length + 2) + (3 * (step scratch).length + 2) =
       5 * (r src).length + 4 := by
@@ -1167,11 +1179,6 @@ private theorem appendAnnotation_exec {k : Nat} (src dst scratch : Fin (k + 1))
     ((2 * (r src).length + 2) + (3 * (step scratch).length + 2)) (true, output) at both
   rw [time, restore] at both
   exact both
-
-private theorem pushArrow_exec {k : Nat} (dst : Fin (k + 1)) (r : StackMachine.Registers k) :
-    StackProgram.Exec (pushArrow dst) false r 2
-      (true, StackMachine.set r dst (true :: r dst)) :=
-  .next rfl (.halt rfl)
 
 private abbrev AnnotationControl := Fin 4 ⊕ Fin 6
 private abbrev KControl := AnnotationControl ⊕ (AnnotationControl ⊕ (Bool ⊕ (AnnotationControl ⊕ Bool)))
@@ -1225,7 +1232,8 @@ theorem typeK_exec (a b : TypedSK.Ty) (stack : List Bool) :
   have time : (5 * x.length + 4) + ((5 * y.length + 4) + (2 + ((5 * x.length + 4) + 2))) =
       10 * x.length + 5 * y.length + 16 := by omega
   rw [time] at exec
-  simpa only [typeKProgram, x, y, typePrefix, List.cons_append, List.append_assoc] using exec
+  change StackProgram.Exec typeKProgram typeKProgram.start _ _ _ at exec
+  simpa only [x, y, typePrefix, List.cons_append, List.append_assoc] using exec
 
 private abbrev SLeftControl := AnnotationControl ⊕ (AnnotationControl ⊕ (Bool ⊕
   (AnnotationControl ⊕ (Bool ⊕ Bool))))
@@ -1356,13 +1364,11 @@ private theorem split_argument_exec (arg : TypedSK.Ty) (stack : List Bool) :
     · simpa only [List.append_nil] using at3
   exact ⟨steps, by omega, exactOut ▸ executed⟩
 
-private theorem prepareArgument (argument : TypedSK.Ty) (stack : List Bool) :
-    ∃ steps, steps ≤ prefixCost argument + 2 * (typePrefix argument).length + 5 ∧
-      StackProgram.Exec (StackProgram.seq (StackFrame.lift splitArgumentSlot typeSegmentProgram)
-        (StackWords.transfer 3 1)) (.inl typeSegmentProgram.start)
-        (arrowSlots (typePrefix argument ++ stack) [] [] []) steps
-        (true, arrowSlots stack (typePrefix argument) [] []) := by
-  obtain ⟨steps, bound, split⟩ := split_argument_exec argument stack
+private theorem transferArgument (argument : TypedSK.Ty) (stack : List Bool) :
+    StackProgram.Exec (StackWords.transfer 3 1) 0
+      (arrowSlots stack [] [] (typePrefix argument).reverse)
+      (2 * (typePrefix argument).length + 2)
+      (true, arrowSlots stack (typePrefix argument) [] []) := by
   let middle := arrowSlots stack [] [] (typePrefix argument).reverse
   have put := StackWords.exec_transfer 3 1 (by decide) middle
   have out : StackMachine.set (StackMachine.set middle 3 []) 1 ((middle 3).reverse ++ middle 1) =
@@ -1370,11 +1376,10 @@ private theorem prepareArgument (argument : TypedSK.Ty) (stack : List Bool) :
     funext r
     fin_cases r <;> simp [middle, arrowSlots, StackMachine.set]
   rw [out] at put
-  have done := StackProgram.exec_seq _ _ split put
-  exact ⟨steps + (2 * (middle 3).length + 2), by
-    change steps + (2 * ((typePrefix argument).reverse).length + 2) ≤ _
-    rw [List.length_reverse]
-    omega, done⟩
+  change StackProgram.Exec (StackWords.transfer 3 1) 0 middle
+    (2 * ((typePrefix argument).reverse).length + 2)
+    (true, arrowSlots stack (typePrefix argument) [] []) at put
+  simpa only [List.length_reverse] using put
 
 private theorem lifted_application (word argument : List Bool)
     (steps : Nat) (decision : Bool) (out : StackMachine.Registers 2)
@@ -1417,13 +1422,15 @@ theorem typeStackApply_arrow (argument domain codomain : TypedSK.Ty) (stack : Li
       (domain = argument → out = arrowSlots (typePrefix codomain ++ stack) [] [] []) := by
   let fn := typePrefix (.arr domain codomain) ++ stack
   let arg := typePrefix argument
-  obtain ⟨prepare, prepBound, prepared⟩ := prepareArgument argument fn
+  obtain ⟨splitTime, splitBound, split⟩ := split_argument_exec argument fn
+  have transfer := transferArgument argument fn
   let fuel := prefixCost domain + 4
   let result := StackProgram.run typeApplicationProgram fuel typeApplicationProgram.start
     (segmentSlots fn arg [])
   have compared : result.map Prod.fst = some (decide (domain = argument)) ∧
-      (domain = argument → result = some (true, segmentSlots (typePrefix codomain ++ stack) [] [])) :=
-    typeApplication_arrow domain codomain argument stack []
+      (domain = argument → result = some (true, segmentSlots (typePrefix codomain ++ stack) [] [])) := by
+    simpa only [result, fuel, fn, arg, List.append_nil] using
+      typeApplication_arrow domain codomain argument stack []
   cases run : result with
   | none => simp [run] at compared
   | some answer =>
@@ -1431,9 +1438,12 @@ theorem typeStackApply_arrow (argument domain codomain : TypedSK.Ty) (stack : Li
     have decisionEq : decision = decide (domain = argument) := by
       simpa only [run, Option.map_some, Option.some.injEq] using compared.1
     obtain ⟨applyTime, bounded, applied⟩ := StackProgram.run_exists_exec _ _ _ _ _ run
-    have linked := StackProgram.exec_seq _ _ prepared (lifted_application fn arg _ _ _ applied)
+    have comparedExec := lifted_application fn arg _ _ _ applied
+    have linked := StackProgram.exec_seq _ _ split (StackProgram.exec_seq _ _ transfer comparedExec)
+    change StackProgram.Exec typeStackApply typeStackApply.start _ _ _ at linked
     rw [decisionEq] at linked
-    refine ⟨prepare + applyTime, _, by dsimp only [fuel] at bounded; omega, linked, ?_⟩
+    refine ⟨splitTime + (2 * (typePrefix argument).length + 2 + applyTime), _,
+      by dsimp only [fuel] at bounded; omega, linked, ?_⟩
     intro same
     have observed := compared.2 same
     rw [run] at observed
@@ -1449,7 +1459,8 @@ theorem typeStackApply_atom (argument : TypedSK.Ty) (name : Nat) (stack : List B
         (arrowSlots (typePrefix argument ++ (typePrefix (.atom name) ++ stack)) [] [] [])
         steps (false, out) := by
   let fn := typePrefix (.atom name) ++ stack
-  obtain ⟨prepare, bound, ready⟩ := prepareArgument argument fn
+  obtain ⟨splitTime, splitBound, split⟩ := split_argument_exec argument fn
+  have transfer := transferArgument argument fn
   let result := StackProgram.run typeApplicationProgram 2 typeApplicationProgram.start
     (segmentSlots fn (typePrefix argument) [])
   have observed : result.map Prod.fst = some false := typeApplication_atom name stack (typePrefix argument)
@@ -1459,10 +1470,11 @@ theorem typeStackApply_atom (argument : TypedSK.Ty) (name : Nat) (stack : List B
     obtain ⟨decision, registers⟩ := answer
     have no : decision = false := by simpa only [run, Option.map_some, Option.some.injEq] using observed
     obtain ⟨count, enough, exec⟩ := StackProgram.run_exists_exec _ _ _ _ _ run
-    have linked := StackProgram.exec_seq _ _ ready
-      (lifted_application fn (typePrefix argument) _ decision registers exec)
+    have comparedExec := lifted_application fn (typePrefix argument) _ decision registers exec
+    have linked := StackProgram.exec_seq _ _ split (StackProgram.exec_seq _ _ transfer comparedExec)
+    change StackProgram.Exec typeStackApply typeStackApply.start _ _ _ at linked
     rw [no] at linked
-    exact ⟨prepare + count, _, by omega, linked⟩
+    exact ⟨splitTime + (2 * (typePrefix argument).length + 2 + count), _, by omega, linked⟩
 
 section TypeResult
 
@@ -1641,11 +1653,12 @@ theorem typeResult_exec (ty : TypedSK.Ty) :
   have restore : StackProgram.Exec (StackWords.transfer 1 0) 0 mid
       (2 * bits.length + 2) (true, output) := by
     simpa only [mid, output, segment_read_src, segment_read_dst, segment_set_src,
-      segment_set_dst, List.reverse_reverse, List.append_nil] using
+      segment_set_dst, List.length_reverse, List.reverse_reverse, List.append_nil] using
       (StackWords.exec_transfer (k := 2) 1 0 (by decide) mid)
   have status : StackProgram.Exec putAccepted putAccepted.start output 2
       (true, segmentSlots (encodeResult (.accepted ty)) [] []) := by
     apply StackProgram.Exec.next (q' := true)
+      (r' := segmentSlots (encodeResult (.accepted ty)) [] [])
     · simp [StackProgram.step, putAccepted, output, bits, encodeResult]
     · apply StackProgram.Exec.halt
       simp [StackProgram.step, putAccepted, encodeResult]
@@ -1673,10 +1686,6 @@ private theorem escaped_append (left right : List Bool) :
 private theorem frame_end (bits : List Bool) : frameBits bits = escaped bits ++ [true] := by
   induction bits <;> simp_all [escaped, frameBits]
 
-private theorem escaped_first_reverse (left right : List Bool) :
-    (escaped (left ++ right)).reverse = (escaped right).reverse ++ (escaped left).reverse := by
-  rw [escaped_append, List.reverse_append]
-
 private def installFrame : StackProgram.Program 2 (Fin 7) where
   start := 0
   code state :=
@@ -1685,21 +1694,26 @@ private def installFrame : StackProgram.Program 2 (Fin 7) where
       .push 1 false 1, .halt true, .halt false]
     instructions[state]
 
+private theorem install_frame_bit (bit : Bool) (fuel : Nat) (saved pending : List Bool) :
+    StackProgram.run installFrame (fuel + 3) 1 (segmentSlots [] saved (bit :: pending)) =
+      StackProgram.run installFrame fuel 1 (segmentSlots [] (false :: bit :: saved) pending) := by
+  cases bit <;> simp [installFrame, StackProgram.run, StackProgram.step, StackMachine.branch]
+
 private theorem install_frame_payload (bits saved : List Bool) :
     StackProgram.run installFrame (3 * bits.length + 2) 1
         (segmentSlots [] saved bits.reverse) =
       some (true, segmentSlots [] (escaped bits ++ saved) []) := by
   induction bits using List.reverseRecOn generalizing saved with
-  | nil => rfl
+  | nil => simp [installFrame, StackProgram.run, StackProgram.step, StackMachine.branch, escaped]
   | append_singleton bits bit ih =>
     have time : 3 * (bits ++ [bit]).length + 2 = (3 * bits.length + 2) + 3 := by
       simp only [List.length_append, List.length_cons, List.length_nil]
       omega
     rw [time, List.reverse_append, List.reverse_singleton]
-    cases bit <;>
-      simp [installFrame, StackProgram.run, StackProgram.step, StackMachine.branch, escaped_append,
-        escaped,
-        ih, List.append_assoc]
+    change StackProgram.run installFrame ((3 * bits.length + 2) + 3) 1
+      (segmentSlots [] saved (bit :: bits.reverse)) = _
+    rw [install_frame_bit, ih]
+    simp [escaped_append, escaped, List.append_assoc]
 
 /-- Install the sole completed type of an assumption as the newest
 context frame, consuming that type from the temporary stack. -/
@@ -1722,13 +1736,15 @@ theorem contextBind_exec (ty : TypedSK.Ty) (Γ : List TypedSK.Ty) :
       (StackWords.exec_transfer (k := 2) 0 2 (by decide) input)
   have built : StackProgram.run installFrame (3 * bits.length + 3) 0 reversed =
       some (true, segmentSlots [] (frameBits bits ++ old) []) := by
+    have start : StackProgram.step installFrame 0 reversed =
+        .inr (1, segmentSlots [] (true :: old) bits.reverse) := by
+      simp [StackProgram.step, installFrame, reversed]
     change StackProgram.run installFrame ((3 * bits.length + 2) + 1) 0 reversed = _
-    rw [StackProgram.run]
-    simp only [StackProgram.step, installFrame, reversed, segment_read_dst, segment_set_dst]
+    rw [StackProgram.run, start]
     rw [install_frame_payload bits (true :: old), frame_end]
     simp only [List.append_assoc, List.singleton_append]
   obtain ⟨time, le, exec⟩ := StackProgram.run_exists_exec _ _ _ _ _ built
-  exact ⟨2 * bits.length + 2 + time, by dsimp [bits] at le; omega,
+  exact ⟨2 * bits.length + 2 + time, by dsimp only [bits] at le ⊢; omega,
     StackProgram.exec_seq _ _ transfer exec⟩
 
 /-- Restore the selected context frame and push its full payload onto the
@@ -1743,21 +1759,29 @@ private def restoreFound : StackProgram.Program 3 (Fin 13) where
       .halt false, .halt true, .halt false]
     instructions[state]
 
+private theorem restore_frame_bit (bit : Bool) (fuel : Nat) (context stack saved pending : List Bool) :
+    StackProgram.run restoreFound (fuel + 5) 2
+      (indexSlots context stack saved (bit :: false :: pending)) =
+    StackProgram.run restoreFound fuel 2
+      (indexSlots (false :: bit :: context) (bit :: stack) saved pending) := by
+  cases bit <;> simp [restoreFound, StackProgram.run, StackProgram.step, StackMachine.branch]
+
 private theorem restore_frame_bits (bits : List Bool) (context stack saved : List Bool) :
     StackProgram.run restoreFound (5 * bits.length + 2) 2
       (indexSlots context stack saved (escaped bits).reverse) =
     some (true, indexSlots
       (escaped bits ++ context) (bits ++ stack) saved []) := by
   induction bits using List.reverseRecOn generalizing context stack with
-  | nil => rfl
+  | nil => simp [restoreFound, StackProgram.run, StackProgram.step, StackMachine.branch, escaped]
   | append_singleton bits bit ih =>
     have time : 5 * (bits ++ [bit]).length + 2 = (5 * bits.length + 2) + 5 := by
       simp only [List.length_append, List.length_cons, List.length_nil]
       omega
-    rw [time, escaped_first_reverse, escaped_append, List.append_assoc]
-    cases bit <;>
-      simp [restoreFound, StackProgram.run, StackProgram.step, StackMachine.branch,
-        escaped, ih, List.append_assoc]
+    have packed : (escaped (bits ++ [bit])).reverse = bit :: false :: (escaped bits).reverse := by
+      rw [escaped_append, List.reverse_append]
+      rfl
+    rw [time, packed, restore_frame_bit, ih]
+    simp [escaped_append, escaped, List.append_assoc]
 
 private theorem restore_found (bits rest stack saved : List Bool) :
     StackProgram.run restoreFound (5 * bits.length + 4) restoreFound.start
