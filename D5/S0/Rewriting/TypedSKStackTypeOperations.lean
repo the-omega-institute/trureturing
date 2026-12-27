@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKStackCompile
 
-open Complexity D5.S0.Computability
+open Complexity
 
 /-- Check one application on the internal type stack. Register 0 contains
 the function type, register 1 the argument, and register 2 starts empty.

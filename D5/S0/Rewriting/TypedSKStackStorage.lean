@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKStackCompile
 
-open Complexity D5.S0.Computability
+open Complexity
 
 def prefixCost : TypedSK.Ty → Nat
   | .atom n => 2 * n + 5
