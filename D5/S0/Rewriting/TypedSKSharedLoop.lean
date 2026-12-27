@@ -40,12 +40,9 @@ private def lift {k n : Nat} (hk : k ≤ 4) (base : Nat) (onHalt : Bool → Op 4
   | .peek i e z o => .peek (Fin.castLE (Nat.succ_le_succ hk) i)
       (shift base e) (shift base z) (shift base o)
 
-/-- The shared contraction interval starts at 129. The two scans have
-entry labels 155 and 201 and return through 179 and 225. On stack three,
-an empty return selects the annotation or completion branch. The annotations
-use an extra one or two markers on stack four. States 265 and 266 leave a
-single bit for the return from the packet reversal. -/
-def contraction : Nat → Op 4 304
+-- Each block uses its local offset in the same contraction table.
+-- Keep each finite match small enough for compiled source inspection.
+private def contractionBlock0 : Nat → Op 4 304
   | 0 => .pop 3 304 130 136
   | 1 => .pop 0 134 131 131
   | 2 => .pop 0 134 132 132
@@ -62,129 +59,170 @@ def contraction : Nat → Op 4 304
   | 13 => .push 1 true 143
   | 14 => .goto 144
   | 15 => .push 1 false 145
-  | 16 => .goto 146
-  | 17 => .push 1 true 147
-  | 18 => .goto 148
-  | 19 => .push 1 true 149
-  | 20 => .goto 150
-  | 21 => .push 1 false 151
-  | 22 => .goto 152
-  | 23 => .push 1 true 153
-  | 24 => .goto 154
-  | 25 => .push 3 true 155
-  | 26 => .push 4 true 156
-  | 27 => .pop 4 179 157 157
-  | 28 => .pop 0 178 158 159
-  | 29 => .push 2 false 160
-  | 30 => .push 2 true 161
-  | 31 => .pop 0 178 162 163
-  | 32 => .pop 0 178 164 165
-  | 33 => .push 2 false 166
-  | 34 => .push 2 true 166
-  | 35 => .push 2 false 167
-  | 36 => .push 2 true 177
-  | 37 => .pop 0 178 168 169
-  | 38 => .pop 0 178 170 169
-  | 39 => .push 2 false 171
-  | 40 => .push 2 true 174
-  | 41 => .push 2 false 175
-  | 42 => .pop 0 178 172 173
-  | 43 => .push 2 false 156
-  | 44 => .push 2 true 171
-  | 45 => .push 4 true 176
-  | 46 => .push 4 true 174
-  | 47 => .push 4 true 156
-  | 48 => .pop 0 178 172 169
-  | 49 => .halt false
-  | 50 => .pop 3 259 180 185
-  | 51 => .pop 0 184 181 181
-  | 52 => .pop 0 184 182 182
-  | 53 => .pop 0 184 183 183
-  | 54 => .goto 201
-  | 55 => .halt false
-  | 56 => .pop 2 186 187 188
-  | 57 => .goto 189
-  | 58 => .push 3 false 185
-  | 59 => .push 3 true 185
-  | 60 => .pop 3 190 191 193
-  | 61 => .goto 195
-  | 62 => .push 1 false 192
-  | 63 => .push 2 false 189
-  | 64 => .push 1 true 194
-  | 65 => .push 2 true 189
-  | 66 => .pop 0 199 196 196
-  | 67 => .pop 0 199 197 197
-  | 68 => .pop 0 199 198 198
-  | 69 => .goto 200
-  | 70 => .halt false
-  | 71 => .push 3 false 201
-  | 72 => .push 4 true 202
-  | 73 => .pop 4 225 203 203
-  | 74 => .pop 0 224 204 205
-  | 75 => .push 1 false 206
-  | 76 => .push 1 true 207
-  | 77 => .pop 0 224 208 209
-  | 78 => .pop 0 224 210 211
-  | 79 => .push 1 false 212
-  | 80 => .push 1 true 212
-  | 81 => .push 1 false 213
-  | 82 => .push 1 true 223
-  | 83 => .pop 0 224 214 215
-  | 84 => .pop 0 224 216 215
-  | 85 => .push 1 false 217
-  | 86 => .push 1 true 220
-  | 87 => .push 1 false 221
-  | 88 => .pop 0 224 218 219
-  | 89 => .push 1 false 202
-  | 90 => .push 1 true 217
-  | 91 => .push 4 true 222
-  | 92 => .push 4 true 220
-  | 93 => .push 4 true 202
-  | 94 => .pop 0 224 218 215
-  | 95 => .halt false
-  | 96 => .pop 3 247 226 252
-  | 97 => .goto 227
-  | 98 => .push 1 true 228
-  | 99 => .goto 229
-  | 100 => .push 1 false 230
-  | 101 => .goto 231
-  | 102 => .push 1 true 232
-  | 103 => .goto 233
-  | 104 => .pop 2 234 235 236
-  | 105 => .goto 237
-  | 106 => .push 3 false 233
-  | 107 => .push 3 true 233
-  | 108 => .pop 3 238 239 240
-  | 109 => .goto 241
-  | 110 => .push 1 false 237
-  | 111 => .push 1 true 237
-  | 112 => .pop 0 245 242 242
-  | 113 => .pop 0 245 243 243
-  | 114 => .pop 0 245 244 244
-  | 115 => .goto 246
-  | 116 => .halt false
-  | 117 => .push 3 true 201
-  | 118 => .pop 0 251 248 248
-  | 119 => .pop 0 251 249 249
-  | 120 => .pop 0 251 250 250
-  | 121 => .goto 258
-  | 122 => .halt false
-  | 123 => .pop 0 256 253 253
-  | 124 => .pop 0 256 254 254
-  | 125 => .pop 0 256 255 255
-  | 126 => .goto 257
-  | 127 => .halt false
-  | 128 => .push 4 true 258
-  | 129 => .push 4 true 155
-  | 130 => .pop 2 260 259 259
-  | 131 => .goto 261
-  | 132 => .pop 1 262 263 264
-  | 133 => .goto 266
-  | 134 => .push 0 false 261
-  | 135 => .push 0 true 261
-  | 136 => .push 3 false 267
-  | 137 => .push 3 true 267
   | _ => .halt false
+
+private def contractionBlock16 : Nat → Op 4 304
+  | 0 => .goto 146
+  | 1 => .push 1 true 147
+  | 2 => .goto 148
+  | 3 => .push 1 true 149
+  | 4 => .goto 150
+  | 5 => .push 1 false 151
+  | 6 => .goto 152
+  | 7 => .push 1 true 153
+  | 8 => .goto 154
+  | 9 => .push 3 true 155
+  | 10 => .push 4 true 156
+  | 11 => .pop 4 179 157 157
+  | 12 => .pop 0 178 158 159
+  | 13 => .push 2 false 160
+  | 14 => .push 2 true 161
+  | 15 => .pop 0 178 162 163
+  | _ => .halt false
+
+private def contractionBlock32 : Nat → Op 4 304
+  | 0 => .pop 0 178 164 165
+  | 1 => .push 2 false 166
+  | 2 => .push 2 true 166
+  | 3 => .push 2 false 167
+  | 4 => .push 2 true 177
+  | 5 => .pop 0 178 168 169
+  | 6 => .pop 0 178 170 169
+  | 7 => .push 2 false 171
+  | 8 => .push 2 true 174
+  | 9 => .push 2 false 175
+  | 10 => .pop 0 178 172 173
+  | 11 => .push 2 false 156
+  | 12 => .push 2 true 171
+  | 13 => .push 4 true 176
+  | 14 => .push 4 true 174
+  | 15 => .push 4 true 156
+  | _ => .halt false
+
+private def contractionBlock48 : Nat → Op 4 304
+  | 0 => .pop 0 178 172 169
+  | 1 => .halt false
+  | 2 => .pop 3 259 180 185
+  | 3 => .pop 0 184 181 181
+  | 4 => .pop 0 184 182 182
+  | 5 => .pop 0 184 183 183
+  | 6 => .goto 201
+  | 7 => .halt false
+  | 8 => .pop 2 186 187 188
+  | 9 => .goto 189
+  | 10 => .push 3 false 185
+  | 11 => .push 3 true 185
+  | 12 => .pop 3 190 191 193
+  | 13 => .goto 195
+  | 14 => .push 1 false 192
+  | 15 => .push 2 false 189
+  | _ => .halt false
+
+private def contractionBlock64 : Nat → Op 4 304
+  | 0 => .push 1 true 194
+  | 1 => .push 2 true 189
+  | 2 => .pop 0 199 196 196
+  | 3 => .pop 0 199 197 197
+  | 4 => .pop 0 199 198 198
+  | 5 => .goto 200
+  | 6 => .halt false
+  | 7 => .push 3 false 201
+  | 8 => .push 4 true 202
+  | 9 => .pop 4 225 203 203
+  | 10 => .pop 0 224 204 205
+  | 11 => .push 1 false 206
+  | 12 => .push 1 true 207
+  | 13 => .pop 0 224 208 209
+  | 14 => .pop 0 224 210 211
+  | 15 => .push 1 false 212
+  | _ => .halt false
+
+private def contractionBlock80 : Nat → Op 4 304
+  | 0 => .push 1 true 212
+  | 1 => .push 1 false 213
+  | 2 => .push 1 true 223
+  | 3 => .pop 0 224 214 215
+  | 4 => .pop 0 224 216 215
+  | 5 => .push 1 false 217
+  | 6 => .push 1 true 220
+  | 7 => .push 1 false 221
+  | 8 => .pop 0 224 218 219
+  | 9 => .push 1 false 202
+  | 10 => .push 1 true 217
+  | 11 => .push 4 true 222
+  | 12 => .push 4 true 220
+  | 13 => .push 4 true 202
+  | 14 => .pop 0 224 218 215
+  | 15 => .halt false
+  | _ => .halt false
+
+private def contractionBlock96 : Nat → Op 4 304
+  | 0 => .pop 3 247 226 252
+  | 1 => .goto 227
+  | 2 => .push 1 true 228
+  | 3 => .goto 229
+  | 4 => .push 1 false 230
+  | 5 => .goto 231
+  | 6 => .push 1 true 232
+  | 7 => .goto 233
+  | 8 => .pop 2 234 235 236
+  | 9 => .goto 237
+  | 10 => .push 3 false 233
+  | 11 => .push 3 true 233
+  | 12 => .pop 3 238 239 240
+  | 13 => .goto 241
+  | 14 => .push 1 false 237
+  | 15 => .push 1 true 237
+  | _ => .halt false
+
+private def contractionBlock112 : Nat → Op 4 304
+  | 0 => .pop 0 245 242 242
+  | 1 => .pop 0 245 243 243
+  | 2 => .pop 0 245 244 244
+  | 3 => .goto 246
+  | 4 => .halt false
+  | 5 => .push 3 true 201
+  | 6 => .pop 0 251 248 248
+  | 7 => .pop 0 251 249 249
+  | 8 => .pop 0 251 250 250
+  | 9 => .goto 258
+  | 10 => .halt false
+  | 11 => .pop 0 256 253 253
+  | 12 => .pop 0 256 254 254
+  | 13 => .pop 0 256 255 255
+  | 14 => .goto 257
+  | 15 => .halt false
+  | _ => .halt false
+
+private def contractionBlock128 : Nat → Op 4 304
+  | 0 => .push 4 true 258
+  | 1 => .push 4 true 155
+  | 2 => .pop 2 260 259 259
+  | 3 => .goto 261
+  | 4 => .pop 1 262 263 264
+  | 5 => .goto 266
+  | 6 => .push 0 false 261
+  | 7 => .push 0 true 261
+  | 8 => .push 3 false 267
+  | 9 => .push 3 true 267
+  | _ => .halt false
+
+/-- The shared contraction interval starts at 129. The two scans have
+entry labels 155 and 201 and return through 179 and 225. On stack three,
+an empty return selects the annotation or completion branch. The annotations
+use an extra one or two markers on stack four. States 265 and 266 leave a
+single bit for the return from the packet reversal. -/
+def contraction (n : Nat) : Op 4 304 :=
+  if n < 16 then contractionBlock0 n
+  else if n < 32 then contractionBlock16 (n - 16)
+  else if n < 48 then contractionBlock32 (n - 32)
+  else if n < 64 then contractionBlock48 (n - 48)
+  else if n < 80 then contractionBlock64 (n - 64)
+  else if n < 96 then contractionBlock80 (n - 80)
+  else if n < 112 then contractionBlock96 (n - 96)
+  else if n < 128 then contractionBlock112 (n - 112)
+  else if n < 138 then contractionBlock128 (n - 128)
+  else .halt false
 
 /-- One finite machine, including the passage through packet restoration
 after every contraction and the return to the label scan. -/
