@@ -201,3 +201,4 @@ For arbitrary finite labels with nonnegative q, positive h, and the stated colum
 - Truth anchor: `D5/S3/Quantum/Recovery/Projection/ReversibleMarkovIncidenceRoot.pairSplit_gate`
 - Truth anchor: `D5/S3/Quantum/Recovery/Projection/ReversibleMarkovIncidenceRoot.rankOne_gate`
 - Truth anchor: `D5/S3/Quantum/Recovery/Projection/ReversibleMarkovIncidenceRoot.shifted_row_identity`
+- Dependency: [D5/S3/Quantum/Recovery/Projection/IncidenceRecoveryCone](IncidenceRecoveryCone.md)
