@@ -91,12 +91,12 @@ theorem action_word_iff [Finite I] (r : (I → K) → Y) (x y : I → K) :
     intro w
     exact support (fun i hi => preserves w h hi)
 
-/-- For a monoid containing all coordinatewise affine actions, stability of the
+/-- For a transformation family containing all coordinatewise affine actions, stability of the
 readout kernel is equivalent to injective labeling of the sensitive projection
-and preservation of that projection's fibers by the monoid. -/
+and preservation of that projection's fibers by each member. -/
 theorem stable_iff [Finite I] (r : (I → K) → Y)
-    (M : Submonoid (Function.End (I → K)))
-    (hM : coordinateAffineMaps ⊆ (M : Set (Function.End (I → K)))) :
+    (M : Set ((I → K) → I → K))
+    (hM : coordinateAffineMaps ⊆ M) :
     (∀ f ∈ M, Function.FactorsThrough (r ∘ f) r) ↔
       ∃ label : (sensitive r → K) → Y, Function.Injective label ∧
         r = label ∘ (fun x i => x i.val) ∧

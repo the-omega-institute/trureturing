@@ -7,7 +7,7 @@ internal sealed class AffineSensitiveSupportDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Observer/Dynamics/AffineSensitiveSupport.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Sensitive coordinates determine behavior under coordinatewise affine actions and classify stable readout kernels for monoids containing those actions.",
+        "Sensitive coordinates determine behavior under coordinatewise affine actions and classify stable readout kernels for families containing those actions.",
         H("Sensitive coordinates under affine actions"),
         Blocks(
             Describe.Lean(DescribeId.Create("affine-action-word"),
@@ -21,7 +21,7 @@ internal sealed class AffineSensitiveSupportDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "stable_iff"), H("Stable readout kernels are coordinate projections"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For a transformation monoid containing all the coordinatewise affine actions, equality of readout is preserved by every monoid element exactly when the readout is an injective relabeling of the sensitive projection and every monoid element preserves the fibers of that projection.")),
+                    Paragraph(Text("For a family of transformations containing all the coordinatewise affine actions, equality of readout is preserved by every member exactly when the readout is an injective relabeling of the sensitive projection and every member preserves the fibers of that projection. In particular this applies to transformation monoids.")),
                     Paragraph(Text("Stability under the affine actions forces states with equal readouts to agree on their sensitive coordinates. The least-support criterion gives the reverse implication. Extending an assignment of the sensitive coordinates by zero elsewhere defines the relabeling. The coordinate projection has all such assignments in its image."))),
                 DescribeRole.Theorem)),
         []));

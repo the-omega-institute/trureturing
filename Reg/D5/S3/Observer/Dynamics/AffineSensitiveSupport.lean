@@ -109,7 +109,7 @@ namespace Stability
 
 set_option linter.checkUnivs false in
 private abbrev Params := Σ _ : Type u, Σ _ : Type v, Type w
-private abbrev State (p : Params.{u,v,w}) := Submonoid (Function.End (p.1 → p.2.1))
+private abbrev State (p : Params.{u,v,w}) := Set ((p.1 → p.2.1) → p.1 → p.2.1)
 set_option linter.checkUnivs false in
 private abbrev sig := signature Params.{u,v,w} State State
 
@@ -117,35 +117,33 @@ private def actual : Realization sig.{u,v,w} :=
   realize sig (fun _ _ M => M) (fun e => nomatch e)
 
 private def rejected : Realization sig.{u,v,w} :=
-  realize sig (fun _ _ _ => ⊥) (fun e => nomatch e)
+  realize sig (fun _ _ _ => ∅) (fun e => nomatch e)
 
 set_option linter.checkUnivs false in
 private abbrev arena : Arena where
   signature := sig.{u,v,w}
   Law Q := ∀ {I : Type u} {K : Type v} {Y : Type w} [Field K] [Finite I]
-    (r : (I → K) → Y) (M : Submonoid (Function.End (I → K)))
-    (_hM : coordinateAffineMaps ⊆ (M : Set (Function.End (I → K)))),
+    (r : (I → K) → Y) (M : Set ((I → K) → I → K))
+    (_hM : coordinateAffineMaps ⊆ M),
     (∀ f ∈ (Q.readout () ⟨I, K, Y⟩ M), Function.FactorsThrough (r ∘ f) r) ↔
       ∃ label : (sensitive r → K) → Y, Function.Injective label ∧
         r = label ∘ (fun x i => x i.val) ∧
         ∀ f ∈ M, Function.FactorsThrough (fun (x : I → K) (i : sensitive r) => f x i.val)
           (fun (x : I → K) (i : sensitive r) => x i.val)
 
-private abbrev All := (⊤ : Submonoid (Function.End (Index.{u} → Scalar.{v})))
+private abbrev All := (Set.univ : Set ((Index.{u} → Scalar.{v}) → Index.{u} → Scalar.{v}))
 
 private theorem bad : ¬ arena.{u,v,w}.Law rejected.{u,v,w} := by
   intro h
-  have compatible : coordinateAffineMaps ⊆ (All.{u,v} : Set (Function.End (Index.{u} → Scalar.{v}))) := Set.subset_univ _
+  have compatible : coordinateAffineMaps ⊆ All.{u,v} := Set.subset_univ _
   have hx := (h sample.{u,v,w} All.{u,v} compatible).mp (by
     intro f hf
-    have hf' : f = 1 := hf
-    subst f
-    intro a b hEq
-    exact hEq)
+    change f ∈ (∅ : Set _) at hf
+    exact False.elim hf)
   let swap : Function.End (Index.{u} → Scalar.{v}) := fun x i => x ⟨!i.down⟩
   have stable := (stable_iff sample.{u,v,w} All.{u,v} compatible).mpr hx
   have contra := stable
-    swap (by simp [All]) (a := (0 : Index.{u} → Scalar.{v}))
+    swap (Set.mem_univ swap) (a := (0 : Index.{u} → Scalar.{v}))
     (b := Function.update 0 (ULift.up true) 1) (by simp [sample])
   simp [sample, swap] at contra
 
@@ -156,14 +154,7 @@ def source : Registration arena.{u,v,w} (type_of% @stable_iff.{u,v,w}) where
   sensitivity := sensitivity arena.Law actual rejected bad
   dependence := by
     intro _
-    refine ⟨⟨Index.{u}, Scalar.{v}, Label.{w}⟩, ⊥, ⊤, ?_⟩
-    intro he
-    let reset : Function.End (Index.{u} → Scalar.{v}) := fun _ => 0
-    have hm : reset ∈ All.{u,v} := by simp [All]
-    change (⊥ : Submonoid (Function.End (Index.{u} → Scalar.{v}))) = All.{u,v} at he
-    rw [← he] at hm
-    have eq : reset = 1 := hm
-    exact zero_ne_one (congrFun (congrFun eq 1) (ULift.up false))
+    exact ⟨⟨Index.{u}, Scalar.{v}, Label.{w}⟩, ∅, Set.univ, Set.empty_ne_univ⟩
 
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
