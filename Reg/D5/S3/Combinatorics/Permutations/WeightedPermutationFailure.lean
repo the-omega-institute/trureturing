@@ -202,7 +202,7 @@ end Exchange
 
 namespace Pool
 
-private abbrev Inputs := Σ I : Type u, I × I
+private abbrev Inputs := Σ I : Type u, Σ _ : I, I
 private abbrev Pool (p : Inputs.{u}) := Finset (Equiv.Perm p.1)
 private abbrev sig := signature Inputs.{u} Pool (fun p => Finset (Pool p))
 
