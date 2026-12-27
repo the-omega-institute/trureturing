@@ -454,8 +454,13 @@ private theorem mem_support_iff {u : ToPartrec.Code}
   change (some s, (none : Store)) ∈ Finset.product
     (TM1.stmts singleProgram (TM2to1.trSupp stackProgram (codeSupp u Cont'.halt)))
     (Finset.univ : Finset Store) ↔ _
-  simp only [Finset.mem_product, Finset.mem_univ, and_true, TM1.stmts,
-    Finset.some_mem_insertNone, Finset.mem_biUnion]
+  rw [Finset.product_eq_sprod]
+  refine (Finset.mem_product
+    (s := TM1.stmts singleProgram (TM2to1.trSupp stackProgram (codeSupp u Cont'.halt)))
+    (t := (Finset.univ : Finset Store)) (p := (some s, none))).trans ?_
+  rw [TM1.stmts]
+  exact (and_iff_left (Finset.mem_univ (none : Store))).trans
+    (Finset.some_mem_insertNone.trans Finset.mem_biUnion)
 
 private theorem tail_mem :
     ((some loadThenReturn, none) : NativeLabel) ∈ support ToPartrec.Code.tail := by
