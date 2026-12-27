@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionRadiusMultiple
 
 *Commentary.*
 
-Fix a complete nonempty cover order with two distinct designated patterns and at most two changes for every other pattern. If at radius 2h the exact grid optimum is p and the real optimum is p plus two, then at radius 2nh, for each positive multiplier n, the real optimum is n(p+2). The grid optimum equals it when n is even and is two points lower when n is odd.
+Fix a complete nonempty cover order with two distinct designated occupied membership patterns and at most two changes for every other pattern. If at radius 2h the exact grid optimum is p and the real optimum is p plus two, then at radius 2nh, for each positive multiplier n, the real optimum is n(p+2). The grid optimum equals it when n is even and is two points lower when n is odd.
 
 ## References
 

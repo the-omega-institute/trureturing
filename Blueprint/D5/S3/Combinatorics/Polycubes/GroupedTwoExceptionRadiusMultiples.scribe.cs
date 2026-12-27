@@ -17,7 +17,7 @@ internal sealed class GroupedTwoExceptionRadiusMultiplesDocument : IScribeDocume
                 DeclarationHandle.Create(Module + ".grouped_gap_at_radius_multiples"),
                 H("The score gap at even and odd multiples of a base radius"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Fix a complete nonempty cover order with two distinct designated patterns and at most two changes for every other pattern. If at radius 2h the exact grid optimum is p and the real optimum is p plus two, then at radius 2nh, for each positive multiplier n, the real optimum is n(p+2). The grid optimum equals it when n is even and is two points lower when n is odd."))),
+                Blocks(Paragraph(Text("Fix a complete nonempty cover order with two distinct designated occupied membership patterns and at most two changes for every other pattern. If at radius 2h the exact grid optimum is p and the real optimum is p plus two, then at radius 2nh, for each positive multiplier n, the real optimum is n(p+2). The grid optimum equals it when n is even and is two points lower when n is odd."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedTwoExceptionHalfGrid")),
