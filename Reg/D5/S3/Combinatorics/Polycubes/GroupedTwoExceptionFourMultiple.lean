@@ -50,6 +50,7 @@ def residueFamily : Registration arena (type_of% @no_gap_at_four_multiple) where
   dependence := by
     intro _
     refine ⟨(), 2, 4, ?_⟩
+    change (2 : ℕ) % 4 ≠ 4 % 4
     decide
 
 def residueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -79,7 +80,7 @@ def residueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "type", "fn", "arg"]
+        "body", "body", "domain", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

@@ -4,10 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A grouped cover with two exceptional columns cannot attain a two-point gap at a positive multiple of four. -/
+   digest: Two exceptional columns cannot cause a two-point gap at a positive multiple of four. -/
 
 import D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRadiusClass
 import D5.S3.Analytic.Convexity.FarkasAlternative
+
+/-! A half-turn of tight-row mass determines the exceptional sign parity. -/
 
 set_option autoImplicit false
 
@@ -23,7 +25,7 @@ open private evenScale twoPointGap from
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionFourMultiple
 
-private noncomputable def halfTurn (t : ℝ) : ℝ := if t < 1/2 then t + 1/2 else t - 1/2
+private noncomputable def halfTurn (t : ℝ) : ℝ := if t < 1 / 2 then t + 1 / 2 else t - 1 / 2
 
 private theorem halfTurn_bounds (t : ℝ) (lo : 0 ≤ t) (hi : t < 1) :
     0 ≤ halfTurn t ∧ halfTurn t < 1 := by
@@ -31,8 +33,8 @@ private theorem halfTurn_bounds (t : ℝ) (lo : 0 ≤ t) (hi : t < 1) :
   split <;> constructor <;> linarith
 
 private theorem halfTurn_complement (t u : ℝ) (lo : 0 ≤ t) (hi : t < 1)
-    (ulo : 0 ≤ u) (uhi : u + 1/2 ≤ 1) :
-    (u ≤ halfTurn t ∧ halfTurn t < u + 1/2) ↔ ¬ (u ≤ t ∧ t < u + 1/2) := by
+    (ulo : 0 ≤ u) (uhi : u + 1 / 2 ≤ 1) :
+    (u ≤ halfTurn t ∧ halfTurn t < u + 1 / 2) ↔ ¬ (u ≤ t ∧ t < u + 1 / 2) := by
   unfold halfTurn
   split_ifs with h
   · constructor
@@ -46,7 +48,7 @@ private theorem halfTurn_complement (t u : ℝ) (lo : 0 ≤ t) (hi : t < 1)
     · intro ht ht'
       linarith [ht.1, ht'.2]
     · intro hn
-      have htu : u + 1/2 ≤ t := by by_contra! htu; exact hn ⟨by linarith, htu⟩
+      have htu : u + 1 / 2 ≤ t := by by_contra! htu; exact hn ⟨by linarith, htu⟩
       exact ⟨by linarith, by linarith⟩
 
 section
@@ -109,8 +111,8 @@ private theorem row_at_mass (w : Fin n → ℝ)
     simpa only [leftMass, empty, sum_empty] using ht0
 
 private theorem half_mass_block (w : Fin n → ℝ) (lo hi : Fin n) (hle : lo ≤ hi)
-    (mass : ∑ j ∈ Icc lo hi, w j = 1/2) :
-    rightMass w hi = leftMass w lo + 1/2 := by
+    (mass : ∑ j ∈ Icc lo hi, w j = 1 / 2) :
+    rightMass w hi = leftMass w lo + 1 / 2 := by
   classical
   have union : Iio lo ∪ Icc lo hi = Iic hi := by
     ext j
@@ -140,7 +142,7 @@ private theorem selected_of_cell (w : Fin n → ℝ) (nonneg : ∀ i, 0 ≤ w i)
 
 private theorem half_turn_rows (w : Fin n → ℝ) (nonneg : ∀ i, 0 ≤ w i)
     (total : ∑ j, w j = 1) (i : Fin n) (hi : 0 < w i) :
-    ∃ j, 0 < w j ∧ ∀ (a b : Fin n), a ≤ b → (∑ k ∈ Icc a b, w k = 1/2) →
+    ∃ j, 0 < w j ∧ ∀ (a b : Fin n), a ≤ b → (∑ k ∈ Icc a b, w k = 1 / 2) →
       (a ≤ j ∧ j ≤ b ↔ ¬ (a ≤ i ∧ i ≤ b)) := by
   let t := leftMass w i
   have htri : t < rightMass w i := by rw [rightMass_eq]; dsimp [t]; linarith
@@ -153,7 +155,7 @@ private theorem half_turn_rows (w : Fin n → ℝ) (nonneg : ∀ i, 0 ≤ w i)
     linarith
   · intro a b hab hmass
     have hEq := half_mass_block w a b hab hmass
-    have htu : leftMass w a + 1/2 ≤ 1 := by rw [← hEq]; exact total ▸ right_le_total w nonneg b
+    have htu : leftMass w a + 1 / 2 ≤ 1 := by rw [← hEq]; exact total ▸ right_le_total w nonneg b
     rw [selected_of_cell w nonneg a b j _ hj₀ hj₁,
       selected_of_cell w nonneg a b i t le_rfl htri, hEq]
     exact halfTurn_complement t _ t0 t1 (left_nonneg w nonneg a) htu
@@ -251,7 +253,7 @@ private theorem tight_weights {I G : Type*} [Fintype I] [Fintype G]
         intro g _
         by_cases hg : 0 < x g ∧ x g < cap g <;> simp [u', hg]
       rw [h, sum_dite]
-      simp
+      simp only [univ_eq_attach, sum_const_zero, add_zero]
       have hset : (univ.filter fun g => 0 < x g ∧ x g < cap g).attach =
           (univ : Finset {g // g ∈ univ.filter fun g => 0 < x g ∧ x g < cap g}) := by
         exact eq_univ_of_forall fun g => mem_attach _ g
@@ -321,7 +323,7 @@ private theorem tight_weights {I G : Type*} [Fintype I] [Fintype G]
         intro j _
         by_cases ht : (∑ g, C j g * x g) = s <;> simp [w, ht, mul_div_assoc]
       rw [h, sum_dite, sum_div]
-      simp
+      simp only [univ_eq_attach, sum_const_zero, add_zero]
       have hset : (univ.filter fun j => (∑ g, C j g * x g) = s).attach =
           (univ : Finset {j // j ∈ univ.filter fun j => (∑ g, C j g * x g) = s}) := by
         exact eq_univ_of_forall fun j => mem_attach _ j
@@ -345,7 +347,7 @@ private theorem tight_weights {I G : Type*} [Fintype I] [Fintype G]
 
 private theorem exceptional_pair_parity (a b c d : Bool) (A B k s : ℤ)
     (hA : A % 2 = 1) (hB : B % 2 = 1) (hs : s % 4 = 2)
-    (paired : 2*s = 8*k + (coeff a + coeff c)*A + (coeff b + coeff d)*B) :
+    (paired : 2 * s = 8 * k + (coeff a + coeff c) * A + (coeff b + coeff d) * B) :
     a = c ∧ b = d ∧ (a = b ↔ A % 4 = B % 4) := by
   cases a <;> cases b <;> cases c <;> cases d <;>
     simp [coeff] at paired ⊢ <;> omega
@@ -353,7 +355,7 @@ private theorem exceptional_pair_parity (a b c d : Bool) (A B k s : ℤ)
 
 private theorem balanced_complement {G : Type*} {m : ℕ}
     (member : Fin (m + 1) → G → Bool) (w : Fin (m + 1) → ℝ)
-    (wn : ∀ i, 0 ≤ w i) (wm : ∑ i, w i = 1) (i : Fin (m+1)) (wi : 0 < w i) :
+    (wn : ∀ i, 0 ≤ w i) (wm : ∑ i, w i = 1) (i : Fin (m + 1)) (wi : 0 < w i) :
     ∃ j, 0 < w j ∧ ∀ g, (changes member g).card ≤ 2 →
       (∑ k, (coeff (member k g) : ℝ) * w k) = 0 → member i g ≠ member j g := by
   classical
@@ -362,13 +364,13 @@ private theorem balanced_complement {G : Type*} {m : ℕ}
   let S := univ.filter (fun k => member k g ≠ member 0 g)
   have part : ∑ k ∈ S, w k = 1 / 2 := by
     by_cases root : member 0 g = true
-    · have hC (k : Fin (m+1)) :
+    · have hC (k : Fin (m + 1)) :
           (coeff (member k g) : ℝ) * w k =
             w k - 2 * (if member k g ≠ member 0 g then w k else 0) := by
         cases member k g <;> (simp [root, coeff]; try ring)
       simp_rw [hC, sum_sub_distrib, ← mul_sum, ← sum_filter, wm] at hbal
       linarith
-    · have hC (k : Fin (m+1)) :
+    · have hC (k : Fin (m + 1)) :
           (coeff (member k g) : ℝ) * w k =
             2 * (if member k g ≠ member 0 g then w k else 0) - w k := by
         cases member k g <;> (simp [root, coeff]; try ring)
@@ -391,7 +393,7 @@ private theorem balanced_complement {G : Type*} {m : ℕ}
     · intro h
       obtain ⟨hak,hkb⟩ := mem_Icc.mp h
       let col := fun k (_ : Unit) => member k g
-      have ends (l : Fin (m+1)) (hl : l ∈ S) : opposedCol col l () = 1 := by
+      have ends (l : Fin (m + 1)) (hl : l ∈ S) : opposedCol col l () = 1 := by
         have h' : member l g ≠ member 0 g := (mem_filter.mp hl).2
         simp [opposedCol, col, h']
       have h' := opposedCol_interval col (fun ⟨⟩ => hg) a k b () hak hkb (ends a aS) (ends b bS)
@@ -416,8 +418,9 @@ private theorem paired_score {G : Type*} [Fintype G]
   classical
   let R := (univ : Finset G).erase a |>.erase b
   have hr (g : G) (hg : g ∈ R) : 8 ∣ (A g + B g) * z g := by
-    simp [R, mem_erase] at hg
-    exact regular g hg.2 hg.1
+    have hgb := (mem_erase.mp hg).1
+    have hga := (mem_erase.mp (mem_erase.mp hg).2).1
+    exact regular g hga hgb
   obtain ⟨q, hq⟩ := dvd_sum hr
   refine ⟨q, ?_⟩
   rw [← sum_add_distrib]
@@ -475,7 +478,7 @@ private theorem no_two_point_gap_at_even_capacity_mod_four {k m r : ℕ}
   have forced (y : ↥(groups M) → ℝ) (hy : ∀ g, 0 ≤ y g ∧ y g ≤ cap g)
       (hyrows : ∀ i, (s : ℝ) ≤ ∑ g, C i g * y g) :
       ∃ i, bad i ∧ (∑ g, C i g * y g) = (s : ℝ) := by
-    have hf (i : Fin (m+1)) : (s : ℝ) ≤ originalRows (groupMember rows) off y i :=
+    have hf (i : Fin (m + 1)) : (s : ℝ) ≤ originalRows (groupMember rows) off y i :=
       (hyrows i).trans_eq (score y i).symm
     let eb := decide (z a % 4 = z b % 4)
     obtain ⟨i, ha, hb, ht⟩ := GroupedTwoExceptionTightRows.tight_exception_rows
@@ -541,7 +544,7 @@ private theorem no_two_point_gap_at_four_multiple {k m : ℕ}
   obtain ⟨n, hdvd, hn⟩ := (period h hp).mp occurs
   have dp : 0 < d := least.1.1
   have gapD : twoPointGap M rows base d := (period d dp).2 ⟨1, by simp, by decide⟩
-  have h_even : (n*d) % 2 = 0 := by rw [← hdvd]; exact he
+  have h_even : (n * d) % 2 = 0 := by rw [← hdvd]; exact he
   rw [Nat.mul_mod, hn, one_mul, Nat.mod_mod] at h_even
   obtain ⟨u, hu⟩ := least.1.2
   have u_odd : u % 2 = 1 := by
@@ -549,24 +552,24 @@ private theorem no_two_point_gap_at_four_multiple {k m : ℕ}
     have hu_zero : u % 2 = 0 := by omega
     have half_small : d / 2 < d := by omega
     have half_pos : 0 < d / 2 := by omega
-    have bad : d ≤ d / 2 := least.2 ⟨half_pos, (show evenScale base (d/2) from by
-      refine ⟨u/2, ?_⟩
-      have dh : (d : ℝ) = 2 * ((d/2 : ℕ) : ℝ) := by
-        exact_mod_cast (show d = 2*(d/2) by omega)
-      have uh : (u : ℝ) = 2 * ((u/2 : ℤ) : ℝ) := by
-        exact_mod_cast (show u = 2*(u/2) by omega)
+    have bad : d ≤ d / 2 := least.2 ⟨half_pos, (show evenScale base (d / 2) from by
+      refine ⟨u / 2, ?_⟩
+      have dh : (d : ℝ) = 2 * ((d / 2 : ℕ) : ℝ) := by
+        exact_mod_cast (show d = 2 * (d / 2) by omega)
+      have uh : (u : ℝ) = 2 * ((u / 2 : ℤ) : ℝ) := by
+        exact_mod_cast (show u = 2 * (u / 2) by omega)
       rw [dh, uh] at hu
       linarith)⟩
     omega
-  have residue : (2*u) % 4 = 2 := by omega
+  have residue : (2 * u) % 4 = 2 := by omega
   obtain ⟨p, pg, eq⟩ := gapD
-  have score : (d : ℝ) * base = ((2*u : ℤ) : ℝ) := by
+  have score : (d : ℝ) * base = ((2 * u : ℤ) : ℝ) := by
     simpa only [Int.cast_mul, Int.cast_ofNat] using hu
-  have feasible : ((2*u : ℤ) : ℝ) ∈ realScores M (2*d) rows := by
+  have feasible : ((2 * u : ℤ) : ℝ) ∈ realScores M (2 * d) rows := by
     rw [← score]
     simpa using (real_scale M rows 1 d dp base).2 (by simpa using best.1)
   have bound := no_two_point_gap_at_even_capacity_mod_four M rows onto a b ab regular
-    (show (2*d) % 4 = 0 by omega) p (2*u) pg residue feasible
+    (show (2 * d) % 4 = 0 by omega) p (2 * u) pg residue feasible
   linarith only [score, eq, bound]
 
 /-- The real score cannot exceed the grid optimum by two at a positive multiple of four. -/
@@ -580,7 +583,7 @@ theorem no_gap_at_four_multiple {k m r : ℕ}
     (p : ℝ) + 2 ∉ realScores M r rows := by
   intro feasible
   let h := r / 2
-  have he : r = 2*h := by dsimp [h]; omega
+  have he : r = 2 * h := by dsimp [h]; omega
   have hp : 0 < h := by omega
   have even : h % 2 = 0 := by omega
   have evenR : r % 2 = 0 := by omega
