@@ -281,7 +281,7 @@ private abbrev arena : Arena where
 
 private theorem replacement_fails : ¬ arena.Law erased := by
   intro law
-  let r : StackMachine.Registers (tiny 0).stacks := fun _ => []
+  let r := (StackMachine.initial (tiny 0) []).registers
   have fits : (StackCompile.compile (tiny 0)).states + 1 ≤ 4096 := by
     rw [targetStateCount]
     decide +kernel
