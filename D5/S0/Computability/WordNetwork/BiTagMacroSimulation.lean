@@ -6,15 +6,11 @@
    utility: none
    digest: The six-state machine preserves continuing bi-tag steps and complete terminal observations. -/
 
-module
-
-public import D5.S0.Computability.WordNetwork.BiTagPhases
-public import D5.S0.Computability.WordNetwork.BiTagSource
-public import D5.S0.Computability.WordNetwork.BiTagTerminalReadout
-public import D5.S0.Computability.WordNetwork.BiTagClockwise
+import D5.S0.Computability.WordNetwork.BiTagPhases
+import D5.S0.Computability.WordNetwork.BiTagSource
+import D5.S0.Computability.WordNetwork.BiTagTerminalReadout
+import D5.S0.Computability.WordNetwork.BiTagClockwise
 import Lean.Elab.Tactic.Omega
-
-@[expose] public section
 
 set_option autoImplicit false
 
