@@ -66,7 +66,7 @@ fn needs_pin(base: &[u8], reference: &[u8], paths: &[u8]) -> bool {
             let end = i + pin.len();
             if (end == paths.len() || paths[end] == 0) && equal(&paths[i..end], pin) {
                 #[cfg(verus_keep_ghost)]
-                proof! { assert(pin_at(paths@, i as int)); }
+                proof! { assert(pin_at(paths.view(), i as int)); }
                 return true;
             }
         }
