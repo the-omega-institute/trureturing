@@ -19,3 +19,9 @@ Lemma 4.2 gives the real rank for a collection of lines drawn from possibly inco
 The coordinatewise formalization uses line sums to extract coefficients in a basis and tensor products to pass to any finite set of axes. The coefficient field may be any field in which the source field cardinality is nonzero.
 
 [Ramani, Lemma 4.2, page 11](https://arxiv.org/pdf/2609.27777v1#page=11)
+
+## Verified locator
+
+- [DOI 10.48550/arXiv.2609.27777](https://doi.org/10.48550/arXiv.2609.27777)
+- [arXiv version 1](https://arxiv.org/abs/2609.27777v1)
+- [Lemma 4.2, page 11](https://arxiv.org/pdf/2609.27777v1#page=11)
