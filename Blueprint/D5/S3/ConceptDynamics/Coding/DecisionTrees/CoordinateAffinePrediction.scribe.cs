@@ -31,8 +31,8 @@ internal sealed class CoordinateAffinePredictionDocument : IScribeDocumentDefini
                 DeclarationHandle.Create(Owner + "optimal_observation"), H("A single evaluation attains the global optimum"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Choose an evaluation point maximizing the sum of query weights times q to the number of coordinate matches. Its weighted score reaches the global optimum after multiplication by q to the number of axes. If any query weight is positive, the optimal observation rows are exactly the nonzero scalar multiples of evaluation rows at maximizing points. If all weights vanish, every observation is optimal.")),
-                    Paragraph(Text("A row with nonzero offset coefficient defines its matching coordinate as u/v. Filling the other coordinates of the evaluation point preserves every old match. A row with zero offset coefficient can then gain a match at any chosen positive-weight query. That improves the weighted total strictly while preserving the bounds at every other query."))),
+                    Paragraph(Text("Choose an evaluation point maximizing the sum of query weights times q to the number of coordinate matches. The maximum weighted score is this largest sum multiplied by q to the number of axes. If any query weight is positive, an observation is optimal exactly when its rows are nonzero scalar multiples of the corresponding rows of evaluation at one common maximizing point. If all weights vanish, every observation is optimal.")),
+                    Paragraph(Text("A row with nonzero offset coefficient defines its matching coordinate as u/v. Filling the other coordinates of the evaluation point preserves every old match. A row with zero offset coefficient can then gain a match at any chosen positive-weight query. That improves the weighted total strictly, with every other query bound at least as large as before."))),
                 DescribeRole.Theorem)),
         []));
 }
