@@ -68,13 +68,8 @@ private theorem physical_terminal {q h : Nat} (p : Input q h)
     (front : p.beforeTag = []) (last : p.tag.val + 1 = h) (sync : Synchronized p c) :
     ∃ fuel tape, Complexity.run biTagReference fuel c = some (true, tape) ∧
       BiTagTerminalReadout.decode q h tape = some (p.tag, p.afterTag) := by
-  have letters : p.afterTag ≠ [] := p.hasLetter.resolve_left (fun H => H front)
-  have qpos : 0 < q := by
-    cases data : p.afterTag with
-    | nil => exact (letters data).elim
-    | cons a xs => exact Nat.zero_lt_of_lt a.isLt
   obtain ⟨fuel, tape, earlier, space, padding, ran, right⟩ :=
-    synchronized_terminal_halts p c qpos admitted front last sync
+    synchronized_terminal_halts p c admitted front last sync
   refine ⟨fuel, tape, ran, ?_⟩
   let marker := 8 * q * (h + 1) + 5 + 2 * space
   have positive : 0 < marker := by simp only [marker]; omega

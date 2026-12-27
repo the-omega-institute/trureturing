@@ -16,29 +16,6 @@ namespace D5.S0.Computability.WordNetwork.BiTagPhases
 open BiTagInput
 open TerminalOnlyObstruction (afterMoves run_after_moves)
 
-/-- In u1, the leftward indexing pass changes the consecutive green
-symbols to binary zero and stops scanning the next boundary cell. -/
-private theorem index_left (n : Nat) (boundary : Complexity.Symbol)
-    (left right : List Complexity.Symbol) :
-    afterMoves (n + 1) ⟨0, ⟨List.replicate n g ++ boundary :: left, g :: right⟩⟩ =
-      some ⟨0, ⟨left, boundary :: (List.replicate (n + 1) b ++ right)⟩⟩ := by
-  induction n generalizing right with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.replicate_succ (a := g), List.replicate_succ' (a := b), List.append_assoc]
-    exact ih (b :: right)
-
-/-- In u2, each zero is marked green while scanning right. The next cell
-after the run is left for the instruction selection at the boundary. -/
-private theorem index_right (n : Nat) (left right : List Complexity.Symbol) :
-    afterMoves n ⟨1, ⟨left, List.replicate n b ++ right⟩⟩ =
-      some ⟨1, ⟨List.replicate n g ++ left, right⟩⟩ := by
-  induction n generalizing left with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.replicate_succ (a := b), List.replicate_succ' (a := g), List.append_assoc]
-    exact ih (g :: left)
-
 private def indexedSymbol : Complexity.Symbol → Complexity.Symbol
   | .blank => sep
   | _ => b
@@ -373,15 +350,6 @@ private theorem right_writes_separator (symbols left ending : List Complexity.Sy
           | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) := by
     rcases boundary with rfl | rfl <;> cases marked <;> rfl
   exact afterMoves_add scan (writes _)
-
-/-- Append a separator and a zero at a blank right edge. -/
-private theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
-    (valid : soundEdge symbols) :
-    afterMoves (symbols.length + 3) (atPrintRight left (symbols ++ [.blank]) true) =
-      some (match scanRightLeft left symbols with
-        | [] => ⟨2, ⟨[], [.blank, sep, b]⟩⟩
-        | found :: earlier => ⟨2, ⟨earlier, [found, sep, b]⟩⟩) :=
-  right_writes_separator symbols left [.blank] valid (Or.inr rfl)
 
 /-- The leftward scan uses the same four-instruction path at either a zero
 or a separator when the preceding two cells are green. The third cell

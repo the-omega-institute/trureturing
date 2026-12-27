@@ -21,7 +21,7 @@ namespace SynchronizedTerminalHalts
 private abbrev arena : Arena where
   signature := runSignature
   Law R := ∀ {q h : Nat} (p : Input q h) (c : Configuration)
-    (letters : 0 < q) (tags : 2 ≤ h) (atHead : p.beforeTag = [])
+    (tags : 2 ≤ h) (atHead : p.beforeTag = [])
     (terminal : p.tag.val + 1 = h) (sync : Synchronized p c),
     ∃ fuel tape earlier spacers padding, R.readout () c fuel = some (true, tape) ∧
       tape.right = (.blank :: b :: b :: (earlier ++ [sep, sep] ++
@@ -31,7 +31,7 @@ private abbrev arena : Arena where
 private theorem absent_fails : ¬ arena.Law runAbsent := by
   intro law
   obtain ⟨_, tape, _, _, _, impossible, _⟩ := law terminalInput (load terminalInput)
-    (by decide) (by decide) rfl rfl (load_synchronized terminalInput)
+    (by decide) rfl rfl (load_synchronized terminalInput)
   change (none : Option (Bool × Complexity.Tape)) = some (true, tape) at impossible
   cases impossible
 
@@ -66,7 +66,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body",
         "fn", "arg", "fn", "arg"]
       stateBinder := 0

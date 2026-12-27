@@ -17,7 +17,9 @@ internal sealed class BiTagPhaseTerminalDocument : IScribeDocumentDefinition
         Blocks(
             Result("synchronized-terminal-halt", "synchronized_terminal_halts",
                 "Halt with a terminal tag at a later synchronization point",
-                "The terminal indexing passes consume the zeros that span the production dividers. "
+                "There are at least two tags. With the terminal tag at the head, the input's "
+                + "letter lies in the suffix and witnesses a positive alphabet size. "
+                + "The terminal indexing passes consume the zeros that span the production dividers. "
                 + "The rightward print pass reaches an explicit or implicit blank, then the return "
                 + "restores the data and halts on the left sentinel in state six. The two separators "
                 + "precede a positive marker whose length includes the current spacer. Agreement "

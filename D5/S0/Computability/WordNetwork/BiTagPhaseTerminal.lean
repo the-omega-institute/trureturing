@@ -19,8 +19,14 @@ exactly as many production dividers as the terminal data run has zero bits.
 The result counts the two letter sections, the action section, and all
 inter-section dividers in the actual loader. -/
 private theorem load_terminal_divider_count {q h : Nat} (p : Input q h)
-    (letters : 0 < q) (tags : 2 ≤ h) :
+    (tags : 2 ≤ h) :
     countDividers (load p).tape.left = 8 * q * (h + 1) + 5 := by
+  have nonempty : p.beforeTag ++ p.afterTag ≠ [] := by
+    intro empty
+    obtain ⟨before, after⟩ := List.append_eq_nil_iff.mp empty
+    exact p.hasLetter.elim (fun h => h before) (fun h => h after)
+  obtain ⟨letter, _, _⟩ := List.exists_cons_of_ne_nil nonempty
+  have letters : 0 < q := Nat.zero_lt_of_lt letter.isLt
   let as := (List.finRange q).reverse
   let aRows := as.map aRule
   let eRows := (List.finRange (h - 1)).reverse.flatMap fun tag =>
@@ -258,7 +264,7 @@ private theorem raw_data_edge {q : Nat} (letters : List (Fin q)) :
 /-- For the admitted loader domain, a terminal E at the head gives a real
 halt of the fixed six-state program. The original suffix and the final two
 written zeros survive on the right. -/
-private theorem loaded_terminal_halts {q h : Nat} (p : Input q h) (letters : 0 < q)
+private theorem loaded_terminal_halts {q h : Nat} (p : Input q h)
     (tags : 2 ≤ h) (atHead : p.beforeTag = []) (terminal : p.tag.val + 1 = h) :
     ∃ fuel earlier, Complexity.run biTagReference fuel (load p) =
       some (true, ⟨[], .blank :: b :: b :: (earlier ++ [sep, sep] ++
@@ -278,7 +284,7 @@ private theorem loaded_terminal_halts {q h : Nat} (p : Input q h) (letters : 0 <
     · exact top
     · exact behind block member
   have textCount : ([] :: [] :: rows).length + 1 = 8 * q * (h + 1) + 5 := by
-    have count := load_terminal_divider_count p letters tags
+    have count := load_terminal_divider_count p tags
     have prep : countDividers (List.replicate (2 * p.spacerBlocks) g) = 0 :=
       green_count _ (fun _ h => List.eq_of_mem_replicate h)
     have sepCount (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
@@ -344,7 +350,7 @@ private theorem trailing_blank_padding (text symbols : List Complexity.Symbol)
 has the same true halt and delimited payload. Explicit harmless blanks
 at the far end of the actual right tape are retained. -/
 theorem synchronized_terminal_halts {q h : Nat} (p : Input q h) (c : Configuration)
-    (letters : 0 < q) (tags : 2 ≤ h) (atHead : p.beforeTag = [])
+    (tags : 2 ≤ h) (atHead : p.beforeTag = [])
     (terminal : p.tag.val + 1 = h) (sync : Synchronized p c) :
     ∃ fuel tape earlier spacers padding, Complexity.run biTagReference fuel c = some (true, tape) ∧
       tape.right = (.blank :: b :: b :: (earlier ++ [sep, sep] ++
@@ -361,7 +367,7 @@ theorem synchronized_terminal_halts {q h : Nat} (p : Input q h) (c : Configurati
   have loaded : load canon = synchronizedConfig p [] spacers := by
     simp [load, synchronizedConfig, dataTape, atHead, canon, productionTape]
   rw [← loaded] at shape
-  obtain ⟨fuel, earlier, exactHalt⟩ := loaded_terminal_halts canon letters tags atHead terminal
+  obtain ⟨fuel, earlier, exactHalt⟩ := loaded_terminal_halts canon tags atHead terminal
   let runPrefix := .blank :: b :: b :: (earlier ++ [sep, sep] ++
     List.replicate (8 * q * (h + 1) + 5 + 2 * spacers) b ++ [sep] ++ p.afterTag.flatMap aData ++ [b, b])
   let target : Complexity.Tape := ⟨[], runPrefix ++ [b]⟩
