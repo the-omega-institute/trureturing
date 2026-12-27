@@ -97,10 +97,7 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
     return key;
   }
-  const path = key.startsWith("lean-shard-index-")
-    ? (key.includes("-snapshot-") ? "build/lean-cache/shards/index.json"
-      : "build/lean-cache/shards/payload/" + key.split("-").pop() + ".tar.gz") : wire;
-  assert.deepEqual(paths, [path]);
+  assert.deepEqual(paths, [wire]);
   assert.deepEqual(prefixes, []);
   fs.appendFileSync("requests", "get " + key + "\\n");
   if (throttleOnce(key, "get")) return undefined;
@@ -117,7 +114,7 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
     return undefined;
   }
   if (!fs.existsSync(key)) return undefined;
-  if (!options?.lookupOnly) { fs.mkdirSync(require("node:path").dirname(path), {recursive: true}); fs.copyFileSync(key, path); }
+  if (!options?.lookupOnly) { fs.mkdirSync(require("node:path").dirname(wire), {recursive: true}); fs.copyFileSync(key, wire); }
   return key;
 };
 exports.saveCache = async function(paths, key) {
