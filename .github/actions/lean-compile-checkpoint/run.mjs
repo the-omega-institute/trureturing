@@ -22,12 +22,12 @@ env.DEPENDENCY_SEED = createHash('sha256').update(dependencyPins).digest('hex');
 mkdirSync(archiveDir, {recursive: true});
 
 const supervisorTool = 'http:trureturing-report-supervisor';
-const supervisorProfile = env['INPUT_SUPERVISOR-PROFILE'] || 'Meta/compiler-supervisor';
+const supervisorProfile = env['INPUT_SUPERVISOR-PROFILE'];
 execFileSync('mise', ['-C', supervisorProfile, 'install', supervisorTool], {stdio: 'inherit'});
 const supervisor = execFileSync('mise', ['-C', supervisorProfile, 'which',
   'trureturing-report-supervisor', '--tool', supervisorTool], {encoding: 'utf8'}).trim();
 
-function compiler(seconds, probe, out) {
+function compiler(seconds) {
   const command = ['--host-root', env.GITHUB_WORKSPACE,
     '--role', 'lean-layer-' + stage, '--', 'env', 'MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml',
     'MISE_CEILING_PATHS=' + join(workspace, 'Meta'), 'MISE_TRUSTED_CONFIG_PATHS=' + buildSelector,
@@ -35,20 +35,11 @@ function compiler(seconds, probe, out) {
     'trureturing-compiled-judge-runtime', '--host-root', workspace, 'checkpoint-stage-build', ...options];
   return new Promise((resolve, reject) => {
     // The supervisor owns the compiler's process group and reaps it before packing.
-    const proc = spawn(probe ? supervisor : 'bash', probe ? command : ['.github/actions/lean-compile-layer/measure.sh', supervisor, ...command], {
+    const proc = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', supervisor, ...command], {
       env: {...env, STRATALINT_BUILD_TIMEOUT_SECONDS: String(seconds)}, stdio: 'inherit'
     });
-    let cut = false;
-    const watch = probe ? setInterval(() => {
-      if (!cut && progress('changed', out) === 0) {
-        cut = proc.kill('SIGTERM');
-      }
-    }, 1000) : undefined;
-    proc.once('error', error => { clearInterval(watch); reject(error); });
-    proc.once('exit', (status, signal) => {
-      clearInterval(watch);
-      resolve({status: cut && (status !== 0 || signal) ? 124 : status, cut});
-    });
+    proc.once('error', reject);
+    proc.once('exit', resolve);
   });
 }
 
@@ -74,17 +65,13 @@ for (const a of previous) {
   progress('restore', dir);
   rmSync(dir, {recursive: true});
 }
-const probe = env.LEAN_LAYER_INTERRUPT_PROBE === 'true' && previous.length === 0;
 let seconds = 900;
 for (let round = 1; ; ++round) {
   const out = join(tmp, 'round-' + round);
   progress('mark', out);
-  const result = await compiler(seconds, probe, out);
-  if (result.status === 0) {
-    if (probe) throw new Error('The diagnostic compiler finished before it could be interrupted.');
-    break;
-  }
-  if (result.status !== 124) throw new Error('layer compilation failed: ' + result.status);
+  const status = await compiler(seconds);
+  if (status === 0) break;
+  if (status !== 124) throw new Error('layer compilation failed: ' + status);
   progress('save', out);
   const manifest = join(out, 'manifest.json');
   if (!existsSync(manifest)) {
@@ -96,8 +83,7 @@ for (let round = 1; ; ++round) {
   const artifact = await client.uploadArtifact(name, [manifest, payload], out, {compressionLevel: 0, retentionDays: 7});
   if (!artifact.id) throw new Error('progress artifact was not confirmed');
   console.log('LEAN_LAYER_PROGRESS saved=' + artifact.id + ' bytes=' + statSync(payload).size
-    + ' stage=' + stage + ' cut=' + result.cut + ' groups=' + JSON.parse(readFileSync(manifest)).groups);
+    + ' stage=' + stage + ' groups=' + JSON.parse(readFileSync(manifest)).groups);
   rmSync(out, {recursive: true});
-  if (probe) throw new Error('Controlled compiler interruption persisted. Rerun failed jobs to verify recovery.');
   seconds = 900;
 }

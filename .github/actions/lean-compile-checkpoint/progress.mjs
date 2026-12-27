@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 
 export function compilerProgress(root) {
@@ -15,11 +15,6 @@ export function compilerProgress(root) {
 
   return (command, directory) => {
     const args = ['compiler-progress', command, root, directory];
-    if (command === 'changed') {
-      const result = spawnSync(binary, args, {stdio: 'ignore'});
-      if (result.error) throw result.error;
-      return result.status;
-    }
     execFileSync(binary, args, {stdio: 'inherit'});
   };
 }
