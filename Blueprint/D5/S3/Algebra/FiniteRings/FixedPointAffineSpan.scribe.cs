@@ -49,7 +49,8 @@ internal sealed class FixedPointAffineSpanDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "factor_iff"), H("Two-factor composition"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("A map is a product of two members of the fixed-point family exactly when it belongs to the family or the field has more than two elements. A multiplier distinct from zero and one gives the factorization away from the binary field. On a binary axis the two available kinds of fixed-point map are constants and the identity, and composition stays in the family."))),
+                    Paragraph(Text("A map is a product of two members of the fixed-point family exactly when it belongs to the family or the field has more than two elements. A multiplier distinct from zero and one gives the factorization away from the binary field. On a binary axis the two available kinds of fixed-point map are constants and the identity, and composition stays in the family.")),
+                    Paragraph(Text("The frozen act_comp law preserves a prescribed common fixed point under composition. Conversely, a map fixing c factors as itself and the identity, both fixing c. Evaluation at c plus the all-ones vector then identifies the map, since subtracting c gives its coordinate multipliers. Every multiplier vector occurs."))),
                 DescribeRole.Theorem)),
         []));
 }
