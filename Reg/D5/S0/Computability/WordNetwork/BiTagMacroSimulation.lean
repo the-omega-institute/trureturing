@@ -243,8 +243,8 @@ private abbrev readoutSignature : Signature :=
   signature (Σ q : Nat, Σ n : Nat, Input q (n + 2)) (fun _ => Nat) (fun _ => Option (Fault ⊕ (Bool × Tape)))
 
 private def actual : Realization readoutSignature :=
-  realize readoutSignature (fun _ p ticks => WordNetwork.run (WordNetwork.compile biTagReference (by decide)) ticks
-      (WordNetwork.encodeConfig biTagReference (by decide) (load p.2.2))) (fun e => nomatch e)
+  realize readoutSignature (fun _ p ticks => _root_.D5.S0.Computability.WordNetwork.run (compile biTagReference (by decide)) ticks
+      (encodeConfig biTagReference (by decide) (load p.2.2))) (fun e => nomatch e)
 
 private def replaced : Realization readoutSignature :=
   realize readoutSignature (fun _ _ _ => some (.inr (false, ⟨[], []⟩))) (fun e => nomatch e)
@@ -269,8 +269,8 @@ private theorem depends : ObservationalDependence readoutSignature actual := by
     ⟨1, sourceStopped⟩
   refine ⟨⟨1, 0, stoppedInput⟩, 0, ticks, ?_⟩
   intro same
-  change none = WordNetwork.run (WordNetwork.compile biTagReference (by decide)) ticks
-    (WordNetwork.encodeConfig biTagReference (by decide) (load stoppedInput)) at same
+  change none = _root_.D5.S0.Computability.WordNetwork.run (compile biTagReference (by decide)) ticks
+    (encodeConfig biTagReference (by decide) (load stoppedInput)) at same
   rw [ran] at same
   cases same
 
