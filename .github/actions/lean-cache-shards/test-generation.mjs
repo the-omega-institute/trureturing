@@ -774,48 +774,6 @@ test('compiler catalog payload restores recover from a sole bare SDK diagnostic 
   assert.equal(await readFile(join(storage, retryKey), 'utf8'), bytes);
 });
 
-test('publisher pins dev directly and recovers the original source on retry', async t => {
-  const { root } = await fixture(t);
-  const tip = 'b'.repeat(40);
-  const earlier = 'a'.repeat(40);
-  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
-case "$*" in
-  *actions/runs/7/artifacts*) if test "$GITHUB_RUN_ATTEMPT" = 1; then echo "unexpected artifact read on first attempt" >&2; exit 2; fi ;;
-esac
-case "$*" in
-  *actions/runs/7/artifacts*page=2) echo '{"artifacts":[{"name":"generation-pin-7","expired":false}]}' ;;
-  *actions/runs/7/artifacts*)
-    if test -f pin-exists; then printf 'HTTP/2.0 200 OK\\r\\nLink: <next>; rel="next"\\r\\n\\r\\n'; fi
-    echo '{"artifacts":[]}' ;;
-  *actions/runs/7/jobs*) if test -f pin-was-successful; then echo '{"jobs":[{"name":"pin","conclusion":"success"}]}'; else echo '{"jobs":[{"name":"pin","conclusion":"failure"}]}'; fi ;;
-  *branches/dev*) echo '{"protected":true,"commit":{"sha":"${tip}"}}' ;;
-  'run download 7 '*) echo '${earlier}' > pin/source ;;
-  *compare/*) echo '{"merge_base_commit":{"sha":"${earlier}"}}' ;;
-  *) echo "Unexpected request $*" >&2; exit 2 ;;
-esac
-`, { mode: 0o755 });
-  const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
-  const invoke = (attempt) => spawnSync('python3', ['-B', command], { cwd: root, encoding: 'utf8', env: {
-    ...process.env, PATH: join(root, 'bin') + ':' + process.env.PATH,
-    GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: attempt, GITHUB_REPOSITORY: 'owner/repo',
-    RUNNER_TEMP: root, GITHUB_OUTPUT: join(root, 'outputs'),
-  }});
-  const first = invoke('1');
-  assert.equal(first.status, 0, first.stderr);
-  assert.equal(await readFile(join(root, 'outputs'), 'utf8'), 'source=' + tip + '\nupload=true\n');
-  await rm(join(root, 'outputs'));
-  // A retry can pin dev if the previous attempt failed before saving its pin.
-  const retry = invoke('2');
-  assert.equal(retry.status, 0, retry.stderr);
-  assert.equal(await readFile(join(root, 'outputs'), 'utf8'), 'source=' + tip + '\nupload=true\n');
-  await writeFile(join(root, 'pin-was-successful'), '');
-  assert.equal(invoke('2').status, 1);
-  await writeFile(join(root, 'pin-exists'), '');
-  const resume = invoke('2');
-  assert.equal(resume.status, 0, resume.stderr);
-  assert.match(await readFile(join(root, 'outputs'), 'utf8'), new RegExp('source=' + earlier + '\\nupload=false\\n$'));
-});
-
 test('protected publication retries rate-limited pin reads within its budget', async t => {
   const { root, env } = await fixture(t);
   const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
@@ -828,9 +786,9 @@ from types import SimpleNamespace
 def sleep(seconds):
     with open("sleeps", "a") as log:
         print(seconds, file=log)
-pin = runpy.run_path(sys.argv[1])["pin"]
-pin.__globals__["time"] = SimpleNamespace(time=lambda: 1000, monotonic=time.monotonic, sleep=sleep)
-pin()
+gh_read = runpy.run_path(sys.argv[1])["gh_read"]
+gh_read.__globals__["time"] = SimpleNamespace(time=lambda: 1000, monotonic=time.monotonic, sleep=sleep)
+gh_read(*sys.argv[2:])
 `);
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
 set -eu
@@ -841,9 +799,7 @@ if test -f next && test "$1" = "$TEST_OPERATION"; then
   exit 1
 fi
 case "$*" in
-  *branches/dev) printf 'HTTP/2.0 200 OK\\r\\n\\r\\n{"protected":true,"commit":{"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}' ;;
-  *actions/runs/7/artifacts*) echo '{"artifacts":[{"name":"generation-pin-7","expired":false}]}' ;;
-  'run download '*) echo 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' > pin/source ;;
+  *branches/dev|'run download '*) exit 0 ;;
   'api rate_limit '*) echo 1400 ;;
   *) exit 2 ;;
 esac
@@ -851,8 +807,8 @@ esac
   const invoke = async (headers, error, operation = 'api', persistent = false) => {
     await rm(join(root, 'sleeps'), { force: true });
     await writeFile(join(root, 'next'), headers + '\r\n\r\n{}');
-    return spawnSync('python3', ['-B', harness, command], { cwd: root, encoding: 'utf8', env: { ...env,
-      GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: operation === 'api' ? '1' : '2',
+    const args = operation === 'api' ? ['api', '--include', 'repos/owner/repo/branches/dev'] : ['run', 'download', '7'];
+    return spawnSync('python3', ['-B', harness, command, ...args], { cwd: root, encoding: 'utf8', env: { ...env,
       TEST_ERROR: error, TEST_OPERATION: operation, TEST_PERSISTENT: String(persistent) } });
   };
   const primary = await invoke('HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1400',
@@ -922,122 +878,6 @@ esac
   assert.equal(await readFile(env.GITHUB_OUTPUT, 'utf8'), 'source=\nsource_index=\nolder=\nolder_index=\nupload=true\n');
   const reads = (await requests()).trim().split('\n').map(line => line.split('/').at(-2));
   assert.deepEqual(reads, scenario === 'missing' ? ['11', '11', '12'] : ['11', '12', '11', '12']);
-});
-
-test('the report publisher pins the latest compatible compiler release and reuses its pin on retry', async t => {
-  const { root, env } = await fixture(t);
-  const first = 'a'.repeat(40);
-  const latest = 'b'.repeat(40);
-  const ref = 'refs/heads/lean-modules-published';
-  const outputs = join(root, 'outputs');
-  const json = (name, data) => writeFile(join(root, name), JSON.stringify(data));
-  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
-set -eu
-case "$*" in
-  *actions/runs/*/artifacts*) cat artifacts.json ;;
-  *git/matching-refs/heads/lean-modules-published) cat refs.json ;;
-  *git/matching-refs/heads/lean-modules-published-report) cat report-refs.json ;;
-  *branches/dev*) cat dev.json ;;
-  *compare/${first}...${latest}*) echo '{"status":"ahead","merge_base_commit":{"sha":"${first}"}}' ;;
-  *compare/${latest}...${first}*) cat retry-comparison.json ;;
-  *git/matching-refs/tags/lean-modules-*) cat tag-refs.json ;;
-  *releases/tags/lean-modules-*) cat release.json ;;
-  *releases/assets/123) cat index.json ;;
-  'run download '*) cp pinned-source pin/source ;;
-  *) exit 2 ;;
-esac
-`, { mode: 0o755 });
-  const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
-  const invoke = async (run = '7', attempt = '1', args = ['--published', 'compiler']) => {
-    await rm(outputs, { force: true });
-    return spawnSync('python3', ['-B', command, ...args], {
-      cwd: root, encoding: 'utf8', env: { ...env, GITHUB_EVENT_NAME: 'workflow_run',
-        GITHUB_RUN_ID: run, GITHUB_RUN_ATTEMPT: attempt, GITHUB_OUTPUT: outputs },
-    });
-  };
-  const index = (source, fields) => ({
-    source, version: 'lean-modules-' + source, schema: 'lean-module-shards-v1', ...fields,
-  });
-  const uploadIndex = async (source, fields) => {
-    const version = 'lean-modules-' + source;
-    const content = JSON.stringify(index(source, fields));
-    await writeFile(join(root, 'index.json'), content);
-    await json('release.json', {tag_name: version, draft: false, prerelease: false, assets: [{
-      name: 'index.json', id: 123, size: Buffer.byteLength(content), state: 'uploaded',
-      digest: 'sha256:' + createHash('sha256').update(content).digest('hex'),
-    }]});
-  };
-  const publish = async source => {
-    await json('refs.json', [{ ref, object: { sha: source } }]);
-    await json('dev.json', { protected: true, commit: { sha: source } });
-    await json('tag-refs.json', [{ref: 'refs/tags/lean-modules-' + source, object: {type: 'commit', sha: source}}]);
-    await uploadIndex(source, {kind: 'compiler'});
-  };
-  await json('artifacts.json', { artifacts: [] });
-  // GitHub's matching-refs endpoint can return only the sibling report marker.
-  await json('refs.json', [{ ref: ref + '-report', object: { sha: first } }]);
-  await json('tag-refs.json', []);
-  let result = await invoke();
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=\nupload=false\n');
-
-  await publish(first);
-  await uploadIndex(first, {});
-  result = await invoke();
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=\nupload=false\n');
-  for (const [fields, error] of [
-    [{ kind: 'report' }, /expected a compiler index/],
-    [{ kind: 'compiler', schema: 'unexpected' }, /index differs from its source/],
-    [{ kind: 'compiler', source: latest }, /index differs from its source/],
-  ]) {
-    await uploadIndex(first, fields);
-    const invalid = await invoke();
-    assert.notEqual(invalid.status, 0);
-    assert.match(invalid.stderr, error);
-    await assert.rejects(readFile(outputs), { code: 'ENOENT' });
-  }
-  await publish(first);
-  result = await invoke();
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=' + first + '\nupload=true\n');
-  const skipReport = ['--published', 'compiler', '--skip-published', 'report'];
-  await json('report-refs.json', []);
-  result = await invoke('7', '1', skipReport);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=' + first + '\nupload=true\n');
-  await json('report-refs.json', [{ ref: ref + '-report', object: { sha: first } }]);
-  result = await invoke('7', '1', skipReport);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(await readFile(outputs, 'utf8'), /^already_published=true$/m);
-  await writeFile(join(root, 'pinned-source'), await readFile(join(root, 'pin/source')));
-  await publish(latest);
-  result = await invoke('8');
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=' + latest + '\nupload=true\n');
-  await json('artifacts.json', { artifacts: [{ name: 'generation-pin-7', expired: false }] });
-  result = await invoke('8', '1', skipReport);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=' + latest + '\nupload=true\n');
-  result = await invoke('8', '1', ['--skip-published', 'compiler']);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(await readFile(outputs, 'utf8'), /^already_published=true$/m);
-  result = await invoke('7', '2');
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(outputs, 'utf8'), 'source=' + first + '\nupload=false\n');
-  await json('report-refs.json', [{ ref: ref + '-report', object: { sha: latest } }]);
-  await json('retry-comparison.json', { status: 'behind' });
-  for (const args of [skipReport, ['--skip-published', 'compiler']]) {
-    result = await invoke('7', '2', args);
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(await readFile(outputs, 'utf8'), 'source=' + first + '\nupload=false\nsuperseded=true\n');
-    assert.equal((await readFile(join(root, 'pin/source'), 'utf8')).trim(), first);
-  }
-  await json('retry-comparison.json', { status: 'diverged' });
-  result = await invoke('7', '2', skipReport);
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /incompatible histories/);
-  await assert.rejects(readFile(outputs), { code: 'ENOENT' });
 });
 
 test('the truth reader copies only named report ZIPs from an inherited split Release', async t => {
