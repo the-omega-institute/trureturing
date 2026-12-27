@@ -1005,13 +1005,13 @@ private theorem init_eval (k e : Nat) :
 
 /-- With no fuel the actual object program returns the exhausted-bound
 sentinel in its first loop step, for every numeric program. -/
-theorem trace_zero (e : Nat) : Trace 0 e 0 := by
+private theorem trace_zero (e : Nat) : Trace 0 e 0 := by
   refine ⟨initial 0 e, .refl, ?_⟩
   exact eval_out_of_fuel 0 e 0 [0] (Nat.le_refl 0)
 
 /-- The evaluator replays the pinned bounded semantics on the complete
 input domain. A failed recursive call stops with the exhausted marker. -/
-theorem trace_complete (k e : Nat) : Trace k e (BiTagBoundedProbe.boundedResult k e) := by
+private theorem trace_complete (k e : Nat) : Trace k e (BiTagBoundedProbe.boundedResult k e) := by
   let code := Nat.Partrec.Code.ofNatCode e
   have number : code.encodeCode = e := by
     simpa only [code, ← Nat.Partrec.Code.encodeCode_eq, ← Nat.Partrec.Code.ofNatCode_eq] using
@@ -1050,7 +1050,7 @@ private theorem loop_replay {start last : List Nat} {out : Nat}
 
 /-- An exact finite trace suffices for the bounded-body equation needed
 by the existing search. The all-input trace obligation is separate. -/
-theorem bounded_body_of_trace {k e out : Nat} (trace : Trace k e out) :
+private theorem bounded_body_of_trace {k e out : Nat} (trace : Trace k e out) :
     boundedBody.eval [k, e] = Part.some [out] := by
   obtain ⟨regs, path, stop⟩ := trace
   have start :
@@ -1069,7 +1069,7 @@ theorem bounded_body_of_trace {k e out : Nat} (trace : Trace k e out) :
   exact Part.eq_some_iff.mpr (loop_replay path stop)
 
 /-- Every code agrees with the pinned evaluator at bound zero. -/
-theorem bounded_body_zero (e : Nat) :
+example (e : Nat) :
     boundedBody.eval [0, e] = Part.some [BiTagBoundedProbe.boundedResult 0 e] := by
   simp only [BiTagBoundedProbe.boundedResult, Nat.Partrec.Code.evaln, Option.map_none,
     Option.getD_none]
@@ -1084,7 +1084,8 @@ theorem bounded_body_correct (k e : Nat) :
 /-- This fixed syntax computes the pinned partial function on every
 numerical code, including the undefined cases. -/
 theorem concrete_interpreter_correct :
-    BiTagUniversalSource.Universal concreteInterpreter :=
+    ∀ e, concreteInterpreter.eval [e] =
+      List.singleton <$> (Nat.Partrec.Code.ofNatCode e).eval 0 :=
   BiTagBoundedProbe.interpreter_correct bounded_body_correct
 
 end D5.S0.Computability.WordNetwork.BiTagConcreteEvaln

@@ -66,7 +66,7 @@ theorem admitted_input {q n : Nat} (table : Table q n) (c : BiTagClockwise.Confi
 
 /-- The raw terminal word and the original Boolean observation agree at
 every budget. Exhaustion remains none, distinct from an observed false. -/
-theorem source_observation {q n : Nat} (table : Table q n) (fuel : Nat)
+example {q n : Nat} (table : Table q n) (fuel : Nat)
     (c : BiTagClockwise.Config q n) (observe : BiTagClockwise.Config q n → Bool) :
     runSource BiTagSource.sourceStep fuel (encode table c) =
       (runClockwise table fuel c).map haltWord ∧

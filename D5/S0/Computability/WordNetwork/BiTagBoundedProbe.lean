@@ -21,7 +21,7 @@ def boundedResult (k e : Nat) : Nat :=
 
 /-- The scalar target uses the pinned option and code numberings. This
 property specifies its complexity class independently of its code syntax. -/
-theorem bounded_result_primrec : Primrec₂ boundedResult := by
+example : Primrec₂ boundedResult := by
   have arguments : Primrec (fun p : Nat × Nat =>
       ((p.1, Nat.Partrec.Code.ofNatCode p.2), (0 : Nat))) := by
     have decode : Primrec Nat.Partrec.Code.ofNatCode := Primrec.ofNat Nat.Partrec.Code

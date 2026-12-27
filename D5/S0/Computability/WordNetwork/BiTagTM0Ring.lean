@@ -39,12 +39,12 @@ def TapeLists.act (blank : Γ) (t : TapeLists Γ) : TM0.Stmt Γ → TapeLists Γ
     | [] => ⟨t.head :: t.left, blank, []⟩
     | a :: rest => ⟨t.head :: t.left, a, rest⟩
 
-theorem denote_load [Inhabited Γ] (input : List Γ) :
+private theorem denote_load [Inhabited Γ] (input : List Γ) :
     (TapeLists.load default input).denote = Turing.Tape.mk₁ input := by
   cases input <;>
     simp [TapeLists.load, TapeLists.denote, Turing.Tape.mk₁, Turing.Tape.mk₂, Turing.Tape.mk']
 
-theorem denote_act [Inhabited Γ] (t : TapeLists Γ) (s : TM0.Stmt Γ) :
+private theorem denote_act [Inhabited Γ] (t : TapeLists Γ) (s : TM0.Stmt Γ) :
     (t.act default s).denote = match s with
       | .write a => t.denote.write a
       | .move d => t.denote.move d := by
@@ -231,7 +231,7 @@ def encodeRing {g k : Nat} :
   | (_, []) => none
   | (w, a :: rest) => some ⟨stateIndex g k w, letterIndex g a, rest.map (letterIndex g)⟩
 
-theorem encode_sync {g k : Nat} (q : Fin k) (t : TapeLists (Fin g)) :
+private theorem encode_sync {g k : Nat} (q : Fin k) (t : TapeLists (Fin g)) :
     encodeRing (sync q t) = some (encodeConfig q t) :=
   rfl
 
@@ -243,7 +243,7 @@ def tick (blank : Γ) (M : Source Γ Q) : Ring Γ Q → Option (Ring Γ Q)
   | _ => none
 
 /-- Numbering gives exactly the same instruction in the executable table. -/
-theorem tick_table {g k : Nat} (blank : Fin g) (M : Source (Fin g) (Fin k))
+private theorem tick_table {g k : Nat} (blank : Fin g) (M : Source (Fin g) (Fin k))
     (w : Worker (Fin g) (Fin k)) (a : Letter (Fin g)) (rest : List (Letter (Fin g))) :
     (tick blank M (some w, a :: rest)).bind encodeRing =
       some (BiTagClockwise.execute (rest.map (letterIndex g))
@@ -313,7 +313,7 @@ private theorem carry_to_hole (blank : Γ) (M : Source Γ Q) (q : Q)
 
 /-- In the empty-right case the boundary is advanced and the new blank
 head is inserted immediately before it. -/
-theorem move_right_empty (blank : Γ) (M : Source Γ Q) (q q' : Q) (left : List Γ)
+private theorem move_right_empty (blank : Γ) (M : Source Γ Q) (q q' : Q) (left : List Γ)
     (a : Γ) (h : M q a = some (q', .move .right)) :
     ticks blank M (2 + (cells (a :: left).reverse).length + 1)
       (sync q ⟨left, a, []⟩) = some (sync q' ⟨a :: left, blank, []⟩) := by
@@ -372,7 +372,7 @@ private theorem move_left_empty_count (blank : Γ) (M : Source Γ Q) (q q' : Q) 
   simpa only [count, sync, resumed, List.nil_append] using
     after_ticks (after_ticks (after_ticks start shifted') close) (seek blank M q' resumed blank [])
 
-theorem move_left_empty (blank : Γ) (M : Source Γ Q) (q q' : Q) (right : List Γ)
+example (blank : Γ) (M : Source Γ Q) (q q' : Q) (right : List Γ)
     (a : Γ) (h : M q a = some (q', .move .left)) :
     ∃ n > 0, ticks blank M n (sync q ⟨[], a, right⟩) =
       some (sync q' ⟨[], blank, a :: right⟩) :=
@@ -445,7 +445,7 @@ theorem resume_step_budget (blank : Γ) (M : Source Γ Q) (q q' : Q) (t : TapeLi
 
 /-- Every continuing TM0 step has a positive clockwise segment to its exact
 successor. A terminal state within that segment would prevent completion. -/
-theorem resume_step (blank : Γ) (M : Source Γ Q) (q q' : Q) (t : TapeLists Γ)
+private theorem resume_step (blank : Γ) (M : Source Γ Q) (q q' : Q) (t : TapeLists Γ)
     (s : TM0.Stmt Γ) (h : M q t.head = some (q', s)) :
     ∃ n > 0, ticks blank M n (sync q t) = some (sync q' (t.act blank s)) := by
   obtain ⟨n, positive, _, run⟩ := resume_step_budget blank M q q' t s h
@@ -454,7 +454,7 @@ theorem resume_step (blank : Γ) (M : Source Γ Q) (q q' : Q) (t : TapeLists Γ)
 def haltedRing (t : TapeLists Γ) : List (Letter Γ) :=
   ordinary (neighbors t) ++ [.output t.head]
 
-theorem halt_emits (blank : Γ) (M : Source Γ Q) (q : Q) (t : TapeLists Γ)
+private theorem halt_emits (blank : Γ) (M : Source Γ Q) (q : Q) (t : TapeLists Γ)
     (h : M q t.head = none) :
     tick blank M (sync q t) = some (none, haltedRing t) := by
   simp [tick, sync, instruction, haltedRing, h]
@@ -480,7 +480,7 @@ def NativeHalt (blank : Γ) (M : Source Γ Q) : Nat → Q → TapeLists Γ → T
 
 /-- After `m` native instructions the explicit tape has grown by at
 most `m` cells. The final observation costs one more clockwise turn. -/
-theorem native_halt_budget (blank : Γ) (M : Source Γ Q) (steps : Nat)
+private theorem native_halt_budget (blank : Γ) (M : Source Γ Q) (steps : Nat)
     (q : Q) (tape out : TapeLists Γ) (run : NativeHalt blank M steps q tape out) :
     out.cells ≤ tape.cells + steps ∧
     ∃ turns, 0 < turns ∧ turns ≤ steps * (2 * (tape.cells + steps + 2) + 1) + 1 ∧
@@ -565,7 +565,7 @@ theorem decode_halt (t : TapeLists Γ) : decodeOutput (haltedRing t) = some t :=
 
 /-- A marked ring obtainable from a synchronized halted tape determines
 exactly one pair of finite sides and one head value. -/
-theorem halted_ring_eq_iff (t u : TapeLists Γ) : haltedRing t = haltedRing u ↔ t = u := by
+example (t u : TapeLists Γ) : haltedRing t = haltedRing u ↔ t = u := by
   constructor
   · intro h
     have decoded := congrArg decodeOutput h
@@ -582,7 +582,7 @@ def decodeClockwise {g k : Nat} (c : BiTagClockwise.Config (letters g) (controls
     decodeOutput (c.ring.map (letterIndex g).symm)
   else none
 
-theorem decode_numbered_halt {g k : Nat} (t : TapeLists (Fin g))
+private theorem decode_numbered_halt {g k : Nat} (t : TapeLists (Fin g))
     {c : BiTagClockwise.Config (letters g) (controls g k)}
     (encoded : encodeRing (none, haltedRing t) = some c) :
     decodeClockwise c = some t := by
@@ -666,7 +666,7 @@ private theorem terminal_complete {blank : Γ} {M : Source Γ Q} {q : Q} {t u : 
 
 /-- The reached terminal ring encodes the same output head and both tape
 sides. The equivalence also excludes extra terminal runs. -/
-theorem terminal_iff (blank : Γ) (M : Source Γ Q) (q : Q) (t : TapeLists Γ)
+private theorem terminal_iff (blank : Γ) (M : Source Γ Q) (q : Q) (t : TapeLists Γ)
     (ring : List (Letter Γ)) :
     (∃ fuel, ticks blank M fuel (sync q t) = some (none, ring)) ↔
       ∃ u, Halts blank M q t u ∧ ring = haltedRing u := by
@@ -947,7 +947,7 @@ private theorem denote_respects [Inhabited Γ] [Inhabited Q] (M : Source Γ Q) :
 
 /-- Observe exactly Mathlib's inclusive right tape through the finite
 clockwise runner, in both directions and with finite fuel quantified. -/
-theorem table_eval_iff [Inhabited (Fin g)] [Inhabited (Fin k)]
+private theorem table_eval_iff [Inhabited (Fin g)] [Inhabited (Fin k)]
     (M : Source (Fin g) (Fin k)) (input : List (Fin g)) (right : ListBlank (Fin g)) :
     right ∈ TM0.eval M input ↔
       ∃ fuel out t,

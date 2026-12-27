@@ -68,7 +68,7 @@ carries the bottom flag. -/
 def readNumbered (t : TapeLists (Fin 1250)) : Option Nat :=
   BiTagUniversalSource.decodeOutput ((t.head :: t.right).map alphabetIndex.symm)
 
-theorem read_numbered {right : List NativeAlphabet} {y : Nat}
+example {right : List NativeAlphabet} {y : Nat}
     (t : TapeLists (Fin 1250))
     (same : t.head :: t.right = right.map alphabetIndex)
     (result : BiTagUniversalSource.mainTrack (ListBlank.mk right) =
@@ -115,7 +115,7 @@ def LabelList.numberedMachine {Q : Type} [DecidableEq Q] {M : Source NativeAlpha
       some (indexOf S.states q' (S.closed (List.getElem_mem _) h), numberOp s)
 
 theorem LabelList.starts_exactly {Q : Type} [DecidableEq Q] {M : Source NativeAlphabet Q}
-    {start : Q} (S : LabelList M start) : S.states[S.numberedStart.val] = start :=
+    {start : Q} (S : LabelList M start) : S.states.get S.numberedStart = start :=
   indexOf_reads _ _ _
 
 theorem LabelList.step_exactly {Q : Type} [DecidableEq Q] {M : Source NativeAlphabet Q}
