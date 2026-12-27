@@ -71,8 +71,8 @@ private def segment {k : Nat} {L : Type} (registers : Fin (k + 1) → Fin (Stack
     StackProgram.mapOp (fun label => .current (encoding.encode label).val) route
       (remapped.code (encoding.decode q))⟩
 
-private def asOp {stacks count : Nat} :
-    StackMachine.Instruction stacks count → StackProgram.Op stacks (Fin (count + 1))
+private def asOp {k n : Nat} :
+    StackMachine.Instruction k n → StackProgram.Op k (Fin (n + 1))
   | .halt decision => .halt decision
   | .goto next => .goto next
   | .push r b next => .push r b next
@@ -91,7 +91,7 @@ private theorem op_eq_of_compiled_eq {k n : Nat} {left right : StackProgram.Op k
     (h : StackProgram.compileOp (.fin n) left = StackProgram.compileOp (.fin n) right) :
     left = right :=
   (asOp_compileOp left).symm.trans
-    ((congrArg (asOp (stacks := k) (count := n)) h).trans (asOp_compileOp right))
+    ((congrArg (asOp (k := k) (n := n)) h).trans (asOp_compileOp right))
 
 private def returnHeader : Bool → StackProgram.Op Stacks Address
   | true => .goto (.enter .header)
@@ -389,20 +389,35 @@ private theorem header_walk (a b c : Bool) (input context types : List Bool) :
       (frame (a :: b :: c :: input) context types) =
         .inr (place .header (firstBit a), frame (b :: c :: input) context types) := by
     rw [StackProgram.step, header_code_first]
-    cases a <;> change Sum.inr (_, StackMachine.set (frame _ _ _) 0 _) = _ <;>
+    cases a
+    · change Sum.inr (place .header (1 : Fin 7),
+        StackMachine.set (frame (false :: b :: c :: input) context types) 0 (b :: c :: input)) = _
+      rw [frame_set_input]
+    · change Sum.inr (place .header (2 : Fin 7),
+        StackMachine.set (frame (true :: b :: c :: input) context types) 0 (b :: c :: input)) = _
       rw [frame_set_input]
   have two : StackProgram.step virtualProgram (place .header (firstBit a))
       (frame (b :: c :: input) context types) =
         .inr (place .header (secondBit a b), frame (c :: input) context types) := by
     rw [StackProgram.step, header_code_second]
-    cases b <;> change Sum.inr (_, StackMachine.set (frame _ _ _) 0 _) = _ <;>
+    cases b
+    · change Sum.inr (place .header (secondBit a false),
+        StackMachine.set (frame (false :: c :: input) context types) 0 (c :: input)) = _
+      rw [frame_set_input]
+    · change Sum.inr (place .header (secondBit a true),
+        StackMachine.set (frame (true :: c :: input) context types) 0 (c :: input)) = _
       rw [frame_set_input]
   have three : StackProgram.step virtualProgram (place .header (secondBit a b))
       (frame (c :: input) context types) =
         .inr (phaseEntry (headerTarget a b c), frame input context types) := by
     rw [StackProgram.step, header_code_third]
-    cases c <;>
-      change Sum.inr (_, StackMachine.set (frame _ _ _) 0 _) = _ <;> rw [frame_set_input]
+    cases c
+    · change Sum.inr (phaseEntry (headerTarget a b false),
+        StackMachine.set (frame (false :: input) context types) 0 input) = _
+      rw [frame_set_input]
+    · change Sum.inr (phaseEntry (headerTarget a b true),
+        StackMachine.set (frame (true :: input) context types) 0 input) = _
+      rw [frame_set_input]
   exact .next one (.next two (.next three (.same _ _)))
 
 private theorem header_at_end (context types : List Bool) :
@@ -469,8 +484,9 @@ private theorem arrow_code (q : ArrowControl) :
     virtualProgram.code (arrowLabel q) =
       StackProgram.mapOp arrowLabel (fun b => .goto (onPacketResult b))
         (arrowProgram.code q) := by
-  change virtualProgram.code (place .arrow (arrowEncoding.encode q)) = _
-  rw [arrow_code_raw, arrowEncoding.decode_encode]
+  have operation := arrow_code_raw (arrowEncoding.encode q)
+  rw [arrowEncoding.decode_encode q] at operation
+  exact operation
 
 private theorem arrow_walk (a b : TypedSK.Ty) (input context types : List Bool) :
     ∃ time, time ≤ prefixCost a + prefixCost b + 2 * ((typePrefix a).length +
@@ -560,8 +576,9 @@ private theorem bind_code_raw (q : Fin 11) :
 private theorem bind_code (q : Fin 4 ⊕ Fin 7) :
     virtualProgram.code (bindLabel q) =
       StackProgram.mapOp bindLabel (fun b => .goto (onPacketResult b)) (bindProgram.code q) := by
-  change virtualProgram.code (place .assumptions (bindEncoding.encode q)) = _
-  rw [bind_code_raw, bindEncoding.decode_encode]
+  have operation := bind_code_raw (bindEncoding.encode q)
+  rw [bindEncoding.decode_encode q] at operation
+  exact operation
 
 private theorem bind_walk (ty : TypedSK.Ty) (Γ : List TypedSK.Ty) (input : List Bool) :
     ∃ time, time ≤ 5 * (typePrefix ty).length + 5 ∧
@@ -629,8 +646,9 @@ private theorem variable_code_raw (q : Fin 38) :
 private theorem variable_code (q : VariableControl) :
     virtualProgram.code (variableLabel q) =
       StackProgram.mapOp variableLabel (fun b => .goto (onPacketResult b)) (variableProgram.code q) := by
-  change virtualProgram.code (place .variable (variableEncoding.encode q)) = _
-  rw [variable_code_raw, variableEncoding.decode_encode]
+  have operation := variable_code_raw (variableEncoding.encode q)
+  rw [variableEncoding.decode_encode q] at operation
+  exact operation
 
 private theorem unary_phase (n : Nat) (input types : List Bool) (Γ : List TypedSK.Ty) :
     ∃ t, t ≤ 2 * n + 3 ∧ StackProgram.Exec (StackFrame.lift atomRegisters (readUnaryPayload false))
@@ -723,8 +741,9 @@ private theorem apply_code_raw (q : Fin 29) :
 private theorem apply_code (q : ApplyControl) :
     virtualProgram.code (applyLabel q) =
       StackProgram.mapOp applyLabel (fun b => .goto (onPacketResult b)) (applyProgram.code q) := by
-  change virtualProgram.code (place .app (applyEncoding.encode q)) = _
-  rw [apply_code_raw, applyEncoding.decode_encode]
+  have operation := apply_code_raw (applyEncoding.encode q)
+  rw [applyEncoding.decode_encode q] at operation
+  exact operation
 
 private def applyCost (fn argument : TypedSK.Ty) : Nat :=
   prefixCost argument + 2 * (typePrefix argument).length + 9 +
@@ -790,6 +809,26 @@ private theorem application_walk (fn argument : TypedSK.Ty) (input context stack
 private def annotateFrame (input context types a b c scratch pending : List Bool) : Registers :=
   ![input, context, types, a, b, c, scratch, pending]
 
+private theorem annotateFrame_set_pending (input context types a b c scratch pending next : List Bool) :
+    StackMachine.set (annotateFrame input context types a b c scratch pending) 7 next =
+      annotateFrame input context types a b c scratch next := by
+  funext i
+  fin_cases i <;> rfl
+
+private theorem annotate_pending_pop {start empty zero one : Label}
+    (op : virtualProgram.code start = .pop 7 empty zero one)
+    (input context types a b c scratch : List Bool) (bit : Bool) (tail : List Bool) :
+    StackProgram.step virtualProgram start (annotateFrame input context types a b c scratch (bit :: tail)) =
+      .inr (if bit then one else zero, annotateFrame input context types a b c scratch tail) := by
+  rw [StackProgram.step, op]
+  cases bit
+  · change Sum.inr (zero,
+      StackMachine.set (annotateFrame input context types a b c scratch (false :: tail)) 7 tail) = _
+    rw [annotateFrame_set_pending]
+  · change Sum.inr (one,
+      StackMachine.set (annotateFrame input context types a b c scratch (true :: tail)) 7 tail) = _
+    rw [annotateFrame_set_pending]
+
 private def splitRegisters : Fin 3 → Fin (Stacks + 1) := ![2, 6, 7]
 private def splitProgram : StackProgram.Program Stacks (Fin 12) :=
   StackFrame.lift splitRegisters delimitedTypeSegment
@@ -805,22 +844,19 @@ private theorem split_entry_code :
   apply op_eq_of_compiled_eq
   decide +kernel
 
-private theorem split_walk (ty : TypedSK.Ty)
+private theorem split_program_start :
+    place .split splitProgram.start = phaseEntry .split := by
+  decide +kernel
+
+private theorem split_segment_walk (ty : TypedSK.Ty)
     (input context stack a b c pending : List Bool) :
-    ∃ time, time ≤ prefixCost ty + 4 ∧ Walk (phaseEntry .splitEntry)
-      (annotateFrame input context (typePrefix ty ++ stack) a b c [] pending) time
+    ∃ time, time ≤ prefixCost ty + 3 ∧ Walk (phaseEntry .split)
+      (annotateFrame input context (typePrefix ty ++ stack) a b c [] (false :: pending)) time
       (phaseEntry .route) (annotateFrame input context stack a b c (typePrefix ty).reverse pending) := by
-  let initial := annotateFrame input context (typePrefix ty ++ stack) a b c [] pending
   let armed := annotateFrame input context (typePrefix ty ++ stack) a b c [] (false :: pending)
-  have push : StackProgram.step virtualProgram (phaseEntry .splitEntry) initial =
-      .inr (phaseEntry .split, armed) := by
-    rw [StackProgram.step, split_entry_code]
-    change Sum.inr (phaseEntry .split, StackMachine.set initial 7 (false :: pending)) = _
-    congr 1
-    funext i
-    fin_cases i <;> rfl
-  obtain ⟨time, bound, small⟩ := StackProgram.run_exists_exec _ _ _ _ _
-    (delimitedTypeSegment_run ty stack [] pending)
+  have run := delimitedTypeSegment_run ty stack [] pending
+  simp only [List.append_nil] at run
+  obtain ⟨time, bound, small⟩ := StackProgram.run_exists_exec _ _ _ _ _ run
   have project : StackFrame.pull splitRegisters armed =
       segmentSlots (typePrefix ty ++ stack) [] (false :: pending) := by
     funext i
@@ -840,7 +876,28 @@ private theorem split_walk (ty : TypedSK.Ty)
     · exact congrFun observe 1
     · exact congrFun observe 2
   rw [exactFrame] at ran
-  exact ⟨time + 1, by omega, .next push (routed_walk splitProgram (place .split) splitExit split_code ran)⟩
+  have path : Walk (place .split splitProgram.start) armed time (phaseEntry .route)
+      (annotateFrame input context stack a b c (typePrefix ty).reverse pending) :=
+    routed_walk splitProgram (place .split) splitExit split_code ran
+  rw [split_program_start] at path
+  exact ⟨time, by omega, path⟩
+
+private theorem split_walk (ty : TypedSK.Ty)
+    (input context stack a b c pending : List Bool) :
+    ∃ time, time ≤ prefixCost ty + 4 ∧ Walk (phaseEntry .splitEntry)
+      (annotateFrame input context (typePrefix ty ++ stack) a b c [] pending) time
+      (phaseEntry .route) (annotateFrame input context stack a b c (typePrefix ty).reverse pending) := by
+  let initial := annotateFrame input context (typePrefix ty ++ stack) a b c [] pending
+  let armed := annotateFrame input context (typePrefix ty ++ stack) a b c [] (false :: pending)
+  have regs : StackMachine.set initial 7 (false :: pending) = armed :=
+    annotateFrame_set_pending input context (typePrefix ty ++ stack) a b c [] pending (false :: pending)
+  have push : StackProgram.step virtualProgram (phaseEntry .splitEntry) initial =
+      .inr (phaseEntry .split, armed) := by
+    rw [StackProgram.step, split_entry_code]
+    change Sum.inr (phaseEntry .split, StackMachine.set initial 7 (false :: pending)) = _
+    rw [regs]
+  obtain ⟨time, budget, path⟩ := split_segment_walk ty input context stack a b c pending
+  exact ⟨time + 1, by omega, .next push path⟩
 
 private theorem direct_transfer (start low high done : Label) (src dst : Fin (Stacks + 1))
     (distinct : src ≠ dst)
@@ -973,14 +1030,14 @@ private theorem route_annotation (first second : Bool) (input context types a b 
   let r2 := annotateFrame input context types a b c scratch tail
   have pop1 : StackProgram.step virtualProgram (phaseEntry .route) r0 =
         .inr (place .route (annotationBranch first), r1) := by
-    rw [StackProgram.step, route_code_first]
-    cases first <;> change Sum.inr (_, StackMachine.set r0 7 _) = _ <;>
-      congr 1 <;> funext i <;> fin_cases i <;> rfl
+    have edge := annotate_pending_pop route_code_first input context types a b c scratch
+      first (second :: tail)
+    cases first <;> exact edge
   have pop2 : StackProgram.step virtualProgram (place .route (annotationBranch first)) r1 =
         .inr (phaseEntry (annotationTarget first second), r2) := by
-    rw [StackProgram.step, route_code_second]
-    cases second <;> change Sum.inr (_, StackMachine.set r1 7 _) = _ <;>
-      congr 1 <;> funext i <;> fin_cases i <;> rfl
+    have edge := annotate_pending_pop (route_code_second first) input context types a b c scratch
+      second tail
+    cases second <;> exact edge
   exact .next pop1 (.next pop2 (.same _ _))
 
 private inductive Annotation where
@@ -1236,17 +1293,12 @@ private theorem recipe_route (command : RecipeCommand) (tail : List RecipeComman
     let middle := if x then place .build (2 : Fin 4) else place .build (1 : Fin 4)
     have step1 : StackProgram.step virtualProgram (phaseEntry .build)
         (annotateFrame input context types a b c [] (x :: y :: tail)) = .inr (middle, r1) := by
-      rw [StackProgram.step, recipe_code_first]
-      cases x <;>
-        change Sum.inr (_, StackMachine.set (annotateFrame input context types a b c [] _) 7 _) = _ <;>
-        congr 1 <;> funext i <;> fin_cases i <;> rfl
+      exact annotate_pending_pop recipe_code_first input context types a b c [] x (y :: tail)
     have step2 : StackProgram.step virtualProgram middle r1 =
         .inr ((if x then (if y then place .build (3 : Fin 4) else phaseEntry .copyC)
           else if y then phaseEntry .copyB else phaseEntry .copyA), r2) := by
-      dsimp only [middle]
-      rw [StackProgram.step, recipe_code_second]
-      cases x <;> cases y <;> change Sum.inr (_, StackMachine.set r1 7 _) = _ <;>
-        congr 1 <;> funext i <;> fin_cases i <;> rfl
+      have edge := annotate_pending_pop (recipe_code_second x) input context types a b c [] y tail
+      cases x <;> cases y <;> exact edge
     exact .next step1 (.next step2 (.same _ _))
   cases command with
   | none => exact route true true (recipeBits tail)
@@ -1286,12 +1338,13 @@ private theorem recipe_walk (commands : List RecipeCommand) (input context types
       let after := annotateFrame input context (true :: types) a b c [] (recipeBits rest)
       have arrow : StackProgram.step virtualProgram (recipeTarget none) r =
           .inr (phaseEntry .build, after) := by
+        have regs : StackMachine.set r 2 (true :: types) = after := by
+          funext i
+          fin_cases i <;> rfl
         change StackProgram.step virtualProgram (place .build (3 : Fin 4)) r = _
         rw [StackProgram.step, recipe_code_arrow]
         change Sum.inr (phaseEntry .build, StackMachine.set r 2 (true :: types)) = _
-        congr 1
-        funext i
-        fin_cases i <;> rfl
+        rw [regs]
       have more := ih (true :: types)
       have path := route.link (Walk.next arrow more)
       have ticks : recipeCost a b c (none :: rest) = 2 + (recipeCost a b c rest + 1) := by
@@ -1399,6 +1452,9 @@ private theorem k_walk (a b : TypedSK.Ty) (input context types : List Bool) :
     funext i
     fin_cases i <;> rfl
   simp only [Annotation.index] at saveB
+  change Walk _ _ _ _
+    (StackMachine.set (annotateFrame input context (x ++ types) [] [] [] [] [false, false])
+      4 (y ++ [])) at saveB
   rw [finishB] at saveB
   obtain ⟨second, secondBound, saveA⟩ := annotate_split_save .first a input context types [] y [] []
   have finishA : StackMachine.set (annotateFrame input context types [] y [] [] []) 3 (x ++ []) =
@@ -1407,6 +1463,8 @@ private theorem k_walk (a b : TypedSK.Ty) (input context types : List Bool) :
     funext i
     fin_cases i <;> rfl
   simp only [Annotation.index] at saveA
+  change Walk _ _ _ _
+    (StackMachine.set (annotateFrame input context types [] y [] [] []) 3 (x ++ [])) at saveA
   rw [finishA] at saveA
   let after := annotateFrame input context types x y [] [] []
   have recipe := script_walk .recipeK .build (recipeBits kRecipe)
@@ -1468,6 +1526,14 @@ private theorem s_walk (a b c : TypedSK.Ty) (input context types : List Bool) :
     funext i
     fin_cases i <;> rfl
   simp only [Annotation.index] at saveC saveB saveA
+  change Walk _ _ _ _
+    (StackMachine.set (annotateFrame input context (y ++ (x ++ types)) [] [] [] []
+      [false, true, false, false]) 5 (z ++ [])) at saveC
+  change Walk _ _ _ _
+    (StackMachine.set (annotateFrame input context (x ++ types) [] [] z [] [false, false])
+      4 (y ++ [])) at saveB
+  change Walk _ _ _ _
+    (StackMachine.set (annotateFrame input context types [] y z [] []) 3 (x ++ [])) at saveA
   rw [finishC] at saveC
   rw [finishB] at saveB
   rw [finishA] at saveA
@@ -1483,8 +1549,9 @@ private theorem s_walk (a b c : TypedSK.Ty) (input context types : List Bool) :
     fin_cases i <;> rfl
   rw [recipeFrame] at recipe
   have notEmpty : z.isEmpty = false := by cases c <;> rfl
-  have mode := mode_walk z input context types x y
-  rw [notEmpty, if_false] at mode
+  have mode : Walk (phaseEntry .mode) (annotateFrame input context types x y z [] []) 1
+      (phaseEntry .recipeS) (annotateFrame input context types x y z [] []) := by
+    simpa [notEmpty] using mode_walk z input context types x y
   have built := recipe_walk sRecipe input context types x y z
   have composed := initial.link (saveC.link (saveB.link (saveA.link (mode.link (recipe.link built)))))
   refine ⟨_, ?_, ?_⟩
@@ -1651,7 +1718,6 @@ private theorem termWeight_s (a b c : TypedSK.Ty) :
     termWeight (.s a b c) = typeWeight a + typeWeight b + typeWeight c + 3 := by
   have opcodeLength : (packets [.s] []).length = 3 := rfl
   simp only [termWeight, TypedSKCodec.termTokens, packets_weight_append, typeWeight, opcodeLength]
-  omega
 
 private theorem termWeight_app (f x : TypedSK.Term) :
     termWeight (.app f x) = termWeight f + termWeight x + 3 := by
@@ -2071,8 +2137,9 @@ private theorem result_code_raw (q : Fin 30) :
 private theorem result_code (q : ResultControl) :
     virtualProgram.code (resultLabel q) =
       StackProgram.mapOp resultLabel resultExit (resultProgram.code q) := by
-  change virtualProgram.code (place .result (resultEncoding.encode q)) = _
-  rw [result_code_raw, resultEncoding.decode_encode]
+  have operation := result_code_raw (resultEncoding.encode q)
+  rw [resultEncoding.decode_encode q] at operation
+  exact operation
 
 private def resultCost (ty : TypedSK.Ty) : Nat :=
   4 * typeSize ty + emitTime ty + 2 * (TypedSKCodec.putTokens (TypedSKCodec.tyTokens ty)).length + 11
