@@ -172,7 +172,7 @@ where
     }
 }
 
-// verus-boundary 97e7555c99df5fda324af28e9c5448e120bfafc1a9c99583c907fa4ac591a4bf Supply the candidate's Git, environment, file and stderr operations and return the checked exit code.
+// verus-boundary 0799089fef6940ded6340e6fb01ad95f5b68e5ede2fab65c37da7ec9ba4ee889 Supply the candidate's Git, environment, file and stderr operations and return the checked exit code.
 #[cfg(not(verus_keep_ghost))]
 fn main() -> std::process::ExitCode {
     use std::{
@@ -182,7 +182,7 @@ fn main() -> std::process::ExitCode {
     };
     type Input<T> = Result<T, Box<dyn std::error::Error>>;
 
-    // verus-boundary 609fdfcd96c22fe2292e03f4fae3bdd582c5555006a92d3f839167fe9a2d9d51 Capture Git's completion and raw stdout for the checked candidate.
+    // verus-boundary fa4a099cca804eb329e75be47eea52eb753f3fca9801c0a628bb5639d58b9de3 Capture Git's completion and raw stdout for the checked candidate.
     fn git(args: &[&str]) -> Input<(bool, Vec<u8>)> {
         let result = Command::new("git")
             .env("GIT_NO_LAZY_FETCH", "1")
@@ -192,7 +192,7 @@ fn main() -> std::process::ExitCode {
         Ok((result.status.success(), result.stdout))
     }
 
-    // verus-boundary 9ecd87bb6dc31b35949c25e9c5ddcd3c3b3397e21e39764437e024e508cf4194 Log errors from the operating system and expose missing observations as None.
+    // verus-boundary 61000a7f83423bc67fe6e133ab4c2fe881cf01a4d22210a3c5c5ddade1e9ca91 Log errors from the operating system and expose missing observations as None.
     fn observe<T>(operation: impl FnOnce() -> Input<T>) -> Option<T> {
         operation()
             .inspect_err(|error| {
