@@ -7,7 +7,7 @@ internal sealed class PairCoverGridErrorsDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Combinatorics/PermutationArrays/PairCoverGridErrors.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For indexed matchings that cover the selected pairs on distinct rows and columns, zero total report errors are possible exactly when the selected cells lie in one row or column. A second case becomes possible with one error.",
+        "For a finite set of selected cells and a finite indexed family of matchings that cover the selected pairs on distinct rows and columns, zero total report errors are possible exactly when the selected cells lie in one row or column. A second case becomes possible with one error.",
         H("Zero- and One-Error Reports for Grid Matchings"),
         Blocks(
             Describe.Lean(DescribeId.Create("grid-apart"),
@@ -36,6 +36,6 @@ internal sealed class PairCoverGridErrorsDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Assume each matching restricted to the selection has no two cells in the same row or column, and every selected pair on distinct rows and columns appears together at some index. For a budget of zero or one, a report is possible exactly for a single line or, at budget one, the exceptional pair case with at most three selected cells.")),
                     Paragraph(Text("A matching containing k selected cells costs at least k−1 errors when k is positive. This cost is attained by marking one of those cells, with an empty report when k is zero. With a feasible budget of at most one, a pair on distinct rows and columns consumes the budget at its containing index. That matching contains exactly those two selected cells, and all other indices contain at most one.")),
-                    Paragraph(Text("If every pair shares a coordinate, all selected cells lie on one line. If there is one pair on distinct rows and columns, every further selected cell shares a row or column with each endpoint, and can only be one of the two opposite corners of its rectangle. Those corners also form an apart pair, so at most one can be selected."))),
+                    Paragraph(Text("If every pair shares a coordinate, all selected cells lie on one line. If there is a unique pair on distinct rows and columns, every further selected cell shares a row or column with each endpoint and must be one of the other two corners of their rectangle. Those two corners are also on distinct rows and columns, so at most one can be selected."))),
                 DescribeRole.Theorem))));
 }
