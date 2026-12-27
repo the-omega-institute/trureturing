@@ -53,6 +53,7 @@ pub fn verdict(success: bool, present: bool) -> u8 {
 
 // Git supplies the change kinds and tree membership. Both queries use the
 // candidate already checked by isolate-required-job, never the sparse files.
+// verus-boundary 97e7555c99df5fda324af28e9c5448e120bfafc1a9c99583c907fa4ac591a4bf Return the checked status and report I/O errors to the runner.
 #[cfg(not(verus_keep_ghost))]
 fn main() -> std::process::ExitCode {
     use std::{
@@ -61,6 +62,7 @@ fn main() -> std::process::ExitCode {
         process::{Command, ExitCode, Stdio},
     };
 
+    // verus-boundary 609fdfcd96c22fe2292e03f4fae3bdd582c5555006a92d3f839167fe9a2d9d51 Run Git and pass its completion and output presence to verdict.
     fn query(args: &[&str], refusal: &str) -> io::Result<u8> {
         let result = Command::new("git")
             .env("GIT_NO_LAZY_FETCH", "1")
@@ -76,6 +78,7 @@ fn main() -> std::process::ExitCode {
         Ok(code)
     }
 
+    // verus-boundary 9ecd87bb6dc31b35949c25e9c5ddcd3c3b3397e21e39764437e024e508cf4194 Read the bound checkout and path records, call inspect and forward the Git verdict.
     fn check() -> Result<u8, Box<dyn std::error::Error>> {
         let sha = env::var("GITHUB_SHA")?;
         let base = env::var("CI_BASE")?;
