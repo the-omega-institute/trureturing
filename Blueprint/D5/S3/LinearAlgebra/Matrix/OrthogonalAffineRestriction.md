@@ -38,9 +38,9 @@ Lean statement: `D5/S3/LinearAlgebra/Matrix/OrthogonalAffineRestriction.hyperpla
 
 *Commentary.*
 
-A hyperplane with nonzero normal identifies exactly when at least three coordinates of its normal are nonzero.
+A hyperplane with nonzero normal identifies exactly when at least three coordinates of its normal are nonzero. The zero normal at level zero gives the whole space, which identifies with support zero.
 
-Agreement on the hyperplane permits only a rank-one change in the matrix. Orthogonality gives one equation for each pair of distinct columns. Three nonzero normal coordinates force the auxiliary vector in these equations to vanish. A remaining nonzero update would reflect the image and reverse orientation. When the normal has one or two nonzero coordinates, explicit updates of the identity give distinct positive-determinant completions.
+Agreement on the hyperplane permits only a rank-one change in the matrix. Orthogonality gives one equation for each pair of distinct columns. Three nonzero normal coordinates force the auxiliary vector in these equations to vanish. A remaining nonzero update would reflect the image and reverse orientation. When the normal has one or two nonzero coordinates, compare the identity with the map x ↦ x + (n·x − c)w. At support one, take the supported entry of w to be the reciprocal of the corresponding entry of n. At support two, write the supported entries of n as a and b and take those of w to be −2a/(4a²+b²) and b/(4a²+b²). In both cases all other entries of w are zero, the columns remain orthogonal, and the determinant is positive.
 
 **Theorem 1.4 (Classification by the affine span).**
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/LinearAlgebra/Matrix/OrthogonalAffineRestriction.affineSp
 
 *Commentary.*
 
-A nonempty observation set identifies exactly when its affine span is the whole space or a hyperplane with at least three nonzero normal coordinates.
+A nonempty observation set identifies exactly when its affine span is the whole space or a hyperplane with at least three nonzero normal coordinates. In real three-dimensional space, three noncollinear points identify exactly when each coordinate direction is transverse to their plane. In dimension zero, empty observations identify the unique admissible map. Their affine span is empty, so the stated equivalence requires a nonempty observation set.
 
 Agreement extends to the affine span. If its direction has codimension at least two, choose two orthogonal normal directions. The product of the corresponding reflections has positive determinant and fixes every point after translating the affine span to the origin. Together with the identity it gives two different admissible maps with the same observations.
 
