@@ -172,7 +172,7 @@ private theorem round_five (F : Finset (Finset (Fin 5))) (z cap : Fin 5 → ℤ)
     omega
 
 private theorem not_two_odds (F : Finset (Finset (Fin 5))) (z : Fin 5 → ℤ) (s : ℤ)
-    (_h : z 0 % 2 = 1) (h' : z 1 % 2 = 1)
+    (h' : z 1 % 2 = 1)
     (hr : ∀ j : Fin 5, j ≠ 0 → j ≠ 1 → z j % 2 = 0)
     (tight : ∀ a b : Bool, ∃ A ∈ F, decide (0 ∈ A) = a ∧ decide (1 ∈ A) = b ∧ score A z = s) :
     False := by
@@ -254,7 +254,7 @@ private theorem round_any_five (F : Finset (Finset (Fin 5))) (z cap : Fin 5 → 
       fin_cases j <;> first | exact h0 | exact h1 | exact a | exact b | exact (hj rfl).elim
   rcases cases with ⟨a,b,c⟩ | ⟨i,hi0,hi1,hi,other⟩
   · exfalso
-    apply not_two_odds F z s h0 h1 ?_ tight
+    apply not_two_odds F z s h1 ?_ tight
     intro j h h'
     fin_cases j <;> (try contradiction) <;> assumption
   let p := Equiv.swap i 4
