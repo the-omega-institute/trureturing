@@ -20,7 +20,7 @@ namespace D5.S0.Rewriting.TypedSKSyntaxInput
 open TypedSK TypedSKCodec TypedSKStackCompile
 open Complexity D5.S0.Computability
 
-private def frameSlots (input frames : Bits) : StackMachine.Registers 1 :=
+def frameSlots (input frames : Bits) : StackMachine.Registers 1 :=
   fun r => if r = 0 then input else frames
 
 private theorem readInput (input frames : Bits) : frameSlots input frames 0 = input := rfl
@@ -42,7 +42,7 @@ private def typeSlot (r : Bits) : Bits := false :: false :: r
 private def termSlot (r : Bits) : Bits := false :: true :: r
 private def contextSlot (r : Bits) : Bits := true :: r
 
-private def fromFrameState (fuel : Nat) (state : Fin 37) (input frames : Bits) :
+def fromFrameState (fuel : Nat) (state : Fin 37) (input frames : Bits) :
     Option (Bool × StackMachine.Registers 1) :=
   StackMachine.run syntaxFrameMachine fuel ⟨state, frameSlots input frames⟩
 
@@ -214,7 +214,7 @@ theorem framing_accepts_encoding (Γ : List Ty) (t : Term) :
 private def unaryState (variableName : Bool) : Fin 37 :=
   if variableName then 8 else 7
 
-private def unarySlot (variableName : Bool) (frames : Bits) : Bits :=
+def unarySlot (variableName : Bool) (frames : Bits) : Bits :=
   if variableName then termSlot frames else typeSlot frames
 
 private theorem reject_readout (fuel : Nat) (bits frames : Bits) :
@@ -296,7 +296,7 @@ theorem framing_accepts_unary_header (variableName : Bool) (fuel : Nat) (payload
           accepting_unary variableName fuel payload frames next
         exact ⟨name, rest, remaining, code, by omega, read⟩
 
-private def accepted (fuel : Nat) (input frames : Bits) : Prop :=
+def accepted (fuel : Nat) (input frames : Bits) : Prop :=
   (fromFrameState fuel 0 input frames).map Prod.fst = some true
 
 private theorem missing_header (fuel : Nat) (bits frames : Bits)
