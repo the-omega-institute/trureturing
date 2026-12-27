@@ -24,13 +24,42 @@ private def actual : Realization readoutSignature :=
 private def erased : Realization readoutSignature :=
   realize readoutSignature (fun _ _ _ => none) (fun e => nomatch e)
 
+-- Match the kernel computation of Nat.ble in the fuel conditional.
+private def fuelLE : @& Nat → @& Nat → Bool
+  | .zero, _ => true
+  | .succ _, .zero => false
+  | .succ n, .succ m => fuelLE n m
+
+private theorem fuelLE_eq (n m : Nat) : fuelLE n m = Nat.ble n m := by
+  induction n generalizing m with
+  | zero => rfl
+  | succ n ih =>
+    cases m with
+    | zero => rfl
+    | succ m => exact ih m
+
+private theorem fuelLE_reflects (n m : Nat) : (fuelLE n m).Reflects (n ≤ m) := by
+  rw [fuelLE_eq]
+  exact (Nat.decLe n m).reflects_decide
+
+private def fuelDecision (n m : Nat) : Decidable (n ≤ m) :=
+  ⟨fuelLE n m, fuelLE_reflects n m⟩
+
+private theorem fuelDecision_eq (n m : Nat) : fuelDecision n m = Nat.decLe n m :=
+  Subsingleton.elim _ _
+
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (blocks : List Word), (∀ b ∈ blocks, Packet b) → ∀ (fuel : Nat),
     O.readout () fuel blocks =
-      if 6 * blocks.flatten.length + 4 ≤ fuel then
-        some (true, slots blocks.reverse.flatten [] [])
-      else none
+      @ite (Option (Bool × Registers turn.stacks))
+        (6 * blocks.flatten.length + 4 ≤ fuel) (fuelDecision (6 * blocks.flatten.length + 4) fuel)
+        (some (true, slots blocks.reverse.flatten [] [])) none
+
+private theorem source_bridge : (type_of% @turn_run) ↔ arena.Law actual := by
+  dsimp only [arena, actual, realize] <;>
+    exact forall_congr' fun blocks => forall_congr' fun _ => forall_congr' fun fuel => by
+      rw [fuelDecision_eq (6 * blocks.flatten.length + 4) fuel]
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
@@ -53,8 +82,8 @@ private theorem actual_depends : ObservationalDependence readoutSignature actual
 
 def family : Registration arena (type_of% @turn_run) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@turn_run, erased, erased_fails⟩
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@turn_run), erased, erased_fails⟩
   sensitivity := sensitivity arena.Law actual erased erased_fails
   dependence := actual_depends
 
