@@ -29,7 +29,7 @@ local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 set_option linter.checkUnivs false in
-private abbrev mapsSignature := signature (Type u × Type v)
+private abbrev mapsSignature := signature (Σ _ : Type u, Type v)
   (fun p => p.1 → p.2 × p.2) (fun p => p.1 → p.2 × p.2)
 
 private def mapActual : Realization mapsSignature.{u,v} :=
@@ -43,7 +43,7 @@ private abbrev factorArena : Arena where
   signature := mapsSignature.{u,v}
   Law r := ∀ {I : Type u} {K : Type v} [Field K] [Fintype K] (P : I → K × K),
     (∃ A B : I → K × K, hasFixedPoint A ∧ hasFixedPoint B ∧ comp A B = P) ↔
-      hasFixedPoint (r.readout () (I,K) P) ∨ 2 < Fintype.card K
+      hasFixedPoint (r.readout () ⟨I,K⟩ P) ∨ 2 < Fintype.card K
 
 set_option linter.checkUnivs false in
 private abbrev spanArena : Arena where
@@ -51,7 +51,7 @@ private abbrev spanArena : Arena where
   Law r := ∀ {I : Type u} {K : Type v} [Field K] {R : Type w} [Field R]
     [Fintype K] [Fintype I] [NeZero (Fintype.card K : R)] (P : I → K × K),
     forward R P ∈ fixedSpan R K I ↔
-      hasFixedPoint (r.readout () (I,K) P) ∨ Fintype.card K = 2
+      hasFixedPoint (r.readout () ⟨I,K⟩ P) ∨ Fintype.card K = 2
 
 private theorem identity_fixed {K : Type v} [Field K] :
     hasFixedPoint (fun _ : Point.{u} => ((1 : K),0)) := by
@@ -59,7 +59,7 @@ private theorem identity_fixed {K : Type v} [Field K] :
 
 private theorem rejected_identity {K : Type v} [Field K] :
     ¬ hasFixedPoint
-      (mapRejected.{u,v}.readout () (Point.{u},K) (fun _ => (1,0))) := by
+      (mapRejected.{u,v}.readout () ⟨Point.{u},K⟩ (fun _ => (1,0))) := by
   rintro ⟨x,hx⟩
   have he := congrFun hx (⟨()⟩ : Point.{u})
   change (1 : K) * x ⟨()⟩ + 1 = x ⟨()⟩ at he
@@ -67,7 +67,7 @@ private theorem rejected_identity {K : Type v} [Field K] :
 
 private theorem map_depends : ObservationalDependence mapsSignature.{u,v} mapActual.{u,v} := by
   intro _
-  refine ⟨(Point.{u}, Binary.{v}), fun _ => (1,0), fun _ => (1,1), ?_⟩
+  refine ⟨⟨Point.{u}, Binary.{v}⟩, fun _ => (1,0), fun _ => (1,1), ?_⟩
   intro h
   have he : (0 : Binary.{v}) = 1 := congrArg Prod.snd (congrFun h ⟨()⟩)
   exact zero_ne_one he
@@ -114,12 +114,8 @@ private abbrev CardinalityInput := Σ K : Type v, Fintype K
 private abbrev powersSignature :=
   signature CardinalityInput.{v} (fun _ => ℕ) (fun _ => ℕ)
 
-private def cardActual : Realization powersSignature.{v} :=
-  realize _ (fun _ p d => ((@Fintype.card p.1 p.2) * ((@Fintype.card p.1 p.2) - 1) + 1)^d)
-    (fun e => nomatch e)
-
-private def rankActual : Realization powersSignature.{v} :=
-  realize _ (fun _ p d => ((@Fintype.card p.1 p.2 - 1)^2 + 2)^d) (fun e => nomatch e)
+private def powerActual : Realization powersSignature.{v} :=
+  realize _ (fun _ _ n => n - 1) (fun e => nomatch e)
 
 private def powerRejected : Realization powersSignature.{v} :=
   realize _ (fun _ _ _ => 0) (fun e => nomatch e)
@@ -127,57 +123,53 @@ private def powerRejected : Realization powersSignature.{v} :=
 private abbrev cardArena : Arena where
   signature := powersSignature.{v}
   Law r := ∀ {I : Type u} {K : Type v} [Field K] [Fintype I] [hK : Fintype K],
-    Nat.card {P : I → K × K // hasFixedPoint P} = r.readout () ⟨K,hK⟩ (Fintype.card I)
+    Nat.card {P : I → K × K // hasFixedPoint P} =
+      (Fintype.card K * r.readout () ⟨K,hK⟩ (Fintype.card K) + 1)^Fintype.card I
 
 private abbrev rankArena : Arena where
   signature := powersSignature.{v}
   Law r := ∀ {I : Type u} {K : Type v} [Field K] {R : Type w} [Field R]
     [hK : Fintype K] [Fintype I] [NeZero (Fintype.card K : R)],
-    Module.finrank R (fixedSpan R K I) = r.readout () ⟨K,hK⟩ (Fintype.card I)
+    Module.finrank R (fixedSpan R K I) =
+      ((r.readout () ⟨K,hK⟩ (Fintype.card K))^2 + 2)^Fintype.card I
 
 private theorem card_rejected : ¬ cardArena.{u,v}.Law powerRejected.{v} := by
   intro h
-  have bad := @h (ULift.{u} (Fin 0)) Binary.{v} inferInstance inferInstance inferInstance
-  change Nat.card {P : ULift.{u} (Fin 0) → Binary.{v} × Binary.{v} // hasFixedPoint P} = 0 at bad
+  have bad := @h Point.{u} Binary.{v} inferInstance inferInstance inferInstance
+  change Nat.card {P : Point.{u} → Binary.{v} × Binary.{v} // hasFixedPoint P} =
+    (Fintype.card Binary.{v} * 0 + 1)^Fintype.card Point.{u} at bad
   rw [card_fixedPoint] at bad
-  simp at bad
+  simp [Fintype.card_ulift, ZMod.card] at bad
 
 private theorem rank_rejected : ¬ rankArena.{u,v,w}.Law powerRejected.{v} := by
   intro h
   let _ := nonzero_card (K := Binary.{v})
-  have bad := @h (ULift.{u} (Fin 0)) Binary.{v} inferInstance Coeff.{w}
+  have bad := @h Point.{u} Binary.{v} inferInstance Coeff.{w}
     inferInstance inferInstance inferInstance inferInstance
-  change Module.finrank Coeff.{w} (fixedSpan Coeff.{w} Binary.{v} (ULift.{u} (Fin 0))) = 0 at bad
+  change Module.finrank Coeff.{w} (fixedSpan Coeff.{w} Binary.{v} Point.{u}) =
+    ((0:ℕ)^2 + 2)^Fintype.card Point.{u} at bad
   rw [finrank_fixedSpan] at bad
-  simp at bad
+  simp [Fintype.card_ulift, ZMod.card] at bad
 
-private theorem card_depends : ObservationalDependence powersSignature.{v} cardActual.{v} := by
+private theorem power_depends : ObservationalDependence powersSignature.{v} powerActual.{v} := by
   intro _
-  refine ⟨⟨Binary.{v},inferInstance⟩, 0, 1, ?_⟩
-  change (Fintype.card Binary.{v} * (Fintype.card Binary.{v} - 1) + 1)^0 ≠
-    (Fintype.card Binary.{v} * (Fintype.card Binary.{v} - 1) + 1)^1
-  simp [Fintype.card_ulift, ZMod.card]
-
-private theorem rank_depends : ObservationalDependence powersSignature.{v} rankActual.{v} := by
-  intro _
-  refine ⟨⟨Binary.{v},inferInstance⟩, 0, 1, ?_⟩
-  change ((Fintype.card Binary.{v} - 1)^2 + 2)^0 ≠
-    ((Fintype.card Binary.{v} - 1)^2 + 2)^1
-  simp [Fintype.card_ulift, ZMod.card]
+  refine ⟨⟨Binary.{v},inferInstance⟩, 1, 2, ?_⟩
+  change 0 ≠ (1 : ℕ)
+  decide
 
 def cardSource.{U,V} : Registration cardArena.{U,V} (type_of% @card_fixedPoint.{U,V}) where
-  actual := cardActual
+  actual := powerActual
   bridge := Iff.rfl
   variation := ⟨@card_fixedPoint.{U,V}, powerRejected, card_rejected⟩
-  sensitivity := sensitivity cardArena.Law cardActual powerRejected card_rejected
-  dependence := card_depends
+  sensitivity := sensitivity cardArena.Law powerActual powerRejected card_rejected
+  dependence := power_depends
 
 def rankSource.{U,V,W} : Registration rankArena.{U,V,W} (type_of% @finrank_fixedSpan.{U,V,W}) where
-  actual := rankActual
+  actual := powerActual
   bridge := Iff.rfl
   variation := ⟨@finrank_fixedSpan.{U,V,W}, powerRejected, rank_rejected⟩
-  sensitivity := sensitivity rankArena.Law rankActual powerRejected rank_rejected
-  dependence := rank_depends
+  sensitivity := sensitivity rankArena.Law powerActual powerRejected rank_rejected
+  dependence := power_depends
 
 def factorAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@factor_iff.{U,V}) (Realization mapsSignature.{U,V}) Unit Unit where
@@ -192,7 +184,7 @@ def factorAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source factorArena.{U,V} ⟨factorSource.{U,V}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some mapActual.{U,V}
+  readout := some (realize mapsSignature.{U,V} (fun _ _ P => P) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -224,7 +216,7 @@ def spanAudit.{U,V,W} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source spanArena.{U,V,W} ⟨spanSource.{U,V,W}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some mapActual.{U,V}
+  readout := some (realize mapsSignature.{U,V} (fun _ _ P => P) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -256,7 +248,7 @@ def cardAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source cardArena.{U,V} ⟨cardSource.{U,V}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some cardActual.{V}
+  readout := some (realize powersSignature.{V} (fun _ _ n => n - 1) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -266,10 +258,10 @@ def cardAudit.{U,V} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -288,7 +280,7 @@ def rankAudit.{U,V,W} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source rankArena.{U,V,W} ⟨rankSource.{U,V,W}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some rankActual.{V}
+  readout := some (realize powersSignature.{V} (fun _ _ n => n - 1) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -298,10 +290,10 @@ def rankAudit.{U,V,W} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
