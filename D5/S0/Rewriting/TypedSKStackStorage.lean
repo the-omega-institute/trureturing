@@ -429,12 +429,12 @@ theorem putTokens_eq_foldr (tokens : List Token) :
 private theorem packet_append (token : Token) (tail : List Bool) :
     putToken token tail = putToken token [] ++ tail := by
   cases token with
-  | atom n => simp only [unary_atom_packet, List.append_nil, List.cons_append, List.append_assoc]
+  | atom n => simp only [unary_atom_packet, List.nil_append, List.cons_append, List.append_assoc]
   | var n =>
     change false :: true :: false :: (putToken (.atom n) tail).drop 3 =
       (false :: true :: false :: (putToken (.atom n) []).drop 3) ++ tail
     simp only [unary_atom_packet, List.drop_succ_cons, List.drop_zero,
-      List.append_nil, List.cons_append, List.append_assoc]
+      List.nil_append, List.cons_append, List.append_assoc]
   | arrow | k | s | app | emptyContext | addAssumption => rfl
 
 private theorem packets_append (left right : List Token) :
