@@ -22,10 +22,13 @@ internal sealed class TypedSKExecutableAcceptanceDocument : IScribeDocumentDefin
             Result("checker-replay", "checker_replay", "The checker reads the exact annotated type",
                 "A successful read of the complete type code gives the typing judgment. Every typed "
                 + "input produces that read at some finite physical budget."),
-            Result("accept-sound", "accept_sound", "A positive replay preserves typing",
-                "The accepted original term and its selected irreducible output both have the declared type."),
+            Result("accept-sound", "accept_sound", "The two terminal tapes certify the reduction",
+                "At the supplied budgets the two networks halt on the original input. The first "
+                + "tape carries the declared type result. The second decodes to the same context "
+                + "and the claimed term. The source strategy reaches that irreducible term "
+                + "in finitely many steps, preserving the input type."),
             Result("accepted-iff-type", "accepted_iff_type", "Completeness for the submitted annotated term",
-                "Typing supplies finite budgets for both actual executions and a valid normal form. "
+                "Use the checker halt and the normalizer threshold to construct evidence for a typed input. "
                 + "An accepted submission supplies the converse typing judgment."),
             Result("derives-iff-acceptance", "derives_iff_acceptance", "Derivability and existence of a submission",
                 "The final statement quantifies over both a term and its evidence. The executable "

@@ -7,7 +7,9 @@ set_option autoImplicit false
 namespace Reg.D5.S0.Rewriting.TypedSKExecutableAcceptance
 
 open _root_.D5.S0.Rewriting.TypedSK (Ty Term HasType Derives)
-open _root_.D5.S0.Rewriting.TypedSK.Normalization (step?)
+open _root_.D5.S0.Rewriting.TypedSK.Normalization (advance step?)
+open _root_.D5.S0.Computability
+open _root_.D5.S0.Rewriting
 open _root_.D5.S0.Rewriting.TypedSKCodec (Bits encodeInput encodeResult)
 open _root_.D5.S0.Rewriting.TypedSKProofAcceptance (Evidence Failure ReadError readRun)
 open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance
@@ -118,7 +120,18 @@ private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (Γ : List Ty) (t : Term) (a : Ty) (e : Evidence),
     O.readout () ⟨Γ, t, a⟩ e = .ok () →
-      HasType Γ t a ∧ HasType Γ e.normal a ∧ step? e.normal = none
+      HasType Γ t a ∧ HasType Γ e.normal a ∧ step? e.normal = none ∧
+      ∃ (steps : Nat) (checkerTape normalTape : Complexity.Tape),
+        advance steps t = some e.normal ∧
+        WordNetwork.run TypedSKCheckNetwork.network e.checkingFuel
+          (WordNetwork.initial TypedSKCheckNetwork.network (encodeInput Γ t)) =
+            some (.inr (true, WordNetwork.encodeTape checkerTape)) ∧
+        checkerTape.output = encodeResult (.accepted a) ∧
+        WordNetwork.run TypedSKSharedLoop.network e.evaluationFuel
+          (TypedSKSharedLoop.load (encodeInput Γ t)) =
+            some (.inr (true, WordNetwork.encodeTape normalTape)) ∧
+        normalTape.output = encodeInput Γ e.normal ∧
+        TypedSKCodec.decodeInput normalTape.output = some (Γ, e.normal)
 
 private theorem replaced_fails : ¬ arena.Law replaced := by
   intro law

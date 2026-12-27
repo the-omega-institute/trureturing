@@ -22,6 +22,10 @@ internal sealed class TypedSKProofAcceptanceDocument : IScribeDocumentDefinition
                 + "them in the first stack register with literal boundaries. "
                 + "Compare the entire result frame and the entire claimed normal "
                 + "form frame. Distinguish exhaustion, faults and negative halts.")),
+            Result("replay-iff", "replay_iff", "What a successful replay reads",
+                "Acceptance requires both complete comparisons at the given budgets. The first "
+                + "program returns the accepted type code and the second returns the claimed "
+                + "normal term encoded with the original context. Together these reads suffice."),
             Result("replay-conclusions-unique", "replay_conclusions_unique", "The accepted claim is unique",
                 "At fixed input, increasing either budget preserves its successful output bits. "
                 + "Decoding those complete type and term frames shows that any two accepted "
@@ -35,6 +39,6 @@ internal sealed class TypedSKProofAcceptanceDocument : IScribeDocumentDefinition
                 + "execution contracts then supply finite target budgets and the same normal "
                 + "form frame. Actual verifier acceptance conversely gives the typing judgment."),
             Result("derives-iff-acceptance", "derives_iff_acceptance", "Existence of an accepted derivation",
-                "Quantify over annotated terms and use the Hilbert derivability equivalence. "
+                "Under both execution contracts, quantify over annotated terms and apply the Hilbert equivalence. "
                 + "The verifier replays a supplied term and supplied evidence."))));
 }
