@@ -28,10 +28,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "d358910f55252a5457240b700462733590b16c4d",
+   "rev": "4c4e845e628f5b407d11700faf2b040c238c1c92",
    "name": "omegamath",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "d358910f55252a5457240b700462733590b16c4d",
+   "inputRev": "4c4e845e628f5b407d11700faf2b040c238c1c92",
    "inherited": true,
    "configFile": "lakefile.toml"
   },
