@@ -2,7 +2,7 @@
 
 ## Abstract
 
-One exceptional membership pattern suffices for a one-tick floor discrepancy at odd radius. A fixed five-axis rectangle has this discrepancy exactly at radii congruent to three modulo four.
+One exceptional membership pattern suffices for a one-tick floor discrepancy at odd radius. For odd radii at least three, a fixed five-axis rectangle has this discrepancy exactly at radii congruent to three modulo four.
 
 **Theorem 1.1 (The exact discrepancy for the five-axis rectangle).**
 
@@ -38,6 +38,7 @@ At radius three in the five-axis rectangle, only axis two changes more than twic
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionPeriod.actual_period`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionPeriod.refutes_one_exception_odd_floor`
+- Dependency: [D5/S3/Combinatorics/Polycubes/ConvexFillRate](../ConvexFillRate.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/FillTimePeriodicity](../FillTimePeriodicity.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](../GroupedFillTick.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction](../IntervalThresholdObstruction.md)

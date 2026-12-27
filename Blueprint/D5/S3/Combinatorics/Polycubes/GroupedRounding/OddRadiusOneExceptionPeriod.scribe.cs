@@ -8,7 +8,7 @@ internal sealed class OddRadiusOneExceptionPeriodDocument : IScribeDocumentDefin
     private const string Module = Directory + "GroupedRounding/OddRadiusOneExceptionPeriod";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "One exceptional membership pattern suffices for a one-tick floor discrepancy at odd radius. A fixed five-axis rectangle has this discrepancy exactly at radii congruent to three modulo four.",
+        "One exceptional membership pattern suffices for a one-tick floor discrepancy at odd radius. For odd radii at least three, a fixed five-axis rectangle has this discrepancy exactly at radii congruent to three modulo four.",
         H("The odd-radius floor discrepancy with one exceptional pattern"),
         Blocks(
             Describe.Lean(DescribeId.Create("odd-radius-one-exception-period"),
@@ -32,6 +32,7 @@ internal sealed class OddRadiusOneExceptionPeriodDocument : IScribeDocumentDefin
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdOddRadiusTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalThresholdObstruction")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedFillTick")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FillTimePeriodicity"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "FillTimePeriodicity")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ConvexFillRate"))
         ]));
 }

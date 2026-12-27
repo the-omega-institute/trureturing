@@ -323,8 +323,9 @@ private theorem weight_eq (i : Fin 5) : marginGap L R (e i) = (weights i : ℤ) 
 private theorem base_eq : baseCapacity L R = 24 := by
   decide +kernel
 
-private theorem sign_nonempty : (signFamily L R 13).Nonempty := by
-  refine ⟨reversedSign L R (fun _ => true), mem_signFamily.mpr ⟨fun _ => true, ?_, rfl⟩⟩
+private theorem reachable : (feasibleVectors L R 13).Nonempty := by
+  let signs : Fin 5 → Bool := fun _ => true
+  refine ⟨_, signs, ?_, rfl⟩
   unfold feasible
   decide +kernel
 
@@ -369,7 +370,6 @@ theorem actual_period (h : ℕ) (positive : 1 ≤ h) :
     IsGreatest (realScores cover (2*h+1) order) (h : ℝ) ∧
     ∃ n : ℕ, IsLeast {n | AttainableBy L R (2*h+2) 13 n} n ∧
       ⌊(2 * (((2*h+1 : ℕ) : ℝ) + 1) * 13 - (5 : ℝ) * ((2*h+1 : ℕ) : ℝ) + (h : ℝ)) / 2⌋.toNat = n + h % 2 := by
-  let floor := (43*h+47)/2
   have hk : (bilateralAxes L R).card ≤ 13 := by rw [count_axes]; decide
   have subset : cover ⊆
       (thresholdSigns (marginGap L R ∘ e) (2 * (13 : ℤ) - baseCapacity L R)).image posSet := by
@@ -380,43 +380,34 @@ theorem actual_period (h : ℕ) (positive : 1 ≤ h) :
     intro S hs
     obtain ⟨U, hU, win⟩ := minimal_inside (winning_pos.mp hs)
     exact ⟨U, (threshold_complete U).mpr win, hU⟩
-  let grid : ℤ := (h : ℤ) - if h % 2 = 0 then 1 else 2
-  have thresholds (z : ℤ) :
-      z ≤ gridLevel (signFamily L R 13) sign_nonempty (2*h+1) ↔ z ≤ grid := by
-    rw [compressed_rectangle_scores L R 13 (2*h+1) e sign_nonempty hk cover z subset cov,
-      ← groupedBest_correct cover (2*h+1) order complete, grid_optimum_at h positive]
-    simp [achieves, grid]
-  have level : gridLevel (signFamily L R 13) sign_nonempty (2*h+1) = grid :=
-    le_antisymm ((thresholds _).mp le_rfl) ((thresholds _).mpr le_rfl)
+  obtain ⟨_, _, _, _, N, hN, _⟩ := optimal_fill_rate L R 13 hk reachable
   have width : 2*h+2 = (2*h+1)+1 := by omega
-  refine ⟨grid_optimum_at h positive, real_optimum_at h positive, floor - h % 2, ⟨?_, ?_⟩, ?_⟩
-  · rw [width]
-    apply (exact_timing_inequality L R 13 (2*h+1) (floor - h%2) hk sign_nonempty).mpr
-    rw [level, count_axes]
-    dsimp [floor, grid]
-    split_ifs <;> omega
-  · intro n hn
-    rw [width] at hn
-    have bound := (exact_timing_inequality L R 13 (2*h+1) n hk sign_nonempty).mp hn
-    rw [level, count_axes] at bound
-    dsimp [floor, grid] at *
-    split_ifs at bound <;> omega
-  · have floor_eq : ⌊((43 * (h : ℝ) + 47) / 2)⌋ = ((43 * (h : ℤ) + 47) / 2) := by
-      apply Int.floor_eq_iff.mpr
-      have low : 2 * ((43 * (h : ℤ) + 47) / 2) ≤ 43 * (h : ℤ) + 47 := by omega
-      have high : 43 * (h : ℤ) + 47 < 2 * (((43 * (h : ℤ) + 47) / 2) + 1) := by omega
-      have lowR : ((2 * ((43 * (h : ℤ) + 47) / 2) : ℤ) : ℝ) ≤ 43 * (h : ℝ) + 47 := by
-        exact_mod_cast low
-      have highR : 43 * (h : ℝ) + 47 < ((2 * (((43 * (h : ℤ) + 47) / 2) + 1) : ℤ) : ℝ) := by
-        exact_mod_cast high
-      push_cast at lowR highR
-      constructor <;> linarith
-    have identity :
-        (2 * (((2*h+1 : ℕ) : ℝ) + 1) * 13 - (5 : ℝ) * ((2*h+1 : ℕ) : ℝ) + (h : ℝ)) / 2 =
-        (43 * (h : ℝ) + 47) / 2 := by push_cast; ring
-    rw [identity, floor_eq]
-    dsimp [floor]
-    omega
+  let n := N ((2*h+1)+1)
+  have optimal := hN ((2*h+1)+1) (by omega)
+  have least : IsLeast {n | AttainableBy L R (2*h+2) 13 n} n := by
+    rw [width]
+    exact ⟨optimal.1, optimal.2.1⟩
+  have grid := grid_optimum_at h positive
+  have tick := rectangle_tick_eq L R 13 (2*h+1) n e (signFamily_nonempty L R 13 reachable)
+    hk cover order complete subset cov optimal.1 optimal.2.1
+  unfold rectangleTick at tick
+  rw [grid, Option.map_some, Option.some.injEq] at tick
+  refine ⟨grid, real_optimum_at h positive, n, least, ?_⟩
+  have floor_eq : ⌊((43 * (h : ℝ) + 47) / 2)⌋ = ((43 * (h : ℤ) + 47) / 2) := by
+    apply Int.floor_eq_iff.mpr
+    have low : 2 * ((43 * (h : ℤ) + 47) / 2) ≤ 43 * (h : ℤ) + 47 := by omega
+    have high : 43 * (h : ℤ) + 47 < 2 * (((43 * (h : ℤ) + 47) / 2) + 1) := by omega
+    have lowR : ((2 * ((43 * (h : ℤ) + 47) / 2) : ℤ) : ℝ) ≤ 43 * (h : ℝ) + 47 := by
+      exact_mod_cast low
+    have highR : 43 * (h : ℝ) + 47 < ((2 * (((43 * (h : ℤ) + 47) / 2) + 1) : ℤ) : ℝ) := by
+      exact_mod_cast high
+    push_cast at lowR highR
+    constructor <;> linarith
+  have identity :
+      (2 * (((2*h+1 : ℕ) : ℝ) + 1) * 13 - (5 : ℝ) * ((2*h+1 : ℕ) : ℝ) + (h : ℝ)) / 2 =
+      (43 * (h : ℝ) + 47) / 2 := by push_cast; ring
+  rw [identity, floor_eq, ← tick]
+  split_ifs <;> omega
 
 private theorem regular (g : ↥(groups cover)) (hg : g ≠ asGroup 2) :
     (changes (groupMember order) g).card ≤ 2 := by
