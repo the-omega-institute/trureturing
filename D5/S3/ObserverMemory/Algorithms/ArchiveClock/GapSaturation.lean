@@ -54,7 +54,7 @@ theorem thresholds_in_both_directions (p q : Omega.Nat) (hp : Omega.Nat.lt Omega
           (∀ n, WeightedWalk (ObservationOnlyEdge p q hp hq observed) (rightAt p q hq tick) n
             (leftAt p q hp tick) → Omega.Nat.le bound n)
         (Omega.And
-          (∀ extra, Omega.Nat.le bound (((Omega.Nat.gcd p q).div d).mul extra) →
+          (∀ extra, Omega.Nat.le bound ((Omega.Nat.div (Omega.Nat.gcd p q) d).mul extra) →
             Omega.And (Omega.Nat.le toLeft extra) (Omega.Nat.le toRight extra))
           (∀ extra, Omega.And
             (∀ (S : Type) (step : S → S) (charge : S → Omega.Int) (l r : S),
@@ -86,7 +86,7 @@ theorem sufficient_condition_is_sharp (p q : Omega.Nat) (hp : Omega.Nat.lt Omega
           (rightAt p q hq tick) n (leftAt p q hp tick) → Omega.Nat.le (d.mul bound) n)
         (∀ extra : Omega.Nat, Omega.Iff
           (IsGreatestGap p q d (d.add extra) observed tick (Omega.Int.ofNat bound))
-          (Omega.Nat.le bound (((Omega.Nat.gcd p q).div d).mul extra)))))) :=
+          (Omega.Nat.le bound ((Omega.Nat.div (Omega.Nat.gcd p q) d).mul extra)))))) :=
   (rationalGap_gcd_saturation_sharp p q hp hq notBothOne d positive first second bound).elim
     (fun observed h => h.elim (fun tick h => Omega.Exists.intro observed
       (Omega.Exists.intro tick (Omega.And.intro h.left (Omega.And.intro h.right.left
@@ -120,7 +120,7 @@ theorem threshold_from_counted_walks (p q : Omega.Nat) (hp : Omega.Nat.lt Omega.
                 (rightAt p q hq tick) ((Omega.Nat.gcd p q).mul rounds) cost
                 (leftAt p q hp tick) →
               Omega.Nat.le bound
-                (cost.add ((((Omega.Nat.gcd p q).div d).mul rounds).mul extra)))))))) :=
+                (cost.add (((Omega.Nat.div (Omega.Nat.gcd p q) d).mul rounds).mul extra)))))))) :=
   (fixed_rate_clock_gap_threshold_exact p q hp hq d positive first second observed tick).elim
     (fun bound h => h.elim (fun threshold h => Omega.Exists.intro bound
       (Omega.Exists.intro threshold (Omega.And.intro h.left (Omega.And.intro h.right.left
