@@ -58,7 +58,7 @@ private abbrev arena : Arena where
 private theorem source_bridge : (type_of% @rewrite_run) ↔ arena.Law actual := by
   dsimp only [arena, actual, realize] <;>
     exact forall_congr' fun fuel => forall_congr' fun r => by
-      rw [fuelDecision_eq (cost r) fuel]
+      rw [fuelDecision_eq (cost r) fuel] <;> rfl
 
 private def atom : Subtree := ⟨[false, false, false, false], 1, .leaf false 0⟩
 private def variableTree : Subtree := ⟨[false, true, false, false], 1, .leaf true 0⟩
