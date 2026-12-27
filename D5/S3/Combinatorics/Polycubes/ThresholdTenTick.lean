@@ -218,6 +218,6 @@ end D5.S3.Combinatorics.Polycubes.ThresholdTenTick
 
 namespace D5.S3.Combinatorics.Polycubes
 
-export ThresholdTenTick (ten_axis_exclusion)
+export _root_.D5.S3.Combinatorics.Polycubes.ThresholdTenTick (ten_axis_exclusion)
 
 end D5.S3.Combinatorics.Polycubes
