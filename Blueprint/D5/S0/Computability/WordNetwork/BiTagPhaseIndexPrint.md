@@ -242,7 +242,7 @@ Lean statement: `D5/S0/Computability/WordNetwork/BiTagPhaseIndexPrint.indexedMar
 
 *Commentary.*
 
-The printed word starts with a separator. Read the row lengths in reverse order. Each length n contributes 2n zeros followed by a separator. For s spacers and r rows, the remaining run has 2s + r + 1 zeros. A closing separator and the unchanged tail follow.
+Each entry n in rows gives the half-length of a green row of 2n cells. The printed word starts with a separator. In reverse row order, each row contributes one zero per green cell followed by a separator. For s spacers and r rows, the remaining run has 2s + r + 1 zeros. A closing separator and the unchanged tail follow.
 
 **Theorem 1.21 (Restore the literal green rows and their dividers).**
 
@@ -254,7 +254,7 @@ Lean statement: `D5/S0/Computability/WordNetwork/BiTagPhaseIndexPrint.restored_d
 
 *Commentary.*
 
-Restoring the reversed list of green run lengths recovers the separator followed by the original divided rows and left suffix.
+Start with a separator before the left suffix and restore the row half-lengths in reverse order. The result begins with a separator. The rows follow in their original order, each with 2n green cells for its entry n and a trailing separator. The left suffix is unchanged.
 
 **Theorem 1.22 (Read the complete halt after the final divider).**
 
