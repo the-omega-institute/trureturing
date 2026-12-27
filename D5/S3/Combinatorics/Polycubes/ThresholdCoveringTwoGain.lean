@@ -484,3 +484,9 @@ theorem covering_two_gains_with_singleton_private_parts {k n r : ℕ}
       dLarge bLarge mD mB
 
 end D5.S3.Combinatorics.Polycubes.ThresholdCoveringTwoGain
+
+namespace D5.S3.Combinatorics.Polycubes
+
+export ThresholdCoveringTwoGain (winning_replacement)
+
+end D5.S3.Combinatorics.Polycubes
