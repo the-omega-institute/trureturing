@@ -781,4 +781,8 @@ theorem threshold_equal_floored_tick_of_pair_exclusion {k m r : ℕ}
   obtain ⟨s, value, tick⟩ := grouped_tick_eq_of_gap D rows onto odd heq best order gap
   exact grouped_tick_real_cast D rows s value tick
 
+namespace PairBounds
+export D5.S3.Combinatorics.Polycubes.ThresholdRelaxedTick (pairPrice pair_price_bounds)
+end PairBounds
+
 end D5.S3.Combinatorics.Polycubes.ThresholdRelaxedTick
