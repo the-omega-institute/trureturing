@@ -15,7 +15,11 @@ namespace D5.S0.Computability.BinaryMachine.ControlQuotient
 
 open Complexity (Machine Symbol Tape Instruction)
 
-/-- A quotient of a successor-closed domain, with one representative per class. -/
+/-- A control quotient on a successor-closed live domain. The start state is
+live and maps to class zero. Each class index has an original row source whose
+instructions match those of the live states mapped to that index after mapping
+successors to classes. A row source may lie outside the live domain, and a
+class index may have no live preimage. -/
 structure QuotientTable (m : Machine) (last : Nat) where
   live : Fin (m.states + 1) → Prop
   image : Fin (m.states + 1) → Fin (last + 1)
