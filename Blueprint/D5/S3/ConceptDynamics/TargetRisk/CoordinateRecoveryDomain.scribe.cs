@@ -18,7 +18,7 @@ internal sealed class CoordinateRecoveryDomainDocument : IScribeDocumentDefiniti
             Describe.Lean(DescribeId.Create("coordinate-recovery-domain-capacity"),
                 DeclarationHandle.Create(Owner + "capacity"), H("Capacity of the reduced product"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a label set of size r, take the product of the coordinate alphabet sizes with r − 1 symbols removed from each, then add r − 1."))),
+                Blocks(Paragraph(Text("For a label set of size r, an alphabet of size a contributes the factor (a − r) + 1 with natural subtraction. Take the product of the factors and add r − 1."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("coordinate-recovery-domain-bound"),
                 DeclarationHandle.Create(Owner + "card_le"), H("Every recoverable domain obeys the bound"),
