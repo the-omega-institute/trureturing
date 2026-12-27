@@ -1326,7 +1326,8 @@ theorem checker_network_total (input : List Bool) :
     let result := TypedSKCodec.checkInput input
     let decision := match result with
       | .accepted _ => true
-      | _ => false
+      | .malformed => false
+      | .rejected => false
     ∃ steps fuel tape registers,
       Complexity.StackMachine.runInput checker steps input = some (decision, registers) ∧
       fuel ≤ Complexity.StackCompile.budget checker input.length
@@ -1346,7 +1347,10 @@ decision and result. Fuel exhaustion is a separate observation. -/
 theorem checker_network_observation (input : List Bool) (fuel : Nat) (b : Bool) (t : Tape)
     (run : WordNetwork.run network fuel (WordNetwork.initial network input) =
       some (.inr (b, WordNetwork.encodeTape t))) :
-    b = (match TypedSKCodec.checkInput input with | .accepted _ => true | _ => false) ∧
+    b = (match TypedSKCodec.checkInput input with
+      | .accepted _ => true
+      | .malformed => false
+      | .rejected => false) ∧
     t.output = TypedSKCodec.encodeResult (TypedSKCodec.checkInput input) := by
   obtain ⟨_, enough, actual, _, _, _, done, payload, _⟩ := checker_network_total input
   have first := network_run fuel input

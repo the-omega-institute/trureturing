@@ -98,7 +98,8 @@ private abbrev arena : Arena where
     ∃ time registers, time ≤ stackBudget input.length ∧
       O.readout () input time = some ((match checkInput input with
         | .accepted _ => true
-        | _ => false), registers) ∧ registers 0 = encodeResult (checkInput input)
+        | .malformed => false
+        | .rejected => false), registers) ∧ registers 0 = encodeResult (checkInput input)
 
 private theorem replacement_fails : ¬ arena.Law exhausted := by
   intro law

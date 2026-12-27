@@ -223,7 +223,8 @@ private abbrev arena : Arena where
     let result : _root_.D5.S0.Rewriting.TypedSKCodec.Result := checkInput input
     let decision : Bool := match result with
       | .accepted _ => true
-      | _ => false
+      | .malformed => false
+      | .rejected => false
     ∃ steps fuel tape registers,
       Complexity.StackMachine.runInput checker steps input = some (decision, registers) ∧
       fuel ≤ Complexity.StackCompile.budget checker input.length (stackBudget input.length) ∧
@@ -283,7 +284,10 @@ private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (input : List Bool) (fuel : Nat) (b : Bool) (t : Complexity.Tape)
     (done : O.readout () input fuel = some (.inr (b, encodeTape t))),
-    b = (match checkInput input with | .accepted _ => true | _ => false) ∧
+    b = (match checkInput input with
+      | .accepted _ => true
+      | .malformed => false
+      | .rejected => false) ∧
     t.output = encodeResult (checkInput input)
 
 private theorem replacement_fails : ¬ arena.Law forged := by

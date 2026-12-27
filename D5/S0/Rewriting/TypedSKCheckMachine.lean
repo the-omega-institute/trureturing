@@ -2404,7 +2404,8 @@ theorem checker_total (input : List Bool) :
       StackMachine.runInput checker time input =
         some ((match TypedSKCodec.checkInput input with
           | .accepted _ => true
-          | _ => false), registers) ∧
+          | .malformed => false
+          | .rejected => false), registers) ∧
       registers 0 = TypedSKCodec.encodeResult (TypedSKCodec.checkInput input) := by
   cases decoded : TypedSKCodec.decodeInput input with
   | none =>
@@ -2435,7 +2436,9 @@ theorem checker_total (input : List Bool) :
         | some ty => .accepted ty) := TypedSKCodec.checkInput_encodeInput Γ t
     change ∃ time registers, time ≤ stackBudget raw.length ∧ StackMachine.runInput checker time raw =
         some ((match TypedSKCodec.checkInput raw with
-          | .accepted _ => true | _ => false), registers) ∧
+          | .accepted _ => true
+          | .malformed => false
+          | .rejected => false), registers) ∧
       registers 0 = TypedSKCodec.encodeResult (TypedSKCodec.checkInput raw)
     rw [answer]
     have contextCost := context_cost_within Γ t
