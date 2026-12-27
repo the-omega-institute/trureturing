@@ -29,12 +29,9 @@ private theorem contractionCode (q : Fin 305) (first : 129 ≤ q.val) (last : q.
 
 -- Reduce only the selected row of the actual shared machine.
 local macro "shared_code" : tactic => `(tactic|
-  refine (contractionCode _ ?_ ?_).trans ?_
-  · decide
-  · decide
-  · decide +kernel)
+  (refine (contractionCode _ ?_ ?_).trans ?_ <;> (decide +kernel)))
 
-local macro "scan_code" : tactic => `(tactic| intro k; cases k <;> shared_code)
+local macro "scan_code" : tactic => `(tactic| (intro k; cases k <;> shared_code))
 
 /-- A halt has no administrative successor. Every other case reads the
 instruction of the single shared machine and makes its actual state change. -/
@@ -109,13 +106,24 @@ private theorem tick_size {p q : Position} (h : tick p = some q) (j : Fin 5) :
     cases h
     change (Complexity.StackMachine.set (p.2 : Registers 4) (k : Fin 5)
       (b :: p.2 k) j).length ≤ (p.2 j).length + 1
-    by_cases e : j = k <;> simp [set_apply, e] <;> omega
+    have update := set_apply p.2 (k : Fin 5) j (b :: p.2 k)
+    by_cases e : j = k
+    · refine Nat.le_trans (Nat.le_of_eq (congrArg List.length (update.trans (ite_eq_left e)))) ?_
+      simpa only [e, List.length_cons] using Nat.le_refl ((p.2 k).length + 1)
+    · exact Nat.le_trans (Nat.le_of_eq (congrArg List.length (update.trans (ite_eq_right e))))
+        (Nat.le_succ _)
   | pop k z a b =>
     rw [hc] at h
     cases h
     change (Complexity.StackMachine.set (p.2 : Registers 4) (k : Fin 5)
       (p.2 k).tail j).length ≤ (p.2 j).length + 1
-    by_cases e : j = k <;> simp [set_apply, e, List.length_tail] <;> omega
+    have update := set_apply p.2 (k : Fin 5) j (p.2 k).tail
+    by_cases e : j = k
+    · refine Nat.le_trans (Nat.le_of_eq (congrArg List.length (update.trans (ite_eq_left e)))) ?_
+      rw [e, List.length_tail]
+      omega
+    · exact Nat.le_trans (Nat.le_of_eq (congrArg List.length (update.trans (ite_eq_right e))))
+        (Nat.le_succ _)
 
 private theorem within {p q : Position} {n : Nat} (h : Path p n q) (k : Nat) (hk : k ≤ n) :
     ∃ u, follow k p = some u ∧ ∀ j, (u.2 j).length ≤ (p.2 j).length + k := by
@@ -169,39 +177,47 @@ private theorem one {p q : Position} (h : tick p = some q) : Path p 1 q :=
 private def atPos (q : Fin 305) (x y z u v : Word) : Position :=
   (q, slots x y z u v)
 
-private theorem get0 (src out labels actions tmp : Word) : slots src out labels actions tmp 0 = src := rfl
+
 
 private theorem set0 (src out labels actions tmp w : Word) :
     Complexity.StackMachine.set (slots src out labels actions tmp) 0 w =
       slots w out labels actions tmp := by
   funext j
-  by_cases h : j = 0 <;> simp [slots, set_apply, h]
+  have update := set_apply (slots src out labels actions tmp) 0 j w
+  rw [update]
+  by_cases h : j = 0 <;> simp [slots, h]
 
-private theorem get1 (src out labels actions tmp : Word) : slots src out labels actions tmp 1 = out := rfl
+
 
 private theorem set1 (src out labels actions tmp w : Word) :
     Complexity.StackMachine.set (slots src out labels actions tmp) 1 w =
       slots src w labels actions tmp := by
   funext j
-  by_cases h : j = 1 <;> simp [slots, set_apply, h]
+  have update := set_apply (slots src out labels actions tmp) 1 j w
+  rw [update]
+  by_cases h : j = 1 <;> simp [slots, h]
 
-private theorem get2 (src out labels actions tmp : Word) : slots src out labels actions tmp 2 = labels := rfl
+
 
 private theorem set2 (src out labels actions tmp w : Word) :
     Complexity.StackMachine.set (slots src out labels actions tmp) 2 w =
       slots src out w actions tmp := by
   funext j
-  by_cases h : j = 2 <;> simp [slots, set_apply, h]
+  have update := set_apply (slots src out labels actions tmp) 2 j w
+  rw [update]
+  by_cases h : j = 2 <;> simp [slots, h]
 
-private theorem get3 (src out labels actions tmp : Word) : slots src out labels actions tmp 3 = actions := rfl
+
 
 private theorem set3 (src out labels actions tmp w : Word) :
     Complexity.StackMachine.set (slots src out labels actions tmp) 3 w =
       slots src out labels w tmp := by
   funext j
-  by_cases h : j = 3 <;> simp [slots, set_apply, h]
+  have update := set_apply (slots src out labels actions tmp) 3 j w
+  rw [update]
+  by_cases h : j = 3 <;> simp [slots, h]
 
-private theorem get4 (src out labels actions tmp : Word) : slots src out labels actions tmp 4 = tmp := rfl
+
 
 private theorem set4 (src out labels actions tmp w : Word) :
     Complexity.StackMachine.set (slots src out labels actions tmp) 4 w =
@@ -218,11 +234,29 @@ private theorem set4 (src out labels actions tmp w : Word) :
   refine Fin.cases ?_ (fun j => Fin.elim0 j) j
   rfl
 
+private theorem sameRegisters (q : Fin 305) {r out : Registers 4} (h : r = out) :
+    some (q, r) = some (q, out) :=
+  congrArg (fun registers : Registers 4 => some (q, registers)) h
+
+-- Apply the typed equations directly to the register vector.
+local macro "slot_update" : tactic => `(tactic|
+  (first
+    | exact set0 _ _ _ _ _ _
+    | exact set1 _ _ _ _ _ _
+    | exact set2 _ _ _ _ _ _
+    | exact set3 _ _ _ _ _ _
+    | exact set4 _ _ _ _ _ _))
+
+local macro "register_step" : tactic => `(tactic|
+  (first
+    | slot_update
+    | (apply sameRegisters; slot_update)
+    | exact ⟨rfl, by slot_update⟩))
 
 private theorem step_read (q e z o : Fin 305) (op : machine.code q = .pop 0 e z o)
     (x y a b c : Word) :
     tick (atPos q x y a b c) = some (atPos (branch x e z o) x.tail y a b c) := by
-  simp only [atPos, popTick op, get0, set0]
+  simp only [atPos, popTick op] <;> register_step
 
 private def cursor (dest : Bool) (i : Nat) : Fin 305 :=
   ⟨((if dest then 201 else 155) + i) % 305, Nat.mod_lt _ (by decide)⟩
@@ -231,22 +265,22 @@ private def reading (d : Bool) (i : Nat) (src acc spare ret pending : Word) : Po
   if d then atPos (cursor d i) src acc spare ret pending
   else atPos (cursor d i) src spare acc ret pending
 
-private theorem copyBit (d : Bool) (q zero oneBit after : Nat) (b : Bool)
+private theorem copyBit (d : Bool) (q whenZero whenOne after : Nat) (b : Bool)
     (read : ∀ k : Bool, machine.code (cursor k q) =
-      .pop 0 (cursor k 23) (cursor k zero) (cursor k oneBit))
-    (write : ∀ k : Bool, machine.code (cursor k (if b then oneBit else zero)) =
+      .pop 0 (cursor k 23) (cursor k whenZero) (cursor k whenOne))
+    (write : ∀ k : Bool, machine.code (cursor k (if b then whenOne else whenZero)) =
       .push (if k then 1 else 2) b (cursor k after))
     (src acc spare ret p : Word) :
     Path (reading d q (b :: src) acc spare ret p) 2
       (reading d after src (b :: acc) spare ret p) := by
   have first : tick (reading d q (b :: src) acc spare ret p) =
-      some (reading d (if b then oneBit else zero) src acc spare ret p) := by
+      some (reading d (if b then whenOne else whenZero) src acc spare ret p) := by
     cases d <;> cases b <;>
-      simp [reading, atPos, popTick (read false), popTick (read true), get0, set0, branch]
-  have second : tick (reading d (if b then oneBit else zero) src acc spare ret p) =
+      simp [reading, atPos, popTick (read false), popTick (read true), branch] <;> register_step
+  have second : tick (reading d (if b then whenOne else whenZero) src acc spare ret p) =
       some (reading d after src (b :: acc) spare ret p) := by
     cases d <;>
-      simp [reading, atPos, pushTick (write false), pushTick (write true), get1, get2, set1, set2]
+      simp [reading, atPos, pushTick (write false), pushTick (write true)] <;> register_step
   exact next first (one second)
 
 private theorem marker (d : Bool) (q after : Nat)
@@ -254,7 +288,7 @@ private theorem marker (d : Bool) (q after : Nat)
     (src acc spare ret p : Word) :
     Path (reading d q src acc spare ret p) 1 (reading d after src acc spare ret (true :: p)) := by
   apply one
-  cases d <;> simp [reading, atPos, pushTick (op false), pushTick (op true), get4, set4]
+  cases d <;> simp [reading, atPos, pushTick (op false), pushTick (op true)] <;> register_step
 
 private theorem header (d a b c : Bool) (src acc spare ret p : Word) :
     Path (reading d 1 (a :: b :: c :: src) acc spare ret (true :: p)) 7
@@ -263,8 +297,9 @@ private theorem header (d a b c : Bool) (src acc spare ret p : Word) :
   have first : tick (reading d 1 (a :: b :: c :: src) acc spare ret (true :: p)) =
       some (reading d 2 (a :: b :: c :: src) acc spare ret p) := by
     have op : ∀ k : Bool, machine.code (cursor k 1) = .pop 4 (cursor k 24) (cursor k 2)
-        (cursor k 2) := by intro k; cases k <;> shared_code
-    cases d <;> simp [reading, atPos, popTick (op false), popTick (op true), get4, set4, branch]
+        (cursor k 2) := by scan_code
+    cases d <;>
+      simp [reading, atPos, popTick (op false), popTick (op true), branch] <;> register_step
   apply next first
   cases a <;> cases b <;> cases c
   · exact chain (copyBit d 2 3 4 5 false (by scan_code) (by scan_code)
@@ -391,9 +426,9 @@ private theorem walk (d : Bool) {w : Word} {n : Nat} (h : Tree w n)
 private theorem empty (d : Bool) (src acc spare ret : Word) :
     Path (reading d 1 src acc spare ret []) 1 (reading d 24 src acc spare ret []) := by
   have op : ∀ k : Bool, machine.code (cursor k 1) = .pop 4 (cursor k 24)
-      (cursor k 2) (cursor k 2) := by intro k; cases k <;> shared_code
+      (cursor k 2) (cursor k 2) := by scan_code
   apply one
-  cases d <;> simp [reading, atPos, popTick (op false), popTick (op true), get4, set4, branch]
+  cases d <;> simp [reading, atPos, popTick (op false), popTick (op true), branch] <;> register_step
 
 private def fee (x : Subtree) : Nat := 2 * x.bits.length + 2 * x.nodes
 
@@ -426,25 +461,25 @@ private theorem putReturn (q dst : Fin 305) (bit : Bool)
     (op : machine.code q = .push 3 bit dst) (src out spare : Word) :
     Path (atPos q src out spare [] []) 1 (atPos dst src out spare [bit] []) := by
   apply one
-  simp only [atPos, pushTick op, get3, set3]
+  simp only [atPos, pushTick op] <;> register_step
 
 private theorem takeReturn (q e z o : Fin 305)
     (op : machine.code q = .pop 3 e z o) (src out spare ret : Word) :
     Path (atPos q src out spare ret []) 1
       (atPos (branch ret e z o) src out spare ret.tail []) := by
   apply one
-  simp only [atPos, popTick op, get3, set3]
+  simp only [atPos, popTick op] <;> register_step
 
 private theorem putPending (q dst : Fin 305) (op : machine.code q = .push 4 true dst)
     (src out spare p : Word) :
     Path (atPos q src out spare [] p) 1 (atPos dst src out spare [] (true :: p)) := by
   apply one
-  simp only [atPos, pushTick op, get4, set4]
+  simp only [atPos, pushTick op] <;> register_step
 
 private theorem startCopy (q e z o dst : Fin 305)
     (pop : machine.code q = .pop 2 e z o)
-    (zero : machine.code z = .push 3 false q)
-    (oneBit : machine.code o = .push 3 true q)
+    (whenZero : machine.code z = .push 3 false q)
+    (whenOne : machine.code o = .push 3 true q)
     (go : machine.code e = .goto dst)
     (src out w tmp : Word) :
     Path (atPos q src out w tmp []) (2 * w.length + 2)
@@ -452,16 +487,16 @@ private theorem startCopy (q e z o dst : Fin 305)
   induction w generalizing tmp with
   | nil =>
     apply next (q := atPos e src out [] tmp [])
-    · simp only [atPos, popTick pop, get2, set2, branch, List.tail_nil]
+    · simp only [atPos, popTick pop, branch, List.tail_nil] <;> register_step
     · apply one
       simp only [atPos, gotoTick go, List.reverse_nil, List.nil_append]
   | cons b w ih =>
     have first : tick (atPos q src out (b :: w) tmp []) =
         some (atPos (if b then o else z) src out w tmp []) := by
-      cases b <;> simp [atPos, popTick pop, get2, set2, branch]
+      cases b <;> simp [atPos, popTick pop, branch] <;> register_step
     have second : tick (atPos (if b then o else z) src out w tmp []) =
         some (atPos q src out w (b :: tmp) []) := by
-      cases b <;> simp [atPos, pushTick zero, pushTick oneBit, get3, set3]
+      cases b <;> simp [atPos, pushTick whenZero, pushTick whenOne] <;> register_step
     rw [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: tmp))))
     omega
@@ -473,7 +508,7 @@ private theorem fan (src out spare tmp : Word) :
   | nil =>
     apply next (q := atPos 190 src out spare [] [])
     · simp only [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
-        get3, set3, branch, List.tail_nil]
+        branch, List.tail_nil] <;> register_step
     · apply one
       simp only [atPos, gotoTick (show machine.code 190 = .goto 195 from by shared_code),
         List.reverse_nil, List.nil_append]
@@ -482,17 +517,17 @@ private theorem fan (src out spare tmp : Word) :
         some (atPos (if b then 193 else 191) src out spare xs []) := by
       cases b <;>
         simp [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
-          get3, set3, branch]
+          branch] <;> register_step
     have second : tick (atPos (if b then 193 else 191) src out spare xs []) =
         some (atPos (if b then 194 else 192) src (b :: out) spare xs []) := by
       cases b <;> simp [atPos,
         pushTick (show machine.code 191 = .push 1 false 192 from by shared_code),
-        pushTick (show machine.code 193 = .push 1 true 194 from by shared_code), get1, set1]
+        pushTick (show machine.code 193 = .push 1 true 194 from by shared_code)] <;> register_step
     have third : tick (atPos (if b then 194 else 192) src (b :: out) spare xs []) =
         some (atPos 189 src (b :: out) (b :: spare) xs []) := by
       cases b <;> simp [atPos,
         pushTick (show machine.code 192 = .push 2 false 189 from by shared_code),
-        pushTick (show machine.code 194 = .push 2 true 189 from by shared_code), get2, set2]
+        pushTick (show machine.code 194 = .push 2 true 189 from by shared_code)] <;> register_step
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (next third (ih (b :: out) (b :: spare)))))
     omega
@@ -504,7 +539,7 @@ private theorem replay (src out tmp : Word) :
   | nil =>
     apply next (q := atPos 238 src out [] [] [])
     · simp only [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
-        get3, set3, branch, List.tail_nil]
+        branch, List.tail_nil] <;> register_step
     · apply one
       simp only [atPos, gotoTick (show machine.code 238 = .goto 241 from by shared_code),
         List.reverse_nil, List.nil_append]
@@ -513,12 +548,12 @@ private theorem replay (src out tmp : Word) :
         some (atPos (if b then 240 else 239) src out [] xs []) := by
       cases b <;>
         simp [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
-          get3, set3, branch]
+          branch] <;> register_step
     have second : tick (atPos (if b then 240 else 239) src out [] xs []) =
         some (atPos 237 src (b :: out) [] xs []) := by
       cases b <;> simp [atPos,
         pushTick (show machine.code 239 = .push 1 false 237 from by shared_code),
-        pushTick (show machine.code 240 = .push 1 true 237 from by shared_code), get1, set1]
+        pushTick (show machine.code 240 = .push 1 true 237 from by shared_code)] <;> register_step
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: out))))
     omega
@@ -530,12 +565,12 @@ private theorem clear (src out spare : Word) :
   | nil =>
     apply next (q := atPos 260 src out [] [] [])
     · simp only [atPos, popTick (show machine.code 259 = .pop 2 260 259 259 from by shared_code),
-        get2, set2, branch, List.tail_nil]
+        branch, List.tail_nil] <;> register_step
     · exact one (gotoTick (show machine.code 260 = .goto 261 from by shared_code) _)
   | cons b xs ih =>
     apply next _ ih
     cases b <;> simp [atPos, popTick (show machine.code 259 = .pop 2 260 259 259 from by shared_code),
-      get2, set2, branch]
+      branch] <;> register_step
 
 private theorem restore (src out : Word) :
     Path (atPos 261 src out [] [] []) (2 * out.length + 2)
@@ -544,7 +579,7 @@ private theorem restore (src out : Word) :
   | nil =>
     apply next (q := atPos 262 src [] [] [] [])
     · simp only [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
-        get1, set1, branch, List.tail_nil]
+        branch, List.tail_nil] <;> register_step
     · apply one
       simp only [atPos, gotoTick (show machine.code 262 = .goto 266 from by shared_code),
         List.reverse_nil, List.nil_append]
@@ -552,12 +587,12 @@ private theorem restore (src out : Word) :
     have first : tick (atPos 261 src (b :: xs) [] [] []) =
         some (atPos (if b then 264 else 263) src xs [] [] []) := by
       cases b <;> simp [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
-        get1, set1, branch]
+        branch] <;> register_step
     have second : tick (atPos (if b then 264 else 263) src xs [] [] []) =
         some (atPos 261 (b :: src) xs [] [] []) := by
       cases b <;> simp [atPos,
         pushTick (show machine.code 263 = .push 0 false 261 from by shared_code),
-        pushTick (show machine.code 264 = .push 0 true 261 from by shared_code), get0, set0]
+        pushTick (show machine.code 264 = .push 0 true 261 from by shared_code)] <;> register_step
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: src))))
     omega
@@ -566,7 +601,7 @@ private theorem writeBit (q dst : Fin 305) (b : Bool)
     (op : machine.code q = .push 1 b dst) (src out spare : Word) :
     Path (atPos q src out spare [] []) 1 (atPos dst src (b :: out) spare [] []) := by
   apply one
-  simp only [atPos, pushTick op, get1, set1]
+  simp only [atPos, pushTick op] <;> register_step
 
 private theorem jump (q dst : Fin 305) (op : machine.code q = .goto dst)
     (src out spare : Word) :
