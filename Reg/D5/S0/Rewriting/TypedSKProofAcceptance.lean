@@ -22,6 +22,20 @@ open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance (checkingTarget checker_
 open _root_.D5.S0.Rewriting.TypedSKCodec (encodeInput decodeInput decodeInput_encodeInput)
 open _root_.D5.S0.Rewriting.TypedSKNormalizerReplay (target complete_replay)
 
+open _root_.D5.S0.Computability
+open _root_.D5.S0.Rewriting
+
+private def word : List Bool :=
+  [true, true, false, false, false, false, false, true, true, true, false, true, false, false]
+
+private theorem stackHalt :
+    (Complexity.StackMachine.runInput TypedSKSharedLoop.machine 186 word).map
+      (fun out => (out.1, out.2 0)) = some (true, word) := by decide +kernel
+
+private theorem beforeHalt :
+    (Complexity.StackMachine.runInput TypedSKSharedLoop.machine 185 word).isSome = false := by
+  decide +kernel
+
 private theorem concreteWitness : ExecutionContract checkingTarget target := by
   constructor
   · intro Γ t a fuel h

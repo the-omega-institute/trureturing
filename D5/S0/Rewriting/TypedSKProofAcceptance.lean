@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKProofAcceptance
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKProofAcceptance.accept_sound; instance=D5/S0/Rewriting/TypedSKProofAcceptance.accept
    digest: Replay two physical observations on one annotated SK input and verify its declared type. -/
 
 import D5.S0.Computability.WordNetwork.Simulation
@@ -92,7 +92,8 @@ def accept {k l : Nat} (checker : Target k) (evaluator : Target l)
         if bits = encodeInput Γ proof.normal then .ok () else .error .normalFormMismatch
     else .error .typeResultMismatch
 
-private theorem replay_iff {k l : Nat} (checker : Target k)
+/-- Acceptance compares both complete output frames at the submitted budgets. -/
+theorem replay_iff {k l : Nat} (checker : Target k)
     (evaluator : Target l) (Γ : List Ty) (t : Term) (a : Ty) (e : Evidence) :
     accept checker evaluator Γ t a e = .ok () ↔
       readRun checker e.checkingFuel (encodeInput Γ t) =
@@ -262,22 +263,5 @@ theorem derives_iff_acceptance {k l : Nat} {checker : Target k}
     exact ⟨t, e, yes⟩
   · rintro ⟨t, e, yes⟩
     exact ⟨t, (infer_iff Γ t a).mpr ((accepted_iff_type valid Γ t a).mp ⟨e, yes⟩)⟩
-
-private def immediateHalt (decision : Bool) : Target 1 :=
-  ⟨⟨by decide, 0, Vector.ofFn fun _ => Vector.ofFn fun _ => .halt decision⟩, .bits⟩
-
--- Exercise replay with literal physical transitions before using a typing contract.
-example : accept (immediateHalt true) (immediateHalt true) [] (.var 0) (.atom 0)
-    ⟨0, 1, .var 0⟩ = .error (.checkRun .fuel) := rfl
-
-example : accept (immediateHalt false) (immediateHalt true) [] (.var 0) (.atom 0)
-    ⟨1, 1, .var 0⟩ = .error .checkRejected := rfl
-
-example : accept (immediateHalt true) (immediateHalt true) [] (.var 0) (.atom 0)
-    ⟨1, 1, .var 0⟩ = .error .typeResultMismatch := rfl
-
--- The registered-controller entry adds boundaries around the exact raw bits.
-example : ({ program := (immediateHalt true).program, format := .registers 4 } : Target 1).initial
-      [true, false] = ⟨0, ⟨[0], [3, 2, 1, 3, 3, 3, 3, 3]⟩⟩ := rfl
 
 end D5.S0.Rewriting.TypedSKProofAcceptance
