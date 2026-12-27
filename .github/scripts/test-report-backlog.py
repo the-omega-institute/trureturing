@@ -146,6 +146,7 @@ class GitHub:
 class SelectorTests(unittest.TestCase):
     def setUp(self):
         self.remote = GitHub()
+        self.pin_api = backlog.pin.api
         self.enterContext(patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}))
         self.enterContext(patch.object(backlog, "first_parents", self.remote.history))
         self.enterContext(patch.object(backlog.pin, "first_parents", self.remote.history))
@@ -350,20 +351,32 @@ class SelectorTests(unittest.TestCase):
             output = Path(directory, "outputs")
             env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2",
                        GITHUB_RUN_ID="7", GITHUB_WORKFLOW_SHA=B)
+            artifacts = "actions/runs/7/artifacts?per_page=100"
+            first = f"repos/{REPO}/{artifacts}"
+            pages = []
 
             def download(*args):
+                if args[:2] == ("api", "--include"):
+                    pages.append(args[2])
+                    if args[2] == first:
+                        return b'{"artifacts":[]}', {"link": f'<{first}&page=2>; rel="next"'}
+                    self.assertEqual(args[2], first + "&page=2")
+                    return json.dumps({"artifacts": self.remote.artifacts[7]}).encode(), {}
                 if args[:2] == ("run", "download"):
                     Path(directory, "pin/source").write_text(B + "\n")
                     return b"", {}
                 return self.remote.gh(*args)
 
             def api(path, **kwargs):
+                if path == artifacts:
+                    return self.pin_api(path, **kwargs)
                 if path == f"compare/{B}...{C}?per_page=1":
                     return {"merge_base_commit": {"sha": B}}
                 return self.remote.api(path, **kwargs)
 
             with patch.dict(os.environ, env), patch.object(backlog.pin, "gh_read", download), patch.object(backlog.pin, "api", api):
                 backlog.pin.pin(select_compiler=backlog.compiler_source)
+            self.assertEqual(pages, [first, first + "&page=2"])
             self.assertEqual(output.read_text(), f"source={B}\nupload=false\n")
 
     def test_retry_does_not_resurrect_deleted_primary_or_replace_prior_source_pin(self):
