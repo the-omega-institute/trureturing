@@ -851,10 +851,36 @@ private theorem split_program_start :
 private theorem split_registers_injective : Function.Injective splitRegisters := by
   decide +kernel
 
-private theorem split_frame_read (input context src a b c pending : List Bool) :
-    StackFrame.pull splitRegisters (annotateFrame input context src a b c [] (false :: pending)) =
-      segmentSlots src [] (false :: pending) := by
+private def splitSpare : Fin 5 → Fin (Stacks + 1) := ![0, 1, 3, 4, 5]
+
+private theorem split_spare_disjoint : ∀ i j, splitSpare i ≠ splitRegisters j := by
+  decide +kernel
+
+private theorem split_register_ext {out expected : Registers}
+    (used : ∀ j, out (splitRegisters j) = expected (splitRegisters j))
+    (spare : ∀ i, out (splitSpare i) = expected (splitSpare i)) :
+    out = expected := by
   funext i
+  fin_cases i
+  · exact spare 0
+  · exact spare 1
+  · exact used 0
+  · exact spare 2
+  · exact spare 3
+  · exact spare 4
+  · exact used 1
+  · exact used 2
+
+private theorem split_frame_read (input context src a b c scratch pending : List Bool) :
+    StackFrame.pull splitRegisters (annotateFrame input context src a b c scratch pending) =
+      segmentSlots src scratch pending := by
+  funext i
+  fin_cases i <;> rfl
+
+private theorem split_frame_spare (input context src stack a b c scratch pending : List Bool)
+    (i : Fin 5) :
+    annotateFrame input context src a b c [] (false :: pending) (splitSpare i) =
+      annotateFrame input context stack a b c scratch pending (splitSpare i) := by
   fin_cases i <;> rfl
 
 private theorem split_frame_write (input context src stack a b c scratch pending : List Bool)
@@ -863,16 +889,12 @@ private theorem split_frame_write (input context src stack a b c scratch pending
     (retained : ∀ i, (∀ j, i ≠ splitRegisters j) →
       out i = annotateFrame input context src a b c [] (false :: pending) i) :
     out = annotateFrame input context stack a b c scratch pending := by
-  funext i
-  fin_cases i
-  · exact retained 0 (by intro j; fin_cases j <;> decide)
-  · exact retained 1 (by intro j; fin_cases j <;> decide)
-  · exact congrFun observe 0
-  · exact retained 3 (by intro j; fin_cases j <;> decide)
-  · exact retained 4 (by intro j; fin_cases j <;> decide)
-  · exact retained 5 (by intro j; fin_cases j <;> decide)
-  · exact congrFun observe 1
-  · exact congrFun observe 2
+  apply split_register_ext
+  · intro j
+    exact congrFun (observe.trans (split_frame_read input context stack a b c scratch pending).symm) j
+  · intro i
+    exact (retained (splitSpare i) (split_spare_disjoint i)).trans
+      (split_frame_spare input context src stack a b c scratch pending i)
 
 private theorem split_segment_exec (ty : TypedSK.Ty)
     (input context stack a b c pending : List Bool) :
@@ -887,7 +909,7 @@ private theorem split_segment_exec (ty : TypedSK.Ty)
   obtain ⟨time, bound, small⟩ := StackProgram.run_exists_exec _ _ _ _ _ run
   obtain ⟨out, ran, observe, retained⟩ :=
     StackFrame.exec_lift splitRegisters split_registers_injective delimitedTypeSegment small armed
-      (split_frame_read input context src a b c pending)
+      (split_frame_read input context src a b c [] (false :: pending))
   have frame := split_frame_write input context src stack a b c (typePrefix ty).reverse pending
     out observe retained
   rw [frame] at ran
@@ -1503,7 +1525,12 @@ private theorem k_walk (a b : TypedSK.Ty) (input context types : List Bool) :
   refine ⟨ticks, ?_, ?_⟩
   · simp only [ticks, kCost, x, y, recipeBits, kRecipe, List.length_cons, List.length_nil]
     omega
-  · simpa [applyRecipe, kRecipe, typePrefix, x, y, List.append_assoc] using composed
+  · have word : applyRecipe x y [] kRecipe types = typePrefix (.arr a (.arr b a)) ++ types := by
+      simp [applyRecipe, kRecipe, typePrefix, x, y, List.append_assoc]
+    change Walk (phaseEntry .k) raw ticks (phaseEntry .header)
+      (frame input context (applyRecipe x y [] kRecipe types)) at composed
+    rw [word] at composed
+    exact composed
 
 private def sCost (a b c : TypedSK.Ty) : Nat :=
   33 + saveCost a + saveCost b + saveCost c +
@@ -1578,7 +1605,13 @@ private theorem s_walk (a b c : TypedSK.Ty) (input context types : List Bool) :
   refine ⟨ticks, ?_, ?_⟩
   · simp only [ticks, sCost, x, y, z, recipeBits, sRecipe, List.length_cons, List.length_nil]
     omega
-  · simpa [applyRecipe, sRecipe, typePrefix, x, y, z, List.append_assoc] using composed
+  · have word : applyRecipe x y z sRecipe types =
+        typePrefix (.arr (.arr a (.arr b c)) (.arr (.arr a b) (.arr a c))) ++ types := by
+      simp [applyRecipe, sRecipe, typePrefix, x, y, z, List.append_assoc]
+    change Walk (phaseEntry .s) raw ticks (phaseEntry .header)
+      (frame input context (applyRecipe x y z sRecipe types)) at composed
+    rw [word] at composed
+    exact composed
 
 private theorem unary_variable_packet (name : Nat) (tail : List Bool) :
     TypedSKCodec.putToken (.var name) tail =
