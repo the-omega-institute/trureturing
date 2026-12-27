@@ -1,6 +1,7 @@
 import D5.S0.Rewriting.TypedSKTokenTurn
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Reg.Support.TypedSK.FuelDecision
 
 set_option autoImplicit false
 
@@ -10,6 +11,7 @@ open _root_.Complexity.StackMachine
 open _root_.D5.S0.Rewriting.TypedSKTokenTurn
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
+open _root_.Reg.Support.TypedSK.FuelDecision (fuelDecision fuelDecision_eq)
 open LeanInformationAudit
 
 noncomputable section
@@ -23,30 +25,6 @@ private def actual : Realization readoutSignature :=
 
 private def erased : Realization readoutSignature :=
   realize readoutSignature (fun _ _ _ => none) (fun e => nomatch e)
-
--- Match the kernel computation of Nat.ble in the fuel conditional.
-private def fuelLE : @& Nat → @& Nat → Bool
-  | .zero, _ => true
-  | .succ _, .zero => false
-  | .succ n, .succ m => fuelLE n m
-
-private theorem fuelLE_eq (n m : Nat) : fuelLE n m = Nat.ble n m := by
-  induction n generalizing m with
-  | zero => rfl
-  | succ n ih =>
-    cases m with
-    | zero => rfl
-    | succ m => exact ih m
-
-private theorem fuelLE_reflects (n m : Nat) : (fuelLE n m).Reflects (n ≤ m) := by
-  rw [fuelLE_eq]
-  exact (Nat.decLe n m).reflects_decide
-
-private def fuelDecision (n m : Nat) : Decidable (n ≤ m) :=
-  ⟨fuelLE n m, fuelLE_reflects n m⟩
-
-private theorem fuelDecision_eq (n m : Nat) : fuelDecision n m = Nat.decLe n m :=
-  Subsingleton.elim _ _
 
 private abbrev arena : Arena where
   signature := readoutSignature

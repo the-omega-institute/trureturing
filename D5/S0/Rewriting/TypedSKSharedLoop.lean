@@ -9,6 +9,7 @@
 import D5.S0.Rewriting.TypedSKSharedQuotientData
 import D5.S0.Rewriting.TypedSKLocate
 import D5.S0.Rewriting.TypedSKTokenTurn
+import D5.S0.Computability.BinaryMachine.ControlQuotient
 import D5.S0.Computability.BinaryMachine.StackSimulation
 import D5.S0.Computability.WordNetwork.Simulation
 import Lean.Elab.Tactic.Omega
@@ -20,8 +21,10 @@ set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKSharedLoop
 
-open Complexity (Machine Symbol Tape Instruction)
+open Complexity (Machine Tape)
 open D5.S0.Computability
+open D5.S0.Computability.BinaryMachine.ControlQuotient
+open D5.S0.Computability.BinaryMachine.ControlQuotient.Checked (block join)
 open Complexity.StackMachine (Word)
 
 private abbrev Op := Complexity.StackMachine.Instruction
@@ -248,94 +251,14 @@ def machine : Complexity.StackMachine.Machine where
     else if q.val = 302 then .pop 3 304 303 0
     else .halt (q.val == 303)
 
-/-- A partial domain of original states, a class map and one representative
-per class. Every transition from the domain is closed and agrees with the
-representative after replacing the successor by its class. -/
-structure QuotientTable (m : Machine) where
-  live : Fin (m.states + 1) → Prop
-  image : Fin (m.states + 1) → Fin 3596
-  representative : Fin 3596 → Fin (m.states + 1)
-  startLive : live m.start
-  startZero : image m.start = 0
-  closed : ∀ q, live q → ∀ a, ∀ w d next, m.code q a = .step w d next → live next
-  agrees : ∀ q, live q → ∀ a,
-    (m.code (representative (image q)) a).mapState image = (m.code q a).mapState image
-
-/-- Use the original instruction at the representative, with its successor
-relabeled. This construction leaves both halting decisions and tape actions intact. -/
-def quotientMachine (m : Machine) (table : QuotientTable m) : Machine where
-  states := 3595
-  start := table.image m.start
-  code q a := (m.code (table.representative q) a).mapState table.image
-
-/-- The domain condition is needed only at entry. Every recursive call retains it. -/
-private theorem preserve (m : Machine) (table : QuotientTable m)
-    (fuel : Nat) (q : Fin (m.states + 1)) (t : Tape) (hq : table.live q) :
-    Complexity.run (quotientMachine m table) fuel ⟨table.image q, t⟩ =
-      Complexity.run m fuel ⟨q, t⟩ := by
-  induction fuel generalizing q t with
-  | zero => rfl
-  | succ n ih =>
-    simp only [Complexity.run, quotientMachine, table.agrees q hq]
-    cases hs : m.code q t.read with
-    | halt b => rfl
-    | step w d next =>
-      exact ih next ((t.write w).move d) (table.closed q hq t.read w d next hs)
-
 /-- The complete, uncompressed controller for the five stacks. -/
 def original : Machine := Complexity.StackSimulation.compiledController machine
 
-private def classNumber (q : Fin (original.states + 1)) : Nat :=
-  Nat.shiftRight (classPage (q.val / 128)) (12 * (q.val % 128)) % 4096
-
-private abbrev live (q : Fin (original.states + 1)) : Prop := classNumber q < 3596
-
-private def image (q : Fin (original.states + 1)) : Fin 3596 :=
-  if h : live q then ⟨classNumber q, h⟩ else 0
-
-private def representative (c : Fin 3596) : Fin (original.states + 1) :=
-  let x := Nat.shiftRight (repPage (c.val / 128)) (16 * (c.val % 128)) % 65536
-  ⟨x % (original.states + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩
-
-private def successorOK : Instruction (original.states + 1) → Bool
-  | .halt _ => true
-  | .step _ _ q => decide (live q)
-
-/-- Check the actual controller's instruction, including the decision at a
-halt and all three fields at a move. A representative agrees with itself. -/
-private def edgeOK (q : Fin (original.states + 1)) (a : Symbol) : Bool :=
-  let i := original.code q a
-  successorOK i &&
-    (if q = representative (image q) then true
-     else decide ((original.code (representative (image q)) a).mapState image = i.mapState image))
-
-private def rowOK (n : Nat) : Bool :=
-  if h : n < original.states + 1 then
-    let q : Fin (original.states + 1) := ⟨n, h⟩
-    if live q then
-      edgeOK q .blank && edgeOK q (.bit false) && edgeOK q (.bit true) && edgeOK q .sep
-    else true
-  else false
-
-private def Checked (lo width : Nat) : Prop := ∀ i, i < width → rowOK (lo + i) = true
-
-private theorem block (lo width : Nat)
-    (h : (List.range width).all (fun i => rowOK (lo + i)) = true) : Checked lo width :=
-  fun i hi => List.all_eq_true.mp h i (List.mem_range.mpr hi)
-
-private theorem join (lo left right : Nat)
-    (h₁ : Checked lo left) (h₂ : Checked (lo + left) right) :
-    Checked lo (left + right) := by
-  intro i hi
-  by_cases h : i < left
-  · exact h₁ i h
-  · have eq : lo + i = lo + left + (i - left) := by omega
-    rw [eq]
-    exact h₂ (i - left) (by omega)
+private def candidate : Candidate original 3595 := Candidate.ofPages classPage repPage
 
 -- Divide the kernel checks into bounded intervals. Their union is the
 -- entire original control index space, including the unused product slots.
-private theorem allRows : Checked 0 15256 :=
+private theorem allRows : Checked candidate.rowOK 0 15256 :=
   (join 0 7680 7576
     (join 0 3840 3840
       (join 0 1920 1920
@@ -576,40 +499,10 @@ private theorem allRows : Checked 0 15256 :=
                 (block 15104 128 (by decide +kernel))
                 (block 15232 24 (by decide +kernel)))))))))
 
-private theorem checkedEdge (q : Fin (original.states + 1)) (hq : live q) (a : Symbol) :
-    edgeOK q a = true := by
-  have hi : q.val < 15256 := q.isLt
-  have row := allRows q.val hi
-  simp only [Nat.zero_add, rowOK, dite_eq_left q.isLt, Fin.eta, ite_eq_left hq,
-    Bool.and_eq_true] at row
-  cases a with
-  | blank => exact row.1.1.1
-  | bit b =>
-    cases b
-    · exact row.1.1.2
-    · exact row.1.2
-  | sep => exact row.2
-
 /-- The input data are checked against the original instruction table before
 they are used as a proof-carrying control quotient. -/
-def certificate : QuotientTable original where
-  live := live
-  image := image
-  representative := representative
-  startLive := by decide +kernel
-  startZero := by decide +kernel
-  closed := by
-    intro q hq a w d next hs
-    have h := checkedEdge q hq a
-    simp only [edgeOK, Bool.and_eq_true, hs, successorOK, decide_eq_true_eq] at h
-    exact h.1
-  agrees := by
-    intro q hq a
-    by_cases eq : q = representative (image q)
-    · rw [← eq]
-    · have h := checkedEdge q hq a
-      simp only [edgeOK, Bool.and_eq_true, ite_eq_right eq, decide_eq_true_eq] at h
-      exact h.2
+def certificate : QuotientTable original 3595 :=
+  certify candidate allRows (by decide +kernel) (by decide +kernel)
 
 def compact : Machine := quotientMachine original certificate
 
@@ -667,7 +560,7 @@ theorem loop_run (fuel : Nat) (word : Word) :
       (Complexity.run original fuel (source word)).map
         (fun (b, t) => Sum.inr (b, WordNetwork.encodeTape t)) := by
     have h := WordNetwork.run_encode compact (by decide) fuel ⟨0, (source word).tape⟩
-    have hh := preserve original certificate fuel original.start (source word).tape
+    have hh := run_eq 3595 original certificate fuel original.start (source word).tape
       certificate.startLive
     rw [certificate.startZero] at hh
     have encoded := congrArg (fun o : Option (Bool × Tape) =>
