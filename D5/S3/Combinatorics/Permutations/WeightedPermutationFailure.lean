@@ -118,8 +118,8 @@ private theorem sum_relabel [DecidableEq S] {pivot : S} (e : {i : S // i ≠ piv
 private theorem balanced_failure [DecidableEq S] [Nonempty T] {pivot : S}
     (e : {i : S // i ≠ pivot} ≃ T) (σ : Equiv.Perm S)
     (w b : S → R) (C : S → S → R)
-    (hw : (∑ i : {i : S // i ≠ pivot}, w i) ≤ (Fintype.card T : R) * w pivot)
-    (hC : ∑ m, (C m m - C m (σ m)) ≤ 0) :
+    (hw : ((Fintype.card T : R) * w pivot - ∑ i : {i : S // i ≠ pivot}, w i) *
+      (∑ m, (C m m - C m (σ m))) ≤ 0) :
     ∃ m t, b m + ∑ i, w i * C (relabel e m t i) m ≤
       b (σ m) + ∑ i, w i * C (relabel e m t i) (σ m) := by
   let D (m i : S) := C i m - C i (σ m)
@@ -158,7 +158,7 @@ private theorem balanced_failure [DecidableEq S] [Nonempty T] {pivot : S}
         ring
       _ = (q * w pivot - off) * ∑ m, D m m := by
         simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hb, hd, mul_zero, zero_add]
-      _ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hw) hC
+      _ ≤ 0 := hw
   by_contra! none
   let : Nonempty S := ⟨pivot⟩
   have hpos : 0 < ∑ m, ∑ t, gap m t := by
@@ -211,8 +211,8 @@ private theorem anchor_card_le [DecidableEq I] (x y : I) :
 private theorem anchor_has_failure (a b : I → R) (C : I → I → R) (x : I)
     (S : Finset I) (σ : Equiv.Perm S)
     (ha : ∀ J : Finset I, x ∉ J → J.card = S.card - 1 →
-      ∑ i ∈ J, a i ≤ (J.card : R) * a x)
-    (hC : ∑ m : S, (C m m - C m (σ m)) ≤ 0)
+      ((J.card : R) * a x - ∑ i ∈ J, a i) *
+        (∑ m : S, (C m m - C m (σ m))) ≤ 0)
     [DecidableEq I] {pivot : S} {T : Type*} [Fintype T] [AddGroup T] [Nonempty T]
     (e : {i : S // i ≠ pivot} ≃ T)
     (A : {A : Equiv.Perm I // A x = (pivot : I)}) :
@@ -269,7 +269,8 @@ private theorem anchor_has_failure (a b : I → R) (C : I → I → R) (x : I)
     intro h
     obtain ⟨i, _, hi⟩ := Finset.mem_image.mp h
     exact i.property (Subtype.ext (A.val.symm.injective (hi.trans hx.symm)))
-  have hw : (∑ i : {i : S // i ≠ pivot}, w i) ≤ (Fintype.card T : R) * w pivot := by
+  have hw : ((Fintype.card T : R) * w pivot - ∑ i : {i : S // i ≠ pivot}, w i) *
+      (∑ m : S, (C m m - C m (σ m))) ≤ 0 := by
     have h := ha J hxJ hsize
     rw [hcard] at h
     dsimp [J] at h
@@ -278,7 +279,7 @@ private theorem anchor_has_failure (a b : I → R) (C : I → I → R) (x : I)
     rw [hx]
     exact h
   obtain ⟨m, t, hm⟩ := balanced_failure e σ (fun i : S ↦ w i) b'
-    (fun i k : S ↦ C i k) hw hC
+    (fun i k : S ↦ C i k) hw
   refine ⟨m, t, ?_⟩
   apply (mem_contrastFailures a b C x S σ _).mpr
   refine ⟨m, ?_, ?_⟩
@@ -290,8 +291,8 @@ private theorem balanced_card [DecidableEq I] {T : Type*} [Fintype T] [AddGroup 
     [Nonempty T] (a b : I → R) (C : I → I → R) (x : I) (S : Finset I)
     (σ : Equiv.Perm S)
     (ha : ∀ J : Finset I, x ∉ J → J.card = S.card - 1 →
-      ∑ i ∈ J, a i ≤ (J.card : R) * a x)
-    (hC : ∑ m : S, (C m m - C m (σ m)) ≤ 0)
+      ((J.card : R) * a x - ∑ i ∈ J, a i) *
+        (∑ m : S, (C m m - C m (σ m))) ≤ 0)
     (pivot : S) (e : {i : S // i ≠ pivot} ≃ T) :
     (Fintype.card I - 1).factorial ≤
       Fintype.card T * (contrastFailures a b C x S σ).card := by
@@ -300,7 +301,7 @@ private theorem balanced_card [DecidableEq I] {T : Type*} [Fintype T] [AddGroup 
   let Anchor := {A : Equiv.Perm I // A x = (pivot : I)}
   let ext (m : S) (t : T) : Equiv.Perm I := Equiv.Perm.ofSubtype (relabel e m t)
   have h (A : Anchor) : ∃ m t, A.val.trans (ext m t) ∈ F :=
-    anchor_has_failure a b C x S σ ha hC e A
+    anchor_has_failure a b C x S σ ha e A
   choose m t ht using h
   let encode (A : Anchor) : T × ↥F := (t A, ⟨A.val.trans (ext (m A) (t A)), ht A⟩)
   have value (A : Anchor) :
@@ -321,13 +322,13 @@ private theorem balanced_card [DecidableEq I] {T : Type*} [Fintype T] [AddGroup 
   exact (anchor_card_le x pivot).trans (by
     simpa only [Fintype.card_prod, Fintype.card_coe] using Fintype.card_le_of_injective encode hinj)
 
-/-- The marked diagonal contrast bounds the number of failed comparisons for a row whose weight
-dominates the average weight on every subset of other rows of the requisite size. -/
+/-- The marked diagonal contrast bounds the number of failed comparisons when its product with
+the distinguished row's weight excess is nonpositive on each eligible row subset. -/
 theorem contrast_failure_bound (a b : I → R) (C : I → I → R) (x : I)
     (S : Finset I) (σ : Equiv.Perm S) (hS : 2 ≤ S.card)
     (ha : ∀ J : Finset I, x ∉ J → J.card = S.card - 1 →
-      ∑ i ∈ J, a i ≤ (J.card : R) * a x)
-    (hC : ∑ m : S, (C m m - C m (σ m)) ≤ 0) :
+      ((J.card : R) * a x - ∑ i ∈ J, a i) *
+        (∑ m : S, (C m m - C m (σ m))) ≤ 0) :
     (Fintype.card I - 1).factorial ≤
       (S.card - 1) * (contrastFailures a b C x S σ).card := by
   classical
@@ -339,7 +340,7 @@ theorem contrast_failure_bound (a b : I → R) (C : I → I → R) (x : I)
     rw [Fintype.card_subtype_compl (· = pivot'), Fintype.card_subtype_eq pivot',
       Fintype.card_coe, ZMod.card]
   let e := Fintype.equivOfCardEq hcard
-  simpa only [ZMod.card] using balanced_card a b C x S σ ha hC pivot' e
+  simpa only [ZMod.card] using balanced_card a b C x S σ ha pivot' e
 
 end Count
 
@@ -386,7 +387,7 @@ section Real
 
 variable {I E : Type*} [Fintype I] [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Query-dependent weights given by increasing functions of inner products. -/
+/-- Query-dependent weights given by functions of inner products. -/
 def weights (u : I → E) (g : I → ℝ → ℝ) (x i : I) : ℝ :=
   g x (inner ℝ (u x) (u i))
 
@@ -394,7 +395,7 @@ def weights (u : I → E) (g : I → ℝ → ℝ) (x i : I) : ℝ :=
 /-- Four strict victories on a row-swap pair force positive contrasts in both
 weights and in the common score table. -/
 theorem swap_success (u : I → E) (g : I → ℝ → ℝ) (b C : I → I → ℝ)
-    {x j : I} (hxj : x ≠ j) (hgx : StrictMono (g x)) (hgj : StrictMono (g j))
+    {x j : I} (hxj : x ≠ j) (hgx : Monotone (g x)) (hgj : Monotone (g j))
     (A : Equiv.Perm I) :
     let A' := swapRows x j A
     Wins (weights u g x) (b x) C x A → Wins (weights u g x) (b x) C x A' →
@@ -415,8 +416,8 @@ theorem swap_success (u : I → E) (g : I → ℝ → ℝ) (b C : I → I → �
   · have haj := pos_of_mul_pos_left hpj hc.le
     exact ⟨sub_pos.mp hax, sub_pos.mp haj, by dsimp [contrast] at hc; linarith⟩
   · have haj := neg_of_mul_pos_left hpj hc.le
-    have h₁ := hgx.lt_iff_lt.mp (sub_neg.mp hax)
-    have h₂ := hgj.lt_iff_lt.mp (sub_neg.mp haj)
+    have h₁ := hgx.reflect_lt (sub_neg.mp hax)
+    have h₂ := hgj.reflect_lt (sub_neg.mp haj)
     have hnorm : 0 ≤ inner ℝ (u x - u j) (u x - u j) := real_inner_self_nonneg
     rw [inner_sub_left, inner_sub_right, inner_sub_right] at hnorm
     exfalso
@@ -425,7 +426,7 @@ theorem swap_success (u : I → E) (g : I → ℝ → ℝ) (b C : I → I → �
 /-- With a nonpositive self-weight contrast at the first row, each unordered
 exchange pair forces a failed strict comparison at one of the two queried rows. -/
 theorem pool_failure_bound (u : I → E) (g : I → ℝ → ℝ) (b C : I → I → ℝ)
-    {x j : I} (hxj : x ≠ j) (hgx : StrictMono (g x)) (hgj : StrictMono (g j))
+    {x j : I} (hxj : x ≠ j) (hgx : Monotone (g x)) (hgj : Monotone (g j))
     (hweight : weights u g x x ≤ weights u g x j) (P : Finset (Equiv.Perm I)) :
     (swapPairs x j P).card ≤
       (failureEvents (weights u g) b C

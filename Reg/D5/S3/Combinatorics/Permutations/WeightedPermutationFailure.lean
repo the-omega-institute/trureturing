@@ -39,8 +39,8 @@ private abbrev arena : Arena where
     [IsStrictOrderedRing R] (a b : I → R) (C : I → I → R) (x : I)
     (S : Finset I) (σ : Equiv.Perm S) (_hS : 2 ≤ S.card)
     (_ha : ∀ J : Finset I, x ∉ J → J.card = S.card - 1 →
-      ∑ i ∈ J, a i ≤ (J.card : R) * a x)
-    (_hC : ∑ m : S, (C m m - C m (σ m)) ≤ 0),
+      ((J.card : R) * a x - ∑ i ∈ J, a i) *
+        (∑ m : S, (C m m - C m (σ m))) ≤ 0),
     (Fintype.card I - 1).factorial ≤
       (Q.readout () I S - 1) * (contrastFailures a b C x S σ).card
 
@@ -52,7 +52,7 @@ private theorem bad : ¬ arena.{u,v}.Law rejected.{u} := by
   intro h
   let S : Finset Test.{u} := Finset.univ
   have hsize : 2 ≤ S.card := by simp [S]
-  have ho := h (R := ULift.{v} ℤ) 0 0 0 first S 1 hsize (by simp) (by simp)
+  have ho := h (R := ULift.{v} ℤ) 0 0 0 first S 1 hsize (by simp)
   change (Fintype.card Test.{u} - 1).factorial ≤ (1 - 1) *
     (contrastFailures (R := ULift.{v} ℤ) 0 0 0 first S 1).card at ho
   simp at ho
@@ -91,7 +91,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 10
       functionOperand := false
       stateOperand := none
@@ -117,7 +117,7 @@ private abbrev arena : Arena where
   signature := sig.{u}
   Law Q := ∀ {I : Type u} {E : Type v} [Fintype I] [SeminormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u : I → E) (g : I → ℝ → ℝ) (b C : I → I → ℝ)
-    {x j : I} (_hxj : x ≠ j) (_hgx : StrictMono (g x)) (_hgj : StrictMono (g j))
+    {x j : I} (_hxj : x ≠ j) (_hgx : Monotone (g x)) (_hgj : Monotone (g j))
     (A : Equiv.Perm I),
     let A' := swapRows x j A
     Wins (weights u g x) (b x) C x A → Wins (weights u g x) (b x) C x A' →
@@ -149,7 +149,7 @@ private theorem bad : ¬ arena.{u,v}.Law rejected.{u} := by
   let A : Equiv.Perm Test.{u} := 1
   let g : Test.{u} → ℝ → ℝ := fun _ => id
   let A' := swapRows first second A
-  have ht := h unit.{u,v} g 0 table different strictMono_id strictMono_id A
+  have ht := h unit.{u,v} g 0 table different monotone_id monotone_id A
     (win.{u,v} first A) (win.{u,v} first A') (win.{u,v} second A) (win.{u,v} second A')
   have hC := ht.2.2
   change table first second + table second first < -3 + table second second at hC
@@ -216,7 +216,7 @@ private abbrev arena : Arena where
   signature := sig.{u}
   Law Q := ∀ {I : Type u} {E : Type v} [Fintype I] [SeminormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u : I → E) (g : I → ℝ → ℝ) (b C : I → I → ℝ)
-    {x j : I} (_hxj : x ≠ j) (_hgx : StrictMono (g x)) (_hgj : StrictMono (g j))
+    {x j : I} (_hxj : x ≠ j) (_hgx : Monotone (g x)) (_hgj : Monotone (g j))
     (_hweight : weights u g x x ≤ weights u g x j) (P : Finset (Equiv.Perm I)),
     (Q.readout () ⟨I, x, j⟩ P).card ≤
       (failureEvents (weights u g) b C (by classical exact {x, j}) P).card
@@ -224,7 +224,7 @@ private abbrev arena : Arena where
 private theorem bad : ¬ arena.{u,v}.Law rejected.{u} := by
   intro h
   have ho := h (fun _ : Test.{u} => (0 : EuclideanSpace ℝ Test.{v})) (fun _ => id) 0 0 different
-    strictMono_id strictMono_id (by rfl) ∅
+    monotone_id monotone_id (by rfl) ∅
   change ({∅} : Finset (Finset (Equiv.Perm Test.{u}))).card ≤ _ at ho
   simp [failureEvents] at ho
 
