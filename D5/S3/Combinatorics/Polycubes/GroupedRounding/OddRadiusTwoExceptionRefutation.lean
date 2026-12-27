@@ -7,7 +7,6 @@
    digest: A wall-free rectangle refutes the odd-radius floor with two exceptional patterns. -/
 
 import D5.S3.Combinatorics.Polycubes.ThresholdOddRadiusTick
-import Batteries.Tactic.OpenPrivate
 
 /-! A wall-free rectangle refutes the odd-radius floor with two exceptional patterns. -/
 
@@ -163,62 +162,67 @@ private theorem exact_real : IsGreatest (realScores cover 3 order) (4 : ℝ) := 
     change s ≤ ∑ i : Fin 6, (if i ∈ rows 6 then (1 : ℝ) else -1) * y i at h₆
     linarith [lo 0, lo 1, hi 4, hi 5]
 
-open private cover_oriented_threshold from D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
-
 private def gridInput : Fin 6 → ℤ := ![1,0,1,1,1,1]
 
 private theorem gridInput_lower : ∀ j : Fin 7,
     2 ≤ score (rows j) (fun i => 1 + 2 * gridInput i) := by decide +kernel
 
+private theorem group_label_score (S : Finset (Fin 6)) (hS : S ∈ cover)
+    (y : Finset (Finset (Fin 6)) → ℤ) :
+    (∑ W ∈ groups cover, (if S ∈ W then 1 else -1) * y W) =
+      score S (fun i => y (asGroup i).val) := by
+  rw [← Finset.sum_coe_sort, ← axisGroups.sum_comp]
+  unfold score
+  apply sum_congr rfl
+  intro i _
+  have eq : S ∈ (asGroup i).val ↔ i ∈ S := by simp [asGroup, mask, hS]
+  change (if S ∈ (asGroup i).val then 1 else -1) * y (asGroup i).val = _
+  simp only [eq]
+
 private theorem exact_grid : groupedBest cover 3 order = some 2 := by
-  let members := groupMember order
-  let cap : ↥(groups cover) → ℤ := groupCapacity 3
-  let off := rowOffset cover 3 (fun j => (order j).val)
-  let x (g : ↥(groups cover)) := gridInput (axisGroups.symm g)
-  have xbox (g : ↥(groups cover)) : 0 ≤ x g ∧ x g ≤ cap g := by
-    obtain ⟨i,rfl⟩ := axisGroups.surjective g
-    have hc : cap (axisGroups i) = 1 := cap_eq i
-    rw [hc]
-    simp only [x, Equiv.symm_apply_apply]
-    exact (by decide +kernel : ∀ i, 0 ≤ gridInput i ∧ gridInput i ≤ 1) i
-  have hscore (j : Fin 7) : 2 ≤ originalRows members off x j := by
-    change 2 ≤ originalRows (groupMember order) (rowOffset cover 3 (fun j => (order j).val)) x j
-    rw [exact_score_eq]
-    change 2 ≤ score (rows j) (fun i => 1 + 2 * gridInput (axisGroups.symm (axisGroups i)))
-    simp only [Equiv.symm_apply_apply]
+  classical
+  let y (W : Finset (Finset (Fin 6))) : ℤ :=
+    if h : W ∈ groups cover then 1 + 2 * gridInput (axisGroups.symm ⟨W,h⟩) else 0
+  have value (i : Fin 6) : y (asGroup i).val = 1 + 2 * gridInput i := by
+    change y (axisGroups i).val = _
+    simp [y]
+  have box (W : Finset (Finset (Fin 6))) (hW : W ∈ groups cover) :
+      low cover 3 W ≤ y W ∧ y W ≤ high cover 3 W ∧ (y W - low cover 3 W) % 2 = 0 := by
+    obtain ⟨i, hi⟩ := axisGroups.surjective ⟨W,hW⟩
+    have hv : (asGroup i).val = W := congrArg Subtype.val hi
+    rw [← hv, value]
+    simp only [low, high, axesAt_eq, card_singleton, Nat.cast_one, one_mul]
+    have b := (by decide +kernel : ∀ i, 0 ≤ gridInput i ∧ gridInput i ≤ 1) i
+    norm_num
+    omega
+  have lower : achieves (groupedBest cover 3 order) 2 := by
+    apply (groupedBest_correct cover 3 order complete 2).mpr
+    refine ⟨y, box, fun S hS => ?_⟩
+    rw [group_label_score S hS]
+    simp_rw [value]
+    obtain ⟨j, _, rfl⟩ := mem_image.mp hS
     exact gridInput_lower j
-  have thresholds := cover_oriented_threshold cover 3 order complete
-  obtain ⟨p, hp, hpge⟩ := (thresholds 2).mpr
-    ⟨reflect members cap x, reflect_bounds members cap x xbox, fun j => by
-      change 2 ≤ orientedRow (R := ℤ) members off cap (reflect members cap x) j
-      rw [← orient_exact (R := ℤ)]
-      simp only [Int.cast_id, reflect_involutive]
-      exact hscore j⟩
-  obtain ⟨z, bz, hz⟩ := (thresholds p).mp ⟨p,hp,le_rfl⟩
-  let probe := reflect members cap z
-  have hprobe := reflect_bounds members cap z bz
-  let count (i : Fin 6) : Fin 2 :=
-    ⟨(probe (asGroup i)).toNat, by
-      have h := hprobe (asGroup i)
-      change 0 ≤ probe (asGroup i) ∧ probe (asGroup i) ≤ groupCapacity 3 (asGroup i) at h
-      rw [cap_eq] at h
-      omega⟩
-  have value (i : Fin 6) : ((count i).val : ℤ) = probe (asGroup i) :=
-    Int.toNat_of_nonneg (hprobe (asGroup i)).1
-  obtain ⟨j,bound⟩ := grid_upper count
-  have read := hz j
-  change p ≤ orientedRow (R := ℤ) members off cap z j at read
-  rw [← orient_exact (R := ℤ)] at read
-  simp only [Int.cast_id] at read
-  change p ≤ originalRows (groupMember order) (rowOffset cover 3 (fun j => (order j).val)) probe j at read
-  rw [exact_score_eq] at read
-  change p ≤ score (rows j) (fun i => 1 + 2 * probe (asGroup i)) at read
-  simp_rw [value] at bound
+  obtain ⟨p, hp, hpge⟩ := lower
+  obtain ⟨z, bz, hz⟩ := (groupedBest_correct cover 3 order complete p).mp ⟨p,hp,le_rfl⟩
+  have label (i : Fin 6) : 1 ≤ z (asGroup i).val ∧ z (asGroup i).val ≤ 3 ∧
+      (z (asGroup i).val - 1) % 2 = 0 := by
+    have h := bz (asGroup i).val (asGroup i).property
+    simpa [low, high, axesAt_eq] using h
+  let count (i : Fin 6) : Fin 2 := ⟨((z (asGroup i).val - 1) / 2).toNat, by
+    have h := label i
+    omega⟩
+  have z_eq (i : Fin 6) : 1 + 2 * (count i : ℤ) = z (asGroup i).val := by
+    change 1 + 2 * (((z (asGroup i).val - 1) / 2).toNat : ℤ) = _
+    have h := label i
+    omega
+  obtain ⟨j, bound⟩ := grid_upper count
+  simp_rw [z_eq] at bound
+  have read := hz (rows j) (mem_image_of_mem _ (mem_univ j))
+  rw [group_label_score (rows j) (mem_image_of_mem _ (mem_univ j))] at read
   have le : p ≤ 2 := read.trans bound
   simpa [le_antisymm le hpge] using hp
 
 open CooperativeFillTime ConvexFillRate OrderedFillProbe FillTimePeriodicity OddBoundaryCapacity
-open private rectangleBest_eq from D5.S3.Combinatorics.Polycubes.GroupedFillTick
 
 private def L : Fin 6 → ℕ := fun _ => 1
 private def R : Fin 6 → ℕ := ![2,2,3,3,4,4]
@@ -286,9 +290,13 @@ private theorem rectangle_least_at_three :
     intro S hs
     obtain ⟨U, hU, win⟩ := minimal_inside (winning_pos.mp hs)
     exact ⟨U, (threshold_complete U).mpr win, hU⟩
-  have grid := rectangleBest_eq L R 14 3 e sign_nonempty hk cover order complete subset cov
-  rw [exact_grid] at grid
-  have level := (Option.some.inj grid).symm
+  have thresholds (z : ℤ) :
+      z ≤ gridLevel (signFamily L R 14) sign_nonempty 3 ↔ z ≤ 2 := by
+    rw [compressed_rectangle_scores L R 14 3 e sign_nonempty hk cover z subset cov,
+      ← groupedBest_correct cover 3 order complete, exact_grid]
+    simp [achieves]
+  have level : gridLevel (signFamily L R 14) sign_nonempty 3 = 2 :=
+    le_antisymm ((thresholds _).mp le_rfl) ((thresholds _).mpr le_rfl)
   constructor
   · apply (exact_timing_inequality L R 14 3 48 hk sign_nonempty).mpr
     rw [level, count_axes]
