@@ -196,9 +196,8 @@ esac
         self.backlog.publication_status.side_effect = lambda kind, source: (
             "staged" if kind == "report" and source == self.live else "published")
         schedule.pin_report_phase("backlog")
-        self.outputs.assert_called_with(source=self.old, upload="true")
+        self.outputs.assert_has_calls([call(already_published="true"), call(source=self.old, upload="true")])
         self.backlog.active_compiler_runs.assert_not_called()
-        schedule.require_publication("report", self.old)
         self.backlog.active_compiler_runs.return_value = [self.run_row(2, status="in_progress", conclusion=None)]
         self.backlog.compiler_writer_started.return_value = True
         self.backlog.matching_parent.return_value = self.backlog.active_compiler_runs.return_value[0]
@@ -323,28 +322,6 @@ esac
                     (directory / "report-plan.json").write_text(json.dumps(item))
                     result = subprocess.run(["bash", "-c", command], env=dict(env, LANE=lane))
                     self.assertEqual(result.returncode == 0, valid)
-
-    def test_staged_index_cannot_open_next_phase_or_complete_publication_gate(self):
-        self.backlog.publication_status.return_value = "staged"
-        with self.assertRaisesRegex(ValueError, "staged"):
-            schedule.require_publication("report", self.old)
-        with patch.object(schedule.time, "sleep", side_effect=TimeoutError), self.assertRaises(TimeoutError):
-            schedule.require_compiler_release(self.old)
-        self.outputs.assert_not_called()
-
-    def test_exact_publication_satisfies_carried_report_pin(self):
-        self.backlog.publication_status.return_value = "published"
-        schedule.require_compiler_release(self.old)
-        self.backlog.publication_status.assert_called_once_with("compiler", self.old)
-        self.outputs.assert_called_once_with(ready="true")
-
-    def test_waits_through_pause_until_same_source_publication(self):
-        self.backlog.publication_status.side_effect = ["missing", "missing", "staged", "published"]
-        with patch.object(schedule.time, "sleep", side_effect=lambda _: self.outputs.assert_not_called()) as sleep:
-            schedule.require_compiler_release(self.old)
-        self.assertEqual(sleep.call_count, 3)
-        self.assertEqual(self.backlog.publication_status.call_args_list, [call("compiler", self.old)] * 4)
-        self.outputs.assert_called_once_with(ready="true")
 
     def test_accepted_compiler_parent_has_the_exact_repository_workflow_attempt_and_dispatch_owner(self):
         row = self.run_row(2, status="in_progress", conclusion=None)

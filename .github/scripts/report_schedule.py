@@ -206,24 +206,6 @@ def read_compiler_plan(source, session):
     return plan if current_attempt(run, attempt) else None
 
 
-def require_publication(kind, source):
-    require_first_parent(source)
-    status = backlog.publication_status(kind, source)
-    if status != "published":
-        raise ValueError(f"exact {kind} publication {source} is {status}")
-
-
-def require_compiler_release(source):
-    require_first_parent(source)
-    status = backlog.publication_status("compiler", source)
-    while status in {"missing", "staged"}:
-        time.sleep(60)
-        status = backlog.publication_status("compiler", source)
-    if status != "published":
-        raise ValueError(f"exact compiler publication {source} is {status}")
-    outputs(ready="true")
-
-
 def writer_source(row):
     """False skips this waiter. None refreshes the entire compiler listing."""
     run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
@@ -327,14 +309,5 @@ def pin_report_phase(phase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = parser.add_mutually_exclusive_group(required=True)
-    modes.add_argument("--pin-report-phase", choices=("backlog", "current"))
-    modes.add_argument("--confirm-report", metavar="SOURCE")
-    modes.add_argument("--require-compiler-release", metavar="SOURCE", help="wait for the verified compiler release")
-    args = parser.parse_args()
-    if args.pin_report_phase:
-        pin_report_phase(args.pin_report_phase)
-    elif args.confirm_report:
-        require_publication("report", args.confirm_report)
-    elif args.require_compiler_release:
-        require_compiler_release(args.require_compiler_release)
+    parser.add_argument("--pin-report-phase", choices=("backlog", "current"), required=True)
+    pin_report_phase(parser.parse_args().pin_report_phase)
