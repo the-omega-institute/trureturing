@@ -40,7 +40,7 @@ this variation.
 
 ## Route
 
-For a sufficiently large prime p put P equal to two raised to p minus one.
+For a sufficiently large prime $p$, put $P = 2^{p-1}$.
 The divisor bound with exponent one sixteenth bounds the counts in
 the first P^10 positions by P. Some count b occurs at least P^9 times.
 This exhausts its first P^9 multiples, since every time the count occurs
