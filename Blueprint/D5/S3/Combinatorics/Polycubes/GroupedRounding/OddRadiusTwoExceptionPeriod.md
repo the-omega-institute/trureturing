@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The real-score floor overestimates the earliest tick by one exactly at odd multiples of three for the six-axis rectangle.
+For the fixed six-axis rectangle and odd radii at least three, the real-score floor exceeds the earliest tick by one exactly when three divides the radius.
 
 **Theorem 1.1 (The discrepancy for every odd radius at least three).**
 
