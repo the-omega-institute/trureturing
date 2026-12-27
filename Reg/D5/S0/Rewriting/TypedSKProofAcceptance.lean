@@ -19,7 +19,7 @@ open LeanInformationAudit
 noncomputable section
 
 open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance
-  (checkingTarget normalizingTarget checker_replay)
+  (checkingTarget normalizingTarget checker_replay read_halt)
 open _root_.D5.S0.Rewriting.TypedSKCodec (encodeInput encodeResult)
 
 open _root_.D5.S0.Computability
@@ -108,31 +108,23 @@ private theorem submittedOK :
   apply (replay_iff checkingTarget normalizingTarget context (.var 0) (.atom 0) submitted).mpr
   constructor
   · obtain ⟨tape, halt, code⟩ := checkerResult
-    unfold readRun
     change WordNetwork.run checkingTarget.program submitted.checkingFuel
       (checkingTarget.initial (encodeInput context (.var 0))) =
         some (.inr (true, WordNetwork.encodeTape tape)) at halt
-    rw [halt]
-    change ((match WordNetwork.decodeTape (WordNetwork.encodeTape tape) with
-      | none => Except.error ReadError.unreadableTape
-      | some t => Except.ok (true, t.output)) : Except ReadError (Bool × List Bool)) =
-        Except.ok (true, [true, false, false, false, false])
-    rw [WordNetwork.decode_encode_tape]
-    change Except.ok (true, tape.output) = .ok (true, [true, false, false, false, false])
-    rw [code]
+    have read := read_halt checkingTarget (encodeInput context (.var 0))
+      submitted.checkingFuel true tape halt
+    rw [code] at read
+    exact read
   · obtain ⟨tape, halt, code⟩ := normalizerResult
     have home : normalizingTarget.initial (encodeInput context (.var 0)) =
         TypedSKSharedLoop.load word :=
       (TypedSKTerminal.terminal_run context (.var 0)).1.symm
-    unfold readRun
-    rw [home, show normalizingTarget.program = TypedSKSharedLoop.network from rfl, halt]
-    change ((match WordNetwork.decodeTape (WordNetwork.encodeTape tape) with
-      | none => Except.error ReadError.unreadableTape
-      | some t => Except.ok (true, t.output)) : Except ReadError (Bool × List Bool)) =
-        Except.ok (true, word)
-    rw [WordNetwork.decode_encode_tape]
-    change Except.ok (true, tape.output) = .ok (true, word)
-    rw [code]
+    have read := read_halt normalizingTarget (encodeInput context (.var 0))
+      submitted.evaluationFuel true tape (by
+        rw [home, show normalizingTarget.program = TypedSKSharedLoop.network from rfl]
+        exact halt)
+    rw [code] at read
+    exact read
 
 private theorem fixedSample :
     HasType context (.var 0) (.atom 0) ∧ HasType context submitted.normal (.atom 0) ∧

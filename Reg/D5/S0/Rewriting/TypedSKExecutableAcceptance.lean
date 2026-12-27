@@ -11,7 +11,7 @@ open _root_.D5.S0.Rewriting.TypedSK.Normalization (advance step?)
 open _root_.D5.S0.Computability
 open _root_.D5.S0.Rewriting
 open _root_.D5.S0.Rewriting.TypedSKCodec (Bits encodeInput encodeResult)
-open _root_.D5.S0.Rewriting.TypedSKProofAcceptance (Evidence Failure ReadError readRun)
+open _root_.D5.S0.Rewriting.TypedSKProofAcceptance (Evidence Failure ReadError Target readRun)
 open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
@@ -31,6 +31,94 @@ private theorem approved_evidence :
 
 private theorem insufficient_evidence :
     accept context (.var 0) (.atom 0) emptyEvidence = .error (.checkRun .fuel) := rfl
+
+namespace Halt
+
+private abbrev readoutSignature : Signature :=
+  signature (Σ states : Nat, Σ _ : Target states, Bits)
+    (fun _ => Nat) (fun _ => Except ReadError (Bool × Bits))
+
+private def actual : Realization readoutSignature :=
+  realize readoutSignature (fun _ p fuel => readRun p.2.1 fuel p.2.2) (fun e => nomatch e)
+
+private def exhausted : Realization readoutSignature :=
+  realize readoutSignature (fun _ _ _ => .error .fuel) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := readoutSignature
+  Law O := ∀ {states : Nat} (machine : Target states)
+      (input : Bits) (fuel : Nat) (decision : Bool) (tape : Complexity.Tape),
+    WordNetwork.run machine.program fuel (machine.initial input) =
+      some (.inr (decision, WordNetwork.encodeTape tape)) →
+    O.readout () ⟨states, machine, input⟩ fuel = .ok (decision, tape.output)
+
+private theorem checkerHalt :
+    ∃ fuel tape, WordNetwork.run checkingTarget.program fuel
+      (checkingTarget.initial (encodeInput context (.var 0))) =
+        some (.inr (true, WordNetwork.encodeTape tape)) := by
+  obtain ⟨_, fuel, tape, _, _, _, halt, _, _⟩ :=
+    TypedSKCheckNetwork.checker_network_total (encodeInput context (.var 0))
+  rw [TypedSKCodec.checkInput_encodeInput] at halt
+  exact ⟨fuel, tape, halt⟩
+
+private theorem exhausted_fails : ¬ arena.Law exhausted := by
+  intro law
+  obtain ⟨fuel, tape, halt⟩ := checkerHalt
+  have impossible := law checkingTarget (encodeInput context (.var 0)) fuel true tape halt
+  cases impossible
+
+private theorem actual_depends : ObservationalDependence readoutSignature actual := by
+  intro role
+  cases role
+  obtain ⟨fuel, tape, halt⟩ := checkerHalt
+  refine ⟨⟨4008, checkingTarget, encodeInput context (.var 0)⟩, 0, fuel, ?_⟩
+  intro same
+  have ready := read_halt checkingTarget (encodeInput context (.var 0)) fuel true tape halt
+  have zero : readRun checkingTarget 0 (encodeInput context (.var 0)) = .error .fuel := rfl
+  dsimp only [actual, realize] at same
+  have impossible := zero.symm.trans (same.trans ready)
+  cases impossible
+
+def family : Registration arena (type_of% @read_halt) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@read_halt, exhausted, exhausted_fails⟩
+  sensitivity := sensitivity arena.Law actual exhausted exhausted_fails
+  dependence := actual_depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@read_halt) (Realization readoutSignature) Unit Unit where
+  unitName := `D5.S0.Rewriting.TypedSKExecutableAcceptance.read_halt.audit
+  realizationName := `Reg.D5.S0.Rewriting.TypedSKExecutableAcceptance.Halt.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize readoutSignature (fun _ p fuel => readRun p.2.1 fuel p.2.2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Rewriting.TypedSKExecutableAcceptance
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Halt
 
 namespace Checking
 

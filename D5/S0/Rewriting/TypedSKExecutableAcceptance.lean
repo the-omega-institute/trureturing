@@ -36,7 +36,7 @@ def accept (Γ : List Ty) (t : Term) (a : Ty) (e : Evidence) : Except Failure Un
 private theorem checker_initial (input : Bits) :
     checkingTarget.initial input = WordNetwork.initial TypedSKCheckNetwork.network input := rfl
 
-private theorem read_halt {states : Nat} (machine : Target states)
+theorem read_halt {states : Nat} (machine : Target states)
     (input : Bits) (fuel : Nat) (decision : Bool) (tape : Complexity.Tape)
     (h : WordNetwork.run machine.program fuel (machine.initial input) =
         some (.inr (decision, WordNetwork.encodeTape tape))) :

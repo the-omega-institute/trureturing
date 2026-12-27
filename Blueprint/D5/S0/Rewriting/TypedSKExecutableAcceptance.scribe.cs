@@ -19,6 +19,10 @@ internal sealed class TypedSKExecutableAcceptanceDocument : IScribeDocumentDefin
             Paragraph(Text("The checker reads the canonical bits under the tape head. The normalizer "
                 + "receives those same bits in the first register of its tape. Both replay budgets "
                 + "belong to the supplied evidence.")),
+            Result("read-halt", "read_halt", "Read a complete terminal tape",
+                "If a target halts at the supplied budget on its loaded input with an encoded tape, "
+                + "reading the same target at that budget returns the decision and the tape output. "
+                + "Both halves of the submitted proof use this readback."),
             Result("checker-replay", "checker_replay", "The checker reads the exact annotated type",
                 "A successful read of the complete type code gives the typing judgment. Every typed "
                 + "input produces that read at some finite physical budget."),
