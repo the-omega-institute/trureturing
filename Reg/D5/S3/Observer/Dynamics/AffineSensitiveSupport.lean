@@ -147,7 +147,7 @@ private theorem bad : ¬ arena.{u,v,w}.Law rejected.{u,v,w} := by
   have contra := stable
     swap (by simp [All]) (a := (0 : Index.{u} → Scalar.{v}))
     (b := Function.update 0 (ULift.up true) 1) (by simp [sample])
-  simp [sample, swap, Function.comp_def] at contra
+  simp [sample, swap] at contra
 
 def source : Registration arena.{u,v,w} (type_of% @stable_iff.{u,v,w}) where
   actual := actual
