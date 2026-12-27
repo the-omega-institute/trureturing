@@ -267,7 +267,9 @@ private theorem pop0 (q e z o : Fin 77) (op : traversal.code q = .pop 0 e z o)
         Complexity.StackMachine.set (slots src out labels actions tmp) (0 : Fin 5)
           ((slots src out labels actions tmp (0 : Fin 5)).tail)⟩ =
       run traversal n ⟨branch src e z o, slots (src.tail) out labels actions tmp⟩
-    rw [get0, set0]
+    rw [get0]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨branch src e z o, registers⟩)
+      (set0 src out labels actions tmp src.tail)
 
 private theorem push1 (q : Fin 77) (bit : Bool) (next : Fin 77)
     (op : traversal.code q = .push 1 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -281,7 +283,9 @@ private theorem push1 (q : Fin 77) (bit : Bool) (next : Fin 77)
         Complexity.StackMachine.set (slots src out labels actions tmp) (1 : Fin 5)
           (bit :: (slots src out labels actions tmp (1 : Fin 5)))⟩ =
       run traversal n ⟨next, slots src (bit :: out) labels actions tmp⟩
-    rw [get1, set1]
+    rw [get1]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨next, registers⟩)
+      (set1 src out labels actions tmp (bit :: out))
 
 private theorem pop2 (q e z o : Fin 77) (op : traversal.code q = .pop 2 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -296,7 +300,9 @@ private theorem pop2 (q e z o : Fin 77) (op : traversal.code q = .pop 2 e z o)
         Complexity.StackMachine.set (slots src out labels actions tmp) (2 : Fin 5)
           ((slots src out labels actions tmp (2 : Fin 5)).tail)⟩ =
       run traversal n ⟨branch labels e z o, slots src out (labels.tail) actions tmp⟩
-    rw [get2, set2]
+    rw [get2]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨branch labels e z o, registers⟩)
+      (set2 src out labels actions tmp labels.tail)
 
 private theorem push2 (q : Fin 77) (bit : Bool) (next : Fin 77)
     (op : traversal.code q = .push 2 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -310,7 +316,9 @@ private theorem push2 (q : Fin 77) (bit : Bool) (next : Fin 77)
         Complexity.StackMachine.set (slots src out labels actions tmp) (2 : Fin 5)
           (bit :: (slots src out labels actions tmp (2 : Fin 5)))⟩ =
       run traversal n ⟨next, slots src out (bit :: labels) actions tmp⟩
-    rw [get2, set2]
+    rw [get2]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨next, registers⟩)
+      (set2 src out labels actions tmp (bit :: labels))
 
 private theorem pop3 (q e z o : Fin 77) (op : traversal.code q = .pop 3 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -325,7 +333,9 @@ private theorem pop3 (q e z o : Fin 77) (op : traversal.code q = .pop 3 e z o)
         Complexity.StackMachine.set (slots src out labels actions tmp) (3 : Fin 5)
           ((slots src out labels actions tmp (3 : Fin 5)).tail)⟩ =
       run traversal n ⟨branch actions e z o, slots src out labels (actions.tail) tmp⟩
-    rw [get3, set3]
+    rw [get3]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨branch actions e z o, registers⟩)
+      (set3 src out labels actions tmp actions.tail)
 
 private theorem push3 (q : Fin 77) (bit : Bool) (next : Fin 77)
     (op : traversal.code q = .push 3 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -339,7 +349,9 @@ private theorem push3 (q : Fin 77) (bit : Bool) (next : Fin 77)
         Complexity.StackMachine.set (slots src out labels actions tmp) (3 : Fin 5)
           (bit :: (slots src out labels actions tmp (3 : Fin 5)))⟩ =
       run traversal n ⟨next, slots src out labels (bit :: actions) tmp⟩
-    rw [get3, set3]
+    rw [get3]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨next, registers⟩)
+      (set3 src out labels actions tmp (bit :: actions))
 
 private theorem pop4 (q e z o : Fin 77) (op : traversal.code q = .pop 4 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -354,7 +366,9 @@ private theorem pop4 (q e z o : Fin 77) (op : traversal.code q = .pop 4 e z o)
         Complexity.StackMachine.set (slots src out labels actions tmp) (4 : Fin 5)
           ((slots src out labels actions tmp (4 : Fin 5)).tail)⟩ =
       run traversal n ⟨branch tmp e z o, slots src out labels actions (tmp.tail)⟩
-    rw [get4, set4]
+    rw [get4]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨branch tmp e z o, registers⟩)
+      (set4 src out labels actions tmp tmp.tail)
 
 private theorem push4 (q : Fin 77) (bit : Bool) (next : Fin 77)
     (op : traversal.code q = .push 4 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -368,7 +382,9 @@ private theorem push4 (q : Fin 77) (bit : Bool) (next : Fin 77)
         Complexity.StackMachine.set (slots src out labels actions tmp) (4 : Fin 5)
           (bit :: (slots src out labels actions tmp (4 : Fin 5)))⟩ =
       run traversal n ⟨next, slots src out labels actions (bit :: tmp)⟩
-    rw [get4, set4]
+    rw [get4]
+    exact congrArg (fun registers : Registers 4 => run traversal n ⟨next, registers⟩)
+      (set4 src out labels actions tmp (bit :: tmp))
 
 /-- Skip the argument's unary head while retaining its reducibility bit. -/
 private theorem skipArgument (flag : Bool) (n : Nat) (src out labels actions : Word)
