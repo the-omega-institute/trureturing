@@ -64,7 +64,7 @@ private theorem step_equivalent {a b c : Configuration}
     exact impossible.elim
   | inr d =>
     refine ⟨d, by first | rfl | exact hb, ?_⟩
-    simpa only [hb] using tick
+    simpa only [hb, ConfigEquivalent] using tick
 
 /-- The same finite continuing path exists on equivalent tapes. Each
 configuration agrees at every tape offset, regardless of exterior blanks. -/
@@ -111,7 +111,8 @@ theorem load_synchronized {q h : Nat} (p : Input q h) : Synchronized p (load p) 
   · have ordinary (letters : List (Fin q)) :
         (letters.map (fun a => (a, false))).flatMap (beforeBlock h) = letters.flatMap aData := by
       exact List.flatMap_map _ _ letters
-    have eq : load p = synchronizedConfig p (p.beforeTag.map fun a => (a, false)) p.spacerBlocks := by
+    have eq : load p =
+        synchronizedConfig p (p.beforeTag.map fun a => (a, false)) p.spacerBlocks := by
       simp only [load, synchronizedConfig, dataTape, ordinary]
     rw [← eq]
     exact Complexity.Status.Equivalent.refl biTagReference (.running (load p))
