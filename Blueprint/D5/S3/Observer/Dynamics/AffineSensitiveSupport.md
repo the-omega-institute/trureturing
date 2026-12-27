@@ -4,7 +4,7 @@
 
 Sensitive coordinates determine behavior under coordinatewise affine actions and classify stable readout kernels for monoids containing those actions.
 
-**Theorem 1.1 (One action detects every sensitive difference).**
+**Theorem 1.1 (A one-action witness for each sensitive difference).**
 
 Lean statement: `D5/S3/Observer/Dynamics/AffineSensitiveSupport.action_word_iff`
 
