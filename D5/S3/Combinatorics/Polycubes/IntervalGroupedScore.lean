@@ -930,3 +930,10 @@ theorem grouped_best_eq_residue_max {k m : ℕ}
         (attainment 1 t₁ y₁ s₁ rfl box₁ rows₁)
 
 end D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
+
+namespace D5.S3.Combinatorics.Polycubes
+
+export _root_.D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
+  (interval_height_optimization row_minimum_attained oriented_residue cover_oriented_threshold)
+
+end D5.S3.Combinatorics.Polycubes
