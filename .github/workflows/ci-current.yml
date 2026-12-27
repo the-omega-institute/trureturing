@@ -718,6 +718,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Verify the FILEMAP candidate and fetch the detected base if missing
+        env:
+          EVENT_REVISION: ${{ github.event.pull_request.head.sha || github.event.before }}
+          DETECTED_BASE: ${{ needs.detect.outputs.base }}
+        run: |
+          echo "FILEMAP comparison  event=$GITHUB_EVENT_NAME  base=$DETECTED_BASE  candidate=$GITHUB_SHA"
+          .chrono-harness/bin/chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$EVENT_REVISION" "$DETECTED_BASE" "$RUNNER_TEMP/filemap-changed-paths"
       - uses: actions/setup-dotnet@v6
         if: fromJSON(needs.detect.outputs.hits).filemap
         with:
