@@ -1,0 +1,16 @@
+# Source 40d8073d5a31cb6551066849b67f1058c3958562
+[tools."http:trureturing-compiler-publication"]
+version = "0.1.0-alpha.2.pr.984"
+bin = "trureturing-compiler-publication"
+
+[tools."http:trureturing-compiler-publication".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.2.pr.984/trureturing-compiler-publication-linux-aarch64"
+checksum = "sha256:7746d2b3e2cdaf21247b677b18b5dd7849d2391a35bde299d5885c55afaadccd"
+
+[tools."http:trureturing-compiler-publication".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.2.pr.984/trureturing-compiler-publication-linux-x86_64"
+checksum = "sha256:aa831250ac9022e6ce87fe6c8d0aa2331552ce941af3e81d196fdf3a76dd079c"
+
+[tools."http:trureturing-compiler-publication".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.2.pr.984/trureturing-compiler-publication-macos-aarch64"
+checksum = "sha256:6b24d8eaa9fe2c6d70a82a2e5a78f5bded5b50a34e6a667f8264ffa25ee02868"

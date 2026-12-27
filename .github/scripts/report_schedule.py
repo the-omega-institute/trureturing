@@ -12,8 +12,8 @@ import time
 import zipfile
 
 import report_backlog as backlog
-from report_backlog import (DIGEST, INDEX_SCHEMA, LIVE_RUN_STATES, MAX_INDEX, PREFIX, SHA, _archive_checks, compiler_origin,
-                            named_artifact, outputs, phase_query, pin, positive_id, run_artifacts, session_state, unique_object)
+from report_backlog import (LIVE_RUN_STATES, MAX_INDEX, SHA, _archive_checks, compiler_origin, named_artifact,
+                            outputs, phase_query, pin, positive_id, run_artifacts, session_state, unique_object)
 
 
 def require_first_parent(source):
@@ -66,45 +66,17 @@ def parent_source(run, attempt):
 
 
 def plan_job(run, attempt, jobs, history):
-    if runtime := os.environ.get("TRURETURING_REPORT_PLAN"):
-        rows = [[job["name"], job["run_id"], job["run_attempt"], job.get("conclusion"), job.get("status")]
-                for job in jobs]
-        index = _archive_checks(runtime)("report-plan-job", [run, attempt, history, rows])
-        if index == "wait":
-            return None
-        if index == "ambiguous":
-            raise ValueError("expected a single effective compiler plan job")
-        if type(index) is not int or not 0 <= index < len(jobs):
-            raise ValueError("invalid compiler job selection, different run or later attempt")
-        return jobs[index]
-    # Older publishers do not expose the job and source checks.
-    if history:
-        # A failed-job rerun inherits earlier jobs that were not rerun. Keep
-        # every job tied at the newest attempt so ambiguous plans still fail.
-        newest = {}
-        for job in jobs:
-            job_attempt = positive_id(job["run_attempt"])
-            if job["run_id"] != run or job_attempt > attempt:
-                raise ValueError("compiler jobs belong to a different run or later attempt")
-            name = job["name"]
-            newest[name] = max(newest.get(name, 0), job_attempt)
-        jobs = [job for job in jobs if job["run_attempt"] == newest[job["name"]]]
-    plans = [job for job in jobs if job["name"] in ("publish / plan", "writer / publish / plan")]
-    if len(plans) > 1:
+    runtime = os.environ["TRURETURING_REPORT_PLAN"]
+    rows = [[job["name"], job["run_id"], job["run_attempt"], job.get("conclusion"), job.get("status")]
+            for job in jobs]
+    index = _archive_checks(runtime)("report-plan-job", [run, attempt, history, rows])
+    if index == "wait":
+        return None
+    if index == "ambiguous":
         raise ValueError("expected a single effective compiler plan job")
-    if not plans or plans[0]["conclusion"] != "success":
-        return None
-    job = plans[0]
-    plan_attempt = positive_id(job["run_attempt"])
-    if plan_attempt > attempt or job["run_id"] != run:
-        raise ValueError("compiler plan job belongs to a different run or later attempt")
-    # A failed-job rerun can carry forward a successful plan. Its current
-    # consumer must already be using that plan before reports can adopt it.
-    if plan_attempt < attempt and not any(
-            current["name"] == job["name"].removesuffix("plan") + "coordinate" and current["run_id"] == run
-            and current["run_attempt"] == attempt and current["status"] == "in_progress" for current in jobs):
-        return None
-    return job
+    if type(index) is not int or not 0 <= index < len(jobs):
+        raise ValueError("invalid compiler job selection, different run or later attempt")
+    return jobs[index]
 
 
 def timestamp_us(value):
@@ -124,37 +96,18 @@ def effective_plan_artifact(run, attempt):
     job = plan_job(run, attempt, [job for page in pages for job in page["jobs"]], history)
     if job is None:
         return None
+    runtime = os.environ["TRURETURING_REPORT_SESSION"]
     artifacts = run_artifacts(run)
-    if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
-        candidates = [dict(name=row["name"], id=row["id"], digest=row.get("digest"), expired=row["expired"],
-                           created=timestamp_us(row["created_at"])) for row in artifacts
-                      if row["name"] == f"module-plan-{run}"]
-        result = _archive_checks(runtime)("report-plan-artifact", [
-            run, timestamp_us(job["started_at"]), timestamp_us(job["completed_at"]), candidates])
-        if result == "wait":
-            return None
-        if not isinstance(result, dict):
-            raise ValueError("invalid or expired compiler artifact for the effective plan job")
-        return dict(run=run, attempt=attempt, artifact_id=result["artifact_id"], digest=result["digest"])
-    artifact = named_artifact(artifacts, f"module-plan-{run}")
-    if artifact is None:
+    candidates = [dict(name=row["name"], id=row["id"], digest=row.get("digest"), expired=row["expired"],
+                       created=timestamp_us(row["created_at"])) for row in artifacts
+                  if row["name"] == f"module-plan-{run}"]
+    result = _archive_checks(runtime)("report-plan-artifact", [
+        run, timestamp_us(job["started_at"]), timestamp_us(job["completed_at"]), candidates])
+    if result == "wait":
         return None
-    if not DIGEST.fullmatch(artifact.get("digest") or ""):
-        raise ValueError("compiler plan artifact has no SHA-256 digest")
-    created = datetime.fromisoformat(artifact["created_at"])
-    if not datetime.fromisoformat(job["started_at"]) <= created <= datetime.fromisoformat(job["completed_at"]):
-        raise ValueError("compiler plan artifact was not produced by the effective plan job")
-    return dict(run=run, attempt=attempt, artifact_id=positive_id(artifact["id"]), digest=artifact["digest"])
-
-
-def wait_compiler_plan(run, attempt):
-    while not parent_finished(run, attempt):
-        session = effective_plan_artifact(run, attempt)
-        if session:
-            if not parent_finished(run, attempt):
-                outputs(artifact_id=session["artifact_id"])
-            return
-        time.sleep(20)
+    if not isinstance(result, dict):
+        raise ValueError("invalid or expired compiler artifact for the effective plan job")
+    return dict(run=run, attempt=attempt, artifact_id=result["artifact_id"], digest=result["digest"])
 
 
 def compiler_session(source, saved_run=None):
@@ -178,11 +131,9 @@ def plan_matches(source, plan):
     if not isinstance(plan, dict):
         return False
     dag = isinstance(plan.get("compiler_dag"), dict)
-    if runtime := os.environ.get("TRURETURING_REPORT_PLAN"):
-        metadata = [source, plan.get("schema"), plan.get("source"), plan.get("version"), plan.get("kind"), dag]
-        return _archive_checks(runtime)("report-plan-source", metadata) is True
-    expected = dict(schema=INDEX_SCHEMA, source=source, version=PREFIX + source, kind="compiler")
-    return dag and all(plan.get(key) == value for key, value in expected.items())
+    runtime = os.environ["TRURETURING_REPORT_PLAN"]
+    metadata = [source, plan.get("schema"), plan.get("source"), plan.get("version"), plan.get("kind"), dag]
+    return _archive_checks(runtime)("report-plan-source", metadata) is True
 
 
 def read_compiler_plan(source, session):
@@ -216,35 +167,9 @@ def read_compiler_plan(source, session):
     return plan if current_attempt(run, attempt) else None
 
 
-def require_publication(kind, source):
-    require_first_parent(source)
-    status = backlog.publication_status(kind, source)
-    if status != "published":
-        raise ValueError(f"exact {kind} publication {source} is {status}")
-
-
-def require_compiler_release(source, parent):
-    require_first_parent(source)
-    status = backlog.publication_status("compiler", source)
-    while status in {"missing", "staged"}:
-        time.sleep(60)
-        status = backlog.publication_status("compiler", source)
-    if status != "published":
-        raise ValueError(f"exact compiler publication {source} is {status}")
-    outputs(ready="true")
-
-
 def writer_source(row):
     """False skips this waiter. None refreshes the entire compiler listing."""
     run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
-    if not os.environ.get("TRURETURING_REPORT_PHASE"):
-        # Historical controllers have no phase reader.
-        if attempt == 1:
-            source = backlog.recorded_parent_source(run)
-            if source and current_attempt(run, attempt):
-                return source
-        return parent_source(run, attempt) if backlog.compiler_writer_started(row) else False
-
     observation = [attempt, None, None, None]
     source = None
     while True:
@@ -269,9 +194,7 @@ def writer_source(row):
 def select_report(phase):
     # First drain a started source, including one whose compiler is still live.
     if phase == "backlog":
-        pending = backlog.select_backlog()
-        source = pending["source"] or pending["pending_source"]
-        return source, pending["parent_run"] or None
+        return backlog.select_backlog()
     # Query the service again after the old report's verified promotion. The
     # workflow_run payload identifies the wake, which may be hours old now.
     while candidates := backlog.active_compiler_runs():
@@ -290,12 +213,12 @@ def select_report(phase):
 def observe_compiler(source, parent):
     row = backlog.matching_parent(source, positive_id(parent)) if parent is not None else None
     if live(row):
-        outputs(parent_run=row["id"], parent_attempt=row["run_attempt"], parent_active="true")
+        outputs(parent_run=row["id"])
         return
     status = backlog.publication_status("compiler", source)
     if status in {"missing", "staged"}:
-        hints = dict(parent_run=row["id"], parent_attempt=row["run_attempt"]) if row else {}
-        outputs(cache_source=source, parent_active="false", **hints)
+        hints = dict(parent_run=row["id"]) if row else {}
+        outputs(cache_source=source, **hints)
     elif status != "published":
         raise ValueError(f"exact compiler publication {source} is {status}")
 
@@ -339,28 +262,5 @@ def pin_report_phase(phase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = parser.add_mutually_exclusive_group(required=True)
-    modes.add_argument("--pin-report-phase", choices=("backlog", "current"))
-    modes.add_argument("--confirm-report", metavar="SOURCE")
-    modes.add_argument("--wait-compiler-plan", action="store_true", help="select the effective compiler plan artifact")
-    modes.add_argument("--verify-compiler-parent", action="store_true", help="verify the pinned compiler attempt")
-    modes.add_argument("--require-compiler-release", metavar="SOURCE", help="wait for the verified compiler release")
-    parser.add_argument("--parent-run", type=int)
-    parser.add_argument("--parent-attempt", type=int)
-    args = parser.parse_args()
-    parent = None
-    if args.parent_run is not None or args.parent_attempt is not None:
-        parent = positive_id(args.parent_run), positive_id(args.parent_attempt)
-    if args.wait_compiler_plan or args.verify_compiler_parent:
-        if not parent:
-            parser.error("both parent identifiers are required")
-        if args.wait_compiler_plan:
-            wait_compiler_plan(*parent)
-        else:
-            parent_finished(*parent)
-    elif args.pin_report_phase:
-        pin_report_phase(args.pin_report_phase)
-    elif args.confirm_report:
-        require_publication("report", args.confirm_report)
-    elif args.require_compiler_release:
-        require_compiler_release(args.require_compiler_release, parent)
+    parser.add_argument("--pin-report-phase", choices=("backlog", "current"), required=True)
+    pin_report_phase(parser.parse_args().pin_report_phase)
