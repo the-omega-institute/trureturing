@@ -4,9 +4,7 @@
 
 Half-grid certificates for a two-point score gap above the integer optimum.
 
-At even radius the original row offsets vanish and the root-oriented offsets differ by multiples of four. Round just the two exceptional normalized counts. The other columns form intervals, so an integral interval optimizer attains the optimum on the fixed slice. Each rounded count costs at most one point per row because its coefficient is two or negative two. A smaller total loss would give an integer score above the known grid optimum. Thus both exceptional counts lie exactly halfway between adjacent integers.
-
-Keep those two values fixed and double the counts and offsets of the interval problem. Its right-hand sides and capacities are now integers, so an integral optimizer preserves the doubled score. Halving and undoing the root orientation gives a half-grid certificate. At radius two the doubled count of a group lies between zero and twice the number of axes in the group, so it can be distributed among its axes with each axis taking one of zero, one, and two. This reduces the search for a two-point gap at radius two to finite half-grid feasibility for each fixed cover.
+The shared gap theorem gives a half-grid witness. At radius two the doubled group counts can be split among the axes of each group, with each axis taking a value of zero, one, or two.
 
 **Theorem 1.1 (Half-integral counts attain the threshold at a two-point gap).**
 
@@ -23,6 +21,4 @@ Take a complete nonempty cover order at even radius. Choose two distinct occupie
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionHalfGrid.half_grid_of_two_point_gap`
-- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
-- Dependency: [D5/S3/Combinatorics/Polycubes/IntervalGroupedScore](IntervalGroupedScore.md)
-- Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionGap](GroupedTwoExceptionGap.md)
