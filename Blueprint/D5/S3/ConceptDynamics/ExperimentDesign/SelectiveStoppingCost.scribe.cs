@@ -30,7 +30,7 @@ internal sealed class SelectiveStoppingCostDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("On a finite carrier, the costs may vary across points. For each point, costs are nonnegative and nonincreasing on the allowed interval. Their values lie in an additive commutative monoid with a preorder preserved by addition.")),
-                    Paragraph(Text("When the specified point first stops, every member of its current observation class has received the same stop signal. Members already stopped pay at least what they would pay at this time. Those still active stop now. Every designated survivor must have a different observation. Summing the class costs gives the necessary budget.")),
+                    Paragraph(Text("When the specified point first stops, the rule gives the same stop signal on the whole current observation class. Members already stopped pay at least what they would pay at this time. Those still active stop now. Every designated survivor must have a different observation. Summing the class costs gives the necessary budget.")),
                     Paragraph(Text("Conversely, signal stop only at the separating time and only on that observation class. Every member of the class pays exactly the proposed cost at that time. All other points survive, including every designated survivor. Observations may vary arbitrarily across times."))),
                 DescribeRole.Theorem))));
 }

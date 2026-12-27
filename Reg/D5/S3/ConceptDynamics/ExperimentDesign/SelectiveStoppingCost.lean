@@ -19,25 +19,20 @@ universe u v w
 noncomputable section
 
 set_option linter.checkUnivs false in
-private abbrev Params := Σ C : Type w, AddCommMonoid C
-
-set_option linter.checkUnivs false in
 private abbrev sig := _root_.Reg.Support.UniverseSingleReadout.signature
-  Params.{w} (fun P => P.1) (fun P => P.1)
+  (Type w) id id
 
 private def actual : Realization sig.{w} :=
   realize sig (fun _ _ k => k) (fun e => nomatch e)
 
 private def rejected : Realization sig.{w} :=
-  realize sig (fun _ ⟨C,hC⟩ _ =>
-    let _ : AddCommMonoid C := hC
-    0) (fun e => nomatch e)
+  realize sig (fun _ _ k => Classical.choice ⟨k⟩) (fun e => nomatch e)
 
 open Classical in
 private abbrev arena : Arena where
   signature := sig.{w}
   Law R := ∀ {I : Type u} {Y : ℕ → Type v} {C : Type w}
-    [hC : AddCommMonoid C] [Fintype I] [Preorder C] [AddLeftMono C]
+    [AddCommMonoid C] [Fintype I] [Preorder C] [AddLeftMono C]
     (obs : (t : ℕ) → I → Y t) (L H : ℕ) (i : I) (keep : Set I) (cost : I → ℕ → C)
     (budget : C),
     (∀ p t, L ≤ t → t ≤ H → 0 ≤ cost p t) →
@@ -48,7 +43,7 @@ private abbrev arena : Arena where
       ∑ p, paid cost H p (firstStop obs rule L H p) ≤ budget) ↔
     ∃ t, L ≤ t ∧ t ≤ H ∧ (∀ j ∈ keep, obs t i ≠ obs t j) ∧
       (∑ p ∈ univ.filter (fun p => obs t p = obs t i), cost p t) ≤
-        R.readout () ⟨C,hC⟩ budget)
+        R.readout () C budget)
 
 private theorem rejected_not_law : ¬ arena.{u,v,w}.Law rejected.{w} := by
   classical
@@ -57,8 +52,9 @@ private theorem rejected_not_law : ¬ arena.{u,v,w}.Law rejected.{w} := by
   intro h
   let obs (_ : ℕ) (_ : ULift.{u} Unit) : ULift.{v} Unit := ⟨()⟩
   let i : ULift.{u} Unit := ⟨()⟩
-  let cost (_ : ULift.{u} Unit) (_ : ℕ) : ULift.{w} ℕ := ⟨1⟩
-  let B : ULift.{w} ℕ := ⟨1⟩
+  let z : ULift.{w} ℕ := Classical.choice ⟨⟨0⟩⟩
+  let B : ULift.{w} ℕ := ⟨z.down + 1⟩
+  let cost (_ : ULift.{u} Unit) (_ : ℕ) := B
   have nonnegative : ∀ p t, 0 ≤ t → t ≤ 0 → 0 ≤ cost p t := fun _ _ _ _ => by decide
   have ordered : ∀ p a b, 0 ≤ a → a ≤ b → b ≤ 0 → cost p b ≤ cost p a :=
     fun _ _ _ _ _ _ => le_rfl
@@ -68,7 +64,8 @@ private theorem rejected_not_law : ¬ arena.{u,v,w}.Law rejected.{w} := by
   obtain ⟨t, _, _, _, bad⟩ := (h obs 0 0 i ∅ cost B nonnegative ordered).mp yes
   simp only [obs, cost, filter_const, ite_true, sum_const, card_univ, Fintype.card_ulift,
     Fintype.card_unit, one_nsmul] at bad
-  exact (by decide : ¬ (1 : ℕ) ≤ 0) bad
+  change z.down + 1 ≤ z.down at bad
+  omega
 
 def source : Registration arena.{u,v,w} (type_of% @feasible_iff.{u,v,w}) where
   actual := actual
@@ -79,7 +76,7 @@ def source : Registration arena.{u,v,w} (type_of% @feasible_iff.{u,v,w}) where
   dependence := by
     intro _
     let C := ULift.{w} ℕ
-    refine ⟨⟨C,inferInstance⟩, ⟨0⟩, ⟨1⟩, ?_⟩
+    refine ⟨C, ⟨0⟩, ⟨1⟩, ?_⟩
     change (⟨0⟩ : C) ≠ ⟨1⟩
     decide
 
@@ -104,7 +101,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.ExperimentDesign.SelectiveStoppingCost
     definition := none
-    coordinates := #[2,3]
+    coordinates := #[2]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body",
         "body","body","body","body","body","body","arg","arg","body","arg","arg","arg","arg"]
