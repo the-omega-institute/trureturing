@@ -174,6 +174,7 @@ where
 
 // verus-boundary 0799089fef6940ded6340e6fb01ad95f5b68e5ede2fab65c37da7ec9ba4ee889 Supply the candidate's Git, environment, file and stderr operations and return the checked exit code.
 #[cfg(not(verus_keep_ghost))]
+#[cfg(not(test))]
 fn main() -> std::process::ExitCode {
     use std::{
         env, fs,
@@ -250,4 +251,131 @@ fn main() -> std::process::ExitCode {
         .is_some()
     };
     ExitCode::from(check(changes, read, query, write))
+}
+
+// The sparse detect job builds this file again with --cfg test. The test binary
+// also plays Git on a private PATH, while the guard is the production binary.
+#[cfg(test)]
+use tests::run as main;
+
+#[cfg(test)]
+mod tests {
+    use std::{env, fs, io::Read, os::unix::fs::symlink, path::Path, process::Command};
+
+    fn git() {
+        assert_eq!(env::var("GIT_NO_LAZY_FETCH").unwrap(), "1");
+        assert_eq!(std::io::stdin().read(&mut [0]).unwrap(), 0);
+        let args: Vec<_> = env::args().skip(1).collect();
+        let (operation, expected): (&str, &[&str]) = match args[0].as_str() {
+            "diff" => (
+                "diff",
+                &[
+                    "diff",
+                    "--no-renames",
+                    "--diff-filter=d",
+                    "--name-status",
+                    "--end-of-options",
+                    "base",
+                    "candidate",
+                    "--",
+                    "src/Omega*",
+                    "strict/Omega*",
+                ],
+            ),
+            "ls-tree" => (
+                "tree",
+                &[
+                    "ls-tree",
+                    "--full-tree",
+                    "--name-only",
+                    "--end-of-options",
+                    "candidate",
+                    "--",
+                    "Meta/tools-release.json",
+                ],
+            ),
+            _ => panic!("unexpected Git invocation"),
+        };
+        assert_eq!(args, expected);
+        let mut log = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("calls")
+            .unwrap();
+        use std::io::Write;
+        writeln!(log, "{operation}").unwrap();
+        match env::var(operation).unwrap().as_str() {
+            "write" => println!("A\tsrc/Omega/New.lean"),
+            "present" => println!("Meta/tools-release.json"),
+            "failed" => {
+                eprintln!("query failed");
+                std::process::exit(17);
+            }
+            "" => {}
+            _ => unreachable!(),
+        }
+    }
+
+    struct Scratch(std::path::PathBuf);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    pub fn run() {
+        if Path::new(&env::args_os().next().unwrap()).ends_with("git") {
+            return git();
+        }
+        let guard = env::args_os().nth(1).expect("supply the compiled guard");
+        let dir = env::temp_dir().join(format!("candidate-paths-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let _cleanup = Scratch(dir.clone());
+        symlink(env::current_exe().unwrap(), dir.join("git")).unwrap();
+        let paths = dir.join("paths");
+        let calls = dir.join("calls");
+        let check =
+            |base: &str, reference: &str, diff: &str, tree: &str, code, queries, diagnostic| {
+                fs::write(&calls, []).unwrap();
+                let result = Command::new(&guard)
+                    .current_dir(&dir)
+                    .env_clear()
+                    .env("PATH", &dir)
+                    .env("CI_BASE", "base")
+                    .env("GITHUB_SHA", "candidate")
+                    .env("GITHUB_BASE_REF", base)
+                    .env("GITHUB_REF", reference)
+                    .env("diff", diff)
+                    .env("tree", tree)
+                    .arg(&paths)
+                    .output()
+                    .unwrap();
+                assert_eq!(result.status.code(), Some(code), "{result:?}");
+                assert_eq!(fs::read_to_string(&calls).unwrap(), queries);
+                assert!(result.stdout.is_empty());
+                let error = String::from_utf8(result.stderr).unwrap();
+                assert_eq!(error.is_empty(), code == 0);
+                assert!(error.contains(diagnostic), "{error}");
+            };
+
+        const DIFF: &str = "diff\n";
+        const BOTH: &str = "diff\ntree\n";
+        const DEV: &str = "refs/heads/dev";
+        const PR: &str = "refs/pull/1/merge";
+        check("dev", PR, "write", "", 1, DIFF, "src/Omega/New.lean");
+        check("dev", PR, "failed", "", 2, DIFF, "query failed");
+        check("dev", PR, "", "", 2, DIFF, "Cannot check candidate paths");
+        fs::write(
+            &paths,
+            b"x\nMeta/tools-release.json\0Meta/tools-release.json.bak\0",
+        )
+        .unwrap();
+        check("dev", PR, "", "present", 0, DIFF, "");
+        fs::write(&paths, b"\xff\0Meta/tools-release.json\0").unwrap();
+        check("integration", PR, "", "present", 0, DIFF, "");
+        check("dev", PR, "", "present", 1, BOTH, "has been retired");
+        check("", DEV, "", "present", 1, BOTH, "has been retired");
+        check("", DEV, "", "failed", 2, BOTH, "query failed");
+        check("", DEV, "", "", 0, BOTH, "");
+    }
 }

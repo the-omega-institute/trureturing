@@ -67,6 +67,8 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: |
           rustc --edition=2021 .github/scripts/candidate_paths.rs -o "$RUNNER_TEMP/candidate-paths"
+          rustc --edition=2021 --cfg test -A dead_code .github/scripts/candidate_paths.rs -o "$RUNNER_TEMP/test-paths"
+          "$RUNNER_TEMP/test-paths" "$RUNNER_TEMP/candidate-paths"
           "$RUNNER_TEMP/candidate-paths" "$RUNNER_TEMP/changed-paths"
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
