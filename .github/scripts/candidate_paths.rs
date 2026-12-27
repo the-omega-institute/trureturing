@@ -44,20 +44,19 @@ spec fn selected(base: Seq<u8>, reference: Seq<u8>, paths: Seq<u8>) -> bool {
 
 // A changed path occupies a whole NUL-delimited record, including a last
 // record that ends at EOF. Paths need not be UTF-8.
-#[cfg_attr(verus_keep_ghost, verus_spec(check =>
-    ensures check == selected(base@, reference@, paths@)
-))]
-fn needs_pin(base: &[u8], reference: &[u8], paths: &[u8]) -> bool {
-    if !equal(base, b"dev") && !equal(reference, b"refs/heads/dev") {
-        return false;
+#[cfg_attr(verus_keep_ghost, verus_spec(found =>
+    ensures match found {
+        Some(i) => pin_at(paths@, i as int),
+        None => forall|j: int| 0 <= j < paths@.len() ==> !pin_at(paths@, j),
     }
+))]
+fn find_pin(paths: &[u8]) -> Option<usize> {
     let pin = b"Meta/tools-release.json";
     let mut i = 0;
     #[cfg_attr(verus_keep_ghost, verus_spec(
         invariant
             i <= paths.len(),
             pin@ == b"Meta/tools-release.json"@,
-            base@ == b"dev"@ || reference@ == b"refs/heads/dev"@,
             forall|j: int| 0 <= j < i ==> !pin_at(paths@, j),
         decreases paths.len() - i
     ))]
@@ -65,14 +64,19 @@ fn needs_pin(base: &[u8], reference: &[u8], paths: &[u8]) -> bool {
         if (i == 0 || paths[i - 1] == 0) && paths.len() - i >= pin.len() {
             let end = i + pin.len();
             if (end == paths.len() || paths[end] == 0) && equal(&paths[i..end], pin) {
-                #[cfg(verus_keep_ghost)]
-                proof! { assert(pin_at(paths.view(), i as int)); }
-                return true;
+                return Some(i);
             }
         }
         i += 1;
     }
-    false
+    None
+}
+
+#[cfg_attr(verus_keep_ghost, verus_spec(check =>
+    ensures check == selected(base@, reference@, paths@)
+))]
+fn needs_pin(base: &[u8], reference: &[u8], paths: &[u8]) -> bool {
+    (equal(base, b"dev") || equal(reference, b"refs/heads/dev")) && find_pin(paths).is_some()
 }
 
 const OMEGA: &str =
