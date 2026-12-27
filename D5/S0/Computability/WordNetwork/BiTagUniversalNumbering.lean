@@ -116,7 +116,7 @@ def LabelList.numberedMachine {Q : Type} [DecidableEq Q] {M : Source NativeAlpha
 
 theorem LabelList.starts_exactly {Q : Type} [DecidableEq Q] {M : Source NativeAlphabet Q}
     {start : Q} (S : LabelList M start) : S.states.get S.numberedStart = start :=
-  indexOf_reads _ _ _
+  indexOf_reads S.states start S.starts
 
 theorem LabelList.step_exactly {Q : Type} [DecidableEq Q] {M : Source NativeAlphabet Q}
     {start : Q} (S : LabelList M start) (i : Fin S.states.length) (a : NativeAlphabet) :
