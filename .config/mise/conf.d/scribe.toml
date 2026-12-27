@@ -1,6 +1,6 @@
 [tools."http:trureturing-scribe"]
-version = "0.1.0-alpha.4.pr.243"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/v0.1.0-alpha.4.pr.243/trureturing-scribe.tar.gz"
-checksum = "sha256:87080a76d072a6a5e5c5e7fdf495964c12c2971aa52d018241fbad47f74ad053"
+version = "0.1.0-alpha.6.pr.323"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/v0.1.0-alpha.6.pr.323/trureturing-scribe.tar.gz"
+checksum = "sha256:edd6a75a1895c64bab1160ac4bec76258f36bd164f0eec2ba39fae1b2269d057"
 strip_components = 1
 bin_path = "bin"

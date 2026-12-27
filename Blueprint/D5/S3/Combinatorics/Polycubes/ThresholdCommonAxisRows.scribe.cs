@@ -38,6 +38,7 @@ internal sealed class ThresholdCommonAxisRowsDocument : IScribeDocumentDefinitio
                         "winning subset of the larger row or a third minimal winner that retains the common axis by " +
                         "the pair-cost minimum and is incomparable with both given rows."))), DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdCoveringExchanges")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdComplementRows")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber")),

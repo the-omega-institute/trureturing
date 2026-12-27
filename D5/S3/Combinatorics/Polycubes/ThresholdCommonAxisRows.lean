@@ -6,7 +6,7 @@
    utility: none
    digest: Two covering threshold anchors with a common axis exclude opposite parity minima. -/
 
-import D5.S3.Combinatorics.Polycubes.ThresholdComplementRows
+import D5.S3.Combinatorics.Polycubes.ThresholdCoveringExchanges
 
 set_option autoImplicit false
 
@@ -18,14 +18,6 @@ open ThresholdComplementRows
 
 private def weight {k : ℕ} (w : Fin k → ℕ) (S : Finset (Fin k)) :=
   ∑ i ∈ S, w i
-
-private theorem wins_with_disjoint_core {k : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    {K S : Finset (Fin k)} (apart : Disjoint K S) :
-    winning w (q - weight w K) S ↔ winning w q (K ∪ S) := by
-  unfold winning
-  rw [sum_union apart]
-  change (q - weight w K ≤ weight w S) ↔ q ≤ weight w K + weight w S
-  omega
 
 private theorem absent_core_replacement_cannot_win {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
@@ -89,21 +81,6 @@ private theorem no_three_axis_winner_of_four_axis_optimum {k r : ℕ}
     omega
   · rw [h, Nat.mul_two] at cost
     omega
-
-private theorem reduced_triple_lifts {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    (width : k = r + 6) (positive : 1 ≤ r)
-    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → k + r ≤ carrierCost r S T)
-    {A S : Finset (Fin k)} (mA : minimalWinner w q A) (sizeA : A.card = 4)
-    {t : Fin k} (tS : t ∉ S) (sizeS : S.card = 3) (win : winning w (q - w t) S) :
-    minimalWinner w q (insert t S) := by
-  classical
-  have apart : Disjoint ({t} : Finset (Fin k)) S := disjoint_singleton_left.mpr tS
-  have size : (insert t S).card = 4 := by rw [card_insert_of_notMem tS, sizeS]
-  have win_original := (wins_with_disjoint_core (w := w) (q := q) apart).mp
-    (by simpa [weight] using win)
-  refine ⟨by simpa using win_original, fun R sub => ?_⟩
-  have less := card_lt_card sub
-  exact no_three_axis_winner_of_four_axis_optimum width positive minimum mA sizeA (by omega)
 
 private theorem lifted_small_anchor_incomparable {k : ℕ} {w : Fin k → ℕ} {q : ℕ}
     {B D S : Finset (Fin k)} {z t a : Fin k}
@@ -273,158 +250,20 @@ private theorem lifted_small_anchor_blocks_large_companion {k n r : ℕ}
   simp only [card_singleton] at inner
   omega
 
-private theorem shared_core_comparison_iff {k : ℕ} {B S T : Finset (Fin k)} {z : Fin k}
-    (zB : z ∈ B) (zT : z ∉ T) :
-    towardComplement B (insert z S) (insert z T) ↔ towardComplement B S T := by
-  have outside : z ∉ T ∩ B := fun mem => zT (mem_inter.mp mem).1
-  unfold towardComplement
-  simp only [insert_inter_of_mem zB, insert_sdiff_of_mem _ zB, insert_subset_insert_iff outside]
-
-private theorem shared_core_triple_exchange {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    (rows : Fin (n + 1) → Finset (Fin k))
-    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
-    (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    (width : k = r + 6) (positive : 1 ≤ r)
-    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
-      k + r ≤ carrierCost r S T)
-    {B D A C W : Finset (Fin k)} {z : Fin k}
-    (core : B ∩ D = {z}) (cover : B ∪ D = univ) (bNe : B ≠ D)
-    (minB : minimalWinner w q B) (minD : minimalWinner w q D)
-    (zA : z ∉ A) (zC : z ∉ C) (zW : z ∉ W)
-    (sizeA : A.card = 3) (sizeW : W.card = 3)
-    (minA : minimalWinner w q (insert z A)) (minC : minimalWinner w q (insert z C))
-    (winW : winning w (q - w z) W)
-    (ac : ¬ towardComplement B A C) (ca : ¬ towardComplement B C A)
-    (aw : ¬ towardComplement B A W) (wa : ¬ towardComplement B W A)
-    (cw : ¬ towardComplement B C W) (wc : ¬ towardComplement B W C) : False := by
-  classical
-  have zCore : z ∈ B ∩ D := by rw [core]; simp
-  have zB := (mem_inter.mp zCore).1
-  have fullA : (insert z A).card = 4 := by rw [card_insert_of_notMem zA,sizeA]
-  have minW := reduced_triple_lifts width positive minimum minA fullA zW sizeW winW
-  have act := ac ∘ (shared_core_comparison_iff zB zC).mp
-  have cat := ca ∘ (shared_core_comparison_iff zB zA).mp
-  have awt := aw ∘ (shared_core_comparison_iff zB zW).mp
-  have wat := wa ∘ (shared_core_comparison_iff zB zA).mp
-  have cwt := cw ∘ (shared_core_comparison_iff zB zW).mp
-  have wct := wc ∘ (shared_core_comparison_iff zB zC).mp
-  apply covering_anchors_avoid_three_incomparable rows complete bound minB minD cover bNe
-    ![insert z A, insert z C, insert z W]
-  · intro i
-    fin_cases i <;> first | exact minA | exact minC | exact minW
-  · intro i
-    rw [core]
-    apply singleton_subset_iff.mpr
-    fin_cases i <;> simp
-  · intro i j ne
-    fin_cases i <;> fin_cases j <;> first
-      | exact (ne rfl).elim
-      | exact act | exact cat | exact awt | exact wat | exact cwt | exact wct
-
-private theorem mixed_core_replacement {k r : ℕ} {w : Fin k → ℕ} {q : ℕ}
-    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
-      k + r ≤ carrierCost r S T)
-    {B D : Finset (Fin k)} {z t x c d : Fin k}
-    (core : B ∩ D = {z})
-    (minB : minimalWinner w q B) (minD : minimalWinner w q D)
-    (minC : minimalWinner w q ({z,t,x,c} : Finset (Fin k)))
-    (tB : t ∈ B) (xB : x ∈ B) (dD : d ∈ D)
-    (dB : d ∉ B)
-    (zt : z ≠ t) (zx : z ≠ x) (tx : t ≠ x) (dc : d ≠ c)
-    (loss : w z + w t + w x + w d < q) :
-    ∃ W, minimalWinner w q W ∧ z ∈ W ∧ t ∉ W ∧
-      ∃ u ∈ W, u ∈ B ∧ u ≠ z ∧ u ≠ t ∧ u ≠ x := by
-  classical
-  have zB : z ∈ B := by
-    have h : z ∈ B ∩ D := by rw [core]; exact mem_singleton_self z
-    exact (mem_inter.mp h).1
-  let R := ((B.erase z).erase t).erase x
-  let S := D.erase d
-  have disj : Disjoint S R := by
-    apply disjoint_left.mpr
-    intro i iS iR
-    have ir : i ∈ B ∧ i ≠ z ∧ i ≠ t ∧ i ≠ x := by
-      simpa [R, mem_erase, and_assoc, and_left_comm, and_comm] using iR
-    have common := mem_inter.mpr ⟨ir.1, mem_of_mem_erase iS⟩
-    rw [core] at common
-    exact ir.2.1 (mem_singleton.mp common)
-  have splitB : weight w R + w x + w t + w z = weight w B := by
-    unfold R weight
-    rw [sum_erase_add _ w (by simp [mem_erase, zx.symm, tx.symm, xB]),
-      sum_erase_add _ w (by simp [mem_erase, zt.symm, tB]), sum_erase_add _ w zB]
-  have splitD : weight w S + w d = weight w D := sum_erase_add _ w dD
-  have winB : q ≤ weight w B := minB.1
-  have winD : q ≤ weight w D := minD.1
-  have win : winning w q (S ∪ R) := by
-    change q ≤ ∑ i ∈ S ∪ R, w i
-    rw [sum_union disj]
-    change q ≤ weight w S + weight w R
-    omega
-  obtain ⟨W, sub, minW⟩ := minimal_inside win
-  have tD : t ∉ D := by
-    intro ht
-    have common := mem_inter.mpr ⟨tB, ht⟩
-    rw [core] at common
-    exact zt (mem_singleton.mp common).symm
-  have xD : x ∉ D := by
-    intro hx
-    have common := mem_inter.mpr ⟨xB, hx⟩
-    rw [core] at common
-    exact zx (mem_singleton.mp common).symm
-  have nott : t ∉ W := by
-    intro ht
-    rcases mem_union.mp (sub ht) with hS | hR
-    · exact tD (mem_of_mem_erase hS)
-    · simpa [R, mem_erase] using hR
-  have missing : d ∉ (S ∪ R) ∪ ({z,t,x,c} : Finset (Fin k)) := by
-    have dz : d ≠ z := fun h => dB (h.symm ▸ zB)
-    have dt : d ≠ t := fun h => dB (h.symm ▸ tB)
-    have dx : d ≠ x := fun h => dB (h.symm ▸ xB)
-    simp [R, S, dz, dt, dx, dc, dB]
-  have overlap : (((S ∪ R).erase z) ∩ ({z,t,x,c} : Finset (Fin k))).card ≤ 1 := by
-    have only : ((S ∪ R).erase z) ∩ ({z,t,x,c} : Finset (Fin k)) ⊆ {c} := by
-      intro i hi
-      obtain ⟨inReplacement, inC⟩ := mem_inter.mp hi
-      obtain ⟨neZ, inUnion⟩ := mem_erase.mp inReplacement
-      simp only [mem_insert, mem_singleton] at inC ⊢
-      rcases inC with rfl | rfl | rfl | eq
-      · exact (neZ rfl).elim
-      · exact (by simpa [R, S, tD] using inUnion : False).elim
-      · exact (by simpa [R, S, xD] using inUnion : False).elim
-      · exact eq
-    simpa using card_le_card only
-  have zW := replacement_minimum_retains_core minimum minC sub minW missing overlap
-  obtain ⟨u, uW, uR⟩ : ∃ u ∈ W, u ∈ R := by
-    by_contra! none
-    have inS : W ⊆ S := fun j hj => (mem_union.mp (sub hj)).resolve_right (none j hj)
-    exact minD.2 W (inS.trans_ssubset (erase_ssubset dD)) minW.1
-  have all : u ∈ B ∧ u ≠ z ∧ u ≠ t ∧ u ≠ x := by
-    simpa [R, mem_erase, and_assoc, and_left_comm, and_comm] using uR
-  exact ⟨W, minW, zW, nott, u, uW, all⟩
-
-private theorem against_inside {k : ℕ} {B S T : Finset (Fin k)} {i : Fin k}
-    (inB : i ∈ B) (inT : i ∈ T) (outS : i ∉ S) : ¬ towardComplement B S T :=
-  fun h => outS (mem_inter.mp (h.1 (mem_inter.mpr ⟨inT, inB⟩))).1
-
-private theorem against_outside {k : ℕ} {B S T : Finset (Fin k)} {i : Fin k}
-    (outB : i ∉ B) (inS : i ∈ S) (outT : i ∉ T) : ¬ towardComplement B S T :=
-  fun h => outT (mem_sdiff.mp (h.2 (mem_sdiff.mpr ⟨inS, outB⟩))).1
-
 private theorem mixed_core_triples_obstruction {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
     (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
     (bound : ∀ j, (changes (fun i c => decide (c ∈ rows i)) j).card ≤ 2)
-    (width : k = r + 6) (positive : 1 ≤ r)
     (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T →
       k + r ≤ carrierCost r S T)
     {B D : Finset (Fin k)} {z t x a b c d : Fin k}
-    (core : B ∩ D = {z}) (cover : B ∪ D = univ) (bNe : B ≠ D)
+    (core : B ∩ D = {z}) (cover : B ∪ D = univ)
     (minB : minimalWinner w q B) (minD : minimalWinner w q D)
     (minA : minimalWinner w q ({z,t,a,b} : Finset (Fin k)))
     (minC : minimalWinner w q ({z,t,x,c} : Finset (Fin k)))
     (tB : t ∈ B) (xB : x ∈ B) (dD : d ∈ D)
     (aB : a ∉ B) (bB : b ∉ B) (cB : c ∉ B) (dB : d ∉ B)
-    (zt : z ≠ t) (zx : z ≠ x) (tx : t ≠ x) (ab : a ≠ b)
+    (zt : z ≠ t) (zx : z ≠ x) (tx : t ≠ x)
     (ac : a ≠ c) (bc : b ≠ c) (da : d ≠ a) (db : d ≠ b) (dc : d ≠ c) :
     False := by
   classical
@@ -444,67 +283,22 @@ private theorem mixed_core_triples_obstruction {k n r : ℕ} {w : Fin k → ℕ}
   have xd : x ≠ d := fun e => dB (e ▸ xB)
   let A : Finset (Fin k) := {z,t,a,b}
   let C : Finset (Fin k) := {z,t,x,c}
-  have sizeA : A.card = 4 := by
-    rw [card_insert_of_notMem (by simp [zt,za,zb]), card_insert_of_notMem (by simp [ta,tb]),
-      card_pair ab]
-  have nAC : ¬ towardComplement B A C :=
-    against_outside (i := a) aB (by simp [A]) (by simp [C,za.symm,ta.symm,xa.symm,ac])
-  have nCA : ¬ towardComplement B C A :=
-    against_outside (i := c) cB (by simp [C]) (by simp [A,zc.symm,tc.symm,ac.symm,bc.symm])
-  have three (W : Finset (Fin k)) (minW : minimalWinner w q W) (zW : z ∈ W)
-      (aw : ¬ towardComplement B A W) (wa : ¬ towardComplement B W A)
-      (cw : ¬ towardComplement B C W) (wc : ¬ towardComplement B W C) : False := by
-    apply covering_anchors_avoid_three_incomparable rows complete bound minB minD cover bNe ![A,C,W]
-    · intro i
-      fin_cases i <;> first | exact minA | exact minC | exact minW
-    · intro i
-      rw [core]
-      apply singleton_subset_iff.mpr
-      fin_cases i <;> simp [A,C,zW]
-    · intro i j ne
-      fin_cases i <;> fin_cases j <;> first
-        | exact (ne rfl).elim
-        | exact nAC | exact nCA | exact aw | exact wa | exact cw | exact wc
-  by_cases cross : q ≤ w z + w t + w x + w d
-  · let W : Finset (Fin k) := {z,t,x,d}
-    have sizeW : W.card = 4 := by
-      rw [card_insert_of_notMem (by simp [zt,zx,zd]), card_insert_of_notMem (by simp [tx,td]),
-        card_pair xd]
-    have minW : minimalWinner w q W := by
-      refine ⟨?_, fun S proper => no_three_axis_winner_of_four_axis_optimum width positive
-        minimum minA sizeA (by have lt := card_lt_card proper; omega)⟩
-      change q ≤ weight w W
-      unfold W weight
-      rw [sum_insert (by simp [zt,zx,zd]), sum_insert (by simp [tx,td]),
-        sum_insert (by simp [xd]), sum_singleton]
-      omega
-    exact three W minW (by simp [W])
-      (against_outside (i := a) aB (by simp [A]) (by simp [W,za.symm,ta.symm,xa.symm,da.symm]))
-      (against_outside (i := d) dB (by simp [W]) (by simp [A,zd.symm,td.symm,da,db]))
-      (against_outside (i := c) cB (by simp [C]) (by simp [W,zc.symm,tc.symm,xc.symm,dc.symm]))
-      (against_outside (i := d) dB (by simp [W]) (by simp [C,zd.symm,td.symm,xd.symm,dc]))
-  · obtain ⟨W,minW,zW,tW,u,uW,uB,uz,ut,ux⟩ := mixed_core_replacement minimum core minB
-      minD minC tB xB dD dB zt zx tx dc (Nat.lt_of_not_ge cross)
-    have ua : u ≠ a := fun e => aB (e ▸ uB)
-    have ub : u ≠ b := fun e => bB (e ▸ uB)
-    have uc : u ≠ c := fun e => cB (e ▸ uB)
-    exact three W minW zW
-      (against_inside (i := u) uB uW (by simp [A,uz,ut,ua,ub]))
-      (against_inside (i := t) tB (by simp [A]) tW)
-      (against_inside (i := u) uB uW (by simp [C,uz,ut,ux,uc]))
-      (against_inside (i := t) tB (by simp [C]) tW)
-
-private theorem anchor_comparison_eq_of_equal_sizes {k : ℕ} {B S T : Finset (Fin k)}
-    (inside : (S ∩ B).card = (T ∩ B).card) (outside : (S \ B).card = (T \ B).card)
-    (compare : towardComplement B S T) : S = T := by
-  have sameInside : T ∩ B = S ∩ B := eq_of_subset_of_card_le compare.1 inside.le
-  have sameOutside : S \ B = T \ B := eq_of_subset_of_card_le compare.2 outside.ge
-  ext j
-  by_cases hB : j ∈ B
-  · have h := Finset.ext_iff.mp sameInside j
-    simpa [mem_inter, hB] using h.symm
-  · have h := Finset.ext_iff.mp sameOutside j
-    simpa [mem_sdiff, hB] using h
+  have shared : A ∩ C = ({z,t} : Finset (Fin k)) := by
+    ext i
+    simp only [A,C,mem_inter,mem_insert,mem_singleton]
+    grind
+  have face : A ∩ B = ({z,t} : Finset (Fin k)) := by
+    ext i
+    simp only [A,mem_inter,mem_insert,mem_singleton]
+    grind
+  have outside : C \ B = {c} := by
+    ext i
+    simp only [C,mem_sdiff,mem_insert,mem_singleton]
+    grind
+  exact ThresholdCoveringExchanges.single_outside_axis_exchange_excluded rows complete bound
+    minA minB minC minD (t := t) core cover (by simp) (by simp [zt.symm]) shared face
+    (Or.inr (by rw [pair_comm])) outside dD (by simp [A,zd.symm,td.symm,da,db])
+    (by simp [C,zd.symm,td.symm,xd.symm,dc]) (fun _ => by simpa using minimum)
 
 private theorem same_core_triples_obstruction {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
     (rows : Fin (n + 1) → Finset (Fin k))
@@ -518,7 +312,7 @@ private theorem same_core_triples_obstruction {k n r : ℕ} {w : Fin k → ℕ} 
     (minB : minimalWinner w q B) (minD : minimalWinner w q D)
     (minA : minimalWinner w q (insert z ({t,a,b} : Finset (Fin k))))
     (minC : minimalWinner w q (insert z ({t,c,d} : Finset (Fin k))))
-    (sameClass : a ∈ B ↔ c ∈ B) (bB : b ∉ B) (dB : d ∉ B)
+    (tB : t ∈ B) (sameClass : a ∈ B ↔ c ∈ B) (bB : b ∉ B) (dB : d ∉ B)
     (distinct : Function.Injective (![z,t,a,b,c,d] : Fin 6 → Fin k)) : False := by
   classical
   have neq {i j : Fin 6} (h : i ≠ j) : (![z,t,a,b,c,d] : Fin 6 → Fin k) i ≠
@@ -538,101 +332,44 @@ private theorem same_core_triples_obstruction {k n r : ℕ} {w : Fin k → ℕ} 
   have bc : b ≠ c := neq (i := 3) (j := 4) (by decide)
   have bd : b ≠ d := neq (i := 3) (j := 5) (by decide)
   have cd : c ≠ d := neq (i := 4) (j := 5) (by decide)
-  let A : Finset (Fin k) := {t,a,b}
-  let C : Finset (Fin k) := {t,c,d}
-  have zA : z ∉ A := by simp [A,zt,za,zb]
-  have zC : z ∉ C := by simp [C,zt,zc,zd]
-  have tripleCard {i j : Fin k} (ti : t ≠ i) (tj : t ≠ j) (ij : i ≠ j) :
-      ({t,i,j} : Finset (Fin k)).card = 3 := by
-    rw [card_insert_of_notMem (by simp [ti,tj]), card_pair ij]
-  have insideEq {i j p s : Fin k} (ti : t ≠ i) (tp : t ≠ p)
-      (jB : j ∉ B) (sB : s ∉ B) (same : i ∈ B ↔ p ∈ B) :
-      (({t,i,j} : Finset (Fin k)) ∩ B).card = (({t,p,s} : Finset (Fin k)) ∩ B).card := by
-    have inter {i j : Fin k} (jB : j ∉ B) :
-        ({t,i,j} : Finset (Fin k)) ∩ B = ({t,i} : Finset (Fin k)) ∩ B := by
-      ext x
-      simp only [mem_inter, mem_insert, mem_singleton]
-      constructor
-      · rintro ⟨rfl | rfl | rfl, hx⟩
-        · exact ⟨Or.inl rfl, hx⟩
-        · exact ⟨Or.inr rfl, hx⟩
-        · exact (jB hx).elim
-      · rintro ⟨h, hx⟩
-        exact ⟨h.imp id Or.inl, hx⟩
-    rw [inter jB, inter sB]
-    by_cases tB : t ∈ B <;> by_cases iB : i ∈ B
-    · have pB := same.mp iB
-      rw [insert_inter_of_mem tB, singleton_inter_of_mem iB,
-        insert_inter_of_mem tB, singleton_inter_of_mem pB, card_pair ti, card_pair tp]
-    · have pB := fun h => iB (same.mpr h)
-      simp [insert_inter_of_mem tB, singleton_inter_of_notMem iB,
-        singleton_inter_of_notMem pB]
-    · have pB := same.mp iB
-      simp [insert_inter_of_notMem tB, singleton_inter_of_mem iB, singleton_inter_of_mem pB]
-    · have pB := fun h => iB (same.mpr h)
-      simp [insert_inter_of_notMem tB, singleton_inter_of_notMem iB,
-        singleton_inter_of_notMem pB]
-  have comparison {S T : Finset (Fin k)} (sizeS : S.card = 3) (sizeT : T.card = 3)
-      (sameInside : (S ∩ B).card = (T ∩ B).card) (different : S ≠ T) :
-      ¬ towardComplement B S T := by
-    intro h
-    apply different (anchor_comparison_eq_of_equal_sizes sameInside ?_ h)
-    have s := card_sdiff_add_card_inter S B
-    have t := card_sdiff_add_card_inter T B
+  let A : Finset (Fin k) := {z,t,a,b}
+  let C : Finset (Fin k) := {z,t,c,d}
+  have shared : A ∩ C = ({z,t} : Finset (Fin k)) := by
+    ext i
+    simp only [A,C,mem_inter,mem_insert,mem_singleton]
+    grind
+  have zB : z ∈ B := (mem_inter.mp (core.symm ▸ mem_singleton_self z)).1
+  have inside : A ∩ C ⊆ B := shared ▸ insert_subset_iff.mpr ⟨zB,singleton_subset_iff.mpr tB⟩
+  have aSize : A.card = 4 := by
+    rw [card_insert_of_notMem (by simp [zt,za,zb]),card_insert_of_notMem (by simp [ta,tb]),card_pair ab]
+  have cSize : C.card = 4 := by
+    rw [card_insert_of_notMem (by simp [zt,zc,zd]),card_insert_of_notMem (by simp [tc,td]),card_pair cd]
+  have attained : carrierCost r A C = k+r := by
+    have h := card_union_add_card_inter A C
+    rw [shared,card_pair zt] at h
+    simp only [carrierCost,shared,card_pair zt,Nat.mul_two]
     omega
-  have weightTriple {i j : Fin k} (ti : t ≠ i) (tj : t ≠ j) (ij : i ≠ j) :
-      weight w {t,i,j} = w t + w i + w j := by
-    unfold weight
-    rw [sum_insert (by simp [ti,tj]), sum_insert (by simp [ij]), sum_singleton]
-    omega
-  have winA := (wins_with_disjoint_core (w := w) (q := q) (disjoint_singleton_left.mpr zA)).mpr
-    (by simpa using minA.1)
-  have winC := (wins_with_disjoint_core (w := w) (q := q) (disjoint_singleton_left.mpr zC)).mpr
-    (by simpa using minC.1)
-  change q - w z ≤ weight w {t,a,b} at winA
-  change q - w z ≤ weight w {t,c,d} at winC
-  rw [weightTriple ta tb ab] at winA
-  rw [weightTriple tc td cd] at winC
-  have sizeA := tripleCard ta tb ab
-  have sizeC := tripleCard tc td cd
-  have acSizes : (A ∩ B).card = (C ∩ B).card := insideEq ta tc bB dB sameClass
-  have acNe : A ≠ C := by
-    intro e
-    have h : a ∈ C := e ▸ (by simp [A] : a ∈ A)
-    simpa [C,ta.symm,ac,ad] using h
-  have close {W : Finset (Fin k)} (zW : z ∉ W) (sizeW : W.card = 3)
-      (win : winning w (q - w z) W) (wSizes : (A ∩ B).card = (W ∩ B).card)
-      (awNe : A ≠ W) (cwNe : C ≠ W) : False :=
-    shared_core_triple_exchange rows complete bound width positive minimum core cover bNe
-      minB minD zA zC zW sizeA sizeW minA minC win
-      (comparison sizeA sizeC acSizes acNe) (comparison sizeC sizeA acSizes.symm acNe.symm)
-      (comparison sizeA sizeW wSizes awNe) (comparison sizeW sizeA wSizes.symm awNe.symm)
-      (comparison sizeC sizeW (acSizes.symm.trans wSizes) cwNe)
-      (comparison sizeW sizeC (wSizes.symm.trans acSizes) cwNe.symm)
-  by_cases cross : q - w z ≤ w t + w a + w d
-  · have sizeW := tripleCard ta td ad
-    apply close (W := {t,a,d}) (by simp [zt,za,zd]) sizeW
-    · change q - w z ≤ weight w {t,a,d}
-      rwa [weightTriple ta td ad]
-    · exact insideEq ta ta bB dB Iff.rfl
-    · intro e
-      have h : b ∈ ({t,a,d} : Finset (Fin k)) := e ▸ (by simp [A] : b ∈ A)
-      simpa [tb.symm,ab.symm,bd] using h
-    · intro e
-      have h : c ∈ ({t,a,d} : Finset (Fin k)) := e ▸ (by simp [C] : c ∈ C)
-      simpa [tc.symm,ac.symm,cd] using h
-  · have other : q - w z ≤ w t + w c + w b := by omega
-    have sizeW := tripleCard tc tb bc.symm
-    apply close (W := {t,c,b}) (by simp [zt,zc,zb]) sizeW
-    · change q - w z ≤ weight w {t,c,b}
-      rwa [weightTriple tc tb bc.symm]
-    · exact insideEq ta tc bB bB sameClass
-    · intro e
-      have h : a ∈ ({t,c,b} : Finset (Fin k)) := e ▸ (by simp [A] : a ∈ A)
-      simpa [ta.symm,ac,ab] using h
-    · intro e
-      have h : d ∈ ({t,c,b} : Finset (Fin k)) := e ▸ (by simp [C] : d ∈ C)
-      simpa [td.symm,cd.symm,bd.symm] using h
+  have aA : a ∈ A := by simp [A]
+  have bA : b ∈ A := by simp [A]
+  have cC : c ∈ C := by simp [C]
+  have dC : d ∈ C := by simp [C]
+  have aC : a ∉ C := by simp [C,za.symm,ta.symm,ac,ad]
+  have bC : b ∉ C := by simp [C,zb.symm,tb.symm,bc,bd]
+  have cA : c ∉ A := by simp [A,zc.symm,tc.symm,ac.symm,bc.symm]
+  have dA : d ∉ A := by simp [A,zd.symm,td.symm,ad.symm,bd.symm]
+  have kL : B ∩ D ⊆ A ∩ C := by rw [core,shared]; simp
+  by_cases aB : a ∈ B
+  · have cB := sameClass.mp aB
+    exact ThresholdCoveringExchanges.crossing_pairs_excluded_on_shared_anchor rows complete bound
+      minA minB minC minD kL cover bNe positive inside
+      ⟨a,mem_inter.mpr ⟨mem_sdiff.mpr ⟨aA,aC⟩,aB⟩⟩
+      ⟨b,mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨bA,bC⟩,bB⟩⟩
+      ⟨c,mem_inter.mpr ⟨mem_sdiff.mpr ⟨cC,cA⟩,cB⟩⟩
+      ⟨d,mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨dC,dA⟩,dB⟩⟩ attained minimum
+  · have cB : c ∉ B := fun h => aB (sameClass.mpr h)
+    exact ThresholdCoveringExchanges.two_private_axes_on_same_side_excluded rows complete bound
+      minA minB minC minD kL cover bNe aA aC bA bC cC cA dC dA ab cd
+      (iff_of_false aB bB) (iff_of_false aB cB) (iff_of_false aB dB) positive attained minimum
 
 private theorem four_axis_rows_with_common_core_obstruction
     {k n r : ℕ} {w : Fin k → ℕ} {q : ℕ}
@@ -728,7 +465,7 @@ private theorem four_axis_rows_with_common_core_obstruction
           | exact (ab h.symm).elim | exact (ac h.symm).elim | exact (ad h.symm).elim
           | exact (bc h.symm).elim | exact (bd h.symm).elim | exact (cd h.symm).elim
       exact same_core_triples_obstruction rows complete bound width positive minimum core cover bNe
-        minB minD minA minC same bB dB inj
+        minB minD minA minC tB same bB dB inj
     have mixed {a b x c : Fin k}
         (aB : a ∉ B) (bB : b ∉ B) (xB : x ∈ B) (cB : c ∉ B)
         (zx : z ≠ x) (tx : t ≠ x) (ab : a ≠ b)
@@ -748,8 +485,8 @@ private theorem four_axis_rows_with_common_core_obstruction
         have h := mem_inter.mpr ⟨hd,dD⟩
         rw [core] at h
         exact dout (by simp [mem_singleton.mp h])
-      exact mixed_core_triples_obstruction rows complete bound width positive minimum core cover bNe
-        minB minD minA minC tB xB dD aB bB cB dB zt zx tx ab ac bc
+      exact mixed_core_triples_obstruction rows complete bound minimum core cover
+        minB minD minA minC tB xB dD aB bB cB dB zt zx tx ac bc
         (fun eq => dout (by simp [eq])) (fun eq => dout (by simp [eq])) (fun eq => dout (by simp [eq]))
     by_cases aB : a ∈ B
     · have cB : c ∉ B := fun h => same ⟨fun _ => h,fun _ => aB⟩

@@ -487,7 +487,7 @@ private theorem flagLaw_singleton_real {ι : Type*} [Fintype ι] (u : ι → I) 
   · have hFalse : z i = False := eq_false h
     simp [hFalse]
 
-private theorem map_prop_eq_bernoulli {S : Type*} [MeasurableSpace S]
+theorem map_prop_eq_bernoulli {S : Type*} [MeasurableSpace S]
     {μ : Measure S} [IsProbabilityMeasure μ] {f : S → Prop} (hf : Measurable f)
     (u : I) (h : μ.real {s | f s} = (u : ℝ)) :
     μ.map f = bernoulliMeasure True False u := by
