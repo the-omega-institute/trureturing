@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.FiniteRings;
 internal sealed class FixedPointAffineSpanDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Algebra/FiniteRings/FixedPointAffineSpan.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/ramani2026incidencerank");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/SetFamilies/ramani2026incidencerank");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The coordinatewise affine maps with fixed points form a family of known size over any finite field. Their forward matrices have an exact span dimension and membership criterion, and two-factor composition has a distinct binary-field boundary.",
