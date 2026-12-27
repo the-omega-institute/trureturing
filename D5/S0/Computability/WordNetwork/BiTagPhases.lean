@@ -28,7 +28,7 @@ def afterMoves : Nat → Configuration → Option Configuration
     | .inl _ => none
     | .inr next => afterMoves n next
 
-theorem afterMoves_add {m n : Nat} {c middle last : Configuration}
+private theorem afterMoves_add {m n : Nat} {c middle last : Configuration}
     (first : afterMoves m c = some middle) (second : afterMoves n middle = some last) :
     afterMoves (m + n) c = some last := by
   induction m generalizing c with
@@ -60,7 +60,7 @@ theorem run_after_moves {n : Nat} {c next : Configuration} (fuel : Nat)
     | inr nextState => exact ih (by simpa [afterMoves, hs] using h)
 
 /-- A certified prefix of continuing moves cannot already have halted. -/
-theorem run_none_before {n fuel : Nat} {c next : Configuration}
+private theorem run_none_before {n fuel : Nat} {c next : Configuration}
     (h : afterMoves n c = some next) (le : fuel ≤ n) :
     Complexity.run biTagReference fuel c = none := by
   have completes : Complexity.run biTagReference n c = none := by
@@ -95,7 +95,7 @@ private theorem step_equivalent {a b c : Configuration}
 
 /-- The same finite continuing path exists on equivalent tapes. Each
 configuration agrees at every tape offset, regardless of exterior blanks. -/
-theorem afterMoves_equivalent {n : Nat} {a b c : Configuration}
+private theorem afterMoves_equivalent {n : Nat} {a b c : Configuration}
     (h : ConfigEquivalent a b) (run : afterMoves n a = some c) :
     ∃ d, afterMoves n b = some d ∧ ConfigEquivalent c d := by
   induction n generalizing a b with
@@ -114,7 +114,7 @@ theorem afterMoves_equivalent {n : Nat} {a b c : Configuration}
 
 /-- In u1, the leftward indexing pass changes the consecutive green
 symbols to binary zero and stops scanning the next boundary cell. -/
-theorem index_left (n : Nat) (boundary : Complexity.Symbol)
+private theorem index_left (n : Nat) (boundary : Complexity.Symbol)
     (left right : List Complexity.Symbol) :
     afterMoves (n + 1) ⟨0, ⟨List.replicate n g ++ boundary :: left, g :: right⟩⟩ =
       some ⟨0, ⟨left, boundary :: (List.replicate (n + 1) b ++ right)⟩⟩ := by
@@ -126,7 +126,7 @@ theorem index_left (n : Nat) (boundary : Complexity.Symbol)
 
 /-- In u2, each zero is marked green while scanning right. The next cell
 after the run is left for the instruction selection at the boundary. -/
-theorem index_right (n : Nat) (left right : List Complexity.Symbol) :
+private theorem index_right (n : Nat) (left right : List Complexity.Symbol) :
     afterMoves n ⟨1, ⟨left, List.replicate n b ++ right⟩⟩ =
       some ⟨1, ⟨List.replicate n g ++ left, right⟩⟩ := by
   induction n generalizing left with
@@ -134,31 +134,6 @@ theorem index_right (n : Nat) (left right : List Complexity.Symbol) :
   | succ n ih =>
     rw [List.replicate_succ (a := b), List.replicate_succ' (a := g), List.append_assoc]
     exact ih (g :: left)
-
-/-- Consume one data bit against the next separator after a green block.
-The returning pass changes the traversed block back to green and the
-separator records the used index as a blank. -/
-theorem index_one_divider (n : Nat) (left right : List Complexity.Symbol) :
-    afterMoves (2 * n + 3) ⟨0, ⟨List.replicate n g ++ sep :: left, b :: right⟩⟩ =
-      some ⟨0, ⟨g :: (List.replicate n g ++ .blank :: left), right⟩⟩ := by
-  cases n with
-  | zero => rfl
-  | succ n =>
-    have start :
-        afterMoves 1 ⟨0, ⟨List.replicate (n + 1) g ++ sep :: left, b :: right⟩⟩ =
-          some ⟨0, ⟨List.replicate n g ++ sep :: left, g :: g :: right⟩⟩ := rfl
-    have across := index_left n sep left (g :: right)
-    have turn :
-        afterMoves 1 ⟨0, ⟨left, sep :: (List.replicate (n + 1) b ++ g :: right)⟩⟩ =
-          some ⟨1, ⟨.blank :: left, List.replicate (n + 1) b ++ g :: right⟩⟩ := rfl
-    have back := index_right (n + 1) (.blank :: left) (g :: right)
-    have done :
-        afterMoves 1 ⟨1, ⟨List.replicate (n + 1) g ++ .blank :: left, g :: right⟩⟩ =
-          some ⟨0, ⟨g :: (List.replicate (n + 1) g ++ .blank :: left), right⟩⟩ := rfl
-    have trace := afterMoves_add start
-      (afterMoves_add across (afterMoves_add turn (afterMoves_add back done)))
-    have time : 1 + (n + 1 + (1 + (n + 1 + 1))) = 2 * (n + 1) + 3 := by omega
-    simpa only [time] using trace
 
 private def indexedSymbol : Complexity.Symbol → Complexity.Symbol
   | .blank => sep
@@ -201,7 +176,7 @@ private theorem cross_used_right (used left right : List Complexity.Symbol)
 
 /-- A production divider can be indexed through green bits and previously
 used dividers. The return scan restores the whole intervening segment. -/
-theorem index_next_divider (used left right : List Complexity.Symbol)
+private theorem index_next_divider (used left right : List Complexity.Symbol)
     (valid : ∀ a ∈ used, a = g ∨ a = .blank) :
     afterMoves (2 * used.length + 3) ⟨0, ⟨used ++ sep :: left, b :: right⟩⟩ =
       some ⟨0, ⟨g :: (used ++ .blank :: left), right⟩⟩ := by
@@ -246,7 +221,7 @@ private def indexTicks (used : List Complexity.Symbol) : List (List Complexity.S
 /-- Consume exactly one input bit per divider, including when consecutive
 divider cells have no green symbols between them. The count covers every
 leftward search and its restoring return scan. -/
-theorem index_production_prefix (blocks : List (List Complexity.Symbol))
+private theorem index_production_prefix (blocks : List (List Complexity.Symbol))
     (used left right : List Complexity.Symbol) (valid : ∀ a ∈ used, a = g ∨ a = .blank)
     (green : ∀ block ∈ blocks, ∀ a ∈ block, a = g) :
     afterMoves (indexTicks used blocks)
@@ -283,7 +258,7 @@ theorem index_production_prefix (blocks : List (List Complexity.Symbol))
 
 /-- Each pair of zeros restores two green symbols and returns from
 the u5/u6 alternation to u5. -/
-theorem restore_pairs (n : Nat) (left right : List Complexity.Symbol) :
+private theorem restore_pairs (n : Nat) (left right : List Complexity.Symbol) :
     afterMoves (n * 2) ⟨4, ⟨left, List.replicate (n * 2) b ++ right⟩⟩ =
       some ⟨4, ⟨List.replicate (n * 2) g ++ left, right⟩⟩ := by
   induction n generalizing left with
@@ -304,7 +279,7 @@ theorem restore_pairs (n : Nat) (left right : List Complexity.Symbol) :
 
 /-- After an odd zero block, restoration recognizes the delimiter in u6
 and places the head one cell to its right in u1. -/
-theorem restore_delimiter (n : Nat) (left right : List Complexity.Symbol) :
+private theorem restore_delimiter (n : Nat) (left right : List Complexity.Symbol) :
     afterMoves (n * 2 + 2) ⟨4, ⟨left, List.replicate (n * 2) b ++ b :: sep :: right⟩⟩ =
       some ⟨0, ⟨g :: g :: (List.replicate (n * 2) g ++ left), right⟩⟩ := by
   have tail : afterMoves 2 ⟨4, ⟨List.replicate (n * 2) g ++ left, b :: sep :: right⟩⟩ =
@@ -342,7 +317,7 @@ private theorem restore_even (ns : List Nat) (left right : List Complexity.Symbo
 
 /-- An arbitrary list of even production blocks is restored before the
 odd delimiter switches the actual table back to u1. -/
-theorem restore_production_prefix (ns : List Nat) (n : Nat)
+private theorem restore_production_prefix (ns : List Nat) (n : Nat)
     (left right : List Complexity.Symbol) :
     afterMoves (evenFuel ns + (n * 2 + 2))
         ⟨4, ⟨left, evenBlocks b ns (List.replicate (n * 2) b ++ b :: sep :: right)⟩⟩ =
@@ -361,7 +336,7 @@ private def printLeftLetter : Complexity.Symbol → Complexity.Symbol
 
 /-- The u3 leftward pass restores temporarily blank delimiters and marks
 the green bits. Its next instruction observes the first boundary cell. -/
-theorem print_left_prefix (symbols left : List Complexity.Symbol) (boundary : Complexity.Symbol)
+private theorem print_left_prefix (symbols left : List Complexity.Symbol) (boundary : Complexity.Symbol)
     (right : List Complexity.Symbol)
     (scannable : ∀ a ∈ symbols, a = g ∨ a = .blank) :
     afterMoves symbols.length (printLeftStart symbols left boundary right) =
@@ -380,7 +355,7 @@ theorem print_left_prefix (symbols left : List Complexity.Symbol) (boundary : Co
 
 /-- If the printing scan reaches the left sentinel, the two remaining moves
 lead to the unique halt. The entire rewritten region remains on the right. -/
-theorem halt_after_print_prefix (symbols left right : List Complexity.Symbol)
+private theorem halt_after_print_prefix (symbols left right : List Complexity.Symbol)
     (scannable : ∀ a ∈ symbols, a = g ∨ a = .blank) :
     Complexity.run biTagReference (symbols.length + 3)
         (printLeftStart symbols (g :: .blank :: left) b right) =
@@ -471,7 +446,7 @@ private theorem nonempty_count (rows : List (List Complexity.Symbol)) (gap : Lis
 exactly as many production dividers as the terminal data run has zero bits.
 The result counts the two letter sections, the action section, and all
 inter-section dividers in the actual loader. -/
-theorem load_terminal_divider_count {q h : Nat} (p : Input q h)
+private theorem load_terminal_divider_count {q h : Nat} (p : Input q h)
     (letters : 0 < q) (tags : 2 ≤ h) :
     countDividers (load p).tape.left = 8 * q * (h + 1) + 5 := by
   let as := (List.finRange q).reverse
@@ -593,15 +568,6 @@ private theorem right_writes_end (symbols left ending : List Complexity.Symbol)
     rcases boundary with rfl | rfl <;> rfl
   exact afterMoves_add scan writes
 
-/-- The initial rightward printing scan recognizes the blank at the far
-end of a correctly framed suffix. It writes the first two new cells
-and returns to the newly written green one in state u3. -/
-theorem right_scan_writes_two (symbols left : List Complexity.Symbol)
-    (valid : soundEdge symbols) :
-    afterMoves (symbols.length + 2) (atPrintRight left (symbols ++ [.blank])) =
-      some ⟨2, ⟨scanRightLeft left symbols, [g, b]⟩⟩ := by
-  exact right_writes_end symbols left [.blank] valid (Or.inr rfl)
-
 /-- A separator marker makes the fourth state append a separator and a zero.
 The return leaves the head on the last cell of the marked suffix. -/
 private theorem right_writes_separator (symbols left ending : List Complexity.Symbol)
@@ -620,7 +586,7 @@ private theorem right_writes_separator (symbols left ending : List Complexity.Sy
   exact afterMoves_add scan (writes _)
 
 /-- Append a separator and a zero at a blank right edge. -/
-theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
+private theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
     (valid : soundEdge symbols) :
     afterMoves (symbols.length + 3) (atPrintRight left (symbols ++ [.blank]) true) =
       some (match scanRightLeft left symbols with
@@ -631,7 +597,7 @@ theorem right_scan_writes_separator (symbols left : List Complexity.Symbol)
 /-- The leftward scan uses the same four-instruction path at either a zero
 or a separator when the preceding two cells are green. The third cell
 selects the scanner that will append two zeros or a separator and a zero. -/
-theorem print_marker_select (left right : List Complexity.Symbol)
+private theorem print_marker_select (left right : List Complexity.Symbol)
     (marker : Complexity.Symbol) (valid : marker = b ∨ marker = sep) (separator : Bool) :
     afterMoves 4 ⟨2, ⟨g :: g :: (if separator then b else g) :: left, marker :: right⟩⟩ =
       some (atPrintRight ((if separator then g else b) :: left)
@@ -722,53 +688,6 @@ private theorem print_zero_pair_cycle_at (data left ending : List Complexity.Sym
   have length : marked.length = region.length := by simp [marked]
   rw [recover, length] at path
   simpa only [region, List.cons_append, ite_eq_right (by decide : ¬ false = true)] using path
-
-/-- Append two zeros at a blank right edge and return to the left marker. -/
-theorem print_zero_pair_cycle (data left : List Complexity.Symbol)
-    (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep)
-    (valid : soundEdge data) :
-    afterMoves (4 + ((b :: b :: marker :: data).length + 2) + 1 +
-      (b :: b :: marker :: data).length)
-        ⟨2, ⟨g :: g :: g :: left, marker :: (data ++ [.blank])⟩⟩ =
-      some ⟨2, ⟨left, b :: b :: b :: marker :: (data ++ [b, b])⟩⟩ :=
-  print_zero_pair_cycle_at data left [.blank] marker hm valid (Or.inr rfl)
-
-/-- The separator branch costs one additional right-edge transition and
-one fewer transition to start the leftward return. It restores the same
-data region, with a separator and a zero appended. -/
-theorem print_separator_cycle (data left : List Complexity.Symbol)
-    (marker : Complexity.Symbol) (hm : marker = b ∨ marker = sep)
-    (valid : soundEdge data) :
-    afterMoves (4 + ((b :: b :: marker :: data).length + 3) +
-      (b :: b :: marker :: data).length)
-        ⟨2, ⟨g :: g :: b :: left, marker :: (data ++ [.blank])⟩⟩ =
-      some ⟨2, ⟨left, g :: b :: b :: marker :: (data ++ [sep, b])⟩⟩ := by
-  let region := b :: b :: marker :: data
-  have clean : soundEdge region := by
-    intro a ha
-    simp only [region, List.mem_cons] at ha
-    rcases ha with rfl | rfl | rfl | ha
-    · exact Or.inl rfl
-    · exact Or.inl rfl
-    · exact hm
-    · exact valid a ha
-  let marked := region.reverse.map markedRightLetter
-  have enter := print_marker_select left (data ++ [.blank]) marker hm true
-  have scan := right_scan_writes_separator region (g :: left) clean
-  rw [scanRightLeft_eq region _ clean] at scan
-  have turn (xs : List Complexity.Symbol) :
-      (match xs ++ g :: left with
-      | [] => (⟨2, ⟨[], [.blank, sep, b]⟩⟩ : Configuration)
-      | a :: rest => ⟨2, ⟨rest, [a, sep, b]⟩⟩) =
-        printLeftStart xs left g [sep, b] := by
-    cases xs <;> rfl
-  rw [turn] at scan
-  have restore := print_left_prefix marked left g [sep, b] (markedRightLetter_scannable region clean)
-  have path := afterMoves_add (afterMoves_add enter scan) restore
-  have recover : marked.reverse.map printLeftLetter = region := recover_right_marks region clean
-  have length : marked.length = region.length := by simp [marked]
-  rw [recover, length] at path
-  simpa only [region, List.cons_append, if_true] using path
 
 private theorem soundEdge_append (a z : List Complexity.Symbol)
     (ha : soundEdge a) (hz : soundEdge z) : soundEdge (a ++ z) := by
@@ -883,7 +802,7 @@ private theorem print_separated_run (n : Nat) (data left : List Complexity.Symbo
 /-- The selected ordinary-letter row yields its exact new letter block.
 The head stops at the preceding green-run separator, before restoration
 of the production text and the old data delimiter. -/
-theorem print_letter_row {q : Nat} (a : Fin q) (data left : List Complexity.Symbol)
+private theorem print_letter_row {q : Nat} (a : Fin q) (data left : List Complexity.Symbol)
     (valid : soundEdge data) :
     ∃ fuel, afterMoves fuel
         ⟨2, ⟨List.replicate (12 * a.val + 2) g ++ sep :: sep :: left, sep :: data⟩⟩ =
@@ -911,7 +830,7 @@ private theorem fieldOutput_valid (n : Nat) (data : List Complexity.Symbol) (val
 /-- Each separated field of a production is consumed by the actual
 printing transitions. The returned tape includes the marks needed to
 restore the production text. -/
-theorem print_separated_fields (fields : List Nat) (data left : List Complexity.Symbol)
+private theorem print_separated_fields (fields : List Nat) (data left : List Complexity.Symbol)
     (valid : soundEdge data) :
     ∃ fuel, afterMoves fuel
         ⟨2, ⟨fields.foldr fieldInput left, sep :: data⟩⟩ =
@@ -936,7 +855,7 @@ private theorem finish_tag_print (k : Nat) (data left : List Complexity.Symbol)
 
 /-- Printing one or two letter fields and a nonterminal tag reaches
 the restoration state with the original suffix and the appended fields. -/
-theorem print_nonterminal_fields (fields : List Nat) (tagTriples : Nat)
+private theorem print_nonterminal_fields (fields : List Nat) (tagTriples : Nat)
     (data left : List Complexity.Symbol) (valid : soundEdge data) :
     let written := fields.foldl (fun acc n => fieldOutput n acc) data
     ∃ fuel, afterMoves fuel
@@ -997,7 +916,7 @@ private theorem soundEdge_printed_marks (marks : List Complexity.Symbol) :
 
 /-- A terminal printing pass traverses the suffix and then the marked
 production cells. The halt keeps the complete restored region. -/
-theorem terminal_print_through_marks (symbols marks left ending : List Complexity.Symbol)
+private theorem terminal_print_through_marks (symbols marks left ending : List Complexity.Symbol)
     (valid : soundEdge symbols) (scannable : ∀ a ∈ marks, a = g ∨ a = .blank)
     (boundary : ending = [] ∨ ending = [.blank]) :
     Complexity.run biTagReference
@@ -1027,17 +946,6 @@ theorem terminal_print_through_marks (symbols marks left ending : List Complexit
   simp only [List.length_append, length, List.reverse_append, List.map_append, recover,
     List.append_assoc] at finish
   exact finish
-
-/-- The same terminal pass starts directly at the sentinel when there are
-no intervening marked production cells. -/
-theorem terminal_print_return (symbols left : List Complexity.Symbol)
-    (valid : soundEdge symbols) :
-    Complexity.run biTagReference (symbols.length + 2 + 1 + (symbols.length + 3))
-        (atPrintRight (b :: g :: .blank :: left) (symbols ++ [.blank])) =
-      some (true, ⟨left, .blank :: b :: b :: (symbols ++ [b, b])⟩) := by
-  simpa only [List.length_nil, Nat.add_zero, List.nil_append, List.reverse_nil, List.map_nil]
-    using terminal_print_through_marks symbols [] left [.blank] valid (fun _ h => nomatch h)
-      (Or.inr rfl)
 
 private def isGreen (xs : List Complexity.Symbol) : Prop := ∀ a ∈ xs, a = g
 
@@ -1141,7 +1049,7 @@ private theorem restored_marks (spacers : Nat) (blocks : List (List Complexity.S
 /-- Given the divider decomposition that selects a letter row, the
 actual transitions reach the restoration state with the appended
 letter and the untouched old data suffix. -/
-theorem indexed_letter_begins_restore {q : Nat} (a : Fin q)
+private theorem indexed_letter_begins_restore {q : Nat} (a : Fin q)
     (used left data : List Complexity.Symbol) (blocks : List (List Complexity.Symbol))
     (markable : ∀ x ∈ used, x = g ∨ x = .blank) (green : ∀ block ∈ blocks, ∀ x ∈ block, x = g)
     (valid : soundEdge data) :
@@ -1240,7 +1148,7 @@ private theorem restored_dividers (rows : List Nat) (left : List Complexity.Symb
 /-- Index an odd-length letter representation to a row whose intervening
 green runs are all even. Printing appends the ordinary encoding, and
 restoration recovers the full production text and an even spacer. -/
-theorem rotate_selected_letter {q : Nat} (a : Fin q) (index spacers : Nat)
+private theorem rotate_selected_letter {q : Nat} (a : Fin q) (index spacers : Nat)
     (rows : List Nat) (left data : List Complexity.Symbol)
     (count : rows.length = 2 * index) (valid : soundEdge data) :
     let earlier := sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left)
@@ -1427,7 +1335,7 @@ private theorem ascending_at {q : Nat} (a : Fin q) :
 
 /-- The nearest letter section of the actual production tape has the
 divider decomposition selected by a leading ordinary letter. -/
-theorem ordinary_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) :
+private theorem ordinary_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) :
     ∃ rows left, rows.length = 2 * (4 * a.val + 1) ∧
       (productionTape p).reverse = sep :: dividers
         (sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left))
@@ -1530,7 +1438,7 @@ private theorem rotate_leading_block {q h : Nat} (p : Input q h) (c : Configurat
 
 /-- An ordinary leading letter rotates to the end and the machine returns
 to a synchronized configuration without an earlier halt. -/
-theorem ordinary_letter_step {q h : Nat} (p : Input q h) (c : Configuration)
+private theorem ordinary_letter_step {q h : Nat} (p : Input q h) (c : Configuration)
     (a : Fin q) (before : List (Fin q × Bool)) (spacers : Nat)
     (entry : ConfigEquivalent c (synchronizedConfig p ((a, false) :: before) spacers)) :
     let next := { p with
@@ -1575,36 +1483,10 @@ private theorem halt_from_dividers (used : List Complexity.Symbol)
   exact ⟨indexTicks used blocks + 1 + ticks,
     (run_after_moves ticks (afterMoves_add indexed sepStep)).trans halt⟩
 
-/-- Complete indexing and a real halt from a terminal zero run that spans
-every divider. The suffix symbols survive in order on the complete halt tape. -/
-theorem terminal_index_then_halt (text symbols left : List Complexity.Symbol)
-    (valid : isIndexText text) (data : soundEdge symbols) :
-    ∃ fuel marks, (∀ a ∈ marks, a = g ∨ a = .blank) ∧
-      Complexity.run biTagReference fuel
-        ⟨0, ⟨text ++ sep :: b :: g :: .blank :: left,
-          List.replicate (countDividers text + 1) b ++ sep :: symbols⟩⟩ =
-      some (true, ⟨left, .blank :: b :: b :: ((.blank :: marks).reverse.map printLeftLetter ++
-        (symbols ++ [b, b]))⟩) := by
-  let sentinel := b :: g :: .blank :: left
-  obtain ⟨used, blocks, head, rest, layout⟩ := dividers_decompose text sentinel valid
-  have consume : countDividers text = blocks.length := by
-    have both := congrArg countDividers layout
-    have sepCount (tail : List Complexity.Symbol) : countDividers (sep :: tail) =
-        countDividers tail + 1 := List.countP_cons_of_pos rfl
-    simp only [dividers_count_add, sepCount, green_count used head, Nat.zero_add,
-      dividers_count blocks sentinel rest] at both
-    omega
-  have initial : ∀ a ∈ used, a = g ∨ a = .blank := fun a h => Or.inl (head a h)
-  obtain ⟨ticks, halt⟩ := halt_from_dividers used blocks symbols left initial rest data
-  refine ⟨ticks, covered used blocks, covered_scannable used blocks initial rest, ?_⟩
-  rw [consume, show text ++ sep :: b :: g :: .blank :: left =
-    used ++ sep :: dividers sentinel blocks from layout]
-  exact halt
-
 /-- Three consecutive dividers after the spacer give the two separators
 immediately before the final marker. The positive marker length includes
 every indexed divider and all spacer cells. -/
-theorem terminal_frame_for_spacer (spacers : Nat) (blocks : List (List Complexity.Symbol))
+private theorem terminal_frame_for_spacer (spacers : Nat) (blocks : List (List Complexity.Symbol))
     (symbols left : List Complexity.Symbol) (green : ∀ block ∈ blocks, isGreen block)
     (data : soundEdge symbols) :
     let count := ([] :: [] :: blocks).length + 1
@@ -1735,7 +1617,7 @@ private theorem raw_data_edge {q : Nat} (letters : List (Fin q)) :
 /-- For the admitted loader domain, a terminal E at the head gives a real
 halt of the fixed six-state program. The original suffix and the final two
 written zeros survive on the right. -/
-theorem loaded_terminal_halts {q h : Nat} (p : Input q h) (letters : 0 < q)
+private theorem loaded_terminal_halts {q h : Nat} (p : Input q h) (letters : 0 < q)
     (tags : 2 ≤ h) (atHead : p.beforeTag = []) (terminal : p.tag.val + 1 = h) :
     ∃ fuel earlier, Complexity.run biTagReference fuel (load p) =
       some (true, ⟨[], .blank :: b :: b :: (earlier ++ [sep, sep] ++
@@ -1855,18 +1737,6 @@ theorem synchronized_terminal_halts {q h : Nat} (p : Input q h) (c : Configurati
   exact ⟨fuel, tape, earlier, spacers, padding, halted, by
     simpa only [runPrefix, List.append_assoc, List.cons_append, List.nil_append] using right⟩
 
-/-- The special second-letter length has residue five, but it is
-strictly below the genuine terminal marker even for the largest letter. -/
-theorem special_letter_lt_terminal {q h : Nat} (a : Fin q) :
-    8 * h * q + 8 * a.val + 5 < 8 * q * (h + 1) + 5 := by
-  have hlt := a.isLt
-  have hmul : 8 * h * q = 8 * q * h := by
-    simp only [Nat.mul_assoc, Nat.mul_comm h q]
-  have expand : 8 * q * (h + 1) = 8 * q * h + 8 * q := by
-    rw [Nat.mul_add, Nat.mul_one]
-  rw [hmul, expand]
-  omega
-
 private def EvenDividerText (text : List Complexity.Symbol) : Prop :=
   ∃ runs, text = dividers [] (greenRows runs)
 
@@ -1949,7 +1819,7 @@ private theorem even_dividers_count (rows : List Nat) (suffix : List Complexity.
 /-- An extended leading letter indexes its copy in the far letter section.
 All runs passed on the way have even length, so the same restoration
 lemma applies as for an ordinary leading letter. -/
-theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags : 2 ≤ h) :
+private theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags : 2 ≤ h) :
     ∃ rows left, rows.length = 2 * (4 * h * q + 4 * a.val + 2) ∧
       (productionTape p).reverse = sep :: dividers
         (sep :: (List.replicate (12 * a.val + 2) g ++ sep :: sep :: sep :: left))
@@ -2070,7 +1940,7 @@ theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags 
 
 /-- An extended leading letter denotes the same source rotation as an
 ordinary one. The fixed control writes its ordinary form at the end. -/
-theorem extended_letter_step {q h : Nat} (p : Input q h) (c : Configuration)
+private theorem extended_letter_step {q h : Nat} (p : Input q h) (c : Configuration)
     (a : Fin q) (before : List (Fin q × Bool)) (spacers : Nat) (tags : 2 ≤ h)
     (entry : ConfigEquivalent c (synchronizedConfig p ((a, true) :: before) spacers)) :
     let next := { p with
@@ -2135,7 +2005,7 @@ private theorem restoredFields_shape (fields : List Nat) (left : List Complexity
 /-- From a selected row with an unbroken output tag, printing and restoring
 reach the next indexing state. The data suffix and every production cell
 are retained, and the new spacer accounts for the complete indexed span. -/
-theorem selected_action_unbroken_tag (fields rows : List Nat) (tagHalf index spacers : Nat)
+private theorem selected_action_unbroken_tag (fields rows : List Nat) (tagHalf index spacers : Nat)
     (left data : List Complexity.Symbol) (count : rows.length = 2 * index) (valid : soundEdge data) :
     let fieldLeft := (fields.map (· * 2)).foldr fieldInput
       (List.replicate (6 * tagHalf) g ++ sep :: left)
@@ -2314,7 +2184,7 @@ private theorem preceding_action_rows {q h : Nat} (prior later : List (Productio
 /-- Indexing a nonterminal tag together with the next letter selects the
 actual production table entry. Each earlier production contributes eight
 indexed dividers and consists of even runs. -/
-theorem action_row_selection {q h : Nat} (p : Input q h) (e : Fin (h - 1)) (a : Fin q) :
+private theorem action_row_selection {q h : Nat} (p : Input q h) (e : Fin (h - 1)) (a : Fin q) :
     ∃ rows left, rows.length = 2 * (4 * (e.val * q + a.val + q) + 1) ∧
       (productionTape p).reverse = sep :: dividers
         ((actionRule (p.productions e a)).reverse ++ sep :: left) (greenRows rows) := by

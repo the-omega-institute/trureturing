@@ -58,7 +58,7 @@ theorem source_continuation {q h : Nat} (p next : Input q h)
       have source : sourceStep p = .inr expected := by
         simp only [p, sourceStep, dif_neg live]
         change Sum.inr _ = Sum.inr expected
-        cases entry : rules e a <;> rfl
+        cases entry : rules e a <;> simp only [expected, entry] <;> rfl
       have equal : expected = next := Sum.inr.inj (source.symm.trans transition)
       rw [← equal]
       exact nonterminal_tag_step p c e a tail rfl rfl rfl sync
@@ -90,7 +90,10 @@ private theorem physical_terminal {q h : Nat} (p : Input q h)
   refine ⟨fuel, tape, ran, ?_⟩
   let marker := 8 * q * (h + 1) + 5 + 2 * space
   have positive : 0 < marker := by simp only [marker]; omega
-  have sameTag : (⟨h - 1, by omega⟩ : Fin h) = p.tag := Fin.ext (by omega)
+  have sameTag : (⟨h - 1, by omega⟩ : Fin h) = p.tag := by
+    apply Fin.ext
+    change h - 1 = p.tag.val
+    omega
   have t : tape = ⟨tape.left, (.blank :: ((b :: b :: earlier) ++ [sep, sep] ++
       List.replicate marker b ++ [sep] ++ p.afterTag.flatMap aData ++ [b, b, b])) ++
       List.replicate padding .blank⟩ := by
@@ -151,7 +154,9 @@ theorem machine_halt_payload {q n : Nat} (p : Input q (n + 2))
       have equal := Complexity.run_deterministic biTagReference c ran otherRun
       refine ⟨congrArg Prod.fst equal, 1, p.tag, p.afterTag, ?_, ?_⟩
       · simp only [runSource, step, value, dataword, front]
-      · simpa only [congrArg Prod.snd equal] using dec
+      · have sameTape : tape = output := congrArg Prod.snd equal
+        rw [sameTape]
+        exact dec
     | inr next =>
       obtain ⟨ticks, after, positive, moved, synchronized, beforeStop⟩ :=
         source_continuation p next c admitted step sync
@@ -183,9 +188,8 @@ theorem source_observation_iff {q n : Nat} (p : Input q (n + 2))
     obtain ⟨_, remaining, actualTag, actualLetters, source, observed⟩ :=
       machine_halt_payload p c sync fuel true tape ran
     have same := Option.some.inj (observed.symm.trans dec)
-    have tagEq := congrArg Prod.fst same
-    have letterEq := congrArg Prod.snd same
-    exact ⟨remaining, by simpa only [tagEq, letterEq] using source⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj same
+    exact ⟨remaining, source⟩
 
 /-- The admitted original loader and compiled word program expose exactly
 the terminal observations of the source computation. -/
