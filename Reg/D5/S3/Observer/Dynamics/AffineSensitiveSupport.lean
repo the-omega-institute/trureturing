@@ -29,7 +29,7 @@ private def sample (x : Index.{u} → Scalar.{v}) : Label.{w} :=
 namespace Action
 
 set_option linter.checkUnivs false in
-private abbrev Params := Σ _ : Type u, Σ K : Type v, Σ _ : Type w, Field K
+private abbrev Params := Σ I : Type u, Σ K : Type v, Σ _ : Type w, I → K
 private abbrev State (p : Params.{u,v,w}) := p.1 → p.2.1
 set_option linter.checkUnivs false in
 private abbrev sig := signature Params.{u,v,w} State State
@@ -38,14 +38,14 @@ private def actual : Realization sig.{u,v,w} :=
   realize sig (fun _ _ x => x) (fun e => nomatch e)
 
 private def rejected : Realization sig.{u,v,w} :=
-  realize sig (fun _ p _ => letI : Field p.2.1 := p.2.2.2; 0) (fun e => nomatch e)
+  realize sig (fun _ p _ => p.2.2.2) (fun e => nomatch e)
 
 set_option linter.checkUnivs false in
 private abbrev arena : Arena where
   signature := sig.{u,v,w}
-  Law Q := ∀ {I : Type u} {K : Type v} {Y : Type w} [fK : Field K] [Finite I]
+  Law Q := ∀ {I : Type u} {K : Type v} {Y : Type w} [Field K] [Finite I]
     (r : (I → K) → Y) (x y : I → K),
-    ((∀ F : Family I K, r (evaluate F (Q.readout () ⟨I, K, Y, fK⟩ x)) = r (evaluate F y)) ↔
+    ((∀ F : Family I K, r (evaluate F x) = r (evaluate F (Q.readout () ⟨I, K, Y, x⟩ y))) ↔
       ∀ i ∈ sensitive r, x i = y i) ∧
     ((∀ word : List (Family I K), r (runWord evaluate word x) = r (runWord evaluate word y)) ↔
       ∀ i ∈ sensitive r, x i = y i)
@@ -67,7 +67,7 @@ def source : Registration arena.{u,v,w} (type_of% @action_word_iff.{u,v,w}) wher
   sensitivity := sensitivity arena.Law actual rejected bad
   dependence := by
     intro _
-    exact ⟨⟨Index.{u}, Scalar.{v}, Label.{w}, inferInstance⟩, 0, 1, zero_ne_one⟩
+    exact ⟨⟨Index.{u}, Scalar.{v}, Label.{w}, 0⟩, 0, 1, zero_ne_one⟩
 
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -91,11 +91,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Observer.Dynamics.AffineSensitiveSupport
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0, 1, 2, 6]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "fn", "arg", "fn", "arg", "body", "fn", "arg", "arg", "arg"]
-      stateBinder := 6
+        "fn", "arg", "fn", "arg", "body", "arg", "arg", "arg"]
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
