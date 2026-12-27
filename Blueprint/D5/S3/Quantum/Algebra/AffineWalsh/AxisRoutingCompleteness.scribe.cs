@@ -13,7 +13,7 @@ internal sealed class AxisRoutingCompletenessDocument : IScribeDocumentDefinitio
             Describe.Lean(
                 DescribeId.Create("representable-with-cycle"),
                 DeclarationHandle.Create($"{Module}.representable_with_cycle"),
-                H("One fixed term represents every finite-arity word function"),
+                H("Every finite-arity word function has a fixed representing term"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
