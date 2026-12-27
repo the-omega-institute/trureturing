@@ -25,7 +25,7 @@ private theorem positive_letters {q h : Nat} (p : Input q h) : 0 < q := by
     | cons a _ => exact Nat.lt_of_le_of_lt (Nat.zero_le _) a.isLt
   exact p.hasLetter.elim (nonempty p.beforeTag) (nonempty p.afterTag)
 
-private def produce {q h : Nat} (p : Input q h) (tail : List (Fin q)) :
+def produce {q h : Nat} (p : Input q h) (tail : List (Fin q)) :
     Production q h → Input q h
   | .one a e =>
     { p with
