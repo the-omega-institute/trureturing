@@ -202,43 +202,57 @@ def traversal : Machine := {
     | _ => .halt false
 }
 
-private def atState (q : Fin 77) (src out labels actions tmp : Word) (fuel : Nat) :=
+private def atState (q : Fin 77) (src out labels actions tmp : Word) (fuel : Nat) :
+    Option (Bool × Registers 4) :=
   run traversal fuel ⟨q, slots src out labels actions tmp⟩
 
 private theorem get0 (src out labels actions tmp : Word) : slots src out labels actions tmp 0 = src := rfl
 
+private theorem set_apply (registers : Registers 4) (slot index : Fin 5) (word : Word) :
+    Complexity.StackMachine.set registers slot word index =
+      if index = slot then word else registers index := rfl
+
 private theorem set0 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 0 w = slots w out labels actions tmp := by
   funext j
-  by_cases h : j = 0 <;> simp [slots, set, h]
+  by_cases h : j = 0 <;> simp [slots, set_apply, h]
 
 private theorem get1 (src out labels actions tmp : Word) : slots src out labels actions tmp 1 = out := rfl
 
 private theorem set1 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 1 w = slots src w labels actions tmp := by
   funext j
-  by_cases h : j = 1 <;> simp [slots, set, h]
+  by_cases h : j = 1 <;> simp [slots, set_apply, h]
 
 private theorem get2 (src out labels actions tmp : Word) : slots src out labels actions tmp 2 = labels := rfl
 
 private theorem set2 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 2 w = slots src out w actions tmp := by
   funext j
-  by_cases h : j = 2 <;> simp [slots, set, h]
+  by_cases h : j = 2 <;> simp [slots, set_apply, h]
 
 private theorem get3 (src out labels actions tmp : Word) : slots src out labels actions tmp 3 = actions := rfl
 
 private theorem set3 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 3 w = slots src out labels w tmp := by
   funext j
-  by_cases h : j = 3 <;> simp [slots, set, h]
+  by_cases h : j = 3 <;> simp [slots, set_apply, h]
 
 private theorem get4 (src out labels actions tmp : Word) : slots src out labels actions tmp 4 = tmp := rfl
 
 private theorem set4 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 4 w = slots src out labels actions w := by
   funext j
-  by_cases h : j = 4 <;> simp [slots, set, h]
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => Fin.elim0 j) j
+  rfl
 
 private theorem pop0 (q e z o : Fin 77) (op : traversal.code q = .pop 0 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -361,7 +375,9 @@ private theorem merge (f x : Label) (src out labels actions : Word) (fuel : Nat)
         simp only [pop2 44 40 46 48 rfl, pop2 45 40 47 48 rfl, push4 46 false 49 rfl,
           push4 47 true 49 rfl, push4 48 true 50 rfl, push3 49 false 51 rfl,
           push3 50 true 51 rfl,
-          branch, List.tail_cons, finishHead, mergeCost, combine, Bool.or_assoc, Nat.sub_sub]
+          branch, List.tail_cons, finishHead, mergeCost, combine, labelBits, Bool.or_assoc,
+          Bool.or_false, Bool.or_true, Bool.false_or, Bool.true_or, List.cons_append,
+          List.append_assoc, List.singleton_append, Nat.sub_sub]
         congr 1
         omega
 
@@ -457,7 +473,9 @@ private theorem termRun {t : Term} {ws : List Word} (valid : Form t ws)
   | k a b ws h =>
     simp only [List.flatten_append, List.reverse_append, List.reverse_cons, List.reverse_nil,
       List.nil_append, List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
-    rw [passiveRun ws h, readHeader]
+    rw [passiveRun ws h]
+    simp only [List.cons_append, List.nil_append]
+    rw [readHeader]
     simp [afterHeader, push1 21 true 27 rfl, push1 27 true 31 rfl, push1 31 false 34 rfl,
       push2 34 false 37 rfl, push2 37 true 36 rfl, push2 36 false 0 rfl,
       label, labelBits, width, extra, trail, Nat.sub_sub]
@@ -466,7 +484,9 @@ private theorem termRun {t : Term} {ws : List Word} (valid : Form t ws)
   | s a b c ws h =>
     simp only [List.flatten_append, List.reverse_append, List.reverse_cons, List.reverse_nil,
       List.nil_append, List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
-    rw [passiveRun ws h, readHeader]
+    rw [passiveRun ws h]
+    simp only [List.cons_append, List.nil_append]
+    rw [readHeader]
     simp [afterHeader, push1 22 false 28 rfl, push1 28 false 32 rfl, push1 32 true 35 rfl,
       push2 35 false 38 rfl, push2 38 true 37 rfl, push2 37 true 36 rfl, push2 36 false 0 rfl,
       label, labelBits, width, extra, trail, Nat.sub_sub]
@@ -475,7 +495,9 @@ private theorem termRun {t : Term} {ws : List Word} (valid : Form t ws)
   | @app f x fs xs hf hx ihf ihx =>
     simp only [List.flatten_append, List.reverse_append, List.reverse_cons, List.reverse_nil,
       List.nil_append, List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
-    rw [ihf, ihx, readHeader]
+    rw [ihf, ihx]
+    simp only [List.cons_append, List.nil_append]
+    rw [readHeader]
     simp only [afterHeader, if_true, Bool.false_eq_true, if_false,
       push1 23 true 29 rfl, push1 29 false 16 rfl, push1 16 true 41 rfl, merge,
       label, extra, trail, List.cons_append, List.nil_append, List.append_assoc,
@@ -543,13 +565,16 @@ theorem traversal_run (fuel : Nat) (i : Input) :
   refine ⟨?_, ready i.term⟩
   have initialSlots : (initial traversal i.bytes).registers = slots i.bytes [] [] [] [] := by
     funext j
-    by_cases h : j = 0 <;> simp [initial, slots, h]
+    change (if (j : Fin 5) = 0 then i.bytes else []) = slots i.bytes [] [] [] [] j
+    by_cases h : (j : Fin 5) = 0 <;> simp [slots, h]
   change run traversal fuel ⟨0, (initial traversal i.bytes).registers⟩ = _
   rw [initialSlots]
   change atState 0 i.bytes [] [] [] [] fuel = _
   unfold Input.bytes
-  rw [List.flatten_append, ← List.append_nil (i.packets.flatten), List.append_assoc]
-  rw [passiveRun i.context i.ctx, termRun i.body, finish]
+  rw [List.flatten_append, passiveRun i.context i.ctx]
+  have step := termRun i.body [] i.context.reverse.flatten [] [] (fuel - 2 * i.context.flatten.length)
+  simp only [List.append_nil] at step
+  rw [step, finish]
   simp only [cost, Input.bytes, result, List.reverse_append, List.flatten_append,
     List.length_append, List.append_nil, Nat.sub_sub]
   split <;> split <;> first | rfl | omega
