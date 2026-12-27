@@ -856,6 +856,11 @@ private def splitSpare : Fin 5 → Fin (Stacks + 1) := ![0, 1, 3, 4, 5]
 private theorem split_spare_disjoint : ∀ i j, splitSpare i ≠ splitRegisters j := by
   decide +kernel
 
+private theorem split_spare_slots :
+    ∀ i, splitSpare i = 0 ∨ splitSpare i = 1 ∨ splitSpare i = 3 ∨
+      splitSpare i = 4 ∨ splitSpare i = 5 := by
+  decide +kernel
+
 private theorem split_register_ext {out expected : Registers}
     (used : ∀ j, out (splitRegisters j) = expected (splitRegisters j))
     (spare : ∀ i, out (splitSpare i) = expected (splitSpare i)) :
@@ -881,7 +886,8 @@ private theorem split_frame_spare (input context src stack a b c scratch pending
     (i : Fin 5) :
     annotateFrame input context src a b c [] (false :: pending) (splitSpare i) =
       annotateFrame input context stack a b c scratch pending (splitSpare i) := by
-  fin_cases i <;> rfl
+  rcases split_spare_slots i with slot | slot | slot | slot | slot <;> rw [slot]
+  all_goals rfl
 
 private theorem split_frame_write (input context src stack a b c scratch pending : List Bool)
     (out : Registers)
