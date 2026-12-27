@@ -24,6 +24,7 @@ Fix a complete nonempty cover order with two distinct designated patterns and at
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionRadiusMultiples.grouped_gap_at_radius_multiples`
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](GroupedFillTick.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionGap](GroupedTwoExceptionGap.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionHalfGrid](GroupedTwoExceptionHalfGrid.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalGroupedScore](IntervalGroupedScore.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/IntervalRowFiber](IntervalRowFiber.md)
