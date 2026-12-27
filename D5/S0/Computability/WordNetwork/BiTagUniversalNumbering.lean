@@ -2,7 +2,7 @@
    generality: G
    mirror-B: none(waiver:unbounded-symbolic-proof)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Computability.TuringMachine.StackTuringMachine]
+   anchors: [mathlib/module/Mathlib.Computability.TuringMachine.ToPartrec]
    utility: none
    digest: Executable numbering for the four-track alphabet and a supplied closed list of source labels. -/
 
