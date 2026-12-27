@@ -17,80 +17,18 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRadiusMultiples
 open D5.S3.Combinatorics.Polycubes
 open Finset GroupedTwoExceptionHalfGrid
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
-open private oriented_residue row_minimum_attained cover_oriented_threshold
+open private row_minimum_attained cover_oriented_threshold
   from D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
-open private score fixed_slice round_box
+open private midpoint_rounding_errors with_oriented_gap
   from D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionHalfGrid
 
-private theorem oriented_gap_forces_midpoints {G : Type*} [Fintype G] {m : ℕ}
-    (B : Matrix (Fin (m + 1)) G ℤ) (cap : G → ℤ) (d : Fin (m + 1) → ℤ)
-    (a b : G) (ab : a ≠ b)
-    (bit : ∀ i g, B i g = 0 ∨ B i g = 1)
-    (interval : ∀ i j k g, g ≠ a → g ≠ b →
-      i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1)
-    (x : G → ℝ) (box : ∀ g, 0 ≤ x g ∧ x g ≤ (cap g : ℝ))
-    (s : ℝ) (hs : ∀ i, s ≤ score B d x i)
-    (gap : ¬ ∃ z : G → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ cap g) ∧
-      ∀ i, s - 2 < score B d (fun g => (z g : ℝ)) i) :
-    (∃ u : ℤ, 2 * x a = 2 * (u : ℝ) + 1) ∧
-      (∃ v : ℤ, 2 * x b = 2 * (v : ℝ) + 1) := by
-  classical
-  let E : Finset G := {a, b}
-  have intervals (i j k : Fin (m + 1)) (g : G) (hg : g ∉ E) :
-      i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1 := by
-    have h : g ≠ a ∧ g ≠ b := by simpa [E] using hg
-    exact interval i j k g h.1 h.2
-  let t (g : G) := round (x g)
-  let u (g : G) := if g ∈ E then ((t g : ℤ) : ℝ) else x g
-  let loss := 2 * (|x a - (t a : ℝ)| + |x b - (t b : ℝ)|)
-  have closeness (i : Fin (m + 1)) : score B d x i - loss ≤ score B d u i := by
-    have sum_diff (f : G → ℝ) :
-        (∑ g, f g * x g) - (∑ g, f g * u g) =
-          f a * (x a - (t a : ℝ)) + f b * (x b - (t b : ℝ)) := by
-      rw [← sum_sub_distrib]
-      simp_rw [← mul_sub]
-      have restrict :
-          (∑ g, f g * (x g - u g)) = ∑ g ∈ E, f g * (x g - u g) := by
-        symm
-        exact sum_subset (subset_univ E) (fun g _ hg => by simp [u, hg])
-      rw [restrict]
-      simp [E, ab, u]
-    have h₁ := sum_diff (fun _ => 1)
-    simp only [one_mul] at h₁
-    have h₂ := sum_diff (fun g => (B i g : ℝ))
-    rw [score, score]
-    dsimp only [loss]
-    have aerr := abs_le.mp (le_refl (|x a - (t a : ℝ)|))
-    have berr := abs_le.mp (le_refl (|x b - (t b : ℝ)|))
-    rcases bit i a with ha | ha <;> rcases bit i b with hb | hb <;>
-      rw [ha, hb] at h₂ <;> norm_num at h₂ <;>
-      linarith [aerr.1, aerr.2, berr.1, berr.2]
-  have tloss : 2 ≤ loss := by
-    by_contra! hlt
-    apply gap
-    have ub (g : G) : 0 ≤ u g ∧ u g ≤ (cap g : ℝ) := by
-      by_cases h : g ∈ E
-      · simpa only [u, ite_eq_left h] using
-          (show 0 ≤ (t g : ℝ) ∧ (t g : ℝ) ≤ (cap g : ℝ) by
-            exact_mod_cast round_box (x g) (cap g) (box g).1 (box g).2)
-      · simpa [u, h] using box g
-    obtain ⟨z, bounds, certified⟩ := fixed_slice B cap d E bit intervals u ub t
-      (fun g h => ite_eq_left h) (s - loss) (fun i => by linarith [hs i, closeness i])
-    exact ⟨z, bounds, fun i => by linarith [certified i]⟩
-  have ha : |x a - (round (x a) : ℝ)| = 1 / 2 := by
-    dsimp only [loss, t] at tloss
-    linarith [abs_sub_round (x a), abs_sub_round (x b)]
-  have hb : |x b - (round (x b) : ℝ)| = 1 / 2 := by
-    dsimp only [loss, t] at tloss
-    linarith [abs_sub_round (x a), abs_sub_round (x b)]
-  have midpoint (v : ℝ) (hv : |v - (round v : ℝ)| = 1 / 2) :
-      ∃ u : ℤ, 2 * v = 2 * (u : ℝ) + 1 := by
-    by_cases nonneg : 0 ≤ v - (round v : ℝ)
-    · rw [abs_of_nonneg nonneg] at hv
-      exact ⟨round v, by linarith⟩
-    · rw [abs_of_neg (lt_of_not_ge nonneg)] at hv
-      exact ⟨round v - 1, by push_cast; linarith⟩
-  exact ⟨midpoint (x a) ha, midpoint (x b) hb⟩
+private theorem midpoint (v : ℝ) (hv : |v - (round v : ℝ)| = 1 / 2) :
+    ∃ u : ℤ, 2 * v = 2 * (u : ℝ) + 1 := by
+  by_cases nonneg : 0 ≤ v - (round v : ℝ)
+  · rw [abs_of_nonneg nonneg] at hv
+    exact ⟨round v, by linarith⟩
+  · rw [abs_of_neg (lt_of_not_ge nonneg)] at hv
+    exact ⟨round v - 1, by push_cast; linarith⟩
 
 private theorem original_gap_forces_midpoints {k m r : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
@@ -103,79 +41,22 @@ private theorem original_gap_forces_midpoints {k m r : ℕ}
     (hxrows : ∀ i, s ≤ originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val)) x i) :
     (∃ u : ℤ, 2 * x a = 2 * (u : ℝ) + 1) ∧
       (∃ v : ℤ, 2 * x b = 2 * (v : ℝ) + 1) := by
-  classical
-  let member := groupMember rows
-  let cap : ↥(groups M) → ℤ := groupCapacity r
-  let off := rowOffset M r (fun j => (rows j).val)
-  let o := orientedOffset member off cap
-  let B := opposedCol member
-  let d (i : Fin (m + 1)) := (o i - o 0) / 4
-  have off_eq (i : Fin (m + 1)) : off i = 0 := by
-    simp [off, rowOffset, low, even]
-  have o_eq (i : Fin (m + 1)) : o i = 4 * d i + o 0 := by
-    have h := oriented_residue member off cap i
-    change (o i - o 0) % 4 = (off i - off 0) % 4 at h
-    rw [off_eq, off_eq, sub_self] at h
-    dsimp [d]
-    omega
-  have hbit (i : Fin (m + 1)) (g : ↥(groups M)) : B i g = 0 ∨ B i g = 1 := by
-    by_cases h : member i g ≠ member 0 g <;> simp [B, opposedCol, h]
-  have intervals (i j l : Fin (m + 1)) (g : ↥(groups M)) (ha : g ≠ a) (hb : g ≠ b) :
-      i ≤ j → j ≤ l → B i g = 1 → B l g = 1 → B j g = 1 := by
-    let col := fun a (_ : Unit) => member a g
-    exact opposedCol_interval col (fun ⟨⟩ => bound g ha hb) i j l ()
-  have score_eq (y : ↥(groups M) → ℝ) (i : Fin (m + 1)) :
-      orientedRow member off cap y i = (o 0 : ℝ) + score B d y i := by
-    unfold orientedRow score
-    have bit_cast (g : ↥(groups M)) : (B i g : ℝ) =
-        if member i g ≠ member 0 g then 1 else 0 := by
-      by_cases h : member i g ≠ member 0 g <;> simp [B, opposedCol, h]
-    simp_rw [bit_cast]
-    change (o i : ℝ) + 2 * (∑ g, y g) -
-      4 * (∑ g, (if member i g ≠ member 0 g then (1 : ℝ) else 0) * y g) = _
-    rw [o_eq]
-    push_cast
-    ring
-  let y := reflect member (fun g => (cap g : ℝ)) x
-  have ybox := reflect_bounds member (fun g => (cap g : ℝ)) x hx
-  have sy (i : Fin (m + 1)) : s - (o 0 : ℝ) ≤ score B d y i := by
-    have eqn := orient_exact (R := ℝ) member off cap y i
-    change originalRows member off (reflect member (fun g => (cap g : ℝ))
-      (reflect member (fun g => (cap g : ℝ)) x)) i = _ at eqn
-    rw [reflect_involutive, score_eq] at eqn
-    have h : s ≤ originalRows member off x i := hxrows i
-    linarith
-  have no_improvement : ¬ ∃ z : ↥(groups M) → ℤ,
-      (∀ g, 0 ≤ z g ∧ z g ≤ cap g) ∧
-      ∀ i, s - (o 0 : ℝ) - 2 < score B d (fun g => (z g : ℝ)) i := by
-    rintro ⟨z, box, better⟩
-    let v (i : Fin (m + 1)) : ℤ := orientedRow member off cap z i
-    let q := rowMinimum v
-    have lower := (le_rowMinimum v q).1 le_rfl
-    obtain ⟨i, hi⟩ := row_minimum_attained v
-    change q = v i at hi
-    have cast : (v i : ℝ) = orientedRow member off cap (fun g => (z g : ℝ)) i := by
-      simp only [v, orientedRow, Int.cast_id, Int.cast_sub, Int.cast_add,
-        Int.cast_mul, Int.cast_sum, Int.cast_ofNat, apply_ite, Int.cast_one, Int.cast_zero]
-    have pq : (p : ℝ) < (q : ℝ) := by
-      rw [hi, cast, score_eq]
-      linarith [better i]
-    obtain ⟨q', hq', le⟩ := (cover_oriented_threshold M r rows onto q).2 ⟨z, box, lower⟩
-    rw [grid] at hq'
-    have hqp : q ≤ p := (Option.some.inj hq').symm ▸ le
-    exact (not_lt_of_ge (by exact_mod_cast hqp)) pq
-  obtain ⟨ha, hb⟩ :=
-    oriented_gap_forces_midpoints B cap d a b ab hbit intervals y ybox (s - (o 0 : ℝ)) sy no_improvement
+  refine with_oriented_gap M rows onto a b ab bound even p grid s gap x hx hxrows _ ?_
+  intro member cap off B d root y _ _ _ hy hbit intervals ybox sy _ noImprovement
+  obtain ⟨ha, hb⟩ := midpoint_rounding_errors B cap d a b ab hbit intervals y ybox
+    (s - (root : ℝ)) sy noImprovement
   have restore (g : ↥(groups M)) (h : ∃ n : ℤ, 2 * y g = 2 * (n : ℝ) + 1) :
       ∃ n : ℤ, 2 * x g = 2 * (n : ℝ) + 1 := by
     obtain ⟨n, hn⟩ := h
+    have eq := congrFun hy g
+    rw [← eq]
     by_cases inside : member 0 g
-    · exact ⟨n, by simpa [y, reflect, inside] using hn⟩
+    · exact ⟨n, by simpa [reflect, inside] using hn⟩
     · refine ⟨cap g - n - 1, ?_⟩
-      simp only [y, reflect, inside, Bool.false_eq_true, ite_false] at hn
+      simp only [reflect, inside, Bool.false_eq_true, ite_false]
       push_cast
       linarith
-  exact ⟨restore a ha, restore b hb⟩
+  exact ⟨restore a (midpoint (y a) ha), restore b (midpoint (y b) hb)⟩
 
 private theorem real_scale {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (h n : ℕ) (hn : 0 < n) (s : ℝ) :

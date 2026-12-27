@@ -110,7 +110,7 @@ private theorem half_integral_of_round_error (x : ℝ) (h : |x - (round x : ℝ)
     linarith
 
 
-private theorem oriented_half_grid {G : Type*} [Fintype G] {m : ℕ}
+private theorem midpoint_rounding_errors {G : Type*} [Fintype G] {m : ℕ}
     (B : Matrix (Fin (m + 1)) G ℤ) (cap : G → ℤ) (d : Fin (m + 1) → ℤ)
     (a b : G) (ab : a ≠ b)
     (bit : ∀ i g, B i g = 0 ∨ B i g = 1)
@@ -120,8 +120,8 @@ private theorem oriented_half_grid {G : Type*} [Fintype G] {m : ℕ}
     (s : ℝ) (hs : ∀ i, s ≤ score B d x i)
     (gap : ¬ ∃ z : G → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ cap g) ∧
       ∀ i, s - 2 < score B d (fun g => (z g : ℝ)) i) :
-    ∃ z : G → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ 2 * cap g) ∧
-      ∀ i, s ≤ score B d (fun g => (z g : ℝ) / 2) i := by
+    |x a - (round (x a) : ℝ)| = 1 / 2 ∧
+      |x b - (round (x b) : ℝ)| = 1 / 2 := by
   classical
   let E : Finset G := {a, b}
   have intervals (i j k : Fin (m + 1)) (g : G) (hg : g ∉ E) :
@@ -171,6 +171,27 @@ private theorem oriented_half_grid {G : Type*} [Fintype G] {m : ℕ}
   have hb : |x b - (round (x b) : ℝ)| = 1 / 2 := by
     dsimp only [loss, t] at tloss
     linarith [abs_sub_round (x a), abs_sub_round (x b)]
+  exact ⟨ha, hb⟩
+
+private theorem oriented_half_grid {G : Type*} [Fintype G] {m : ℕ}
+    (B : Matrix (Fin (m + 1)) G ℤ) (cap : G → ℤ) (d : Fin (m + 1) → ℤ)
+    (a b : G) (ab : a ≠ b)
+    (bit : ∀ i g, B i g = 0 ∨ B i g = 1)
+    (interval : ∀ i j k g, g ≠ a → g ≠ b →
+      i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1)
+    (x : G → ℝ) (box : ∀ g, 0 ≤ x g ∧ x g ≤ (cap g : ℝ))
+    (s : ℝ) (hs : ∀ i, s ≤ score B d x i)
+    (gap : ¬ ∃ z : G → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ cap g) ∧
+      ∀ i, s - 2 < score B d (fun g => (z g : ℝ)) i) :
+    ∃ z : G → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ 2 * cap g) ∧
+      ∀ i, s ≤ score B d (fun g => (z g : ℝ) / 2) i := by
+  classical
+  let E : Finset G := {a, b}
+  have intervals (i j k : Fin (m + 1)) (g : G) (hg : g ∉ E) :
+      i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1 := by
+    have h : g ≠ a ∧ g ≠ b := by simpa [E] using hg
+    exact interval i j k g h.1 h.2
+  obtain ⟨ha, hb⟩ := midpoint_rounding_errors B cap d a b ab bit interval x box s hs gap
   obtain ⟨na, hna⟩ := half_integral_of_round_error (x a) ha
   obtain ⟨nb, hnb⟩ := half_integral_of_round_error (x b) hb
   let n (g : G) := if g = a then na else nb
@@ -200,19 +221,32 @@ private theorem oriented_half_grid {G : Type*} [Fintype G] {m : ℕ}
   linarith [zs i]
 
 
-/-- At even radius, any real threshold two points above the grid optimum has a half-grid
-witness if all but two occupied membership columns have at most two changes. -/
-theorem half_grid_of_two_point_gap {k m r : ℕ}
+private theorem with_oriented_gap {k m r : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (onto : Function.Surjective rows)
     (a b : ↥(groups M)) (ab : a ≠ b)
     (bound : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
     (even : r % 2 = 0) (p : ℤ) (grid : groupedBest M r rows = some p)
-    (s : ℝ) (hs : s ∈ realScores M r rows) (gap : (p : ℝ) + 2 ≤ s) :
-    ∃ z : ↥(groups M) → ℤ,
-      (∀ g, 0 ≤ z g ∧ z g ≤ 2 * groupCapacity r g) ∧
-      ∀ i, s ≤ originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val))
-        (fun g => (z g : ℝ) / 2) i := by
+    (s : ℝ) (gap : (p : ℝ) + 2 ≤ s)
+    (x : ↥(groups M) → ℝ) (hx : ∀ g, 0 ≤ x g ∧ x g ≤ (groupCapacity r g : ℝ))
+    (hxrows : ∀ i, s ≤ originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val)) x i)
+    (P : Prop)
+    (use : ∀ (member : Fin (m + 1) → ↥(groups M) → Bool)
+      (cap : ↥(groups M) → ℤ) (off : Fin (m + 1) → ℤ)
+      (B : Matrix (Fin (m + 1)) ↥(groups M) ℤ) (d : Fin (m + 1) → ℤ) (root : ℤ)
+      (y : ↥(groups M) → ℝ),
+      member = groupMember rows → cap = groupCapacity r →
+      off = rowOffset M r (fun j => (rows j).val) →
+      reflect member (fun g => (cap g : ℝ)) y = x →
+      (∀ i g, B i g = 0 ∨ B i g = 1) →
+      (∀ i j k g, g ≠ a → g ≠ b →
+        i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1) →
+      (∀ g, 0 ≤ y g ∧ y g ≤ (cap g : ℝ)) →
+      (∀ i, s - (root : ℝ) ≤ score B d y i) →
+      (∀ (z : ↥(groups M) → ℝ) i,
+        orientedRow member off cap z i = (root : ℝ) + score B d z i) →
+      (¬ ∃ z : ↥(groups M) → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ cap g) ∧
+        ∀ i, s - (root : ℝ) - 2 < score B d (fun g => (z g : ℝ)) i) → P) : P := by
   classical
   let member := groupMember rows
   let cap : ↥(groups M) → ℤ := groupCapacity r
@@ -246,7 +280,6 @@ theorem half_grid_of_two_point_gap {k m r : ℕ}
     rw [o_eq]
     push_cast
     ring
-  obtain ⟨x, hx, hxrows⟩ := hs
   let y := reflect member (fun g => (cap g : ℝ)) x
   have ybox := reflect_bounds member (fun g => (cap g : ℝ)) x hx
   have sy (i : Fin (m + 1)) : s - (o 0 : ℝ) ≤ score B d y i := by
@@ -275,14 +308,34 @@ theorem half_grid_of_two_point_gap {k m r : ℕ}
     rw [grid] at hq'
     have hqp : q ≤ p := (Option.some.inj hq').symm ▸ le
     exact (not_lt_of_ge (by exact_mod_cast hqp)) pq
+  exact use member cap off B d (o 0) y rfl rfl rfl (reflect_involutive member _ _) hbit
+    intervals ybox sy score_eq no_improvement
+
+/-- At even radius, any real threshold two points above the grid optimum has a half-grid
+witness if all but two occupied membership columns have at most two changes. -/
+theorem half_grid_of_two_point_gap {k m r : ℕ}
+    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
+    (onto : Function.Surjective rows)
+    (a b : ↥(groups M)) (ab : a ≠ b)
+    (bound : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
+    (even : r % 2 = 0) (p : ℤ) (grid : groupedBest M r rows = some p)
+    (s : ℝ) (hs : s ∈ realScores M r rows) (gap : (p : ℝ) + 2 ≤ s) :
+    ∃ z : ↥(groups M) → ℤ,
+      (∀ g, 0 ≤ z g ∧ z g ≤ 2 * groupCapacity r g) ∧
+      ∀ i, s ≤ originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val))
+        (fun g => (z g : ℝ) / 2) i := by
+  obtain ⟨x, hx, hxrows⟩ := hs
+  refine with_oriented_gap M rows onto a b ab bound even p grid s gap x hx hxrows _ ?_
+  intro member cap off B d root y hmember hcap hoff _ hbit intervals ybox sy score_eq no_improvement
   obtain ⟨z, box, sz⟩ :=
-    oriented_half_grid B cap d a b ab hbit intervals y ybox (s - (o 0 : ℝ)) sy no_improvement
+    oriented_half_grid B cap d a b ab hbit intervals y ybox (s - (root : ℝ)) sy no_improvement
   let w := reflect member (fun g => 2 * cap g) z
-  refine ⟨w, reflect_bounds member (fun g => 2 * cap g) z box, fun i => ?_⟩
+  refine ⟨w, hcap ▸ reflect_bounds member (fun g => 2 * cap g) z box, fun i => ?_⟩
   have cast : (fun g => (w g : ℝ) / 2) =
       reflect member (fun g => (cap g : ℝ)) (fun g => (z g : ℝ) / 2) := by
     funext g
     cases h : member 0 g <;> simp [w, reflect, h] <;> push_cast <;> ring
+  rw [← hmember, ← hoff]
   change s ≤ originalRows member off (fun g => (w g : ℝ) / 2) i
   rw [cast, orient_exact, score_eq]
   linarith [sz i]
