@@ -1,12 +1,12 @@
-module
+/- GID: D5/S0/Computability/WordNetwork/BiTagMacroSimulation
+   generality: I
+   mirror-B: D5/B/S0/Computability/WordNetwork/BiTagMacroSimulation
+   mirror-E: none(waiver:fixed-machine-source-simulation)
+   anchors: []
+   utility: none
+   digest: The six-state machine preserves continuing bi-tag steps and complete terminal observations. -/
 
-/-! GID: D5/S0/Computability/WordNetwork/BiTagMacroSimulation
-    generality: I
-    mirror-B: D5/B/S0/Computability/WordNetwork/BiTagMacroSimulation
-    mirror-E: none(waiver:fixed-machine-source-simulation)
-    anchors: []
-    utility: none
-    digest: The six-state machine preserves continuing bi-tag steps and complete terminal observations. -/
+module
 
 public import D5.S0.Computability.WordNetwork.BiTagPhases
 public import D5.S0.Computability.WordNetwork.BiTagSource
@@ -47,10 +47,16 @@ theorem source_continuation {q h : Nat} (p next : Input q h)
       let e : Fin (h - 1) := ⟨tag.val, by have bound := tag.isLt; omega⟩
       let expected := match rules e a with
         | .one first t =>
-          { p with beforeTag := tail ++ [first], tag := t, afterTag := [],
+          { p with
+            beforeTag := tail ++ [first]
+            tag := t
+            afterTag := []
             hasLetter := Or.inl (by simp) }
         | .two first second t =>
-          { p with beforeTag := tail ++ [first, second], tag := t, afterTag := [],
+          { p with
+            beforeTag := tail ++ [first, second]
+            tag := t
+            afterTag := []
             hasLetter := Or.inl (by simp) }
       have source : sourceStep p = .inr expected := by
         simp only [p, sourceStep, dif_neg live]
@@ -63,7 +69,9 @@ theorem source_continuation {q h : Nat} (p next : Input q h)
     let p : Input q h := ⟨rules, a :: tail, tag, after, present, spacer⟩
     change sourceStep p = .inr next at transition
     change Synchronized p c at sync
-    let expected := { p with beforeTag := tail, afterTag := after ++ [a],
+    let expected := { p with
+      beforeTag := tail
+      afterTag := after ++ [a]
       hasLetter := Or.inr (by simp) }
     have source : sourceStep p = .inr expected := rfl
     have equal : expected = next := Sum.inr.inj (source.symm.trans transition)
