@@ -45,7 +45,7 @@ entry labels 155 and 201 and return through 179 and 225. On stack three,
 an empty return selects the annotation or completion branch. The annotations
 use an extra one or two markers on stack four. States 265 and 266 leave a
 single bit for the return from the packet reversal. -/
-private def contraction : Nat → Op 4 304
+def contraction : Nat → Op 4 304
   | 0 => .pop 3 304 130 136
   | 1 => .pop 0 134 131 131
   | 2 => .pop 0 134 132 132

@@ -6,7 +6,6 @@
    utility: none
    digest: The shared SK contraction reaches the restoration point by bounded one-bit steps. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S0.Rewriting.TypedSKSharedLoop
 import Lean.Elab.Tactic.Omega
 
@@ -16,8 +15,7 @@ namespace D5.S0.Rewriting.TypedSKSharedRoot
 
 open Complexity.StackMachine (Word Registers branch)
 open TypedSKRootRewrite (Tree Subtree Redex slots inputWord outputWord entry cost)
-open TypedSKSharedLoop (machine)
-open private contraction from D5.S0.Rewriting.TypedSKSharedLoop
+open TypedSKSharedLoop (machine contraction)
 
 abbrev Position := Fin 305 × Registers 4
 
@@ -27,15 +25,18 @@ private theorem contractionCode (q : Fin 305) (first : 129 ≤ q.val) (last : q.
   have outsideLocate : ¬ q.val < 129 := Nat.not_lt.mpr first
   simp only [machine, dite_eq_right outsideTraversal, dite_eq_right outsideLocate, ite_eq_left last]
 
--- Check the selected row with the instruction type fixed before elaborating
--- the decision. The caller proves the Boolean check in the kernel.
+private def contractionRowDecision (q : Fin 305) (op : Complexity.StackMachine.Instruction 4 304) :
+    Decidable (contraction (q.val - 129) = op) :=
+  Complexity.StackMachine.instDecidableEqInstruction (contraction (q.val - 129)) op
+
+-- The caller checks one actual row in the kernel using the fixed decision procedure.
 private theorem checkedContractionCode {q : Fin 305}
     {op : Complexity.StackMachine.Instruction 4 304}
     (first : 129 ≤ q.val) (last : q.val < 267)
-    (check : decide ((contraction (q.val - 129) : Complexity.StackMachine.Instruction 4 304) =
-      op) = true) :
+    (check : @decide _ (contractionRowDecision q op) = true) :
     machine.code q = op :=
-  (contractionCode q first last).trans (of_decide_eq_true check)
+  (contractionCode q first last).trans
+    (@of_decide_eq_true _ (contractionRowDecision q op) check)
 
 local macro "shared_code" : tactic => `(tactic|
   (refine checkedContractionCode ?_ ?_ ?_ <;> decide +kernel))
@@ -513,31 +514,38 @@ private theorem startCopy (q e z o dst : Fin 305)
 private theorem fan (src out spare tmp : Word) :
     Path (atPos 189 src out spare tmp []) (3 * tmp.length + 2)
       (atPos 195 src (tmp.reverse ++ out) (tmp.reverse ++ spare) [] []) := by
+  have pop : machine.code 189 = .pop 3 190 191 193 := by shared_code
+  have go : machine.code 190 = .goto 195 := by shared_code
+  have zeroOut : machine.code 191 = .push 1 false 192 := by shared_code
+  have oneOut : machine.code 193 = .push 1 true 194 := by shared_code
+  have zeroSpare : machine.code 192 = .push 2 false 189 := by shared_code
+  have oneSpare : machine.code 194 = .push 2 true 189 := by shared_code
   induction tmp generalizing out spare with
   | nil =>
     apply next (q := atPos 190 src out spare [] [])
-    · simp only [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
-        branch, List.tail_nil] <;> register_step
-    · apply one
-      simpa only [atPos, List.reverse_nil, List.nil_append] using
-        gotoTick (show machine.code 190 = .goto 195 from by shared_code)
-          (slots src out spare [] [])
+    · exact (popTick pop (slots src out spare [] [])).trans
+        (sameRegisters _ (set3 src out spare [] [] []))
+    · exact @one (atPos 190 src out spare [] []) (atPos 195 src out spare [] [])
+        (gotoTick go (slots src out spare [] []))
   | cons b xs ih =>
     have first : tick (atPos 189 src out spare (b :: xs) []) =
         some (atPos (if b then 193 else 191) src out spare xs []) := by
-      cases b <;>
-        simp [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
-          branch] <;> register_step
+      refine (popTick pop (slots src out spare (b :: xs) [])).trans ?_
+      cases b <;> exact sameRegisters _ (set3 src out spare _ [] xs)
     have second : tick (atPos (if b then 193 else 191) src out spare xs []) =
         some (atPos (if b then 194 else 192) src (b :: out) spare xs []) := by
-      cases b <;> simp [atPos,
-        pushTick (show machine.code 191 = .push 1 false 192 from by shared_code),
-        pushTick (show machine.code 193 = .push 1 true 194 from by shared_code)] <;> register_step
+      cases b
+      · exact (pushTick zeroOut (slots src out spare xs [])).trans
+          (sameRegisters _ (set1 src out spare xs [] (false :: out)))
+      · exact (pushTick oneOut (slots src out spare xs [])).trans
+          (sameRegisters _ (set1 src out spare xs [] (true :: out)))
     have third : tick (atPos (if b then 194 else 192) src (b :: out) spare xs []) =
         some (atPos 189 src (b :: out) (b :: spare) xs []) := by
-      cases b <;> simp [atPos,
-        pushTick (show machine.code 192 = .push 2 false 189 from by shared_code),
-        pushTick (show machine.code 194 = .push 2 true 189 from by shared_code)] <;> register_step
+      cases b
+      · exact (pushTick zeroSpare (slots src (false :: out) spare xs [])).trans
+          (sameRegisters _ (set2 src (false :: out) spare xs [] (false :: spare)))
+      · exact (pushTick oneSpare (slots src (true :: out) spare xs [])).trans
+          (sameRegisters _ (set2 src (true :: out) spare xs [] (true :: spare)))
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (next third (ih (b :: out) (b :: spare)))))
     omega
@@ -545,26 +553,29 @@ private theorem fan (src out spare tmp : Word) :
 private theorem replay (src out tmp : Word) :
     Path (atPos 237 src out [] tmp []) (2 * tmp.length + 2)
       (atPos 241 src (tmp.reverse ++ out) [] [] []) := by
+  have pop : machine.code 237 = .pop 3 238 239 240 := by shared_code
+  have go : machine.code 238 = .goto 241 := by shared_code
+  have zeroOut : machine.code 239 = .push 1 false 237 := by shared_code
+  have oneOut : machine.code 240 = .push 1 true 237 := by shared_code
   induction tmp generalizing out with
   | nil =>
     apply next (q := atPos 238 src out [] [] [])
-    · simp only [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
-        branch, List.tail_nil] <;> register_step
-    · apply one
-      simpa only [atPos, List.reverse_nil, List.nil_append] using
-        gotoTick (show machine.code 238 = .goto 241 from by shared_code)
-          (slots src out [] [] [])
+    · exact (popTick pop (slots src out [] [] [])).trans
+        (sameRegisters _ (set3 src out [] [] [] []))
+    · exact @one (atPos 238 src out [] [] []) (atPos 241 src out [] [] [])
+        (gotoTick go (slots src out [] [] []))
   | cons b xs ih =>
     have first : tick (atPos 237 src out [] (b :: xs) []) =
         some (atPos (if b then 240 else 239) src out [] xs []) := by
-      cases b <;>
-        simp [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
-          branch] <;> register_step
+      refine (popTick pop (slots src out [] (b :: xs) [])).trans ?_
+      cases b <;> exact sameRegisters _ (set3 src out [] _ [] xs)
     have second : tick (atPos (if b then 240 else 239) src out [] xs []) =
         some (atPos 237 src (b :: out) [] xs []) := by
-      cases b <;> simp [atPos,
-        pushTick (show machine.code 239 = .push 1 false 237 from by shared_code),
-        pushTick (show machine.code 240 = .push 1 true 237 from by shared_code)] <;> register_step
+      cases b
+      · exact (pushTick zeroOut (slots src out [] xs [])).trans
+          (sameRegisters _ (set1 src out [] xs [] (false :: out)))
+      · exact (pushTick oneOut (slots src out [] xs [])).trans
+          (sameRegisters _ (set1 src out [] xs [] (true :: out)))
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: out))))
     omega
@@ -572,39 +583,45 @@ private theorem replay (src out tmp : Word) :
 private theorem clear (src out spare : Word) :
     Path (atPos 259 src out spare [] []) (spare.length + 2)
       (atPos 261 src out [] [] []) := by
+  have pop : machine.code 259 = .pop 2 260 259 259 := by shared_code
+  have go : machine.code 260 = .goto 261 := by shared_code
   induction spare with
   | nil =>
     apply next (q := atPos 260 src out [] [] [])
-    · simp only [atPos, popTick (show machine.code 259 = .pop 2 260 259 259 from by shared_code),
-        branch, List.tail_nil] <;> register_step
-    · exact one (gotoTick (show machine.code 260 = .goto 261 from by shared_code) _)
+    · exact (popTick pop (slots src out [] [] [])).trans
+        (sameRegisters _ (set2 src out [] [] [] []))
+    · exact one (gotoTick go (slots src out [] [] []))
   | cons b xs ih =>
     apply next _ ih
-    cases b <;> simp [atPos, popTick (show machine.code 259 = .pop 2 260 259 259 from by shared_code),
-      branch] <;> register_step
+    refine (popTick pop (slots src out (b :: xs) [] [])).trans ?_
+    cases b <;> exact sameRegisters _ (set2 src out _ [] [] xs)
 
 private theorem restore (src out : Word) :
     Path (atPos 261 src out [] [] []) (2 * out.length + 2)
       (atPos 266 (out.reverse ++ src) [] [] [] []) := by
+  have pop : machine.code 261 = .pop 1 262 263 264 := by shared_code
+  have go : machine.code 262 = .goto 266 := by shared_code
+  have zeroSrc : machine.code 263 = .push 0 false 261 := by shared_code
+  have oneSrc : machine.code 264 = .push 0 true 261 := by shared_code
   induction out generalizing src with
   | nil =>
     apply next (q := atPos 262 src [] [] [] [])
-    · simp only [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
-        branch, List.tail_nil] <;> register_step
-    · apply one
-      simpa only [atPos, List.reverse_nil, List.nil_append] using
-        gotoTick (show machine.code 262 = .goto 266 from by shared_code)
-          (slots src [] [] [] [])
+    · exact (popTick pop (slots src [] [] [] [])).trans
+        (sameRegisters _ (set1 src [] [] [] [] []))
+    · exact @one (atPos 262 src [] [] [] []) (atPos 266 src [] [] [] [])
+        (gotoTick go (slots src [] [] [] []))
   | cons b xs ih =>
     have first : tick (atPos 261 src (b :: xs) [] [] []) =
         some (atPos (if b then 264 else 263) src xs [] [] []) := by
-      cases b <;> simp [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
-        branch] <;> register_step
+      refine (popTick pop (slots src (b :: xs) [] [] [])).trans ?_
+      cases b <;> exact sameRegisters _ (set1 src _ [] [] [] xs)
     have second : tick (atPos (if b then 264 else 263) src xs [] [] []) =
         some (atPos 261 (b :: src) xs [] [] []) := by
-      cases b <;> simp [atPos,
-        pushTick (show machine.code 263 = .push 0 false 261 from by shared_code),
-        pushTick (show machine.code 264 = .push 0 true 261 from by shared_code)] <;> register_step
+      cases b
+      · exact (pushTick zeroSrc (slots src xs [] [] [])).trans
+          (sameRegisters _ (set0 src xs [] [] [] (false :: src)))
+      · exact (pushTick oneSrc (slots src xs [] [] [])).trans
+          (sameRegisters _ (set0 src xs [] [] [] (true :: src)))
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: src))))
     omega
@@ -621,24 +638,36 @@ private theorem jump (q dst : Fin 305) (op : machine.code q = .goto dst)
   apply one
   exact gotoTick op _
 
+private theorem jumpWrite (q write dst : Fin 305) (b : Bool)
+    (go : machine.code q = .goto write) (push : machine.code write = .push 1 b dst)
+    (src out spare : Word) :
+    Path (atPos q src out spare [] []) 2 (atPos dst src (b :: out) spare [] []) :=
+  chain (jump q write go src out spare) (writeBit write dst b push src out spare)
+
 private abbrev app : Word := [true, false, true]
 
 private theorem writeTwo (src out : Word) :
-    Path (atPos 141 src out [] [] []) 13 (atPos 154 src (app ++ app ++ out) [] [] []) :=
-  chain (jump 141 142 (by shared_code) _ _ _) (chain (writeBit 142 143 true (by shared_code) _ _ _)
-    (chain (jump 143 144 (by shared_code) _ _ _) (chain (writeBit 144 145 false (by shared_code) _ _ _)
-    (chain (jump 145 146 (by shared_code) _ _ _) (chain (writeBit 146 147 true (by shared_code) _ _ _)
-    (chain (jump 147 148 (by shared_code) _ _ _) (chain (writeBit 148 149 true (by shared_code) _ _ _)
-    (chain (jump 149 150 (by shared_code) _ _ _) (chain (writeBit 150 151 false (by shared_code) _ _ _)
-    (chain (jump 151 152 (by shared_code) _ _ _) (chain (writeBit 152 153 true (by shared_code) _ _ _)
-      (jump 153 154 (by shared_code) _ _ _))))))))))))
+    Path (atPos 141 src out [] [] []) 13 (atPos 154 src (app ++ app ++ out) [] [] []) := by
+  have first := jumpWrite 141 142 143 true (by shared_code) (by shared_code) src out []
+  have second := jumpWrite 143 144 145 false (by shared_code) (by shared_code) src (true :: out) []
+  have third := jumpWrite 145 146 147 true (by shared_code) (by shared_code)
+    src (false :: true :: out) []
+  have fourth := jumpWrite 147 148 149 true (by shared_code) (by shared_code) src (app ++ out) []
+  have fifth := jumpWrite 149 150 151 false (by shared_code) (by shared_code)
+    src (true :: (app ++ out)) []
+  have sixth := jumpWrite 151 152 153 true (by shared_code) (by shared_code)
+    src (false :: true :: (app ++ out)) []
+  have last := jump 153 154 (by shared_code) src (app ++ app ++ out) []
+  exact chain (chain first (chain second third)) (chain (chain fourth (chain fifth sixth)) last)
 
 private theorem writeOne (src out spare : Word) :
-    Path (atPos 226 src out spare [] []) 7 (atPos 233 src (app ++ out) spare [] []) :=
-  chain (jump 226 227 (by shared_code) _ _ _) (chain (writeBit 227 228 true (by shared_code) _ _ _)
-    (chain (jump 228 229 (by shared_code) _ _ _) (chain (writeBit 229 230 false (by shared_code) _ _ _)
-    (chain (jump 230 231 (by shared_code) _ _ _) (chain (writeBit 231 232 true (by shared_code) _ _ _)
-      (jump 232 233 (by shared_code) _ _ _))))))
+    Path (atPos 226 src out spare [] []) 7 (atPos 233 src (app ++ out) spare [] []) := by
+  have first := jumpWrite 226 227 228 true (by shared_code) (by shared_code) src out spare
+  have second := jumpWrite 228 229 230 false (by shared_code) (by shared_code) src (true :: out) spare
+  have third := jumpWrite 230 231 232 true (by shared_code) (by shared_code)
+    src (false :: true :: out) spare
+  have last := jump 232 233 (by shared_code) src (app ++ out) spare
+  exact chain (chain first (chain second third)) last
 
 /-- The annotation group uses one pending position per type tree. Only
 the last tree pays for the empty pending test and the return dispatch. -/
@@ -683,20 +712,21 @@ private theorem three (c b a : Subtree) (tail out spare : Word) :
 private theorem copyFirst (x src out : Word) :
     Path (atPos 185 src out (x.reverse ++ []) [] []) (5 * x.length + 4)
       (atPos 195 src (x.reverse ++ out) x.reverse [] []) := by
-  have h := chain (startCopy 185 186 187 188 189
-    (by shared_code) (by shared_code) (by shared_code) (by shared_code) src out (x.reverse ++ []) [])
-    (fan src out [] ((x.reverse ++ []).reverse ++ []))
-  simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h
+  have copied := startCopy 185 186 187 188 189
+    (by shared_code) (by shared_code) (by shared_code) (by shared_code) src out x.reverse []
+  simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at copied
+  have h := chain copied (fan src out [] x)
+  simp only [List.append_nil] at h ⊢
   apply retime h
   omega
 
 private theorem copySecond (x src out : Word) :
     Path (atPos 233 src out x.reverse [] []) (4 * x.length + 4)
       (atPos 241 src (x.reverse ++ out) [] [] []) := by
-  have h := chain (startCopy 233 234 235 236 237
-    (by shared_code) (by shared_code) (by shared_code) (by shared_code) src out x.reverse [])
-    (replay src out (x.reverse.reverse ++ []))
-  simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h
+  have copied := startCopy 233 234 235 236 237
+    (by shared_code) (by shared_code) (by shared_code) (by shared_code) src out x.reverse []
+  simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at copied
+  have h := chain copied (replay src out x)
   apply retime h
   omega
 
