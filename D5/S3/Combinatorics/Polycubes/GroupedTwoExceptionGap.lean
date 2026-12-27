@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Order.Round]
    utility: none
-   digest: A two-point gap forces midpoint counts, a half-grid witness and four tight membership patterns. -/
+   digest: At a two-point gap both exceptional counts are midpoints and a half-grid witness exists. -/
 
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
 import Mathlib.Algebra.Order.Round
@@ -237,7 +237,6 @@ private theorem with_oriented_gap {k m r : ℕ}
       (y : ↥(groups M) → ℝ),
       member = groupMember rows → cap = groupCapacity r →
       off = rowOffset M r (fun j => (rows j).val) →
-      B = opposedCol member →
       reflect member (fun g => (cap g : ℝ)) y = x →
       (∀ i g, B i g = 0 ∨ B i g = 1) →
       (∀ i j k g, g ≠ a → g ≠ b →
@@ -309,7 +308,7 @@ private theorem with_oriented_gap {k m r : ℕ}
     rw [grid] at hq'
     have hqp : q ≤ p := (Option.some.inj hq').symm ▸ le
     exact (not_lt_of_ge (by exact_mod_cast hqp)) pq
-  exact use member cap off B d (o 0) y rfl rfl rfl rfl (reflect_involutive member _ _) hbit
+  exact use member cap off B d (o 0) y rfl rfl rfl (reflect_involutive member _ _) hbit
     intervals ybox sy score_eq no_improvement
 
 private theorem midpoint (v : ℝ) (hv : |v - (round v : ℝ)| = 1 / 2) :
@@ -319,137 +318,6 @@ private theorem midpoint (v : ℝ) (hv : |v - (round v : ℝ)| = 1 / 2) :
     exact ⟨round v, by linarith⟩
   · rw [abs_of_neg (lt_of_not_ge nonneg)] at hv
     exact ⟨round v - 1, by push_cast; linarith⟩
-
-private theorem tight_corner {G : Type*} [Fintype G] {m : ℕ}
-    (B : Matrix (Fin (m + 1)) G ℤ) (cap : G → ℤ) (d : Fin (m + 1) → ℤ)
-    (a b : G) (ab : a ≠ b)
-    (bit : ∀ i g, B i g = 0 ∨ B i g = 1)
-    (interval : ∀ i j k g, g ≠ a → g ≠ b →
-      i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1)
-    (x : G → ℝ) (box : ∀ g, 0 ≤ x g ∧ x g ≤ (cap g : ℝ))
-    (s : ℝ) (hs : ∀ i, s ≤ score B d x i)
-    (gap : ¬ ∃ z : G → ℤ, (∀ g, 0 ≤ z g ∧ z g ≤ cap g) ∧
-      ∀ i, s - 2 < score B d (fun g => (z g : ℝ)) i)
-    (ea eb : ℤ) (eaBit : ea = 0 ∨ ea = 1) (ebBit : eb = 0 ∨ eb = 1) :
-    ∃ i, B i a = ea ∧ B i b = eb ∧ score B d x i = s := by
-  classical
-  obtain ⟨ha, hb⟩ := midpoint_rounding_errors B cap d a b ab bit interval x box s hs gap
-  obtain ⟨u, hu⟩ := midpoint (x a) ha
-  obtain ⟨v, hv⟩ := midpoint (x b) hb
-  let E : Finset G := {a, b}
-  have intervals (i j k : Fin (m + 1)) (g : G) (hg : g ∉ E) :
-      i ≤ j → j ≤ k → B i g = 1 → B k g = 1 → B j g = 1 := by
-    have ne : g ≠ a ∧ g ≠ b := by simpa [E] using hg
-    exact interval i j k g ne.1 ne.2
-  let t (g : G) : ℤ := if g = a then u + ea else v + eb
-  let y (g : G) := if g ∈ E then (t g : ℝ) else x g
-  have round_inside (c j e : ℤ) (he : e = 0 ∨ e = 1)
-      (lo : (0 : ℝ) ≤ (j : ℝ) + 1 / 2) (hi : (j : ℝ) + 1 / 2 ≤ (c : ℝ)) :
-      0 ≤ j + e ∧ j + e ≤ c := by
-    have jl : 0 ≤ j := by
-      by_contra! h
-      have neg : j ≤ -1 := by omega
-      have negR : (j : ℝ) ≤ -1 := by exact_mod_cast neg
-      linarith
-    have jc : j + 1 ≤ c := by
-      by_contra! h
-      have le : c ≤ j := by omega
-      have leR : (c : ℝ) ≤ (j : ℝ) := by exact_mod_cast le
-      linarith
-    rcases he with rfl | rfl <;> omega
-  have ybox (g : G) : 0 ≤ y g ∧ y g ≤ (cap g : ℝ) := by
-    by_cases h : g ∈ E
-    · have choices : g = a ∨ g = b := by simpa [E] using h
-      rcases choices with eq | eq
-      · subst g
-        have inside := round_inside (cap a) u ea eaBit (by linarith [(box a).1])
-          (by linarith [(box a).2])
-        have cast : (0 : ℝ) ≤ ((u + ea : ℤ) : ℝ) ∧ ((u + ea : ℤ) : ℝ) ≤ (cap a : ℝ) := by
-          exact_mod_cast inside
-        simpa [y, t, E] using cast
-      · subst g
-        have inside := round_inside (cap b) v eb ebBit (by linarith [(box b).1])
-          (by linarith [(box b).2])
-        have cast : (0 : ℝ) ≤ ((v + eb : ℤ) : ℝ) ∧ ((v + eb : ℤ) : ℝ) ≤ (cap b : ℝ) := by
-          exact_mod_cast inside
-        simpa [y, t, E, ab.symm] using cast
-    · simpa [y, h] using box g
-  have delta (f : G → ℝ) :
-      (∑ g, f g * y g) - (∑ g, f g * x g) =
-        f a * ((ea : ℝ) - 1 / 2) + f b * ((eb : ℝ) - 1 / 2) := by
-    rw [← sum_sub_distrib]
-    simp_rw [← mul_sub]
-    have restrict :
-        (∑ g, f g * (y g - x g)) = ∑ g ∈ E, f g * (y g - x g) := by
-      symm
-      exact sum_subset (subset_univ E) fun g _ hg => by simp [y, hg]
-    rw [restrict]
-    have y_a : y a - x a = (ea : ℝ) - 1 / 2 := by
-      simp only [y, E, mem_insert_self, ite_true, t, Int.cast_add]
-      linarith
-    have y_b : y b - x b = (eb : ℝ) - 1 / 2 := by
-      simp [y, t, E, ab.symm]
-      linarith
-    simp [E, ab, y_a, y_b]
-  by_contra! miss
-  have strict (i : Fin (m + 1)) : s - 2 < score B d y i := by
-    have mass := delta (fun _ => (1 : ℝ))
-    simp only [one_mul] at mass
-    have row := delta (fun g => (B i g : ℝ))
-    have hi := hs i
-    have absent := miss i
-    change _ < 4 * (d i : ℝ) + 2 * (∑ g, y g) - 4 * ∑ g, (B i g : ℝ) * y g
-    unfold score at hi
-    rcases eaBit with hea | hea <;> rcases ebBit with heb | heb <;>
-      rcases bit i a with ha | ha <;> rcases bit i b with hb | hb <;>
-      simp [hea, heb, ha, hb] at mass row absent <;>
-      try linarith only [mass, row, hi]
-    all_goals
-      have hsStrict := lt_of_le_of_ne (hs i) (Ne.symm absent)
-      unfold score at hsStrict
-      linarith only [mass, row, hsStrict]
-  obtain ⟨i, _, hi⟩ := Finset.exists_min_image (univ : Finset (Fin (m + 1))) (score B d y) univ_nonempty
-  obtain ⟨z, hz, hrows⟩ := fixed_slice B cap d E bit intervals y ybox t
-    (fun g hg => ite_eq_left hg) (score B d y i) (fun j => hi j (mem_univ j))
-  exact gap ⟨z, hz, fun j => (strict i).trans_le (hrows j)⟩
-
-/-- Each pair of exceptional membership bits occurs at a row attaining the real threshold
-of any feasible probe two points above the even-radius grid optimum. -/
-theorem tight_exception_rows {k m r : ℕ}
-    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
-    (onto : Function.Surjective rows)
-    (a b : ↥(groups M)) (ab : a ≠ b)
-    (bound : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
-    (even : r % 2 = 0) (p : ℤ) (grid : groupedBest M r rows = some p)
-    (s : ℝ) (gap : (p : ℝ) + 2 ≤ s)
-    (x : ↥(groups M) → ℝ) (hx : ∀ g, 0 ≤ x g ∧ x g ≤ (groupCapacity r g : ℝ))
-    (hxrows : ∀ i, s ≤ originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val)) x i) :
-    ∀ ea eb : Bool, ∃ i,
-      groupMember rows i a = ea ∧ groupMember rows i b = eb ∧
-      originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val)) x i = s := by
-  refine with_oriented_gap M rows onto a b ab bound even p grid s gap x hx hxrows _ ?_
-  intro member cap off B d root y hmember _ hoff hB hy hbit intervals ybox sy score_eq
-    noImprovement ea eb
-  let ba : ℤ := if ea ≠ member 0 a then 1 else 0
-  let bb : ℤ := if eb ≠ member 0 b then 1 else 0
-  have baBit : ba = 0 ∨ ba = 1 := by dsimp [ba]; split <;> simp
-  have bbBit : bb = 0 ∨ bb = 1 := by dsimp [bb]; split <;> simp
-  obtain ⟨i, hi, hj, ht⟩ :=
-    tight_corner B cap d a b ab hbit intervals y ybox (s - (root : ℝ)) sy noImprovement
-      ba bb baBit bbBit
-  have decode (g : ↥(groups M)) (e : Bool)
-      (he : B i g = (if e ≠ member 0 g then 1 else 0)) : member i g = e := by
-    rw [hB, opposedCol] at he
-    generalize member i g = actual at he ⊢
-    generalize member 0 g = first at he
-    cases actual <;> cases e <;> cases first <;> simp_all
-  rw [← hmember, ← hoff]
-  refine ⟨i, decode a ea hi, decode b eb hj, ?_⟩
-  have eqn := orient_exact (R := ℝ) member off cap y i
-  rw [score_eq] at eqn
-  change originalRows member off (reflect member (fun g => (cap g : ℝ)) y) i = _ at eqn
-  rw [hy] at eqn
-  linarith
 
 private theorem original_gap_forces_midpoints {k m r : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
@@ -463,7 +331,7 @@ private theorem original_gap_forces_midpoints {k m r : ℕ}
     (∃ u : ℤ, 2 * x a = 2 * (u : ℝ) + 1) ∧
       (∃ v : ℤ, 2 * x b = 2 * (v : ℝ) + 1) := by
   refine with_oriented_gap M rows onto a b ab bound even p grid s gap x hx hxrows _ ?_
-  intro member cap off B d root y _ _ _ _ hy hbit intervals ybox sy _ noImprovement
+  intro member cap off B d root y _ _ _ hy hbit intervals ybox sy _ noImprovement
   obtain ⟨ha, hb⟩ := midpoint_rounding_errors B cap d a b ab hbit intervals y ybox
     (s - (root : ℝ)) sy noImprovement
   have restore (g : ↥(groups M)) (h : ∃ n : ℤ, 2 * y g = 2 * (n : ℝ) + 1) :
@@ -494,7 +362,7 @@ private theorem half_grid_of_two_point_gap {k m r : ℕ}
         (fun g => (z g : ℝ) / 2) i := by
   obtain ⟨x, hx, hxrows⟩ := hs
   refine with_oriented_gap M rows onto a b ab bound even p grid s gap x hx hxrows _ ?_
-  intro member cap off B d root y hmember hcap hoff _ _ hbit intervals ybox sy score_eq no_improvement
+  intro member cap off B d root y hmember hcap hoff _ hbit intervals ybox sy score_eq no_improvement
   obtain ⟨z, box, sz⟩ :=
     oriented_half_grid B cap d a b ab hbit intervals y ybox (s - (root : ℝ)) sy no_improvement
   let w := reflect member (fun g => 2 * cap g) z
@@ -528,5 +396,10 @@ theorem midpoints_and_half_grid_of_two_point_gap {k m r : ℕ}
         (fun g => (z g : ℝ) / 2) i) := by
   refine ⟨fun x hx hrows => ?_, half_grid_of_two_point_gap M rows onto a b ab bound even p grid s hs gap⟩
   exact original_gap_forces_midpoints M rows onto a b ab bound even p grid s gap x hx hrows
+
+-- Expose the existing slice to the tight-row proof while preserving frozen declaration names.
+namespace FixedSlice
+export D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionGap (score fixed_slice)
+end FixedSlice
 
 end D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionGap
