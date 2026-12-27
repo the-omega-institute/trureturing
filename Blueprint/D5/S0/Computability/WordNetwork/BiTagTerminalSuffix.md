@@ -2,9 +2,9 @@
 
 ## Abstract
 
-The fixed terminal decoder recovers the ordinary letter suffix written at halt.
+Decode the ordinary letter suffix of a tape with the specified terminal layout.
 
-**Theorem 1.1 (Read the produced terminal suffix).**
+**Theorem 1.1 (Decode the specified terminal suffix).**
 
 Lean statement: `D5/S0/Computability/WordNetwork/BiTagTerminalSuffix.decode_ordinary_suffix`
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S0/Computability/WordNetwork/BiTagTerminalSuffix.decode_ordi
 
 *Commentary.*
 
-The synchronized halt writes the letters in their ordinary representation, presents a positive marker between the two separators and the letters, and allows exterior blanks. Reversing the ordinary blocks identifies this suffix with the terminal decoder's exact input layout.
+For a positive tag count, the decoder returns the last tag and the ordinary letters in order when the complete tape has the specified layout. The right half starts with a blank and arbitrary earlier cells, then has two separators, a positive run of zero bits, a separator, the ordinary letter blocks, and three zero bits. The left half and the number of far-right padding blanks are arbitrary.
 
 ## References
 

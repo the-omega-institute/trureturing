@@ -245,3 +245,9 @@ theorem threshold_equal_floored_tick_through_eleven {k m r : ℕ}
     minimum width radius odd opt
 
 end D5.S3.Combinatorics.Polycubes.ThresholdElevenTick
+
+namespace D5.S3.Combinatorics.Polycubes
+
+export _root_.D5.S3.Combinatorics.Polycubes.ThresholdElevenTick (eleven_axis_exclusion)
+
+end D5.S3.Combinatorics.Polycubes
