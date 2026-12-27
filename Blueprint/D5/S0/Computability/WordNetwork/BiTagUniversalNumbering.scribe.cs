@@ -29,6 +29,6 @@ internal sealed class BiTagUniversalNumberingDocument : IScribeDocumentDefinitio
     private static DocumentBlock Theorem(string name, string title, string prose) =>
         Describe.Lean(
             DescribeId.Create("bitaguniversalnumbering-" + name.Replace('_', '-').Replace('.', '-').ToLowerInvariant()),
-            DeclarationHandle.Create(Prefix + name), H(title), StatementSource.WithoutFormula(),
+            DeclarationHandle.Create(Prefix + name[(name.LastIndexOf('.') + 1)..]), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
 }
