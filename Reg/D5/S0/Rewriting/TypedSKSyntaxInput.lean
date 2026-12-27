@@ -191,7 +191,10 @@ end UnaryHeader
 
 namespace Packet
 
-open Classical
+-- The source predicate is precisely a finite Option Bool equality.
+local instance acceptedDecidable (fuel : Nat) (input frames : Bits) :
+    Decidable (accepted fuel input frames) :=
+  inferInstanceAs (Decidable ((fromFrameState fuel 0 input frames).map Prod.fst = some true))
 
 private abbrev readoutSignature : Signature :=
   signature (Σ _ : Bits, Bits) (fun _ => Nat) (fun _ => Bool)
