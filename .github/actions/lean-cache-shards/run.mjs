@@ -429,7 +429,7 @@ async function moduleCacheEntry(key, digest, file) {
   const path = join('build/lean-cache/modules', digest, 'payload');
   const { cache, packageFile, cacheVersion } = await loadCacheClient();
   const started = performance.now();
-  let delivered = false;
+  let result = 'read-error';
   const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
   try {
@@ -443,22 +443,32 @@ async function moduleCacheEntry(key, digest, file) {
     }
     await rm(path, { force: true });
     if (!await restoreCheckpoint(cache, core, path, key, put)) {
+      result = 'miss';
       process.exitCode = 4;
       throw new Error('module cache entry unavailable');
     }
     if (await digestFile(path) !== digest) {
+      result = 'checksum-mismatch';
       process.exitCode = 5;
       throw new Error('module cache entry checksum mismatch');
     }
     if (!put) {
+      result = 'copy-error';
       await copyFile(path, file);
-      delivered = true;
+      result = 'verified';
     }
+  } catch (error) {
+    // Classify the SDK diagnostic without exporting its message or the service URL.
+    if (!put && result === 'read-error' && /Cache Service Url not found/i.test(error?.message)) {
+      result = 'no-service-url';
+    }
+    throw error;
   } finally {
     await rm(path, { force: true });
     if (!put && env.LEAN_MODULE_READ_TRACE === '1') {
       console.error('MODULE_CACHE_READ ' + JSON.stringify({
-        key, version: cacheVersion(path), digest, delivered, ms: Math.round(performance.now() - started),
+        key, version: cacheVersion(path), digest, result, delivered: result === 'verified',
+        ms: Math.round(performance.now() - started),
       }));
     }
   }

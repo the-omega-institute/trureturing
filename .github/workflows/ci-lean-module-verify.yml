@@ -374,7 +374,7 @@ jobs:
           echo "Scoped recovery  revision=$GITHUB_SHA  attempt=$GITHUB_RUN_ATTEMPT  service=$SERVICE  module=$CACHE_SCOPE"
           sed -n 's/^MODULE_CACHE_READ //p' "$log" | jq -scS 'sort_by(.key)' > "$RUNNER_TEMP/reads"
           sed -n 's/^LEAN_CACHE_TRANSFER //p' "$log" | jq -scS 'sort_by(.kind)' > "$RUNNER_TEMP/transfers"
-          jq -r '.[] | "Cache  \(.key)  version=\(.version)  sha256=\(.digest)  delivered=\(.delivered)  \(.ms)ms"' "$RUNNER_TEMP/reads"
+          jq -r '.[] | "Module read  result=\(.result)  key=\(.key)  version=\(.version)  sha256=\(.digest)  delivered=\(.delivered)  \(.ms)ms"' "$RUNNER_TEMP/reads"
           jq -r '.[] | "\(.kind)  \(.shard)  via \(.transport)  \(.status)  \(.archive_bytes) bytes"' "$RUNNER_TEMP/transfers"
           sha256sum ".lake/build/lib/lean/${CACHE_SCOPE//.//}.olean" \
             ".lake/build/lean-inspector/modules/$CACHE_SCOPE.zip" | tee "$RUNNER_TEMP/recovered.sha256"
@@ -389,15 +389,17 @@ jobs:
               or (any($keys[]; endswith(".tar.gz")) | not)
               or (any($keys[]; endswith(".tar.gz-report")) | not)
               then error("Missing compiler or Report index or payload key") else . end |
-            if any($reads[0][]; .delivered != $service)
-              then error("Unexpected cache delivery for " + ([$reads[0][] | select(.delivered != $service) | .key] | join(", "))) else . end |
+            (if $service then "verified" else "no-service-url" end) as $expectedRead |
+            [$reads[0][] | select(.delivered != $service or .result != $expectedRead) | .key + "=" + (.result // "unknown")] as $unexpected |
+            if ($unexpected | length) > 0
+              then error("Expected " + $expectedRead + " for every module read. Observed " + ($unexpected | join(", "))) else . end |
             (if $service then "actions-cache" else "github-release" end) as $expected |
             if ($transfers[0] | map(.kind)) != ["compiler","report"]
               or any($transfers[0][]; .transport != $expected or .status != "completed")
               then error("Expected both verified payloads via " + $expected) else . end |
             {source:$source, reads:[$reads[0][] | {key,version,digest}], files:$files}
           ' > "$RUNNER_TEMP/recovery.json"
-          jq -r '"Verified source " + .source + " with " + (.reads | length | tostring) + " cache reads"' "$RUNNER_TEMP/recovery.json"
+          jq -r '"Verified source " + .source + " after " + (.reads | length | tostring) + " cache lookups"' "$RUNNER_TEMP/recovery.json"
           echo "recovery=$(cat "$RUNNER_TEMP/recovery.json")" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
         name: Build the selected module with any recovered inputs
