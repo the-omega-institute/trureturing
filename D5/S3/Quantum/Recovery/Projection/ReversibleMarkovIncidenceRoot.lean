@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Recovery/Projection/ReversibleMarkovIncidenceRoot
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Recovery/Projection/ReversibleMarkovIncidenceRoot
    mirror-E: none(waiver:exact-finite-mathematical-certificate)
    anchors: []
