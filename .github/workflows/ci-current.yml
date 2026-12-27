@@ -1138,25 +1138,13 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
             /Meta/ci-selected-jobs/mise.toml
-            /Meta/tools-release.json
-            /Meta/tools-retirement/mise.toml
             /Meta/ci-units.json
           persist-credentials: false
-      - name: Classify the checked-out tools pin
-        id: tools_retirement_pin
-        if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
-        uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
       - name: Reject a return to the retired Tools archive
-        if: steps.tools_retirement_pin.outputs.retired == 'false'
+        if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
         run: |
           echo 'Meta/tools-release.json has been retired. Use component releases.' >&2
           exit 1
-      - name: Verify the consumer dev tools retirement
-        if: steps.tools_retirement_pin.outputs.retired == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
-        run: '"$CHECKER" current verify-tools-retirement --event "$GITHUB_EVENT_NAME"'
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
