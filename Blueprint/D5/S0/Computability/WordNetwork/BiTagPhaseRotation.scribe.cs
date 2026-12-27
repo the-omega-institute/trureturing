@@ -28,6 +28,8 @@ internal sealed class BiTagPhaseRotationDocument : IScribeDocumentDefinition
                 "Dividing the first list of rows over the divided second list is dividing their concatenation over the original suffix."),
             Result("dividers-append-suffix", "dividers_append_suffix", "Append a suffix to divided rows",
                 "Appending a suffix to the divided rows gives the same word as supplying it to the divider encoding."),
+            Result("even-divider-append", "append", "Concatenate even divider text",
+                "Concatenating the two lists of green-run lengths gives the even-divider encoding of the joined text."),
             Result("intercalate", "intercalate", "Intercalate even divider text",
                 "If the gap and each row admit the even green-run representation, the intercalated text admits that representation."),
             Result("reverse-action-even", "reverse_action_even", "Encode a reversed action rule by even runs",

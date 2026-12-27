@@ -591,7 +591,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (edgeDecision word)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -627,7 +627,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (edgeDecision word)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -663,7 +663,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (edgeDecision word)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -699,7 +699,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize edgeSignature (fun _ _ word => @decide (soundEdge word) (edgeDecision word)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -735,7 +735,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize coveredMembershipSignature (fun _ a word => @decide (a ∈ word) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize coveredMembershipSignature (fun _ a word => @decide (a ∈ word) (coveredMembershipDecision a word)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

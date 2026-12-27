@@ -83,6 +83,43 @@ private theorem green_not_even : ¬ EvenDividerText [g] := by
     rw [← same] at delim
     exact (by decide : sep ∉ ([g] : List Complexity.Symbol)) delim
 
+namespace EvenDividerAppend
+
+abbrev wordAppendSignature : Signature :=
+  signature (List Complexity.Symbol) (fun _ => List Complexity.Symbol)
+    (fun _ => List Complexity.Symbol)
+
+private def actual : Realization wordAppendSignature :=
+  realize wordAppendSignature (fun _ first second => first ++ second) (fun e => nomatch e)
+
+private def rejected : Realization wordAppendSignature :=
+  realize wordAppendSignature (fun _ _ _ => [g]) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := wordAppendSignature
+  Law R := ∀ {first second : List Complexity.Symbol}
+    (hfirst : EvenDividerText first) (hsecond : EvenDividerText second),
+    EvenDividerText (R.readout () first second)
+
+private theorem rejected_fails : ¬ arena.Law rejected := by
+  intro law
+  have empty : EvenDividerText [] := ⟨[], rfl⟩
+  exact green_not_even (law empty empty)
+
+def family : Registration arena (type_of% @EvenDividerText.append) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@EvenDividerText.append, rejected, rejected_fails⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_fails
+  dependence := by
+    intro role
+    cases role
+    refine ⟨[], [], [sep], ?_⟩
+    change ([] : List Complexity.Symbol) ≠ [sep]
+    decide
+
+end EvenDividerAppend
+
 namespace IntercalateReverse
 
 abbrev arena : Arena where

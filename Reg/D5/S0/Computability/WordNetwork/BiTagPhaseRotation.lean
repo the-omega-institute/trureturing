@@ -199,6 +199,43 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end DividersAppendSuffix
 
+namespace EvenDividerAppend
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@EvenDividerText.append) (Realization wordAppendSignature) Unit Unit where
+  unitName := `D5.S0.Computability.WordNetwork.BiTagPhases.EvenDividerText.append.__information_unit
+  realizationName := `Reg.D5.S0.Computability.WordNetwork.BiTagPhases.RotationLayouts.EvenDividerAppend.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize wordAppendSignature (fun _ first second => first ++ second)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.Computability.WordNetwork.BiTagPhaseRotation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end EvenDividerAppend
+
 namespace EvenDividerIntercalate
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}

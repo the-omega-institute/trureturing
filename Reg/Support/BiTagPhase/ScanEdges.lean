@@ -17,11 +17,14 @@ noncomputable section
 
 namespace ScanEdges
 
+def edgeDecision (word : List Complexity.Symbol) : Decidable (soundEdge word) :=
+  List.decidableBAll (fun a : Complexity.Symbol => a = b ∨ a = sep) word
+
 abbrev edgeSignature : Signature :=
   signature Unit (fun _ => List Complexity.Symbol) (fun _ => Bool)
 
 private def edgeActual : Realization edgeSignature :=
-  realize edgeSignature (fun _ _ word => @decide (soundEdge word) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize edgeSignature (fun _ _ word => @decide (soundEdge word) (edgeDecision word)) (fun e => nomatch e)
 
 private def edgeFalse : Realization edgeSignature :=
   realize edgeSignature (fun _ _ _ => false) (fun e => nomatch e)
@@ -36,15 +39,20 @@ private theorem edgeDepends : ObservationalDependence edgeSignature edgeActual :
     rcases h g (by simp) with hb | hs
     · exact (by decide : g ≠ b) hb
     · exact (by decide : g ≠ sep) hs
-  change @decide (soundEdge []) (Classical.propDecidable _) ≠
-    @decide (soundEdge [g]) (Classical.propDecidable _)
+  change @decide (soundEdge []) (edgeDecision []) ≠
+    @decide (soundEdge [g]) (edgeDecision [g])
   simp [empty, green]
+
+def coveredMembershipDecision (a : Complexity.Symbol) (word : List Complexity.Symbol) :
+    Decidable (a ∈ word) :=
+  inferInstance
 
 abbrev coveredMembershipSignature : Signature :=
   signature Complexity.Symbol (fun _ => List Complexity.Symbol) (fun _ => Bool)
 
 private def coveredMembershipActual : Realization coveredMembershipSignature :=
-  realize coveredMembershipSignature (fun _ a word => @decide (a ∈ word) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize coveredMembershipSignature
+    (fun _ a word => @decide (a ∈ word) (coveredMembershipDecision a word)) (fun e => nomatch e)
 
 private def coveredMembershipTrue : Realization coveredMembershipSignature :=
   realize coveredMembershipSignature (fun _ _ _ => true) (fun e => nomatch e)
@@ -54,8 +62,8 @@ private theorem coveredMembershipDepends :
   intro role
   cases role
   refine ⟨b, [], [b], ?_⟩
-  change @decide (b ∈ ([] : List Complexity.Symbol)) (Classical.propDecidable _) ≠
-    @decide (b ∈ ([b] : List Complexity.Symbol)) (Classical.propDecidable _)
+  change @decide (b ∈ ([] : List Complexity.Symbol)) (coveredMembershipDecision b []) ≠
+    @decide (b ∈ ([b] : List Complexity.Symbol)) (coveredMembershipDecision b [b])
   simp
 
 namespace SoundEdgeAppend

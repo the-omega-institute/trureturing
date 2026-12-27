@@ -393,7 +393,7 @@ theorem dividers_append_suffix (rows : List (List Complexity.Symbol))
   | nil => rfl
   | cons row rows ih => simp only [dividers, List.append_assoc, List.cons_append, ih]
 
-private theorem EvenDividerText.append {first second : List Complexity.Symbol}
+theorem EvenDividerText.append {first second : List Complexity.Symbol}
     (hfirst : EvenDividerText first) (hsecond : EvenDividerText second) :
     EvenDividerText (first ++ second) := by
   obtain ⟨a, rfl⟩ := hfirst
