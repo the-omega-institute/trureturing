@@ -1,4 +1,4 @@
-"""Select unfinished Report publications and their compiler parents on protected dev."""
+"""Read protected compiler sessions, publication status and Report history."""
 
 import atexit
 from functools import cache
@@ -21,14 +21,10 @@ pin = importlib.util.module_from_spec(_pin_spec)
 _pin_spec.loader.exec_module(pin)
 
 PREFIX = pin.PREFIX
-INDEX_SCHEMA = pin.INDEX_SCHEMA
 MAX_INDEX = pin.MAX_INDEX
 SHA = pin.SHA
 positive_id = pin.positive_id
 unique_object = pin.unique_object
-exact_release = pin.exact_release
-uploaded = pin.uploaded
-read_asset = pin.read_asset
 publication_status = pin.publication_status
 
 
@@ -66,17 +62,8 @@ def first_parents(tip, marker, *, api=None, deadline=None):
 
 REPORT_TAG = re.compile(r"lean-modules-([0-9a-f]{40})-report")
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
-REPORT_PLANS = ("candidate-index.json", "index.json", "publication-layout.json", OWNER_LAYOUT, "report-progress-v1.json")
-
-
 COMPILER_WORKFLOW = "cache-release-publish.yml"
 LIVE_RUN_STATES = {"in_progress", "waiting", "pending", "queued", "requested"}
-
-
-def outputs(**values):
-    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        for name, value in values.items():
-            print(f"{name}={value}", file=output)
 
 
 def compiler_origin(row):
@@ -96,37 +83,15 @@ def run_artifacts(run):
             for item in page["artifacts"]]
 
 
-def named_artifact(artifacts, name):
-    matching = [item for item in artifacts if item["name"] == name]
-    if len(matching) > 1 or any(item["expired"] for item in matching):
-        raise ValueError(f"expected a single unexpired artifact named {name}")
-    return matching[0] if matching else None
-
-
-def read_report_plan(tag, source, assets, name):
-    row = uploaded(assets, name)
-    if row is None:
-        return None
-    plan = read_asset(row)
-    if name in (OWNER_LAYOUT, "report-progress-v1.json"):
-        expected = {"schema": "report-progress-v1", "source": source}
-    elif name == "publication-layout.json":
-        expected = {"version": tag, "kind": "report"}
-    else:
-        expected = {"schema": INDEX_SCHEMA, "version": tag, "source": source, "kind": "report",
-                    "compiler_version": PREFIX + source}
-    if any(plan.get(key) != value for key, value in expected.items()):
-        raise ValueError(f"report plan {tag}/{name} differs from its source")
-    return plan
-
-
 def recorded_parent_source(run):
     """Read the run-scoped source pin even when its current attempt has failed."""
-    artifact = named_artifact(
-        [row for row in run_artifacts(run) if not row["expired"]], f"generation-pin-{run}",
-    )
-    if artifact is None:
+    name = f"generation-pin-{run}"
+    matching = [row for row in run_artifacts(run) if not row["expired"] and row["name"] == name]
+    if len(matching) > 1:
+        raise ValueError(f"expected a single unexpired artifact named {name}")
+    if not matching:
         return None
+    artifact = matching[0]
     identifier = positive_id(artifact["id"])
     repository = os.environ["GITHUB_REPOSITORY"]
     data, _ = pin.gh_read("api", f"repos/{repository}/actions/artifacts/{identifier}/zip")
@@ -189,7 +154,6 @@ def matched_writer(row):
     if action == "jobs":
         action = phase_query("writer", [attempt, True, True, compiler_writer_started(row)])
         if action in ("await", "next"):
-            # Unlike writer_source, we already have the source and fresh row.
             return action == "await"
     raise ValueError("invalid compiler writer decision")
 
@@ -222,44 +186,3 @@ def matching_parent(source, saved_run=None):
             if ended is None:
                 ended = row
     return ended
-
-
-def select_backlog():
-    """Return the oldest unfinished Report source and its optional compiler run."""
-    marker = pin.marker_source("report")
-    refs = {row["ref"].removeprefix("refs/tags/"): row["object"]
-            for row in pin.api("git/matching-refs/tags/" + PREFIX)}
-    reports = {match[1]: tag for tag in refs if (match := REPORT_TAG.fullmatch(tag))}
-    candidates = reports.keys() - {marker}
-    tip = pin.protected_tip("dev")
-    lineage = first_parents(tip, marker) if marker or candidates else ()
-    for source in phase_query("backlog", [lineage, list(reports), marker]):
-        tag = reports[source]
-        assets = exact_release(tag, source, refs[tag])
-        status = pin.index_status("report", source, assets, marker)
-        if phase_query("release", [status, False, None]) == "skip":
-            continue
-        for name in REPORT_PLANS:
-            plan = read_report_plan(tag, source, assets, name)
-            if plan is not None:
-                break
-        else:
-            continue
-        compiler = publication_status("compiler", source)
-        if phase_query("release", [status, True, compiler]) == "ready":
-            return source, None
-        progress_name = OWNER_LAYOUT if OWNER_LAYOUT in assets else "report-progress-v1.json"
-        progress = plan if name == progress_name else read_report_plan(tag, source, assets, progress_name)
-        saved = progress.get("compiler_parent") if progress else None
-        saved_run = None
-        if saved is not None:
-            saved_run = positive_id(saved["run"])
-            positive_id(saved["attempt"])
-        parent = matching_parent(source, saved_run)
-        if phase_query("pending", [
-            compiler, [saved_run, saved["attempt"]] if saved else None,
-            [parent["id"], parent["run_attempt"], parent["status"], parent["conclusion"]] if parent else None,
-        ]) == "stale":
-            raise ValueError(f"compiler attempt for {source} predates its persisted report plan")
-        return source, parent["id"] if parent else None
-    return "", None
