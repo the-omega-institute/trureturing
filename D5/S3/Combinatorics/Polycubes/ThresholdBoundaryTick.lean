@@ -97,6 +97,28 @@ private theorem nested_boundary_obstruction {k n r : ℕ}
       aMin bMin cMin (dComp ▸ dMin) bParity (dComp ▸ dParity) acParity
       (by omega) (by omega) (by omega) (by omega)
 
+/-- A complete two-change threshold order excludes opposite parity minima through radius plus five. -/
+theorem boundary_threshold_excludes_opposite_pairs {k n r : ℕ}
+    (w : Fin k → ℕ) (q target : ℕ) (rows : Fin (n + 1) → Finset (Fin k))
+    (complete : ∀ S, minimalWinner w q S ↔ ∃ i, rows i = S)
+    (bound : ∀ x, (changes (fun i j => decide (j ∈ rows i)) x).card ≤ 2)
+    (minimum : ∀ S T, minimalWinner w q S → minimalWinner w q T → target ≤ carrierCost r S T)
+    (width : k ≤ r + 5) (rge : 3 ≤ r) (odd : r % 2 = 1) :
+    ¬ ∃ A B C D, oppositeParityPairsAtCost (r := r) w q target A B C D := by
+  intro opt
+  have size := lower_bound_for_opposite_parity_minimal_winner_pairs (lower := r + 6)
+    w q target rows complete bound minimum opt rge odd
+    (fun A B C D ⟨aMin,bMin,cMin,dMin,aCost,bCost,acParity,bdParity,opposite⟩ acNe hu hi => by
+      have oppositeD : D.card % 2 ≠ A.card % 2 := by
+        simpa only [← bdParity] using opposite.symm
+      have smaller := threshold_narrow_radius_for_nested_pair_gap w q rows complete bound A B C D
+        acNe hu hi (aCost.trans bCost.symm) acParity opposite.symm oppositeD aMin bMin cMin dMin rge
+      by_contra! bad
+      have edge : k = r + 5 := by omega
+      exact nested_boundary_obstruction rows complete bound edge rge minimum
+        aMin bMin cMin dMin acNe aCost bCost acParity opposite.symm oppositeD hu hi)
+  omega
+
 /-- The real score recovers the grid tick through radius plus five axes. -/
 theorem boundary_threshold_equal_floored_tick {k m r : ℕ}
     (w : Fin k → ℕ) (q D : ℕ)
@@ -117,20 +139,8 @@ theorem boundary_threshold_equal_floored_tick {k m r : ℕ}
       exact ⟨i, congrArg Subtype.val hi⟩
     · rintro ⟨i, rfl⟩
       exact (rows i).property
-  have lower := lower_bound_for_opposite_parity_minimal_winner_pairs
-    (lower := r + 6) w q target R complete (axis_changes_of_group_changes rows bound)
-    minimum existsOptima rge odd
-    (fun A B C D ⟨aMin, bMin, cMin, dMin, aVal, bVal, acPar, bdPar, abPar⟩ acNe u i => by
-      have narrower := threshold_narrow_radius_for_nested_pair_gap
-        w q R complete (axis_changes_of_group_changes rows bound) A B C D acNe u i
-        (aVal.trans bVal.symm) acPar abPar.symm (by simpa only [← bdPar] using abPar.symm)
-        aMin bMin cMin dMin rge
-      by_contra! small
-      have width : k = r + 5 := by omega
-      exact nested_boundary_obstruction R complete (axis_changes_of_group_changes rows bound)
-        width rge minimum aMin bMin cMin dMin acNe aVal bVal acPar abPar.symm
-        (by simpa only [← bdPar] using abPar.symm) u i)
-  omega
+  exact boundary_threshold_excludes_opposite_pairs w q target R complete
+    (axis_changes_of_group_changes rows bound) minimum rlarge rge odd existsOptima
 
 
 end D5.S3.Combinatorics.Polycubes.ThresholdBoundaryTick

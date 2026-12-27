@@ -1,6 +1,6 @@
-# Source 52fbfc57fc03953d0402a1fda5369adf3d097f09
+# Source f9886d858742cc11a69dab388582311152ff6fbc
 [tools."http:trureturing-tools-help"]
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 bin = "trureturing-tools-help"
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tools-command-reference-v0.1.0-alpha.2/trureturing-tools-help"
-checksum = "sha256:db2c1f291da0a858d0d43ee2bd27a23ce19582aa36f6f71144c6ba436cb53288"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/tools-command-reference-v0.1.0-alpha.3/trureturing-tools-help"
+checksum = "sha256:3e5769135fdf84cbd550628bea77aaf950809586cc5d65b4420ad5a0119fa488"

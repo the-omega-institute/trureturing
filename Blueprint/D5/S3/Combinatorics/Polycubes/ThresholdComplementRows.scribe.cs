@@ -11,6 +11,30 @@ internal sealed class ThresholdComplementRowsDocument : IScribeDocumentDefinitio
         "A complementary pair obstructs a same-parity optimum formed by small intersecting rows.",
         H("Complementary anchors in a two-change threshold listing"),
         Blocks(
+            Describe.Lean(DescribeId.Create("toward-complement"),
+                DeclarationHandle.Create(Module + ".towardComplement"),
+                H("Order rows by disagreement with an anchor"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Inside the anchor compare by reverse inclusion. Outside the anchor compare by inclusion. " +
+                    "Together these compare the sets of axes on which the rows disagree with the anchor."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("covering-anchors-avoid-three-incomparable"),
+                DeclarationHandle.Create(Module + ".covering_anchors_avoid_three_incomparable"),
+                H("Covering anchors force a comparison"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let two distinct minimal winning rows cover all axes. In a complete two-change listing, " +
+                    "three minimal winners all containing their common axes cannot be pairwise incomparable " +
+                    "in the disagreement order. On common axes the anchors and all three other rows agree. " +
+                    "On the remaining axes the anchors disagree, and the order of the five selected rows " +
+                    "forces a directed comparison common to those axes."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("minimal-same-of-subset"),
+                DeclarationHandle.Create(Module + ".minimal_same_of_subset"),
+                H("Winning subset of a minimal winner"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every winning subset of a minimal winner is the entire row."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("complementary-boundary-obstruction"),
                 DeclarationHandle.Create(Module + ".complementary_boundary_obstruction"),
                 H("No small optimal pair of the opposite parity"),
@@ -40,7 +64,17 @@ internal sealed class ThresholdComplementRowsDocument : IScribeDocumentDefinitio
                         "at most one by minimality, so their cost is at most radius plus four, below the axis " +
                         "count. Thus every winning triple is minimal. A heaviest-axis exchange, a " +
                         "crossed trade, or replacement in a complementary row supplies a third incomparable " +
-                        "winner. The cases correspond to the placement of the four private axes."))), DescribeRole.Theorem)),
+                        "winner. The cases correspond to the placement of the four private axes."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winner-of-triple-weight"),
+                DeclarationHandle.Create(Module + ".winner_of_triple_weight"),
+                H("Minimal winners of size three"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If all sets of size at most two lose, every winning row on three distinct axes is minimal."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("two-axis-row-pair-obstruction"),
+                DeclarationHandle.Create(Module + ".two_axis_row_pair_obstruction"),
+                H("A two-axis winner obstructs a larger companion"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A complete two-change listing cannot contain two complementary minimal winners and two further minimal winners that share one axis when one of the further winners has two axes and the other has more than two. Both further rows are distinct from the anchor containing the shared axis."))), DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "ThresholdPairCarriers")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalThresholdObstruction")),

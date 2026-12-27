@@ -10,7 +10,8 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+import zipfile
+from unittest.mock import Mock, patch
 
 spec = importlib.util.spec_from_file_location("truth_mirror", Path(__file__).with_name("truth-mirror.py"))
 mirror = importlib.util.module_from_spec(spec)
@@ -32,6 +33,190 @@ def rest_error(command, status, message, headers=""):
     return api_response(command, {}, status, message, headers)
 
 
+class ReportGenerations(unittest.TestCase):
+    def setUp(self):
+        self.base, self.a, self.b, self.c, self.tip = (c * 40 for c in "abcde")
+        self.history = [self.tip, self.c, self.b, self.a]
+        self.pin = dict(protected_tip=Mock(return_value=self.tip),
+                        first_parents=Mock(return_value=self.history),
+                        publication_refs=Mock(return_value={s: s for s in self.history}),
+                        marker_source=Mock(return_value=self.c),
+                        exact_release=Mock(side_effect=lambda tag, src, ref: {"index.json": dict(digest=digest(src.encode()))}),
+                        index_status=Mock(return_value="published"),
+                        publication_status=Mock(return_value="published"))
+        self.records = [dict(source_commit=self.base, tagName="base")]
+        self.enterContext(patch.dict(mirror.reader, source_history=Mock(return_value=self.records)))
+        self.latest = {"tag_name": "base"}
+        self.enterContext(patch.object(mirror, "api", return_value=self.latest))
+
+    def batch(self, *sources):
+        return [dict(source=s, index=digest(s.encode())) for s in sources]
+
+    def select(self, older="", current=""):
+        with patch.object(mirror, "pin_document", side_effect=[{"source": older}, {"source": current}]) as doc:
+            selection = mirror.report_generations(self.pin, 7)
+            self.assertEqual([c.args[2] for c in doc.call_args_list], ["report-pin-backlog-7", "report-pin-current-7"])
+            for row in selection:
+                self.assertEqual(row["index"], digest(row["source"].encode()))
+            return [row["source"] for row in selection]
+
+    def published(self, source, latest=True):
+        self.records.insert(0, dict(source_commit=source, tagName=source))
+        if latest:
+            self.latest.update(tag_name=source)
+
+    def test_empty_and_duplicate_sources(self):
+        self.assertEqual(self.select(), [])
+        self.pin["protected_tip"].assert_not_called()
+        self.assertEqual(self.select(self.a, self.a), [self.a])
+        self.published(self.a)
+        self.assertEqual(self.select(self.a), [])
+        self.assertEqual(self.pin["index_status"].call_count, 1)
+
+    def test_drain_in_order_and_resume_after_partial_failure(self):
+        self.assertEqual(self.select(self.b, self.a), [self.a, self.b])
+        self.assertEqual(self.select("", self.c), [self.a, self.b])
+        self.published(self.a)
+        self.assertEqual(self.select("", self.c), [self.b, self.c])
+        self.published(self.b)
+        self.published(self.c)
+        self.assertEqual(self.select(self.a, self.b), [])
+        self.pin["first_parents"].assert_called_with(self.tip, self.base)
+
+    def test_newer_truth_does_not_hide_a_late_report(self):
+        self.published(self.b)
+        self.assertEqual(self.select(self.a), [self.a])
+        self.published(self.a, latest=False)
+        self.assertEqual(self.select(self.a, self.b), [])
+
+    def test_late_mirror_needs_admission_even_after_a_newer_latest(self):
+        self.published(self.b)
+        self.published(self.a, latest=False)
+        self.records[0]["description"] = mirror.reader["PENDING"]
+        self.assertEqual(self.select(current=self.b), [self.a])
+        self.records[0]["description"] = "admitted"
+        self.assertEqual(self.select(current=self.b), [])
+
+    def test_recover_latest_by_source_order_after_publication_interruption(self):
+        self.published(self.b, latest=False)
+        self.published(self.a, latest=False)
+        for latest in ("other", "base"):
+            self.latest.update(tag_name=latest)
+            self.assertEqual(self.select(current=self.c), [self.b])
+        self.pin["index_status"].return_value = "staged"
+        with self.assertRaisesRegex(ValueError, "confirmed Report index"):
+            self.select(current=self.c)
+
+    def test_invalid_outside_or_archival_source(self):
+        for value in ("dev", None, self.a.upper(), "a" * 41):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "invalid Report"):
+                self.select(value)
+        with patch.object(mirror, "compare", return_value="diverged"), self.assertRaisesRegex(ValueError, "outside"):
+            self.select("f" * 40)
+        with patch.object(mirror, "compare", return_value="ahead"):
+            self.assertEqual(self.select("f" * 40), [])
+
+    def test_unconfirmed_owner_is_rejected_and_unrelated_staging_is_skipped(self):
+        self.pin["index_status"].side_effect = lambda kind, source, *_: "staged" if source == self.a else "published"
+        with self.assertRaisesRegex(ValueError, "confirmed Report index"):
+            self.select(self.a)
+        self.assertEqual(self.select(current=self.b), [self.b])
+        del self.pin["publication_refs"].return_value[self.a]
+        with self.assertRaisesRegex(ValueError, "confirmed Report tag"):
+            self.select(self.a)
+
+    def test_pin_archive_identity_limits_digest_and_shape(self):
+        def archive(data, extra=False):
+            stream = io.BytesIO()
+            with zipfile.ZipFile(stream, "w") as z:
+                z.writestr("selection.json", data)
+                if extra:
+                    z.writestr("other", b"x")
+            raw = stream.getvalue()
+            item = dict(name="pin", workflow_run=dict(id=7, head_branch="dev"), expired=False, id=42,
+                        digest=digest(raw), size_in_bytes=len(raw))
+            self.pin.update(api=Mock(return_value=[{"artifacts": [item]}]),
+                            positive_id=int, gh_read=Mock(return_value=(raw, {})))
+            return item
+
+        self.pin["unique_object"] = mirror.runpy.run_path(str(Path(__file__).resolve().parents[1]
+                                                           / "actions/lean-cache-shards/pin-source.py"))["unique_object"]
+        def read():
+            return mirror.pin_document(self.pin, 7, "pin", "selection.json")
+        archive(b'{"source":""}')
+        self.assertEqual(read(), {"source": ""})
+        for change in (dict(expired=True), dict(workflow_run=dict(id=8)), dict(digest=digest(b"bad")),
+                       dict(size_in_bytes=16385), dict(workflow_run=dict(id=7, head_branch="feature"))):
+            archive(b"{}").update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                read()
+        for data, extra in ((b"null", False), (b"{}", True), (b'{"source":"","source":"a"}', False), (b" " * 4096 + b"{}", False)):
+            archive(data, extra)
+            with self.assertRaises(ValueError):
+                read()
+        item = archive(b"{}")
+        for matches in ([], [item, item]):
+            self.pin["api"].return_value = [{"artifacts": matches}]
+            with self.assertRaises(ValueError):
+                read()
+
+    def test_retry_before_first_upload_or_after_pin_loss(self):
+        def save(result):
+            return [dict(name="Save Truth generations", conclusion=result)]
+        prior = dict(run_attempt=1, name="pin", conclusion="failure", steps=save("skipped"))
+        artifacts, jobs = [], [prior]
+        self.pin.update(positive_id=int, api=lambda path, **kw: [{"artifacts": artifacts, "jobs": jobs}])
+        with tempfile.TemporaryDirectory() as root, patch.dict(mirror.os.environ, GITHUB_RUN_ID="5",
+                GITHUB_RUN_ATTEMPT="2", REPORT_RUN="7", RUNNER_TEMP=root, GITHUB_OUTPUT=root + "/out"), \
+                patch.object(mirror.runpy, "run_path", return_value=self.pin), \
+                patch.object(mirror, "report_generations", return_value=self.batch(self.a)) as select:
+            mirror.generations()
+            self.assertEqual((Path(root) / "out").read_text().splitlines(), [
+                "source=" + self.a, "source_index=" + digest(self.a.encode()), "older=", "older_index=", "upload=true"])
+            for state, steps in (("success", save("skipped")), ("failure", []), ("failure", save("success")),
+                                 ("cancelled", save("cancelled")), ("failure", save("failure"))):
+                prior.update(conclusion=state, steps=steps)
+                with self.assertRaisesRegex(ValueError, "one live pin"):
+                    mirror.generations()
+            jobs.clear()
+            with self.assertRaisesRegex(ValueError, "one live pin"):
+                mirror.generations()
+            artifacts.append(dict(name="truth-release-5-1"))
+            jobs.append(dict(prior, conclusion="failure", steps=save("skipped")))
+            with self.assertRaisesRegex(ValueError, "one live pin"):
+                mirror.generations()
+            select.assert_called_once_with(self.pin, 7)
+
+    def test_retry_reads_immutable_batch_and_rechecks_each_report(self):
+        with tempfile.TemporaryDirectory() as root, patch.dict(mirror.os.environ, GITHUB_RUN_ID="5",
+                GITHUB_RUN_ATTEMPT="1", REPORT_RUN="7", RUNNER_TEMP=root, GITHUB_OUTPUT=root + "/out") as env:
+            self.pin["positive_id"] = int
+            with patch.object(mirror.runpy, "run_path", return_value=self.pin), \
+                    patch.object(mirror, "report_generations", return_value=self.batch(self.a, self.b)) as select:
+                mirror.generations()
+                pin = json.loads((Path(root) / "pin/sources.json").read_text())
+                self.assertEqual(pin, self.batch(self.a, self.b))
+                env.update(GITHUB_RUN_ATTEMPT="2", REPORT_RUN="999")
+                with patch.object(mirror, "pin_document", return_value=pin) as document:
+                    mirror.generations()
+                    document.assert_called_once_with(self.pin, 5, "generation-pin-5", "sources.json", attempt=2)
+                    self.assertEqual([c.args for c in self.pin["publication_status"].call_args_list],
+                                     [("report", self.a), ("report", self.b)])
+                    self.pin["publication_status"].return_value = "missing"
+                    with self.assertRaisesRegex(ValueError, "no longer published"):
+                        mirror.generations()
+                    for malformed in ({}, self.batch(self.a, self.a), self.batch(self.a, self.b, self.c),
+                                      self.batch("dev"), [dict(source=self.a, index="bad")]):
+                        document.return_value = malformed
+                        with self.assertRaisesRegex(ValueError, "invalid pinned"):
+                            mirror.generations()
+                select.assert_called_once_with(self.pin, 7)
+                self.assertEqual((Path(root) / "out").read_text().splitlines(),
+                                 [v for flag in ("true", "false") for v in
+                                  ("source=" + self.b, "source_index=" + digest(self.b.encode()),
+                                   "older=" + self.a, "older_index=" + digest(self.a.encode()), "upload=" + flag)])
+
+
 class PublicMirror(unittest.TestCase):
     def setUp(self):
         root = tempfile.TemporaryDirectory()
@@ -42,14 +227,13 @@ class PublicMirror(unittest.TestCase):
         self.archive = self.tag + ".tar.gz"
         self.record = dict(source_commit=self.source, source_tree=self.tree, producer_commit=self.producer,
                            release_digest=mirror.release_digest(self.tag), schema="truth-release-publication.v1")
-        self.files = {"DAG.md": b"DAG", mirror.RECORD: json.dumps(self.record).encode()}
-        snapshot = json.dumps({"dag_md_sha256": digest(self.files["DAG.md"])}).encode()
+        record = json.dumps(self.record).encode()
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode="w:gz") as bundle:
-            info = tarfile.TarInfo("./source-snapshot.v1.json")
-            info.size = len(snapshot)
-            bundle.addfile(info, io.BytesIO(snapshot))
-        self.files[self.archive] = raw.getvalue()
+            info = tarfile.TarInfo("./" + mirror.RECORD)
+            info.size = len(record)
+            bundle.addfile(info, io.BytesIO(record))
+        self.files = {self.archive: raw.getvalue(), mirror.RECORD: record}
         self.candidate = dict(id=20, tag_name=self.tag, draft=False, prerelease=False,
                               published_at="2026-11-29T11:20:00Z", name="", body="",
                               assets=[dict(name=k, digest=digest(v), size=len(v), state="uploaded")
@@ -194,8 +378,12 @@ class PublicMirror(unittest.TestCase):
         self.assert_publish_commands("graphql", "create", "upload", "edit")
         self.assertNotIn("--target", calls[1])
         self.assertEqual(calls[1][3], self.tag)
-        self.assertEqual(set(calls[2][4:7]), {self.assets / name for name in self.files})
+        self.assertEqual(set(calls[2][4:6]), {self.assets / name for name in self.files})
         self.assertIn("--latest=false", calls[3])
+        self.assertIn(mirror.reader["PENDING"], calls[3][calls[3].index("--notes") + 1])
+        self.candidate["body"] += "\n" + mirror.reader["PENDING"]
+        self.promote(self.verify())
+        self.assertNotIn(mirror.reader["PENDING"], self.writes[-1]["body"])
 
     def test_resume_draft_checks_assets_independently_of_tag_target(self):
         self.verify()
@@ -206,8 +394,8 @@ class PublicMirror(unittest.TestCase):
         self.candidate["assets"][0].update(state="starter", digest=None, size=0)
         *_, delete, upload, _ = self.publish()
         self.assert_publish_commands("graphql", "rest", "delete-asset", "upload", "edit")
-        self.assertEqual(delete[4], "DAG.md")
-        self.assertEqual(upload[4:5], [self.assets / "DAG.md"])
+        self.assertEqual(delete[4], self.archive)
+        self.assertEqual(upload[4:5], [self.assets / self.archive])
         self.candidate["assets"][1]["digest"] = digest(b"wrong")
         with self.assertRaisesRegex(ValueError, "conflicting asset"):
             self.publish()
@@ -323,22 +511,22 @@ class PublicMirror(unittest.TestCase):
                 sleep.assert_not_called()
 
     def test_recover_forward_then_repeat(self):
-        verified = self.verify(self.old_source)
+        verified = self.verify()
         self.assertEqual(verified["producer"], self.producer)
         self.promote(verified)
         self.promote(self.verify())
         self.assertEqual(len(self.writes), 1)
         self.assertEqual(self.writes[0]["make_latest"], "true")
         self.assertEqual(self.writes[0]["target_commitish"], "dev")
-        self.assertEqual(self.candidate["name"], "Truth and DAG · 2026-11-29 · aaaaaaaa")
-        for path in ("DAG.md", mirror.RECORD, self.archive, f"lean-modules-{self.source}-report"):
+        self.assertEqual(self.candidate["name"], "Truth · 2026-11-29 · aaaaaaaa")
+        for path in (mirror.RECORD, self.archive, f"lean-modules-{self.source}-report"):
             self.assertIn(path, self.candidate["body"])
 
     def test_recover_existing_mirror_from_other_products(self):
         rows = [dict(tagName=self.tag, source_commit=self.source),
                 dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
         values = self.verify()
-        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo: rows,
+        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo, *, through: rows,
                                      compare_sources=lambda repo, base, head: mirror.compare(base, head)))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):
@@ -392,10 +580,11 @@ class PublicMirror(unittest.TestCase):
                 self.promote(values)
         self.assertFalse(self.writes)
 
-    def test_incomparable_to_original_pin(self):
-        self.relation = "diverged"
-        with self.assertRaisesRegex(ValueError, "pinned source"):
-            self.verify(self.old_source)
+    def test_newer_release_cannot_substitute_for_original_pin(self):
+        for relation in ("ahead", "diverged", "behind"):
+            self.relation = relation
+            with self.assertRaisesRegex(ValueError, "pinned source"):
+                self.verify(self.old_source)
 
     def test_manifest_substitution(self):
         self.manifest["layers"][0]["digest"] = digest(b"other archive")
@@ -444,7 +633,7 @@ class PublicMirror(unittest.TestCase):
             sleep.assert_not_called()
         self.assertFalse(self.writes)
         self.assertEqual(self.latest["id"], 10)
-        self.promote(self.verify(self.old_source))
+        self.promote(self.verify())
         self.assertEqual(self.latest["id"], 20)
 
     def test_latest_read_retries_after_successful_patch(self):
@@ -485,10 +674,9 @@ class PublicMirror(unittest.TestCase):
         with patch.object(self, "rest_response", side_effect=throttle_tag) as rest, \
              patch("time.monotonic", return_value=1000), patch("time.time", return_value=1000), \
              patch("time.sleep") as sleep:
-            self.assertEqual(self.verify(self.old_source)["source"], self.source)
+            self.assertEqual(self.verify()["source"], self.source)
         self.assertEqual([call.args[0] for call in rest.call_args_list], [
             *([["gh", "api", "--include", endpoint]] * 3),
-            ["gh", "api", "--include", f"repos/{mirror.REPO}/compare/{self.old_source}...{self.source}?per_page=1"],
             ["gh", "api", "--include", f"repos/{mirror.REPO}/git/commits/{self.source}"],
             ["gh", "api", "--include", f"repos/{mirror.REPO}/contents/{mirror.WORKFLOW}?ref={self.signer}"],
         ])
@@ -529,13 +717,36 @@ class PublicMirror(unittest.TestCase):
                 mirror.fetch_asset(self.candidate, self.archive, self.assets)
         curl.assert_called_once()
 
-    def test_mirror_dag_must_match_snapshot_even_with_new_github_digest(self):
-        self.files["DAG.md"] = b"bad"
-        with self.assertRaisesRegex(ValueError, "release digest"):
+    def test_archive_needs_one_publication_record(self):
+        path = self.assets / self.archive
+        record = self.files[mirror.RECORD]
+        for count in (0, 2, 1):
+            with tarfile.open(path, "w:gz") as bundle:
+                for _ in range(count):
+                    info = tarfile.TarInfo(mirror.RECORD)
+                    info.size = len(record)
+                    bundle.addfile(info, io.BytesIO(record))
+            if count == 1:
+                self.assertEqual(mirror.record_digest(path, record), digest(record)[7:])
+            else:
+                with self.assertRaisesRegex(ValueError, "publication record"):
+                    mirror.record_digest(path, record)
+        self.assertFalse(self.writes)
+
+    def test_earlier_mirror_allows_unrelated_extra_assets(self):
+        self.candidate["assets"].append(dict(name="legacy.txt", state="uploaded"))
+        self.assertEqual(self.verify()["source"], self.source)
+
+    def test_public_record_must_match_the_attested_layer(self):
+        value = self.verify()
+        self.assertEqual(value["record_sha256"], digest(self.files[mirror.RECORD])[7:])
+        alternate = self.files[mirror.RECORD].replace(b'", "', b'",\n"', 1)
+        self.assertNotEqual(alternate, self.files[mirror.RECORD])
+        self.files[mirror.RECORD] = alternate
+        self.candidate["assets"][1].update(digest=digest(alternate), size=len(alternate))
+        with self.assertRaisesRegex(ValueError, "record differs"):
             self.verify()
-        self.candidate["assets"][0]["digest"] = digest(b"bad")
-        with self.assertRaisesRegex(ValueError, "DAG differs"):
-            self.verify()
+        self.assertFalse(self.writes)
 
     def test_assets_changed_after_verification(self):
         values = self.verify()
