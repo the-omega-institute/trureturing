@@ -19,44 +19,6 @@ open Finset GroupedTwoExceptionHalfGrid
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open private row_minimum_attained cover_oriented_threshold
   from D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
-open private midpoint_rounding_errors with_oriented_gap
-  from D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionHalfGrid
-
-private theorem midpoint (v : ℝ) (hv : |v - (round v : ℝ)| = 1 / 2) :
-    ∃ u : ℤ, 2 * v = 2 * (u : ℝ) + 1 := by
-  by_cases nonneg : 0 ≤ v - (round v : ℝ)
-  · rw [abs_of_nonneg nonneg] at hv
-    exact ⟨round v, by linarith⟩
-  · rw [abs_of_neg (lt_of_not_ge nonneg)] at hv
-    exact ⟨round v - 1, by push_cast; linarith⟩
-
-private theorem original_gap_forces_midpoints {k m r : ℕ}
-    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
-    (onto : Function.Surjective rows)
-    (a b : ↥(groups M)) (ab : a ≠ b)
-    (bound : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
-    (even : r % 2 = 0) (p : ℤ) (grid : groupedBest M r rows = some p)
-    (s : ℝ) (gap : (p : ℝ) + 2 ≤ s)
-    (x : ↥(groups M) → ℝ) (hx : ∀ g, 0 ≤ x g ∧ x g ≤ (groupCapacity r g : ℝ))
-    (hxrows : ∀ i, s ≤ originalRows (groupMember rows) (rowOffset M r (fun j => (rows j).val)) x i) :
-    (∃ u : ℤ, 2 * x a = 2 * (u : ℝ) + 1) ∧
-      (∃ v : ℤ, 2 * x b = 2 * (v : ℝ) + 1) := by
-  refine with_oriented_gap M rows onto a b ab bound even p grid s gap x hx hxrows _ ?_
-  intro member cap off B d root y _ _ _ hy hbit intervals ybox sy _ noImprovement
-  obtain ⟨ha, hb⟩ := midpoint_rounding_errors B cap d a b ab hbit intervals y ybox
-    (s - (root : ℝ)) sy noImprovement
-  have restore (g : ↥(groups M)) (h : ∃ n : ℤ, 2 * y g = 2 * (n : ℝ) + 1) :
-      ∃ n : ℤ, 2 * x g = 2 * (n : ℝ) + 1 := by
-    obtain ⟨n, hn⟩ := h
-    have eq := congrFun hy g
-    rw [← eq]
-    by_cases inside : member 0 g
-    · exact ⟨n, by simpa [reflect, inside] using hn⟩
-    · refine ⟨cap g - n - 1, ?_⟩
-      simp only [reflect, inside, Bool.false_eq_true, ite_false]
-      push_cast
-      linarith
-  exact ⟨restore a (midpoint (y a) ha), restore b (midpoint (y b) hb)⟩
 
 private theorem real_scale {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (h n : ℕ) (hn : 0 < n) (s : ℝ) :
@@ -104,9 +66,6 @@ private theorem real_scale {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin
       exact mul_le_mul_of_nonneg_left (hx g).2 np.le
     · rw [score]
       exact mul_le_mul_of_nonneg_left (hscore j) np.le
-
-
-open D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionHalfGrid
 
 private theorem grid_threshold {k m r : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m + 1) → ↥M) (onto : Function.Surjective rows)
@@ -293,8 +252,9 @@ theorem grouped_gap_at_radius_multiples {k m h : ℕ} (M : Finset (Finset (Fin k
         rw [eq, topCast, eqn] at hRow
         rw [zero_offset]
         exact (mul_le_mul_iff_of_pos_left np).1 hRow
-      obtain ⟨⟨j, hj⟩, _⟩ := original_gap_forces_midpoints M rows onto a b ab bound
-        baseEven p grid _ le_rfl x xbox xrows
+      have necessary := (GroupedTwoExceptionGap.midpoints_and_half_grid_of_two_point_gap
+        M rows onto a b ab bound baseEven p grid _ optimal.1 le_rfl).1
+      obtain ⟨⟨j, hj⟩, _⟩ := necessary x xbox xrows
       have mids : (n : ℝ) * (2*(j : ℝ)+1) = 2 * (u a : ℝ) := by
         rw [← hj]
         dsimp [x]

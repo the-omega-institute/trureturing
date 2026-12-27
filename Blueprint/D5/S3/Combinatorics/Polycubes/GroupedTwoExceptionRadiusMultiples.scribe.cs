@@ -21,6 +21,7 @@ internal sealed class GroupedTwoExceptionRadiusMultiplesDocument : IScribeDocume
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedTwoExceptionHalfGrid")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedTwoExceptionGap")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalGroupedScore")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "GroupedFillTick")),
             DocumentEdge.Dependency.Create(GidRef.Create(Directory + "IntervalRowFiber"))
