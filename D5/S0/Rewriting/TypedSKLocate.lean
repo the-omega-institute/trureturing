@@ -16,7 +16,7 @@ namespace D5.S0.Rewriting.TypedSKLocate
 open Complexity.StackMachine
 open TypedSK (Ty Term)
 open TypedSKRootRewrite (Tree Subtree Redex entry inputWord outputWord slots)
-open TypedSKPostfixLabels (Input Label label labelBits saturated direction trail result)
+open TypedSKPostfixLabels (Input Label combine label labelBits saturated direction trail result)
 
 def leaf (b : Bool) (n : Nat) : Subtree :=
   ⟨_, 1, Tree.leaf b n⟩
@@ -138,38 +138,51 @@ private def atState (q : Fin 52) (src out labels actions tmp : Word) (fuel : Nat
 
 private theorem get0 (src out labels actions tmp : Word) : slots src out labels actions tmp 0 = src := rfl
 
+private theorem set_apply (registers : Registers 4) (slot index : Fin 5) (word : Word) :
+    Complexity.StackMachine.set registers slot word index =
+      if index = slot then word else registers index := rfl
+
 private theorem set0 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 0 w = slots w out labels actions tmp := by
   funext j
-  by_cases h : j = 0 <;> simp [slots, set, h]
+  by_cases h : j = 0 <;> simp [slots, set_apply, h]
 
 private theorem get1 (src out labels actions tmp : Word) : slots src out labels actions tmp 1 = out := rfl
 
 private theorem set1 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 1 w = slots src w labels actions tmp := by
   funext j
-  by_cases h : j = 1 <;> simp [slots, set, h]
+  by_cases h : j = 1 <;> simp [slots, set_apply, h]
 
 private theorem get2 (src out labels actions tmp : Word) : slots src out labels actions tmp 2 = labels := rfl
 
 private theorem set2 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 2 w = slots src out w actions tmp := by
   funext j
-  by_cases h : j = 2 <;> simp [slots, set, h]
+  by_cases h : j = 2 <;> simp [slots, set_apply, h]
 
 private theorem get3 (src out labels actions tmp : Word) : slots src out labels actions tmp 3 = actions := rfl
 
 private theorem set3 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 3 w = slots src out labels w tmp := by
   funext j
-  by_cases h : j = 3 <;> simp [slots, set, h]
+  by_cases h : j = 3 <;> simp [slots, set_apply, h]
 
 private theorem get4 (src out labels actions tmp : Word) : slots src out labels actions tmp 4 = tmp := rfl
 
 private theorem set4 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 4 w = slots src out labels actions w := by
   funext j
-  by_cases h : j = 4 <;> simp [slots, set, h]
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => Fin.elim0 j) j
+  rfl
 
 private theorem pop0 (q e z o : Fin 52) (op : locate.code q = .pop 0 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -178,7 +191,15 @@ private theorem pop0 (q e z o : Fin 52) (op : locate.code q = .pop 0 e z o)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get0, set0, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨branch (slots src out labels actions tmp (0 : Fin 5)) e z o,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (0 : Fin 5)
+          ((slots src out labels actions tmp (0 : Fin 5)).tail)⟩ =
+      run locate n ⟨branch src e z o, slots (src.tail) out labels actions tmp⟩
+    rw [get0]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨branch src e z o, registers⟩)
+      (set0 src out labels actions tmp src.tail)
 
 private theorem push1 (q : Fin 52) (bit : Bool) (next : Fin 52)
     (op : locate.code q = .push 1 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -186,7 +207,15 @@ private theorem push1 (q : Fin 52) (bit : Bool) (next : Fin 52)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get1, set1, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨next,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (1 : Fin 5)
+          (bit :: (slots src out labels actions tmp (1 : Fin 5)))⟩ =
+      run locate n ⟨next, slots src (bit :: out) labels actions tmp⟩
+    rw [get1]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨next, registers⟩)
+      (set1 src out labels actions tmp (bit :: out))
 
 private theorem pop2 (q e z o : Fin 52) (op : locate.code q = .pop 2 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -195,7 +224,15 @@ private theorem pop2 (q e z o : Fin 52) (op : locate.code q = .pop 2 e z o)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get2, set2, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨branch (slots src out labels actions tmp (2 : Fin 5)) e z o,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (2 : Fin 5)
+          ((slots src out labels actions tmp (2 : Fin 5)).tail)⟩ =
+      run locate n ⟨branch labels e z o, slots src out (labels.tail) actions tmp⟩
+    rw [get2]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨branch labels e z o, registers⟩)
+      (set2 src out labels actions tmp labels.tail)
 
 private theorem push2 (q : Fin 52) (bit : Bool) (next : Fin 52)
     (op : locate.code q = .push 2 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -203,7 +240,15 @@ private theorem push2 (q : Fin 52) (bit : Bool) (next : Fin 52)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get2, set2, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨next,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (2 : Fin 5)
+          (bit :: (slots src out labels actions tmp (2 : Fin 5)))⟩ =
+      run locate n ⟨next, slots src out (bit :: labels) actions tmp⟩
+    rw [get2]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨next, registers⟩)
+      (set2 src out labels actions tmp (bit :: labels))
 
 private theorem pop3 (q e z o : Fin 52) (op : locate.code q = .pop 3 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -212,7 +257,15 @@ private theorem pop3 (q e z o : Fin 52) (op : locate.code q = .pop 3 e z o)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get3, set3, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨branch (slots src out labels actions tmp (3 : Fin 5)) e z o,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (3 : Fin 5)
+          ((slots src out labels actions tmp (3 : Fin 5)).tail)⟩ =
+      run locate n ⟨branch actions e z o, slots src out labels (actions.tail) tmp⟩
+    rw [get3]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨branch actions e z o, registers⟩)
+      (set3 src out labels actions tmp actions.tail)
 
 private theorem push3 (q : Fin 52) (bit : Bool) (next : Fin 52)
     (op : locate.code q = .push 3 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -220,7 +273,15 @@ private theorem push3 (q : Fin 52) (bit : Bool) (next : Fin 52)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get3, set3, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨next,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (3 : Fin 5)
+          (bit :: (slots src out labels actions tmp (3 : Fin 5)))⟩ =
+      run locate n ⟨next, slots src out labels (bit :: actions) tmp⟩
+    rw [get3]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨next, registers⟩)
+      (set3 src out labels actions tmp (bit :: actions))
 
 private theorem pop4 (q e z o : Fin 52) (op : locate.code q = .pop 4 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -229,7 +290,15 @@ private theorem pop4 (q e z o : Fin 52) (op : locate.code q = .pop 4 e z o)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get4, set4, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨branch (slots src out labels actions tmp (4 : Fin 5)) e z o,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (4 : Fin 5)
+          ((slots src out labels actions tmp (4 : Fin 5)).tail)⟩ =
+      run locate n ⟨branch tmp e z o, slots src out labels actions (tmp.tail)⟩
+    rw [get4]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨branch tmp e z o, registers⟩)
+      (set4 src out labels actions tmp tmp.tail)
 
 private theorem push4 (q : Fin 52) (bit : Bool) (next : Fin 52)
     (op : locate.code q = .push 4 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -237,7 +306,15 @@ private theorem push4 (q : Fin 52) (bit : Bool) (next : Fin 52)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get4, set4, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨next,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (4 : Fin 5)
+          (bit :: (slots src out labels actions tmp (4 : Fin 5)))⟩ =
+      run locate n ⟨next, slots src out labels actions (bit :: tmp)⟩
+    rw [get4]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨next, registers⟩)
+      (set4 src out labels actions tmp (bit :: tmp))
 
 private theorem push0 (q : Fin 52) (bit : Bool) (next : Fin 52)
     (op : locate.code q = .push 0 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
@@ -245,7 +322,15 @@ private theorem push0 (q : Fin 52) (bit : Bool) (next : Fin 52)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get0, set0, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨next,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (0 : Fin 5)
+          (bit :: (slots src out labels actions tmp (0 : Fin 5)))⟩ =
+      run locate n ⟨next, slots (bit :: src) out labels actions tmp⟩
+    rw [get0]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨next, registers⟩)
+      (set0 src out labels actions tmp (bit :: src))
 
 private theorem pop1 (q e z o : Fin 52) (op : locate.code q = .pop 1 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
@@ -254,7 +339,15 @@ private theorem pop1 (q e z o : Fin 52) (op : locate.code q = .pop 1 e z o)
   cases fuel with
   | zero => rfl
   | succ n =>
-    simp only [atState, run, op, get1, set1, Nat.succ_sub_one] <;> rfl
+    simp only [atState, run, op, Nat.succ_sub_one]
+    change run locate n
+      ⟨branch (slots src out labels actions tmp (1 : Fin 5)) e z o,
+        Complexity.StackMachine.set (slots src out labels actions tmp) (1 : Fin 5)
+          ((slots src out labels actions tmp (1 : Fin 5)).tail)⟩ =
+      run locate n ⟨branch out e z o, slots src (out.tail) labels actions tmp⟩
+    rw [get1]
+    exact congrArg (fun registers : Registers 4 => run locate n ⟨branch out e z o, registers⟩)
+      (set1 src out labels actions tmp out.tail)
 
 private def afterHeader (a b c : Bool) : Fin 52 :=
   if a then (if b then (if c then 40 else 43) else (if c then 42 else 41))
@@ -262,7 +355,7 @@ private def afterHeader (a b c : Bool) : Fin 52 :=
 
 private theorem header (a b c : Bool) (src out actions marks : Word) (fuel : Nat) :
     atState 26 (a :: b :: c :: src) out [] actions (true :: marks) fuel =
-      atState (afterHeader a b c) src (c :: b :: a :: out) [] actions marks (fuel - 6) := by
+      atState (afterHeader a b c) src (b :: a :: out) [] actions marks (fuel - 6) := by
   cases a <;> cases b <;> cases c <;>
     simp only [pop4 26 11 27 27 rfl, pop0 27 51 28 29 rfl, push1 28 false 30 rfl,
       push1 29 true 31 rfl, pop0 30 51 32 33 rfl, pop0 31 51 34 35 rfl,
@@ -279,10 +372,15 @@ private theorem payload (n : Nat) (src out actions marks : Word) (fuel : Nat) :
   | succ n ih =>
     rw [List.replicate_succ, List.cons_append, pop0 44 51 43 48 rfl]
     simp only [branch, List.tail_cons]
-    rw [push1 48 true 44 rfl, ih, List.replicate_succ', List.append_assoc,
-      List.singleton_append, Nat.sub_sub]
-    congr 1
-    omega
+    rw [push1 48 true 44 rfl, ih]
+    have bits : List.replicate n true ++ true :: out =
+        (true :: List.replicate n true) ++ out := by
+      calc
+        _ = (List.replicate n true ++ [true]) ++ out :=
+          (List.append_assoc (List.replicate n true) [true] out).symm
+        _ = _ := by rw [← List.replicate_succ', List.replicate_succ]
+    have remaining : fuel - 1 - 1 - (2 * n + 2) = fuel - (2 * (n + 1) + 2) := by omega
+    rw [bits, remaining]
 
 /-- Consume one pending position, preserving any older positions, the
 unread suffix and the part of the decision stream beyond this subtree. -/
@@ -299,7 +397,7 @@ private theorem skipLeaf (b : Bool) (n : Nat) : Skips (leaf b n) [] := by
   have after : afterHeader false b false = 39 := by cases b <;> rfl
   rw [after, push1 39 false 44 rfl, payload]
   simp only [List.reverse_cons, List.reverse_append, List.reverse_replicate, List.reverse_nil,
-    List.nil_append, List.append_assoc, List.singleton_append, Nat.sub_sub]
+    List.nil_append, List.append_assoc, List.cons_append, List.singleton_append, Nat.sub_sub] <;> rfl
 
 private def localBits (a b d e : Bool) : Word :=
   if a && !b then [d, e] else []
@@ -324,7 +422,8 @@ private theorem skipPair (a b d e : Bool) {x y : Subtree} {dx dy : Word}
   intro src out actions marks fuel
   simp only [pair, List.append_assoc, List.cons_append, List.nil_append]
   rw [openPair, ix, iy]
-  simp only [List.reverse_append, List.append_assoc, Nat.sub_sub] <;> rfl
+  simp only [List.reverse_cons, List.reverse_append, List.append_assoc, List.cons_append,
+    List.singleton_append, Nat.sub_sub] <;> rfl
 
 private theorem skipTriple {x y z : Subtree} (hx : Skips x []) (hy : Skips y [])
     (hz : Skips z []) : Skips (triple x y z) [] := by
@@ -338,7 +437,8 @@ private theorem skipTriple {x y z : Subtree} (hx : Skips x []) (hy : Skips y [])
     push1 41 false 45 rfl, push4 45 true 46 rfl, push4 46 true 47 rfl, push4 47 true 26 rfl]
   simp only [List.nil_append] at ix iy iz
   rw [ix, iy, iz]
-  simp only [List.reverse_append, List.append_assoc, Nat.sub_sub] <;> rfl
+  simp only [List.reverse_cons, List.reverse_append, List.append_assoc, List.cons_append,
+    List.singleton_append, Nat.sub_sub] <;> rfl
 
 private theorem skipType {a : Ty} {w : Subtree} (h : TypeTree a w) : Skips w [] := by
   induction h with
@@ -378,7 +478,7 @@ private theorem halt (q : Fin 52) (b : Bool) (op : locate.code q = .halt b)
   intro fuel
   cases fuel with
   | zero => rfl
-  | succ n => simp [atState, run, op]
+  | succ n => simp [atState, run, op] <;> rfl
 
 private theorem clear3 (q next : Fin 52) (op : locate.code q = .pop 3 next q q)
     (src out actions : Word) (fuel : Nat) :
@@ -436,12 +536,15 @@ private theorem enterFunction {x : Subtree} {ds : Word} (h : Skips x ds)
   obtain ⟨k, skip⟩ := h
   refine ⟨10 + k, ?_⟩
   intro fuel
-  simp only [pop3 11 51 12 13 rfl, pop3 12 51 18 17 rfl, push4 17 true 18 rfl,
-    branch, List.tail_cons, advance]
-  rw [skip, pop4 26 11 27 27 rfl]
-  simp only [branch, List.tail_nil, Nat.sub_sub]
-  congr 1
-  omega
+  calc
+    _ = atState 26 (x.bits ++ src) (true :: false :: true :: out) []
+        (ds ++ actions) [true] (fuel - 9) := by
+      simp only [pop3 11 51 12 13 rfl, pop3 12 51 18 17 rfl, push4 17 true 18 rfl,
+        branch, List.tail_cons, advance, Nat.sub_sub] <;> rfl
+    _ = _ := by
+      rw [skip, pop4 26 11 27 27 rfl]
+      have remaining : fuel - 9 - k - 1 = fuel - (10 + k) := by omega
+      simp only [branch, List.tail_nil, remaining] <;> rfl
 
 private def Found (t : Term) (w : Subtree) (pre tail more : Word) : Prop :=
   ∃ r, Witness t w pre tail r ∧
@@ -509,7 +612,7 @@ private theorem descend {t : Term} {w : Subtree} (shape : TermTree t w)
           apply delay n _ stop
           intro fuel
           simp only [application, pair, trail, dir, red, headerBits, List.append_assoc,
-            List.reverse_append, show [true, false, true].reverse = [true, false, true] from rfl,
+            List.reverse_cons, List.reverse_append, List.singleton_append,
             List.cons_append, List.nil_append]
           exact skip fuel
       | false =>
@@ -564,7 +667,7 @@ private theorem normal (word head actions : Word) :
   apply delay (1 + (head.length + 1) + (actions.length + 1)) _ (halt 10 false rfl word [] [] [] [])
   intro fuel
   simp only [pop2 6 51 7 9 rfl, branch, List.tail_cons, clear2 7 8 rfl, clear3 8 10 rfl,
-    Nat.sub_sub]
+    Nat.sub_sub] <;> rfl
 
 private theorem ready (word head actions : Word) (fuel : Nat) :
     atState 6 word [] (true :: head) actions [] fuel =
@@ -600,8 +703,8 @@ private theorem fromLabels (i : Request) :
     intro fuel
     change atState 0 [] stream (labelBits (label i.input.term)) (trail i.input.term) [] fuel = _
     rw [prepare, labelBits, active, ready, Nat.sub_sub]
-    simp only [stream, List.reverse_append, List.flatten_append, i.order, List.reverse_nil,
-      List.append_nil]
+    simp only [stream, head, List.reverse_append, List.flatten_append, i.order, List.reverse_nil,
+      List.append_nil] <;> rfl
 
 /-- The descent accepts exactly a selected redex with its original outer bits
 in place, or returns the unchanged reverse packet stream on the normal branch. -/
