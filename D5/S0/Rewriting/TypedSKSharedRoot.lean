@@ -29,7 +29,7 @@ private theorem contractionCode (q : Fin 305) (first : 129 ≤ q.val) (last : q.
 
 -- Reduce only the selected row of the actual shared machine.
 local macro "shared_code" : tactic => `(tactic|
-  (refine (contractionCode _ ?_ ?_).trans ?_ <;> (decide +kernel)))
+  (refine (contractionCode _ ?_ ?_).trans ?_ <;> first | rfl | decide +kernel))
 
 local macro "scan_code" : tactic => `(tactic| (intro k; cases k <;> shared_code))
 
