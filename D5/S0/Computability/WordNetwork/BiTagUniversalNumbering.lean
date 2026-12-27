@@ -100,7 +100,7 @@ def LabelList.numberedStart {Q : Type} [DecidableEq Q] {M : Source NativeAlphabe
     {start : Q} (S : LabelList M start) : Fin S.states.length :=
   indexOf S.states start S.starts
 
-private def numberOp : TM0.Stmt NativeAlphabet → TM0.Stmt (Fin 1250)
+def numberOp : TM0.Stmt NativeAlphabet → TM0.Stmt (Fin 1250)
   | .move d => .move d
   | .write a => .write (alphabetIndex a)
 

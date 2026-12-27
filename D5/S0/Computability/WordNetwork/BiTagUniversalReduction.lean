@@ -79,80 +79,6 @@ private theorem decode_terminal (tape : TapeLists (Fin 1250)) (value : Nat)
   rw [BiTagUniversalClosure.decode_right_list] at track
   exact BiTagUniversalSource.decode_output track
 
--- Connect this particular executable interpreter to the public stack and
--- tape compilers. Both the value and the domain of the partial output matter.
-private theorem interpreter_observation (p : PartrecCode) (x : Nat) :
-    (BiTagUniversalSource.evaluate interpreter (query p x)).map BiTagUniversalSource.mainTrack =
-      (fun y => ListBlank.mk ((trList [y]).map some).reverse) <$> p.eval x := by
-  letI : Inhabited Λ' := ⟨trNormal interpreter Cont'.halt⟩
-  let e := query p x
-  let stack := BiTagUniversalSource.stackProgram
-  let single := BiTagUniversalSource.singleProgram
-  let input := BiTagUniversalSource.inputTape e
-  let S := TM2.eval stack K'.main (trList [e])
-  let N := BiTagUniversalSource.evaluate interpreter e
-  let output := fun y : Nat => ListBlank.mk ((trList [y]).map some).reverse
-  have queryValue : (Nat.Partrec.Code.ofNatCode e).eval 0 = p.eval x := by
-    dsimp only [e]
-    rw [← Nat.Partrec.Code.ofNatCode_eq]
-    simp [query, Nat.Partrec.Code.eval]
-    change (Part.some x).bind p.eval = p.eval x
-    exact Part.bind_some x p.eval
-  have codeValue : interpreter.eval [e] = List.singleton <$> p.eval x :=
-    (BiTagConcreteEvaln.concrete_interpreter_correct e).trans
-      (congrArg (fun value : Part Nat => List.singleton <$> value) queryValue)
-  have stackValue : S = (fun y => trList [y]) <$> p.eval x := by
-    have start : TM2.init K'.main (trList [e]) = PartrecToTM2.init interpreter [e] := by
-      simp only [TM2.init, PartrecToTM2.init]
-      congr 1 with k : 1
-      cases k <;> rfl
-    change (StateTransition.eval (TM2.step stack)
-      (TM2.init K'.main (trList [e]))).map (fun c => c.stk K'.main) = _
-    rw [start]
-    have compiled := PartrecToTM2.tr_eval interpreter [e]
-    change StateTransition.eval (TM2.step stack) (PartrecToTM2.init interpreter [e]) = _
-      at compiled
-    rw [compiled, codeValue]
-    simp only [Part.map_eq_map, Part.map_map] <;> rfl
-  have nativeSingle : N = TM1.eval single input :=
-    TM1to0.tr_eval single input
-  have domains : N.Dom ↔ S.Dom := by
-    rw [nativeSingle]
-    exact TM2to1.tr_eval_dom stack K'.main (trList [e])
-  have stackMember (y : Nat) (h : y ∈ p.eval x) : trList [y] ∈ S := by
-    rw [stackValue, Part.map_eq_map, Part.mem_map_iff]
-    exact ⟨y, h, rfl⟩
-  have trackValue (tape : ListBlank BiTagUniversalSource.Alphabet) (y : Nat)
-      (native : tape ∈ N) (answer : y ∈ p.eval x) :
-      BiTagUniversalSource.mainTrack tape = output y := by
-    have singleRun : tape ∈ TM1.eval single input := by
-      rw [← nativeSingle]
-      exact native
-    obtain ⟨_, rails, tapeEq, tracks, result⟩ :=
-      TM2to1.tr_eval stack K'.main (trList [e]) singleRun (stackMember y answer)
-    have mainEq : BiTagUniversalSource.mainTrack (TM2to1.addBottom rails) =
-        rails.map (Turing.proj K'.main) := by
-      apply ListBlank.ext
-      intro i
-      rw [BiTagUniversalSource.mainTrack, ListBlank.nth_map, ListBlank.nth_map]
-      change ((TM2to1.addBottom rails).nth i).2 K'.main = rails.nth i K'.main
-      rw [TM2to1.addBottom_nth_snd]
-    rw [← tapeEq, mainEq, tracks K'.main, result] <;> rfl
-  change N.map BiTagUniversalSource.mainTrack = output <$> p.eval x
-  apply Part.ext
-  intro observed
-  simp only [Part.map_eq_map, Part.mem_map_iff]
-  constructor
-  · rintro ⟨tape, native, rfl⟩
-    have domain := domains.mp (Part.dom_iff_mem.mpr ⟨tape, native⟩)
-    obtain ⟨stackResult, evaluated⟩ := Part.dom_iff_mem.mp domain
-    rw [stackValue, Part.map_eq_map, Part.mem_map_iff] at evaluated
-    obtain ⟨y, answer, _⟩ := evaluated
-    exact ⟨y, answer, (trackValue tape y native answer).symm⟩
-  · rintro ⟨y, answer, rfl⟩
-    have domain := domains.mpr (Part.dom_iff_mem.mpr ⟨trList [y], stackMember y answer⟩)
-    exact ⟨N.get domain, Part.get_mem domain, trackValue _ y (Part.get_mem domain) answer⟩
-
 private theorem exact_eval (p : PartrecCode) (x : Nat) :
     letI : Inhabited (Fin labels.states.length) := ⟨labels.numberedStart⟩
     ((TM0.eval labels.numberedMachine (numberedInput (query p x))).map decodeRight).map
@@ -162,9 +88,12 @@ private theorem exact_eval (p : PartrecCode) (x : Nat) :
   have native : (TM0.eval labels.numberedMachine (numberedInput (query p x))).map decodeRight =
       BiTagUniversalSource.evaluate interpreter (query p x) :=
     BiTagUniversalClosure.numbered_evaluation interpreter (query p x)
+  have observed := BiTagUniversalSource.native_observation (u := interpreter)
+    BiTagConcreteEvaln.concrete_interpreter_correct (query p x)
+  rw [BiTagUniversalSource.exact_query] at observed
   exact (congrArg (fun t : Part (ListBlank BiTagUniversalSource.Alphabet) =>
     t.map BiTagUniversalSource.mainTrack) native).trans
-      (interpreter_observation p x)
+      observed
 
 /-- Every translation satisfies the chosen source loader's domain. It
 has a nonempty word and an initial right tape that decodes to that word. -/

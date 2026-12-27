@@ -12,7 +12,7 @@ namespace D5.S0.Computability.WordNetwork.BiTagUniversalClosure
 
 open Turing Turing.PartrecToTM2
 open BiTagUniversalSource (Track Store Alphabet SingleLabel NativeLabel)
-open BiTagUniversalNumbering (alphabetIndex LabelList)
+open BiTagUniversalNumbering (alphabetIndex LabelList numberOp)
 
 private local instance : Fintype Alphabet := Fintype.ofEquiv (Fin 1250) alphabetIndex.symm
 private local instance : DecidableEq Alphabet := fun a b =>
@@ -319,15 +319,12 @@ private theorem decode_step [Inhabited Q] [DecidableEq Q] {M : Table Q} {start :
   have row := labels.step_exactly q (alphabetIndex.symm T.head)
   rw [Equiv.apply_symm_apply] at row
   have back (s : TM0.Stmt Alphabet) :
-      decodeOp (match s with
-        | .move d => .move d
-        | .write a => .write (alphabetIndex a)) = s := by
+      decodeOp (numberOp s) = s := by
     cases s with
     | move d => rfl
     | write a => exact congrArg TM0.Stmt.write (alphabetIndex.symm_apply_apply a)
   change (labels.numberedMachine q T.head).map (fun (j, op) => (labels.states[j.val], op)) =
-    (M labels.states[q.val] (decodeAlphabet T.head)).map (fun (next, op) => (next,
-      match op with | .move d => .move d | .write a => .write (alphabetIndex a))) at row
+    (M labels.states[q.val] (decodeAlphabet T.head)).map (fun (next, op) => (next, numberOp op)) at row
   have plain : (labels.numberedMachine q T.head).map
       (fun p => (labels.states[p.1.val], decodeOp p.2)) =
         M labels.states[q.val] (decodeAlphabet T.head) := by

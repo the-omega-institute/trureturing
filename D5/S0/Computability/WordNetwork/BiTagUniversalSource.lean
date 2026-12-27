@@ -28,7 +28,7 @@ def query (program : PartrecCode) (argument : Nat) : Nat :=
 def Universal (u : ToPartrec.Code) : Prop :=
   ∀ e, u.eval [e] = List.singleton <$> (Nat.Partrec.Code.ofNatCode e).eval 0
 
-private theorem exact_query (program : PartrecCode) (argument : Nat) :
+theorem exact_query (program : PartrecCode) (argument : Nat) :
     (Nat.Partrec.Code.ofNatCode (query program argument)).eval 0 = program.eval argument := by
   rw [← Nat.Partrec.Code.ofNatCode_eq]
   simp [query, Nat.Partrec.Code.eval]
@@ -121,7 +121,7 @@ private theorem eval_eq_single (u : ToPartrec.Code) (e : Nat) :
   letI := stackStart u
   exact TM1to0.tr_eval singleProgram (inputTape e)
 
-private theorem native_observation {u : ToPartrec.Code} (hu : Universal u) (e : Nat) :
+theorem native_observation {u : ToPartrec.Code} (hu : Universal u) (e : Nat) :
     (evaluate u e).map mainTrack =
       (fun y => ListBlank.mk ((trList [y]).map some).reverse) <$>
         (Nat.Partrec.Code.ofNatCode e).eval 0 := by

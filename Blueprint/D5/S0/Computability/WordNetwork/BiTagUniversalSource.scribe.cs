@@ -21,7 +21,16 @@ internal sealed class BiTagUniversalSourceDocument : IScribeDocumentDefinition
                 "Project the main component of each cell, including the marked bottom cell. "
                 + "Read through the first absent component, reverse the result, and decode the "
                 + "binary digits followed by the terminator. Zero has only the terminator. "
-                + "One has a one digit and the terminator."))));
+                + "One has a one digit and the terminator."),
+            Theorem("exact_query", "A query preserves the source partial result",
+                "For every submitted numerical program and natural-number argument, decoding "
+                + "the query code and evaluating it at zero gives the same partial result as "
+                + "evaluating the submitted program at that argument."),
+            Theorem("native_observation", "The native tape preserves every numerical query",
+                "For every list code satisfying the universal evaluation law and every natural "
+                + "query number, the partial native evaluation projected to the main track "
+                + "equals the reversed, terminated binary encoding of the decoded numerical "
+                + "program evaluated at zero. Definedness agrees on the whole domain."))));
 
     private static DocumentBlock Theorem(string name, string title, string prose) =>
         Describe.Lean(

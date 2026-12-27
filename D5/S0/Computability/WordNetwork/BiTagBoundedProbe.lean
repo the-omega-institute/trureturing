@@ -7,12 +7,14 @@
    digest: Numeric bounded-evaluation results drive a concrete universal search instruction. -/
 
 import D5.S0.Computability.WordNetwork.BiTagUniversalSearch
+import D5.S0.Computability.WordNetwork.BiTagCodePrimitives
 
 /-! Evaluate the original bounded probe with typed equations for each code application. -/
 
 namespace D5.S0.Computability.WordNetwork.BiTagBoundedProbe
 
 open Turing.ToPartrec
+open BiTagConcreteEvaln (eval_comp)
 
 /-- Reserve zero for an exhausted bound, and use a successor for a value.
 There is no lookup in an unbounded computation. -/
@@ -49,11 +51,6 @@ private theorem incrementHead_eval (a : Nat) (rest : List Nat) :
 
 private def resumeCode : Code :=
   .comp (.comp incrementHead Code.zero') incrementHead
-
-private theorem eval_comp (left right : Code) (input : List Nat) :
-    (Code.comp left right).eval input =
-      (right.eval input).bind (fun value : List Nat => left.eval value) :=
-  congrFun (Code.comp_eval left right) input
 
 private theorem resumeCode_eval (k e : Nat) :
     resumeCode.eval [k, e] = Part.some [1, k + 1, e] := by

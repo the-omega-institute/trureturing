@@ -113,10 +113,7 @@ private abbrev arena : Arena where
   Law R := ∀ {Q : Type} [d : DecidableEq Q] {M : Source Alphabet Q}
     {start : Q} (S : LabelList M start) (i : Fin S.states.length) (a : Alphabet),
     R.readout () ⟨Q, d, M, start, S, a⟩ i =
-      (M S.states[i.val] a).map (fun (q', op) =>
-        (q', match op with
-          | .move d => .move d
-          | .write a => .write (alphabetIndex a)))
+      (M S.states[i.val] a).map (fun (q', op) => (q', numberOp op))
 
 private def sampleMachine : Source Alphabet Bool :=
   fun q _ => if q then some (true, .write default) else none

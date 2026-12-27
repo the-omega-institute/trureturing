@@ -151,19 +151,6 @@ def table {g k : Nat} (blank : Fin g) (M : Source (Fin g) (Fin k)) :
   fun w a => compileInstruction
     (instruction blank M ((workerIndex g k).symm w) ((letterIndex g).symm a))
 
-/-- Transport a TM0 table using supplied executable numberings. Moves keep
-their direction and writes use the supplied alphabet index. -/
-def numberSource {g k : Nat} (alphabet : Γ ≃ Fin g) (states : Q ≃ Fin k)
-    (M : Source Γ Q) : Source (Fin g) (Fin k) :=
-  fun q a => (M (states.symm q) (alphabet.symm a)).map fun (q', op) =>
-    (states q', match op with
-      | .move d => .move d
-      | .write b => .write (alphabet b))
-
-def compile {g k : Nat} (alphabet : Γ ≃ Fin g) (states : Q ≃ Fin k)
-    (blank : Γ) (M : Source Γ Q) : BiTagClockwise.Table (letters g) (controls g k) :=
-  table (alphabet blank) (numberSource alphabet states M)
-
 private def cells (xs : List Γ) : List (Plain Γ) := xs.map Plain.cell
 private def ordinary (xs : List (Plain Γ)) : List (Letter Γ) := xs.map Letter.plain
 
