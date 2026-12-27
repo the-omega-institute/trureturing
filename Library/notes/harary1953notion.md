@@ -7,6 +7,7 @@ doi: 10.1307/mmj/1028989917
 claim: Classical signed-graph balance formulation acknowledged for the binary cycle criterion, not the entire finite-graph theorem bundle.
 strata_touched:
   - D5/S3/Fourier/CharacterSelection/SimpleGraphCycleSpace
+  - D5/S3/ObserverMemory/CellNetworks/HiddenRotations
 license: citation-only
 triage: anchor
 ---
@@ -26,6 +27,11 @@ probability. These clauses and the Lean proof are not attributed as a bundle
 to this paper. RRO67.1 reuses only the binary graph argument from RRO61.5;
 the full 2-adic valuation classification is outside this result. No external
 theorem number or copied proof is used here.
+
+The page on symmetries that turn the axes of a cell network in place cites this
+article for the priority of the balance theorem. The mathematical text of that
+theorem was read in Zaslavsky's *Six signed Petersen graphs, and their
+automorphisms*, whose Proposition 2.1 attributes it to this article.
 
 ## Locator
 
