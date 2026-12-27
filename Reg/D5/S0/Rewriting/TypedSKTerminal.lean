@@ -34,7 +34,7 @@ private abbrev arena : Arena where
 private def ctx : List Ty := [.atom 0, .atom 0]
 
 private theorem visible (i : Nat) (typed : HasType ctx (.var i) (.atom 0)) :
-    ∃ time (tape : Complexity.Tape), tape.output = encodeInput ctx (.var i) ∧
+    ∃ (time : Nat) (tape : Complexity.Tape), tape.output = encodeInput ctx (.var i) ∧
       ∀ fuel, time ≤ fuel → observe ctx (.var i) fuel =
         some (.inr (true, WordNetwork.encodeTape tape)) := by
   obtain ⟨_, u, _, time, tape, _, _, _, unique, _, _, _, result, _, exactRun⟩ :=
