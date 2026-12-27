@@ -384,10 +384,11 @@ theorem numbered_evaluation (u : ToPartrec.Code) (e : Nat) :
   have initial : decodeConfig labels
       (TM0.init (Λ := Fin labels.states.length) (input.map alphabetIndex)) =
       TM0.init (Λ := NativeLabel) input := by
-    change TM0.Cfg.mk labels.states[labels.numberedStart.val]
-      (decodeTape (_root_.Turing.Tape.mk₁ (input.map alphabetIndex))) =
-        TM0.Cfg.mk (nativeStart u) (_root_.Turing.Tape.mk₁ input)
-    rw [labels.starts_exactly, decode_tape_initial]
+    have start : labels.states.get labels.numberedStart = nativeStart u :=
+      labels.starts_exactly
+    exact (congrArg (fun q : NativeLabel =>
+      TM0.Cfg.mk q (decodeTape (_root_.Turing.Tape.mk₁ (input.map alphabetIndex)))) start).trans
+        (congrArg (TM0.Cfg.mk (nativeStart u)) (decode_tape_initial input))
   have eval := StateTransition.tr_eval' _ _ _ (decode_respects labels)
     (TM0.init (input.map alphabetIndex))
   rw [initial] at eval
