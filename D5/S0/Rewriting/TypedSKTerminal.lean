@@ -27,7 +27,7 @@ private theorem unique {n m : Nat} {t u v : Term}
     have eq : t = u := Option.some.inj left
     subst t
     cases m with
-    | zero => exact (Option.some.inj right).symm
+    | zero => exact Option.some.inj right
     | succ m => rw [advance, stopLeft] at right; cases right
   | succ n ih =>
     cases m with
@@ -113,7 +113,7 @@ private theorem threshold {α : Type} (trace : Nat → Option α)
 the exact fuel threshold. The upper bound is the usual stack simulation
 budget for the realized stack run. -/
 def Terminal (Γ : List Ty) (t : Term) (a : Ty) (trace : Nat → Observation) : Prop :=
-  ∃ steps u stackTime time (tape : Complexity.Tape),
+  ∃ (steps : Nat) (u : Term) (stackTime time : Nat) (tape : Complexity.Tape),
     advance steps t = some u ∧ step? u = none ∧ HasType Γ u a ∧
     (∀ m v, advance m t = some v → step? v = none → v = u) ∧
     0 < stackTime ∧ 0 < time ∧ time ≤ budget (encodeInput Γ t) stackTime ∧
@@ -149,8 +149,9 @@ theorem terminal_run (Γ : List Ty) (t : Term) : Correct Γ t (observe Γ t) := 
       change (none : Observation) = some _ at impossible
       cases impossible
     | succ n => omega
-  refine ⟨steps, u, stackTime, time, tape, path, normal, ht,
-    fun _ _ hv stop => unique hv stop path normal, positive, pos, upper, result, ?_, exactRun⟩
-  rw [result, decodeInput_encodeInput]
+  have decoded : decodeInput tape.output = some (Γ, u) :=
+    (congrArg decodeInput result).trans (decodeInput_encodeInput Γ u)
+  exact ⟨steps, u, stackTime, time, tape, path, normal, ht,
+    fun _ _ hv stop => unique hv stop path normal, positive, pos, upper, result, decoded, exactRun⟩
 
 end D5.S0.Rewriting.TypedSKTerminal
