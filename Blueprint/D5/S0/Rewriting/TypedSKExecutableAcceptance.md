@@ -1,0 +1,65 @@
+# Proof acceptance using the two fixed word networks
+
+## Abstract
+
+The fixed word-network checker and normalizer verify the same annotated SK proof.
+
+The checker reads the canonical bits under the tape head. The normalizer receives those same bits in the first register of its tape. Both replay budgets belong to the supplied evidence.
+
+**Theorem 1.1 (The checker reads the exact annotated type).**
+
+Lean statement: `D5/S0/Rewriting/TypedSKExecutableAcceptance.checker_replay`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKExecutableAcceptance.checker_replay` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A successful read of the complete type code gives the typing judgment. Every typed input produces that read at some finite physical budget.
+
+**Theorem 1.2 (The two terminal tapes certify the reduction).**
+
+Lean statement: `D5/S0/Rewriting/TypedSKExecutableAcceptance.accept_sound`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKExecutableAcceptance.accept_sound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At the supplied budgets the two networks halt on the original input. The first tape carries the declared type result. The second decodes to the same context and the claimed term. The source strategy reaches that irreducible term in finitely many steps, preserving the input type.
+
+**Theorem 1.3 (Completeness for the submitted annotated term).**
+
+Lean statement: `D5/S0/Rewriting/TypedSKExecutableAcceptance.accepted_iff_type`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKExecutableAcceptance.accepted_iff_type` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Use the checker halt and the normalizer threshold to construct evidence for a typed input. An accepted submission supplies the converse typing judgment.
+
+**Theorem 1.4 (Derivability and existence of a submission).**
+
+Lean statement: `D5/S0/Rewriting/TypedSKExecutableAcceptance.derives_iff_acceptance`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKExecutableAcceptance.derives_iff_acceptance` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The final statement quantifies over both a term and its evidence. The executable entry consumes those supplied values.
+
+## References
+
+- Truth anchor: `D5/S0/Rewriting/TypedSKExecutableAcceptance.accept_sound`
+- Truth anchor: `D5/S0/Rewriting/TypedSKExecutableAcceptance.accepted_iff_type`
+- Truth anchor: `D5/S0/Rewriting/TypedSKExecutableAcceptance.checker_replay`
+- Truth anchor: `D5/S0/Rewriting/TypedSKExecutableAcceptance.derives_iff_acceptance`
+- Dependency: [D5/S0/Rewriting/TypedSKCheckNetwork](TypedSKCheckNetwork.md)
+- Dependency: [D5/S0/Rewriting/TypedSKProofAcceptance](TypedSKProofAcceptance.md)
+- Dependency: [D5/S0/Rewriting/TypedSKTerminal](TypedSKTerminal.md)
