@@ -33,8 +33,14 @@ pub fn host_workflow() -> &'static str {
     include_str!("../../.github/workflows/ci-current.yml")
 }
 
-pub fn required_job_tests() -> &'static str {
-    include_str!("../../.github/scripts/test-omega-consumer.py")
+// The scope selector, its DAG builder and their workflow tests are compiled inputs.
+// CI exercises the installed Omega commands.
+pub fn omega_sources() -> [&'static str; 3] {
+    [
+        include_str!("../../.github/scripts/omega-consumer.py"),
+        include_str!("../../.github/scripts/omega_consumer_dag.py"),
+        include_str!("../../.github/scripts/test-omega-consumer.py"),
+    ]
 }
 
 // Bind the protected transport and its failure controls to this verification root.
@@ -229,7 +235,7 @@ mod native {
         let needs = required.lines().find(|s| s.trim().starts_with("needs:")).unwrap();
         assert!(needs.split(|c: char| !c.is_alphanumeric() && c != '-').any(|id| id == "rust-verification"));
         assert!(required.contains("if: needs.rust-verification.result != 'success'\n        run: exit 1"));
-        let cases = required_job_tests().split_once("def test_required_rejects_missing_or_unsuccessful_rust_verification(").unwrap().1;
+        let cases = omega_sources()[2].split_once("def test_required_rejects_missing_or_unsuccessful_rust_verification(").unwrap().1;
         let cases = cases.split("\n    def ").next().unwrap();
         assert!(cases.contains("self.assert_required(needs, hits, 1)"));
         assert!(cases.contains("0 if result == \"success\" else 1"));
