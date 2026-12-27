@@ -39,7 +39,7 @@ private theorem append {n m : Nat} {a b c : Config}
   | zero => simpa only [Nat.zero_add] using rest
   | @more n a a' b h _ ih =>
     rw [Nat.succ_add]
-    exact .more h ih
+    exact .more h (ih rest)
 
 private def Reaches (a : Raw) (t : Tape) (b : Raw) (u : Tape) : Prop :=
   certificate.live b ∧ ∃ n, 0 < n ∧ Advances network n (physical a t) (physical b u)
@@ -57,11 +57,13 @@ private theorem move (q q' : Raw) (t : Tape) (w : Symbol) (d : Move)
   have h := certificate.agrees q live t.read
   change compact.code (certificate.image q) t.read = _ at h
   rw [code] at h
-  unfold physical network
-  rw [tick_encode]
-  change (Sum.elim _ _ (Complexity.step compact ⟨certificate.image q, t⟩)) = _
-  unfold Complexity.step
-  rw [show compact.code (certificate.image q) t.read = .step w d (certificate.image q) from h] <;> rfl
+  have op : compact.code (certificate.image q) t.read = .step w d (certificate.image q') := h
+  have sourceStep : Complexity.step compact ⟨certificate.image q, t⟩ =
+      .inr ⟨certificate.image q', (t.write w).move d⟩ := by
+    simp only [Complexity.step, op]
+  have encoded := tick_encode compact (by decide) ⟨certificate.image q, t⟩
+  rw [sourceStep] at encoded
+  exact encoded
 
 private theorem stay (q q' : Raw) (t : Tape) (live : certificate.live q)
     (head : t.read ≠ .blank) (code : original.code q t.read = .step t.read .stay q') :
@@ -158,6 +160,7 @@ private theorem seekPath (q e z o : Fin 305) (r : Complexity.StackMachine.Regist
   have same : before.length = k.val := Complexity.StackEncoding.before_length r k
   have hbound : before.length + 1 < machine.stacks + 1 + 1 := by
     rw [same]
+    change k.val + 1 < 6
     have := k.isLt
     omega
   have ran : Complexity.run (seekMachine machine.stacks) ((stackPrefix before).length + 2)
@@ -189,7 +192,8 @@ private theorem rewindPath (q next : Fin 305) (before : List (List Bool))
   have first := stay _ _ actual live (by rw [← eq.read]; exact hh) code
   obtain ⟨t, same, second⟩ := macroPath rewindMachine
     (fun p => label (.rewind next p)) (label (.main next)) (rewind_code machine next)
-    _ 0 _ _ actual (rewind_register_run before head right hh) eq (by simp) first.1
+    _ 0 _ _ actual (rewind_register_run before head right hh) eq
+    (by change (regionTape before (head :: right)).read ≠ .blank; simp) first.1
   exact ⟨t, same, thenReach first second⟩
 
 private theorem deletePath (q next : Fin 305) (before : List (List Bool))
@@ -202,13 +206,14 @@ private theorem deletePath (q next : Fin 305) (before : List (List Bool))
       Reaches (label (.inspect q)) actual (label (.main next)) t := by
   have head : actual.read ≠ .blank := by
     rw [← eq.read]
+    change Symbol.bit bit ≠ .blank
     cases bit <;> decide
   have first := stay _ _ actual live head code
   obtain ⟨t, ran, same⟩ := pop_register_of_equivalent before bit right hr actual eq
   have second := redirect deleteRewindMachine (fun p => label (.delete next p))
     (label (.main next)) (delete_code machine next) _
     ⟨deleteRewindMachine.start, actual⟩ t ran
-    (by rw [same.read]; simp [regionTape]) first.1
+    (by rw [same.read]; change (regionTape before right).read ≠ .blank; simp) first.1
   exact ⟨t, same.symm, thenReach first second⟩
 
 open Complexity.StackMachine (Registers set branch)
@@ -228,10 +233,12 @@ private theorem peekPath (q e z o : Fin 305) (r : Registers 4) (k : Fin 5)
   have one : t.read = a := near.read.symm
   have next : readBranch a e z o = branch (r k) e z o := by
     simpa [hs] using readBranch_suffix r k e z o
-  have code := inspect_code_peek machine q e z o k hc a head
+  have code : original.code (label (.inspect q)) a =
+      .step a .stay (label (.rewind (readBranch a e z o) 0)) :=
+    inspect_code_peek machine q e z o k hc a head
   obtain ⟨u, same, tail⟩ := rewindPath q (branch (r k) e z o)
     (Complexity.StackEncoding.before r k) a rest head t near path.1
-    (by simpa only [one, next] using code)
+    (by rw [one, ← next]; exact code)
   exact ⟨u, by rwa [homeTape_region r k, hs], thenReach path tail⟩
 
 private theorem popPath (q e z o : Fin 305) (r : Registers 4) (k : Fin 5)
@@ -253,11 +260,12 @@ private theorem popPath (q e z o : Fin 305) (r : Registers 4) (k : Fin 5)
       exact inspect_code_pop machine q e z o k hc .sep
     obtain ⟨u, same, tail⟩ := rewindPath q e
       (Complexity.StackEncoding.before r k) .sep rest (by decide) t near path.1 code
-    have hset : set r k (r k).tail = r := by
-      rw [hr, List.tail_nil, ← hr]
+    have hset : set r k [] = r := by
+      rw [← hr]
       exact set_current r k
     refine ⟨u, ?_, ?_⟩
-    · rwa [hset, homeTape_region r k, hs]
+    · change (homeTape (set r k [])).Equivalent u
+      rwa [hset, homeTape_region r k, hs]
     · simpa only [hr, branch] using thenReach path tail
   | cons bit rest =>
     let right := rest.map Symbol.bit ++ Complexity.StackEncoding.tail r k
@@ -278,7 +286,9 @@ private theorem popPath (q e z o : Fin 305) (r : Registers 4) (k : Fin 5)
     obtain ⟨u, same, tail⟩ := deletePath q next (Complexity.StackEncoding.before r k)
       bit right nonblank t near path.1 code
     refine ⟨u, ?_, ?_⟩
-    · rwa [homeTape_set_region, hr, List.tail_cons]
+    · change (homeTape (set r k rest)).Equivalent u
+      rw [homeTape_set_region]
+      exact same
     · cases bit <;> simpa [hr, branch, next] using
         thenReach path tail
 
@@ -307,7 +317,7 @@ private theorem action (p q : Position) (hs : tick p = some q) (t : Tape)
     subst q
     exact peekPath p.1 e z o p.2 k hc t eq live
 
-private theorem prefix {n : Nat} {p q : Position} (h : follow n p = some q)
+private theorem followPath {n : Nat} {p q : Position} (h : follow n p = some q)
     (t : Tape) (eq : (homeTape p.2).Equivalent t)
     (live : certificate.live (label (.main p.1))) :
     ∃ u m, (homeTape q.2).Equivalent u ∧ certificate.live (label (.main q.1)) ∧
@@ -353,7 +363,7 @@ private theorem step_synchronized (Γ : List Ty) (t u : Term) (selected : step? 
     change certificate.live (label (.main 0))
     rw [makeStart]
     exact certificate.startLive
-  obtain ⟨out, n, observed, _, enough, reached⟩ := prefix path tape eq live
+  obtain ⟨out, n, observed, _, enough, reached⟩ := followPath path tape eq live
   have first : label (.main (frame Γ t).1) = original.start := makeStart
   have last : label (.main (frame Γ u).1) = original.start := makeStart
   have reached' : Advances network n (physical original.start tape) (physical original.start out) := by
