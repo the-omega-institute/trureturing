@@ -110,7 +110,7 @@ private theorem label_of_eq_compressed {S : Finset (∀ i, X i)} {label : S → 
   exact (hdecode i p).symm.trans ((congrArg (decode i) he).trans (hdecode i q))
 
 /-- A surjective label recoverable from each coordinate has at most the Cartesian capacity. -/
-theorem card_le [Fintype I] [Fintype Y] [Nonempty Y] [∀ i, Fintype (X i)]
+theorem card_le [Fintype I] [Fintype Y] [∀ i, Fintype (X i)]
     (S : Finset (∀ i, X i)) (label : S → Y) (h : Recoverable S label) :
     S.card ≤ capacity X (Fintype.card Y) := by
   classical
@@ -142,7 +142,6 @@ theorem card_le [Fintype I] [Fintype Y] [Nonempty Y] [∀ i, Fintype (X i)]
     Fintype.card_subtype_eq, card_codes] at hc
   have hpos : 0 < ∏ i, (Fintype.card (X i) - Fintype.card Y + 1) :=
     Finset.prod_pos (fun _ _ => Nat.succ_pos _)
-  have hy : 0 < Fintype.card Y := Fintype.card_pos
   unfold capacity
   omega
 
