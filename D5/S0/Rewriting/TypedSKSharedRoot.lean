@@ -27,9 +27,18 @@ private theorem contractionCode (q : Fin 305) (first : 129 ≤ q.val) (last : q.
   have outsideLocate : ¬ q.val < 129 := Nat.not_lt.mpr first
   simp only [machine, dite_eq_right outsideTraversal, dite_eq_right outsideLocate, ite_eq_left last]
 
--- Reduce only the selected row of the actual shared machine.
+-- Check the selected row with the instruction type fixed before elaborating
+-- the decision. The caller proves the Boolean check in the kernel.
+private theorem checkedContractionCode {q : Fin 305}
+    {op : Complexity.StackMachine.Instruction 4 304}
+    (first : 129 ≤ q.val) (last : q.val < 267)
+    (check : decide ((contraction (q.val - 129) : Complexity.StackMachine.Instruction 4 304) =
+      op) = true) :
+    machine.code q = op :=
+  (contractionCode q first last).trans (of_decide_eq_true check)
+
 local macro "shared_code" : tactic => `(tactic|
-  (refine (contractionCode _ ?_ ?_).trans ?_ <;> first | rfl | decide +kernel))
+  (refine checkedContractionCode ?_ ?_ ?_ <;> decide +kernel))
 
 local macro "scan_code" : tactic => `(tactic| (intro k; cases k <;> shared_code))
 
@@ -510,8 +519,9 @@ private theorem fan (src out spare tmp : Word) :
     · simp only [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
         branch, List.tail_nil] <;> register_step
     · apply one
-      simp only [atPos, gotoTick (show machine.code 190 = .goto 195 from by shared_code),
-        List.reverse_nil, List.nil_append]
+      simpa only [atPos, List.reverse_nil, List.nil_append] using
+        gotoTick (show machine.code 190 = .goto 195 from by shared_code)
+          (slots src out spare [] [])
   | cons b xs ih =>
     have first : tick (atPos 189 src out spare (b :: xs) []) =
         some (atPos (if b then 193 else 191) src out spare xs []) := by
@@ -541,8 +551,9 @@ private theorem replay (src out tmp : Word) :
     · simp only [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
         branch, List.tail_nil] <;> register_step
     · apply one
-      simp only [atPos, gotoTick (show machine.code 238 = .goto 241 from by shared_code),
-        List.reverse_nil, List.nil_append]
+      simpa only [atPos, List.reverse_nil, List.nil_append] using
+        gotoTick (show machine.code 238 = .goto 241 from by shared_code)
+          (slots src out [] [] [])
   | cons b xs ih =>
     have first : tick (atPos 237 src out [] (b :: xs) []) =
         some (atPos (if b then 240 else 239) src out [] xs []) := by
@@ -581,8 +592,9 @@ private theorem restore (src out : Word) :
     · simp only [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
         branch, List.tail_nil] <;> register_step
     · apply one
-      simp only [atPos, gotoTick (show machine.code 262 = .goto 266 from by shared_code),
-        List.reverse_nil, List.nil_append]
+      simpa only [atPos, List.reverse_nil, List.nil_append] using
+        gotoTick (show machine.code 262 = .goto 266 from by shared_code)
+          (slots src [] [] [] [])
   | cons b xs ih =>
     have first : tick (atPos 261 src (b :: xs) [] [] []) =
         some (atPos (if b then 264 else 263) src xs [] [] []) := by
