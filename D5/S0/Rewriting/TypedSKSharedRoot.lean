@@ -392,7 +392,7 @@ private theorem walk (d : Bool) {w : Word} {n : Nat} (h : Tree w n)
       (reading d 1 src (w.reverse ++ acc) spare ret p) := by
   induction h generalizing src acc p with
   | leaf b n =>
-    simp only [List.cons_append, List.append_assoc, List.singleton_append, List.reverse_cons,
+    simp only [List.cons_append, List.append_assoc, List.reverse_cons,
       List.reverse_append, List.reverse_replicate, List.reverse_nil, List.nil_append,
       List.length_append, List.length_cons, List.length_replicate, List.length_nil]
     apply retime (chain
@@ -410,7 +410,7 @@ private theorem walk (d : Bool) {w : Word} {n : Nat} (h : Tree w n)
     have r := iy src (x.reverse ++ (true :: b :: a :: acc)) p
     have hm := positive hx
     have hn := positive hy
-    simp only [List.reverse_cons, List.reverse_append, List.singleton_append, List.append_assoc,
+    simp only [List.reverse_cons, List.reverse_append, List.append_assoc,
       List.cons_append, List.length_append, List.length_cons, List.length_nil]
     apply retime (chain root (chain first (chain second (chain l r))))
     omega
@@ -427,7 +427,7 @@ private theorem walk (d : Bool) {w : Word} {n : Nat} (h : Tree w n)
     have hm := positive hx
     have hn := positive hy
     have hl := positive hz
-    simp only [List.reverse_cons, List.reverse_append, List.singleton_append, List.append_assoc,
+    simp only [List.reverse_cons, List.reverse_append, List.append_assoc,
       List.cons_append, List.length_append, List.length_cons, List.length_nil]
     apply retime (chain root (chain first (chain second (chain third
       (chain left (chain mid right))))))
@@ -497,7 +497,7 @@ private theorem startCopy (q e z o dst : Fin 305)
   induction w generalizing tmp with
   | nil =>
     apply next (q := atPos e src out [] tmp [])
-    · simp only [atPos, popTick pop, branch, List.tail_nil] <;> register_step
+    · simp only [atPos, popTick pop, branch] <;> register_step
     · apply one
       simp only [atPos, gotoTick go, List.reverse_nil, List.nil_append]
   | cons b w ih =>
@@ -658,7 +658,28 @@ private theorem writeTwo (src out : Word) :
   have sixth := jumpWrite 151 152 153 true (by shared_code) (by shared_code)
     src (false :: true :: (app ++ out)) []
   have last := jump 153 154 (by shared_code) src (app ++ app ++ out) []
-  exact chain (chain first (chain second third)) (chain (chain fourth (chain fifth sixth)) last)
+  have firstPair : Path (atPos 141 src out [] [] []) 4
+      (atPos 145 src (false :: true :: out) [] [] []) :=
+    @chain (atPos 141 src out [] [] []) (atPos 143 src (true :: out) [] [] [])
+      (atPos 145 src (false :: true :: out) [] [] []) 2 2 first second
+  have oneApp : Path (atPos 141 src out [] [] []) 6 (atPos 147 src (app ++ out) [] [] []) :=
+    @chain (atPos 141 src out [] [] []) (atPos 145 src (false :: true :: out) [] [] [])
+      (atPos 147 src (app ++ out) [] [] []) 4 2 firstPair third
+  have secondPair : Path (atPos 147 src (app ++ out) [] [] []) 4
+      (atPos 151 src (false :: true :: (app ++ out)) [] [] []) :=
+    @chain (atPos 147 src (app ++ out) [] [] []) (atPos 149 src (true :: (app ++ out)) [] [] [])
+      (atPos 151 src (false :: true :: (app ++ out)) [] [] []) 2 2 fourth fifth
+  have nextApp : Path (atPos 147 src (app ++ out) [] [] []) 6
+      (atPos 153 src (app ++ app ++ out) [] [] []) :=
+    @chain (atPos 147 src (app ++ out) [] [] [])
+      (atPos 151 src (false :: true :: (app ++ out)) [] [] [])
+      (atPos 153 src (app ++ app ++ out) [] [] []) 4 2 secondPair sixth
+  have twoApps : Path (atPos 141 src out [] [] []) 12
+      (atPos 153 src (app ++ app ++ out) [] [] []) :=
+    @chain (atPos 141 src out [] [] []) (atPos 147 src (app ++ out) [] [] [])
+      (atPos 153 src (app ++ app ++ out) [] [] []) 6 6 oneApp nextApp
+  exact @chain (atPos 141 src out [] [] []) (atPos 153 src (app ++ app ++ out) [] [] [])
+    (atPos 154 src (app ++ app ++ out) [] [] []) 12 1 twoApps last
 
 private theorem writeOne (src out spare : Word) :
     Path (atPos 226 src out spare [] []) 7 (atPos 233 src (app ++ out) spare [] []) := by
@@ -667,7 +688,15 @@ private theorem writeOne (src out spare : Word) :
   have third := jumpWrite 230 231 232 true (by shared_code) (by shared_code)
     src (false :: true :: out) spare
   have last := jump 232 233 (by shared_code) src (app ++ out) spare
-  exact chain (chain first (chain second third)) last
+  have firstPair : Path (atPos 226 src out spare [] []) 4
+      (atPos 230 src (false :: true :: out) spare [] []) :=
+    @chain (atPos 226 src out spare [] []) (atPos 228 src (true :: out) spare [] [])
+      (atPos 230 src (false :: true :: out) spare [] []) 2 2 first second
+  have oneApp : Path (atPos 226 src out spare [] []) 6 (atPos 232 src (app ++ out) spare [] []) :=
+    @chain (atPos 226 src out spare [] []) (atPos 230 src (false :: true :: out) spare [] [])
+      (atPos 232 src (app ++ out) spare [] []) 4 2 firstPair third
+  exact @chain (atPos 226 src out spare [] []) (atPos 232 src (app ++ out) spare [] [])
+    (atPos 233 src (app ++ out) spare [] []) 6 1 oneApp last
 
 /-- The annotation group uses one pending position per type tree. Only
 the last tree pays for the empty pending test and the return dispatch. -/
