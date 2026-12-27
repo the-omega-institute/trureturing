@@ -338,10 +338,11 @@ end WordTransfer
 namespace FramingWordHalt
 
 private abbrev readoutSignature : Signature :=
-  signature (List Bool) (fun _ => Nat) (fun _ => Nat)
+  signature Unit (fun _ => List Bool) (fun _ => Nat)
 
 private def actual : Realization readoutSignature :=
-  realize readoutSignature (fun _ input fuel => StackCompile.budget syntaxFrameMachine input.length fuel)
+  realize readoutSignature
+    (fun _ _ input => StackCompile.budget syntaxFrameMachine input.length (16 * input.length + 8))
     (fun e => nomatch e)
 
 private def erased : Realization readoutSignature :=
@@ -350,8 +351,8 @@ private def erased : Realization readoutSignature :=
 private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
-  refine ⟨[], 0, 1, ?_⟩
-  change StackCompile.budget syntaxFrameMachine 0 0 ≠ StackCompile.budget syntaxFrameMachine 0 1
+  refine ⟨(), [], [false], ?_⟩
+  change (723 : Nat) ≠ 5413
   decide +kernel
 
 private abbrev arena : Arena where
@@ -360,7 +361,7 @@ private abbrev arena : Arena where
       let m := StackCompile.compile syntaxFrameMachine
       let fits : m.states + 1 ≤ 4096 := by rw [syntaxFrameMachine_state_count]; decide
       let program := WordNetwork.compile m fits
-      ∃ time tape b, time ≤ O.readout () input (16 * input.length + 8) ∧
+      ∃ time tape b, time ≤ O.readout () () input ∧
         WordNetwork.run program time (WordNetwork.initial program input) =
           some (.inr (b, WordNetwork.encodeTape tape)) ∧
         (WordNetwork.encodeTape tape).size ≤ input.length + 2 * time
@@ -395,7 +396,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize readoutSignature
-    (fun _ input fuel => StackCompile.budget syntaxFrameMachine input.length fuel) (fun e => nomatch e))
+    (fun _ _ input => StackCompile.budget syntaxFrameMachine input.length (16 * input.length + 8))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -403,12 +405,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Rewriting.TypedSKStackCompile
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -419,11 +421,12 @@ end FramingWordHalt
 namespace FramingTotal
 
 private abbrev readoutSignature : Signature :=
-  signature (List Bool) (fun _ => Nat)
+  signature Unit (fun _ => List Bool)
     (fun _ => Option (Bool × StackMachine.Registers 1))
 
 private def actual : Realization readoutSignature :=
-  realize readoutSignature (fun _ input fuel => StackMachine.runInput syntaxFrameMachine fuel input)
+  realize readoutSignature
+    (fun _ _ input => StackMachine.runInput syntaxFrameMachine (16 * input.length + 8) input)
     (fun e => nomatch e)
 
 private def erased : Realization readoutSignature :=
@@ -432,17 +435,21 @@ private def erased : Realization readoutSignature :=
 private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
-  refine ⟨[], 0, 8, ?_⟩
+  let accepted : List Bool := [true, true, false, false, true, false, false]
+  refine ⟨(), [], accepted, ?_⟩
   intro same
-  obtain ⟨result, done⟩ := syntaxFrameMachine_total []
-  change (none : Option (Bool × StackMachine.Registers 1)) = _ at same
-  have bad := same.trans done
-  cases bad
+  change StackMachine.runInput syntaxFrameMachine 8 [] =
+    StackMachine.runInput syntaxFrameMachine 120 accepted at same
+  have distinct : (StackMachine.runInput syntaxFrameMachine 8 []).map Prod.fst ≠
+      (StackMachine.runInput syntaxFrameMachine 120 accepted).map Prod.fst := by
+    dsimp only [accepted]
+    decide +kernel
+  exact distinct (congrArg (Option.map Prod.fst) same)
 
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ (input : List Bool),
-      ∃ out, O.readout () input (16 * input.length + 8) = some out
+      ∃ out, O.readout () () input = some out
 
 private theorem replacement_fails : ¬ arena.Law erased := by
   intro law
@@ -471,7 +478,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize readoutSignature
-    (fun _ input fuel => StackMachine.runInput syntaxFrameMachine fuel input) (fun e => nomatch e))
+    (fun _ _ input => StackMachine.runInput syntaxFrameMachine (16 * input.length + 8) input)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -479,12 +487,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Rewriting.TypedSKStackCompile
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
