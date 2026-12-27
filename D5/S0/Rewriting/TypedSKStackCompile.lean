@@ -725,7 +725,7 @@ private theorem index_pick_frame (payload : List Bool) (fuel : Nat) (delimited :
       (indexSlots input index saved ((frameBits payload).reverse ++ selected)) :=
   index_move_frame true payload fuel delimited input index saved selected
 
-private def skippedFrameCost : List (List Bool) → Nat
+def skippedFrameCost : List (List Bool) → Nat
   | [] => 0
   | frame :: frames => skippedFrameCost frames + (4 * frame.length + 3)
 
@@ -1260,7 +1260,7 @@ repeated annotation is physically copied, in reverse construction order. -/
 def typeSProgram : StackProgram.Program 4 SControl :=
   StackProgram.seq sRight sLeft
 
-private def sSlots (stack a b c : List Bool) : StackMachine.Registers 4 :=
+def sSlots (stack a b c : List Bool) : StackMachine.Registers 4 :=
   fun r => if r = 0 then stack else if r = 1 then a else if r = 2 then b else if r = 3 then c else []
 
 private theorem s_put (stack a b c word : List Bool) :
