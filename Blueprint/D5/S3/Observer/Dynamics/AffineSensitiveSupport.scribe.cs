@@ -21,8 +21,8 @@ internal sealed class AffineSensitiveSupportDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "stable_iff"), H("Stable readout kernels are coordinate projections"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For a family of transformations containing all the coordinatewise affine actions, equality of readout is preserved by every member exactly when the readout is an injective relabeling of the sensitive projection and every member preserves the fibers of that projection. In particular this applies to transformation monoids.")),
-                    Paragraph(Text("Stability under the affine actions forces states with equal readouts to agree on their sensitive coordinates. The least-support criterion gives the reverse implication. Extending an assignment of the sensitive coordinates by zero elsewhere defines the relabeling. The coordinate projection has all such assignments in its image."))),
+                    Paragraph(Text("On a finite coordinate set over a field, let a family of transformations contain all the coordinatewise affine actions. Equality of readout is preserved by every member exactly when the readout is an injective relabeling of the sensitive projection and every member preserves the fibers of that projection. In particular this applies to transformation monoids.")),
+                    Paragraph(Text("Stability under the affine actions forces states with equal readouts to agree on their sensitive coordinates. Finiteness gives the reverse implication by connecting states through finitely many changes outside the sensitive coordinates. Each change leaves the readout fixed. Extending an assignment of the sensitive coordinates by zero elsewhere defines the relabeling. The coordinate projection has all such assignments in its image."))),
                 DescribeRole.Theorem)),
         []));
 }
