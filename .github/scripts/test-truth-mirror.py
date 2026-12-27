@@ -526,7 +526,7 @@ class PublicMirror(unittest.TestCase):
         rows = [dict(tagName=self.tag, source_commit=self.source),
                 dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
         values = self.verify()
-        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo, *, through: rows,
+        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo: rows,
                                      compare_sources=lambda repo, base, head: mirror.compare(base, head)))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):

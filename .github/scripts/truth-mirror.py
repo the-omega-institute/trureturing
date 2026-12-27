@@ -85,7 +85,7 @@ def report_generations(pin, run):
     if not bound:
         return []
 
-    records = list(reader["source_history"](REPO, through=reader["CADENCE_BASE"]))
+    records = list(reader["source_history"](REPO))
     base = records[-1]["source_commit"]
     # A pending mirror still needs public admission. It can be selected
     # for verification but cannot supply predecessor rows or close a gap.
@@ -268,7 +268,7 @@ def read_coordinate(release, assets):
 def can_restore_latest(tag, source):
     """Only the newest verified mirror since the cutover may reclaim Latest."""
     found = False
-    for release in reader["source_history"](REPO, through=reader["CADENCE_BASE"]):
+    for release in reader["source_history"](REPO):
         if release["tagName"] == tag:
             if release["source_commit"] != source:
                 raise ValueError("verified source changed during Latest recovery")

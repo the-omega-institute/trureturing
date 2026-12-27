@@ -140,14 +140,13 @@ def release_source(repository, release):
         return publication_source(tag, json.loads(path.read_bytes()))
 
 
-def source_history(repository, *, through=None):
+def source_history(repository):
     # Preserve publication order while fetching only small records in bounded batches.
     releases = published_truth_releases(repository)
-    if through:
-        end = next((i for i, row in enumerate(releases) if row["tagName"] == through), None)
-        if end is None:
-            raise ValueError("missing Truth publication at the Report cutover")
-        releases = releases[:end + 1]
+    end = next((i for i, row in enumerate(releases) if row["tagName"] == CADENCE_BASE), None)
+    if end is None:
+        raise ValueError("missing Truth publication at the Report cutover")
+    releases = releases[:end + 1]
     with ThreadPoolExecutor(max_workers=6) as pool:
         for start in range(0, len(releases), 12):
             batch = releases[start:start + 12]
@@ -163,11 +162,11 @@ def compare_sources(repository, base, head):
     return json.loads(body)["status"]
 
 
-def select_release(repository, source, *, through=None):
+def select_release(repository, source):
     if not re.fullmatch(OID, source):
         raise ValueError("invalid pinned Truth source")
     releases = []
-    for release in source_history(repository, through=through):
+    for release in source_history(repository):
         if release["source_commit"] == source:
             return None, release
         releases.append(release)
@@ -328,7 +327,7 @@ if __name__ == "__main__" and sys.argv[1:2] == ["select"]:
     parser.add_argument("source")
     parser.add_argument("selection", type=Path, nargs="?")
     args = parser.parse_args(sys.argv[2:])
-    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source, through=CADENCE_BASE)
+    previous, covered = select_release(os.environ["GITHUB_REPOSITORY"], args.source)
     if args.selection:
         args.selection.write_text(json.dumps(previous))
     if covered:

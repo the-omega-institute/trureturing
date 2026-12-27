@@ -266,6 +266,7 @@ class ReportReaderTest(unittest.TestCase):
                     "isDraft": False, "isPrerelease": False, "publishedAt": day, **values}
         unrelated = release("b", "2")
         expected = release("a", "1")
+        self.enterContext(patch.object(reader, "CADENCE_BASE", expected["tagName"]))
         pages = [
             {"releases": {"nodes": [release("e", "5", isDraft=True), release("f", "6", isPrerelease=True)],
                           "pageInfo": {"hasNextPage": True, "endCursor": "p2"}}},
@@ -302,18 +303,21 @@ class ReportReaderTest(unittest.TestCase):
         rows = [dict(tagName=name) for name in ("new", reader.CADENCE_BASE, "archival")]
         with patch.object(reader, "published_truth_releases", return_value=rows), \
                 patch.object(reader, "release_source", side_effect=lambda _, row: row["tagName"]) as read:
-            actual = list(reader.source_history("owner/repo", through=reader.CADENCE_BASE))
+            actual = list(reader.source_history("owner/repo"))
             self.assertEqual([r["source_commit"] for r in actual], ["new", reader.CADENCE_BASE])
             self.assertEqual(read.call_count, 2)
+            rows.pop(1)
             with self.assertRaisesRegex(ValueError, "cutover"):
-                list(reader.source_history("owner/repo", through="missing"))
+                reader.select_release("owner/repo", self.source)
+            self.assertEqual(read.call_count, 2)
 
     def test_record_overrides_description_and_tag_target(self):
         release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source},
                        releaseAssets=self.release["releaseAssets"])
         def record(base, tag, name, path):
             path.write_bytes(self.files[reader.PUBLICATION])
-        with patch.object(reader, "published_truth_releases", return_value=[release]), \
+        with patch.object(reader, "CADENCE_BASE", self.tag), \
+                patch.object(reader, "published_truth_releases", return_value=[release]), \
                 patch.object(reader, "download", side_effect=record) as fetch, \
                 patch.object(reader, "gh_read", return_value=b'{"status":"ahead"}'):
             previous, covered = reader.select_release("owner/repo", self.source)
