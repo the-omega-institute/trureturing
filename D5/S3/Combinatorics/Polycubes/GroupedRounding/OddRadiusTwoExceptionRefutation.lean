@@ -349,4 +349,10 @@ theorem refutes_two_exception_odd_floor : ¬ claim := by
   have eq := tick.unique rectangle_least_at_three
   norm_num at eq
 
+namespace RectangleData
+export D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusTwoExceptionRefutation
+  (rows cover order complete axisGroups asGroup axesAt_eq bit_eq axisBit L R e count_axes
+    sign_nonempty threshold_complete winning_pos score group_label_score rectangle_least_at_three)
+end RectangleData
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusTwoExceptionRefutation
