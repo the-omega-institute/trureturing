@@ -9,6 +9,8 @@
 import D5.S0.Rewriting.TypedSKCheckNetwork
 import D5.S0.Rewriting.TypedSKNormalizerReplay
 
+/-! Verify annotated SK proofs by decoding both word networks’ terminal tapes. -/
+
 set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKExecutableAcceptance
@@ -20,7 +22,7 @@ open TypedSKProofAcceptance (Target Failure Evidence readRun ExecutionContract)
 open TypedSK.Normalization (advance step?)
 
 /-- The compact checker consumes exactly the bit loader of the verifier. -/
-def checkingTarget : Target _ := ⟨TypedSKCheckNetwork.network, .bits⟩
+def checkingTarget : Target 4008 := ⟨TypedSKCheckNetwork.network, .bits⟩
 
 /-- This is the actual bounded verifier on one canonical input to both
 machines. The supplied fuel cannot change an observation already reached. -/
@@ -30,14 +32,14 @@ def accept (Γ : List Ty) (t : Term) (a : Ty) (e : Evidence) : Except Failure Un
 private theorem checker_initial (input : Bits) :
     checkingTarget.initial input = WordNetwork.initial TypedSKCheckNetwork.network input := rfl
 
-private theorem read_checker_halt (input : Bits) (fuel : Nat) (decision : Bool) (tape : Complexity.Tape)
+private theorem read_checker_halt (input : Bits) (fuel : Nat) (decision : Bool)
+    (tape : Complexity.Tape)
     (h : WordNetwork.run TypedSKCheckNetwork.network fuel
       (WordNetwork.initial TypedSKCheckNetwork.network input) =
         some (.inr (decision, WordNetwork.encodeTape tape))) :
     readRun checkingTarget fuel input = .ok (decision, tape.output) := by
   unfold readRun
-  rw [checker_initial]
-  rw [h]
+  rw [checker_initial, show checkingTarget.program = TypedSKCheckNetwork.network from rfl, h]
   change ((match WordNetwork.decodeTape (WordNetwork.encodeTape tape) with
     | none => Except.error TypedSKProofAcceptance.ReadError.unreadableTape
     | some t => Except.ok (decision, t.output)) :
@@ -58,8 +60,8 @@ private theorem read_checker_exact {input : Bits} {fuel : Nat} {b : Bool} {outpu
         (WordNetwork.initial TypedSKCheckNetwork.network input) = none := by
       rw [transfer, source] <;> rfl
     unfold readRun at h
-    rw [checker_initial] at h
-    rw [empty] at h
+    rw [checker_initial, show checkingTarget.program = TypedSKCheckNetwork.network from rfl,
+      empty] at h
     cases h
   | some result =>
     obtain ⟨decision, tape⟩ := result
@@ -69,7 +71,8 @@ private theorem read_checker_exact {input : Bits} {fuel : Nat} {b : Bool} {outpu
       rw [transfer, source] <;> rfl
     have read := read_checker_halt input fuel decision tape halted
     have same : (decision, tape.output) = (b, output) := Except.ok.inj (read.symm.trans h)
-    exact ⟨tape, by simpa only [congrArg Prod.fst same] using halted, congrArg Prod.snd same⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj same
+    exact ⟨tape, halted, rfl⟩
 
 private theorem exact_accepted_code {Γ : List Ty} {t : Term} {a : Ty}
     (h : encodeResult (TypedSKCodec.checkInput (encodeInput Γ t)) = encodeResult (.accepted a)) :
@@ -86,12 +89,14 @@ private theorem exact_accepted_code {Γ : List Ty} {t : Term} {a : Ty}
 /-- A successful checker replay yields precisely the annotated type of the
 input. Every typable input has a successful replay. -/
 theorem checker_replay (Γ : List Ty) (t : Term) (a : Ty) :
-    (∃ fuel, readRun checkingTarget fuel (encodeInput Γ t) = .ok (true, encodeResult (.accepted a))) ↔
+    (∃ fuel, readRun checkingTarget fuel (encodeInput Γ t) =
+      .ok (true, encodeResult (.accepted a))) ↔
       HasType Γ t a := by
   constructor
   · rintro ⟨fuel, h⟩
     obtain ⟨tape, run, output⟩ := read_checker_exact h
-    have correct := TypedSKCheckNetwork.checker_network_observation (encodeInput Γ t) fuel true tape run
+    have correct :=
+      TypedSKCheckNetwork.checker_network_observation (encodeInput Γ t) fuel true tape run
     exact exact_accepted_code (correct.2.symm.trans output)
   · intro typed
     have answer : TypedSKCodec.checkInput (encodeInput Γ t) = .accepted a := by
@@ -100,7 +105,8 @@ theorem checker_replay (Γ : List Ty) (t : Term) (a : Ty) :
       TypedSKCheckNetwork.checker_network_total (encodeInput Γ t)
     rw [answer] at run code
     exact ⟨fuel, (read_checker_halt (encodeInput Γ t) fuel true tape run).trans
-      (congrArg (fun bits => (.ok (true, bits) : Except TypedSKProofAcceptance.ReadError (Bool × Bits))) code)⟩
+      (congrArg (fun bits =>
+        (.ok (true, bits) : Except TypedSKProofAcceptance.ReadError (Bool × Bits))) code)⟩
 
 private theorem normal_exact {Γ : List Ty} {u v : Term} (h : encodeInput Γ u = encodeInput Γ v) :
     u = v := by
@@ -111,7 +117,8 @@ private theorem normal_exact {Γ : List Ty} {u v : Term} (h : encodeInput Γ u =
 
 /-- Both verifier consumers satisfy the execution contract on their
 actual word tables and their original loader formats. -/
-private theorem executable_contract : ExecutionContract checkingTarget TypedSKNormalizerReplay.target := by
+private theorem executable_contract :
+    ExecutionContract checkingTarget TypedSKNormalizerReplay.target := by
   constructor
   · intro Γ t a fuel h
     exact (checker_replay Γ t a).mp ⟨fuel, h⟩
@@ -123,18 +130,18 @@ private theorem executable_contract : ExecutionContract checkingTarget TypedSKNo
     have observed := replay fuel
     change readRun TypedSKNormalizerReplay.target fuel (encodeInput Γ t) = _ at observed
     by_cases fits : time ≤ fuel
-    · rw [if_pos fits, accepted] at observed
+    · rw [ite_eq_left fits, accepted] at observed
       have code := congrArg Prod.snd (Except.ok.inj observed)
       have same := normal_exact code
       subst claimed
       exact ⟨steps, ran, irreducible⟩
-    · rw [if_neg fits, accepted] at observed
+    · rw [ite_eq_right fits, accepted] at observed
       cases observed
   · intro Γ t a claimed steps typed path normal
     obtain ⟨_, _, time, _, _, _, unique, _, replay⟩ :=
       TypedSKNormalizerReplay.complete_replay Γ t a typed
     have observed := replay time
-    rw [if_pos (Nat.le_refl _), ← unique steps claimed path normal] at observed
+    rw [ite_eq_left (Nat.le_refl _), ← unique steps claimed path normal] at observed
     exact ⟨time, observed⟩
 
 /-- An accepted evidence submission preserves typing through reduction
