@@ -134,9 +134,12 @@ private theorem submittedOK :
     change Except.ok (true, tape.output) = .ok (true, word)
     rw [code]
 
-private theorem typedVar : HasType context (.var 0) (.atom 0) :=
-  (_root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accept_sound
-    context (.var 0) (.atom 0) submitted submittedOK).1
+private theorem fixedSample :
+    HasType context (.var 0) (.atom 0) ∧ HasType context submitted.normal (.atom 0) ∧
+      step? submitted.normal = none := by
+  have sound := _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance.accept_sound
+    context (.var 0) (.atom 0) submitted submittedOK
+  exact ⟨sound.1, sound.2.1, sound.2.2.1⟩
 
 private theorem typedNormal :
     HasType context submitted.normal (.atom 0) ∧ step? submitted.normal = none :=
@@ -312,7 +315,7 @@ private abbrev arena : Arena where
 
 private theorem rejectsAllFails : ¬ arena.Law rejectsAll := by
   intro law
-  obtain ⟨e, impossible⟩ := (law concreteWitness context (.var 0) (.atom 0)).mpr typedVar
+  obtain ⟨e, impossible⟩ := (law concreteWitness context (.var 0) (.atom 0)).mpr fixedSample.1
   cases impossible
 
 def family : Registration arena (type_of% @accepted_iff_type) where
@@ -454,10 +457,14 @@ private abbrev arena : Arena where
 
 private theorem approvesAllFails : ¬ arena.Law approvesAll := by
   intro law
-  have impossible : (Ty.atom 1) = .atom 0 :=
-    (law checkingTarget normalizingTarget context (.var 0) (.atom 1) (.atom 0)
-      emptyEvidence submitted rfl submittedOK).1
-  exact (by decide : Ty.atom 1 ≠ Ty.atom 0) impossible
+  let redex := Term.app (.app (.k (.atom 0) (.atom 0)) (.var 0)) (.var 0)
+  let altered : Evidence := { submitted with normal := redex }
+  have same : redex = submitted.normal :=
+    (law checkingTarget normalizingTarget context (.var 0) (.atom 0) (.atom 0)
+      altered submitted rfl submittedOK).2
+  have reduces : step? redex = some (.var 0) := rfl
+  rw [same, fixedSample.2.2] at reduces
+  cases reduces
 
 def family : Registration arena (type_of% @replay_conclusions_unique) where
   actual := actual

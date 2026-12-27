@@ -23,10 +23,11 @@ internal sealed class TypedSKExecutableAcceptanceDocument : IScribeDocumentDefin
                 "A successful read of the complete type code gives the typing judgment. Every typed "
                 + "input produces that read at some finite physical budget."),
             Result("accept-sound", "accept_sound", "The two terminal tapes certify the reduction",
-                "At the supplied budgets the two networks halt on the original input. The first "
-                + "tape carries the declared type result. The second decodes to the same context "
-                + "and the claimed term. The source strategy reaches that irreducible term "
-                + "in finitely many steps, preserving the input type."),
+                "When the submission is accepted, both networks halt at the supplied "
+                + "budgets on the original input. The first tape carries the declared type result. "
+                + "The second decodes to the original context and the claimed normal term. "
+                + "Both terms have the declared type. The source strategy reaches the claimed "
+                + "term in finitely many steps and cannot reduce it further."),
             Result("accepted-iff-type", "accepted_iff_type", "Completeness for the submitted annotated term",
                 "Use the checker halt and the normalizer threshold to construct evidence for a typed input. "
                 + "An accepted submission supplies the converse typing judgment."),
