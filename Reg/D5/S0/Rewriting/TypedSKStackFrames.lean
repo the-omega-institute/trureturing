@@ -10,7 +10,6 @@ set_option autoImplicit false
 namespace Reg.D5.S0.Rewriting.TypedSKStackCompile
 
 open _root_.Complexity
-open _root_.D5.S0.Computability
 open _root_.D5.S0.Rewriting.TypedSK (Ty)
 open _root_.D5.S0.Rewriting.TypedSKStackCompile
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
