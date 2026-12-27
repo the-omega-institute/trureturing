@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedTwoExceptionRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionRefutation.claim; result=D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRefutation.refutes_two_exception_floor; claim=D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionRefutation.claim; result=D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionRefutation.refutes_two_exception_floor; claim=D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionRefutation.claim
    digest: Eight cover rows with two exceptional groups refute the universal even-radius floor. -/
 
 import D5.S3.Combinatorics.Polycubes.IntervalGroupedScore
