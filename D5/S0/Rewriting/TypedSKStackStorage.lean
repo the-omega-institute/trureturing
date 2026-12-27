@@ -66,8 +66,14 @@ private theorem segment_set_pending (src dst pending bits : List Bool) :
   funext slot
   fin_cases slot <;> rfl
 
-attribute [local simp] segment_read_src segment_read_dst segment_read_pending
+namespace SegmentSlots
+
+attribute [scoped simp] segment_read_src segment_read_dst segment_read_pending
   segment_set_src segment_set_dst segment_set_pending
+
+end SegmentSlots
+
+open scoped SegmentSlots
 
 private theorem segment_atom_name (delimited : Bool) (n fuel : Nat) (rest saved pending : List Bool) :
     StackProgram.run (typeSegmentFor delimited) (fuel + (2 * n + 2)) 3
