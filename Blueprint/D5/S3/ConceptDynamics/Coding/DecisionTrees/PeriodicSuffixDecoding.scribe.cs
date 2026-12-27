@@ -7,7 +7,7 @@ internal sealed class PeriodicSuffixDecodingDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/ConceptDynamics/Coding/DecisionTrees/PeriodicSuffixDecoding.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A stopped word with a periodic prefix admits exact next-symbol decoding from a trailing window above a sharp threshold.",
+        "A stopped word with a periodic prefix admits exact next-symbol decoding at and above a sharp trailing-window threshold.",
         H("Trailing Windows at a First Periodic Deviation"),
         Blocks(
             Describe.Lean(DescribeId.Create("periodic-suffix-window"),
