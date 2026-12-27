@@ -1,6 +1,5 @@
-"""Select started compiler and report publications on protected dev in source order."""
+"""Select unfinished Report publications and their compiler parents on protected dev."""
 
-import argparse
 import atexit
 from functools import cache
 import hashlib
@@ -213,7 +212,7 @@ def matched_writer(row):
     raise ValueError("invalid compiler writer decision")
 
 
-def matching_parent(source, *saved_runs):
+def matching_parent(source, saved_run=None):
     """Find the current attempt that owns a pending source, with an optional saved run ID."""
     def read_run(run):
         row = pin.api(f"actions/runs/{run}")
@@ -223,9 +222,8 @@ def matching_parent(source, *saved_runs):
         return row
 
     runs = dict.fromkeys(positive_id(row["id"]) for row in active_compiler_runs())
-    for run in saved_runs:
-        if run is not None:
-            runs[positive_id(run)] = None
+    if saved_run is not None:
+        runs[positive_id(saved_run)] = None
     ended = None
     for run in runs:
         read_run(run)
@@ -244,45 +242,7 @@ def matching_parent(source, *saved_runs):
     return ended
 
 
-def compiler_source(tip, marker):
-    """Prefer a requested unfinished compiler Release, otherwise resume in source order."""
-    preferred = os.environ.get("COMPILER_RESUME_SOURCE")
-    if preferred and not SHA.fullmatch(preferred):
-        raise ValueError("COMPILER_RESUME_SOURCE must be a lowercase full commit SHA")
-    if tip == marker:
-        return tip
-    refs = pin.publication_refs()
-    if not refs:
-        return tip
-    candidates = [source for source in reversed(first_parents(tip, marker)) if source in refs]
-    if preferred in candidates:
-        candidates.remove(preferred)
-        candidates.insert(0, preferred)
-    for source in candidates:
-        tag = PREFIX + source
-        assets = exact_release(tag, source, refs[source])
-        index = uploaded(assets, "index.json")
-        if index is not None and (index.get("label") == pin.VERIFIED_COMPILER_INDEX or
-                                  "published.json" in assets):
-            if pin.index_status("compiler", source, assets, marker=None) in {"published", "legacy"}:
-                continue
-        for name in ("candidate-index.json", "publication-layout.json", "compiler-plan-v2.json", "index.json"):
-            row = uploaded(assets, name)
-            if row is None:
-                continue
-            plan = read_asset(row)
-            if name == "index.json" and "kind" not in plan:
-                continue  # Historical combined-format index.
-            if plan.get("kind") != "compiler" or plan.get("version") != tag:
-                raise ValueError(f"compiler plan {tag}/{name} differs from its source")
-            if name != "publication-layout.json" and (
-                    plan.get("source") != source or plan.get("schema") != INDEX_SCHEMA):
-                raise ValueError(f"compiler plan {tag}/{name} differs from its source")
-            return source
-    return tip
-
-
-def select_backlog(*, parent_run=None):
+def select_backlog():
     """Return Actions outputs for the oldest outstanding publication, if any."""
     outputs = dict(source="", pending_source="", pending_reason="", parent_run="", parent_attempt="", parent_active="")
     marker = pin.marker_source("report")
@@ -319,7 +279,7 @@ def select_backlog(*, parent_run=None):
         if saved is not None:
             saved_run = positive_id(saved["run"])
             positive_id(saved["attempt"])
-        parent = matching_parent(source, saved_run, parent_run)
+        parent = matching_parent(source, saved_run)
         if native:
             reason = phase_query("pending", [compiler, [saved_run, saved["attempt"]] if saved else None,
                                  [parent["id"], parent["run_attempt"], parent["status"],
@@ -340,24 +300,3 @@ def select_backlog(*, parent_run=None):
                     parent_run=parent["id"] if parent else "", parent_attempt=parent["run_attempt"] if parent else "",
                     parent_active=str(active).lower())
     return outputs
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--parent-run", type=int, help="saved compiler run ID to check for a pending report")
-    mode.add_argument("--pin-compiler", action="store_true", help="pin the next compiler publication")
-    args = parser.parse_args()
-    if args.pin_compiler:
-        pin.pin(skip_published="compiler", select_compiler=compiler_source)
-        return
-    result = select_backlog(parent_run=args.parent_run)
-    if os.environ.get("GITHUB_OUTPUT"):
-        outputs(**result)
-    else:
-        for name, value in result.items():
-            print(f"{name}={value}")
-
-
-if __name__ == "__main__":
-    main()

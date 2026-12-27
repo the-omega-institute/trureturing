@@ -46,15 +46,31 @@ jobs:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/release-deployment.cjs
-            /.github/scripts/report_backlog.py
+            /Meta/compiler-pin/mise.toml
           persist-credentials: false
+      - name: Install the compiler source selector
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/compiler-pin
+          install_args: http:trureturing-compiler-publication
+          env: false
+          cache: false
+          github_token: ''
+          github_job_token: ''
       - id: pin
         env:
           GH_TOKEN: ${{ github.token }}
           COMPILER_RESUME_SOURCE: ${{ vars.COMPILER_RESUME_SOURCE }}
-        run: python3 .github/scripts/report_backlog.py --pin-compiler
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        run: mise -C Meta/compiler-pin exec http:trureturing-compiler-publication -- trureturing-compiler-publication pin-compiler
       - name: Report an already published compiler cache
         if: steps.pin.outputs.already_published == 'true' && steps.pin.outputs.superseded != 'true'
         run: echo 'Compiler cache release already published (100%).' | tee -a "$GITHUB_STEP_SUMMARY"
