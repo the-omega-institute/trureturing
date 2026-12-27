@@ -6,12 +6,21 @@ title: Zeta functions of restrictions of the shift transformation
 doi: null
 url: https://people.math.harvard.edu/~knill/history/lanford/papers/BowenLanford.pdf
 claim: Finite forbidden-word shifts have periodic-point counts given by traces of a finite transition matrix and dynamical zeta equal to its inverse characteristic determinant.
-strata_touched: []
+strata_touched:
+  - D5/S3/ConceptDynamics/Coding/NestedTowers/EdgeShift
+  - D5/S3/ConceptDynamics/Coding/NestedTowers/BinaryReadouts
+  - D5/S3/ConceptDynamics/Coding/NestedTowers/UniversalReadouts
 license: citation-only
 triage: anchor
 ---
 
 # Zeta functions of restrictions of the shift transformation
+
+## Verified locator
+
+https://people.math.harvard.edu/~knill/history/lanford/papers/BowenLanford.pdf
+
+## Statement
 
 The primary scan, printed pp.43–45, defines the two-sided shift, its
 periodic-point zeta and the transition matrix for a finite forbidden-word
