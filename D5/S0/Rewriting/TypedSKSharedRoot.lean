@@ -6,6 +6,7 @@
    utility: none
    digest: The shared SK contraction reaches the restoration point by bounded one-bit steps. -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S0.Rewriting.TypedSKSharedLoop
 import Lean.Elab.Tactic.Omega
 
@@ -13,11 +14,27 @@ set_option autoImplicit false
 
 namespace D5.S0.Rewriting.TypedSKSharedRoot
 
-open Complexity.StackMachine (Word Registers branch set)
+open Complexity.StackMachine (Word Registers branch)
 open TypedSKRootRewrite (Tree Subtree Redex slots inputWord outputWord entry cost)
 open TypedSKSharedLoop (machine)
+open private contraction from D5.S0.Rewriting.TypedSKSharedLoop
 
 abbrev Position := Fin 305 × Registers 4
+
+private theorem contractionCode (q : Fin 305) (first : 129 ≤ q.val) (last : q.val < 267) :
+    machine.code q = contraction (q.val - 129) := by
+  have outsideTraversal : ¬ q.val < 77 := by omega
+  have outsideLocate : ¬ q.val < 129 := Nat.not_lt.mpr first
+  simp only [machine, dite_eq_right outsideTraversal, dite_eq_right outsideLocate, ite_eq_left last]
+
+-- Reduce only the selected row of the actual shared machine.
+local macro "shared_code" : tactic => `(tactic|
+  refine (contractionCode _ ?_ ?_).trans ?_
+  · decide
+  · decide
+  · decide +kernel)
+
+local macro "scan_code" : tactic => `(tactic| intro k; cases k <;> shared_code)
 
 /-- A halt has no administrative successor. Every other case reads the
 instruction of the single shared machine and makes its actual state change. -/
@@ -25,9 +42,26 @@ def tick (p : Position) : Option Position :=
   match machine.code p.1 with
   | .halt _ => none
   | .goto q => some (q, p.2)
-  | .push j b q => some (q, set p.2 j (b :: p.2 j))
-  | .pop j e z o => some (branch (p.2 j) e z o, set p.2 j (p.2 j).tail)
+  | .push j b q => some (q, Complexity.StackMachine.set p.2 j (b :: p.2 j))
+  | .pop j e z o => some (branch (p.2 j) e z o, Complexity.StackMachine.set p.2 j (p.2 j).tail)
   | .peek j e z o => some (branch (p.2 j) e z o, p.2)
+
+private theorem popTick {q e z o : Fin 305} {j : Fin 5}
+    (op : machine.code q = .pop j e z o) (r : Registers 4) :
+    tick (q, r) = some (branch (r j) e z o, Complexity.StackMachine.set r j (r j).tail) := by
+  simp only [tick, op] <;> rfl
+
+private theorem pushTick {q dst : Fin 305} {j : Fin 5} {bit : Bool}
+    (op : machine.code q = .push j bit dst) (r : Registers 4) :
+    tick (q, r) = some (dst, Complexity.StackMachine.set r j (bit :: r j)) := by
+  simp only [tick, op] <;> rfl
+
+private theorem gotoTick {q dst : Fin 305} (op : machine.code q = .goto dst) (r : Registers 4) :
+    tick (q, r) = some (dst, r) := by
+  simp only [tick, op] <;> rfl
+
+private theorem set_apply (r : Registers 4) (k j : Fin 5) (w : Word) :
+    Complexity.StackMachine.set r k w j = if j = k then w else r j := rfl
 
 def follow : Nat → Position → Option Position
   | 0, p => some p
@@ -73,11 +107,15 @@ private theorem tick_size {p q : Position} (h : tick p = some q) (j : Fin 5) :
   | push k b r =>
     rw [hc] at h
     cases h
-    by_cases e : j = k <;> simp [set, e] <;> omega
+    change (Complexity.StackMachine.set (p.2 : Registers 4) (k : Fin 5)
+      (b :: p.2 k) j).length ≤ (p.2 j).length + 1
+    by_cases e : j = k <;> simp [set_apply, e] <;> omega
   | pop k z a b =>
     rw [hc] at h
     cases h
-    by_cases e : j = k <;> simp [set, e] <;> omega
+    change (Complexity.StackMachine.set (p.2 : Registers 4) (k : Fin 5)
+      (p.2 k).tail j).length ≤ (p.2 j).length + 1
+    by_cases e : j = k <;> simp [set_apply, e, List.length_tail] <;> omega
 
 private theorem within {p q : Position} {n : Nat} (h : Path p n q) (k : Nat) (hk : k ≤ n) :
     ∃ u, follow k p = some u ∧ ∀ j, (u.2 j).length ≤ (p.2 j).length + k := by
@@ -110,7 +148,7 @@ private theorem prefixRun {p q : Position} {n : Nat} (h : Path p n q) (fuel : Na
     rfl
   | succ n ih =>
     cases fuel with
-    | zero => rfl
+    | zero => simp only [Nat.zero_sub, Complexity.StackMachine.run]
     | succ fuel =>
       unfold Path at h
       rw [follow] at h
@@ -134,43 +172,57 @@ private def atPos (q : Fin 305) (x y z u v : Word) : Position :=
 private theorem get0 (src out labels actions tmp : Word) : slots src out labels actions tmp 0 = src := rfl
 
 private theorem set0 (src out labels actions tmp w : Word) :
-    set (slots src out labels actions tmp) 0 w = slots w out labels actions tmp := by
+    Complexity.StackMachine.set (slots src out labels actions tmp) 0 w =
+      slots w out labels actions tmp := by
   funext j
-  by_cases h : j = 0 <;> simp [slots, set, h]
+  by_cases h : j = 0 <;> simp [slots, set_apply, h]
 
 private theorem get1 (src out labels actions tmp : Word) : slots src out labels actions tmp 1 = out := rfl
 
 private theorem set1 (src out labels actions tmp w : Word) :
-    set (slots src out labels actions tmp) 1 w = slots src w labels actions tmp := by
+    Complexity.StackMachine.set (slots src out labels actions tmp) 1 w =
+      slots src w labels actions tmp := by
   funext j
-  by_cases h : j = 1 <;> simp [slots, set, h]
+  by_cases h : j = 1 <;> simp [slots, set_apply, h]
 
 private theorem get2 (src out labels actions tmp : Word) : slots src out labels actions tmp 2 = labels := rfl
 
 private theorem set2 (src out labels actions tmp w : Word) :
-    set (slots src out labels actions tmp) 2 w = slots src out w actions tmp := by
+    Complexity.StackMachine.set (slots src out labels actions tmp) 2 w =
+      slots src out w actions tmp := by
   funext j
-  by_cases h : j = 2 <;> simp [slots, set, h]
+  by_cases h : j = 2 <;> simp [slots, set_apply, h]
 
 private theorem get3 (src out labels actions tmp : Word) : slots src out labels actions tmp 3 = actions := rfl
 
 private theorem set3 (src out labels actions tmp w : Word) :
-    set (slots src out labels actions tmp) 3 w = slots src out labels w tmp := by
+    Complexity.StackMachine.set (slots src out labels actions tmp) 3 w =
+      slots src out labels w tmp := by
   funext j
-  by_cases h : j = 3 <;> simp [slots, set, h]
+  by_cases h : j = 3 <;> simp [slots, set_apply, h]
 
 private theorem get4 (src out labels actions tmp : Word) : slots src out labels actions tmp 4 = tmp := rfl
 
 private theorem set4 (src out labels actions tmp w : Word) :
-    set (slots src out labels actions tmp) 4 w = slots src out labels actions w := by
+    Complexity.StackMachine.set (slots src out labels actions tmp) 4 w =
+      slots src out labels actions w := by
   funext j
-  by_cases h : j = 4 <;> simp [slots, set, h]
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => ?_) j
+  · rfl
+  refine Fin.cases ?_ (fun j => Fin.elim0 j) j
+  rfl
 
 
 private theorem step_read (q e z o : Fin 305) (op : machine.code q = .pop 0 e z o)
     (x y a b c : Word) :
     tick (atPos q x y a b c) = some (atPos (branch x e z o) x.tail y a b c) := by
-  simp only [tick, atPos, op, get0, set0]
+  simp only [atPos, popTick op, get0, set0]
 
 private def cursor (dest : Bool) (i : Nat) : Fin 305 :=
   ⟨((if dest then 201 else 155) + i) % 305, Nat.mod_lt _ (by decide)⟩
@@ -189,10 +241,12 @@ private theorem copyBit (d : Bool) (q zero oneBit after : Nat) (b : Bool)
       (reading d after src (b :: acc) spare ret p) := by
   have first : tick (reading d q (b :: src) acc spare ret p) =
       some (reading d (if b then oneBit else zero) src acc spare ret p) := by
-    cases d <;> cases b <;> simp [reading, tick, atPos, read, get0, set0, branch]
+    cases d <;> cases b <;>
+      simp [reading, atPos, popTick (read false), popTick (read true), get0, set0, branch]
   have second : tick (reading d (if b then oneBit else zero) src acc spare ret p) =
       some (reading d after src (b :: acc) spare ret p) := by
-    cases d <;> simp [reading, tick, atPos, write, get1, get2, set1, set2]
+    cases d <;>
+      simp [reading, atPos, pushTick (write false), pushTick (write true), get1, get2, set1, set2]
   exact next first (one second)
 
 private theorem marker (d : Bool) (q after : Nat)
@@ -200,7 +254,7 @@ private theorem marker (d : Bool) (q after : Nat)
     (src acc spare ret p : Word) :
     Path (reading d q src acc spare ret p) 1 (reading d after src acc spare ret (true :: p)) := by
   apply one
-  cases d <;> simp [reading, tick, atPos, op, get4, set4]
+  cases d <;> simp [reading, atPos, pushTick (op false), pushTick (op true), get4, set4]
 
 private theorem header (d a b c : Bool) (src acc spare ret p : Word) :
     Path (reading d 1 (a :: b :: c :: src) acc spare ret (true :: p)) 7
@@ -209,57 +263,57 @@ private theorem header (d a b c : Bool) (src acc spare ret p : Word) :
   have first : tick (reading d 1 (a :: b :: c :: src) acc spare ret (true :: p)) =
       some (reading d 2 (a :: b :: c :: src) acc spare ret p) := by
     have op : ∀ k : Bool, machine.code (cursor k 1) = .pop 4 (cursor k 24) (cursor k 2)
-        (cursor k 2) := by intro k; cases k <;> rfl
-    cases d <;> simp [reading, tick, atPos, op, get4, set4, branch]
+        (cursor k 2) := by intro k; cases k <;> shared_code
+    cases d <;> simp [reading, atPos, popTick (op false), popTick (op true), get4, set4, branch]
   apply next first
   cases a <;> cases b <;> cases c
-  · exact chain (copyBit d 2 3 4 5 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 5 false (by scan_code) (by scan_code)
       (false :: false :: src) acc spare ret p)
-      (chain (copyBit d 5 7 8 11 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 5 7 8 11 false (by scan_code) (by scan_code)
       (false :: src) (false :: acc) spare ret p)
-        (copyBit d 11 13 14 16 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 11 13 14 16 false (by scan_code) (by scan_code)
       src (false :: false :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 5 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 5 false (by scan_code) (by scan_code)
       (false :: true :: src) acc spare ret p)
-      (chain (copyBit d 5 7 8 11 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 5 7 8 11 false (by scan_code) (by scan_code)
       (true :: src) (false :: acc) spare ret p)
-        (copyBit d 11 13 14 19 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 11 13 14 19 true (by scan_code) (by scan_code)
       src (false :: false :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 5 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 5 false (by scan_code) (by scan_code)
       (true :: false :: src) acc spare ret p)
-      (chain (copyBit d 5 7 8 11 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 5 7 8 11 true (by scan_code) (by scan_code)
       (false :: src) (false :: acc) spare ret p)
-        (copyBit d 11 13 14 16 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 11 13 14 16 false (by scan_code) (by scan_code)
       src (true :: false :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 5 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 5 false (by scan_code) (by scan_code)
       (true :: true :: src) acc spare ret p)
-      (chain (copyBit d 5 7 8 11 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 5 7 8 11 true (by scan_code) (by scan_code)
       (true :: src) (false :: acc) spare ret p)
-        (copyBit d 11 13 14 19 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 11 13 14 19 true (by scan_code) (by scan_code)
       src (true :: false :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 6 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 6 true (by scan_code) (by scan_code)
       (false :: false :: src) acc spare ret p)
-      (chain (copyBit d 6 9 10 12 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 6 9 10 12 false (by scan_code) (by scan_code)
       (false :: src) (true :: acc) spare ret p)
-        (copyBit d 12 15 14 20 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 12 15 14 20 false (by scan_code) (by scan_code)
       src (false :: true :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 6 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 6 true (by scan_code) (by scan_code)
       (false :: true :: src) acc spare ret p)
-      (chain (copyBit d 6 9 10 12 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 6 9 10 12 false (by scan_code) (by scan_code)
       (true :: src) (true :: acc) spare ret p)
-        (copyBit d 12 15 14 19 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 12 15 14 19 true (by scan_code) (by scan_code)
       src (false :: true :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 6 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 6 true (by scan_code) (by scan_code)
       (true :: false :: src) acc spare ret p)
-      (chain (copyBit d 6 9 10 22 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 6 9 10 22 true (by scan_code) (by scan_code)
       (false :: src) (true :: acc) spare ret p)
-        (copyBit d 22 17 14 1 false (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 22 17 14 1 false (by scan_code) (by scan_code)
       src (true :: true :: acc) spare ret p))
-  · exact chain (copyBit d 2 3 4 6 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+  · exact chain (copyBit d 2 3 4 6 true (by scan_code) (by scan_code)
       (true :: true :: src) acc spare ret p)
-      (chain (copyBit d 6 9 10 22 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+      (chain (copyBit d 6 9 10 22 true (by scan_code) (by scan_code)
       (true :: src) (true :: acc) spare ret p)
-        (copyBit d 22 17 14 19 true (by intro k; cases k <;> rfl) (by intro k; cases k <;> rfl)
+        (copyBit d 22 17 14 19 true (by scan_code) (by scan_code)
       src (true :: true :: acc) spare ret p))
 
 private theorem payload (d : Bool) (n : Nat) (src acc spare ret p : Word) :
@@ -268,15 +322,20 @@ private theorem payload (d : Bool) (n : Nat) (src acc spare ret p : Word) :
       (reading d 1 src (false :: (List.replicate n true ++ acc)) spare ret p) := by
   induction n generalizing acc with
   | zero =>
-    exact copyBit d 16 17 18 1 false (by intro k; cases k <;> rfl)
-      (by intro k; cases k <;> rfl) src acc spare ret p
+    exact copyBit d 16 17 18 1 false (by scan_code)
+      (by scan_code) src acc spare ret p
   | succ n ih =>
     rw [List.replicate_succ, List.cons_append]
-    have first := copyBit d 16 17 18 16 true (by intro k; cases k <;> rfl)
-      (by intro k; cases k <;> rfl) (List.replicate n true ++ false :: src) acc spare ret p
-    rw [← List.replicate_succ, List.replicate_succ', List.append_assoc, List.singleton_append]
-    apply retime (chain first (ih (true :: acc)))
-    omega
+    have first := copyBit d 16 17 18 16 true (by scan_code)
+      (by scan_code) (List.replicate n true ++ false :: src) acc spare ret p
+    have bits : List.replicate n true ++ true :: acc =
+        (true :: List.replicate n true) ++ acc := by
+      calc
+        _ = (List.replicate n true ++ [true]) ++ acc :=
+          (List.append_assoc (List.replicate n true) [true] acc).symm
+        _ = _ := by rw [← List.replicate_succ', List.replicate_succ]
+    simpa only [bits, List.replicate_succ, List.cons_append] using
+      (retime (chain first (ih (true :: acc))) (show 2 + (2 * n + 2) = 2 * (n + 1) + 2 by omega))
 
 private theorem positive {w : Word} {n : Nat} (h : Tree w n) : 0 < n := by
   cases h <;> omega
@@ -298,33 +357,33 @@ private theorem walk (d : Bool) {w : Word} {n : Nat} (h : Tree w n)
   | emptyContext => exact header d true true false src acc spare ret p
   | @pair a b x y m n hx hy ix iy =>
     have root := header d a b true (x ++ (y ++ src)) acc spare ret p
-    have first := marker d 19 21 (by intro k; cases k <;> rfl)
+    have first := marker d 19 21 (by scan_code)
       (x ++ (y ++ src)) (true :: b :: a :: acc) spare ret p
-    have second := marker d 21 1 (by intro k; cases k <;> rfl)
+    have second := marker d 21 1 (by scan_code)
       (x ++ (y ++ src)) (true :: b :: a :: acc) spare ret (true :: p)
     have l := ix (y ++ src) (true :: b :: a :: acc) (true :: p)
     have r := iy src (x.reverse ++ (true :: b :: a :: acc)) p
     have hm := positive hx
     have hn := positive hy
-    simp only [List.reverse_append, List.append_assoc, List.cons_append, List.nil_append,
-      List.length_append, List.length_cons, List.length_nil]
+    simp only [List.reverse_cons, List.reverse_append, List.singleton_append, List.append_assoc,
+      List.cons_append, List.length_append, List.length_cons, List.length_nil]
     apply retime (chain root (chain first (chain second (chain l r))))
     omega
   | @triple x y z m n l hx hy hz ix iy iz =>
     let tail := x ++ (y ++ (z ++ src))
     let written := false :: false :: true :: acc
     have root := header d true false false tail acc spare ret p
-    have first := marker d 20 19 (by intro k; cases k <;> rfl) tail written spare ret p
-    have second := marker d 19 21 (by intro k; cases k <;> rfl) tail written spare ret (true :: p)
-    have third := marker d 21 1 (by intro k; cases k <;> rfl) tail written spare ret (true :: true :: p)
+    have first := marker d 20 19 (by scan_code) tail written spare ret p
+    have second := marker d 19 21 (by scan_code) tail written spare ret (true :: p)
+    have third := marker d 21 1 (by scan_code) tail written spare ret (true :: true :: p)
     have left := ix (y ++ (z ++ src)) written (true :: true :: p)
     have mid := iy (z ++ src) (x.reverse ++ written) (true :: p)
     have right := iz src (y.reverse ++ (x.reverse ++ written)) p
     have hm := positive hx
     have hn := positive hy
     have hl := positive hz
-    simp only [List.reverse_append, List.append_assoc, List.cons_append, List.nil_append,
-      List.length_append, List.length_cons, List.length_nil]
+    simp only [List.reverse_cons, List.reverse_append, List.singleton_append, List.append_assoc,
+      List.cons_append, List.length_append, List.length_cons, List.length_nil]
     apply retime (chain root (chain first (chain second (chain third
       (chain left (chain mid right))))))
     omega
@@ -332,16 +391,16 @@ private theorem walk (d : Bool) {w : Word} {n : Nat} (h : Tree w n)
 private theorem empty (d : Bool) (src acc spare ret : Word) :
     Path (reading d 1 src acc spare ret []) 1 (reading d 24 src acc spare ret []) := by
   have op : ∀ k : Bool, machine.code (cursor k 1) = .pop 4 (cursor k 24)
-      (cursor k 2) (cursor k 2) := by intro k; cases k <;> rfl
+      (cursor k 2) (cursor k 2) := by intro k; cases k <;> shared_code
   apply one
-  cases d <;> simp [reading, tick, atPos, op, get4, set4, branch]
+  cases d <;> simp [reading, atPos, popTick (op false), popTick (op true), get4, set4, branch]
 
 private def fee (x : Subtree) : Nat := 2 * x.bits.length + 2 * x.nodes
 
 private theorem readTree (d : Bool) (x : Subtree) (src acc spare ret : Word) :
     Path (reading d 0 (x.bits ++ src) acc spare ret []) (fee x + 1)
       (reading d 24 src (x.bits.reverse ++ acc) spare ret []) := by
-  have start := marker d 0 1 (by intro k; cases k <;> rfl) (x.bits ++ src) acc spare ret []
+  have start := marker d 0 1 (by scan_code) (x.bits ++ src) acc spare ret []
   have done := empty d src (x.bits.reverse ++ acc) spare ret
   have hn := positive x.valid
   apply retime (chain start (chain (walk d x.valid src acc spare ret []) done))
@@ -357,7 +416,7 @@ private theorem skip (q e q₁ q₂ q₃ dst : Fin 305)
     Path (atPos q (a :: b :: c :: src) out spare ret p) 4
       (atPos dst src out spare ret p) := by
   have last : tick (atPos q₃ src out spare ret p) = some (atPos dst src out spare ret p) := by
-    simp only [tick, atPos, h₄]
+    exact gotoTick h₄ _
   cases a <;> cases b <;> cases c <;>
     exact next (step_read q e q₁ q₁ h₁ _ _ _ _ _)
       (next (step_read q₁ e q₂ q₂ h₂ _ _ _ _ _)
@@ -367,20 +426,20 @@ private theorem putReturn (q dst : Fin 305) (bit : Bool)
     (op : machine.code q = .push 3 bit dst) (src out spare : Word) :
     Path (atPos q src out spare [] []) 1 (atPos dst src out spare [bit] []) := by
   apply one
-  simp only [tick, atPos, op, get3, set3]
+  simp only [atPos, pushTick op, get3, set3]
 
 private theorem takeReturn (q e z o : Fin 305)
     (op : machine.code q = .pop 3 e z o) (src out spare ret : Word) :
     Path (atPos q src out spare ret []) 1
       (atPos (branch ret e z o) src out spare ret.tail []) := by
   apply one
-  simp only [tick, atPos, op, get3, set3]
+  simp only [atPos, popTick op, get3, set3]
 
 private theorem putPending (q dst : Fin 305) (op : machine.code q = .push 4 true dst)
     (src out spare p : Word) :
     Path (atPos q src out spare [] p) 1 (atPos dst src out spare [] (true :: p)) := by
   apply one
-  simp only [tick, atPos, op, get4, set4]
+  simp only [atPos, pushTick op, get4, set4]
 
 private theorem startCopy (q e z o dst : Fin 305)
     (pop : machine.code q = .pop 2 e z o)
@@ -393,16 +452,16 @@ private theorem startCopy (q e z o dst : Fin 305)
   induction w generalizing tmp with
   | nil =>
     apply next (q := atPos e src out [] tmp [])
-    · simp only [tick, atPos, pop, get2, set2, branch, List.tail_nil]
+    · simp only [atPos, popTick pop, get2, set2, branch, List.tail_nil]
     · apply one
-      simp only [tick, atPos, go, List.reverse_nil, List.nil_append]
+      simp only [atPos, gotoTick go, List.reverse_nil, List.nil_append]
   | cons b w ih =>
     have first : tick (atPos q src out (b :: w) tmp []) =
         some (atPos (if b then o else z) src out w tmp []) := by
-      cases b <;> simp [tick, atPos, pop, get2, set2, branch]
+      cases b <;> simp [atPos, popTick pop, get2, set2, branch]
     have second : tick (atPos (if b then o else z) src out w tmp []) =
         some (atPos q src out w (b :: tmp) []) := by
-      cases b <;> simp [tick, atPos, zero, oneBit, get3, set3]
+      cases b <;> simp [atPos, pushTick zero, pushTick oneBit, get3, set3]
     rw [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: tmp))))
     omega
@@ -413,24 +472,27 @@ private theorem fan (src out spare tmp : Word) :
   induction tmp generalizing out spare with
   | nil =>
     apply next (q := atPos 190 src out spare [] [])
-    · simp only [tick, atPos, show machine.code 189 = .pop 3 190 191 193 from rfl,
+    · simp only [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
         get3, set3, branch, List.tail_nil]
     · apply one
-      simp only [tick, atPos, show machine.code 190 = .goto 195 from rfl,
+      simp only [atPos, gotoTick (show machine.code 190 = .goto 195 from by shared_code),
         List.reverse_nil, List.nil_append]
   | cons b xs ih =>
     have first : tick (atPos 189 src out spare (b :: xs) []) =
         some (atPos (if b then 193 else 191) src out spare xs []) := by
-      cases b <;> simp [tick, atPos, show machine.code 189 = .pop 3 190 191 193 from rfl,
-        get3, set3, branch]
+      cases b <;>
+        simp [atPos, popTick (show machine.code 189 = .pop 3 190 191 193 from by shared_code),
+          get3, set3, branch]
     have second : tick (atPos (if b then 193 else 191) src out spare xs []) =
         some (atPos (if b then 194 else 192) src (b :: out) spare xs []) := by
-      cases b <;> simp [tick, atPos, show machine.code 191 = .push 1 false 192 from rfl,
-        show machine.code 193 = .push 1 true 194 from rfl, get1, set1]
+      cases b <;> simp [atPos,
+        pushTick (show machine.code 191 = .push 1 false 192 from by shared_code),
+        pushTick (show machine.code 193 = .push 1 true 194 from by shared_code), get1, set1]
     have third : tick (atPos (if b then 194 else 192) src (b :: out) spare xs []) =
         some (atPos 189 src (b :: out) (b :: spare) xs []) := by
-      cases b <;> simp [tick, atPos, show machine.code 192 = .push 2 false 189 from rfl,
-        show machine.code 194 = .push 2 true 189 from rfl, get2, set2]
+      cases b <;> simp [atPos,
+        pushTick (show machine.code 192 = .push 2 false 189 from by shared_code),
+        pushTick (show machine.code 194 = .push 2 true 189 from by shared_code), get2, set2]
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (next third (ih (b :: out) (b :: spare)))))
     omega
@@ -441,20 +503,22 @@ private theorem replay (src out tmp : Word) :
   induction tmp generalizing out with
   | nil =>
     apply next (q := atPos 238 src out [] [] [])
-    · simp only [tick, atPos, show machine.code 237 = .pop 3 238 239 240 from rfl,
+    · simp only [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
         get3, set3, branch, List.tail_nil]
     · apply one
-      simp only [tick, atPos, show machine.code 238 = .goto 241 from rfl,
+      simp only [atPos, gotoTick (show machine.code 238 = .goto 241 from by shared_code),
         List.reverse_nil, List.nil_append]
   | cons b xs ih =>
     have first : tick (atPos 237 src out [] (b :: xs) []) =
         some (atPos (if b then 240 else 239) src out [] xs []) := by
-      cases b <;> simp [tick, atPos, show machine.code 237 = .pop 3 238 239 240 from rfl,
-        get3, set3, branch]
+      cases b <;>
+        simp [atPos, popTick (show machine.code 237 = .pop 3 238 239 240 from by shared_code),
+          get3, set3, branch]
     have second : tick (atPos (if b then 240 else 239) src out [] xs []) =
         some (atPos 237 src (b :: out) [] xs []) := by
-      cases b <;> simp [tick, atPos, show machine.code 239 = .push 1 false 237 from rfl,
-        show machine.code 240 = .push 1 true 237 from rfl, get1, set1]
+      cases b <;> simp [atPos,
+        pushTick (show machine.code 239 = .push 1 false 237 from by shared_code),
+        pushTick (show machine.code 240 = .push 1 true 237 from by shared_code), get1, set1]
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: out))))
     omega
@@ -465,12 +529,12 @@ private theorem clear (src out spare : Word) :
   induction spare with
   | nil =>
     apply next (q := atPos 260 src out [] [] [])
-    · simp only [tick, atPos, show machine.code 259 = .pop 2 260 259 259 from rfl,
+    · simp only [atPos, popTick (show machine.code 259 = .pop 2 260 259 259 from by shared_code),
         get2, set2, branch, List.tail_nil]
-    · exact one rfl
+    · exact one (gotoTick (show machine.code 260 = .goto 261 from by shared_code) _)
   | cons b xs ih =>
     apply next _ ih
-    cases b <;> simp [tick, atPos, show machine.code 259 = .pop 2 260 259 259 from rfl,
+    cases b <;> simp [atPos, popTick (show machine.code 259 = .pop 2 260 259 259 from by shared_code),
       get2, set2, branch]
 
 private theorem restore (src out : Word) :
@@ -479,20 +543,21 @@ private theorem restore (src out : Word) :
   induction out generalizing src with
   | nil =>
     apply next (q := atPos 262 src [] [] [] [])
-    · simp only [tick, atPos, show machine.code 261 = .pop 1 262 263 264 from rfl,
+    · simp only [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
         get1, set1, branch, List.tail_nil]
     · apply one
-      simp only [tick, atPos, show machine.code 262 = .goto 266 from rfl,
+      simp only [atPos, gotoTick (show machine.code 262 = .goto 266 from by shared_code),
         List.reverse_nil, List.nil_append]
   | cons b xs ih =>
     have first : tick (atPos 261 src (b :: xs) [] [] []) =
         some (atPos (if b then 264 else 263) src xs [] [] []) := by
-      cases b <;> simp [tick, atPos, show machine.code 261 = .pop 1 262 263 264 from rfl,
+      cases b <;> simp [atPos, popTick (show machine.code 261 = .pop 1 262 263 264 from by shared_code),
         get1, set1, branch]
     have second : tick (atPos (if b then 264 else 263) src xs [] [] []) =
         some (atPos 261 (b :: src) xs [] [] []) := by
-      cases b <;> simp [tick, atPos, show machine.code 263 = .push 0 false 261 from rfl,
-        show machine.code 264 = .push 0 true 261 from rfl, get0, set0]
+      cases b <;> simp [atPos,
+        pushTick (show machine.code 263 = .push 0 false 261 from by shared_code),
+        pushTick (show machine.code 264 = .push 0 true 261 from by shared_code), get0, set0]
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons]
     apply retime (next first (next second (ih (b :: src))))
     omega
@@ -501,32 +566,32 @@ private theorem writeBit (q dst : Fin 305) (b : Bool)
     (op : machine.code q = .push 1 b dst) (src out spare : Word) :
     Path (atPos q src out spare [] []) 1 (atPos dst src (b :: out) spare [] []) := by
   apply one
-  simp only [tick, atPos, op, get1, set1]
+  simp only [atPos, pushTick op, get1, set1]
 
 private theorem jump (q dst : Fin 305) (op : machine.code q = .goto dst)
     (src out spare : Word) :
     Path (atPos q src out spare [] []) 1 (atPos dst src out spare [] []) := by
   apply one
-  simp only [tick, atPos, op]
+  exact gotoTick op _
 
 private abbrev app : Word := [true, false, true]
 
 private theorem writeTwo (src out : Word) :
     Path (atPos 141 src out [] [] []) 13 (atPos 154 src (app ++ app ++ out) [] [] []) :=
-  chain (jump 141 142 rfl _ _ _) (chain (writeBit 142 143 true rfl _ _ _)
-    (chain (jump 143 144 rfl _ _ _) (chain (writeBit 144 145 false rfl _ _ _)
-    (chain (jump 145 146 rfl _ _ _) (chain (writeBit 146 147 true rfl _ _ _)
-    (chain (jump 147 148 rfl _ _ _) (chain (writeBit 148 149 true rfl _ _ _)
-    (chain (jump 149 150 rfl _ _ _) (chain (writeBit 150 151 false rfl _ _ _)
-    (chain (jump 151 152 rfl _ _ _) (chain (writeBit 152 153 true rfl _ _ _)
-      (jump 153 154 rfl _ _ _))))))))))))
+  chain (jump 141 142 (by shared_code) _ _ _) (chain (writeBit 142 143 true (by shared_code) _ _ _)
+    (chain (jump 143 144 (by shared_code) _ _ _) (chain (writeBit 144 145 false (by shared_code) _ _ _)
+    (chain (jump 145 146 (by shared_code) _ _ _) (chain (writeBit 146 147 true (by shared_code) _ _ _)
+    (chain (jump 147 148 (by shared_code) _ _ _) (chain (writeBit 148 149 true (by shared_code) _ _ _)
+    (chain (jump 149 150 (by shared_code) _ _ _) (chain (writeBit 150 151 false (by shared_code) _ _ _)
+    (chain (jump 151 152 (by shared_code) _ _ _) (chain (writeBit 152 153 true (by shared_code) _ _ _)
+      (jump 153 154 (by shared_code) _ _ _))))))))))))
 
 private theorem writeOne (src out spare : Word) :
     Path (atPos 226 src out spare [] []) 7 (atPos 233 src (app ++ out) spare [] []) :=
-  chain (jump 226 227 rfl _ _ _) (chain (writeBit 227 228 true rfl _ _ _)
-    (chain (jump 228 229 rfl _ _ _) (chain (writeBit 229 230 false rfl _ _ _)
-    (chain (jump 230 231 rfl _ _ _) (chain (writeBit 231 232 true rfl _ _ _)
-      (jump 232 233 rfl _ _ _))))))
+  chain (jump 226 227 (by shared_code) _ _ _) (chain (writeBit 227 228 true (by shared_code) _ _ _)
+    (chain (jump 228 229 (by shared_code) _ _ _) (chain (writeBit 229 230 false (by shared_code) _ _ _)
+    (chain (jump 230 231 (by shared_code) _ _ _) (chain (writeBit 231 232 true (by shared_code) _ _ _)
+      (jump 232 233 (by shared_code) _ _ _))))))
 
 /-- The annotation group uses one pending position per type tree. Only
 the last tree pays for the empty pending test and the return dispatch. -/
@@ -535,12 +600,12 @@ private theorem two (b a : Subtree) (tail out spare : Word) :
       (atPos 259 tail out (a.bits.reverse ++ (b.bits.reverse ++ spare)) [] []) := by
   let src := b.bits ++ (a.bits ++ tail)
   let saved := a.bits.reverse ++ (b.bits.reverse ++ spare)
-  have h := chain (putPending 258 155 rfl src out spare [])
-    (chain (marker false 0 1 (by intro k; cases k <;> rfl) src spare out [] [true])
+  have h := chain (putPending 258 155 (by shared_code) src out spare [])
+    (chain (marker false 0 1 (by scan_code) src spare out [] [true])
     (chain (walk false b.valid (a.bits ++ tail) spare out [] [true])
     (chain (walk false a.valid tail (b.bits.reverse ++ spare) out [] [])
     (chain (empty false tail saved out [])
-      (takeReturn 179 259 180 185 rfl tail out saved [])))))
+      (takeReturn 179 259 180 185 (by shared_code) tail out saved [])))))
   have hb := positive b.valid
   have ha := positive a.valid
   apply retime h
@@ -553,14 +618,14 @@ private theorem three (c b a : Subtree) (tail out spare : Word) :
       (atPos 259 tail out (a.bits.reverse ++ (b.bits.reverse ++ (c.bits.reverse ++ spare))) [] []) := by
   let src := c.bits ++ (b.bits ++ (a.bits ++ tail))
   let saved := a.bits.reverse ++ (b.bits.reverse ++ (c.bits.reverse ++ spare))
-  have h := chain (putPending 257 258 rfl src out spare [])
-    (chain (putPending 258 155 rfl src out spare [true])
-    (chain (marker false 0 1 (by intro k; cases k <;> rfl) src spare out [] [true, true])
+  have h := chain (putPending 257 258 (by shared_code) src out spare [])
+    (chain (putPending 258 155 (by shared_code) src out spare [true])
+    (chain (marker false 0 1 (by scan_code) src spare out [] [true, true])
     (chain (walk false c.valid (b.bits ++ (a.bits ++ tail)) spare out [] [true, true])
     (chain (walk false b.valid (a.bits ++ tail) (c.bits.reverse ++ spare) out [] [true])
     (chain (walk false a.valid tail (b.bits.reverse ++ (c.bits.reverse ++ spare)) out [] [])
     (chain (empty false tail saved out [])
-      (takeReturn 179 259 180 185 rfl tail out saved [])))))))
+      (takeReturn 179 259 180 185 (by shared_code) tail out saved [])))))))
   have hc := positive c.valid
   have hb := positive b.valid
   have ha := positive a.valid
@@ -571,7 +636,8 @@ private theorem three (c b a : Subtree) (tail out spare : Word) :
 private theorem copyFirst (x src out : Word) :
     Path (atPos 185 src out (x.reverse ++ []) [] []) (5 * x.length + 4)
       (atPos 195 src (x.reverse ++ out) x.reverse [] []) := by
-  have h := chain (startCopy 185 186 187 188 189 rfl rfl rfl rfl src out (x.reverse ++ []) [])
+  have h := chain (startCopy 185 186 187 188 189
+    (by shared_code) (by shared_code) (by shared_code) (by shared_code) src out (x.reverse ++ []) [])
     (fan src out [] ((x.reverse ++ []).reverse ++ []))
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h
   apply retime h
@@ -580,7 +646,8 @@ private theorem copyFirst (x src out : Word) :
 private theorem copySecond (x src out : Word) :
     Path (atPos 233 src out x.reverse [] []) (4 * x.length + 4)
       (atPos 241 src (x.reverse ++ out) [] [] []) := by
-  have h := chain (startCopy 233 234 235 236 237 rfl rfl rfl rfl src out x.reverse [])
+  have h := chain (startCopy 233 234 235 236 237
+    (by shared_code) (by shared_code) (by shared_code) (by shared_code) src out x.reverse [])
     (replay src out (x.reverse.reverse ++ []))
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h
   apply retime h
@@ -602,15 +669,18 @@ private theorem kPath (pre : Word) (x y b a : Subtree) (tail : Word) :
   let arg := x.bits ++ (app ++ body)
   let spare := x.bits.reverse ++ []
   let out := y.bits.reverse ++ pre.reverse
-  have h := chain (takeReturn 129 304 130 136 rfl (app ++ arg) pre.reverse [] [false])
-    (chain (skip 130 134 131 132 133 135 rfl rfl rfl rfl true false true arg pre.reverse [] [] [])
-    (chain (putReturn 135 155 false rfl arg pre.reverse [])
+  have h := chain (takeReturn 129 304 130 136 (by shared_code) (app ++ arg) pre.reverse [] [false])
+    (chain (skip 130 134 131 132 133 135 (by shared_code) (by shared_code)
+      (by shared_code) (by shared_code) true false true arg pre.reverse [] [] [])
+    (chain (putReturn 135 155 false (by shared_code) arg pre.reverse [])
     (chain (readTree false x (app ++ body) [] pre.reverse [false])
-    (chain (takeReturn 179 259 180 185 rfl (app ++ body) pre.reverse spare [false])
-    (chain (skip 180 184 181 182 183 201 rfl rfl rfl rfl true false true body pre.reverse spare [] [])
+    (chain (takeReturn 179 259 180 185 (by shared_code) (app ++ body) pre.reverse spare [false])
+    (chain (skip 180 184 181 182 183 201 (by shared_code) (by shared_code)
+      (by shared_code) (by shared_code) true false true body pre.reverse spare [] [])
     (chain (readTree true y ([false, true, true] ++ ann) pre.reverse spare [])
-    (chain (takeReturn 225 247 226 252 rfl ([false, true, true] ++ ann) out spare [])
-    (chain (skip 247 251 248 249 250 258 rfl rfl rfl rfl false true true ann out spare [] [])
+    (chain (takeReturn 225 247 226 252 (by shared_code) ([false, true, true] ++ ann) out spare [])
+    (chain (skip 247 251 248 249 250 258 (by shared_code) (by shared_code)
+      (by shared_code) (by shared_code) false true true ann out spare [] [])
     (chain (two b a tail out spare)
       (finish tail out (a.bits.reverse ++ (b.bits.reverse ++ spare))))))))))))
   have eq : inputWord (.k pre x y b a tail) = app ++ arg := by
@@ -634,25 +704,28 @@ private theorem sPath (pre : Word) (x h g c b a : Subtree) (tail : Word) :
   let afterH := h.bits.reverse ++ firstX
   let secondX := x.bits.reverse ++ (app ++ afterH)
   let out := g.bits.reverse ++ secondX
-  have p₁ := chain (takeReturn 129 304 130 136 rfl (app ++ arg) pre.reverse [] [true])
-    (chain (skip 136 140 137 138 139 141 rfl rfl rfl rfl true false true arg pre.reverse [] [] [])
+  have p₁ := chain (takeReturn 129 304 130 136 (by shared_code) (app ++ arg) pre.reverse [] [true])
+    (chain (skip 136 140 137 138 139 141 (by shared_code) (by shared_code)
+      (by shared_code) (by shared_code) true false true arg pre.reverse [] [] [])
     (chain (writeTwo arg pre.reverse)
-    (chain (putReturn 154 155 true rfl arg first [])
+    (chain (putReturn 154 155 true (by shared_code) arg first [])
     (chain (readTree false x afterX [] first [true])
-    (chain (takeReturn 179 259 180 185 rfl afterX first (x.bits.reverse ++ []) [true])
+    (chain (takeReturn 179 259 180 185 (by shared_code) afterX first (x.bits.reverse ++ []) [true])
       (copyFirst x.bits afterX first))))))
-  have p₂ := chain (skip 195 199 196 197 198 200 rfl rfl rfl rfl true false true
-    hPart firstX x.bits.reverse [] [])
-    (chain (putReturn 200 201 false rfl hPart firstX x.bits.reverse)
+  have p₂ := chain (skip 195 199 196 197 198 200 (by shared_code) (by shared_code)
+    (by shared_code) (by shared_code) true false true hPart firstX x.bits.reverse [] [])
+    (chain (putReturn 200 201 false (by shared_code) hPart firstX x.bits.reverse)
     (chain (readTree true h (app ++ gPart) firstX x.bits.reverse [false])
-    (chain (takeReturn 225 247 226 252 rfl (app ++ gPart) afterH x.bits.reverse [false])
+    (chain (takeReturn 225 247 226 252 (by shared_code) (app ++ gPart) afterH x.bits.reverse [false])
     (chain (writeOne (app ++ gPart) afterH x.bits.reverse)
       (copySecond x.bits (app ++ gPart) (app ++ afterH))))))
-  have p₃ := chain (skip 241 245 242 243 244 246 rfl rfl rfl rfl true false true gPart secondX [] [] [])
-    (chain (putReturn 246 201 true rfl gPart secondX [])
+  have p₃ := chain (skip 241 245 242 243 244 246 (by shared_code) (by shared_code)
+    (by shared_code) (by shared_code) true false true gPart secondX [] [] [])
+    (chain (putReturn 246 201 true (by shared_code) gPart secondX [])
     (chain (readTree true g ([true, false, false] ++ ann) secondX [] [true])
-    (chain (takeReturn 225 247 226 252 rfl ([true, false, false] ++ ann) out [] [true])
-    (chain (skip 252 256 253 254 255 257 rfl rfl rfl rfl true false false ann out [] [] [])
+    (chain (takeReturn 225 247 226 252 (by shared_code) ([true, false, false] ++ ann) out [] [true])
+    (chain (skip 252 256 253 254 255 257 (by shared_code) (by shared_code)
+      (by shared_code) (by shared_code) true false false ann out [] [] [])
     (chain (three c b a tail out [])
       (finish tail out (a.bits.reverse ++ (b.bits.reverse ++ (c.bits.reverse ++ [])))))))))
   have eq : inputWord (.s pre x h g c b a tail) = app ++ arg := by
