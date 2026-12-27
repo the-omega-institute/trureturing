@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Algebra/FiniteRings/FixedPointAffineSpan
    mirror-E: none(waiver:symbolic-fixed-point-span)
-   anchors: [D5/S3/Algebra/AxiswiseAffineIdempotents.act]
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.PiTensorProduct.Basis]
    utility: none
    digest: Count, span, and products of coordinatewise affine maps with fixed points. -/
 
