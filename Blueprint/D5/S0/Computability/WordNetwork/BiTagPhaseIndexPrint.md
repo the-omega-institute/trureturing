@@ -62,7 +62,7 @@ Lean statement: `D5/S0/Computability/WordNetwork/BiTagPhaseIndexPrint.nonempty_c
 
 *Commentary.*
 
-The count with one extra copy of the gap count is the number of rows times the common row count plus the gap count per row.
+Take a nonempty list of rows, each with n separators, and a gap with k separators. Intercalating the gap between consecutive rows gives a separator count that, after adding k, equals the number of rows times (n + k).
 
 **Theorem 1.6 (Concatenate admissible print edges).**
 
@@ -242,7 +242,7 @@ Lean statement: `D5/S0/Computability/WordNetwork/BiTagPhaseIndexPrint.indexedMar
 
 *Commentary.*
 
-The reversed marks form the reversed even runs, followed by the spacer and divider count in zeros, the separator and the unchanged tail.
+The printed word starts with a separator. Read the row lengths in reverse order. Each length n contributes 2n zeros followed by a separator. For s spacers and r rows, the remaining run has 2s + r + 1 zeros. A closing separator and the unchanged tail follow.
 
 **Theorem 1.21 (Restore the literal green rows and their dividers).**
 
@@ -266,7 +266,7 @@ Lean statement: `D5/S0/Computability/WordNetwork/BiTagPhaseIndexPrint.halt_from_
 
 *Commentary.*
 
-For a scannable prefix, green rows and admissible data, indexing and printing run to a true halt with the exact left suffix and printed right tape.
+Start in state u1. From the head outward, the left tape contains used cells (green or blank), a separator, green rows each followed by a separator, the sentinel b, g, blank and the left suffix. The right tape begins with one b per row plus one more b, then a separator and data consisting only of b and separators. The table halts with result true and leaves only the suffix on the left. On the right it leaves a blank, two b symbols, the printed marks, the data and two final b symbols. To print the marks, prepend a blank to the covered prefix, reverse the list and map blanks to separators and green cells to b.
 
 ## References
 

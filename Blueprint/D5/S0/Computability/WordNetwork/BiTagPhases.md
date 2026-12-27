@@ -20,6 +20,5 @@ Each indexing pass consumes one zero and marks one production divider. The retur
 
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagPhases.nonterminal_tag_step`
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagPhaseRotation](BiTagPhaseRotation.md)
-- Dependency: [D5/S0/Computability/WordNetwork/BiTagPhaseTerminal](BiTagPhaseTerminal.md)
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagSource](BiTagSource.md)
 - Dependency: [D5/S0/Computability/WordNetwork/TerminalOnlyObstruction](TerminalOnlyObstruction.md)

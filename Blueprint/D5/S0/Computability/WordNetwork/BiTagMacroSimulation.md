@@ -72,6 +72,7 @@ Every halt of the actual compiled loader comes from an original machine halt at 
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagMacroSimulation.source_continuation`
 - Truth anchor: `D5/S0/Computability/WordNetwork/BiTagMacroSimulation.source_observation_iff`
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagClockwise](BiTagClockwise.md)
+- Dependency: [D5/S0/Computability/WordNetwork/BiTagPhaseTerminal](BiTagPhaseTerminal.md)
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagPhases](BiTagPhases.md)
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagSource](BiTagSource.md)
 - Dependency: [D5/S0/Computability/WordNetwork/BiTagTerminalReadout](BiTagTerminalReadout.md)
