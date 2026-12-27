@@ -23,7 +23,7 @@ open LeanInformationAudit
 noncomputable section
 
 private def tiny (k : Nat) : StackMachine.Machine where
-  stacks := k
+  «stacks» := k
   states := 0
   start := 0
   code := fun _ => .halt true
