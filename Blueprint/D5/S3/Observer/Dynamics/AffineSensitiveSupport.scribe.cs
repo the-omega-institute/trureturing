@@ -11,7 +11,7 @@ internal sealed class AffineSensitiveSupportDocument : IScribeDocumentDefinition
         H("Sensitive coordinates under affine actions"),
         Blocks(
             Describe.Lean(DescribeId.Create("affine-action-word"),
-                DeclarationHandle.Create(Owner + "action_word_iff"), H("One action detects every sensitive difference"),
+                DeclarationHandle.Create(Owner + "action_word_iff"), H("A one-action witness for each sensitive difference"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Take a finite coordinate set over any field and an arbitrary readout of the full product. A coordinate is sensitive if changing that coordinate alone can change the readout. Coordinatewise affine actions include constant updates. Two states agree on the sensitive coordinates exactly when their readouts agree after every single action, or equivalently after every finite action word.")),
