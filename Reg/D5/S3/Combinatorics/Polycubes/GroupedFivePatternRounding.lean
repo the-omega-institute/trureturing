@@ -102,9 +102,9 @@ def scoreBoundAudit :
     coordinates := #[]
     readouts := #[{
       path := #[ "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body" ]
-      stateBinder := 15
-      functionOperand := false
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn" ]
+      stateBinder := 0
+      functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
