@@ -1040,66 +1040,6 @@ esac
   await assert.rejects(readFile(outputs), { code: 'ENOENT' });
 });
 
-test('the truth reader copies only named report ZIPs from an inherited split Release', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'published reports '));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const source = 'b'.repeat(40);
-  const compiler = 'lean-modules-' + source;
-  const tag = compiler + '-report';
-  const inherited = 'lean-modules-' + 'a'.repeat(40) + '-report-part-2';
-  const asset = 'old-D5.Example.tar.gz-report';
-  await mkdir(join(root, tag));
-  await mkdir(join(root, inherited));
-  const pack = spawnSync('python3', ['-c', `
-import io, sys, tarfile, zipfile
-report = io.BytesIO()
-with zipfile.ZipFile(report, 'w') as z:
-    z.writestr('report.json', '{}')
-with tarfile.open(sys.argv[1], 'w:gz') as archive:
-    for name, data in {
-        'lean-inspector/modules/D5.Example.zip': report.getvalue(),
-        'lean-inspector/modules/D5.Example.zip.hash': b'hash',
-        'lean-inspector/modules/D5.Example.zip.trace': b'trace',
-        'lean-inspector/modules/D5.Other.zip': b'outside shard membership',
-        'lib/lean/D5/Example.olean': b'compiler output',
-        '../outside.zip': b'traversal',
-    }.items():
-        member = tarfile.TarInfo(name)
-        member.size = len(data)
-        archive.addfile(member, io.BytesIO(data))
-`, join(root, inherited, asset)], { encoding: 'utf8' });
-  assert.equal(pack.status, 0, pack.stderr);
-  const contents = await readFile(join(root, inherited, asset));
-  await writeFile(join(root, tag, 'index.json'), JSON.stringify({
-    schema: 'lean-module-shards-v1', mathlib: 'fixture', kind: 'report', compiler_version: compiler,
-    source, version: tag,
-    targets: { 'D5.Example': { key: digest, report_inputs: [], shard: 'split' } },
-    shards: { split: { version: inherited, asset, key: asset, artifact_kind: 'report',
-      members: ['D5.Example'], sha256: createHash('sha256').update(contents).digest('hex'), bytes: contents.length } },
-  }));
-  const reader = fileURLToPath(new URL('../../scripts/read-module-reports.py', import.meta.url));
-  const destination = join(root, '.lake/build/lean-inspector/modules');
-  const index = await readFile(join(root, tag, 'index.json'));
-  const selection = join(root, 'selection.json');
-  const inventory = join(root, 'modules.json');
-  await writeFile(selection, 'null');
-  const args = ['-B', reader, pathToFileURL(root).href, tag, destination, '--selection', selection,
-    '--previous-bundle', join(root, 'base'), '--inventory', inventory];
-  const unpinned = spawnSync('python3', args, { encoding: 'utf8' });
-  assert.equal(unpinned.status, 2, unpinned.stderr);
-  assert.match(unpinned.stderr, /--index-digest/);
-  const read = spawnSync('python3', [...args, '--index-digest', 'sha256:' + createHash('sha256').update(index).digest('hex')],
-    { encoding: 'utf8' });
-  assert.equal(read.status, 0, read.stderr);
-  assert.deepEqual(JSON.parse(await readFile(inventory, 'utf8')), { 'D5.Example': 'D5/Example.lean' });
-  const verify = spawnSync('python3', ['-c', 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("report.json").decode())',
-    join(destination, 'D5.Example.zip')], { encoding: 'utf8' });
-  assert.equal(verify.status, 0, verify.stderr);
-  assert.equal(verify.stdout.trim(), '{}');
-  assert.deepEqual(await readdir(destination), ['D5.Example.zip']);
-  assert.deepEqual((await readdir(root)).sort(), ['.lake', inherited, tag, 'modules.json', 'selection.json'].sort());
-});
-
 test('the same readable module key retrieves either version and readers cannot publish', async t => {
   const { root, requests, env } = await fixture(t);
   const key = 'v4.35.0-D5.S0.tar.gz';

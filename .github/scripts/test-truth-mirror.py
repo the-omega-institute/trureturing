@@ -33,6 +33,33 @@ def rest_error(command, status, message, headers=""):
     return api_response(command, {}, status, message, headers)
 
 
+class MirrorReads(unittest.TestCase):
+    def test_history_retries_throttling_and_propagates_permission_failure(self):
+        ok = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{"r0":1}}}', b'')
+        throttled = subprocess.CompletedProcess([], 1, b'HTTP/2.0 403 Forbidden\r\nRetry-After: 2\r\n\r\n{}',
+                                               b'gh: API rate limit exceeded for installation (HTTP 403)')
+        denied = subprocess.CompletedProcess([], 1, b'HTTP/2.0 403 Forbidden\r\n\r\n{}',
+                                            b'gh: Resource not accessible by integration (HTTP 403)')
+        graphql_limited = subprocess.CompletedProcess(
+            [], 1, b'HTTP/2.0 200 OK\r\nRetry-After: 2\r\n\r\n{"errors":[{"type":"RATE_LIMITED"}]}',
+            b'gh: GraphQL API rate limit exceeded')
+        for error in (throttled, graphql_limited, subprocess.CompletedProcess([], 0, graphql_limited.stdout, b"")):
+            with self.subTest(error=error), patch("time.sleep") as sleep, patch.object(
+                subprocess, "run", side_effect=[error, ok]
+            ):
+                self.assertEqual(mirror.history_query("owner/repo", "query{}"), {"r0": 1})
+                sleep.assert_called_once_with(2)
+        with patch("time.sleep") as sleep, patch.object(subprocess, "run", side_effect=[denied]):
+            with self.assertRaisesRegex(RuntimeError, "not accessible"):
+                mirror.history_query("owner/repo", "query{}")
+            sleep.assert_not_called()
+        partial = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{}},"errors":[{"type":"FORBIDDEN"}]}', b"")
+        with patch("time.sleep") as sleep, patch.object(subprocess, "run", return_value=partial):
+            with self.assertRaisesRegex(ValueError, "FORBIDDEN"):
+                mirror.history_query("owner/repo", "query{}")
+            sleep.assert_not_called()
+
+
 class ReportGenerations(unittest.TestCase):
     def setUp(self):
         self.base, self.a, self.b, self.c, self.tip = (c * 40 for c in "abcde")
@@ -380,10 +407,10 @@ class PublicMirror(unittest.TestCase):
         self.assertEqual(calls[1][3], self.tag)
         self.assertEqual(set(calls[2][4:6]), {self.assets / name for name in self.files})
         self.assertIn("--latest=false", calls[3])
-        self.assertIn(mirror.reader["PENDING"], calls[3][calls[3].index("--notes") + 1])
-        self.candidate["body"] += "\n" + mirror.reader["PENDING"]
+        self.assertIn(mirror.PENDING, calls[3][calls[3].index("--notes") + 1])
+        self.candidate["body"] += "\n" + mirror.PENDING
         self.promote(self.verify())
-        self.assertNotIn(mirror.reader["PENDING"], self.writes[-1]["body"])
+        self.assertNotIn(mirror.PENDING, self.writes[-1]["body"])
 
     def test_resume_draft_checks_assets_independently_of_tag_target(self):
         self.verify()
@@ -527,7 +554,6 @@ class PublicMirror(unittest.TestCase):
                 dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
         values = self.verify()
         self.enterContext(patch.object(mirror, "truth_history", return_value=rows))
-        self.enterContext(patch.dict(mirror.reader, compare_sources=lambda repo, base, head: mirror.compare(base, head)))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):
                 self.latest = {"id": 30, "tag_name": product}

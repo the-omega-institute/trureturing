@@ -20,16 +20,45 @@ URL = f"https://github.com/{REPO}"
 REGISTRY = f"ghcr.io/{REPO}/truth-release"
 MEDIA = "application/vnd.theomega.truth-release.bundle.v1"
 WORKFLOW = ".github/workflows/truth-release-publish.yml"
-reader = runpy.run_path(str(Path(__file__).with_name("read-module-reports.py")))
-RECORD = reader["PUBLICATION"]
-TAG = reader["TRUTH_TAG"]
-OID = reader["OID"]
-release_digest = reader["release_digest"]
-publication_source = reader["publication_source"]
+RECORD = "truth-release-publication.v1.json"
+TAG = r"truth-release-([0-9a-f]{64})"
+PENDING = "<!-- truth-public-admission-pending -->"
+OID = r"[0-9a-f]{40}"
+
+
+def gh_read(*args):
+    pin = Path(__file__).resolve().parents[1] / "actions/lean-cache-shards/pin-source.py"
+    return runpy.run_path(str(pin))["gh_read"](*args)[0]
+
+
+def history_query(repository, query, **variables):
+    owner, name = repository.split("/")
+    args = ["api", "graphql", "--include", "-f", "query=" + query, "-f", "owner=" + owner, "-f", "name=" + name]
+    for key, value in variables.items():
+        if value is not None:
+            args.extend(["-f", f"{key}={value}"])
+    response = json.loads(gh_read(*args))
+    if response.get("errors"):
+        raise ValueError(f"GitHub release history query failed: {response['errors']}")
+    return response["data"]["repository"]
+
+
+def release_digest(tag):
+    match = re.fullmatch(TAG, tag)
+    if not match:
+        raise ValueError(f"invalid Truth release tag: {tag!r}")
+    return "sha256:" + match[1]
+
+
+def publication_source(tag, record):
+    if (record["schema"] != "truth-release-publication.v1" or record["release_digest"] != release_digest(tag)
+            or not re.fullmatch(OID, record["source_commit"])):
+        raise ValueError(f"publication record disagrees with the release tag: {tag}")
+    return record["source_commit"]
 
 
 def api(path):
-    return json.loads(reader["gh_read"]("api", "--include", f"repos/{REPO}/{path}"))
+    return json.loads(gh_read("api", "--include", f"repos/{REPO}/{path}"))
 
 
 def asset_digest(path):
@@ -174,7 +203,7 @@ def release_for_publish(tag):
           release(tagName: $tag) { databaseId }
         }
       }"""
-    repository = reader["history_query"](REPO, query, tag=tag)
+    repository = history_query(REPO, query, tag=tag)
     if repository is None or repository["nameWithOwner"] != REPO:
         raise ValueError("cannot confirm the Truth release repository")
     # The protected publish job grants contents: write, so this lookup can see drafts.
@@ -200,7 +229,7 @@ def publish(assets, reference):
     release = release_for_publish(tag)
     # The promotion PATCH clears this recovery hint after public admission.
     # It never supplies a source, producer, signature or artifact identity.
-    notes = f"Truth bundle for {source}. OCI: {reference}.\n\n{reader['PENDING']}"
+    notes = f"Truth bundle for {source}. OCI: {reference}.\n\n{PENDING}"
     if release is None:
         # GitHub creates the distribution tag on the default branch.
         subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--draft",
@@ -284,7 +313,7 @@ def can_restore_latest(tag, source):
             if not found:
                 return False
             continue
-        status = reader["compare_sources"](REPO, other, source)
+        status = compare(other, source)
         if status == "behind":
             return False
         if status != "ahead":
