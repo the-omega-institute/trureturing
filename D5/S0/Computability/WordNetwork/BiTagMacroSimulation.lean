@@ -9,6 +9,7 @@
 import D5.S0.Computability.WordNetwork.BiTagPhases
 import D5.S0.Computability.WordNetwork.BiTagSource
 import D5.S0.Computability.WordNetwork.BiTagTerminalReadout
+import D5.S0.Computability.WordNetwork.BiTagTerminalSuffix
 import D5.S0.Computability.WordNetwork.BiTagClockwise
 import Lean.Elab.Tactic.Omega
 
@@ -98,7 +99,7 @@ private theorem physical_terminal {q h : Nat} (p : Input q h)
       simp only [Complexity.Tape.right] at right
       simpa only [marker, List.cons_append, List.append_assoc, List.singleton_append] using
         congrArg (fun right => (⟨left, right⟩ : Complexity.Tape)) right
-  rw [t, BiTagTerminalReadout.decode_ordinary_suffix h marker (by omega) positive, sameTag]
+  rw [t, BiTagTerminalSuffix.decode_ordinary_suffix h marker (by omega) positive, sameTag]
 
 private theorem source_to_machine {q n : Nat} (p : Input q (n + 2))
     (c : Complexity.Config biTagReference) (sync : Synchronized p c)
