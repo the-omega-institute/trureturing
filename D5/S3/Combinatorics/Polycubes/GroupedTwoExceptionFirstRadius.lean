@@ -1,15 +1,15 @@
-/- GID: D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionFourMultiple
+/- GID: D5/S3/Combinatorics/Polycubes/GroupedTwoExceptionFirstRadius
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedTwoExceptionFourMultiple
+   mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedTwoExceptionFirstRadius
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Two exceptional columns cannot cause a two-point gap at a positive multiple of four. -/
+   digest: The two-point gap radii are empty or exactly the odd multiples of two. -/
 
 import D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRadiusClass
 import D5.S3.Analytic.Convexity.FarkasAlternative
 
-/-! A half-turn of tight-row mass determines the exceptional sign parity. -/
+/-! Half-turn pairing and compatibility of tight scores determine the first gap radius. -/
 
 set_option autoImplicit false
 
@@ -19,11 +19,12 @@ open D5.S3.Analytic.Convexity.FarkasAlternative
 open D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 
-open private real_scale from D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRadiusMultiples
+open private actual_even real_scale from
+  D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRadiusMultiples
 open private evenScale twoPointGap from
   D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionRadiusClass
 
-namespace D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionFourMultiple
+namespace D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionFirstRadius
 
 private noncomputable def halfTurn (t : ℝ) : ℝ := if t < 1 / 2 then t + 1 / 2 else t - 1 / 2
 
@@ -76,7 +77,7 @@ private theorem right_le_total (w : Fin n → ℝ) (nonneg : ∀ i, 0 ≤ w i) (
     rightMass w i ≤ ∑ j, w j :=
   sum_le_sum_of_subset_of_nonneg (subset_univ _) fun j _ _ => nonneg j
 
-private theorem row_at_mass (w : Fin n → ℝ) 
+private theorem row_at_mass (w : Fin n → ℝ)
     (total : ∑ j, w j = 1) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t < 1) :
     ∃ i, leftMass w i ≤ t ∧ t < rightMass w i := by
   classical
@@ -345,14 +346,6 @@ private theorem tight_weights {I G : Type*} [Fintype I] [Fintype G]
     · simpa [w, i.property] using div_pos hiv hm
 
 
-private theorem exceptional_pair_parity (a b c d : Bool) (A B k s : ℤ)
-    (hA : A % 2 = 1) (hB : B % 2 = 1) (hs : s % 4 = 2)
-    (paired : 2 * s = 8 * k + (coeff a + coeff c) * A + (coeff b + coeff d) * B) :
-    a = c ∧ b = d ∧ (a = b ↔ A % 4 = B % 4) := by
-  cases a <;> cases b <;> cases c <;> cases d <;>
-    simp [coeff] at paired ⊢ <;> omega
-
-
 private theorem balanced_complement {G : Type*} {m : ℕ}
     (member : Fin (m + 1) → G → Bool) (w : Fin (m + 1) → ℝ)
     (wn : ∀ i, 0 ≤ w i) (wm : ∑ i, w i = 1) (i : Fin (m + 1)) (wi : 0 < w i) :
@@ -410,14 +403,50 @@ private theorem balanced_complement {G : Type*} {m : ℕ}
   · exact (opposite.mp (hmem.mpr hi)) hi
   · exact hi (hmem.mp (opposite.mpr hi))
 
-private theorem paired_score {G : Type*} [Fintype G]
-    (A B z : G → ℤ) (a b : G) (ab : a ≠ b)
-    (regular : ∀ g, g ≠ a → g ≠ b → 8 ∣ (A g + B g) * z g) :
+private theorem pair_residue (a b c d : Bool) (A B h q s : ℤ)
+    (hA : A % 2 = 1) (hB : B % 2 = 1) (hs : s % 2 = 0)
+    (score : 2 * s = 4 * (h * q) + (coeff a + coeff c) * A + (coeff b + coeff d) * B) :
+    s = 2 * (h * q) ∨ s = 2 * (h * q) + coeff a * A + coeff b * B := by
+  cases a <;> cases b <;> cases c <;> cases d <;>
+    simp [coeff] at score ⊢ <;> omega
+
+private theorem cancel_residues (A B h s q₀ q₁ q₂ : ℤ)
+    (hA : A % 2 = 1) (hs : s % 2 = 0)
+    (row₀ : s = 2 * (h * q₀) + A + B)
+    (row₁ : s = 2 * (h * q₁) + A - B)
+    (row₂ : s = 2 * (h * q₂) - A + B) :
+    2 * h ∣ s := by
+  have ha : A = h * (q₂ - q₀) := by
+    rw [mul_sub]
+    omega
+  have hb : B = h * (q₁ - q₀) := by
+    rw [mul_sub]
+    omega
+  have hh : h % 2 = 1 := by
+    rw [ha, Int.mul_emod] at hA
+    by_contra! notOdd
+    have zero : h % 2 = 0 := by omega
+    simp [zero] at hA
+  have eq : s = h * (q₁ + q₂) := by
+    rw [row₀, ha, hb]
+    ring
+  have he : (q₁ + q₂) % 2 = 0 := by
+    rw [eq, Int.mul_emod, hh, one_mul, Int.emod_emod] at hs
+    exact hs
+  refine ⟨(q₁ + q₂) / 2, ?_⟩
+  have decomp : q₁ + q₂ = 2 * ((q₁ + q₂) / 2) := by omega
+  rw [eq]
+  conv_lhs => rw [decomp]
+  ring
+
+private theorem paired_score_divisor {G : Type*} [Fintype G]
+    (A B z : G → ℤ) (a b : G) (ab : a ≠ b) (divisor : ℤ)
+    (regular : ∀ g, g ≠ a → g ≠ b → divisor ∣ (A g + B g) * z g) :
     ∃ q : ℤ, (∑ g, A g * z g) + (∑ g, B g * z g) =
-      8 * q + (A a + B a) * z a + (A b + B b) * z b := by
+      divisor * q + (A a + B a) * z a + (A b + B b) * z b := by
   classical
   let R := (univ : Finset G).erase a |>.erase b
-  have hr (g : G) (hg : g ∈ R) : 8 ∣ (A g + B g) * z g := by
+  have hr (g : G) (hg : g ∈ R) : divisor ∣ (A g + B g) * z g := by
     have hgb := (mem_erase.mp hg).1
     have hga := (mem_erase.mp (mem_erase.mp hg).2).1
     exact regular g hga hgb
@@ -433,17 +462,24 @@ private theorem paired_score {G : Type*} [Fintype G]
   dsimp [R]
   linarith
 
-private theorem no_two_point_gap_at_even_capacity_mod_four {k m r : ℕ}
+
+private theorem score_divisible {k m h : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (onto : Function.Surjective rows)
     (a b : ↥(groups M)) (ab : a ≠ b)
     (regular : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
-    (four : r % 4 = 0) (p s : ℤ) (grid : groupedBest M r rows = some p)
-    (modFour : s % 4 = 2) (feasible : (s : ℝ) ∈ realScores M r rows) :
-    (s : ℝ) < (p : ℝ) + 2 := by
+    (p : ℤ) (grid : groupedBest M (2 * h) rows = some p)
+    (feasible : (p : ℝ) + 2 ∈ realScores M (2 * h) rows) :
+    2 * (h : ℤ) ∣ p + 2 := by
   classical
-  by_contra! gap
-  have even : r % 2 = 0 := by omega
+  let r := 2 * h
+  let s := p + 2
+  have scast : (s : ℝ) = (p : ℝ) + 2 := by simp [s]
+  have even : r % 2 = 0 := by dsimp [r]; omega
+  have se : s % 2 = 0 := by
+    dsimp [s]
+    have he := actual_even M rows onto even p grid
+    omega
   let C (i : Fin (m + 1)) (g : ↥(groups M)) : ℝ := 2 * (coeff (groupMember rows i g) : ℝ)
   let cap (g : ↥(groups M)) : ℝ := groupCapacity r g
   let off := rowOffset M r (fun j => (rows j).val)
@@ -453,7 +489,7 @@ private theorem no_two_point_gap_at_even_capacity_mod_four {k m r : ℕ}
     simp only [originalRows, offZero, Int.cast_zero, zero_add, C, mul_sum, mul_assoc]
   obtain ⟨midpoint, z, hz, hscore⟩ :=
     GroupedTwoExceptionGap.midpoints_and_half_grid_of_two_point_gap
-      M rows onto a b ab regular even p grid (s : ℝ) feasible gap
+      M rows onto a b ab regular even p grid (s : ℝ) (scast.symm ▸ feasible) (by rw [scast])
   let x (g : ↥(groups M)) : ℝ := (z g : ℝ) / 2
   have hx (g : ↥(groups M)) : 0 ≤ x g ∧ x g ≤ cap g := by
     have h₀ : (0 : ℝ) ≤ (z g : ℝ) := by exact_mod_cast (hz g).1
@@ -468,149 +504,159 @@ private theorem no_two_point_gap_at_even_capacity_mod_four {k m r : ℕ}
     have h : (z b : ℝ) = ((2 * v + 1 : ℤ) : ℝ) := by push_cast; dsimp [x] at hv; linarith
     have hZ := Int.cast_injective (α := ℝ) h
     omega
-  have boundZ (g : ↥(groups M)) : 4 ∣ 2 * groupCapacity r g := by
-    have half : r / 2 = 2 * (r / 4) := by omega
-    refine ⟨((axesAt M g.val).card : ℤ) * (r / 4 : ℕ), ?_⟩
-    simp only [groupCapacity, half, Nat.cast_mul, Nat.cast_ofNat]
+  have boundZ (g : ↥(groups M)) : 2 * (h : ℤ) ∣ 2 * groupCapacity r g := by
+    refine ⟨((axesAt M g.val).card : ℤ), ?_⟩
+    simp [groupCapacity, r, Nat.mul_comm 2]
     ring
-  let bad (i : Fin (m + 1)) :=
-    ¬ (groupMember rows i a = groupMember rows i b ↔ z a % 4 = z b % 4)
-  have forced (y : ↥(groups M) → ℝ) (hy : ∀ g, 0 ≤ y g ∧ y g ≤ cap g)
-      (hyrows : ∀ i, (s : ℝ) ≤ ∑ g, C i g * y g) :
-      ∃ i, bad i ∧ (∑ g, C i g * y g) = (s : ℝ) := by
-    have hf (i : Fin (m + 1)) : (s : ℝ) ≤ originalRows (groupMember rows) off y i :=
-      (hyrows i).trans_eq (score y i).symm
-    let eb := decide (z a % 4 = z b % 4)
-    obtain ⟨i, ha, hb, ht⟩ := GroupedTwoExceptionTightRows.tight_exception_rows
-      M rows onto a b ab regular even p grid (s : ℝ) gap y hy hf false eb
-    refine ⟨i, ?_, (score y i).symm.trans ht⟩
-    by_cases he : z a % 4 = z b % 4 <;> simp [bad, ha, hb, eb, he]
-  obtain ⟨w, wn, wm, wt, balance, i, hiBad, wi⟩ :=
-    tight_weights C cap x (s : ℝ) bad hx
-      (fun i => (hscore i).trans_eq (score x i)) forced
-  obtain ⟨j, wj, complement⟩ := balanced_complement (groupMember rows) w wn wm i wi
-  have regularTerm (g : ↥(groups M)) (ga : g ≠ a) (gb : g ≠ b) :
-      8 ∣ (coeff (groupMember rows i g) + coeff (groupMember rows j g)) * z g := by
-    by_cases interior : 0 < x g ∧ x g < cap g
-    · have hbal := balance g interior.1 interior.2
-      simp only [C, mul_assoc, ← mul_sum, mul_eq_zero, OfNat.ofNat_ne_zero, false_or] at hbal
-      have opposite := complement g (regular g ga gb) hbal
-      have zero : coeff (groupMember rows i g) + coeff (groupMember rows j g) = 0 := by
-        cases hi : groupMember rows i g <;> cases hj : groupMember rows j g <;>
-          simp_all [coeff]
-      rw [zero, zero_mul]
-      exact dvd_zero 8
-    · have edge : z g = 0 ∨ z g = 2 * groupCapacity r g := by
-        by_cases zh : z g = 0
-        · exact Or.inl zh
-        · right
-          by_contra! hz'
-          have h₀ : (0 : ℝ) < (z g : ℝ) := by exact_mod_cast lt_of_le_of_ne (hz g).1 (Ne.symm zh)
-          have h₁ : (z g : ℝ) < 2 * (groupCapacity r g : ℝ) := by
-            exact_mod_cast lt_of_le_of_ne (hz g).2 hz'
-          exact interior ⟨by dsimp [x]; linarith, by dsimp [x, cap]; linarith⟩
-      rcases edge with e | e
-      · rw [e, mul_zero]
-        exact dvd_zero 8
-      · obtain ⟨q, hq⟩ := boundZ g
-        refine ⟨((coeff (groupMember rows i g) + coeff (groupMember rows j g)) / 2) * q, ?_⟩
-        rw [e, hq]
-        cases hi : groupMember rows i g <;> cases hj : groupMember rows j g <;>
-          norm_num [coeff]
-        all_goals ring
-  have tight (l : Fin (m + 1)) (wl : 0 < w l) :
-      (∑ g, coeff (groupMember rows l g) * z g) = s := by
-    have h := wt l wl
-    have eq : (∑ g, C l g * x g) = ((∑ g, coeff (groupMember rows l g) * z g : ℤ) : ℝ) := by
-      push_cast
-      exact sum_congr rfl fun g _ => by dsimp [C, x]; ring
-    rw [eq] at h
-    exact_mod_cast h
-  obtain ⟨q, hq⟩ := paired_score (fun g => coeff (groupMember rows i g))
-    (fun g => coeff (groupMember rows j g)) z a b ab regularTerm
-  rw [tight i wi, tight j wj, ← two_mul] at hq
-  exact hiBad (exceptional_pair_parity _ _ _ _ _ _ _ _ za zb modFour hq).2.2
+  by_contra! notDiv
+  have obtainPair (ea eb : Bool) :
+      ∃ q : ℤ, s = 2 * ((h : ℤ) * q) + coeff ea * z a + coeff eb * z b := by
+    let bad (i : Fin (m + 1)) := groupMember rows i a = ea ∧ groupMember rows i b = eb
+    have forced (y : ↥(groups M) → ℝ) (hy : ∀ g, 0 ≤ y g ∧ y g ≤ cap g)
+        (hyrows : ∀ i, (s : ℝ) ≤ ∑ g, C i g * y g) :
+        ∃ i, bad i ∧ (∑ g, C i g * y g) = (s : ℝ) := by
+      have hf (i : Fin (m + 1)) : (s : ℝ) ≤ originalRows (groupMember rows) off y i :=
+        (hyrows i).trans_eq (score y i).symm
+      obtain ⟨i, ha, hb, ht⟩ := GroupedTwoExceptionTightRows.tight_exception_rows
+        M rows onto a b ab regular even p grid (s : ℝ) (by rw [scast]) y hy hf ea eb
+      exact ⟨i, ⟨ha, hb⟩, (score y i).symm.trans ht⟩
+    obtain ⟨w, wn, wm, wt, balance, i, hiBad, wi⟩ :=
+      tight_weights C cap x (s : ℝ) bad hx
+        (fun i => (hscore i).trans_eq (score x i)) forced
+    obtain ⟨j, wj, complement⟩ := balanced_complement (groupMember rows) w wn wm i wi
+    have regularTerm (g : ↥(groups M)) (ga : g ≠ a) (gb : g ≠ b) :
+        4 * (h : ℤ) ∣ (coeff (groupMember rows i g) + coeff (groupMember rows j g)) * z g := by
+      by_cases interior : 0 < x g ∧ x g < cap g
+      · have hbal := balance g interior.1 interior.2
+        simp only [C, mul_assoc, ← mul_sum, mul_eq_zero, OfNat.ofNat_ne_zero, false_or] at hbal
+        have opposite := complement g (regular g ga gb) hbal
+        have zero : coeff (groupMember rows i g) + coeff (groupMember rows j g) = 0 := by
+          cases hi : groupMember rows i g <;> cases hj : groupMember rows j g <;>
+            simp_all [coeff]
+        rw [zero, zero_mul]
+        exact dvd_zero _
+      · have edge : z g = 0 ∨ z g = 2 * groupCapacity r g := by
+          by_cases zh : z g = 0
+          · exact Or.inl zh
+          · right
+            by_contra! hz'
+            have h₀ : (0 : ℝ) < (z g : ℝ) := by exact_mod_cast lt_of_le_of_ne (hz g).1 (Ne.symm zh)
+            have h₁ : (z g : ℝ) < 2 * (groupCapacity r g : ℝ) := by
+              exact_mod_cast lt_of_le_of_ne (hz g).2 hz'
+            exact interior ⟨by dsimp [x]; linarith, by dsimp [x, cap]; linarith⟩
+        rcases edge with e | e
+        · rw [e, mul_zero]
+          exact dvd_zero _
+        · obtain ⟨q, hq⟩ := boundZ g
+          refine ⟨((coeff (groupMember rows i g) + coeff (groupMember rows j g)) / 2) * q, ?_⟩
+          rw [e, hq]
+          cases hi : groupMember rows i g <;> cases hj : groupMember rows j g <;>
+            norm_num [coeff]
+          all_goals ring
+    have tight (l : Fin (m + 1)) (wl : 0 < w l) :
+        (∑ g, coeff (groupMember rows l g) * z g) = s := by
+      have ht := wt l wl
+      have eq : (∑ g, C l g * x g) = ((∑ g, coeff (groupMember rows l g) * z g : ℤ) : ℝ) := by
+        push_cast
+        exact sum_congr rfl fun g _ => by dsimp [C, x]; ring
+      rw [eq] at ht
+      exact_mod_cast ht
+    obtain ⟨q, hq⟩ := paired_score_divisor (fun g => coeff (groupMember rows i g))
+      (fun g => coeff (groupMember rows j g)) z a b ab (4 * (h : ℤ)) regularTerm
+    rw [tight i wi, tight j wj, ← two_mul, show (4 * (h : ℤ)) * q = 4 * ((h : ℤ) * q) by ring] at hq
+    have output := pair_residue _ _ _ _ (z a) (z b) (h : ℤ) q s za zb se hq
+    refine ⟨q, ?_⟩
+    rcases output with zero | out
+    · exact (notDiv ⟨q, by change s = _; rw [zero]; ring⟩).elim
+    · simpa only [hiBad.1, hiBad.2] using out
+  obtain ⟨q₀, h₀⟩ := obtainPair true true
+  obtain ⟨q₁, h₁⟩ := obtainPair true false
+  obtain ⟨q₂, h₂⟩ := obtainPair false true
+  simp only [coeff, ite_true, Bool.false_eq_true, ite_false, one_mul, neg_mul] at h₀ h₁ h₂
+  exact notDiv (cancel_residues (z a) (z b) (h : ℤ) s q₀ q₁ q₂ za se h₀
+    (by linarith) (by linarith))
 
-private theorem no_two_point_gap_at_four_multiple {k m : ℕ}
-    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
-    (onto : Function.Surjective rows) (a b : ↥(groups M)) (ab : a ≠ b)
-    (regular : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
-    (base : ℝ) (best : IsGreatest (realScores M 2 rows) base) :
-    ∀ h : ℕ, 0 < h → h % 2 = 0 → ¬ twoPointGap M rows base h := by
-  intro h hp he occurs
-  rcases GroupedTwoExceptionRadiusClass.gap_period M rows onto a b ab regular base best with
-    empty | ⟨d, least, period⟩
-  · exact empty h hp occurs
-  obtain ⟨n, hdvd, hn⟩ := (period h hp).mp occurs
-  have dp : 0 < d := least.1.1
-  have gapD : twoPointGap M rows base d := (period d dp).2 ⟨1, by simp, by decide⟩
-  have h_even : (n * d) % 2 = 0 := by rw [← hdvd]; exact he
-  rw [Nat.mul_mod, hn, one_mul, Nat.mod_mod] at h_even
-  obtain ⟨u, hu⟩ := least.1.2
-  have u_odd : u % 2 = 1 := by
-    by_contra! hu_even
-    have hu_zero : u % 2 = 0 := by omega
-    have half_small : d / 2 < d := by omega
-    have half_pos : 0 < d / 2 := by omega
-    have bad : d ≤ d / 2 := least.2 ⟨half_pos, (show evenScale base (d / 2) from by
-      refine ⟨u / 2, ?_⟩
-      have dh : (d : ℝ) = 2 * ((d / 2 : ℕ) : ℝ) := by
-        exact_mod_cast (show d = 2 * (d / 2) by omega)
-      have uh : (u : ℝ) = 2 * ((u / 2 : ℤ) : ℝ) := by
-        exact_mod_cast (show u = 2 * (u / 2) by omega)
-      rw [dh, uh] at hu
-      linarith)⟩
-    omega
-  have residue : (2 * u) % 4 = 2 := by omega
-  obtain ⟨p, pg, eq⟩ := gapD
-  have score : (d : ℝ) * base = ((2 * u : ℤ) : ℝ) := by
-    simpa only [Int.cast_mul, Int.cast_ofNat] using hu
-  have feasible : ((2 * u : ℤ) : ℝ) ∈ realScores M (2 * d) rows := by
-    rw [← score]
-    simpa using (real_scale M rows 1 d dp base).2 (by simpa using best.1)
-  have bound := no_two_point_gap_at_even_capacity_mod_four M rows onto a b ab regular
-    (show (2 * d) % 4 = 0 by omega) p (2 * u) pg residue feasible
-  linarith only [score, eq, bound]
 
-/-- The real score cannot exceed the grid optimum by two at a positive multiple of four. -/
-theorem no_gap_at_four_multiple {k m r : ℕ}
+private theorem gap_at_two_and_odd_half_radius_of_gap {k m h : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (onto : Function.Surjective rows)
     (a b : ↥(groups M)) (ab : a ≠ b)
     (regular : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
-    (positive : 0 < r) (four : r % 4 = 0) (p : ℤ)
-    (grid : groupedBest M r rows = some p) :
-    (p : ℝ) + 2 ∉ realScores M r rows := by
-  intro feasible
-  let h := r / 2
-  have he : r = 2 * h := by dsimp [h]; omega
-  have hp : 0 < h := by omega
-  have even : h % 2 = 0 := by omega
-  have evenR : r % 2 = 0 := by omega
-  have optimum : IsGreatest (realScores M r rows) ((p : ℝ) + 2) := by
+    (positive : 0 < h) (p : ℤ) (grid : groupedBest M (2 * h) rows = some p)
+    (feasible : (p : ℝ) + 2 ∈ realScores M (2 * h) rows) :
+    h % 2 = 1 ∧ ∃ q : ℤ, groupedBest M 2 rows = some q ∧
+      IsGreatest (realScores M 2 rows) ((q : ℝ) + 2) := by
+  have even : (2 * h) % 2 = 0 := by omega
+  have optimum : IsGreatest (realScores M (2 * h) rows) ((p : ℝ) + 2) := by
     refine ⟨feasible, ?_⟩
     intro t ht
     obtain ⟨x, hx, hrow⟩ := ht
     by_contra! hlt
     obtain ⟨i, _, _, eq⟩ := GroupedTwoExceptionTightRows.tight_exception_rows
-      M rows onto a b ab regular evenR p grid ((p : ℝ) + 2) le_rfl x hx
+      M rows onto a b ab regular even p grid ((p : ℝ) + 2) le_rfl x hx
       (fun i => hlt.le.trans (hrow i)) false false
     exact (not_lt_of_ge (hrow i)) (eq.symm ▸ hlt)
-  let base := ((p : ℝ) + 2) / (h : ℝ)
-  have hpos : 0 < (h : ℝ) := by exact_mod_cast hp
+  obtain ⟨u, hu⟩ := score_divisible M rows onto a b ab regular p grid feasible
+  let base := 2 * (u : ℝ)
+  have hpos : 0 < (h : ℝ) := by exact_mod_cast positive
   have hbase : (h : ℝ) * base = (p : ℝ) + 2 := by
+    have hcast := congrArg (fun x : ℤ => (x : ℝ)) hu
+    push_cast at hcast
     dsimp [base]
-    field_simp
-  have scale (s : ℝ) : (h : ℝ) * s ∈ realScores M r rows ↔ s ∈ realScores M 2 rows := by
-    rw [he]
-    simpa using real_scale M rows 1 h hp s
+    linarith only [hcast]
+  have scale (s : ℝ) : (h : ℝ) * s ∈ realScores M (2 * h) rows ↔ s ∈ realScores M 2 rows := by
+    simpa using real_scale M rows 1 h positive s
   have best : IsGreatest (realScores M 2 rows) base := by
     refine ⟨(scale _).1 (hbase.symm ▸ feasible), ?_⟩
     intro s hs
     apply (mul_le_mul_iff_of_pos_left hpos).mp
     rw [hbase]
     exact optimum.2 ((scale _).2 hs)
-  exact no_two_point_gap_at_four_multiple M rows onto a b ab regular base best h hp even
-    ⟨p, he ▸ grid, hbase⟩
+  have occurs : twoPointGap M rows base h := ⟨p, grid, hbase⟩
+  rcases GroupedTwoExceptionRadiusClass.gap_period M rows onto a b ab regular base best with
+    empty | ⟨d, least, period⟩
+  · exact (empty h positive occurs).elim
+  have hd : d = 1 := by
+    have d_le := least.2 (show 1 ∈ {j : ℕ | 0 < j ∧ evenScale base j} from
+      ⟨by decide, ⟨u, by simp [base]⟩⟩)
+    have dp := least.1.1
+    omega
+  obtain ⟨n, hn, odd⟩ := (period h positive).mp occurs
+  have hodd : h % 2 = 1 := by simpa [hn, hd] using odd
+  obtain ⟨q, qgrid, qgap⟩ := (period 1 (by decide)).mpr ⟨1, by simp [hd], by decide⟩
+  have bq : base = (q : ℝ) + 2 := by simpa using qgap
+  exact ⟨hodd, q, qgrid, bq ▸ best⟩
 
-end D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionFourMultiple
+
+/-- At a positive even radius, a two-point gap occurs exactly at odd multiples of
+two when the fixed cover already has a gap at radius two. -/
+theorem gap_iff_odd_half_radius_and_gap_at_two {k m h : ℕ}
+    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
+    (onto : Function.Surjective rows)
+    (a b : ↥(groups M)) (ab : a ≠ b)
+    (regular : ∀ g, g ≠ a → g ≠ b → (changes (groupMember rows) g).card ≤ 2)
+    (positive : 0 < h) :
+    (∃ p : ℤ, groupedBest M (2 * h) rows = some p ∧
+      (p : ℝ) + 2 ∈ realScores M (2 * h) rows) ↔
+      h % 2 = 1 ∧ ∃ q : ℤ, groupedBest M 2 rows = some q ∧
+        IsGreatest (realScores M 2 rows) ((q : ℝ) + 2) := by
+  constructor
+  · rintro ⟨p, grid, feasible⟩
+    exact gap_at_two_and_odd_half_radius_of_gap M rows onto a b ab regular positive
+      p grid feasible
+  · rintro ⟨odd, q, grid, best⟩
+    have firstGrid : groupedBest M (2 * 1) rows = some q := by simpa using grid
+    have firstBest : IsGreatest (realScores M (2 * 1) rows) ((q : ℝ) + 2) := by
+      simpa using best
+    obtain ⟨scaledGrid, scaledBest⟩ :=
+      GroupedTwoExceptionRadiusMultiples.grouped_gap_at_radius_multiples
+        M rows onto a b ab regular q firstGrid firstBest h positive
+    refine ⟨(h : ℤ) * (q + 2) - 2, ?_, ?_⟩
+    · simpa [odd] using scaledGrid
+    · have hs : (((h : ℤ) * (q + 2) - 2 : ℤ) : ℝ) + 2 = (h : ℝ) * ((q : ℝ) + 2) := by
+        push_cast
+        ring
+      rw [hs]
+      simpa using scaledBest.1
+
+end D5.S3.Combinatorics.Polycubes.GroupedTwoExceptionFirstRadius
