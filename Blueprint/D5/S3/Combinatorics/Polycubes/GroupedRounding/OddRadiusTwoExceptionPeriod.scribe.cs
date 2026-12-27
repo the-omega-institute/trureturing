@@ -9,7 +9,7 @@ internal sealed class OddRadiusTwoExceptionPeriodDocument : IScribeDocumentDefin
     private const string Module = Grouped + "OddRadiusTwoExceptionPeriod";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The real-score floor overestimates the earliest tick by one exactly at odd multiples of three for the six-axis rectangle.",
+        "For the fixed six-axis rectangle and odd radii at least three, the real-score floor exceeds the earliest tick by one exactly when three divides the radius.",
         H("The odd-radius period of the floor discrepancy"),
         Blocks(
             Describe.Lean(DescribeId.Create("odd-radius-rectangle-floor-period"),
