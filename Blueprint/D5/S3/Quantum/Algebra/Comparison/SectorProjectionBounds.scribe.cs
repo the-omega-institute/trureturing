@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Algebra;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Algebra.Comparison;
 
 internal sealed class SectorProjectionBoundsDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Quantum/Algebra/SectorProjectionBounds.";
+    private const string Owner = "D5/S3/Quantum/Algebra/Comparison/SectorProjectionBounds.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Independent orthogonal projections on finitely many real or complex sectors give exact extrema for two projected square norms.",

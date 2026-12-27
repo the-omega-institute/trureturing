@@ -1,17 +1,17 @@
-import D5.S3.Quantum.Algebra.SectorProjectionBounds
+import D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 import Reg.Support.RealScalarLift
 
 open scoped InnerProductSpace
-open _root_.D5.S3.Quantum.Algebra.SectorProjectionBounds
+open _root_.D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Reg.Support.UniverseSingleReadout (signature sensitivity)
 open LeanInformationAudit
 
 noncomputable section
 
-namespace Reg.D5.S3.Quantum.Algebra.SectorProjectionBounds
+namespace Reg.D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
 
 universe u v w
 
@@ -136,7 +136,7 @@ def zeroRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Algebra.SectorProjectionBounds
+    owner := `D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
     definition := none
     coordinates := #[0, 2, 4, 7]
     readouts := #[{
@@ -168,7 +168,7 @@ def gapRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Algebra.SectorProjectionBounds
+    owner := `D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
     definition := none
     coordinates := #[0, 2, 4, 7]
     readouts := #[{
@@ -181,4 +181,4 @@ def gapRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Quantum.Algebra.SectorProjectionBounds
+end Reg.D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds

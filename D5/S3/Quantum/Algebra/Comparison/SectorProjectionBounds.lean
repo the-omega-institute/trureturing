@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Algebra/SectorProjectionBounds
+/- GID: D5/S3/Quantum/Algebra/Comparison/SectorProjectionBounds
    generality: G
-   mirror-B: D5/B/S3/Quantum/Algebra/SectorProjectionBounds
+   mirror-B: D5/B/S3/Quantum/Algebra/Comparison/SectorProjectionBounds
    mirror-E: none(waiver:symbolic-projection-optimization)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ open RCLike Submodule
 
 noncomputable section
 
-namespace D5.S3.Quantum.Algebra.SectorProjectionBounds
+namespace D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 
@@ -238,4 +238,4 @@ theorem gap_maximum (x y : ∀ j, V j) :
   rintro t ⟨R, rfl⟩
   exact Finset.sum_le_sum fun j _ => (exact_sector (x j) (y j)).2 ⟨R j, rfl⟩
 
-end D5.S3.Quantum.Algebra.SectorProjectionBounds
+end D5.S3.Quantum.Algebra.Comparison.SectorProjectionBounds
