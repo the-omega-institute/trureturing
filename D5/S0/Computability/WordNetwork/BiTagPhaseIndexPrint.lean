@@ -17,7 +17,7 @@ namespace D5.S0.Computability.WordNetwork.BiTagPhases
 open BiTagInput
 open TerminalOnlyObstruction (afterMoves run_after_moves)
 
-private def indexedSymbol : Complexity.Symbol → Complexity.Symbol
+def printLeftLetter : Complexity.Symbol → Complexity.Symbol
   | .blank => sep
   | _ => b
 
@@ -29,28 +29,28 @@ private def atIndexLeft (used left right : List Complexity.Symbol) : Configurati
 private theorem cross_used_left (used left right : List Complexity.Symbol)
     (valid : ∀ a ∈ used, a = g ∨ a = .blank) :
     afterMoves used.length (atIndexLeft used left right) =
-      some ⟨0, ⟨left, sep :: (used.reverse.map indexedSymbol ++ right)⟩⟩ := by
+      some ⟨0, ⟨left, sep :: (used.reverse.map printLeftLetter ++ right)⟩⟩ := by
   induction used generalizing right with
   | nil => rfl
   | cons a used ih =>
     have transition :
         Complexity.step biTagReference (atIndexLeft (a :: used) left right) =
-          .inr (atIndexLeft used left (indexedSymbol a :: right)) := by
+          .inr (atIndexLeft used left (printLeftLetter a :: right)) := by
       rcases valid a (by simp) with rfl | rfl <;> cases used <;> rfl
     rw [List.length_cons, afterMoves, transition]
-    have tail := ih (indexedSymbol a :: right) (fun x hx => valid x (List.mem_cons_of_mem a hx))
+    have tail := ih (printLeftLetter a :: right) (fun x hx => valid x (List.mem_cons_of_mem a hx))
     simpa [List.reverse_cons, List.map_append, List.append_assoc] using tail
 
 private theorem cross_used_right (used left right : List Complexity.Symbol)
     (valid : ∀ a ∈ used, a = g ∨ a = .blank) :
-    afterMoves used.length ⟨1, ⟨left, used.map indexedSymbol ++ right⟩⟩ =
+    afterMoves used.length ⟨1, ⟨left, used.map printLeftLetter ++ right⟩⟩ =
       some ⟨1, ⟨used.reverse ++ left, right⟩⟩ := by
   induction used generalizing left with
   | nil => rfl
   | cons a used ih =>
     have transition :
-        Complexity.step biTagReference ⟨1, ⟨left, (a :: used).map indexedSymbol ++ right⟩⟩ =
-          .inr ⟨1, ⟨a :: left, used.map indexedSymbol ++ right⟩⟩ := by
+        Complexity.step biTagReference ⟨1, ⟨left, (a :: used).map printLeftLetter ++ right⟩⟩ =
+          .inr ⟨1, ⟨a :: left, used.map printLeftLetter ++ right⟩⟩ := by
       rcases valid a (by simp) with rfl | rfl <;> rfl
     rw [List.length_cons, afterMoves, transition]
     simpa [List.reverse_cons, List.append_assoc] using
@@ -67,12 +67,12 @@ private theorem index_next_divider (used left right : List Complexity.Symbol)
     cases used <;> rfl
   have across := cross_used_left used left (g :: right) valid
   have turn :
-      afterMoves 1 ⟨0, ⟨left, sep :: (used.reverse.map indexedSymbol ++ g :: right)⟩⟩ =
-        some ⟨1, ⟨.blank :: left, used.reverse.map indexedSymbol ++ g :: right⟩⟩ := rfl
+      afterMoves 1 ⟨0, ⟨left, sep :: (used.reverse.map printLeftLetter ++ g :: right)⟩⟩ =
+        some ⟨1, ⟨.blank :: left, used.reverse.map printLeftLetter ++ g :: right⟩⟩ := rfl
   have validReverse : ∀ a ∈ used.reverse, a = g ∨ a = .blank :=
     fun a ha => valid a (List.mem_reverse.mp ha)
   have back :
-      afterMoves used.length ⟨1, ⟨.blank :: left, used.reverse.map indexedSymbol ++ g :: right⟩⟩ =
+      afterMoves used.length ⟨1, ⟨.blank :: left, used.reverse.map printLeftLetter ++ g :: right⟩⟩ =
         some ⟨1, ⟨used ++ .blank :: left, g :: right⟩⟩ := by
     simpa only [List.length_reverse, List.reverse_reverse] using
       (cross_used_right used.reverse (.blank :: left) (g :: right) validReverse)
@@ -215,10 +215,6 @@ private def printLeftStart (symbols left : List Complexity.Symbol) (boundary : C
   match symbols with
   | [] => ⟨2, ⟨left, boundary :: right⟩⟩
   | a :: rest => ⟨2, ⟨rest ++ boundary :: left, a :: right⟩⟩
-
-def printLeftLetter : Complexity.Symbol → Complexity.Symbol
-  | .blank => sep
-  | _ => b
 
 /-- The u3 leftward pass restores temporarily blank delimiters and marks
 the green bits. Its next instruction observes the first boundary cell. -/

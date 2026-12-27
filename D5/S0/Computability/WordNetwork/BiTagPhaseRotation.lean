@@ -8,6 +8,7 @@
 
 import D5.S0.Computability.WordNetwork.BiTagPhaseIndexPrint
 import D5.S0.Computability.WordNetwork.TerminalOnlyObstruction
+import Batteries.Data.List.Lemmas
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring
 
@@ -187,14 +188,6 @@ theorem intercalate_rev (gap : List Complexity.Symbol)
 private def reversedLetterRow (a : Nat) : List Complexity.Symbol :=
   sep :: (List.replicate (12 * a + 2) g ++ List.replicate 5 sep)
 
-private theorem finRange_values (q : Nat) : (List.finRange q).map Fin.val = List.range q := by
-  induction q with
-  | zero => rfl
-  | succ q ih =>
-    rw [List.finRange_succ_last, List.range_succ, List.map_append, List.map_map]
-    have same : ((fun x : Fin (q + 1) => x.val) ∘ Fin.castSucc) = Fin.val := by funext x; rfl
-    rw [same, ih] <;> rfl
-
 private theorem reverse_letter_section (q : Nat) :
     (([sep, sep].intercalate (((List.finRange q).reverse).map aRule)) ++ [sep, sep, sep]).reverse =
       [sep, sep, sep] ++ [sep, sep].intercalate ((List.range q).map reversedLetterRow) := by
@@ -202,7 +195,7 @@ private theorem reverse_letter_section (q : Nat) :
     simp [aRule, reversedLetterRow, List.reverse_append, List.append_assoc]
   have rows : (((List.finRange q).reverse).map aRule).reverse.map List.reverse =
       (List.range q).map reversedLetterRow := by
-    rw [← List.map_reverse, List.reverse_reverse, List.map_map, ← finRange_values, List.map_map]
+    rw [← List.map_reverse, List.reverse_reverse, List.map_map, ← List.map_coe_finRange_eq_range, List.map_map]
     apply congrArg (fun f => (List.finRange q).map f)
     funext a
     exact row a
