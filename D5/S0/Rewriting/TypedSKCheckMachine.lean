@@ -882,12 +882,60 @@ private theorem split_frame_read (input context src a b c scratch pending : List
   funext i
   fin_cases i <;> rfl
 
+private theorem annotate_input (input context types a b c scratch pending : List Bool) :
+    annotateFrame input context types a b c scratch pending 0 = input := by
+  change input = input
+  rfl
+
+private theorem annotate_context (input context types a b c scratch pending : List Bool) :
+    annotateFrame input context types a b c scratch pending 1 = context := by
+  change context = context
+  rfl
+
+private theorem annotate_first (input context types a b c scratch pending : List Bool) :
+    annotateFrame input context types a b c scratch pending 3 = a := by
+  change a = a
+  rfl
+
+private theorem annotate_second (input context types a b c scratch pending : List Bool) :
+    annotateFrame input context types a b c scratch pending 4 = b := by
+  change b = b
+  rfl
+
+private theorem annotate_third (input context types a b c scratch pending : List Bool) :
+    annotateFrame input context types a b c scratch pending 5 = c := by
+  change c = c
+  rfl
+
+private theorem split_spare_agrees (before after : Registers)
+    (atInput : before 0 = after 0) (atContext : before 1 = after 1)
+    (atFirst : before 3 = after 3) (atSecond : before 4 = after 4)
+    (atThird : before 5 = after 5) (i : Fin 5) :
+    before (splitSpare i) = after (splitSpare i) := by
+  rcases split_spare_slots i with slot | slot | slot | slot | slot
+  · simpa only [slot] using atInput
+  · simpa only [slot] using atContext
+  · simpa only [slot] using atFirst
+  · simpa only [slot] using atSecond
+  · simpa only [slot] using atThird
+
 private theorem split_frame_spare (input context src stack a b c scratch pending : List Bool)
     (i : Fin 5) :
     annotateFrame input context src a b c [] (false :: pending) (splitSpare i) =
-      annotateFrame input context stack a b c scratch pending (splitSpare i) := by
-  rcases split_spare_slots i with slot | slot | slot | slot | slot <;> rw [slot]
-  all_goals rfl
+      annotateFrame input context stack a b c scratch pending (splitSpare i) :=
+  split_spare_agrees
+    (annotateFrame input context src a b c [] (false :: pending))
+    (annotateFrame input context stack a b c scratch pending)
+    ((annotate_input input context src a b c [] (false :: pending)).trans
+      (annotate_input input context stack a b c scratch pending).symm)
+    ((annotate_context input context src a b c [] (false :: pending)).trans
+      (annotate_context input context stack a b c scratch pending).symm)
+    ((annotate_first input context src a b c [] (false :: pending)).trans
+      (annotate_first input context stack a b c scratch pending).symm)
+    ((annotate_second input context src a b c [] (false :: pending)).trans
+      (annotate_second input context stack a b c scratch pending).symm)
+    ((annotate_third input context src a b c [] (false :: pending)).trans
+      (annotate_third input context stack a b c scratch pending).symm) i
 
 private theorem split_frame_write (input context src stack a b c scratch pending : List Bool)
     (out : Registers)
