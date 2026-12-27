@@ -210,7 +210,7 @@ class ConsumerTests(unittest.TestCase):
             (b'"Meta/ci-units.json"', b'"Meta/other-units.json"'),
             (b'"Meta/omegamath-release.json"', b'"Meta/other-release.json"'),
             (b"def pin_delta(paths, base):", b"def pin_delta(paths, base=None):"),
-            (b"return collect_reports(args.collect_dag, args.reports, args.output)", b"return None"),
+            (b"plan = discover_plan(scope, adapter, discovered, lean)", b"plan = None"),
             (b'"http:trureturing-omega-release"', b'"http:trureturing-other-release"'),
             (b"if args.host_impact:", b"if args.write_scope:"),
             (b'if args.activation:', b'if args.activation or args.host_impact:'),

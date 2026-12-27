@@ -8,10 +8,8 @@ import subprocess
 import re
 import tomllib
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
 OMEGA_URL = "https://github.com/the-omega-institute/omegamath"
 
@@ -41,25 +39,15 @@ def reachable(graph, roots):
     return result
 
 
-def unit_row(key, members):
-    from lean_module_dag import unit_row as compiler_unit_row
-    return compiler_unit_row(key, members)
-
-
 def unit_rows(root, toolchain, requests):
     profile = root / "Meta/omega-plan-units"
-    if (profile / "mise.toml").is_file():
-        payload = {"toolchain": toolchain, "units": requests}
-        result = subprocess.check_output(
-            ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
-             "trureturing-omega-audit-profile", "plan-unit-rows"],
-            cwd=root, input=json.dumps(payload).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
-        )
-        return json.loads(result)
-
-    from lean_module_dag import unit_key
-    return [unit_row(unit_key(toolchain, {source: digest}, identity), [identity[2]])
-            for source, digest, identity in requests]
+    payload = {"toolchain": toolchain, "units": requests}
+    result = subprocess.check_output(
+        ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
+         "trureturing-omega-audit-profile", "plan-unit-rows"],
+        cwd=root, input=json.dumps(payload).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
+    return json.loads(result)
 
 
 def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(),
@@ -259,76 +247,9 @@ def compiler_context(root, package, sources, graph):
         "audit_sources": implementation(["OmegaChecks.Audit"]),
     }
     profile = root / "Meta/omega-compiler-context"
-    if (profile / "mise.toml").is_file():
-        result = subprocess.check_output(
-            ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
-             "trureturing-omega-audit-profile", "compiler-context", str(root)],
-            cwd=root, input=json.dumps(inputs).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
-        )
-        return json.loads(result)
-
-    from lean_generation_plan import digest
-    shared = digest([host, product, inputs["shared_files"] | files([root / "Meta/tools-release.json"])])
-    overlays = digest([shared, inputs["overlay_files"], inputs["plan_sources"]])
-    strict = digest([overlays, inputs["strict_files"]])
-    hosted = digest([strict, inputs["hosted_files"], inputs["hosted_sources"]])
-    audit = digest([overlays, inputs["audit_sources"]])
-    return {"product": shared, "strict": strict, "reference": overlays, "hosted": hosted, "both": audit}
-
-
-def collect_reports(plan_path, parts, output):
-    from lean_module_dag import receipt_cache_id
-
-    plan = json.loads(plan_path.read_bytes())
-    units = plan["compiler_dag"]["units"]
-    expected = {key: unit["module"] for key, unit in units.items() if unit["kind"] == "audit"}
-    clients = {name for key, name in expected.items() if not units[key].get("basis_only")}
-    if clients != set(plan["report_modules"]) or not set(plan["selected"]) <= clients:
-        raise ValueError("audit units do not cover the planned consumer closure")
-    receipts = {}
-    modes = {}
-    declarations = {}
-    for result in sorted(parts.glob("*/result.json")):
-        batch = json.loads(result.read_bytes())
-        for key, row in batch.items():
-            if key in receipts or key not in units:
-                raise ValueError(f"duplicate or unknown Omega unit {key}")
-            unit = units[key]
-            if any(row.get(f) != unit[f] for f in ("key", "asset", "fingerprint", "members", "artifact_kind")):
-                raise ValueError(f"receipt differs from planned Omega unit {key}")
-            receipts[key] = row
-            if key not in expected:
-                continue
-            data = (result.parent / "audits" / f"{key}.json").read_bytes()
-            if len(data) != row["bytes"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
-                raise ValueError(f"audit report digest mismatch for {expected[key]}")
-            report = json.loads(data)
-            names = set(report["consumerModules"])
-            excluded = report["mathlibOnly"]
-            required = set() if unit.get("basis_only") else {expected[key]}
-            if (report["backend"] != "mathlib" or names != required or not excluded.keys() <= names):
-                raise ValueError(f"incomplete audit report for {expected[key]}")
-            for name in names:
-                reason = excluded.get(name)
-                if modes.setdefault(name, reason) != reason:
-                    raise ValueError(f"inconsistent backend selection for {name}")
-            for decl in report["declarations"]:
-                identity = decl["name"], decl["module"]
-                if declarations.setdefault(identity, decl) != decl:
-                    raise ValueError(f"inconsistent official axiom measurement for {identity}")
-    if receipts.keys() != units.keys() or modes.keys() != clients:
-        raise ValueError("missing Omega unit receipts or module audit reports")
-    for key, unit in units.items():
-        row = receipts[key]
-        outcomes = {"compile", "skipped"} if unit["kind"] == "compile" else {unit["kind"]}
-        if (row.get("outcome") not in outcomes or type(row.get("bytes")) is not int or row["bytes"] <= 0
-                or not re.fullmatch("[0-9a-f]{64}", row.get("sha256", ""))
-                or row.get("cache_id") != receipt_cache_id(key, unit, receipts)):
-            raise ValueError(f"invalid outcome or prerequisite receipt for {key}")
-    if expected:
-        output.parent.mkdir(parents=True, exist_ok=True)
-        merged = {"backend": "mathlib", "consumerModules": sorted(modes),
-                  "declarations": [declarations[n] for n in sorted(declarations)],
-                  "mathlibOnly": {n: modes[n] for n in sorted(modes) if modes[n] is not None}}
-        output.write_text(json.dumps(merged, separators=(",", ":")) + "\n")
-    print(f"Verified {len(receipts)} unit receipts and {len(expected)} module reports", flush=True)
+    result = subprocess.check_output(
+        ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
+         "trureturing-omega-audit-profile", "compiler-context", str(root)],
+        cwd=root, input=json.dumps(inputs).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
+    return json.loads(result)

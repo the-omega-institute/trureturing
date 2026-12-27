@@ -379,22 +379,12 @@ def manifest_activation(manifest, base):
 
 def host_header_graph():
     profile = ROOT / "Meta/omega-host-headers"
-    if (profile / "mise.toml").is_file():
-        output = subprocess.check_output(
-            ["mise", "-C", str(profile), "exec", "http:trureturing-interface-inventory", "--",
-             "trureturing-interface-inventory", "--omega-host-headers", str(ROOT)],
-            cwd=ROOT, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
-        )
-        return {name: set(imports) for name, imports in json.loads(output).items()}
-
-    from lean_artifact_inventory import project_imports, workspace_modules
-    modules = {name: module for name, module in workspace_modules(ROOT).items()
-               if namespace(name) in CONSUMER_ROOTS | {"LeanInformationAuditInterface"}}
-    external = {}
-    graph = project_imports(ROOT, modules, external=external)
-    for name, imports in external.items():
-        graph[name].update(imports)
-    return graph
+    output = subprocess.check_output(
+        ["mise", "-C", str(profile), "exec", "http:trureturing-interface-inventory", "--",
+         "trureturing-interface-inventory", "--omega-host-headers", str(ROOT)],
+        cwd=ROOT, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
+    return {name: set(imports) for name, imports in json.loads(output).items()}
 
 
 def host_source_impact(paths):
@@ -499,9 +489,6 @@ def main():
     parser.add_argument("--write-scope", type=Path)
     parser.add_argument("--cache-targets", type=Path)
     parser.add_argument("--dag-plan", type=Path)
-    parser.add_argument("--collect-dag", type=Path)
-    parser.add_argument("--reports", type=Path)
-    parser.add_argument("--output", type=Path)
     preflight = parser.add_mutually_exclusive_group()
     preflight.add_argument("--activation", action="store_true")
     preflight.add_argument("--host-impact", action="store_true")
@@ -526,11 +513,6 @@ def main():
         else:
             parser.error("--host-impact requires a host-source hit")
         return
-    if args.collect_dag:
-        from omega_consumer_dag import collect_reports
-        if not args.reports or not args.output:
-            parser.error("--collect-dag requires --reports and --output")
-        return collect_reports(args.collect_dag, args.reports, args.output)
     if args.dag_plan and not args.write_scope:
         parser.error("--dag-plan requires --write-scope")
     if args.write_scope:

@@ -1026,7 +1026,6 @@ jobs:
           working_directory: Meta/omega-result-collection
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega official report collector
-        if: hashFiles('Meta/omega-official-report/mise.toml') != ''
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
@@ -1039,13 +1038,8 @@ jobs:
           report="$RUNNER_TEMP/selected-official-axioms.json"
           plan="$RUNNER_TEMP/omega-plan/plan.json"
           python3 -B .github/scripts/omega-ci-workers.py collect "$plan" "$RUNNER_TEMP/omega-parts"
-          if [[ -f Meta/omega-official-report/mise.toml ]]; then
-            mise -C Meta/omega-official-report exec http:trureturing-omega-audit-profile -- \
-              trureturing-omega-audit-profile collect-reports "$plan" "$RUNNER_TEMP/omega-parts" "$report"
-          else
-            python3 -B .github/scripts/omega-consumer.py --collect-dag "$plan" \
-              --reports "$RUNNER_TEMP/omega-parts" --output "$report"
-          fi
+          mise -C Meta/omega-official-report exec http:trureturing-omega-audit-profile -- \
+            trureturing-omega-audit-profile collect-reports "$plan" "$RUNNER_TEMP/omega-parts" "$report"
           echo "unit=omega-consumer" >> "$GITHUB_OUTPUT"
           if [[ -f "$report" ]]; then
             echo "report=$report" >> "$GITHUB_OUTPUT"
