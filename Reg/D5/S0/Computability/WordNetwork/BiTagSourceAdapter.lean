@@ -180,4 +180,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Admitted
 
+end
+
 end Reg.D5.S0.Computability.WordNetwork.BiTagSourceAdapter

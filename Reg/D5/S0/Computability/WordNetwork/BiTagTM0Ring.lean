@@ -495,9 +495,12 @@ private def sampleMachine : Source (Fin 2) (Fin 1) := fun _ _ => none
 
 private theorem sample_value (a : Fin 2) :
     ListBlank.mk [a] ∈ TM0.eval sampleMachine [a] := by
-  rw [TM0.eval, Part.mem_map_iff]
-  refine ⟨TM0.init [a], StateTransition.mem_eval.mpr ⟨Relation.ReflTransGen.refl, rfl⟩, ?_⟩
-  exact Tape.mk'_right₀ _ _
+  let initial : TM0.Cfg (Fin 2) (Fin 1) := TM0.init [a]
+  change ListBlank.mk [a] ∈ (StateTransition.eval (TM0.step sampleMachine) initial).map
+    (fun c => c.Tape.right₀)
+  apply (Part.mem_map_iff _).mpr
+  refine ⟨initial, StateTransition.mem_eval.mpr ⟨Relation.ReflTransGen.refl, rfl⟩, ?_⟩
+  exact Turing.Tape.mk'_right₀ (ListBlank.mk []) (ListBlank.mk [a])
 
 private theorem rejected : ¬ arena.Law erased := by
   intro law
@@ -566,5 +569,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end SourceEvaluation
+
+end
 
 end Reg.D5.S0.Computability.WordNetwork.BiTagTM0Ring

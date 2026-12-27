@@ -35,9 +35,13 @@ private abbrev arena : Arena where
 private theorem rejected : ¬ arena.Law erased := by
   intro law
   have bad := law BiTagConcreteEvaln.bounded_body_correct 0 0
-  change Code.zero.eval [0, 0] = Part.some [1, 1, 0] at bad
-  rw [Code.zero_eval, Part.pure_eq_some] at bad
-  cases Part.some_injective bad
+  change Code.zero.eval [0, 0] = Part.some
+    (match Nat.Partrec.Code.evaln 0 (Nat.Partrec.Code.ofNatCode 0) 0 with
+    | none => [1, 1, 0]
+    | some y => [0, y]) at bad
+  have impossible : Part.some [0] = Part.some ([1, 1, 0] : List Nat) := by
+    simpa only [Code.zero_eval, Part.pure_eq_some, Nat.Partrec.Code.evaln] using bad
+  cases Part.some_injective impossible
 
 private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
@@ -100,10 +104,14 @@ private abbrev arena : Arena where
 private theorem rejected : ¬ arena.Law erased := by
   intro law
   have bad := law BiTagConcreteEvaln.bounded_body_correct 1
+  have answer : (Nat.Partrec.Code.ofNatCode 1).eval 0 = Part.some 1 := by
+    apply Part.eq_some_iff.mpr
+    apply Nat.Partrec.Code.evaln_sound (k := 1)
+    simp [Nat.Partrec.Code.ofNatCode, Nat.Partrec.Code.evaln, Option.mem_def, guard]
   change Code.zero.eval [1] = List.singleton <$> (Nat.Partrec.Code.ofNatCode 1).eval 0 at bad
-  rw [Code.zero_eval, Part.pure_eq_some] at bad
-  change Part.some [0] = Part.some [1] at bad
-  cases Part.some_injective bad
+  have impossible : Part.some [0] = Part.some ([1] : List Nat) := by
+    simpa only [Code.zero_eval, Part.pure_eq_some, answer, Part.map_eq_map, Part.map_some] using bad
+  cases Part.some_injective impossible
 
 private theorem depends : ObservationalDependence readoutSignature actual := by
   intro role
@@ -152,5 +160,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Interpreter
+
+end
 
 end Reg.D5.S0.Computability.WordNetwork.BiTagBoundedProbe

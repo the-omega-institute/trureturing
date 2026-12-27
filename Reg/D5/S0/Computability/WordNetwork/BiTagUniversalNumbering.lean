@@ -128,27 +128,39 @@ private def sampleLabels : LabelList sampleMachine false where
     intro q a q' s _ _
     cases q' <;> simp
 
+private def first : Fin sampleLabels.states.length :=
+  ⟨0, by
+    change 0 < 2
+    decide⟩
+
+private def second : Fin sampleLabels.states.length :=
+  ⟨1, by
+    change 1 < 2
+    decide⟩
+
 private def sample : Parameters :=
   ⟨Bool, inferInstance, sampleMachine, false, sampleLabels, default⟩
 
 private theorem rejected : ¬ arena.Law erased := by
   intro law
-  have impossible := law sampleLabels 1 default
+  have impossible := law sampleLabels second default
   change none = some (true, TM0.Stmt.write (alphabetIndex (default : Alphabet))) at impossible
   cases impossible
 
 private theorem depends : ObservationalDependence stepSignature actual := by
   intro role
   cases role
-  refine ⟨sample, 0, 1, ?_⟩
-  change (sampleLabels.numberedMachine 0 (alphabetIndex default)).map
+  refine ⟨sample, first, second, ?_⟩
+  change (sampleLabels.numberedMachine first (alphabetIndex default)).map
       (fun (j, op) => (sampleLabels.states[j.val], op)) ≠
-    (sampleLabels.numberedMachine 1 (alphabetIndex default)).map
+    (sampleLabels.numberedMachine second (alphabetIndex default)).map
       (fun (j, op) => (sampleLabels.states[j.val], op))
-  rw [LabelList.step_exactly, LabelList.step_exactly]
   intro same
-  change none = some (true, TM0.Stmt.write (alphabetIndex (default : Alphabet))) at same
-  cases same
+  have firstRow := LabelList.step_exactly sampleLabels first (default : Alphabet)
+  have secondRow := LabelList.step_exactly sampleLabels second (default : Alphabet)
+  have impossible : none = some (true, TM0.Stmt.write (alphabetIndex (default : Alphabet))) :=
+    (firstRow.symm.trans same).trans secondRow
+  cases impossible
 
 def family : Registration arena (type_of% @LabelList.step_exactly) where
   actual := actual
@@ -252,7 +264,7 @@ private theorem rejected : ¬ arena.Law replaced := by
 private theorem depends : ObservationalDependence startSignature actual := by
   intro role
   cases role
-  refine ⟨sample, 0, 1, ?_⟩
+  refine ⟨sample, Step.first, Step.second, ?_⟩
   change false ≠ true
   decide
 
@@ -306,5 +318,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Start
+
+end
 
 end Reg.D5.S0.Computability.WordNetwork.BiTagUniversalNumbering
