@@ -54,9 +54,10 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
 
 // Include the component-only paths and their regression tests in the host
 // adapter dependency inventory. Their command behavior is tested by CI.
-pub fn component_sources() -> [&'static str; 19] {
+pub fn component_sources() -> [&'static str; 20] {
     [
         include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
+        include_str!("../../.github/actions/lean-cache-shards/action.yml"),
         include_str!("../../.github/actions/lean-cache-shards/run.mjs"),
         include_str!("../../.github/actions/lean-cache-shards/test-generation.mjs"),
         include_str!("../../.github/actions/lean-compile-checkpoint/progress.mjs"),
