@@ -80,7 +80,8 @@ def continuationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize readoutSignature
+    (fun _ c ticks => afterMoves ticks c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -158,7 +159,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize readoutSignature
+    (fun _ c ticks => Complexity.run biTagReference ticks c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -216,7 +218,8 @@ def referenceObservationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _
   realization := .source observationArena ⟨observationFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize readoutSignature
+    (fun _ c ticks => Complexity.run biTagReference ticks c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -294,7 +297,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize readoutSignature
+    (fun _ p ticks => _root_.D5.S0.Computability.WordNetwork.run
+      (compile biTagReference (by decide)) ticks
+      (encodeConfig biTagReference (by decide) (load p.2.2))) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -350,7 +356,10 @@ def compiledObservationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _,
   realization := .source observationArena ⟨observationFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize readoutSignature
+    (fun _ p ticks => _root_.D5.S0.Computability.WordNetwork.run
+      (compile biTagReference (by decide)) ticks
+      (encodeConfig biTagReference (by decide) (load p.2.2))) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
