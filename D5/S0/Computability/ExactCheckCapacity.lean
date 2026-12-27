@@ -81,10 +81,10 @@ private theorem compatible_tail {d : ℕ} {u v : Row (d + 1)} {p : Fin 5}
 private def GoodRows {d : ℕ} (s : Finset (Row d)) : Prop :=
   ∀ u ∈ s, ∀ v ∈ s, u ≠ v → Compatible u v
 
-private def part {d : ℕ} (s : Finset (Row (d+1))) (p : Fin 5) : Finset (Row (d+1)) :=
+private def part {d : ℕ} (s : Finset (Row (d + 1))) (p : Fin 5) : Finset (Row (d + 1)) :=
   s.filter fun u => inPattern p (u 0) = true
 
-private theorem project_part {d : ℕ} {s : Finset (Row (d+1))}
+private theorem project_part {d : ℕ} {s : Finset (Row (d + 1))}
     (h : GoodRows s) (p : Fin 5) :
     GoodRows ((part s p).image tailRow) ∧
       ((part s p).image tailRow).card = (part s p).card := by
@@ -104,7 +104,7 @@ private theorem project_part {d : ℕ} {s : Finset (Row (d+1))}
     by_contra ne
     exact compatible_ne (proj u hu v hv ne) e
 
-private theorem double_count {d : ℕ} (s : Finset (Row (d+1))) :
+private theorem double_count {d : ℕ} (s : Finset (Row (d + 1))) :
     (∑ p : Fin 5, (part s p).card) = s.card * 2 := by
   calc
     _ = ∑ p : Fin 5, ∑ u ∈ s, if inPattern p (u 0) then 1 else 0 := by
@@ -124,7 +124,7 @@ private theorem empty_bound (s : Finset (Row 0)) : s.card ≤ 1 := by
 
 private theorem step_bound {d k : ℕ}
     (b : ∀ t : Finset (Row d), GoodRows t → t.card ≤ k)
-    (s : Finset (Row (d+1))) (h : GoodRows s) : s.card * 2 ≤ 5 * k := by
+    (s : Finset (Row (d + 1))) (h : GoodRows s) : s.card * 2 ≤ 5 * k := by
   rw [← double_count]
   calc
     _ ≤ ∑ _ : Fin 5, k := by
@@ -176,6 +176,7 @@ private def swapLetter (x : Fin 8) : Fin 8 :=
   | 4 => 6 | 5 => 7 | 6 => 4 | _ => 5
 
 set_option maxHeartbeats 1500000 in
+-- Check both directional flags for each of the 256 local cases.
 private theorem flip_local : ∀ (f : Fin 4) (u v : Fin 8),
     silent (flipLetter f u) (flipLetter f v) = silent u v ∧
     mismatch (flipLetter f u) (flipLetter f v) = mismatch u v := by
@@ -425,14 +426,14 @@ private theorem enumerate_complete (k : ℕ) (xs : List (Row 2)) (s : Finset (Ro
       intro x hx y hy hxy
       exact good x (Finset.mem_erase.mp hx).2 y (Finset.mem_erase.mp hy).2 hxy
     have ce : (s.erase a).card = k := by
-      rw [Finset.card_erase_of_mem ha] <;> omega
+      rw [Finset.card_erase_of_mem ha]; omega
     have inside : ∀ u ∈ s.erase a, u ∈ l.filter (edge2 a) := by
       intro u hu
       obtain ⟨hne,hm⟩ := Finset.mem_erase.mp hu
       exact List.mem_filter.mpr ⟨hafter u hm hne, (edge2_spec _ _).mpr (good a ha u hm hne.symm)⟩
     obtain ⟨ys,hys,hy⟩ := ih _ _ ge ce inside
     refine ⟨a :: ys, ?_, ?_⟩
-    · rw [enumerate, if_neg (by omega)]
+    · rw [enumerate, ite_eq_right (by omega)]
       exact List.mem_flatMap.mpr ⟨(a,l),hfirst,List.mem_map.mpr ⟨ys,hys,rfl⟩⟩
     · rw [List.toFinset_cons, hy, Finset.insert_erase ha]
 
@@ -542,6 +543,7 @@ private def combine (a b : Fin 4) (e : Bool) : Fin 4 :=
   ⟨(a.val ^^^ k) % 4, Nat.mod_lt _ (by decide)⟩
 
 set_option maxHeartbeats 2000000 in
+-- Verify the composite of two flips and two player permutations on all eight symbols.
 private theorem combine_ok : ∀ (a b : Fin 4) (e d : Bool) (x : Fin 8),
     renameLetter (combine a b e) (if d then !e else e) x =
     renameLetter b d (renameLetter a e x) := by
@@ -599,7 +601,7 @@ private theorem anchored_sound (ok : orbitCheck = true) (s : Finset (Row 2))
   have cr : r.card = 3 := by
     have hm : y ∈ s.erase anchor := Finset.mem_erase.mpr ⟨ne,hy⟩
     unfold r
-    rw [Finset.card_erase_of_mem hm, Finset.card_erase_of_mem ha] <;> omega
+    rw [Finset.card_erase_of_mem hm, Finset.card_erase_of_mem ha]; omega
   have inc : ∀ z ∈ r, z ∈ adjacent.filter (edge2 y) := by
     intro z hz
     obtain ⟨nzy,hm⟩ := Finset.mem_erase.mp hz
@@ -697,15 +699,16 @@ private theorem normalized_seed {s : Finset (Row 3)} (h : GoodRows s)
   have project : (standard assignment).toFinset.image (fun u => u 1) =
       ({0,2,4,5,7} : Finset (Fin 8)) := by
     simp only [standard, List.toFinset_cons, List.toFinset_nil, Finset.image_insert,
-      Finset.image_empty] <;> rfl
+      Finset.image_empty]; rfl
   have five : 5 ≤ (standard assignment).toFinset.card := by
     calc
       5 = ((standard assignment).toFinset.image (fun u => u 1)).card := by
-        rw [project] <;> decide
+        rw [project]; decide
       _ ≤ _ := Finset.card_image_le
   exact (Finset.eq_of_subset_of_card_le sub (left.le.trans five)).symm
 
 set_option maxHeartbeats 8000000 in
+-- Reduce the anchored enumeration and its normalization witnesses in the kernel.
 private theorem orbit_checked : orbitCheck = true := by decide +kernel
 
 end Orbit
@@ -761,10 +764,12 @@ private def test27 (a : Fin 8) : Bool :=
       residual a b c d
 
 set_option maxHeartbeats 16000000 in
+-- Test the 4096 ordered tail pairs for first letters one and five.
 private theorem checked15 (a : Fin 8) : test15 a = true := by
   fin_cases a <;> decide +kernel
 
 set_option maxHeartbeats 16000000 in
+-- For two and seven the kernel also checks the residual triples for surviving pairs.
 private theorem checked27 (a : Fin 8) : test27 a = true := by
   fin_cases a <;> decide +kernel
 
@@ -845,7 +850,7 @@ private theorem projects {t : Finset (Row 3)} (ho : Outside t) (hl : LinkedRows 
       ⟨p, hp, hq⟩ | ⟨h, k⟩ | ⟨h, k⟩ | ⟨h, k⟩ | ⟨h, k⟩
     · unfold linked at uv
       exact compatible_tail (u := u) (v := v) hp hq
-        ((edge3_spec u v).mp (Bool.and_eq_true.mp uv).1)
+        ((edge3_spec u v).mp (Bool.and_eq_true_iff.mp uv).1)
     · exact tails15 h k uv
     · exact compatible_symm (tails15 k h (hl v hv u hu ne.symm))
     · by_contra bad
@@ -923,7 +928,7 @@ private theorem linked_outside {s : Finset (Row 3)} {a : Fin 5 → Fin 8}
   obtain ⟨us, un⟩ := Finset.mem_sdiff.mp hu
   obtain ⟨vs, vn⟩ := Finset.mem_sdiff.mp hv
   unfold linked
-  refine Bool.and_eq_true.mpr ⟨(edge3_spec _ _).mpr (hs u us v vs ne), ?_⟩
+  refine Bool.and_eq_true_iff.mpr ⟨(edge3_spec _ _).mpr (hs u us v vs ne), ?_⟩
   apply List.all_eq_true.mpr
   intro f hf
   obtain ⟨p, hp', hm⟩ := seed_for ha f hf
@@ -934,7 +939,7 @@ private theorem linked_outside {s : Finset (Row 3)} {a : Fin 5 → Fin 8}
   have ws := (Finset.mem_filter.mp hw).1
   have uw : u ≠ w := fun e => un (e.symm ▸ hw)
   have vw : v ≠ w := fun e => vn (e.symm ▸ hw)
-  exact List.any_eq_true.mpr ⟨p, hp', Bool.and_eq_true.mpr
+  exact List.any_eq_true.mpr ⟨p, hp', Bool.and_eq_true_iff.mpr
     ⟨(edge3_spec _ _).mpr (hs u us w ws uw), (edge3_spec _ _).mpr (hs v vs w ws vw)⟩⟩
 
 end PairBound
