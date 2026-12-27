@@ -4,7 +4,7 @@
    mirror-E: none(waiver:fixed-machine-source-simulation)
    anchors: []
    utility: none
-   digest: The fixed six-state word program returns the numerical partial value through its complete tape. -/
+   digest: Every six-state word or circuit halt bounds the first source budget for its complete payload and numerical value. -/
 
 import D5.S0.Computability.WordNetwork.BiTagMacroSimulation
 import D5.S0.Computability.WordNetwork.BiTagUniversalReduction
@@ -83,62 +83,156 @@ private theorem source_execute_read {p : PartrecCode} {x fuel value : Nat}
       rw [execute, emitted] at run
       cases run
 
-/-- The actual six-state table with the original loader returns exactly
-the numerical results of the independently sourced partial interpreter. -/
-theorem word_value_iff (p : PartrecCode) (x value : Nat) :
-    value ∈ p.eval x ↔
-    ∃ ticks tape, run (compile biTagReference (by decide)) ticks (initialConfig p x) =
+/-- Count the first successful source budget, including its terminal call.
+Every continuing call consumes a positive machine prefix before the next
+synchronized configuration. -/
+private theorem source_cutoff {q n : Nat} (p : BiTagInput.Input q (n + 2))
+    (c : Complexity.Config biTagReference) (sync : BiTagPhases.Synchronized p c)
+    (ticks fuel : Nat) (word : BiTagClockwise.TagWord q (n + 2))
+    (returned : Complexity.run biTagReference ticks c ≠ none)
+    (raw : runSource sourceStep fuel p = some word) :
+    ∃ b, 0 < b ∧ b ≤ ticks ∧ ∀ k, runSource sourceStep k p =
+      if k < b then none else some word := by
+  induction fuel generalizing p c ticks with
+  | zero => cases raw
+  | succ fuel ih =>
+    cases step : sourceStep p with
+    | inl terminal =>
+      have positive : 0 < ticks := by
+        cases ticks with
+        | zero => exact (returned rfl).elim
+        | succ t => exact Nat.succ_pos t
+      have equal : terminal = word := by
+        simpa only [runSource, step, Option.some.injEq] using raw
+      refine ⟨1, Nat.zero_lt_one, positive, ?_⟩
+      intro k
+      cases k with
+      | zero => rfl
+      | succ k =>
+        rw [if_neg (show ¬ k + 1 < 1 by omega)]
+        simp only [runSource, step, equal]
+    | inr next =>
+      obtain ⟨d, after, positive, moved, aligned, beforeStop⟩ :=
+        BiTagMacroSimulation.source_continuation p next c (by omega) step sync
+      have past : d < ticks := Nat.lt_of_not_ge fun h => returned (beforeStop ticks h)
+      have suffix : Complexity.run biTagReference (ticks - d) after ≠ none := by
+        rw [← TerminalOnlyObstruction.run_after_moves (ticks - d) moved,
+          Nat.add_sub_of_le past.le]
+        exact returned
+      have rest : runSource sourceStep fuel next = some word := by
+        simpa only [runSource, step] using raw
+      obtain ⟨b, _, bounded, profile⟩ := ih next after aligned (ticks - d) suffix rest
+      refine ⟨b + 1, Nat.succ_pos b, by omega, ?_⟩
+      intro k
+      cases k with
+      | zero => simp only [runSource, Nat.zero_lt_succ, if_true]
+      | succ k => simp only [runSource, step, profile, Nat.succ_lt_succ_iff]
+
+/-- For either implementation a halt fixes the earliest successful source
+budget and the entire output from that budget on. The terminal decoder
+receives only the returned word tape. -/
+private theorem loaded_halt (p : PartrecCode) (x : Nat) :
+    ∀ (ticks : Nat) (decision : Bool) (tape : Tape),
+      (run (compile biTagReference (by decide)) ticks (initialConfig p x) =
+          some (.inr (decision, tape)) ∨
+        CircuitTick.circuitRun ticks (initialConfig p x) = some (.inr (decision, tape))) →
+      decision = true ∧ ∃ value, readValue tape = some value ∧ value ∈ p.eval x ∧
+        ∃ b tag letters out, 0 < b ∧ b ≤ ticks ∧
+          BiTagTerminalReadout.decodeWords sourceLetters (sourceControl + 2) tape =
+            some (tag, letters) ∧ readNumbered out = some value ∧
+          ∀ k, (runSource sourceStep k (translate p x) =
+            if k < b then none else some ([], tag, letters)) ∧
+            (execute k p x = if k < b then none else some out) := by
+  intro ticks decision tape observed
+  have halted : run (compile biTagReference (by decide)) ticks (initialConfig p x) =
+      some (.inr (decision, tape)) := by
+    rcases observed with ran | ran
+    · exact ran
+    · rw [CircuitTick.circuitRun_eq_run] at ran
+      exact ran
+  have returned : Complexity.run biTagReference ticks (load (translate p x)) ≠ none := by
+    intro exhausted
+    unfold initialConfig at halted
+    rw [run_encode, exhausted] at halted
+    cases halted
+  obtain ⟨accepted, fuel, tag, letters, raw, decoded⟩ :=
+    encoded_halt_payload (translate p x) ticks decision tape halted
+  obtain ⟨b, positive, bounded, profile⟩ :=
+    source_cutoff _ _ (BiTagPhases.load_synchronized (translate p x)) ticks fuel _ returned raw
+  have first := profile b
+  rw [if_neg (Nat.lt_irrefl b)] at first
+  obtain ⟨out, value, executed, read⟩ :=
+    source_halt_yields_value p x b ([], tag, letters) first
+  have observedValue : readValue tape = some value := by
+    rw [readValue, decoded, Option.bind_some]
+    exact (source_payload_read first).mpr ⟨out, executed, read⟩
+  refine ⟨accepted, value, observedValue, (source_value_iff p x value).mpr
+    ⟨b, out, executed, read⟩, b, tag, letters, out, positive, bounded, decoded, read, ?_⟩
+  intro k
+  refine ⟨profile k, ?_⟩
+  rw [execute, profile k]
+  split
+  · rfl
+  · rw [execute, first] at executed
+    exact executed
+
+/-- Each halt of the original word program or its circuit has a true
+decision and yields the actual partial value. Its least source budget
+counts the last source step and is bounded by the supplied machine ticks.
+The value equivalences use arbitrary finite budgets. At each common tick
+budget the two implementations agree on the complete result. -/
+theorem word_halt_value (p : PartrecCode) (x : Nat) :
+    (∀ (ticks : Nat) (decision : Bool) (tape : Tape),
+      (run (compile biTagReference (by decide)) ticks (initialConfig p x) =
+          some (.inr (decision, tape)) ∨
+        CircuitTick.circuitRun ticks (initialConfig p x) = some (.inr (decision, tape))) →
+      decision = true ∧ ∃ value, readValue tape = some value ∧ value ∈ p.eval x ∧
+        ∃ b tag letters out, 0 < b ∧ b ≤ ticks ∧
+          BiTagTerminalReadout.decodeWords sourceLetters (sourceControl + 2) tape =
+            some (tag, letters) ∧ readNumbered out = some value ∧
+          ∀ k, (runSource sourceStep k (translate p x) =
+            if k < b then none else some ([], tag, letters)) ∧
+            (execute k p x = if k < b then none else some out)) ∧
+    (∀ value, value ∈ p.eval x ↔
+      ∃ ticks tape, run (compile biTagReference (by decide)) ticks (initialConfig p x) =
+        some (.inr (true, tape)) ∧ readValue tape = some value) ∧
+    ((p.eval x).Dom ↔ ∃ ticks decision tape,
+      run (compile biTagReference (by decide)) ticks (initialConfig p x) =
+        some (.inr (decision, tape))) ∧
+    (∀ ticks, CircuitTick.circuitRun ticks (initialConfig p x) =
+      run (compile biTagReference (by decide)) ticks (initialConfig p x)) ∧
+    (∀ value, value ∈ p.eval x ↔
+      ∃ ticks tape, CircuitTick.circuitRun ticks (initialConfig p x) =
+        some (.inr (true, tape)) ∧ readValue tape = some value) := by
+  have sound := loaded_halt p x
+  have table : ∀ value, value ∈ p.eval x ↔
+      ∃ ticks tape, run (compile biTagReference (by decide)) ticks (initialConfig p x) =
         some (.inr (true, tape)) ∧ readValue tape = some value := by
-  constructor
-  · intro computed
-    obtain ⟨fuel, sourceTape, executed, read⟩ := (source_value_iff p x value).mp computed
-    obtain ⟨tag, letters, source, observation⟩ := source_execute_read executed read
-    obtain ⟨ticks, tape, halted, decoded⟩ :=
-      (encoded_load_observation_iff (translate p x) tag letters).mp ⟨fuel, source⟩
-    exact ⟨ticks, tape, halted, by rw [readValue, decoded, Option.bind_some]; exact observation⟩
-  · rintro ⟨ticks, tape, halted, read⟩
-    obtain ⟨_, fuel, tag, letters, source, decoded⟩ :=
-      encoded_halt_payload (translate p x) ticks true tape halted
-    rw [readValue, decoded, Option.bind_some] at read
-    obtain ⟨out, executed, observation⟩ := (source_payload_read source).mp read
-    exact (source_value_iff p x value).mpr ⟨fuel, out, executed, observation⟩
-
-/-- A physical halt always yields a value in the original partial
-computation. Exhaustion and failure cannot give such a halt. -/
-theorem word_halt_value (p : PartrecCode) (x ticks : Nat) (decision : Bool) (tape : Tape)
-    (runWord : run (compile biTagReference (by decide)) ticks (initialConfig p x) =
-      some (.inr (decision, tape))) :
-    decision = true ∧ ∃ value, value ∈ p.eval x ∧ readValue tape = some value := by
-  obtain ⟨trueHalt, fuel, tag, letters, raw, decoded⟩ :=
-    encoded_halt_payload (translate p x) ticks decision tape runWord
-  obtain ⟨out, value, executed, observation⟩ :=
-    source_halt_yields_value p x fuel ([], tag, letters) raw
-  refine ⟨trueHalt, value, (source_value_iff p x value).mpr ⟨fuel, out, executed, observation⟩, ?_⟩
-  rw [readValue, decoded, Option.bind_some]
-  exact (source_payload_read raw).mpr ⟨out, executed, observation⟩
-
-/-- The two computations agree on whether they halt. The physical side
-quantifies over every returned tape without conditioning on its decoder. -/
-theorem word_terminates_iff (p : PartrecCode) (x : Nat) :
-    (p.eval x).Dom ↔
-    ∃ ticks decision tape, run (compile biTagReference (by decide)) ticks (initialConfig p x) =
-        some (.inr (decision, tape)) := by
-  rw [Part.dom_iff_mem]
-  constructor
-  · rintro ⟨value, computed⟩
-    obtain ⟨ticks, tape, halted, _⟩ := (word_value_iff p x value).mp computed
-    exact ⟨ticks, true, tape, halted⟩
-  · rintro ⟨ticks, decision, tape, halted⟩
-    obtain ⟨_, value, computed, _⟩ := word_halt_value p x ticks decision tape halted
-    exact ⟨value, computed⟩
-
-/-- Replacing instruction selection by the fixed shared-exchange circuit
-preserves the same complete-tape numerical observation. -/
-theorem circuit_value_iff (p : PartrecCode) (x value : Nat) :
-    value ∈ p.eval x ↔
-    ∃ ticks tape, CircuitTick.circuitRun ticks (initialConfig p x) =
-        some (.inr (true, tape)) ∧ readValue tape = some value := by
-  simp only [CircuitTick.circuitRun_eq_run]
-  exact word_value_iff p x value
+    intro value
+    constructor
+    · intro computed
+      obtain ⟨fuel, sourceTape, executed, read⟩ := (source_value_iff p x value).mp computed
+      obtain ⟨tag, letters, source, observation⟩ := source_execute_read executed read
+      obtain ⟨ticks, tape, halted, decoded⟩ :=
+        (encoded_load_observation_iff (translate p x) tag letters).mp ⟨fuel, source⟩
+      exact ⟨ticks, tape, halted, by rw [readValue, decoded, Option.bind_some]; exact observation⟩
+    · rintro ⟨ticks, tape, halted, read⟩
+      obtain ⟨_, y, actual, computed, _⟩ := sound ticks true tape (.inl halted)
+      exact Option.some.inj (actual.symm.trans read) ▸ computed
+  have agree : ∀ ticks, CircuitTick.circuitRun ticks (initialConfig p x) =
+      run (compile biTagReference (by decide)) ticks (initialConfig p x) :=
+    fun ticks => CircuitTick.circuitRun_eq_run ticks (initialConfig p x)
+  refine ⟨sound, table, ?_, agree, ?_⟩
+  · rw [Part.dom_iff_mem]
+    constructor
+    · rintro ⟨value, computed⟩
+      obtain ⟨ticks, tape, halted, _⟩ := (table value).mp computed
+      exact ⟨ticks, true, tape, halted⟩
+    · rintro ⟨ticks, decision, tape, halted⟩
+      obtain ⟨_, value, _, computed, _⟩ := sound ticks decision tape (.inl halted)
+      exact ⟨value, computed⟩
+  · intro value
+    simp only [agree]
+    exact table value
 
 end D5.S3.Quantum.Algebra.AffineWalsh.BiTagSixStateUniversal
