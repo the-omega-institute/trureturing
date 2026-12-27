@@ -24,9 +24,11 @@ internal sealed class TypedSKSharedPassDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For every context and term, a selected successor "
-                    + "has a positive instruction count. Subtracting that count from "
-                    + "any fuel gives the remaining observation on the exact successor "
-                    + "input. A normal term has a positive threshold for returning its "
+                    + "has a positive instruction count. The actual stack controller "
+                    + "returns to its entry state with the exact successor frame in "
+                    + "that many steps. Subtracting that count from any fuel gives the "
+                    + "remaining observation on that frame. A normal term has a positive "
+                    + "threshold for returning its "
                     + "original encoding. For each well-typed term the strategy reaches "
                     + "a normal form of the same type. The machine returns its full "
                     + "context and term encoding on register zero with the other "

@@ -49,73 +49,135 @@ private structure Bridge (m : Machine) where
   embed : Registers m.stacks → Registers 4
   dst : Fin 305
   read : ∀ r i, embed r (index i) = r i
-  write : ∀ r i v, set (embed r) (index i) v = embed (set r i v)
+  write : ∀ r i v, Complexity.StackMachine.set (embed r) (index i) v =
+    embed (Complexity.StackMachine.set r i v)
   code : ∀ q, mapped loc index dst (m.code q) (machine.code (loc q))
+
+open TypedSKSharedRoot (Position tick follow)
+
+private def Relay (start last : Position) (n : Nat) : Prop :=
+  follow n start = some last ∧ ∀ fuel,
+    atState start.1 start.2 fuel = atState last.1 last.2 (fuel - n)
+
+private theorem popTick {q e z o : Fin 305} {j : Fin 5}
+    (op : machine.code q = .pop j e z o) (r : Registers 4) :
+    tick (q, r) = some (branch (r j) e z o, Complexity.StackMachine.set r j (r j).tail) := by
+  simp only [tick, op] <;> rfl
+
+private theorem pushTick {q dst : Fin 305} {j : Fin 5} {b : Bool}
+    (op : machine.code q = .push j b dst) (r : Registers 4) :
+    tick (q, r) = some (dst, Complexity.StackMachine.set r j (b :: r j)) := by
+  simp only [tick, op] <;> rfl
+
+private theorem gotoTick {q dst : Fin 305} (op : machine.code q = .goto dst) (r : Registers 4) :
+    tick (q, r) = some (dst, r) := by
+  simp only [tick, op] <;> rfl
+
+private theorem runTick {p q : Position} (step : tick p = some q) (fuel : Nat) :
+    atState p.1 p.2 fuel = atState q.1 q.2 (fuel - 1) := by
+  cases fuel with
+  | zero => simp only [atState, Nat.zero_sub, run]
+  | succ fuel =>
+    unfold atState
+    rw [Nat.succ_sub_one, run]
+    unfold tick at step
+    cases hc : machine.code p.1 <;> simp only [hc] at step ⊢
+    all_goals cases step
+    all_goals rfl
+
+private theorem relayStep {p q last : Position} {n : Nat} (step : tick p = some q)
+    (rest : Relay q last n) : Relay p last (n + 1) := by
+  refine ⟨?_, ?_⟩
+  · rw [follow, step]
+    exact rest.1
+  · intro fuel
+    exact (runTick step fuel).trans ((rest.2 (fuel - 1)).trans
+      (congrArg (atState last.1 last.2) (by omega)))
 
 private theorem relay {m : Machine} (bridge : Bridge m) (c : Config m)
     (n : Nat) (out : Registers m.stacks)
     (done : run m n c = some (true, out))
-    (short : ∀ k, k < n → run m k c = none) (fuel : Nat) :
-    atState (bridge.loc c.state) (bridge.embed c.registers) fuel =
-      atState bridge.dst (bridge.embed out) (fuel - n) := by
-  induction n generalizing c fuel with
+    (short : ∀ k, k < n → run m k c = none) :
+    Relay (bridge.loc c.state, bridge.embed c.registers)
+      (bridge.dst, bridge.embed out) n := by
+  induction n generalizing c with
   | zero => cases done
   | succ n ih =>
-    cases fuel with
-    | zero => rfl
-    | succ fuel =>
-      have op := bridge.code c.state
-      have advanceStep (next : Config m) (step : ∀ k, run m (k + 1) c = run m k next) :
-          atState (bridge.loc next.state) (bridge.embed next.registers) fuel =
-            atState bridge.dst (bridge.embed out) (fuel - n) := by
-        apply ih next
-        · rw [← step]
-          exact done
-        · intro k hk
-          rw [← step]
-          exact short _ (by omega)
-      cases hc : m.code c.state with
-      | halt b =>
-        have eq : (b, c.registers) = (true, out) := by simpa [run, hc] using done
-        cases eq
-        have hn : n = 0 := by
-          by_cases ne : n = 0
-          · exact ne
-          · have bad := short 1 (by omega)
-            simp [run, hc] at bad
-        subst n
-        simp only [hc, mapped] at op
-        simp only [atState, run, op, Nat.succ_sub_succ_eq_sub, Nat.sub_zero]
-      | goto q =>
-        simp only [hc, mapped] at op
-        simp only [atState, run, op, Nat.succ_sub_succ_eq_sub]
-        exact advanceStep ⟨q, c.registers⟩ (by intro k; simp only [run, hc])
-      | push j b q =>
-        simp only [hc, mapped] at op
-        simp only [atState, run, op, bridge.read, bridge.write, Nat.succ_sub_succ_eq_sub]
-        exact advanceStep ⟨q, set c.registers j (b :: c.registers j)⟩
+    have op := bridge.code c.state
+    have advanceStep (next : Config m) (step : ∀ k, run m (k + 1) c = run m k next) :
+        Relay (bridge.loc next.state, bridge.embed next.registers)
+          (bridge.dst, bridge.embed out) n := by
+      apply ih next
+      · rw [← step]
+        exact done
+      · intro k hk
+        rw [← step]
+        exact short _ (by omega)
+    cases hc : m.code c.state with
+    | halt b =>
+      have eq : (b, c.registers) = (true, out) := by simpa [run, hc] using done
+      cases eq
+      have hn : n = 0 := by
+        by_cases ne : n = 0
+        · exact ne
+        · have bad := short 1 (by omega)
+          simp [run, hc] at bad
+      subst n
+      simp only [hc, mapped] at op
+      refine relayStep (q := (bridge.dst, bridge.embed c.registers)) ?_ ?_
+      · exact gotoTick op (bridge.embed c.registers)
+      · exact ⟨rfl, fun k => by simp only [Nat.sub_zero]⟩
+    | goto q =>
+      simp only [hc, mapped] at op
+      refine relayStep (q := (bridge.loc q, bridge.embed c.registers)) ?_ ?_
+      · exact gotoTick op (bridge.embed c.registers)
+      · exact advanceStep ⟨q, c.registers⟩ (by intro k; simp only [run, hc])
+    | push j b q =>
+      simp only [hc, mapped] at op
+      refine relayStep (q := (bridge.loc q, bridge.embed (set c.registers j (b :: c.registers j))))
+        ?_ ?_
+      · calc
+          tick (bridge.loc c.state, bridge.embed c.registers) =
+              some (bridge.loc q, Complexity.StackMachine.set (bridge.embed c.registers)
+                (bridge.index j) (b :: bridge.embed c.registers (bridge.index j))) :=
+                  pushTick op (bridge.embed c.registers)
+          _ = _ := by rw [bridge.read, bridge.write]
+      · exact advanceStep ⟨q, set c.registers j (b :: c.registers j)⟩
           (by intro k; simp only [run, hc])
-      | pop j e z o =>
-        simp only [hc, mapped] at op
-        simp only [atState, run, op, bridge.read, bridge.write, Nat.succ_sub_succ_eq_sub,
-          ← Complexity.StackProgram.branch_map]
-        exact advanceStep ⟨branch (c.registers j) e z o, set c.registers j (c.registers j).tail⟩
+    | pop j e z o =>
+      simp only [hc, mapped] at op
+      refine relayStep (q := (bridge.loc (branch (c.registers j) e z o),
+        bridge.embed (set c.registers j (c.registers j).tail))) ?_ ?_
+      · calc
+          tick (bridge.loc c.state, bridge.embed c.registers) =
+              some (branch (bridge.embed c.registers (bridge.index j))
+                (bridge.loc e) (bridge.loc z) (bridge.loc o),
+                Complexity.StackMachine.set (bridge.embed c.registers) (bridge.index j)
+                  (bridge.embed c.registers (bridge.index j)).tail) :=
+                    popTick op (bridge.embed c.registers)
+          _ = _ := by rw [bridge.read, bridge.write, Complexity.StackProgram.branch_map]
+      · exact advanceStep ⟨branch (c.registers j) e z o, set c.registers j (c.registers j).tail⟩
           (by intro k; simp only [run, hc])
-      | peek j e z o =>
-        simp only [hc, mapped] at op
-        simp only [atState, run, op, bridge.read, Nat.succ_sub_succ_eq_sub,
-          ← Complexity.StackProgram.branch_map]
-        exact advanceStep ⟨branch (c.registers j) e z o, c.registers⟩
+    | peek j e z o =>
+      simp only [hc, mapped] at op
+      refine relayStep (q := (bridge.loc (branch (c.registers j) e z o), bridge.embed c.registers))
+        ?_ ?_
+      · calc
+          tick (bridge.loc c.state, bridge.embed c.registers) =
+              some (branch (bridge.embed c.registers (bridge.index j))
+                (bridge.loc e) (bridge.loc z) (bridge.loc o), bridge.embed c.registers) := by
+                  simp only [tick, op]
+          _ = _ := by rw [bridge.read, Complexity.StackProgram.branch_map]
+      · exact advanceStep ⟨branch (c.registers j) e z o, c.registers⟩
           (by intro k; simp only [run, hc])
 
 private theorem port {m : Machine} (bridge : Bridge m) (c : Config m)
     (n : Nat) (out : Registers m.stacks)
-    (h : ∀ fuel, run m fuel c = if n ≤ fuel then some (true, out) else none)
-    (fuel : Nat) :
-    atState (bridge.loc c.state) (bridge.embed c.registers) fuel =
-      atState bridge.dst (bridge.embed out) (fuel - n) :=
-  relay bridge c n out (by rw [h, if_pos (Nat.le_refl _)])
-    (by intro k hk; rw [h, if_neg (by omega)]) fuel
+    (h : ∀ fuel, run m fuel c = if n ≤ fuel then some (true, out) else none) :
+    Relay (bridge.loc c.state, bridge.embed c.registers)
+      (bridge.dst, bridge.embed out) n :=
+  relay bridge c n out (by rw [h, ite_eq_left (Nat.le_refl _)])
+    (by intro k hk; rw [h, ite_eq_right (by omega)])
 
 private def position (offset : Nat) {n : Nat} (q : Fin n) : Fin 305 :=
   ⟨(offset + q.val) % 305, Nat.mod_lt _ (by decide)⟩
@@ -134,8 +196,8 @@ private def scanBridge : Bridge traversal where
     have bound : q.val < 305 := by omega
     simp only [machine, position, Nat.zero_add, Nat.mod_eq_of_lt bound, dite_eq_left small, Fin.eta]
     cases h : traversal.code q with
-    | halt b => cases b <;> simp only [mapped, h] <;> first | trivial | rfl
-    | _ => simp only [mapped, h] <;> rfl
+    | halt b => cases b <;> simp only [mapped] <;> first | trivial | rfl
+    | _ => simp only [mapped] <;> rfl
 
 private def second : Bridge locate where
   loc := position 77
@@ -153,8 +215,8 @@ private def second : Bridge locate where
     simp only [machine, position, Nat.mod_eq_of_lt bound, dite_eq_right start, dite_eq_left last,
       Nat.add_sub_cancel_left, Fin.eta]
     cases h : locate.code q with
-    | halt b => cases b <;> simp only [mapped, h] <;> first | trivial | rfl
-    | _ => simp only [mapped, h] <;> rfl
+    | halt b => cases b <;> simp only [mapped] <;> first | trivial | rfl
+    | _ => simp only [mapped] <;> rfl
 
 private def widen (j : Fin 3) : Fin 5 := Fin.castLE (by decide) j
 
@@ -170,6 +232,19 @@ private theorem widenCases {P : Fin 3 → Prop} (j : Fin 3)
     · refine Fin.cases ?_ (fun x => Fin.elim0 x) l
       exact h₂
 
+private theorem slotCases {P : Fin 5 → Prop} (j : Fin 5)
+    (h₀ : P 0) (h₁ : P 1) (h₂ : P 2) (h₃ : P 3) (h₄ : P 4) : P j := by
+  refine Fin.cases ?_ (fun k => ?_) j
+  · exact h₀
+  refine Fin.cases ?_ (fun k => ?_) k
+  · exact h₁
+  refine Fin.cases ?_ (fun k => ?_) k
+  · exact h₂
+  refine Fin.cases ?_ (fun k => ?_) k
+  · exact h₃
+  refine Fin.cases ?_ (fun k => Fin.elim0 k) k
+  exact h₄
+
 private def third (flag : Bool) : Bridge turn where
   loc := position 267
   index := widen
@@ -182,12 +257,9 @@ private def third (flag : Bool) : Bridge turn where
     intro r j v
     funext i
     apply widenCases j
-    · change set (extend flag r) 0 v i = extend flag (set r 0 v) i
-      by_cases e : i = 0 <;> simp [extend, slots, set, e]
-    · change set (extend flag r) 1 v i = extend flag (set r 1 v) i
-      by_cases e : i = 1 <;> simp [extend, slots, set, e]
-    · change set (extend flag r) 2 v i = extend flag (set r 2 v) i
-      by_cases e : i = 2 <;> simp [extend, slots, set, e]
+    · apply slotCases i <;> rfl
+    · apply slotCases i <;> rfl
+    · apply slotCases i <;> rfl
   code := by
     intro q
     have small : q.val < 35 := q.isLt
@@ -197,131 +269,167 @@ private def third (flag : Bool) : Bridge turn where
     have h₃ : ¬ 267 + q.val < 267 := by omega
     have h₄ : 267 + q.val < 302 := by omega
     simp only [machine, position, Nat.mod_eq_of_lt bound, dite_eq_right h₁, dite_eq_right h₂,
-      if_neg h₃, dite_eq_left h₄, Nat.add_sub_cancel_left, Fin.eta]
+      ite_eq_right h₃, dite_eq_left h₄, Nat.add_sub_cancel_left, Fin.eta]
     cases h : turn.code q with
-    | halt b => cases b <;> simp only [mapped, h] <;> first | trivial | rfl
-    | _ => simp only [mapped, h] <;> rfl
+    | halt b => cases b <;> simp only [mapped] <;> first | trivial | rfl
+    | _ => simp only [mapped] <;> rfl
 
-private theorem firstRun (Γ : List Ty) (t : Term) (fuel : Nat) :
-    runInput machine fuel (encodeInput Γ t) =
-      atState 77 (TypedSKLocate.start (request Γ t)).registers (fuel - scanTime Γ t) := by
-  have h := (frame_run Γ t).1
-  exact port scanBridge (initial traversal (encodeInput Γ t)) (scanTime Γ t)
-    (TypedSKLocate.start (request Γ t)).registers h fuel
+private theorem firstScan (Γ : List Ty) (t : Term) :
+    Relay (0, (initial machine (encodeInput Γ t)).registers)
+      (77, (TypedSKLocate.start (request Γ t)).registers) (scanTime Γ t) :=
+  port scanBridge (initial traversal (encodeInput Γ t)) (scanTime Γ t)
+    (TypedSKLocate.start (request Γ t)).registers (frame_run Γ t).1
 
-private theorem secondRun (Γ : List Ty) (t : Term) (n : Nat) (r : Registers 4)
-    (h : ∀ fuel, (observe Γ t).position fuel = if n ≤ fuel then some (true, r) else none)
-    (fuel : Nat) :
-    atState 77 (TypedSKLocate.start (request Γ t)).registers fuel =
-      atState 129 r (fuel - n) :=
-  port second (TypedSKLocate.start (request Γ t)) n r h fuel
+private theorem locateRedex (Γ : List Ty) (t : Term) (n : Nat) (r : Registers 4)
+    (h : ∀ fuel, (observe Γ t).position fuel = if n ≤ fuel then some (true, r) else none) :
+    Relay (77, (TypedSKLocate.start (request Γ t)).registers) (129, r) n :=
+  port second (TypedSKLocate.start (request Γ t)) n r h
 
-private theorem thirdRun (Γ : List Ty) (t : Term) (flag : Bool) (fuel : Nat) :
-    atState 267 (slots (reversed Γ t) [] [] [flag] []) fuel =
-      atState 302 (slots (encodeInput Γ t) [] [] [flag] []) (fuel - restoreTime Γ t) := by
-  have h := (frame_run Γ t).2.2
-  exact port (third flag) (initial turn (reversed Γ t)) (restoreTime Γ t)
-    (TypedSKTokenTurn.slots (encodeInput Γ t) [] []) h fuel
+private theorem turnFrame (Γ : List Ty) (t : Term) (flag : Bool) :
+    Relay (267, slots (reversed Γ t) [] [] [flag] [])
+      (302, slots (encodeInput Γ t) [] [] [flag] []) (restoreTime Γ t) :=
+  port (third flag) (initial turn (reversed Γ t)) (restoreTime Γ t)
+    (TypedSKTokenTurn.slots (encodeInput Γ t) [] []) (frame_run Γ t).2.2
 
+private theorem appendPath {p q r : Position} {n m : Nat}
+    (h : follow n p = some q) (g : follow m q = some r) :
+    follow (n + m) p = some r := by
+  induction n generalizing p with
+  | zero =>
+    have eq : p = q := Option.some.inj h
+    subst p
+    simpa only [Nat.zero_add] using g
+  | succ n ih =>
+    cases ht : tick p with
+    | none => simp [follow, ht] at h
+    | some p' =>
+      rw [follow, ht] at h
+      rw [Nat.succ_add, follow, ht]
+      exact ih h
 
-private def atBits (q : Fin 305) (src out labels actions tmp : Word) (fuel : Nat) :=
-  run machine fuel ⟨q, slots src out labels actions tmp⟩
-
-private theorem get0 (src out labels actions tmp : Word) : slots src out labels actions tmp 0 = src := rfl
+private def atBits (q : Fin 305) (src out labels actions tmp : Word) (fuel : Nat) : Observation :=
+  atState q (slots src out labels actions tmp) fuel
 
 private theorem set0 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 0 w = slots w out labels actions tmp := by
   funext j
-  by_cases h : j = 0 <;> simp [slots, set, h]
-
-private theorem get1 (src out labels actions tmp : Word) : slots src out labels actions tmp 1 = out := rfl
+  apply slotCases j <;> rfl
 
 private theorem set1 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 1 w = slots src w labels actions tmp := by
   funext j
-  by_cases h : j = 1 <;> simp [slots, set, h]
-
-private theorem get2 (src out labels actions tmp : Word) : slots src out labels actions tmp 2 = labels := rfl
+  apply slotCases j <;> rfl
 
 private theorem set2 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 2 w = slots src out w actions tmp := by
   funext j
-  by_cases h : j = 2 <;> simp [slots, set, h]
-
-private theorem get3 (src out labels actions tmp : Word) : slots src out labels actions tmp 3 = actions := rfl
+  apply slotCases j <;> rfl
 
 private theorem set3 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 3 w = slots src out labels w tmp := by
   funext j
-  by_cases h : j = 3 <;> simp [slots, set, h]
-
-private theorem get4 (src out labels actions tmp : Word) : slots src out labels actions tmp 4 = tmp := rfl
+  apply slotCases j <;> rfl
 
 private theorem set4 (src out labels actions tmp w : Word) :
     set (slots src out labels actions tmp) 4 w = slots src out labels actions w := by
   funext j
-  by_cases h : j = 4 <;> simp [slots, set, h]
+  apply slotCases j <;> rfl
 
 private theorem pop1 (q e z o : Fin 305) (op : machine.code q = .pop 1 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel =
       atBits (branch out e z o) src (out.tail) labels actions tmp (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get1, set1, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (branch out e z o, slots src (out.tail) labels actions tmp)) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (branch out e z o, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 1 out.tail) :=
+          popTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (branch out e z o, r))
+      (set1 src out labels actions tmp out.tail)
 
 
 private theorem pop2 (q e z o : Fin 305) (op : machine.code q = .pop 2 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel =
       atBits (branch labels e z o) src out (labels.tail) actions tmp (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get2, set2, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (branch labels e z o, slots src out (labels.tail) actions tmp)) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (branch labels e z o, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 2 labels.tail) :=
+          popTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (branch labels e z o, r))
+      (set2 src out labels actions tmp labels.tail)
 
 private theorem pop3 (q e z o : Fin 305) (op : machine.code q = .pop 3 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel =
       atBits (branch actions e z o) src out labels (actions.tail) tmp (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get3, set3, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (branch actions e z o, slots src out labels (actions.tail) tmp)) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (branch actions e z o, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 3 actions.tail) :=
+          popTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (branch actions e z o, r))
+      (set3 src out labels actions tmp actions.tail)
 
 private theorem pop4 (q e z o : Fin 305) (op : machine.code q = .pop 4 e z o)
     (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel =
       atBits (branch tmp e z o) src out labels actions (tmp.tail) (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get4, set4, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (branch tmp e z o, slots src out labels actions (tmp.tail))) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (branch tmp e z o, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 4 tmp.tail) :=
+          popTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (branch tmp e z o, r))
+      (set4 src out labels actions tmp tmp.tail)
 
 private theorem push0 (q : Fin 305) (bit : Bool) (next : Fin 305)
     (op : machine.code q = .push 0 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel = atBits next (bit :: src) out labels actions tmp (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get0, set0, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (next, slots (bit :: src) out labels actions tmp)) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (next, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 0 (bit :: src)) :=
+          pushTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (next, r))
+      (set0 src out labels actions tmp (bit :: src))
 
 private theorem push3 (q : Fin 305) (bit : Bool) (next : Fin 305)
     (op : machine.code q = .push 3 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel = atBits next src out labels (bit :: actions) tmp (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get3, set3, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (next, slots src out labels (bit :: actions) tmp)) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (next, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 3 (bit :: actions)) :=
+          pushTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (next, r))
+      (set3 src out labels actions tmp (bit :: actions))
 
 private theorem push4 (q : Fin 305) (bit : Bool) (next : Fin 305)
     (op : machine.code q = .push 4 bit next) (src out labels actions tmp : Word) (fuel : Nat) :
     atBits q src out labels actions tmp fuel = atBits next src out labels actions (bit :: tmp) (fuel - 1) := by
-  cases fuel with
-  | zero => rfl
-  | succ n =>
-    simp only [atBits, run, op, get4, set4, Nat.succ_sub_one] <;> rfl
+  refine runTick (p := (q, slots src out labels actions tmp))
+    (q := (next, slots src out labels actions (bit :: tmp))) ?_ fuel
+  calc
+    tick (q, slots src out labels actions tmp) =
+      some (next, Complexity.StackMachine.set
+        (slots src out labels actions tmp) 4 (bit :: tmp)) :=
+          pushTick op (slots src out labels actions tmp)
+    _ = _ := congrArg (fun r : Registers 4 => some (next, r))
+      (set4 src out labels actions tmp (bit :: tmp))
 private theorem clear3 (q next : Fin 305) (op : machine.code q = .pop 3 next q q)
     (src out actions : Word) (fuel : Nat) :
     atBits q src out [] actions [] fuel =
@@ -390,10 +498,7 @@ private theorem normal (word head actions : Word) (fuel : Nat) :
   simp only [branch, List.tail_cons, clear2 84 85 rfl, clear3 85 87 rfl]
   have jump (n : Nat) : atBits 87 word [] [] [] [] n =
       atBits 265 word [] [] [] [] (n - 1) := by
-    cases n with
-    | zero => rfl
-    | succ n =>
-      simp only [atBits, run, show machine.code 87 = .goto 265 from rfl, Nat.succ_sub_one] <;> rfl
+    exact runTick (gotoTick (show machine.code 87 = .goto 265 from rfl) (slots word [] [] [] [])) n
   rw [jump]
   simp only [normalTime, Nat.sub_sub, Nat.add_assoc]
 
@@ -426,33 +531,65 @@ private theorem restore (Γ : List Ty) (t : Term) (q : Fin 305) (flag : Bool)
   change atBits q (reversed Γ t) [] [] [] [] fuel = _
   rw [push3 q flag 267 op]
   change atState 267 (slots (reversed Γ t) [] [] [flag] []) (fuel - 1) = _
-  rw [thirdRun]
+  rw [(turnFrame Γ t flag).2]
   change atBits 302 (encodeInput Γ t) [] [] [flag] [] (fuel - 1 - restoreTime Γ t) = _
   rw [pop3 302 304 303 0 rfl]
   cases flag <;> simp [branch, Nat.sub_sub, atBits, atState, Nat.add_assoc]
+
+private theorem haltAt (q : Fin 305) (r : Registers 4) (n : Nat)
+    (op : machine.code q = .halt true) : atState q r (n + 1) = some (true, r) := by
+  simp only [atState, run, op] <;> rfl
 
 private theorem finish (word : Word) (fuel : Nat) :
     atState 303 (slots word [] [] [] []) fuel =
       if 1 ≤ fuel then some (true, slots word [] [] [] []) else none := by
   cases fuel with
   | zero => rfl
-  | succ n => simp [atState, run, show machine.code 303 = .halt true from rfl]
+  | succ n =>
+    rw [ite_eq_left (by omega : 1 ≤ n + 1)]
+    exact haltAt 303 (slots word [] [] [] []) n rfl
 
-private theorem initialState (word : Word) (fuel : Nat) :
-    atState 0 (slots word [] [] [] []) fuel = runInput machine fuel word := by
-  have eq : (initial machine word).registers = slots word [] [] [] [] := by
-    funext j
-    by_cases h : j = 0 <;> simp [initial, slots, h]
-  change _ = run machine fuel ⟨0, (initial machine word).registers⟩
-  rw [eq] <;> rfl
+/-- The exact stack controller entry for the original context and term bytes. -/
+def frame (Γ : List Ty) (t : Term) : Position :=
+  (0, (initial machine (encodeInput Γ t)).registers)
 
-/-- Both branches have a positive duration. The continuing branch changes
-the actual input registers before the next scan. -/
+private theorem entrySlots (word : Word) :
+    (initial machine word).registers = slots word [] [] [] [] := by
+  funext j
+  apply slotCases j <;> rfl
+
+/-- The continuing turn preserves every register in the next entry frame. -/
+private theorem restorePath (Γ : List Ty) (t : Term) :
+    follow (1 + restoreTime Γ t + 1) (266, slots (reversed Γ t) [] [] [] []) =
+      some (frame Γ t) := by
+  have pushStep : tick (266, slots (reversed Γ t) [] [] [] []) =
+      some (267, slots (reversed Γ t) [] [] [true] []) := by
+    exact (pushTick (show machine.code 266 = .push 3 true 267 from rfl) _).trans
+      (congrArg (fun r : Registers 4 => some (267, r))
+        (set3 (reversed Γ t) [] [] [] [] [true]))
+  have push : follow 1 (266, slots (reversed Γ t) [] [] [] []) =
+      some (267, slots (reversed Γ t) [] [] [true] []) := by
+    rw [follow, pushStep] <;> rfl
+  have popStep : tick (302, slots (encodeInput Γ t) [] [] [true] []) =
+      some (0, slots (encodeInput Γ t) [] [] [] []) := by
+    exact (popTick (show machine.code 302 = .pop 3 304 303 0 from rfl) _).trans
+      (congrArg (fun r : Registers 4 => some (0, r))
+        (set3 (encodeInput Γ t) [] [] [true] [] []))
+  have pop :
+      follow 1 (302, slots (encodeInput Γ t) [] [] [true] []) = some (frame Γ t) := by
+    rw [follow, popStep]
+    change some (0, slots (encodeInput Γ t) [] [] [] []) =
+      some (0, (initial machine (encodeInput Γ t)).registers)
+    rw [entrySlots]
+  exact appendPath (appendPath push (turnFrame Γ t true).1) pop
+
+/-- Both branches have a positive duration. The continuing branch follows
+the actual controller to the original-code entry for the successor. -/
 def Round (Γ : List Ty) (t : Term) (trace : Nat → Observation) : Prop :=
   match step? t with
   | none => ∃ n, 0 < n ∧ ∀ fuel, trace fuel =
       if n ≤ fuel then some (true, slots (encodeInput Γ t) [] [] [] []) else none
-  | some u => ∃ n, 0 < n ∧ ∀ fuel, trace fuel =
+  | some u => ∃ n, 0 < n ∧ follow n (frame Γ t) = some (frame Γ u) ∧ ∀ fuel, trace fuel =
       runInput machine (fuel - n) (encodeInput Γ u)
 
 private theorem round (Γ : List Ty) (t : Term) :
@@ -464,7 +601,8 @@ private theorem round (Γ : List Ty) (t : Term) :
     refine ⟨scanTime Γ t + normalTime (reversed Γ t) head (trail t) +
       (1 + restoreTime Γ t + 1) + 1, by omega, ?_⟩
     intro fuel
-    rw [firstRun, normalRun Γ t h, restore Γ t 265 false rfl, finish]
+    change atState 0 (initial machine (encodeInput Γ t)).registers fuel = _
+    rw [(firstScan Γ t).2 fuel, normalRun Γ t h, restore Γ t 265 false rfl, finish]
     simp only [head, Nat.sub_sub]
     split <;> split <;> first | rfl | omega
   | some u =>
@@ -474,19 +612,28 @@ private theorem round (Γ : List Ty) (t : Term) :
     obtain ⟨hb, redex, _, he, hw⟩ := output
     subst b
     subst r
+    have locate := locateRedex Γ t n (entry redex).registers chosen
     have seg := TypedSKSharedRoot.segment redex
-    have path := seg.2.2 (cost redex - 1) (Nat.le_refl _)
-    obtain ⟨p, reached, _, transit⟩ := path
-    have eq : p = TypedSKSharedRoot.finishAt redex := Option.some.inj (reached.symm.trans seg.2.1)
-    subst p
-    refine ⟨scanTime Γ t + n + (cost redex - 1) + (1 + restoreTime Γ u + 1), by omega, ?_⟩
+    have reached := seg.2.1
+    change follow (cost redex - 1) (129, (entry redex).registers) =
+      some (266, slots (outputWord redex) [] [] [] []) at reached
+    have path := appendPath (appendPath (firstScan Γ t).1 locate.1) reached
+    rw [hw] at path
+    refine ⟨scanTime Γ t + n + (cost redex - 1) + (1 + restoreTime Γ u + 1), by omega,
+      appendPath path (restorePath Γ u), ?_⟩
     intro fuel
-    rw [firstRun, secondRun Γ t n (entry redex).registers chosen]
+    change atState 0 (initial machine (encodeInput Γ t)).registers fuel =
+      atState 0 (initial machine (encodeInput Γ u)).registers _
+    rw [(firstScan Γ t).2 fuel, locate.2]
+    obtain ⟨p, actual, _, transit⟩ := seg.2.2 (cost redex - 1) (Nat.le_refl _)
+    have eq : p = TypedSKSharedRoot.finishAt redex := Option.some.inj (actual.symm.trans seg.2.1)
+    subst p
     have root : ∀ k, atState 129 (entry redex).registers k =
         atState 266 (slots (outputWord redex) [] [] [] []) (k - (cost redex - 1)) :=
       transit
-    rw [root, hw, restore Γ u 266 true rfl, initialState]
+    rw [root, hw, restore Γ u 266 true rfl]
     simp only [Nat.sub_sub]
+    rw [entrySlots]
 
 private theorem finiteRun (Γ : List Ty) (n : Nat) (t u : Term)
     (steps : advance n t = some u) (normalForm : step? u = none) :
@@ -508,12 +655,15 @@ private theorem finiteRun (Γ : List Ty) (n : Nat) (t u : Term)
     | none => rw [h] at steps; cases steps
     | some v =>
       rw [h] at steps pass
-      obtain ⟨time, pos, start⟩ := pass
+      obtain ⟨time, pos, _, start⟩ := pass
       obtain ⟨rest, positive, stop⟩ := ih v steps
       refine ⟨time + rest, by omega, ?_⟩
       intro fuel
-      rw [start, stop]
-      split <;> split <;> first | rfl | omega
+      calc
+        runInput machine fuel (encodeInput Γ t) =
+            runInput machine (fuel - time) (encodeInput Γ v) := start fuel
+        _ = _ := (stop (fuel - time)).trans (by
+          split <;> split <;> first | rfl | omega)
 
 def Correct (Γ : List Ty) (t : Term) (trace : Nat → Observation) : Prop :=
   Round Γ t trace ∧ ∀ a, HasType Γ t a →
