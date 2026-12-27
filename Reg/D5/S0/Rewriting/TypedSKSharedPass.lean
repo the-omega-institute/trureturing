@@ -9,6 +9,9 @@ namespace Reg.D5.S0.Rewriting.TypedSKSharedPass
 open _root_.Complexity.StackMachine
 open _root_.D5.S0.Rewriting.TypedSKSharedPass
 open _root_.D5.S0.Rewriting.TypedSK (Ty Term)
+open _root_.D5.S0.Rewriting.TypedSK.Normalization (step?)
+open _root_.D5.S0.Rewriting.TypedSKRootRewrite (slots)
+open _root_.D5.S0.Rewriting.TypedSKCodec (encodeInput decodeInput decodeInput_encodeInput)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
@@ -31,9 +34,9 @@ private abbrev arena : Arena where
 
 private theorem normal (i : Nat) :
     ∃ n, ∀ fuel, n ≤ fuel → runFrame [] (.var i) fuel =
-      some (true, TypedSKRootRewrite.slots (TypedSKCodec.encodeInput [] (.var i)) [] [] [] []) := by
+      some (true, slots (encodeInput [] (.var i)) [] [] [] []) := by
   have h := (pass_run [] (.var i)).1
-  have noStep : TypedSK.Normalization.step? (.var i) = none := rfl
+  have noStep : step? (.var i) = none := rfl
   unfold Round at h
   rw [noStep] at h
   obtain ⟨n, _, run⟩ := h
@@ -42,7 +45,7 @@ private theorem normal (i : Nat) :
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
   have h := (law [] (.var 0)).1
-  have noStep : TypedSK.Normalization.step? (.var 0) = none := rfl
+  have noStep : step? (.var 0) = none := rfl
   unfold Round at h
   rw [noStep] at h
   obtain ⟨n, _, run⟩ := h
@@ -60,9 +63,12 @@ private theorem actual_depends : ObservationalDependence readoutSignature actual
   obtain ⟨m, right⟩ := normal 1
   have same := congrFun bad (max n m)
   have eq := (left _ (Nat.le_max_left n m)).symm.trans (same.trans (right _ (Nat.le_max_right n m)))
-  have words := congrArg (fun pair : Bool × Registers 4 => (pair.2 0).length) (Option.some.inj eq)
-  change 7 = 8 at words
-  cases words
+  have words : encodeInput [] (.var 0) = encodeInput [] (.var 1) :=
+    congrArg (fun pair : Bool × Registers 4 => pair.2 0) (Option.some.inj eq)
+  have terms := congrArg decodeInput words
+  rw [decodeInput_encodeInput, decodeInput_encodeInput] at terms
+  have impossible := congrArg Prod.snd (Option.some.inj terms)
+  cases impossible
 
 def family : Registration arena (type_of% @pass_run) where
   actual := actual
