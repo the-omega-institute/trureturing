@@ -1143,8 +1143,11 @@ jobs:
       - name: Reject a return to the retired Tools archive
         if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
         run: |
-          echo 'Meta/tools-release.json has been retired. Use component releases.' >&2
-          exit 1
+          entry=$(GIT_NO_LAZY_FETCH=1 git ls-tree "${GITHUB_SHA:?}" -- Meta/tools-release.json) || exit 2
+          if [[ -n "$entry" ]]; then
+            echo 'Meta/tools-release.json has been retired. Use component releases.' >&2
+            exit 1
+          fi
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
