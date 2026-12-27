@@ -147,16 +147,6 @@ def effective_plan_artifact(run, attempt):
     return dict(run=run, attempt=attempt, artifact_id=positive_id(artifact["id"]), digest=artifact["digest"])
 
 
-def wait_compiler_plan(run, attempt):
-    while not parent_finished(run, attempt):
-        session = effective_plan_artifact(run, attempt)
-        if session:
-            if not parent_finished(run, attempt):
-                outputs(artifact_id=session["artifact_id"])
-            return
-        time.sleep(20)
-
-
 def compiler_session(source, saved_run=None):
     """Observe one source-pinned active attempt without holding a worker."""
     if not isinstance(source, str) or not SHA.fullmatch(source):
@@ -223,7 +213,7 @@ def require_publication(kind, source):
         raise ValueError(f"exact {kind} publication {source} is {status}")
 
 
-def require_compiler_release(source, parent):
+def require_compiler_release(source):
     require_first_parent(source)
     status = backlog.publication_status("compiler", source)
     while status in {"missing", "staged"}:
@@ -269,9 +259,7 @@ def writer_source(row):
 def select_report(phase):
     # First drain a started source, including one whose compiler is still live.
     if phase == "backlog":
-        pending = backlog.select_backlog()
-        source = pending["source"] or pending["pending_source"]
-        return source, pending["parent_run"] or None
+        return backlog.select_backlog()
     # Query the service again after the old report's verified promotion. The
     # workflow_run payload identifies the wake, which may be hours old now.
     while candidates := backlog.active_compiler_runs():
@@ -290,12 +278,12 @@ def select_report(phase):
 def observe_compiler(source, parent):
     row = backlog.matching_parent(source, positive_id(parent)) if parent is not None else None
     if live(row):
-        outputs(parent_run=row["id"], parent_attempt=row["run_attempt"], parent_active="true")
+        outputs(parent_run=row["id"])
         return
     status = backlog.publication_status("compiler", source)
     if status in {"missing", "staged"}:
-        hints = dict(parent_run=row["id"], parent_attempt=row["run_attempt"]) if row else {}
-        outputs(cache_source=source, parent_active="false", **hints)
+        hints = dict(parent_run=row["id"]) if row else {}
+        outputs(cache_source=source, **hints)
     elif status != "published":
         raise ValueError(f"exact compiler publication {source} is {status}")
 
@@ -342,25 +330,11 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--pin-report-phase", choices=("backlog", "current"))
     modes.add_argument("--confirm-report", metavar="SOURCE")
-    modes.add_argument("--wait-compiler-plan", action="store_true", help="select the effective compiler plan artifact")
-    modes.add_argument("--verify-compiler-parent", action="store_true", help="verify the pinned compiler attempt")
     modes.add_argument("--require-compiler-release", metavar="SOURCE", help="wait for the verified compiler release")
-    parser.add_argument("--parent-run", type=int)
-    parser.add_argument("--parent-attempt", type=int)
     args = parser.parse_args()
-    parent = None
-    if args.parent_run is not None or args.parent_attempt is not None:
-        parent = positive_id(args.parent_run), positive_id(args.parent_attempt)
-    if args.wait_compiler_plan or args.verify_compiler_parent:
-        if not parent:
-            parser.error("both parent identifiers are required")
-        if args.wait_compiler_plan:
-            wait_compiler_plan(*parent)
-        else:
-            parent_finished(*parent)
-    elif args.pin_report_phase:
+    if args.pin_report_phase:
         pin_report_phase(args.pin_report_phase)
     elif args.confirm_report:
         require_publication("report", args.confirm_report)
     elif args.require_compiler_release:
-        require_compiler_release(args.require_compiler_release, parent)
+        require_compiler_release(args.require_compiler_release)

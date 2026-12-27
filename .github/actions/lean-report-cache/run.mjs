@@ -494,6 +494,8 @@ function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
 }
 
 function publisherFacts(helpers, env, op) {
+  const worker = op === 'publish' || op === 'reuse';
+  if (worker && !env.OWNER_RUN) throw Error('Report worker requires an owner run');
   // The protected owner supplies the profile, even for historical source checkouts.
   const command = publisherTool(helpers, env, 'report-publisher-facts', 'trureturing-compiled-judge-runtime');
   const commands = new Set(execFileSync(command, ['--help'], {encoding: 'utf8', env}).split(/\s+/));
@@ -535,7 +537,7 @@ function publisherFacts(helpers, env, op) {
   bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
-  bind('WORKER_OWNER', (op === 'publish' || op === 'reuse') && env.OWNER_RUN, 'report-worker-owner');
+  bind('WORKER_OWNER', worker, 'report-worker-owner');
   bind('WAVE', op === 'publish', 'report-wave');
   bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
@@ -626,16 +628,12 @@ async function action() {
       '--lane', env.MODULE_LANE], env);
   }
   if (op !== 'publish' && op !== 'reuse') throw Error('Unknown report operation');
-  const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
-  if (env.OWNER_RUN) {
-    await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
-  } else {
-    await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
-  }
-  const dir = join(env.RUNNER_TEMP, 'report-progress');
+  await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
   if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
+  const dir = join(env.RUNNER_TEMP, 'report-progress');
   return reportWorker(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
-    '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
+    '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE,
+    '--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT], env);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === script) try {

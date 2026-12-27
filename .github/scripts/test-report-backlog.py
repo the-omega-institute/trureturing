@@ -158,7 +158,7 @@ class SelectorTests(unittest.TestCase):
         self.assertEqual(backlog.publication_status("report", A), "staged")
         remote.asset(version, "published.json", dict(index_digest=row["digest"], version=version))
         self.assertEqual(backlog.publication_status("report", A), "published")
-        self.assertEqual(backlog.select_backlog()["source"], C)
+        self.assertEqual(backlog.select_backlog(), (C, None))
         remote.asset(staged, "published.json", dict(index_digest=row["digest"], version=staged))
         with self.assertRaisesRegex(ValueError, "promotion differs"):
             backlog.publication_status("report", C)
@@ -188,7 +188,7 @@ class SelectorTests(unittest.TestCase):
         remote.releases[old]["assets"].append(dict(name="published.json", id=159, state="starter", size=0))
         self.assertEqual(backlog.publication_status("report", A), "published")
         self.assertEqual(backlog.publication_status("report", C), "staged")
-        self.assertEqual(backlog.select_backlog()["source"], C)
+        self.assertEqual(backlog.select_backlog(), (C, None))
 
     def test_report_marker_rejects_a_conflicting_receipt(self):
         remote = self.remote
@@ -256,7 +256,7 @@ class SelectorTests(unittest.TestCase):
             event = Path(tmp) / "event.json"
             event.write_text(json.dumps({"action": "in_progress", "workflow_run": event_b}))
             with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_run", "GITHUB_EVENT_PATH": str(event)}):
-                self.assertEqual(backlog.select_backlog()["source"], A)
+                self.assertEqual(backlog.select_backlog(), (A, None))
                 self.assertFalse(any(isinstance(call, str) and call.startswith("actions/") for call in remote.calls))
                 self.assertNotIn("releases/tags/" + overflow, remote.calls)
 
@@ -265,17 +265,17 @@ class SelectorTests(unittest.TestCase):
                              dict(schema="lean-module-shards-v1", kind="report", source=A,
                                   version=version_a, compiler_version=tag(A)))
                 remote.run(12, C, head=B, attempt=2)
-                self.assertEqual(backlog.select_backlog()["source"], A)
+                self.assertEqual(backlog.select_backlog(), (A, None))
                 self.assertEqual(remote.ref["report"], BASE)
 
                 remote.ref["report"] = A
-                self.assertEqual(backlog.select_backlog()["source"], "")
+                self.assertEqual(backlog.select_backlog(), ("", None))
                 self.assertEqual(backlog.publication_status("report", A), "published")
                 current = backlog.active_compiler_runs()[0]
                 self.assertEqual((current["id"], current["run_attempt"]), (12, 2))
                 self.assertEqual(backlog.recorded_parent_source(current["id"]), C)
                 self.assertEqual(current["head_sha"], B)
-                self.assertEqual(backlog.select_backlog()["source"], "")
+                self.assertEqual(backlog.select_backlog(), ("", None))
 
     def test_historical_compiler_is_exact_and_first_parent_order_beats_tag_order(self):
         remote = self.remote
@@ -285,7 +285,7 @@ class SelectorTests(unittest.TestCase):
         remote.report(BASE)
         remote.compiler(B, historical=True)
         remote.compiler(A, historical=True)
-        self.assertEqual(backlog.select_backlog()["source"], A)
+        self.assertEqual(backlog.select_backlog(), (A, None))
         for skipped in (B, SIDE, BASE):
             self.assertNotIn("releases/tags/" + tag(skipped, report=True), remote.calls)
 
@@ -386,7 +386,7 @@ class SelectorTests(unittest.TestCase):
         remote.report(B, "not-started")
         remote.report(C, "index.json")
         remote.compiler(C)
-        self.assertEqual(backlog.select_backlog()["source"], C)
+        self.assertEqual(backlog.select_backlog(), (C, None))
         self.assertIn(("history", C, None), remote.calls)
         self.assertNotIn("releases/tags/" + overflow, remote.calls)
 
@@ -399,51 +399,49 @@ class SelectorTests(unittest.TestCase):
         remote.run(13, A, attempt=1, head=C, status="waiting")["run_attempt"] = 2
         remote.run(14, C, head=A)
         remote.run(15, A, origin="fork/project")
-        result = backlog.select_backlog()
-        self.assertEqual((result["source"], result["pending_source"]), ("", A))
-        self.assertEqual(result["pending_reason"], "compiler-active")
-        self.assertEqual((result["parent_run"], result["parent_attempt"], result["parent_active"]), (13, 2, "true"))
+        self.assertEqual(backlog.select_backlog(), (A, 13))
         self.assertNotIn("actions/runs/15", remote.calls)
         self.assertNotIn("releases/tags/" + tag(C, report=True), remote.calls)
 
     def test_failed_unpromoted_compiler_blocks_until_same_source_is_published(self):
         remote = self.remote
-        remote.report(A)
+        remote.report(A, "report-progress-v1.json", parent=(13, 1))
         remote.compiler(A)
         remote.report(C)
         remote.compiler(C)
         remote.run(13, A, status="completed", conclusion="failure")
         remote.run(14, C)
-        result = backlog.select_backlog()
-        self.assertEqual((result["source"], result["pending_source"], result["pending_reason"]),
-                         ("", A, "compiler-staged"))
+        self.assertEqual(backlog.select_backlog(), (A, 13))
         self.assertEqual(remote.ref["report"], BASE)
         remote.compiler(A, historical=True)
-        self.assertEqual(backlog.select_backlog()["source"], A)
+        self.assertEqual(backlog.select_backlog(), (A, None))
 
     def test_persisted_plan_recovers_failed_parent_on_a_new_wake(self):
         remote = self.remote
         remote.report(A, "report-progress-v1.json", parent=(13, 2))
         parent = remote.run(13, A, attempt=3, status="completed", conclusion="failure")
         remote.run(14, C)
-        result = backlog.select_backlog()
-        self.assertEqual((result["pending_source"], result["parent_run"], result["parent_attempt"]), (A, 13, 3))
-        self.assertEqual(result["pending_reason"], "compiler-failed")
+        self.assertEqual(backlog.select_backlog(), (A, 13))
         parent["run_attempt"] = 1
         with self.assertRaisesRegex(ValueError, "predates its persisted report plan"):
             backlog.select_backlog()
+        with patch.dict(os.environ, TRURETURING_REPORT_PHASE="reader"), \
+                patch.object(backlog, "phase_query", side_effect=[[A], "plan", "pending", [0], "stale"]) as phase:
+            with self.assertRaisesRegex(ValueError, "predates its persisted report plan"):
+                backlog.select_backlog()
+            phase.assert_called_with("pending", ["missing", [13, 2], [13, 1, "completed", "failure"]])
+        parent["run_attempt"] = 2
+        self.assertEqual(backlog.select_backlog(), (A, 13))
 
     def test_missing_exact_compiler_stays_pending_when_compiler_marker_is_newer(self):
         self.remote.report(A, "report-progress-v1.json")
-        result = backlog.select_backlog()
-        self.assertEqual((result["source"], result["pending_source"], result["pending_reason"]),
-                         ("", A, "compiler-missing"))
+        self.remote.run(13, A)
+        self.assertEqual(backlog.select_backlog(), (A, 13))
 
     def test_legacy_compiler_cannot_supply_split_report(self):
-        self.remote.report(C)
         self.remote.compiler(C, legacy=True)
         self.assertIsNone(backlog.pin.published_source("compiler"))
-        self.assertEqual(backlog.select_backlog()["pending_reason"], "compiler-legacy")
+        self.assertEqual(backlog.publication_status("compiler", C), "legacy")
 
     def test_partial_reservations_and_drafts_do_not_count_as_started(self):
         interrupted = self.remote.report(A, "not-started")
@@ -452,7 +450,7 @@ class SelectorTests(unittest.TestCase):
         draft = self.remote.report(B)
         self.remote.releases[draft]["draft"] = True
         self.remote.refs[tag(C, report=True)] = {"sha": C, "type": "commit"}
-        self.assertEqual(backlog.select_backlog()["pending_source"], "")
+        self.assertEqual(backlog.select_backlog(), ("", None))
 
     def test_rejects_mismatched_release_tag_and_mutated_metadata(self):
         version = self.remote.report(A)
