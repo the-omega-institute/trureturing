@@ -8,7 +8,7 @@ internal sealed class TypedSKCheckRoutingDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Result(string declaration, string title, string text) =>
         Describe.Lean(
-            DescribeId.Create("typed-sk-" + declaration.Replace('_', '-')),
+            DescribeId.Create("typed-sk-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create($"{Module}.{declaration}"), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(text))), DescribeRole.Theorem);
 
