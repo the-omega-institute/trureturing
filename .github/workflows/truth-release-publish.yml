@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: a101d256fce41a5dccc66b4ddb3658a3c7302a92
+  TRUTH_TOOLS_COMMIT: 7de196ef82616bd8a6d4822e2653b29c3cad22ca
 
 # Successful Report owners can publish two generations. Worker completions
 # must not take a place in the publisher queue.
