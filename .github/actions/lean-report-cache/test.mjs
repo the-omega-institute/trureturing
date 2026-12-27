@@ -599,6 +599,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PHASE" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_WORKER_OWNER" = "$WORKER_OWNER" || exit 1\n' +
@@ -630,7 +631,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     TRURETURING_REPORT_OWNER_LANES: 'ambient',
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
     TRURETURING_REPORT_REPAIR: 'ambient',
-    TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
+    TRURETURING_REPORT_PHASE: 'ambient', TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
     TRURETURING_REPORT_READY_WAVE: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
@@ -642,7 +643,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     'report-index', 'report-owners', 'report-projections'];
   const compose = [...facts, 'report-compose-facts'];
   const required = {
-    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-phase', 'report-plan-job', 'report-plan-source',
       'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
     'finalize-lane': final,
     backfill: compose,
