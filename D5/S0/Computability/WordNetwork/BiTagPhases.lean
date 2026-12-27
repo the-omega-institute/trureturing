@@ -855,9 +855,9 @@ private theorem print_zero_pairs (n : Nat) (data left : List Complexity.Symbol)
           List.replicate 2 b ++ List.replicate (2 * n) b
         rw [List.replicate_append_replicate, show 2 * (n + 1) = 2 + 2 * n by omega]
       simp only [frontRun, suffix, tail, List.cons_append, List.nil_append, List.append_assoc]
-    refine ⟨_, ?_⟩
-    rw [leftShape, ← restore]
-    exact full
+    exact ⟨4 + ((b :: b :: marker :: data).length + 2) + 1 +
+      (b :: b :: marker :: data).length + more, by
+        simpa only [leftShape, ← restore] using full⟩
 
 private theorem print_separated_run (n : Nat) (data left : List Complexity.Symbol)
     (valid : soundEdge data) :
@@ -2066,7 +2066,7 @@ theorem extended_letter_selection {q h : Nat} (p : Input q h) (a : Fin q) (tags 
     rw [lead, far, List.cons_append, dividers_append_suffix]
     change sep :: dividers (dividers boundary (greenRows (0 :: farRows))) (greenRows leadRows) = _
     rw [dividers_join]
-    simp only [greenRows, List.map_append]
+    simp only [greenRows, List.map_append, boundary]
 
 /-- An extended leading letter denotes the same source rotation as an
 ordinary one. The fixed control writes its ordinary form at the end. -/
@@ -2396,7 +2396,8 @@ theorem action_row_selection {q h : Nat} (p : Input q h) (e : Fin (h - 1)) (a : 
           (greenRows (nearRows ++ [0, 0] ++ skipped)) := by
       rw [attach skipped, attach [0, 0], attach nearRows, dividers_join, dividers_join]
       simp only [greenRows, List.map_append, List.append_assoc]
-    simpa only [List.cons_append, List.append_assoc] using layout
+    have dividersZero : dividers [] (greenRows [0, 0]) = [sep, sep] := rfl
+    simpa only [dividersZero, List.cons_append, List.append_assoc, List.nil_append] using layout
 
 private def emittedTag {q h : Nat} : Production q h → Fin h
   | .one _ tag => tag
