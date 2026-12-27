@@ -61,7 +61,8 @@ private theorem reverse_ordinary_data {q : Nat} (h marker : Nat)
     simp only [List.map_cons, backwardData_cons, List.reverse_append, List.reverse_cons,
       List.reverse_replicate, letterLength, Bool.false_eq_true, ite_false, List.append_assoc,
       List.singleton_append, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    simpa only [aData, List.append_assoc, List.cons_append] using ih (aData a ++ suffix)
+    simpa only [aData, List.append_assoc, List.cons_append, List.nil_append] using
+      ih (aData a ++ suffix)
 
 /-- A tape with the specified terminal layout decodes to the terminal tag
 and the ordinary letters in order. The left tape, earlier right-side cells,
