@@ -686,7 +686,7 @@ jobs:
              patch.object(consumer.subprocess, "run") as run:
             root = Path(temporary)
             changed, scope, targets, plan = (root / name for name in ("changed", "scope", "targets", "plan"))
-            for path in ("Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py"):
+            for path in ("Meta/omegamath-release.json", "Meta/omegamath-verifier/mise.toml"):
                 with self.subTest(path=path), patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed)}, clear=True), \
                      patch.object(consumer, "read_changed", return_value=[path]):
                     changed.write_bytes(path.encode() + b"\0")

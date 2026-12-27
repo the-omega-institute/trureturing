@@ -30,12 +30,10 @@ SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scri
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
           ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
-          ".github/scripts/omega-consumer.py", ".github/scripts/omega_command.py",
-          ".github/scripts/omega-audit-results.py"}
+          ".github/scripts/omega-consumer.py", ".github/scripts/omega_command.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
 RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
-                  "Meta/omegamath-release.json", "Meta/omegamath-verifier/mise.toml",
-                  ".github/scripts/verify-omegamath-release.py"} | REG_INPUTS
+                  "Meta/omegamath-release.json", "Meta/omegamath-verifier/mise.toml"} | REG_INPUTS
 REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
 

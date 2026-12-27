@@ -1,5 +1,10 @@
 //! Deployment checks for the files selected by this host.
 #![allow(unexpected_cfgs)]
+#![cfg_attr(verus_keep_ghost, feature(proc_macro_hygiene))]
+
+#[path = "../../.github/scripts/candidate_paths.rs"]
+pub mod candidate_paths;
+
 #[cfg(not(verus_keep_ghost))]
 use vstd::prelude::verus;
 #[cfg(verus_keep_ghost)]
