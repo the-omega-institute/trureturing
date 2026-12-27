@@ -1254,7 +1254,11 @@ private def certificate : QuotientTable original where
 
 private def compact : Machine := quotientMachine original certificate
 
-def network : WordNetwork.Program 4008 := WordNetwork.compile compact (by decide)
+private theorem compact_fits : compact.states + 1 ≤ 4096 := by
+  change 4008 ≤ 4096
+  decide +kernel
+
+def network : WordNetwork.Program 4008 := WordNetwork.compile compact compact_fits
 
 theorem compact_start : network.start = 0 := by decide +kernel
 
@@ -1264,13 +1268,23 @@ theorem network_run (fuel : Nat) (input : List Bool) :
     WordNetwork.run network fuel (WordNetwork.initial network input) =
       (Complexity.runInput (Complexity.StackCompile.compile checker) fuel input).map
         (fun (b, t) => Sum.inr (b, WordNetwork.encodeTape t)) := by
+  let encodeResult : Option (Bool × Tape) → Option (WordNetwork.Fault ⊕ (Bool × WordNetwork.Tape)) :=
+    fun result => result.map (fun (b, t) => Sum.inr (b, WordNetwork.encodeTape t))
   have initial : WordNetwork.initial network input =
-      WordNetwork.encodeConfig compact (by decide) (Complexity.initial compact input) :=
-    WordNetwork.initial_encode compact (by decide) input
-  rw [initial, WordNetwork.run_encode]
-  exact congrArg (fun result : Option (Bool × Tape) =>
-    result.map (fun (b, t) => Sum.inr (b, WordNetwork.encodeTape t)))
-      (preserve original certificate fuel original.start (Tape.ofInput input) certificate.startLive)
+      WordNetwork.encodeConfig compact compact_fits (Complexity.initial compact input) :=
+    WordNetwork.initial_encode compact compact_fits input
+  have compactRun : Complexity.run compact fuel (Complexity.initial compact input) =
+      Complexity.runInput original fuel input :=
+    preserve original certificate fuel original.start (Tape.ofInput input) certificate.startLive
+  change WordNetwork.run network fuel (WordNetwork.initial network input) =
+    encodeResult (Complexity.runInput original fuel input)
+  calc
+    _ = WordNetwork.run network fuel
+        (WordNetwork.encodeConfig compact compact_fits (Complexity.initial compact input)) :=
+      congrArg (WordNetwork.run network fuel) initial
+    _ = encodeResult (Complexity.run compact fuel (Complexity.initial compact input)) :=
+      WordNetwork.run_encode compact compact_fits fuel (Complexity.initial compact input)
+    _ = _ := congrArg encodeResult compactRun
 
 /-- Any finite actual stack execution has the same observation on the
 fitting word network, with the original single-tape budget and output. -/
