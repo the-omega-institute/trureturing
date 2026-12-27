@@ -356,7 +356,7 @@ private def secondBit (a b : Bool) : Fin 7 :=
 
 private theorem header_code_first :
     virtualProgram.code (phaseEntry .header) =
-      .pop 0 (phaseEntry .result) (place .header (1 : Fin 7)) (place .header (2 : Fin 7)) := by
+      .pop 0 (phaseEntry .result) (place .header (firstBit false)) (place .header (firstBit true)) := by
   apply op_eq_of_compiled_eq
   decide +kernel
 
@@ -390,10 +390,10 @@ private theorem header_walk (a b c : Bool) (input context types : List Bool) :
         .inr (place .header (firstBit a), frame (b :: c :: input) context types) := by
     rw [StackProgram.step, header_code_first]
     cases a
-    · change Sum.inr (place .header (1 : Fin 7),
+    · change Sum.inr (place .header (firstBit false),
         StackMachine.set (frame (false :: b :: c :: input) context types) 0 (b :: c :: input)) = _
       rw [frame_set_input]
-    · change Sum.inr (place .header (2 : Fin 7),
+    · change Sum.inr (place .header (firstBit true),
         StackMachine.set (frame (true :: b :: c :: input) context types) 0 (b :: c :: input)) = _
       rw [frame_set_input]
   have two : StackProgram.step virtualProgram (place .header (firstBit a))
@@ -824,10 +824,10 @@ private theorem annotate_pending_pop {start empty zero one : Label}
   cases bit
   · change Sum.inr (zero,
       StackMachine.set (annotateFrame input context types a b c scratch (false :: tail)) 7 tail) = _
-    rw [annotateFrame_set_pending]
+    simp [annotateFrame_set_pending]
   · change Sum.inr (one,
       StackMachine.set (annotateFrame input context types a b c scratch (true :: tail)) 7 tail) = _
-    rw [annotateFrame_set_pending]
+    simp [annotateFrame_set_pending]
 
 private def splitRegisters : Fin 3 → Fin (Stacks + 1) := ![2, 6, 7]
 private def splitProgram : StackProgram.Program Stacks (Fin 12) :=
@@ -848,39 +848,58 @@ private theorem split_program_start :
     place .split splitProgram.start = phaseEntry .split := by
   decide +kernel
 
-private theorem split_segment_walk (ty : TypedSK.Ty)
+private theorem split_registers_injective : Function.Injective splitRegisters := by
+  decide +kernel
+
+private theorem split_frame_read (input context src a b c pending : List Bool) :
+    StackFrame.pull splitRegisters (annotateFrame input context src a b c [] (false :: pending)) =
+      segmentSlots src [] (false :: pending) := by
+  funext i
+  fin_cases i <;> rfl
+
+private theorem split_frame_write (input context src stack a b c scratch pending : List Bool)
+    (out : Registers)
+    (observe : StackFrame.pull splitRegisters out = segmentSlots stack scratch pending)
+    (retained : ∀ i, (∀ j, i ≠ splitRegisters j) →
+      out i = annotateFrame input context src a b c [] (false :: pending) i) :
+    out = annotateFrame input context stack a b c scratch pending := by
+  funext i
+  fin_cases i
+  · exact retained 0 (by intro j; fin_cases j <;> decide)
+  · exact retained 1 (by intro j; fin_cases j <;> decide)
+  · exact congrFun observe 0
+  · exact retained 3 (by intro j; fin_cases j <;> decide)
+  · exact retained 4 (by intro j; fin_cases j <;> decide)
+  · exact retained 5 (by intro j; fin_cases j <;> decide)
+  · exact congrFun observe 1
+  · exact congrFun observe 2
+
+private theorem split_segment_exec (ty : TypedSK.Ty)
     (input context stack a b c pending : List Bool) :
-    ∃ time, time ≤ prefixCost ty + 3 ∧ Walk (phaseEntry .split)
-      (annotateFrame input context (typePrefix ty ++ stack) a b c [] (false :: pending)) time
-      (phaseEntry .route) (annotateFrame input context stack a b c (typePrefix ty).reverse pending) := by
-  let armed := annotateFrame input context (typePrefix ty ++ stack) a b c [] (false :: pending)
+    ∃ time, time ≤ 2 + prefixCost ty + 1 ∧
+      StackProgram.Exec splitProgram splitProgram.start
+        (annotateFrame input context (typePrefix ty ++ stack) a b c [] (false :: pending)) time
+        (true, annotateFrame input context stack a b c (typePrefix ty).reverse pending) := by
+  let src := typePrefix ty ++ stack
+  let armed := annotateFrame input context src a b c [] (false :: pending)
   have run := delimitedTypeSegment_run ty stack [] pending
   simp only [List.append_nil] at run
   obtain ⟨time, bound, small⟩ := StackProgram.run_exists_exec _ _ _ _ _ run
-  have project : StackFrame.pull splitRegisters armed =
-      segmentSlots (typePrefix ty ++ stack) [] (false :: pending) := by
-    funext i
-    fin_cases i <;> rfl
-  have injective : Function.Injective splitRegisters := by decide +kernel
   obtain ⟨out, ran, observe, retained⟩ :=
-    StackFrame.exec_lift splitRegisters injective delimitedTypeSegment small armed project
-  have exactFrame : out = annotateFrame input context stack a b c (typePrefix ty).reverse pending := by
-    funext i
-    fin_cases i
-    · exact retained 0 (by intro j; fin_cases j <;> decide)
-    · exact retained 1 (by intro j; fin_cases j <;> decide)
-    · exact congrFun observe 0
-    · exact retained 3 (by intro j; fin_cases j <;> decide)
-    · exact retained 4 (by intro j; fin_cases j <;> decide)
-    · exact retained 5 (by intro j; fin_cases j <;> decide)
-    · exact congrFun observe 1
-    · exact congrFun observe 2
-  rw [exactFrame] at ran
-  have path : Walk (place .split splitProgram.start) armed time (phaseEntry .route)
-      (annotateFrame input context stack a b c (typePrefix ty).reverse pending) :=
+    StackFrame.exec_lift splitRegisters split_registers_injective delimitedTypeSegment small armed
+      (split_frame_read input context src a b c pending)
+  have frame := split_frame_write input context src stack a b c (typePrefix ty).reverse pending
+    out observe retained
+  rw [frame] at ran
+  exact ⟨time, bound, ran⟩
+
+private theorem split_route_walk {r out : Registers} {time : Nat}
+    (ran : StackProgram.Exec splitProgram splitProgram.start r time (true, out)) :
+    Walk (phaseEntry .split) r time (phaseEntry .route) out := by
+  have path : Walk (place .split splitProgram.start) r time (phaseEntry .route) out :=
     routed_walk splitProgram (place .split) splitExit split_code ran
   rw [split_program_start] at path
-  exact ⟨time, by omega, path⟩
+  exact path
 
 private theorem split_walk (ty : TypedSK.Ty)
     (input context stack a b c pending : List Bool) :
@@ -896,8 +915,8 @@ private theorem split_walk (ty : TypedSK.Ty)
     rw [StackProgram.step, split_entry_code]
     change Sum.inr (phaseEntry .split, StackMachine.set initial 7 (false :: pending)) = _
     rw [regs]
-  obtain ⟨time, budget, path⟩ := split_segment_walk ty input context stack a b c pending
-  exact ⟨time + 1, by omega, .next push path⟩
+  obtain ⟨time, budget, trace⟩ := split_segment_exec ty input context stack a b c pending
+  exact ⟨time + 1, by omega, .next push (split_route_walk trace)⟩
 
 private theorem direct_transfer (start low high done : Label) (src dst : Fin (Stacks + 1))
     (distinct : src ≠ dst)
@@ -1480,8 +1499,9 @@ private theorem k_walk (a b : TypedSK.Ty) (input context types : List Bool) :
   have built := recipe_walk kRecipe input context types x y []
   have composed := initial.link (saveB.link (saveA.link
     ((mode_walk [] input context types x y).link (recipe.link built))))
-  refine ⟨_, ?_, ?_⟩
-  · simp only [kCost, x, y, recipeBits, kRecipe, List.length_cons, List.length_nil]
+  let ticks := 4 + (first + (second + (1 + ((recipeBits kRecipe).length + recipeCost x y [] kRecipe))))
+  refine ⟨ticks, ?_, ?_⟩
+  · simp only [ticks, kCost, x, y, recipeBits, kRecipe, List.length_cons, List.length_nil]
     omega
   · simpa [applyRecipe, kRecipe, typePrefix, x, y, List.append_assoc] using composed
 
@@ -1554,8 +1574,9 @@ private theorem s_walk (a b c : TypedSK.Ty) (input context types : List Bool) :
     simpa [notEmpty] using mode_walk z input context types x y
   have built := recipe_walk sRecipe input context types x y z
   have composed := initial.link (saveC.link (saveB.link (saveA.link (mode.link (recipe.link built)))))
-  refine ⟨_, ?_, ?_⟩
-  · simp only [sCost, x, y, z, recipeBits, sRecipe, List.length_cons, List.length_nil]
+  let ticks := 6 + (first + (second + (third + (1 + ((recipeBits sRecipe).length + recipeCost x y z sRecipe)))))
+  refine ⟨ticks, ?_, ?_⟩
+  · simp only [ticks, sCost, x, y, z, recipeBits, sRecipe, List.length_cons, List.length_nil]
     omega
   · simpa [applyRecipe, sRecipe, typePrefix, x, y, z, List.append_assoc] using composed
 
