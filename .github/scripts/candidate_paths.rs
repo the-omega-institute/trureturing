@@ -3,7 +3,7 @@
 use vstd::prelude::*;
 
 #[cfg_attr(verus_keep_ghost, verus_spec(result =>
-    ensures result == (path@ == target@)
+    ensures result == (path@ =~= target@)
 ))]
 fn equal(path: &[u8], target: &[u8]) -> bool {
     if path.len() != target.len() {
@@ -23,8 +23,6 @@ fn equal(path: &[u8], target: &[u8]) -> bool {
         }
         i += 1;
     }
-    #[cfg(verus_keep_ghost)]
-    proof! { assert(path@ =~= target@); }
     true
 }
 
