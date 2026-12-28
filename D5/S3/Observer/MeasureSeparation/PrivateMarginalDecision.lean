@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Observer/MeasureSeparation/PrivateMarginalDecision
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [D5/S3/Observer/MeasureSeparation/AdditiveMarginalFidelity, mathlib/module/Mathlib.Data.Fintype.BigOperators]
+   anchors: [mathlib/module/Mathlib.Data.Fintype.BigOperators]
    utility: none
    digest: Strictly dominant four-cube convolution preserves and detects affine functions; the forced singleton minority Bayes-face algebra cannot be realized by a normalized majority law. -/
 
