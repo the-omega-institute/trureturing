@@ -121,10 +121,10 @@ def retainedAudit.{E,I,A} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 11
+        "body", "body", "body", "body"]
+      stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg", "fn", "arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -155,10 +155,10 @@ def fullAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn",
-        "arg", "arg"]
-      stateBinder := 17
+        "arg"]
+      stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg", "arg", "fn", "arg", "fn", "arg", "fn", "arg", "arg"]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -225,10 +225,10 @@ def majorityAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "domain", "body", "body", "arg"]
-      stateBinder := 16
+        "body", "body", "body", "body", "body", "body", "domain", "body", "body"]
+      stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg", "arg"]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
