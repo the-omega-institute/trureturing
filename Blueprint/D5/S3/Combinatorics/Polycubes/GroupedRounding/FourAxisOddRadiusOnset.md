@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/FourAxisOddRadius
 
 *Commentary.*
 
-Let the rows list all members of a finite cover on four axes. Repeated rows are allowed. At any natural radius the floor of half the difference between the real and parity-grid optimal scores is zero.
+Let a nonempty row listing contain every member of a finite cover on four axes. Repeated rows are allowed. At any natural radius the floor of half the difference between the real and parity-grid optimal scores is zero.
 
 Expand each real group label into equal axis labels. The axis labels lie between the radius parity and the radius. Conversely, summing parity-grid axis labels over their groups gives allowed grouped labels and preserves the signed row scores.
 
@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/FourAxisOddRadius
 
 *Commentary.*
 
-Apply the finite cutoff criterion to the original reachable-rectangle model with its complete exact listing and one varying exceptional pattern. The four-axis floor gap is zero at both radii in every comparison. Together with the theorem through three axes, this yields zero as the least natural cutoff for at most four bilateral axes.
+Compare the discrepancies at odd starting radius r and at r+4, measured from the least attainable ticks. The rectangles are reachable, their distance is at least the number of bilateral axes, and the row listing is complete and exact. A distinguished occupied pattern differs from its value in the first row somewhere, and every other pattern changes at most twice. The finite cutoff criterion reduces each comparison to grouped floor gaps. These are zero on four axes. Together with the theorem through three axes, this gives zero as the least natural cutoff through four axes.
 
 The five-axis example has a positive grouped discrepancy at radius three. A positive discrepancy is compatible with a periodic discrepancy. The result leaves the least uniform cutoff in general dimension open.
 
