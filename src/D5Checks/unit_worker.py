@@ -166,6 +166,9 @@ class Compiler:
         targets = ["+" + c.name + ":" + facet for c in compilers for facet in ("lean", "olean")]
         threads = environment.get("OMEGA_LAKE_THREADS")
         if len(compilers) > 1 and compilers[0].backend in {"product", "hosted"} and threads in {"2", "4"}:
+            # Cold product builds can run several memory-intensive Mathlib modules concurrently.
+            if compilers[0].backend == "product":
+                threads = "2"
             environment = {**environment, "LEAN_NUM_THREADS": threads}
         queried = subprocess.check_output([*lake, "query", *targets], cwd=ROOT, text=True, env=environment).splitlines()
         expected = []

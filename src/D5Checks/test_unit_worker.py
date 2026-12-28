@@ -121,7 +121,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_only_opted_in_product_and_hosted_batches_get_bounded_lake_threads(self):
         for backend, count, configured, expected in [
-            ("product", 2, "2", "2"), ("product", 2, "4", "4"), ("product", 1, "4", "1"),
+            ("product", 2, "2", "2"), ("product", 2, "4", "2"), ("product", 1, "4", "1"),
             ("product", 2, "8", "1"), ("product", 2, None, "1"),
             ("hosted", 2, "4", "4"), ("hosted", 1, "4", "1"), ("hosted", 2, None, "1"),
             ("strict", 2, "4", "1"), ("reference", 2, "4", "1"),
