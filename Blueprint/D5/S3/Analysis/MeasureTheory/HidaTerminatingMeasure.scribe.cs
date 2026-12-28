@@ -124,7 +124,7 @@ internal sealed class HidaTerminatingMeasureDocument : IScribeDocumentDefinition
         var iterate = new Formula.Apply(new Formula.Power(F.Id("T"), Parenthesized(n)), [Point()]);
         var terminal = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("n"),
             Naturals(), Equal(new Formula.Subscript(Parenthesized(iterate), D(2)), D(0)));
-        var orbitSet = Seq(OpenBrace, Point(), Sp, Vert, Sp, And(domain, terminal), CloseBrace);
+        var orbitSet = Seq(OpenBrace, Point(), Sp, Mid, Sp, And(domain, terminal), CloseBrace);
         return Equal(F.Id("A"), Seq(orbitSet, Sp, Setminus, Sp, RationalPlane()));
     }
 
