@@ -120,6 +120,7 @@ private theorem le_choose_three_add_two (m : ℕ) : m ≤ (m + 2).choose 3 := by
   | succ m ih =>
     have hstep := Nat.choose_succ_right (m.succ + 2) 2 (by omega)
     rw [show m.succ + 2 - 1 = m + 2 by omega] at hstep
+    change (m + 1 + 2).choose 3 = (m + 2).choose 2 + (m + 2).choose 3 at hstep
     have hpos : 0 < (m + 2).choose 2 := Nat.choose_pos (by omega)
     omega
 
@@ -157,7 +158,8 @@ theorem k_four (n : ℕ) (hn : 3 ≤ n) :
       _ = _ := Nat.pow_succ 2 (n - 1)
   have hchoose : n - 2 ≤ (n - 1).choose 2 := by
     have h := Nat.choose_succ_right (n - 1) 1 (by omega)
-    rw [Nat.choose_one_right] at h
+    change (n - 1).choose 2 = (n - 1 - 1).choose 1 + (n - 1 - 1).choose 2 at h
+    rw [Nat.choose_one_right, show n - 1 - 1 = n - 2 by omega] at h
     omega
   have hrow := first_four_choose_le_pow (n - 1) (by omega)
   have hpenalty : (3 * (n - 2) + 1) / 2 ≤ 2 ^ (n - 1) := by omega

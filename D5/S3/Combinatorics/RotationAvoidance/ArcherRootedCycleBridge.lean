@@ -207,21 +207,112 @@ theorem avoidsDecreasing_successorOfWord_iff (w : Equiv.Perm (Fin n)) (k : ℕ) 
     · simpa only [Equiv.apply_symm_apply] using hi
     · simpa only [(successorOfWord_semiconj w).eq, Equiv.apply_symm_apply] using hd
 
-/-!
-Next goal for `[NeZero n]` and `hπ : IsSingleCycle π`:
+private theorem finCycle_lt_of_no_wrap (r : Fin n) {a b : Fin n} (hab : a < b)
+    (hb : b.val + r.val < n) : finCycle r a < finCycle r b := by
+  have hsum := Nat.add_lt_add_right (Fin.lt_def.mp hab) r.val
+  rw [Fin.lt_def, finCycle_apply, finCycle_apply,
+    Fin.val_add_eq_of_add_lt (hsum.trans hb), Fin.val_add_eq_of_add_lt hb]
+  exact hsum
 
-```lean
-Avoids1432InEveryRotation π ↔
+private theorem finCycle_lt_of_both_wrap (r : Fin n) {a b : Fin n} (hab : a < b)
+    (ha : n ≤ a.val + r.val) : finCycle r a < finCycle r b := by
+  have hsum := Nat.add_lt_add_right (Fin.lt_def.mp hab) r.val
+  have hb := ha.trans hsum.le
+  simp only [Fin.lt_def, finCycle_apply, Fin.val_add_eq_ite, ite_eq_left ha, ite_eq_left hb]
+  omega
+
+private theorem finCycle_lt_of_crossing (r : Fin n) {a b : Fin n}
+    (ha : a.val + r.val < n) (hb : n ≤ b.val + r.val) : finCycle r b < finCycle r a := by
+  have hb' := b.isLt
+  simp only [Fin.lt_def, finCycle_apply, Fin.val_add_eq_ite, ite_eq_right (Nat.not_le_of_gt ha),
+    ite_eq_left hb]
+  omega
+
+/-- A cut sends the wrapped suffix before the unwrapped prefix and preserves order in each. -/
+private theorem finCycle_four_orders (r : Fin n) {a b c d : Fin n}
+    (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    let a' := finCycle r a
+    let b' := finCycle r b
+    let c' := finCycle r c
+    let d' := finCycle r d
+    (a' < b' ∧ b' < c' ∧ c' < d') ∨ (b' < c' ∧ c' < d' ∧ d' < a') ∨
+      (c' < d' ∧ d' < a' ∧ a' < b') ∨ (d' < a' ∧ a' < b' ∧ b' < c') := by
+  dsimp only
+  have noWrap_of_lt {i j : Fin n} (hij : i < j) (hj : j.val + r.val < n) :
+      i.val + r.val < n :=
+    (Nat.add_lt_add_right (Fin.lt_def.mp hij) r.val).trans hj
+  by_cases hd : d.val + r.val < n
+  · have hc := noWrap_of_lt hcd hd
+    exact Or.inl ⟨finCycle_lt_of_no_wrap r hab (noWrap_of_lt hbc hc),
+      finCycle_lt_of_no_wrap r hbc hc, finCycle_lt_of_no_wrap r hcd hd⟩
+  have hd' : n ≤ d.val + r.val := Nat.le_of_not_gt hd
+  by_cases hc : c.val + r.val < n
+  · have hb := noWrap_of_lt hbc hc
+    exact Or.inr (Or.inr (Or.inr ⟨finCycle_lt_of_crossing r (noWrap_of_lt hab hb) hd',
+      finCycle_lt_of_no_wrap r hab hb, finCycle_lt_of_no_wrap r hbc hc⟩))
+  have hc' : n ≤ c.val + r.val := Nat.le_of_not_gt hc
+  by_cases hb : b.val + r.val < n
+  · exact Or.inr (Or.inr (Or.inl ⟨finCycle_lt_of_both_wrap r hcd hc',
+      finCycle_lt_of_crossing r (noWrap_of_lt hab hb) hd', finCycle_lt_of_no_wrap r hab hb⟩))
+  have hb' : n ≤ b.val + r.val := Nat.le_of_not_gt hb
+  by_cases ha : a.val + r.val < n
+  · exact Or.inr (Or.inl ⟨finCycle_lt_of_both_wrap r hbc hb',
+      finCycle_lt_of_both_wrap r hcd hc', finCycle_lt_of_crossing r ha hd'⟩)
+  exact Or.inl ⟨finCycle_lt_of_both_wrap r hab (Nat.le_of_not_gt ha),
+    finCycle_lt_of_both_wrap r hbc hb', finCycle_lt_of_both_wrap r hcd hc'⟩
+
+/-- A single cycle avoids 1432 in every rotation exactly when the positive positions of its
+minimum-rooted word avoid 321 and 2143. -/
+theorem avoids1432_iff_minimum_rooted_avoids321_2143 [NeZero n] (hπ : IsSingleCycle π) :
+    Avoids1432InEveryRotation π ↔
+      let w := cycleWord π 0
+      (∀ a b c : Fin n, 0 < a → a < b → b < c →
+        ¬ (w c < w b ∧ w b < w a)) ∧
+      (∀ a b c d : Fin n, 0 < a → a < b → b < c → c < d →
+        ¬ (w b < w a ∧ w a < w d ∧ w d < w c)) := by
+  rw [avoids1432_iff_rooted_rotations hπ 0]
   let w := cycleWord π 0
-  (∀ a b c : Fin n, 0 < a → a < b → b < c →
-    ¬ (w c < w b ∧ w b < w a)) ∧
-  (∀ a b c d : Fin n, 0 < a → a < b → b < c → c < d →
-    ¬ (w b < w a ∧ w a < w d ∧ w d < w c))
-```
-
-For the 321 implication, prepend position zero. For 2143, cut at position `b` and
-read `b,c,d,a`. In the reverse direction, the cut gives four cyclic orders of the
-four positions. Three yield a decreasing triple and the fourth yields 2143.
--/
+  have hw0 : w 0 = 0 := cycleWord_zero π 0
+  constructor
+  · intro h
+    constructor
+    · intro a b c ha hab hbc hbad
+      have hroot : w 0 < w c := by
+        rw [hw0, Fin.pos_iff_ne_zero]
+        intro hc
+        exact (ne_of_gt (ha.trans (hab.trans hbc)))
+          ((cycleWord_bijective hπ 0).injective (hc.trans hw0.symm))
+      exact h 0 0 a b c ha hab hbc (by
+        simpa only [Function.comp_apply, finCycle_apply, add_zero] using
+          (show w 0 < w c ∧ w c < w b ∧ w b < w a from ⟨hroot, hbad⟩))
+    · intro a b c d _ hab hbc hcd hbad
+      have hfirst : 0 < c - b := by
+        rw [Fin.lt_def, Fin.val_zero, Fin.sub_val_of_le hbc.le]
+        omega
+      have hmiddle : c - b < d - b := by
+        rw [Fin.lt_def, Fin.sub_val_of_le hbc.le, Fin.sub_val_of_le (hbc.trans hcd).le]
+        omega
+      have hlast : d - b < a - b := by
+        rw [Fin.lt_def, Fin.sub_val_of_le (hbc.trans hcd).le, Fin.val_sub,
+          Nat.mod_eq_of_lt (by omega : n - b.val + a.val < n)]
+        omega
+      exact h b 0 (c - b) (d - b) (a - b) hfirst hmiddle hlast (by
+        simpa only [Function.comp_apply, finCycle_apply, zero_add, sub_add_cancel] using hbad)
+  · have positive_of_value_lt {i j : Fin n} (hij : w i < w j) : 0 < j := by
+      apply Fin.pos_iff_ne_zero.mpr
+      rintro rfl
+      rw [hw0] at hij
+      exact Fin.not_lt_zero (w i) hij
+    rintro ⟨h321, h2143⟩ r a b c d hab hbc hcd
+    dsimp only [Function.comp_apply]
+    intro hbad
+    change w (finCycle r a) < w (finCycle r d) ∧ w (finCycle r d) < w (finCycle r c) ∧
+      w (finCycle r c) < w (finCycle r b) at hbad
+    obtain ⟨had, hdc, hcb⟩ := hbad
+    rcases finCycle_four_orders r hab hbc hcd with h | h | h | h
+    · exact h321 _ _ _ (positive_of_value_lt hcb) h.2.1 h.2.2 ⟨hdc, hcb⟩
+    · exact h321 _ _ _ (positive_of_value_lt hdc) h.2.1 h.2.2 ⟨had, hdc⟩
+    · exact h321 _ _ _ (positive_of_value_lt hdc) h.1 h.2.1 ⟨had, hdc⟩
+    · exact h2143 _ _ _ _ (positive_of_value_lt had) h.1 h.2.1 h.2.2 ⟨had, hdc, hcb⟩
 
 end ArcherCyclic1432
