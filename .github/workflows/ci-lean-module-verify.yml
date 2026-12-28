@@ -347,7 +347,7 @@ jobs:
             LC_ALL=C sort >"$RUNNER_TEMP/expected"
           if [[ $SERVICE == true ]]; then
             if grep -Eq 'Actions cache get unavailable for |LEAN_ACTIONS_SHARDS ' "$log"; then
-              echo "::error::The SDK reported a hit but the cache reader also reported a failure. Check the index and each shard before crediting Actions Cache."
+              echo "::error::Compiler cache reader could not deliver the index or a shard. Check the key, exit code and checksum diagnostics above. An SDK hit alone cannot confirm delivery."
               exit 1
             fi
             sed -n 's/^Cache hit for: //p' "$log" | LC_ALL=C sort >"$RUNNER_TEMP/actual"
