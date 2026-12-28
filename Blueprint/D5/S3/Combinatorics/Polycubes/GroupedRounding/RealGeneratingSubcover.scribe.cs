@@ -17,7 +17,7 @@ internal sealed class RealGeneratingSubcoverDocument : IScribeDocumentDefinition
                 H("Preservation of real threshold feasibility"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Take a finite cover and a subcover such that each original row contains a retained row. Choose a complete listing on each side, allowing repetitions. At any natural radius, both covers have the same set of feasible real thresholds, using each cover's own membership groups.")),
+                    Paragraph(Text("Take a finite cover and a subcover such that each original row contains a retained row. Choose a nonempty, complete listing for each cover, allowing repetitions. At any natural radius, both covers have the same set of feasible real thresholds, using each cover's own membership groups.")),
                     Paragraph(Text("The real axis-label correspondence puts both covers' constraints on the same axis-label box. From the original cover, keep the same labels and retain its inequalities for the subcover. In the other direction, choose a retained row contained in each original row and transfer its lower bound. Enlarging the retained row changes each added axis's contribution from minus its label to plus its label. All labels are nonnegative, so the score can only increase.")),
                     Paragraph(Text("The argument includes zero axes and zero radius. The threshold equivalence concerns real feasibility. Grid parity and the conditions on changes in a one-exception row order require separate arguments."))),
                 DescribeRole.Theorem)),
