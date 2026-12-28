@@ -86,7 +86,10 @@ internal sealed class HidaTerminatingMeasureDocument : IScribeDocumentDefinition
                         + "Its subset A is therefore Lebesgue measurable with measure zero, giving "),
                         Math(And(Measurable(), Equal(CompletedVolume(), D(0)))),
                         Text(". The nullity refutes the positive-measure conjunct of the question."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hida-2026-additive-euclid-terminating-measure"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Reals() => Seq(Mathbb, Grp(F.Id("R")));
     private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
