@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Permutation/StrictPermutationMajority
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/StrictPermutationMajority
+   mirror-B: D5/B/S3/Combinatorics/Permutation/StrictPermutationMajority
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
