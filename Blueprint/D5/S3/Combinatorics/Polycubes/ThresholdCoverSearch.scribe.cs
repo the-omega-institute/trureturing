@@ -13,6 +13,16 @@ internal sealed class ThresholdCoverSearchDocument : IScribeDocumentDefinition
         H("Finding a Four-Row Inclusion Cover"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("positive-set-quota"),
+                DeclarationHandle.Create(Module + ".positive_set_quota"),
+                H("A signed threshold is a quota on the positive set"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For natural weights, add the total weight to the integer signed threshold, "
+                    + "divide by two, round up, and truncate at zero. The resulting natural quota "
+                    + "is met exactly by the positive sets of feasible sign vectors."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("rectangle-cover-search"),
                 DeclarationHandle.Create(Module + ".rectangle_cover_search"),
                 H("The threshold search decides whether at most four rows cover the family"),
