@@ -367,17 +367,20 @@ private theorem lower [Nonempty I] [Nonempty J] (hsize : ∀ i, 2 ≤ Fintype.ca
   rw [Nat.pred_eq_sub_one]
   omega
 
-/-- The exact worst distance to a representation of a realizable target. -/
-theorem sharp_radius [Nonempty I] [Nonempty J] (hsize : ∀ i, 2 ≤ Fintype.card (X i)) :
-    (∀ (s : Tables I X J) (f : Realized X (J → Bool)),
-      ∃ t : Tables I X J, t.predict = f.val ∧ rowDistance s t ≤ (Nat.pred (rowBound X J))) ∧
+/-- The exact uniform budget threshold, with an initial state and target attaining it. -/
+theorem sharp_radius [Nonempty I] [Nonempty J] (hsize : ∀ i, 2 ≤ Fintype.card (X i)) (k : ℕ) :
+    ((∀ (s : Tables I X J) (f : Realized X (J → Bool)),
+      ∃ t : Tables I X J, t.predict = f.val ∧ rowDistance s t ≤ k) ↔
+      Nat.pred (rowBound X J) ≤ k) ∧
     ∃ (s : Tables I X J) (f : Realized X (J → Bool)),
-      ∀ t : Tables I X J, t.predict = f.val → (Nat.pred (rowBound X J)) ≤ rowDistance s t := by
-  constructor
-  · rintro s ⟨f, b, H, h⟩
-    obtain ⟨t, ht, hd⟩ := upper s ⟨b, H⟩
-    exact ⟨t, ht.trans h, hd⟩
-  · obtain ⟨s, t, ht⟩ := lower (J := J) hsize
-    exact ⟨s, ⟨t.predict, t.hidden, t.output, rfl⟩, ht⟩
+      ∀ t : Tables I X J, t.predict = f.val → Nat.pred (rowBound X J) ≤ rowDistance s t := by
+  obtain ⟨s, t, ht⟩ := lower (J := J) hsize
+  let f : Realized X (J → Bool) := ⟨t.predict, t.hidden, t.output, rfl⟩
+  refine ⟨⟨fun h => ?_, fun hk => ?_⟩, s, f, ht⟩
+  · obtain ⟨r, hr, hd⟩ := h s f
+    exact (ht r hr).trans hd
+  · rintro s' ⟨f', b, H, h⟩
+    obtain ⟨r, hr, hd⟩ := upper s' ⟨b, H⟩
+    exact ⟨r, hr.trans h, hd.trans hk⟩
 
 end D5.S3.Observer.Separation.BooleanBlockRowRadius

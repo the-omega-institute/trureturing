@@ -104,7 +104,7 @@ private theorem bad : ¬ arena.{u,v,w}.Law rejected := by
   intro H
   let X : ULift.{u} Unit → Type w := fun _ => ULift.{w} Bool
   have hsize (i : ULift.{u} Unit) : 2 ≤ Fintype.card (X i) := by simp [X]
-  obtain ⟨s, f, hf⟩ := (sharp_radius (J := ULift.{v} Unit) hsize).2
+  obtain ⟨s, f, hf⟩ := (sharp_radius (J := ULift.{v} Unit) hsize 0).2
   obtain ⟨t, ht, hd, _⟩ := H s f
   let state (n : ℕ) := if n = 0 then s else t
   have h := hd state 1 (by simp [state]) (by simpa [state] using ht)
