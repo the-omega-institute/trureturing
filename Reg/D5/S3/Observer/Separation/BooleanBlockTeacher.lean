@@ -110,7 +110,7 @@ private theorem bad : ¬ arena.{u,v,w}.Law rejected := by
   have h := hd state 1 (by simp [state]) (by simpa [state] using ht)
   change rowDistance s t ≤ pathCost state 0 at h
   have hb := hf t ht
-  have hp : 0 < Nat.pred (rowBound X (ULift.{v} Unit)) := by simp [rowBound, X]
+  have hp : 1 < rowBound X (ULift.{v} Unit) := by simp [rowBound, X]
   have h0 : pathCost state 0 = 0 := by simp [pathCost]
   omega
 

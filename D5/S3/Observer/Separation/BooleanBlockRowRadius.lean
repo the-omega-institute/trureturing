@@ -367,20 +367,25 @@ private theorem lower [Nonempty I] [Nonempty J] (hsize : ∀ i, 2 ≤ Fintype.ca
   rw [Nat.pred_eq_sub_one]
   omega
 
-/-- The exact uniform budget threshold, with an initial state and target attaining it. -/
+/-- The exact uniform radius expressed by its successor, with an attaining state and target. -/
 theorem sharp_radius [Nonempty I] [Nonempty J] (hsize : ∀ i, 2 ≤ Fintype.card (X i)) (k : ℕ) :
     ((∀ (s : Tables I X J) (f : Realized X (J → Bool)),
       ∃ t : Tables I X J, t.predict = f.val ∧ rowDistance s t ≤ k) ↔
-      Nat.pred (rowBound X J) ≤ k) ∧
+      rowBound X J ≤ k + 1) ∧
     ∃ (s : Tables I X J) (f : Realized X (J → Bool)),
-      ∀ t : Tables I X J, t.predict = f.val → Nat.pred (rowBound X J) ≤ rowDistance s t := by
+      ∀ t : Tables I X J, t.predict = f.val → rowBound X J ≤ rowDistance s t + 1 := by
   obtain ⟨s, t, ht⟩ := lower (J := J) hsize
+  simp_rw [Nat.pred_eq_sub_one] at ht
   let f : Realized X (J → Bool) := ⟨t.predict, t.hidden, t.output, rfl⟩
-  refine ⟨⟨fun h => ?_, fun hk => ?_⟩, s, f, ht⟩
+  refine ⟨⟨fun h => ?_, fun hk => ?_⟩, s, f, fun r hr => ?_⟩
   · obtain ⟨r, hr, hd⟩ := h s f
-    exact (ht r hr).trans hd
+    have hl := ht r hr
+    omega
   · rintro s' ⟨f', b, H, h⟩
     obtain ⟨r, hr, hd⟩ := upper s' ⟨b, H⟩
-    exact ⟨r, hr.trans h, hd.trans hk⟩
+    rw [Nat.pred_eq_sub_one] at hd
+    exact ⟨r, hr.trans h, by omega⟩
+  · have hl := ht r hr
+    omega
 
 end D5.S3.Observer.Separation.BooleanBlockRowRadius

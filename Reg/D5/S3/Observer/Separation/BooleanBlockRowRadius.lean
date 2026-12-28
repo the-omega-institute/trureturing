@@ -26,9 +26,9 @@ private abbrev arena : Arena where
     [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] [Nonempty I] [Nonempty J]
     (_ : ∀ i, 2 ≤ Fintype.card (X i)) (k : ℕ),
     ((∀ (s : Tables I X J) (f : Realized X (J → Bool)),
-      ∃ t : Tables I X J, t.predict = f.val ∧ rowDistance s t ≤ k) ↔ Nat.pred (rowBound X J) ≤ R.readout () () k) ∧
+      ∃ t : Tables I X J, t.predict = f.val ∧ rowDistance s t ≤ k) ↔ rowBound X J ≤ R.readout () () k + 1) ∧
     ∃ (s : Tables I X J) (f : Realized X (J → Bool)),
-      ∀ t : Tables I X J, t.predict = f.val → Nat.pred (rowBound X J) ≤ rowDistance s t
+      ∀ t : Tables I X J, t.predict = f.val → rowBound X J ≤ rowDistance s t + 1
 
 private theorem bad : ¬ arena.{u,v,w}.Law rejected := by
   intro H
@@ -36,8 +36,8 @@ private theorem bad : ¬ arena.{u,v,w}.Law rejected := by
   have hsize (i : ULift.{u} Unit) : 2 ≤ Fintype.card (X i) := by simp [X]
   have h := (H (J := ULift.{v} Unit) (X := X) hsize 2).1.mp
     ((sharp_radius (J := ULift.{v} Unit) hsize 2).1.mpr (by simp [rowBound, X]))
-  change Nat.pred (rowBound X (ULift.{v} Unit)) ≤ 0 at h
-  have hpos : 0 < Nat.pred (rowBound X (ULift.{v} Unit)) := by simp [rowBound, X]
+  change rowBound X (ULift.{v} Unit) ≤ 1 at h
+  have hpos : 1 < rowBound X (ULift.{v} Unit) := by simp [rowBound, X]
   omega
 
 def source : Registration arena.{u,v,w} (type_of% @sharp_radius.{u,v,w}) where
@@ -73,7 +73,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body","body",
-        "fn","arg","arg","arg"]
+        "fn","arg","arg","arg","fn","arg"]
       stateBinder := 10
       functionOperand := false
       stateOperand := none
