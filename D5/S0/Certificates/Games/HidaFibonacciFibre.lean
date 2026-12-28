@@ -419,4 +419,185 @@ theorem exists_level_roots :
       ← (mul_le_mul_iff_left₀ hB : (t : ℝ) * B ≤ b * B ↔ (t : ℝ) ≤ b), ha, hb]
     constructor <;> intro h <;> exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
 
+open D5.S0.Certificates.Games.HidaAdditiveEuclidSurjectivityRefutation (Realizes)
+open HidaFibonacciPrefix (firstFiveBranches_iff initialOrdering_iff tailBox_of_realizes)
+
+private noncomputable def orbit (t : Parameter) : ℕ → ℝ
+  | 0 => 14 - 90 * (t : ℝ) + 17 * (tail t 1 : ℝ)
+  | 1 => -7 + 53 * (t : ℝ) - 10 * (tail t 1 : ℝ)
+  | 2 => 6 - 37 * (t : ℝ) + 7 * (tail t 1 : ℝ)
+  | 3 => -2 + 16 * (t : ℝ) - 3 * (tail t 1 : ℝ)
+  | 4 => 1 - 5 * (t : ℝ) + (tail t 1 : ℝ)
+  | j + 5 => (tail t j : ℝ)
+
+private theorem orbit_eq_of_realizes {x : ℕ → ℝ}
+    (hx : Realizes (fun i => Nat.fib (i + 1)) x) :
+    ∃ t : Parameter, x = orbit t ∧
+      13 < 90 * (t : ℝ) - 17 * (tail t 1 : ℝ) ∧
+      143 * (t : ℝ) - 27 * (tail t 1 : ℝ) ≤ 21 := by
+  have hbox := (tailBox_of_realizes hx).1
+  let t : Parameter := ⟨x 5, ⟨(hbox 0).1.le, (hbox 0).2.le⟩⟩
+  obtain ⟨_, h₁₀, h₀, step⟩ := hx
+  have hz : IsTail (t : ℝ) (fun j => x (j + 5)) := by
+    refine ⟨fun j => ⟨(hbox j).1.le, (hbox j).2.le⟩, rfl, ?_⟩
+    intro j
+    change x (j + 1 + 5) = (1 - x (j + 5) + x (j + 2 + 5)) / (Nat.fib (j + 6) : ℝ)
+    have hstep : x (j + 2 + 5) =
+        x (j + 5) + (Nat.fib (j + 6) : ℝ) * x (j + 1 + 5) - 1 :=
+      (step (j + 5)).2.2.1
+    apply (eq_div_iff (digit_pos j).ne').mpr
+    rw [mul_comm (x (j + 1 + 5))]
+    linarith only [hstep]
+  have htail (j : ℕ) : x (j + 5) = (tail t j : ℝ) := congrFun (eq_tail_of_isTail t hz) j
+  have hstep₀ := (step 0).2.2.1
+  have hstep₁ := (step 1).2.2.1
+  have hstep₂ := (step 2).2.2.1
+  have hstep₃ := (step 3).2.2.1
+  have hstep₄ := (step 4).2.2.1
+  norm_num at hstep₀ hstep₁ hstep₂ hstep₃ hstep₄
+  obtain ⟨hx₀, hx₁, hx₂, hx₃, hx₄⟩ :=
+    (firstFiveBranches_iff (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6)).mp
+      ⟨hstep₀, hstep₁, hstep₂, hstep₃, hstep₄⟩
+  have hx₆ : x 6 = (tail t 1 : ℝ) := htail 1
+  rw [hx₆] at hx₀ hx₁ hx₂ hx₃ hx₄
+  refine ⟨t, ?_, ?_⟩
+  · funext i
+    match i with
+    | 0 => exact hx₀
+    | 1 => exact hx₁
+    | 2 => exact hx₂
+    | 3 => exact hx₃
+    | 4 => exact hx₄
+    | j + 5 => exact htail j
+  · change 13 < 90 * x 5 - 17 * (tail t 1 : ℝ) ∧
+        143 * x 5 - 27 * (tail t 1 : ℝ) ≤ 21
+    exact ⟨by linarith only [hx₀, h₀], by linarith only [hx₀, hx₁, h₁₀]⟩
+
+private theorem realizes_orbit (t : Parameter)
+    (h : 13 < 90 * (t : ℝ) - 17 * (tail t 1 : ℝ) ∧
+      143 * (t : ℝ) - 27 * (tail t 1 : ℝ) ≤ 21) :
+    Realizes (fun i => Nat.fib (i + 1)) (orbit t) := by
+  let x : ℕ → ℝ := orbit t
+  have hx₅ : x 5 = (t : ℝ) := (tail_isTail t).2.1
+  have hx₆ : x 6 = (tail t 1 : ℝ) := rfl
+  have hbranches :
+      x 2 = x 0 + x 1 - 1 ∧ x 3 = x 1 + x 2 - 1 ∧ x 4 = x 2 + 2 * x 3 - 1 ∧
+        x 5 = x 3 + 3 * x 4 - 1 ∧ x 6 = x 4 + 5 * x 5 - 1 := by
+    apply (firstFiveBranches_iff (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6)).mpr
+    rw [hx₅]
+    exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+  have hu : 0 < x 6 ∧ x 6 ≤ 3 / 20 := tail_one_bounds t
+  obtain ⟨h₆, h₆₅, h₅₄, h₄₃, h₃₂, h₂₁, h₁₀, h₀⟩ :=
+    (initialOrdering_iff hu.1 hu.2 hbranches).mpr (by simpa only [hx₅, hx₆] using h)
+  obtain ⟨e₀, e₁, e₂, e₃, e₄⟩ := hbranches
+  have h₅ := h₆.trans h₆₅
+  have h₄ := h₅.trans h₅₄
+  have h₃ := h₄.trans h₄₃
+  have h₂ := h₃.trans h₃₂
+  have step (i : ℕ) :
+      0 < x (i + 2) ∧ x (i + 2) < x (i + 1) ∧
+        x (i + 2) = x i + (Nat.fib (i + 1) : ℝ) * x (i + 1) - 1 := by
+    match i with
+    | 0 =>
+      norm_num
+      exact ⟨h₂, h₂₁, e₀⟩
+    | 1 =>
+      norm_num
+      exact ⟨h₃, h₃₂, e₁⟩
+    | 2 =>
+      norm_num
+      exact ⟨h₄, h₄₃, e₂⟩
+    | 3 =>
+      norm_num
+      exact ⟨h₅, h₅₄, e₃⟩
+    | 4 =>
+      norm_num
+      exact ⟨h₆, h₆₅, e₄⟩
+    | j + 5 =>
+      refine ⟨(tail_succ_pos_and_decreases t (j + 1)).1, (tail_succ_pos_and_decreases t j).2, ?_⟩
+      have he := (eq_div_iff (digit_pos j).ne').mp ((tail_isTail t).2.2 j)
+      change (tail t (j + 2) : ℝ) = (tail t j : ℝ) +
+        (Nat.fib (j + 6) : ℝ) * (tail t (j + 1) : ℝ) - 1
+      rw [mul_comm (Nat.fib (j + 6) : ℝ), he]
+      ring
+  change Realizes (fun i => Nat.fib (i + 1)) x
+  refine ⟨h₂.trans h₂₁, h₁₀, h₀, fun i => ?_⟩
+  obtain ⟨hpos, hlt, hrecur⟩ := step i
+  have hprev := hpos.trans hlt
+  refine ⟨hpos, hlt, hrecur, ?_⟩
+  rw [Int.ceil_eq_iff, Int.cast_natCast]
+  constructor
+  · apply (lt_div_iff₀ hprev).mpr
+    nlinarith only [hrecur, hlt]
+  · apply (div_le_iff₀ hprev).mpr
+    linarith only [hrecur, hpos]
+
+/-- Hida's positive Fibonacci fibre is the nondegenerate half-open segment whose
+excluded end has `x₀ = 1` and whose included end has `x₀ = x₁`. The two ends
+are obtained by evaluating the explicit starting pair at the two level roots. -/
+theorem fibonacci_fibre :
+    ∃ α β : Parameter,
+      let p : Parameter → ℝ × ℝ := fun t =>
+        (14 - 90 * (t : ℝ) + 17 * (tail t 1 : ℝ), -7 + 53 * (t : ℝ) - 10 * (tail t 1 : ℝ))
+      0 < (α : ℝ) ∧ (α : ℝ) < 1 / 6 ∧ (1 / 6 : ℝ) < β ∧ (β : ℝ) < 1 / 5 ∧
+      90 * (α : ℝ) - 17 * (tail α 1 : ℝ) = 13 ∧
+      143 * (β : ℝ) - 27 * (tail β 1 : ℝ) = 21 ∧
+      (p α).1 = 1 ∧ (p β).1 = (p β).2 ∧ (p β).1 < (p α).1 ∧
+      ∀ q : ℝ × ℝ,
+        (∃ x : ℕ → ℝ, Realizes (fun i => Nat.fib (i + 1)) x ∧ (x 0, x 1) = q) ↔
+        ∃ r ∈ Set.Ioc (0 : ℝ) 1,
+          q = ((1 - r) * (p α).1 + r * (p β).1, (1 - r) * (p α).2 + r * (p β).2) := by
+  obtain ⟨α, β, ha₀, haMid, hMidb, hbMax, hR, hS, hroots⟩ := exists_level_roots
+  let p (t : Parameter) : ℝ × ℝ := (orbit t 0, orbit t 1)
+  let segmentPoint (r : ℝ) : ℝ × ℝ :=
+    ((1 - r) * (p α).1 + r * (p β).1, (1 - r) * (p α).2 + r * (p β).2)
+  have hab : (α : ℝ) < (β : ℝ) := haMid.trans hMidb
+  have hwidth : 0 < (β : ℝ) - (α : ℝ) := sub_pos.mpr hab
+  have hα : (p α).1 = 1 := by
+    change 14 - 90 * (α : ℝ) + 17 * (tail α 1 : ℝ) = 1
+    linarith only [hR]
+  have hβ : (p β).1 = (p β).2 := by
+    change 14 - 90 * (β : ℝ) + 17 * (tail β 1 : ℝ) =
+      -7 + 53 * (β : ℝ) - 10 * (tail β 1 : ℝ)
+    linarith only [hS]
+  have first_decreases (s t : Parameter) (hst : (s : ℝ) < (t : ℝ)) : (p t).1 < (p s).1 := by
+    obtain ⟨c, m, hm, hu⟩ := tail_exists_affine 1
+    have hslope : 0 < 90 - 17 * m := by linarith only [(abs_le.mp hm).2]
+    have hmul := mul_lt_mul_of_pos_right hst hslope
+    simp only [p, orbit, hu]
+    nlinarith only [hmul]
+  have interpolate (t : Parameter) (r : ℝ) (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1)
+      (ht : (t : ℝ) = (1 - r) * (α : ℝ) + r * (β : ℝ)) : p t = segmentPoint r := by
+    have hu := tail_affine α β t hr₀ hr₁ ht 1
+    apply Prod.ext <;> simp only [p, segmentPoint, orbit, hu, ht] <;> ring
+  refine ⟨α, β, ha₀, haMid, hMidb, hbMax, hR, hS, hα, hβ, first_decreases α β hab, ?_⟩
+  intro q
+  change (∃ x : ℕ → ℝ, Realizes (fun i => Nat.fib (i + 1)) x ∧ (x 0, x 1) = q) ↔
+    ∃ r ∈ Set.Ioc (0 : ℝ) 1, q = segmentPoint r
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨t, rfl, ht⟩ := orbit_eq_of_realizes hx
+    obtain ⟨ht₀, ht₁⟩ := (hroots t).mp ht
+    let r : ℝ := ((t : ℝ) - (α : ℝ)) / ((β : ℝ) - (α : ℝ))
+    have hr₀ : 0 < r := div_pos (sub_pos.mpr ht₀) hwidth
+    have hr₁ : r ≤ 1 := (div_le_iff₀ hwidth).mpr (by linarith only [ht₁])
+    have hmul : r * ((β : ℝ) - (α : ℝ)) = (t : ℝ) - (α : ℝ) :=
+      (eq_div_iff hwidth.ne').mp rfl
+    have htAff : (t : ℝ) = (1 - r) * (α : ℝ) + r * (β : ℝ) := by
+      nlinarith only [hmul]
+    exact ⟨r, ⟨hr₀, hr₁⟩, interpolate t r hr₀.le hr₁ htAff⟩
+  · rintro ⟨r, hr, rfl⟩
+    have hr₀ : 0 < r := hr.1
+    have hr₁ : r ≤ 1 := hr.2
+    let v : ℝ := (1 - r) * (α : ℝ) + r * (β : ℝ)
+    have hlower : (α : ℝ) < v := by
+      dsimp only [v]
+      nlinarith only [mul_pos hr₀ hwidth]
+    have hupper : v ≤ (β : ℝ) := by
+      dsimp only [v]
+      nlinarith only [mul_le_mul_of_nonneg_right hr₁ hwidth.le]
+    let t : Parameter := ⟨v, ⟨(ha₀.trans hlower).le, hupper.trans hbMax.le⟩⟩
+    exact ⟨orbit t, realizes_orbit t ((hroots t).mpr ⟨hlower, hupper⟩),
+      interpolate t r hr₀.le hr₁ rfl⟩
+
 end HidaFibonacciTail
