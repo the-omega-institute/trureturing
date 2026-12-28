@@ -23,7 +23,7 @@ private abbrev Row := Finset (Fin 4)
 def signedAxisScore {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k)) (x : Fin k → R) : R :=
   ∑ i, (if i ∈ S then 1 else -1) * x i
 
-private theorem axis_score_by_groups {k : ℕ} {R : Type*} [Ring R]
+theorem axis_score_by_groups {k : ℕ} {R : Type*} [Ring R]
     (M : Finset (Finset (Fin k))) (S : Finset (Fin k)) (member : S ∈ M) (x : Fin k → R) :
     signedAxisScore S x = ∑ W ∈ groups M, (if S ∈ W then 1 else -1) * (∑ i ∈ axesAt M W, x i) := by
   let a (W : Finset (Finset (Fin k))) : R := if S ∈ W then 1 else -1
@@ -46,7 +46,7 @@ private theorem axis_score_by_groups {k : ℕ} {R : Type*} [Ring R]
       intro i hi
       rw [(mem_filter.mp hi).2]
 
-private theorem grouped_row_as_labels {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
+theorem grouped_row_as_labels {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
     (rows : Fin (m + 1) → ↥M) (x : ↥(groups M) → ℝ) (i : Fin (m + 1)) :
     originalRows (groupMember rows) (rowOffset M r fun j => (rows j).val) x i =
       ∑ g : ↥(groups M), (if (rows i).val ∈ g.val then 1 else -1) * ((low M r g : ℝ) + 2 * x g) := by
