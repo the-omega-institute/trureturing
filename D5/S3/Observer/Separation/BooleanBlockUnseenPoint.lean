@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Observer/Separation/BooleanBlockUnseenPoint
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [D5/S3/Observer/Separation/FixedBlockBoolean]
+   anchors: []
    utility: none
    digest: Determine the sharp number of labels that can force one unseen output. -/
 
@@ -495,7 +495,7 @@ private theorem four_force [Nontrivial Y] (q : Word X) (y₁ : Y) (h : HasForcin
     exact answer_of_bits bits H (fun _ _ => rfl) vq
 
 /-- A budget can force one unseen output exactly at four or more samples and
-with a three-valued block and a different nontrivial block. -/
+with a block of at least three values and a different nontrivial block. -/
 theorem sharp_point_budget [Nontrivial Y] (q : Word X) (y : Y) (k : ℕ) :
     (∃ (S : Finset (Word X)), S.card ≤ k ∧ q ∉ S ∧
       ∃ L : Word X → Y, answers (↑S) L q = {y}) ↔

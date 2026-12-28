@@ -28,7 +28,7 @@ internal sealed class BooleanBlockUnseenPointDocument : IScribeDocumentDefinitio
                 DeclarationHandle.Create(Owner + "sharp_point_budget"), H("The exact forcing budget"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Fix any query and any output label. Some sample omitting the query forces that label within a budget exactly when the budget is at least four and a three-valued block has a different block with at least two values. No finiteness of the block family or the individual alphabets is needed.")),
+                    Paragraph(Text("Fix any query and any output label. Some sample omitting the query forces that label within a budget exactly when the budget is at least four and a block has at least three values and a different block has at least two. No finiteness of the block family or the individual alphabets is needed.")),
                     Paragraph(Text("Choose three values of the first block, including the query value. In the alternate context provided by the second block, assign matching labels to the query value and one other value, and a different label to the third. The two inequalities force the matching pair to share a Boolean summary. The fourth example gives the desired label for the other member of that pair in the query context. These points and labels are jointly realizable."))),
                 DescribeRole.Theorem)),
         []));
