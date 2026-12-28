@@ -48,13 +48,19 @@ private def model : Problem Position.{u} Label.{v} where
 private def original : Equiv.Perm Position.{u} :=
   (Equiv.swap ⟨1⟩ ⟨4⟩).trans (Equiv.swap ⟨2⟩ ⟨5⟩)
 
-private theorem model_caps : Caps model.{u,v} := by
-  unfold Caps RightCaps TwoColorCap
+private theorem model_caps : RightCaps model.{u,v} := by
+  unfold RightCaps TwoColorCap
   decide
 
 private theorem original_det : Determinate model.{u,v} original.{u} :=
-  (determinate_iff model model_caps.2.2 original).mpr
+  (determinate_iff model model_caps.2 original).mpr
     ⟨by unfold Legal; decide, by decide, by unfold ResidualCover; decide⟩
+
+private theorem model_left_caps :
+    LeftCap model.{u,v} (model.{u,v}.F (original.{u} model.{u,v}.b)) ∧
+      LeftCap model.{u,v} (model.{u,v}.G (original.{u} model.{u,v}.b)) := by
+  unfold LeftCap
+  decide
 
 
 private theorem dependence (r : Unit) :
@@ -80,7 +86,7 @@ private abbrev arena : Arena where
 
 private theorem bad : ¬ arena.{u,v}.Law erased.{u} := by
   intro H
-  have h := ((H model model_caps.2.2 original).mp original_det).2.2
+  have h := ((H model model_caps.2 original).mp original_det).2.2
   have hn : ¬ ResidualCover model.{u,v} (Equiv.refl Position.{u}) := by
     unfold ResidualCover
     decide
@@ -136,7 +142,8 @@ private abbrev arena : Arena where
   signature := sig.{u}
   Law C := ∀ {I : Type u} {Y : Type v} (R : Problem I Y)
     [Fintype I] [DecidableEq I] [DecidableEq Y]
-    (_ : Caps R) (p : Equiv.Perm I) (_ : Determinate R p),
+    (_ : TwoColorCap R) (p : Equiv.Perm I) (_ : Determinate R p)
+    (_ : LeftCap R (R.F (p R.b)) ∧ LeftCap R (R.G (p R.b))),
     (R.F (p R.b) ≠ R.G (p R.c) ∧ R.F (p R.b) ≠ R.G (p R.b) ∧
       R.G (p R.c) ≠ R.G (p R.b)) ∧
     ∀ d, (∃ q, Legal R q ∧ Conditioned R p q ∧ R.G (q R.c) = d) ↔
@@ -145,8 +152,8 @@ private abbrev arena : Arena where
 private theorem bad : ¬ arena.{u,v}.Law erased.{u} := by
   intro H
   let d : Label.{v} := model.{u,v}.F (original.{u} model.{u,v}.b)
-  have ht := ((legal_answers model model_caps original original_det).2 d).mpr (Or.inl rfl)
-  have h := ((H model model_caps original original_det).2 d).mp ht
+  have ht := ((legal_answers model model_caps.2 original original_det model_left_caps).2 d).mpr (Or.inl rfl)
+  have h := ((H model model_caps.2 original original_det model_left_caps).2 d).mp ht
   have hn : ¬ (d = model.{u,v}.F model.{u,v}.b ∨ d = model.{u,v}.G (original.{u} model.{u,v}.c) ∨
       d = model.{u,v}.G (original.{u} model.{u,v}.b)) := by decide
   exact hn h
@@ -181,7 +188,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "fn", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 7
       functionOperand := false
@@ -211,7 +218,7 @@ private abbrev arena : Arena where
 private theorem bad : ¬ arena.{u,v}.Law erased.{u} := by
   intro H
   let d : Label.{v} := model.{u,v}.G (original.{u} model.{u,v}.c)
-  have h := ((H model model_caps.2 original original_det).1 d).mp
+  have h := ((H model model_caps original original_det).1 d).mp
     ⟨original, original_det, ⟨rfl, rfl⟩, rfl⟩
   have hn : ¬ (d = model.{u,v}.G model.{u,v}.c ∨
       (d = model.{u,v}.F (original.{u} model.{u,v}.b) ∧ model.{u,v}.G (original.{u} model.{u,v}.b) = model.{u,v}.G (original.{u} model.{u,v}.t) ∧

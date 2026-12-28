@@ -49,9 +49,9 @@ def TwoColorCap [Fintype I] [DecidableEq Y] : Prop :=
 def RightCaps [Fintype I] [DecidableEq Y] : Prop :=
   (∀ d, (fiber R.G d).card + 5 ≤ Fintype.card I) ∧ TwoColorCap R
 
-/-- The left single-color bound and the right single- and two-color bounds. -/
-def Caps [Fintype I] [DecidableEq Y] : Prop :=
-  (∀ d, (fiber R.F d).card + 4 ≤ Fintype.card I) ∧ RightCaps R
+/-- At least four rows lie outside the left label fiber at the given color. -/
+def LeftCap [Fintype I] [DecidableEq Y] (d : Y) : Prop :=
+  (fiber R.F d).card + 4 ≤ Fintype.card I
 
 /-- A legal permutation passes both label comparisons. -/
 def Legal (p : Equiv.Perm I) : Prop :=
@@ -197,13 +197,13 @@ private theorem residual_two_labels (p : Equiv.Perm I) (hG : ∀ d, (fiber R.G d
   exact ⟨residual_label_avoiding R p (hG _) h z,
     residual_label_avoiding R p (hG _) (fun x hx => (h x hx).symm) z⟩
 
-private theorem realize_answer (p : Equiv.Perm I) (hF : ∀ d, (fiber R.F d).card + 4 ≤
-    Fintype.card I) (hp : Legal R p) (ht : R.t ≠ R.a ∧ R.t ≠ R.b)
-    {x : I} (hx : x ≠ p R.a ∧ x ≠ p R.t) :
+private theorem realize_answer (p : Equiv.Perm I) (hp : Legal R p)
+    (ht : R.t ≠ R.a ∧ R.t ≠ R.b) {x : I} (hx : x ≠ p R.a ∧ x ≠ p R.t)
+    (hF : LeftCap R (R.G x)) :
     ∃ q, Legal R q ∧ Conditioned R p q ∧ q R.c = x := by
   let K : Finset I := {p R.a, p R.t, x}
   have hK : K.card ≤ 3 := card_le_three
-  obtain ⟨y, hy, hg⟩ := exists_outside_fiber R.F (R.G x) K (by have h := hF (R.G x); omega)
+  obtain ⟨y, hy, hg⟩ := exists_outside_fiber R.F (R.G x) K (by unfold LeftCap at hF; omega)
   have hy' : y ≠ p R.a ∧ y ≠ p R.t ∧ y ≠ x := by simpa [K] using hy
   let p' := p.setValue R.c x
   have ha : p' R.a = p R.a := setValue_keep p R.ac hx.1.symm
@@ -217,13 +217,37 @@ private theorem realize_answer (p : Equiv.Perm I) (hF : ∀ d, (fiber R.F d).car
   exact ⟨q, ⟨by simpa [qa, qt] using hp.1, by simpa [qb, qc] using hg⟩,
     ⟨qa, congrArg R.G qt⟩, qc⟩
 
+private theorem residual_first_color (p : Equiv.Perm I) (hTwo : TwoColorCap R)
+    (hC : ResidualCover R p) :
+    ∃ x ∈ (reserved R p)ᶜ, R.G x = R.F (p R.b) := by
+  by_contra! hn
+  let S := reserved R p
+  let C := twoFibers R.G (R.G (p R.c)) (R.G (p R.b))
+  have hb : p R.b ∉ Sᶜ := by simp [S, reserved]
+  have hsub : insert (p R.b) Sᶜ ⊆ C := by
+    intro x hx
+    rcases mem_insert.mp hx with rfl | h
+    · simp [C, twoFibers]
+    · have hR : x ≠ p R.a ∧ x ≠ p R.b ∧ x ≠ p R.t := by
+        simpa [S, reserved] using h
+      have hcolor := ((hC x).mpr hR).resolve_left (hn x h)
+      simp [C, twoFibers, hcolor]
+  have hcount := card_le_card hsub
+  rw [card_insert_of_notMem hb] at hcount
+  have hsize : S.card ≤ 3 := card_le_three
+  have htotal := card_add_card_compl S
+  have hbcolor := reserved_color R p hC (Or.inr (Or.inl rfl))
+  have hcap : C.card + 3 ≤ Fintype.card I := hTwo _ _ hbcolor.2.symm
+  omega
+
 /-- The complete legal answer set has three distinct labels at the coarser observation. -/
-theorem legal_answers (hCaps : Caps R) (p : Equiv.Perm I) (hp : Determinate R p) :
+theorem legal_answers (hTwo : TwoColorCap R) (p : Equiv.Perm I) (hp : Determinate R p)
+    (hF : LeftCap R (R.F (p R.b)) ∧ LeftCap R (R.G (p R.b))) :
     (R.F (p R.b) ≠ R.G (p R.c) ∧ R.F (p R.b) ≠ R.G (p R.b) ∧
       R.G (p R.c) ≠ R.G (p R.b)) ∧
     ∀ d, (∃ q, Legal R q ∧ Conditioned R p q ∧ R.G (q R.c) = d) ↔
       d = R.F (p R.b) ∨ d = R.G (p R.c) ∨ d = R.G (p R.b) := by
-  obtain ⟨hL, ht, hC⟩ := (determinate_iff R hCaps.2.2 p).mp hp
+  obtain ⟨hL, ht, hC⟩ := (determinate_iff R hTwo p).mp hp
   have hB := reserved_color R p hC (Or.inr (Or.inl rfl))
   refine ⟨⟨hL.2, hB.1.symm, hB.2.symm⟩, fun d => ⟨?_, ?_⟩⟩
   · rintro ⟨q, _, hq, rfl⟩
@@ -236,13 +260,15 @@ theorem legal_answers (hCaps : Caps R) (p : Equiv.Perm I) (hp : Determinate R p)
       exact Or.inr (Or.inr (by rw [hT, ← hq.2, htb]))
     exact ((hC (q R.c)).mpr ⟨hca, hb, hT⟩).imp_right Or.inl
   · rintro (rfl | rfl | rfl)
-    · obtain ⟨x, ha, _, ht', _, hx⟩ := (residual_two_labels R p hCaps.2.1 hC (p R.a)).1
-      obtain ⟨q, hq, hObs, hqC⟩ := realize_answer R p hCaps.1 hL ht ⟨ha, ht'⟩
+    · obtain ⟨x, hx, he⟩ := residual_first_color R p hTwo hC
+      have hxr : x ≠ p R.a ∧ x ≠ p R.b ∧ x ≠ p R.t := by
+        simpa [reserved] using hx
+      obtain ⟨q, hq, hObs, hqC⟩ := realize_answer R p hL ht ⟨hxr.1, hxr.2.2⟩ (he.symm ▸ hF.1)
       exact ⟨q, hq, hObs, by rwa [hqC]⟩
     · exact ⟨p, hL, ⟨rfl, rfl⟩, rfl⟩
     · have hba : p R.b ≠ p R.a := fun e => R.ab (p.injective e.symm)
       have hbt : p R.b ≠ p R.t := fun e => ht.2 (p.injective e.symm)
-      obtain ⟨q, hq, hObs, hqC⟩ := realize_answer R p hCaps.1 hL ht ⟨hba, hbt⟩
+      obtain ⟨q, hq, hObs, hqC⟩ := realize_answer R p hL ht ⟨hba, hbt⟩ hF.2
       exact ⟨q, hq, hObs, congrArg R.G hqC⟩
 
 

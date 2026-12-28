@@ -19,7 +19,7 @@ internal sealed class ConditionedPermutationRecoveryDocument : IScribeDocumentDe
             Describe.Lean(DescribeId.Create("conditioned-permutation-legal-answers"),
                 DeclarationHandle.Create(Owner + "legal_answers"), H("Answers among legal permutations"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Also assume that each F fiber has size at most n−4 and each G fiber has size at most n−5. For a determinate p, fixing only pa and G(pt) gives exactly the three distinct possible labels F(pb), G(pc) and G(pb) among legal permutations."))),
+                Blocks(Paragraph(Text("Along with the G two-color bound, assume the F fibers at the two labels F(pb) and G(pb) each have size at most n−4. For a determinate p, fixing only pa and G(pt) gives exactly the three distinct possible labels F(pb), G(pc) and G(pb) among legal permutations."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("conditioned-permutation-determinate-answers"),
                 DeclarationHandle.Create(Owner + "determinate_answers"), H("Answers among determinate permutations"),
