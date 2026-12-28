@@ -8,6 +8,7 @@ url: https://math.colgate.edu/~integers/aag5/aag5.pdf
 claim: "Theorem 3(i) gives a necessary rational-affine condition for nonterminal points of E outside the rational plane. Section 4 asks about measurability and positive planar measure, relative density, and injectivity and surjectivity of infinite digit coding."
 strata_touched:
   - D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation
+  - D5/S3/Analysis/MeasureTheory/HidaTerminatingMeasure
 license: citation-only
 triage: anchor
 ---
@@ -27,7 +28,7 @@ Takanori Hida, *Integers* **26** (2026), article G5, published
 - [pp. 14–15, definition of $E$ and the grouped recurrence in Theorem 3 and its proof](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=14)
 - [pp. 16–17, weak increase of the digits](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=16)
 - [p. 18, Example 1(iii)](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=18)
-- [§4, p. 19, all four questions](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=19)
+- [§4, p. 19, location of the four questions tracked here](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=19)
 
 ## Source statements
 
@@ -55,10 +56,11 @@ the paper and provide the starting point for the measure question.
 [Theorem 3](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=14) ·
 [Example 1(iii)](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=18)
 
-## Four questions in §4
+## Four questions tracked here
 
-All four questions appear on [p. 19](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=19).
-The linked comments record the public candidate answers.
+Section 4 asks other questions as well. The four tracked here appear on
+[p. 19](https://math.colgate.edu/~integers/aag5/aag5.pdf#page=19). The linked
+comments record the public candidate answers.
 
 - **Surjectivity.** Does every weakly increasing infinite sequence of
   positive integers occur as the code of a start in
