@@ -1,10 +1,10 @@
-import D5.S3.Combinatorics.StrictPermutationMajority
+import D5.S3.Combinatorics.Permutation.StrictPermutationMajority
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-namespace Reg.D5.S3.Combinatorics.StrictPermutationMajority
+namespace Reg.D5.S3.Combinatorics.Permutation.StrictPermutationMajority
 
-open _root_.D5.S3.Combinatorics.StrictPermutationMajority
+open _root_.D5.S3.Combinatorics.Permutation.StrictPermutationMajority
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
@@ -68,7 +68,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.StrictPermutationMajority
+    owner := `D5.S3.Combinatorics.Permutation.StrictPermutationMajority
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -83,4 +83,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Combinatorics.StrictPermutationMajority
+end Reg.D5.S3.Combinatorics.Permutation.StrictPermutationMajority

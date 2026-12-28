@@ -1,4 +1,4 @@
-/- GID: D5/S3/Combinatorics/StrictPermutationMajority
+/- GID: D5/S3/Combinatorics/Permutation/StrictPermutationMajority
    generality: G
    mirror-B: D5/B/S3/Combinatorics/StrictPermutationMajority
    mirror-E: none(waiver:unbounded-symbolic-proof)
@@ -14,7 +14,7 @@ import Mathlib.Data.Fintype.Powerset
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Combinatorics.StrictPermutationMajority
+namespace D5.S3.Combinatorics.Permutation.StrictPermutationMajority
 
 open scoped BigOperators
 
@@ -178,4 +178,4 @@ theorem strict_majority_bound (P : Finset (Equiv.Perm I)) (t : ℕ)
       Nat.add_le_add_left (Finset.sum_le_sum_of_subset (Finset.subset_univ _)) _
     _ = _ := by rw [agreement_tail]
 
-end D5.S3.Combinatorics.StrictPermutationMajority
+end D5.S3.Combinatorics.Permutation.StrictPermutationMajority

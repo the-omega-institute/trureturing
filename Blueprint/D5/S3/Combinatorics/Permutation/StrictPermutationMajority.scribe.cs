@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Permutation;
 
 internal sealed class StrictPermutationMajorityDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Combinatorics/StrictPermutationMajority.";
+    private const string Owner = "D5/S3/Combinatorics/Permutation/StrictPermutationMajority.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Strict pointwise majorities of distinct permutations define a unique permutation and impose a bound on aggregate agreement.",
