@@ -30,19 +30,19 @@ Prove the limit for the modulus of the quotient on the entire disk.
 | Minimum | IsLeast (score n '' region) (m n) | Both attainment and comparison for every positive length |
 | Limit | Tendsto m atTop (nhds (2 * Real.pi)) | The unused zeroth entry has no effect |
 
-## Triage
+## Motivation
 
-Tier 1, registered in [#47682](https://github.com/the-omega-institute/trureturing/issues/47682).
-The classification for lengths five, six and seven in #20656 addresses a
-different sentence of Remark 4. The bound from #44313 concerns the
-unnormalized sum. The normalized minimum requires both control of the
-modulus of the minimizer and an asymptotically sharp witness.
+The uniform estimate in [the strong disk bound](../D5/S3/Zeros/AltizioStrongDiskBound.lean)
+gives the limiting scale for the numerator. Remark 4 asks whether that
+scale survives division by the varying modulus of the argument.
 
-The proof below resolves the stated limit by squeezing the minimum.
-It uses no numerical search. It does not determine the exact minimizers
-at finite lengths. The explicit estimates below quantify the convergence.
+## Gap
 
-## Proof
+The disk permits moduli up to three. A bound on the quotient alone must
+therefore localize a minimizing point near modulus one. An upper bound
+also needs points whose arguments and radii meet the disk constraint.
+
+## Route
 
 Write $A=2\pi$ and $t=A/n$. The disk is compact and avoids zero.
 At a minimizer $z$ with minimum at most $A$, put $r=|z|$.
@@ -56,3 +56,36 @@ $u^2(|w-2|^2-1)\le t^4(4t^2-1)\le0$.
 Also $|w-1|\ge R\sin t\ge t(1-t^2/6)$.
 Since $w^n=R^n$ and $R^n-1\le n(R-1)R^n$, the minimum is at most
 $A/((u-At)(1-t^2/6))$ once $u>At$. Both estimates tend to $A$.
+
+## Falsifier
+
+A fixed positive distance from $2\pi$ attained by the normalized
+minimum along an unbounded sequence of positive lengths would refute
+the limit. Failure of attainment at a positive length would also
+contradict the Lean statement.
+
+## Evidence
+
+The [Lean proof](../D5/S3/Zeros/AltizioDiskLimit.lean) establishes
+`D5.S3.Zeros.AltizioDiskLimit.result` with the standard axioms
+`propext`, `Classical.choice` and `Quot.sound`.
+The [Reg file](../Reg/D5/S3/Zeros/AltizioDiskLimit.lean) records the
+intervention. The [Library note](../Library/Zeros/altizio2025stern.md)
+identifies the paper and the [pinned PDF](https://arxiv.org/pdf/2511.03847v1#page=20)
+locates the normalized limit.
+
+## Triage
+
+Tier 1, registered in [#47682](https://github.com/the-omega-institute/trureturing/issues/47682).
+The classification for lengths five, six and seven in #20656 addresses a
+different sentence of Remark 4. The bound from #44313 concerns the
+unnormalized sum. The normalized minimum requires both control of the
+modulus of the minimizer and an asymptotically sharp witness.
+
+The proof above resolves the stated limit by squeezing the minimum.
+It uses no numerical search. It does not determine the exact minimizers
+at finite lengths. The explicit estimates above quantify the convergence.
+
+## ASSUMED-UNVERIFIED
+
+The literature search does not certify the absence of an independent proof.
