@@ -408,15 +408,25 @@ esac
         coordinate = dict(name="publish / coordinate", run_id=42, run_attempt=2, status="in_progress")
         artifact = dict(name="module-plan-42", id=123, expired=False, created_at="2026-01-01T10:04:00Z",
                         digest="sha256:" + "a" * 64)
-        with patch.object(schedule, "parent_finished", return_value=False), \
-                patch.object(schedule.pin, "api", return_value=[dict(jobs=[job, coordinate])]), \
-                patch.object(schedule, "run_artifacts", return_value=[artifact]):
-            schedule.wait_compiler_plan(42, 2)
-            self.outputs.assert_called_with(artifact_id=123)
-            self.outputs.reset_mock()
-            artifact["created_at"] = "2026-01-01T10:06:00Z"
-            with self.assertRaisesRegex(ValueError, "effective plan job"):
-                schedule.wait_compiler_plan(42, 2)
+        self.backlog.matching_parent.return_value = self.run_row(2, status="in_progress", conclusion=None)
+        with (patch.dict(os.environ, TRURETURING_REPORT_SESSION="", TRURETURING_REPORT_PLAN=""),
+              patch.object(schedule.pin, "api", return_value=[dict(jobs=[job, coordinate])]),
+              patch.object(schedule, "run_artifacts", return_value=[artifact]),
+              patch.object(schedule, "current_attempt", return_value=True) as current):
+            self.assertEqual(schedule.compiler_session(self.live, 42),
+                             dict(run=42, attempt=2, artifact_id=123, digest="sha256:" + "a" * 64))
+            current.assert_called_once_with(42, 2)
+            for change, reason in (
+                (dict(created_at="2026-01-01T10:06:00Z"), "effective plan job"),
+                (dict(expired=True), "unexpired artifact"),
+                (dict(digest="invalid"), "SHA-256 digest"),
+            ):
+                with self.subTest(change=change), patch.dict(artifact, change), self.assertRaisesRegex(ValueError, reason):
+                    schedule.compiler_session(self.live, 42)
+            current.return_value = False
+            self.assertIsNone(schedule.compiler_session(self.live, 42))
+            with patch.dict(artifact, expired=True):
+                self.assertIsNone(schedule.compiler_session(self.live, 42))
             self.outputs.assert_not_called()
 
     def test_publisher_selects_one_job_before_requesting_the_compiler_artifact(self):
