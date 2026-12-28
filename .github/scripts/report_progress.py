@@ -944,6 +944,14 @@ class PrebuiltMiss(Exception):
 
 
 def prebuilt_misses(output):
+    runtime = os.environ.get("TRURETURING_REPORT_PREBUILT_MISSES")
+    if runtime:
+        # A refusal or reader fault must preserve the failing Inspector exit.
+        result = _repair_query(runtime, "report-prebuilt-misses", output)
+        if not isinstance(result, list) or not result:
+            return ()
+
+    # Bind any positive reply to this transcript, including order and duplicates.
     header, marker, summary = output.rpartition("Some required targets logged failures:\n")
     if not marker or not summary.endswith("error: build failed\n"):
         return ()
@@ -951,6 +959,10 @@ def prebuilt_misses(output):
     if not names or any(not re.fullmatch(r"- [A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", line) for line in names):
         return ()
     names = [line[2:] for line in names]
+    if runtime:
+        return result if result == names else ()
+
+    # Older publisher releases do not advertise this operation.
     diagnostics = re.findall(r"^✖ \[\d+/\d+\] Building ([\w.]+)\nerror: target is out-of-date and needs to be rebuilt$",
                              header, re.MULTILINE)
     if (sorted(diagnostics) != sorted(names) or header.count("error:") != len(names)

@@ -537,6 +537,7 @@ function publisherFacts(helpers, env, op) {
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
   bind('WORKER_OWNER', (op === 'publish' || op === 'reuse') && env.OWNER_RUN, 'report-worker-owner');
   bind('WAVE', op === 'publish', 'report-wave');
+  bind('PREBUILT_MISSES', op === 'publish' && commands.has('report-prebuilt-misses'));
   bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
