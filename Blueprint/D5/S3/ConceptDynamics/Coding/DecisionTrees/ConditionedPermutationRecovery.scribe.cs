@@ -7,7 +7,7 @@ internal sealed class ConditionedPermutationRecoveryDocument : IScribeDocumentDe
     private const string Owner = "D5/S3/ConceptDynamics/Coding/DecisionTrees/ConditionedPermutationRecovery.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A determinate permutation forces a two-color cover of the residual rows. Forgetting one image gives exactly three legal answer labels and at most two determinate ones.",
+        "Under the stated fiber bounds, a determinate permutation forces a two-color cover of the residual rows. Forgetting the image at b gives exactly three legal answer labels and at most two determinate ones.",
         H("Conditional colors of one finite permutation"),
         Blocks(
             Paragraph(Text("Fix label maps F and G on a finite n-point carrier. Choose distinct addresses a, b and c, and choose t different from c. A permutation p is legal when F(pa) differs from G(pt) and F(pb) differs from G(pc). A legal permutation is determinate when fixing pa, pb and the label G(pt) determines the answer G(pc) among all legal permutations. The bounds on single-color and two-color fibers are written additively in Lean.")),
