@@ -15,7 +15,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.UniverseSingleReadout.signature Unit
+  _root_.Reg.Support.UniverseSingleReadout.signature (Σ ι : Type, Fintype ι)
     (fun _ => ℕ) (fun _ => Bool)
 
 private def actual : Realization signature :=
@@ -26,8 +26,8 @@ private def rejected : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (ι : Type) [Fintype ι],
-    (∃ p : Protocol ι 3, Valid p) ↔ R.readout () () (Fintype.card ι) = true
+  Law R := ∀ (ι : Type) [inst : Fintype ι],
+    (∃ p : Protocol ι 3, Valid p) ↔ R.readout () ⟨ι, inst⟩ (Fintype.card ι) = true
 
 private theorem source_iff : (type_of% @capacity) ↔ arena.Law actual := by
   simp [actual, realize]
@@ -42,7 +42,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(), 10, 11, ?_⟩
+  refine ⟨⟨Fin 11, inferInstance⟩, 10, 11, ?_⟩
   change true ≠ false
   decide
 
@@ -77,7 +77,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.ExactCheckCapacity
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "arg"]
       stateBinder := 0
