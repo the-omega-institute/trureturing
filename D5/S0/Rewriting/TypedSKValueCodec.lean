@@ -8,11 +8,13 @@
 
 module
 
-import D5.S0.Computability.PhysicalDivider.WordArithmetic
-import D5.S0.Rewriting.TypedSKProofAcceptance
-import Mathlib.Computability.PartrecCode
+public import D5.S0.Computability.PhysicalDivider.WordArithmetic
+public import D5.S0.Rewriting.TypedSKProofAcceptance
+public import Mathlib.Computability.PartrecCode
 
 /-! Length/value frames preserve arbitrary bitstrings, source fuel and complete readouts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,7 +39,8 @@ private theorem bitsValue_bound (bits : Bits) : bitsValue bits < 2 ^ bits.length
   | nil => decide
   | cons b bits ih =>
       cases b <;>
-        simp [bitsValue, Nat.bit_val, Bool.toNat, List.length_cons, Nat.pow_succ, ih] <;> omega
+        simp only [bitsValue, Nat.bit_val, Bool.toNat_false, Bool.toNat_true,
+          List.length_cons, Nat.pow_succ] <;> omega
 
 private theorem bitDecode_bitCode (bits : Bits) : bitDecode (bitCode bits) = some bits := by
   simp [bitDecode, bitCode, bitsValue_bound, fixedBits_bitsValue]
@@ -186,13 +189,14 @@ private theorem bitCode_primrec : Primrec bitCode := by
     (Primrec.nat_add.comp (Primrec.nat_double.comp Primrec.snd)
       ((Primrec.dom_bool Bool.toNat).comp Primrec.fst)).to₂.of_eq fun b n => by
         rw [Nat.bit_val]
-  have value : Primrec bitsValue :=
-    (Primrec.list_foldr (Primrec.id : Primrec (id : Bits → Bits)) (Primrec.const 0)
-      (digit.comp₂ (Primrec.fst.comp₂ Primrec₂.right) (Primrec.snd.comp₂ Primrec₂.right))).of_eq
-      fun bits => by
-        induction bits with
-        | nil => rfl
-        | cons b bits ih => simp [bitsValue, ih]
+  have step : Primrec₂ (fun (_ : Bits) (p : Bool × Nat) => Nat.bit p.1 p.2) :=
+    digit.comp₂ (Primrec.fst.comp₂ Primrec₂.right) (Primrec.snd.comp₂ Primrec₂.right)
+  have fold : Primrec (fun bits : Bits => bits.foldr Nat.bit 0) :=
+    Primrec.list_foldr Primrec.id (Primrec.const 0) step
+  have value : Primrec bitsValue := fold.of_eq fun bits => by
+    induction bits with
+    | nil => rfl
+    | cons b bits ih => exact congrArg (Nat.bit b) ih
   exact Primrec₂.natPair.comp Primrec.list_length value
 
 private def peel (state : Nat × Bits) : Nat × Bits :=
@@ -245,15 +249,14 @@ example : [bitCode [], bitCode [false], bitCode [false, false],
 
 example : bitDecode (Nat.pair 0 1) = none := by decide
 example : unpackInput (Nat.pair (Nat.pair 2 4) 0) = none := by
-  simp [unpackInput, bitDecode, Nat.pair_unpair]
-example : unpackRun (Nat.pair 0 1) = none := by
-  simp [unpackRun, readFields, Nat.pair_unpair]
+  simp [unpackInput, bitDecode, Nat.unpair_pair, show ¬ (4 : Nat) < 2 ^ 2 by decide]
+example : unpackRun (Nat.pair 0 1) = none := rfl
 example : unpackRun (Nat.pair 4 (Nat.pair 0 1)) = none := by
-  simp [unpackRun, readFields, bitDecode, Nat.pair_unpair]
+  simp [unpackRun, readFields, bitDecode, Nat.unpair_pair]
 example : unpackRun (Nat.pair 6 0) = none := by
-  simp [unpackRun, readFields, Nat.pair_unpair]
+  simp [unpackRun, readFields, Nat.unpair_pair]
 example : unpackRun (Nat.pair 4 0) = some (.ok (false, [])) := by
-  simp [unpackRun, readFields, bitDecode, Nat.pair_unpair]
+  simp [unpackRun, readFields, bitDecode, Nat.unpair_pair, Nat.unpair_zero, fixedBits]
 example : packRun (.ok (false, [false, false])) = 40 := by decide
 example : packRun (.ok (false, [false, true])) = 68 := by decide
 
