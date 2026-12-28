@@ -1,10 +1,10 @@
 /- GID: D5/S3/Quantum/Recovery/Projection/GlobalSpectralMixedRoot
-  generality: I
-  mirror-B: D5/B/S3/Quantum/Recovery/Projection/GlobalSpectralMixedRoot
-  mirror-E: none(waiver:exact-global-incidence-root)
-  anchors: []
-  utility: none
-  digest: Global rank-weighted physical incidence spectral bound and discounted PPT trace separation. -/
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/Projection/GlobalSpectralMixedRoot
+   mirror-E: none(waiver:exact-global-incidence-root)
+   anchors: []
+   utility: none
+   digest: Global rank-weighted physical incidence spectral bound and discounted PPT trace separation. -/
 import D5.S3.Quantum.Recovery.Projection.PPTIncidenceDual
 import Mathlib.Tactic
 open scoped BigOperators
