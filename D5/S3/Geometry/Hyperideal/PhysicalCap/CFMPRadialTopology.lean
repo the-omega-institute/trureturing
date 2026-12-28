@@ -1,10 +1,10 @@
 /- GID: D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology
    generality: I
    mirror-B: D5/B/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology
-   mirror-E: none(waiver:exact-cfmp-original-gram-radial-topology)
+   mirror-E: none(waiver:exact-cfmp-original-gram-radial-threshold)
    anchors: []
    utility: none
-   digest: Exact actual translated-cosh Gram quartic and universal shared-owner ordinary radial preservation. -/
+   digest: Strict translated-cosh quartic ordering and genuine finite critical-radius classification beyond prior local contraction. -/
 import D5.S3.Geometry.Hyperideal.OriginalCosineDeterminantInterface
 import Mathlib.Tactic
 
@@ -27,7 +27,7 @@ def radialPolynomial (a b c d e f t : ℝ) : ℝ :=
   16+8*(a+b+c+d+e+f)*t+4*adjacentSum a b c d e f*t^2
     +2*cubic a b c d e f*t^3+pairDiscriminant (a*d) (b*e) (c*f)*t^4
 
-theorem radial_det (a b c d e f t : ℝ) :
+private theorem radial_det (a b c d e f t : ℝ) :
     -(gram (1+t*a) (1+t*b) (1+t*c) (1+t*d) (1+t*e) (1+t*f)).det =
       radialPolynomial a b c d e f t := by
   norm_num [radialPolynomial, adjacentSum, cubic, pairDiscriminant, gram,
@@ -42,180 +42,161 @@ theorem radial_det (a b c d e f t : ℝ) :
     Nat.succ_eq_add_one, Nat.reduceAdd, Fin.castLE, Fin.cast]
   ring
 
-private theorem sumLower (h p q : ℝ) (_hh : 0 < h) (hp : 0 < p) (hq : 0 < q)
-    (hbound : h^2 ≤ 4*p*q) : h ≤ p+q := by
-  by_contra! hn
-  have hprod : 0 < (h-(p+q))*(h+(p+q)) := mul_pos (sub_pos.mpr hn) (by linarith)
-  nlinarith [sq_nonneg (p-q)]
+-- Existing GramDomainContraction proves local contraction and contains its
+-- private quartic coefficients. The private expansion above gives this module
+-- access to those expressions; the following strict threshold laws are new.
+def thresholdPolynomial (A B C D t : ℝ) : ℝ :=
+  16 + A*t + B*t^2 + C*t^3 + D*t^4
 
-theorem cubic_nonneg (a b c d e f : ℝ)
+theorem scaled_quartic_strict (A B C D u v : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hD : D < 0)
+    (hu : 0 < u) (huv : u < v) :
+    u^3 * thresholdPolynomial A B C D v <
+      v^3 * thresholdPolynomial A B C D u := by
+  have hv : 0 < v := hu.trans huv
+  have hdiff : 0 < v-u := sub_pos.mpr huv
+  have h3 : 0 < v^3-u^3 := by
+    have h := mul_pos hdiff (show 0 < v^2+v*u+u^2 by positivity)
+    nlinarith only [h]
+  have h2 : 0 ≤ v^2-u^2 := by
+    have h := mul_nonneg hdiff.le (show 0 ≤ v+u by positivity)
+    nlinarith only [h]
+  have h1 := mul_nonneg (mul_nonneg (mul_nonneg hA hu.le) hv.le) h2
+  have hB' := mul_nonneg (show 0 ≤ B*u^2*v^2 by positivity) hdiff.le
+  have hnegD : 0 < -D := neg_pos.mpr hD
+  have hD' := mul_nonneg (show 0 ≤ (-D)*u^3*v^3 by positivity) hdiff.le
+  unfold thresholdPolynomial
+  nlinarith only [h3,h1,hB',hD']
+
+theorem quartic_negative_at_large_radius (A B C D : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hD : D < 0) :
+    ∃ v > 0, thresholdPolynomial A B C D v < 0 := by
+  let W := 16+A+B+|C|
+  let v := 1+W/(-D)
+  have hW : 0 < W := by dsimp [W]; positivity
+  have hD' : 0 < -D := neg_pos.mpr hD
+  have hv1 : 1 ≤ v := by dsimp [v]; linarith [div_pos hW hD']
+  have hv : 0 < v := by linarith
+  have hv2 : v ≤ v^2 := by
+    nlinarith only [mul_nonneg hv.le (sub_nonneg.mpr hv1)]
+  have hv3 : v^2 ≤ v^3 := by
+    nlinarith only [mul_nonneg (sq_nonneg v) (sub_nonneg.mpr hv1)]
+  have hc1 := mul_nonneg hA (sub_nonneg.mpr (hv2.trans hv3))
+  have hc2 := mul_nonneg hB (sub_nonneg.mpr hv3)
+  have hc3 := mul_nonneg (sub_nonneg.mpr (le_abs_self C)) (show 0 ≤ v^3 by positivity)
+  have hWv : W+D*v=D := by
+    dsimp [v]
+    field_simp [ne_of_lt hD]
+    ring
+  have hprod := mul_neg_of_neg_of_pos hD (show 0 < v^3 by positivity)
+  have hbound : thresholdPolynomial A B C D v ≤ v^3*(W+D*v) := by
+    unfold thresholdPolynomial
+    dsimp [W]
+    nlinarith only [hc1,hc2,hc3,hv1.trans (hv2.trans hv3)]
+  refine ⟨v,hv,?_⟩
+  rw [hWv] at hbound
+  nlinarith only [hbound,hprod]
+
+theorem quartic_unique_positive_threshold (A B C D : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hD : D < 0) :
+    ∃! r : ℝ, 0 < r ∧ thresholdPolynomial A B C D r = 0 := by
+  obtain ⟨v,hv,hneg⟩ := quartic_negative_at_large_radius A B C D hA hB hD
+  have hzero : thresholdPolynomial A B C D 0 = 16 := by
+    unfold thresholdPolynomial; ring
+  have hcont : Continuous (thresholdPolynomial A B C D) := by unfold thresholdPolynomial; fun_prop
+  have hm : (0:ℝ) ∈ Set.Icc (thresholdPolynomial A B C D v) (thresholdPolynomial A B C D 0) := by
+    rw [hzero]; exact ⟨hneg.le,by norm_num⟩
+  obtain ⟨r,hr,hroot⟩ := intermediate_value_Icc' hv.le hcont.continuousOn hm
+  have hrpos : 0 < r := by
+    by_contra! hn
+    have he : r=0 := le_antisymm hn hr.1
+    rw [he,hzero] at hroot
+    norm_num at hroot
+  refine ⟨r,⟨hrpos,hroot⟩,?_⟩
+  intro y hy
+  rcases lt_trichotomy y r with h | h | h
+  · have hs := scaled_quartic_strict A B C D y r hA hB hD hy.1 h
+    rw [hy.2,hroot] at hs
+    simp at hs
+  · exact h
+  · have hs := scaled_quartic_strict A B C D r y hA hB hD hrpos h
+    rw [hy.2,hroot] at hs
+    simp at hs
+
+theorem quartic_sign_around_threshold (A B C D r t : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hD : D < 0)
+    (hr : 0 < r) (hroot : thresholdPolynomial A B C D r = 0) (ht : 0 < t) :
+    (0 < thresholdPolynomial A B C D t ↔ t < r) ∧
+    (thresholdPolynomial A B C D t < 0 ↔ r < t) := by
+  have hb : t < r → 0 < thresholdPolynomial A B C D t := by
+    intro h
+    have hs := scaled_quartic_strict A B C D t r hA hB hD ht h
+    rw [hroot,mul_zero] at hs
+    exact pos_of_mul_pos_right hs (show 0 ≤ r^3 by positivity)
+  have ha : r < t → thresholdPolynomial A B C D t < 0 := by
+    intro h
+    have hs := scaled_quartic_strict A B C D r t hA hB hD hr h
+    rw [hroot,mul_zero] at hs
+    exact neg_of_mul_neg_right hs (show 0 ≤ r^3 by positivity)
+  constructor
+  · constructor
+    · intro hp
+      by_contra! h
+      rcases lt_or_eq_of_le h with h|h
+      · linarith [ha h]
+      · rw [← h,hroot] at hp
+        linarith
+    · exact hb
+  · constructor
+    · intro hp
+      by_contra! h
+      rcases lt_or_eq_of_le h with h|h
+      · linarith [hb h]
+      · rw [h,hroot] at hp
+        linarith
+    · exact ha
+
+theorem actual_negative_discriminant_threshold (a b c d e f : ℝ)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (he : 0 < e) (hf : 0 < f)
-    (hK : 0 ≤ pairDiscriminant (a*d) (b*e) (c*f)) :
-    0 ≤ cubic a b c d e f := by
-  have hA := mul_pos ha hd
-  have hB := mul_pos hb he
-  have hC := mul_pos hc hf
-  by_cases h1 : 0 ≤ b*e+c*f-a*d
-  · by_cases h2 : 0 ≤ a*d+c*f-b*e
-    · by_cases h3 : 0 ≤ a*d+b*e-c*f
-      · unfold cubic
-        positivity
-      · have hH : 0 < c*f-a*d-b*e := by linarith
-        have hBnd : (c*f-a*d-b*e)^2 ≤ 4*(a*d)*(b*e) := by
-          unfold pairDiscriminant at hK
-          nlinarith only [hK]
-        have hC1 : c*f-a*d-b*e ≤ a*e+b*d := by
-          apply sumLower _ _ _ hH (mul_pos ha he) (mul_pos hb hd)
-          calc
-            _ ≤ 4*(a*d)*(b*e) := hBnd
-            _ = 4*(a*e)*(b*d) := by ring
-        have hC2 : c*f-a*d-b*e ≤ a*b+d*e := by
-          apply sumLower _ _ _ hH (mul_pos ha hb) (mul_pos hd he)
-          calc
-            _ ≤ 4*(a*d)*(b*e) := hBnd
-            _ = 4*(a*b)*(d*e) := by ring
-        have hpc := mul_nonneg hc.le (sub_nonneg.mpr hC1)
-        have hpf := mul_nonneg hf.le (sub_nonneg.mpr hC2)
-        have hpa := mul_nonneg h1 (add_nonneg ha.le hd.le)
-        have hpb := mul_nonneg h2 (add_nonneg hb.le he.le)
-        unfold cubic
-        nlinarith only [hpc,hpf,hpa,hpb]
-    · have hH : 0 < b*e-a*d-c*f := by linarith
-      have hBnd : (b*e-a*d-c*f)^2 ≤ 4*(a*d)*(c*f) := by
-        unfold pairDiscriminant at hK
-        nlinarith only [hK]
-      have hB1 : b*e-a*d-c*f ≤ a*f+c*d := by
-        apply sumLower _ _ _ hH (mul_pos ha hf) (mul_pos hc hd)
-        calc
-          _ ≤ 4*(a*d)*(c*f) := hBnd
-          _ = 4*(a*f)*(c*d) := by ring
-      have hB2 : b*e-a*d-c*f ≤ a*c+d*f := by
-        apply sumLower _ _ _ hH (mul_pos ha hc) (mul_pos hd hf)
-        calc
-          _ ≤ 4*(a*d)*(c*f) := hBnd
-          _ = 4*(a*c)*(d*f) := by ring
-      have h3 : 0 ≤ a*d+b*e-c*f := by linarith
-      have hpb := mul_nonneg hb.le (sub_nonneg.mpr hB1)
-      have hpe := mul_nonneg he.le (sub_nonneg.mpr hB2)
-      have hpa := mul_nonneg h1 (add_nonneg ha.le hd.le)
-      have hpc := mul_nonneg h3 (add_nonneg hc.le hf.le)
-      unfold cubic
-      nlinarith only [hpb,hpe,hpa,hpc]
-  · have hH : 0 < a*d-b*e-c*f := by linarith
-    have hBnd : (a*d-b*e-c*f)^2 ≤ 4*(b*e)*(c*f) := by
-      unfold pairDiscriminant at hK
-      nlinarith only [hK]
-    have hA1 : a*d-b*e-c*f ≤ b*f+c*e := by
-      apply sumLower _ _ _ hH (mul_pos hb hf) (mul_pos hc he)
-      calc
-        _ ≤ 4*(b*e)*(c*f) := hBnd
-        _ = 4*(b*f)*(c*e) := by ring
-    have hA2 : a*d-b*e-c*f ≤ b*c+e*f := by
-      apply sumLower _ _ _ hH (mul_pos hb hc) (mul_pos he hf)
-      calc
-        _ ≤ 4*(b*e)*(c*f) := hBnd
-        _ = 4*(b*c)*(e*f) := by ring
-    have h2 : 0 ≤ a*d+c*f-b*e := by linarith
-    have h3 : 0 ≤ a*d+b*e-c*f := by linarith
-    have hpa := mul_nonneg ha.le (sub_nonneg.mpr hA1)
-    have hpd := mul_nonneg hd.le (sub_nonneg.mpr hA2)
-    have hpb := mul_nonneg h2 (add_nonneg hb.le he.le)
-    have hpc := mul_nonneg h3 (add_nonneg hc.le hf.le)
-    unfold cubic
-    nlinarith only [hpa,hpd,hpb,hpc]
+    (hD : pairDiscriminant (a*d) (b*e) (c*f) < 0) :
+    ∃! r : ℝ, 0 < r ∧
+      (gram (1+r*a) (1+r*b) (1+r*c) (1+r*d) (1+r*e) (1+r*f)).det = 0 := by
+  have hA : 0 ≤ 8*(a+b+c+d+e+f) := by positivity
+  have hB : 0 ≤ 4*adjacentSum a b c d e f := by unfold adjacentSum; positivity
+  have hp := quartic_unique_positive_threshold _ _ (2*cubic a b c d e f) _ hA hB hD
+  have heq (r : ℝ) : thresholdPolynomial (8*(a+b+c+d+e+f)) (4*adjacentSum a b c d e f)
+      (2*cubic a b c d e f) (pairDiscriminant (a*d) (b*e) (c*f)) r =
+      -(gram (1+r*a) (1+r*b) (1+r*c) (1+r*d) (1+r*e) (1+r*f)).det := by
+    rw [radial_det]; rfl
+  simp only [heq,neg_eq_zero] at hp
+  exact hp
 
-theorem polynomial_shrink (S J Q K t : ℝ)
-    (hS : 0 ≤ S) (hJ : 0 ≤ J) (ht : 0 < t) (ht1 : t ≤ 1)
-    (hQK : 0 ≤ K → 0 ≤ Q)
-    (h0 : 0 < 16+8*S+4*J+2*Q+K) :
-    0 < 16+8*S*t+4*J*t^2+2*Q*t^3+K*t^4 := by
-  have h2 : 0 ≤ t^2 := sq_nonneg t
-  have h3 : 0 ≤ t^3 := by positivity
-  have h4 : 0 ≤ t^4 := by positivity
-  have ht2 : t^2 ≤ t := by nlinarith [mul_nonneg ht.le (sub_nonneg.mpr ht1)]
-  have ht3 : t^3 ≤ t^2 := by nlinarith [mul_nonneg h2 (sub_nonneg.mpr ht1)]
-  have ht4 : t^4 ≤ t^3 := by nlinarith [mul_nonneg h3 (sub_nonneg.mpr ht1)]
-  by_cases hK : 0 ≤ K
-  · have hQ := hQK hK
-    positivity
-  · have hK' : K ≤ 0 := le_of_not_ge hK
-    by_cases hQ : 0 ≤ Q
-    · have hbase := mul_pos (show 0 < t^3 by positivity) h0
-      have hS' := mul_nonneg hS (sub_nonneg.mpr (ht3.trans ht2))
-      have hJ' := mul_nonneg hJ (sub_nonneg.mpr ht3)
-      have hK'' := mul_nonneg_of_nonpos_of_nonpos hK' (sub_nonpos.mpr ht4)
-      nlinarith only [hbase,hS',hJ',hK'',ht3.trans (ht2.trans ht1)]
-    · have hbase := mul_pos (show 0 < t^2 by positivity) h0
-      have hS' := mul_nonneg hS (sub_nonneg.mpr ht2)
-      have hQ' := mul_nonneg_of_nonpos_of_nonpos (le_of_not_ge hQ) (sub_nonpos.mpr ht3)
-      have hK'' := mul_nonneg_of_nonpos_of_nonpos hK' (sub_nonpos.mpr (ht4.trans ht3))
-      nlinarith only [hbase,hS',hQ',hK'',ht2.trans ht1]
-
-theorem radial_ordinary_shrink (a b c d e f t : ℝ)
+theorem actual_sign_around_threshold (a b c d e f r t : ℝ)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (he : 0 < e) (hf : 0 < f)
-    (ht : 0 < t) (ht1 : t ≤ 1)
-    (h0 : (gram (1+a) (1+b) (1+c) (1+d) (1+e) (1+f)).det < 0) :
-    (gram (1+t*a) (1+t*b) (1+t*c) (1+t*d) (1+t*e) (1+t*f)).det < 0 := by
-  have hbase := radial_det a b c d e f 1
-  simp only [one_mul] at hbase
-  have hp : 0 < radialPolynomial a b c d e f 1 := by linarith
-  unfold radialPolynomial at hp
-  simp only [mul_one, one_pow] at hp
-  have h := polynomial_shrink (a+b+c+d+e+f) (adjacentSum a b c d e f)
-    (cubic a b c d e f) (pairDiscriminant (a*d) (b*e) (c*f)) t
-    (by positivity) (by unfold adjacentSum; positivity) ht ht1
-    (cubic_nonneg a b c d e f ha hb hc hd he hf) hp
-  have hr := radial_det a b c d e f t
-  unfold radialPolynomial at hr
-  linarith
+    (hD : pairDiscriminant (a*d) (b*e) (c*f) < 0)
+    (hr : 0 < r)
+    (hroot : (gram (1+r*a) (1+r*b) (1+r*c) (1+r*d) (1+r*e) (1+r*f)).det = 0)
+    (ht : 0 < t) :
+    ((gram (1+t*a) (1+t*b) (1+t*c) (1+t*d) (1+t*e) (1+t*f)).det < 0 ↔ t < r) ∧
+    (0 < (gram (1+t*a) (1+t*b) (1+t*c) (1+t*d) (1+t*e) (1+t*f)).det ↔ r < t) := by
+  have hA : 0 ≤ 8*(a+b+c+d+e+f) := by positivity
+  have hB : 0 ≤ 4*adjacentSum a b c d e f := by unfold adjacentSum; positivity
+  have heq (u : ℝ) : thresholdPolynomial (8*(a+b+c+d+e+f)) (4*adjacentSum a b c d e f)
+      (2*cubic a b c d e f) (pairDiscriminant (a*d) (b*e) (c*f)) u =
+      -(gram (1+u*a) (1+u*b) (1+u*c) (1+u*d) (1+u*e) (1+u*f)).det := by
+    rw [radial_det]; rfl
+  have hh : thresholdPolynomial (8*(a+b+c+d+e+f)) (4*adjacentSum a b c d e f)
+      (2*cubic a b c d e f) (pairDiscriminant (a*d) (b*e) (c*f)) r = 0 := by
+    rw [heq,hroot,neg_zero]
+  have hs := quartic_sign_around_threshold _ _ _ _ r t hA hB hD hr hh ht
+  simpa only [heq,neg_pos,neg_lt_zero] using hs
 
-theorem radial_ordinary_all_scales (a b c d e f t : ℝ)
-    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (hd : 0 < d) (he : 0 < e) (hf : 0 < f)
-    (ht : 0 < t) (hK : 0 ≤ pairDiscriminant (a*d) (b*e) (c*f)) :
-    (gram (1+t*a) (1+t*b) (1+t*c) (1+t*d) (1+t*e) (1+t*f)).det < 0 := by
-  have hQ := cubic_nonneg a b c d e f ha hb hc hd he hf hK
-  have hpoly : 0 < radialPolynomial a b c d e f t := by
-    unfold radialPolynomial
-    have hJ : 0 ≤ adjacentSum a b c d e f := by unfold adjacentSum; positivity
-    positivity
-  linarith [radial_det a b c d e f t]
-
-theorem radial_ordinary_ordered (a b c d e f u v : ℝ)
-    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (hd : 0 < d) (he : 0 < e) (hf : 0 < f)
-    (hu : 0 < u) (huv : u ≤ v)
-    (h0 : (gram (1+v*a) (1+v*b) (1+v*c) (1+v*d) (1+v*e) (1+v*f)).det < 0) :
-    (gram (1+u*a) (1+u*b) (1+u*c) (1+u*d) (1+u*e) (1+u*f)).det < 0 := by
-  have hv : 0 < v := hu.trans_le huv
-  have heq (z : ℝ) : (u/v)*(v*z) = u*z := by field_simp
-  have shr := radial_ordinary_shrink (v*a) (v*b) (v*c) (v*d) (v*e) (v*f) (u/v)
-    (mul_pos hv ha) (mul_pos hv hb) (mul_pos hv hc)
-    (mul_pos hv hd) (mul_pos hv he) (mul_pos hv hf)
-    (div_pos hu hv) ((div_le_one hv).mpr huv) h0
-  simpa only [heq] using shr
-
-theorem shared_carrier_radial_shrink {Owner Tet : Type}
-    (slot : Tet → Fin 6 → Owner) (a : Owner → ℝ) (u v : ℝ)
-    (ha : ∀ e, 0 < a e) (hu : 0 < u) (huv : u ≤ v)
-    (h0 : ∀ i, (gram (1+v*a (slot i 0)) (1+v*a (slot i 1))
-      (1+v*a (slot i 2)) (1+v*a (slot i 3))
-      (1+v*a (slot i 4)) (1+v*a (slot i 5))).det < 0) :
-    ∀ i, (gram (1+u*a (slot i 0)) (1+u*a (slot i 1))
-      (1+u*a (slot i 2)) (1+u*a (slot i 3))
-      (1+u*a (slot i 4)) (1+u*a (slot i 5))).det < 0 := by
-  intro i
-  exact radial_ordinary_ordered _ _ _ _ _ _ _ _
-    (ha _) (ha _) (ha _) (ha _) (ha _) (ha _) hu huv (h0 i)
-
-#print axioms radial_ordinary_all_scales
-#print axioms radial_ordinary_ordered
-#print axioms shared_carrier_radial_shrink
-
-#print axioms radial_det
-#print axioms cubic_nonneg
-#print axioms polynomial_shrink
-#print axioms radial_ordinary_shrink
+#print axioms scaled_quartic_strict
+#print axioms quartic_negative_at_large_radius
+#print axioms quartic_unique_positive_threshold
+#print axioms quartic_sign_around_threshold
+#print axioms actual_negative_discriminant_threshold
+#print axioms actual_sign_around_threshold
 end D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPRadialTopology

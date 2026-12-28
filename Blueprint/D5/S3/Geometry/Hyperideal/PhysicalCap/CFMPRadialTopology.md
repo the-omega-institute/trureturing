@@ -1,100 +1,87 @@
-# Global shared-owner translated-cosh radial determinant law
+# Exact finite translated-cosh radial threshold
 
 ## Abstract
 
 CFMPRadialTopology
 
-**Theorem 1.1 (Exact translated-cosh Gram quartic).**
+**Theorem 1.1 (Strict scaled radial quartic ordering).**
 
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_det`
+Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.scaled_quartic_strict`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_det` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The negative original Gram determinant is the exact quartic in the common positive radial parameter, with opposite-pair discriminant and adjacent-slot quadratic coefficient.
-
-**Theorem 1.2 (Nonnegative cubic coefficient under nonnegative discriminant).**
-
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.cubic_nonneg`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.cubic_nonneg` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.scaled_quartic_strict` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For positive six-slot coefficients, nonnegative opposite-pair discriminant implies nonnegative cubic coefficient; the algebra covers repeated equal coefficients.
+For a negative quartic coefficient and nonnegative lower linear and quadratic terms, the exact cubic-normalized quartic is strictly decreasing on positive radii; the cubic term cancels.
 
-**Theorem 1.3 (Derivative-free positive quartic radial shrink).**
+**Theorem 1.2 (Constructive finite exterior radius).**
 
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.polynomial_shrink`
+Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_negative_at_large_radius`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.polynomial_shrink` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Under the stated coefficient sign condition, strict positivity at unit radius implies strict positivity at every positive radius at most one.
-
-**Theorem 1.4 (Actual original Gram radial shrink).**
-
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_shrink`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_shrink` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_negative_at_large_radius` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For arbitrary positive translated-cosh coefficients, a strictly negative actual original Gram determinant at unit radius remains strictly negative on every smaller positive radius.
+A negative quartic coefficient permits an explicitly constructed positive radius where the quartic is negative.
 
-**Theorem 1.5 (All positive radii under nonnegative discriminant).**
+**Theorem 1.3 (Unique positive quartic threshold).**
 
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_all_scales`
+Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_unique_positive_threshold`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_all_scales` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The actual original Gram determinant is strictly negative for every positive radial parameter whenever the opposite-pair discriminant is nonnegative.
-
-**Theorem 1.6 (Ordered actual Gram radial no-reentry).**
-
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_ordered`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_ordered` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_unique_positive_threshold` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Strictly negative original Gram determinant at any positive radius implies strictly negative determinant at every smaller positive radius, without a normalization assumption.
+Under the stated coefficient signs the quartic has exactly one positive zero, using IVT and strict scaled ordering.
 
-**Theorem 1.7 (Universal shared-owner ordinary determinant preservation).**
+**Theorem 1.4 (Exact quartic sign across its threshold).**
 
-Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.shared_carrier_radial_shrink`
+Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_sign_around_threshold`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.shared_carrier_radial_shrink` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_sign_around_threshold` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For arbitrary tetrahedron and owner types with any six-slot owner map, all literal Gram signs remain strict on every smaller positive radial parameter simultaneously. Owner repetitions are permitted. The global analytic diffeomorphism and smooth zero-angle limit are separately established in the written source.
+For positive radii the quartic is strictly positive before its positive root and strictly negative after it.
+
+**Theorem 1.5 (Actual translated-cosh Gram unique finite threshold).**
+
+Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.actual_negative_discriminant_threshold`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.actual_negative_discriminant_threshold` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For positive six-slot coefficients and negative opposite-pair discriminant, the actual original Gram determinant has a unique positive zero.
+
+**Theorem 1.6 (Exact actual Gram ray phase transition).**
+
+Lean statement: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.actual_sign_around_threshold`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.actual_sign_around_threshold` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The actual original determinant is strictly negative before the unique positive threshold and strictly positive after it. This extends the prior local contraction by a complete finite radial sign test; global analytic topology and smooth deformation remain written.
 
 ## References
 
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.cubic_nonneg`
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.polynomial_shrink`
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_det`
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_all_scales`
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_ordered`
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.radial_ordinary_shrink`
-- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.shared_carrier_radial_shrink`
+- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.actual_negative_discriminant_threshold`
+- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.actual_sign_around_threshold`
+- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_negative_at_large_radius`
+- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_sign_around_threshold`
+- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.quartic_unique_positive_threshold`
+- Truth anchor: `D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPRadialTopology.scaled_quartic_strict`
 - Dependency: [D5/S3/Geometry/Hyperideal/OriginalCosineDeterminantInterface](../OriginalCosineDeterminantInterface.md)
