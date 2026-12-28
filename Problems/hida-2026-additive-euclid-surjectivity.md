@@ -97,6 +97,13 @@ The frozen module statement pin is
 [Blueprint](../Blueprint/D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.md) ·
 [Frozen state](../Golden/Frozen/state/D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.lean.json)
 
+The current verified bytes are Lean `71c4bb62f9b6e64f296d247654a7affe130f83cd6337b8f78c72f167f534b666`,
+Scribe `e036cbcb161c5ee5cafa1dabc80f8a3850f025c7ae52806e772942927125415d`,
+Blueprint `f641b6075ffbea8eacb32f2bc035fcc16eed509aa691b55c16ff88c2e8ba1a99`,
+and Library `bbda6b0802cafb1d5d9da08da9df464fd9d33a7cb20dcf4c78241780a65a7a94`.
+The selected Hida-plus-Gauss scoped report is
+`a5693082a09fc0e94c016dfff14401bf849fdbe4ca027447ef80ea50b4ffcd7b`.
+
 ## Triage
 
 Tier 1, `theorem`. The constant-one counterexample refutes the exact
