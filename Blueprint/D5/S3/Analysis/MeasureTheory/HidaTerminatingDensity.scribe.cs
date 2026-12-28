@@ -48,7 +48,10 @@ internal sealed class HidaTerminatingDensityDocument : IScribeDocumentDefinition
                     "Continuity keeps nearby curve points in the original ball. Choose an "
                     + "irrational parameter t there. The grouped step sends rational pairs to "
                     + "rational pairs, so a rational starting pair could never reach (t, 0)."))),
-            DescribeRole.Theorem)),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("hida-2026-additive-euclid-terminating-density"),
+                ResolutionKind.Proved))),
         [DocumentEdge.Dependency.Create(GidRef.Create(MeasureModule))]));
 
     private static Formula DensityStatement()

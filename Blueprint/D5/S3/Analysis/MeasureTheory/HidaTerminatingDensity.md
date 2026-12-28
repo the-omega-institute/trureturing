@@ -10,6 +10,10 @@ $$\forall p \in \mathbb{R}^{2},\; p \in D \Rightarrow \left(\forall e \in \mathb
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hida-2026-additive-euclid-terminating-density` (proved) by `D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hida-2026-additive-euclid-terminating-density","declaration_gid":"D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Takanori Hida (2026). *An Additive Variant of the Game Euclid*. DOI: [10.5281/zenodo.24474166](https://doi.org/10.5281/zenodo.24474166). URL: <https://math.colgate.edu/~integers/aag5/aag5.pdf>.
