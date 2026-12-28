@@ -50,18 +50,13 @@ private theorem grouped_row_as_labels {k m : ℕ} (M : Finset (Finset (Fin k))) 
     (rows : Fin (m + 1) → ↥M) (x : ↥(groups M) → ℝ) (i : Fin (m + 1)) :
     originalRows (groupMember rows) (rowOffset M r fun j => (rows j).val) x i =
       ∑ g : ↥(groups M), (if (rows i).val ∈ g.val then 1 else -1) * ((low M r g : ℝ) + 2 * x g) := by
-  unfold originalRows rowOffset
-  change ((∑ w ∈ groups M, rowSign (fun j => (rows j).val) w i * low M r w : ℤ) : ℝ) +
-    2 * (∑ g : ↥(groups M), (coeff (groupMember rows i g) : ℝ) * x g) = _
-  push_cast
-  rw [← Finset.sum_attach, Finset.attach_eq_univ, Finset.mul_sum, ← Finset.sum_add_distrib]
-  change (∑ g : ↥(groups M), ((rowSign (fun j => (rows j).val) g.val i : ℝ) * (low M r g.val : ℝ) +
-      2 * ((coeff (groupMember rows i g) : ℝ) * x g))) = _
+  rw [real_row_labels]
   apply Finset.sum_congr rfl
   intro g _
-  by_cases member : (rows i).val ∈ g.val
-  · simp [rowSign, coeff, groupMember, member]
-  · simp [rowSign, coeff, groupMember, member]; ring
+  let label : ℝ := (low M r g : ℝ) + 2 * x g
+  change (if groupMember rows i g then label else -label) =
+    (if (rows i).val ∈ g.val then 1 else -1) * label
+  by_cases member : (rows i).val ∈ g.val <;> simp [groupMember, member]
 
 /-- A grouped real threshold is witnessed by axis labels, with the same scores. -/
 private theorem axis_labels_of_real_score {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
@@ -647,23 +642,10 @@ private theorem four_axis_antichain_rounding (r : ℕ) (C : Finset Row) (nonempt
         rw [sumY]
         linarith
 
-private noncomputable def essential (M : Finset Row) : Finset Row := by
-  classical
-  exact M.filter (Minimal (· ∈ M))
-
-private theorem mem_essential (M : Finset Row) {S : Row} :
-    S ∈ essential M ↔ Minimal (· ∈ M) S := by
-  classical
-  exact mem_filter.trans ⟨fun h => h.2, fun h => ⟨h.prop,h⟩⟩
-
-private theorem essential_below (M : Finset Row) {S : Row} (member : S ∈ M) :
-    ∃ T ∈ essential M, T ⊆ S := by
-  obtain ⟨T, below, smallest⟩ := M.isPWO.exists_le_minimal member
-  exact ⟨T, (mem_essential M).mpr smallest, below⟩
-
-private theorem essential_antichain (M : Finset Row) : IsAntichain (· ⊆ ·) (↑(essential M) : Set Row) := by
+private theorem essential_antichain (M : Finset Row) :
+    IsAntichain (· ⊆ ·) (↑(essentialRows M) : Set Row) := by
   intro S hS T hT different sub
-  exact different (((mem_essential M).mp hT).eq_of_le ((mem_essential M).mp hS).prop sub)
+  exact different (((mem_essentialRows M T).mp hT).eq_of_le ((mem_essentialRows M S).mp hS).prop sub)
 
 private theorem score_mono {S T : Row} (sub : S ⊆ T) (x : Fin 4 → ℤ) (nonneg : ∀ i, 0 ≤ x i) :
     signedAxisScore S x ≤ signedAxisScore T x := by
@@ -679,16 +661,16 @@ private theorem four_axis_achieves_ceiling {m : ℕ} (M : Finset (Finset (Fin 4)
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) (s : ℝ)
     (feasible : s ∈ realScores M r rows) :
     achieves (groupedBest M r rows) ⌈s - 3 / 2⌉ := by
-  obtain ⟨S, hS, _⟩ := essential_below M (rows 0).property
+  obtain ⟨S, hS, _⟩ := essentialRows_cover M (rows 0).property
   obtain ⟨x, box, score⟩ := axis_labels_of_real_score M r rows complete s feasible
-  have minimalScore (T : Row) (hT : T ∈ essential M) : s ≤ signedAxisScore T x :=
-    score T ((mem_essential M).mp hT).prop
-  obtain ⟨y, grid, close⟩ := four_axis_antichain_rounding r (essential M) ⟨S, hS⟩
+  have minimalScore (T : Row) (hT : T ∈ essentialRows M) : s ≤ signedAxisScore T x :=
+    score T ((mem_essentialRows M T).mp hT).prop
+  obtain ⟨y, grid, close⟩ := four_axis_antichain_rounding r (essentialRows M) ⟨S, hS⟩
     (four_axis_antichain_structural _ (essential_antichain M)) x s box minimalScore
   have nonneg (i : Fin 4) : 0 ≤ y i := (Int.natCast_nonneg _).trans (grid i).1
   apply grouped_grid_score_of_axis_labels M r rows complete _ y grid
   intro U hU
-  obtain ⟨T, hT, sub⟩ := essential_below M hU
+  obtain ⟨T, hT, sub⟩ := essentialRows_cover M hU
   have larger : ((signedAxisScore T y : ℤ) : ℝ) ≤ (signedAxisScore U y : ℤ) := by
     exact_mod_cast score_mono sub y nonneg
   apply Int.ceil_le.mpr

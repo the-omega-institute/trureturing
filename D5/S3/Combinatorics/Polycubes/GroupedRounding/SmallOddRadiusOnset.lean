@@ -21,7 +21,8 @@ set_option autoImplicit false
 
 private def bit (positive : Bool) (value : ℝ) : ℝ := if positive then value else -value
 
-private theorem real_row_labels {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
+/-- Real counts give signed labels on the original groups of a cover row. -/
+theorem real_row_labels {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
     (rows : Fin (m+1) → ↥M) (x : ↥(groups M) → ℝ) (i : Fin (m+1)) :
     originalRows (groupMember rows) (rowOffset M r fun j => (rows j).val) x i =
       ∑ g : ↥(groups M), bit (groupMember rows i g) ((low M r g : ℝ) + 2 * x g) := by
@@ -47,16 +48,19 @@ private theorem label_span {k : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
 
 
 open ParityScoreRounding
-private noncomputable def essentialRows {k : ℕ} (M : Finset (Finset (Fin k))) : Finset (Finset (Fin k)) := by
+/-- The inclusion-minimal rows of a finite cover. -/
+noncomputable def essentialRows {k : ℕ} (M : Finset (Finset (Fin k))) : Finset (Finset (Fin k)) := by
   classical
   exact M.filter (Minimal (· ∈ M))
 
-private theorem mem_essentialRows {k : ℕ} (M : Finset (Finset (Fin k))) (S : Finset (Fin k)) :
+/-- Membership in the essential rows is minimal membership in the original cover. -/
+theorem mem_essentialRows {k : ℕ} (M : Finset (Finset (Fin k))) (S : Finset (Fin k)) :
     S ∈ essentialRows M ↔ Minimal (· ∈ M) S := by
   classical
   exact (mem_filter.trans ⟨fun h => h.2, fun h => ⟨h.prop, h⟩⟩)
 
-private theorem essentialRows_cover {k : ℕ} (M : Finset (Finset (Fin k))) {S : Finset (Fin k)}
+/-- Every row in a finite cover contains an inclusion-minimal row. -/
+theorem essentialRows_cover {k : ℕ} (M : Finset (Finset (Fin k))) {S : Finset (Fin k)}
     (hS : S ∈ M) : ∃ T ∈ essentialRows M, T ⊆ S := by
   classical
   obtain ⟨T, hTS, hT⟩ := M.isPWO.exists_le_minimal hS
