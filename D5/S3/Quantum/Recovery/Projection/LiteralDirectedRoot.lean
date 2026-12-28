@@ -86,7 +86,7 @@ theorem root_exists : ∃ t : ℝ, lo≤t ∧ t≤hi ∧ (∑ i,r t i)=1 := by
   exact ⟨t,ht.1,ht.2,by simpa [r,n,den,Fin.sum_univ_three,f] using he⟩
 
 set_option maxHeartbeats 4000000 in
-theorem literal_numerics (t : ℝ) (htl : lo≤t) (htu : t≤hi) : 
+theorem literal_numerics (t : ℝ) (htl : lo≤t) (htu : t≤hi) :
     (∀ i,0<den t i) ∧ (∀ i,0<r t i) ∧ (∀ i j,0<A t i j) ∧
     t*r t 0*r t 1*den t 0/den t 1≤A t 0 1 ∧
     t*r t 0*r t 2*den t 0/den t 2≤A t 0 2 ∧
