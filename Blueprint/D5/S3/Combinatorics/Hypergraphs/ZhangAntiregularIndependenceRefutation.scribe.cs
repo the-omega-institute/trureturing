@@ -41,13 +41,17 @@ internal sealed class ZhangAntiregularIndependenceRefutationDocument : IScribeDo
                 + "exactly on the respective edge triples. Each hypergraph has the empty set, five singletons, "
                 + "ten pairs and three triples as independent sets. H5 has a vertex of degree five, "
                 + "whereas the degrees of K5 are 3, 4, 4, 4 and 6. Isomorphisms preserve these degrees.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)))));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("zhang-2026-antiregular-hypergraph-independence-polynomial"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
-        string prose, DescribeRole role, AssessedProvenance provenance) =>
+        string prose, DescribeRole role, AssessedProvenance provenance,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("zhang-antiregular-independence-" + id),
             DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(formula),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula App(Formula function, params Formula[] args) => new Formula.Apply(function, [.. args]);
