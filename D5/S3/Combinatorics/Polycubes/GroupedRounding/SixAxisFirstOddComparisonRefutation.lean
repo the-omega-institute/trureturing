@@ -6,7 +6,6 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisFirstOddComparisonRefutation.claim; result=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisFirstOddComparisonRefutation.refutes_first_odd_cutoff; claim=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisFirstOddComparisonRefutation.claim
    digest: A six-axis cover with one exceptional pattern has different floor gaps at radii one and five. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 
@@ -16,9 +15,7 @@ open Finset D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber IntervalThresholdObstruction
 open MembershipParityFill ParityScoreRounding
 open FiniteOddRadiusOnset SmallOddRadiusOnset FourAxisOddRadiusOnset
-
-open private floorGap_at_radius_one from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison
+open FiveAxisFirstOddComparison (floorGap_at_radius_one)
 
 private def listed : Fin 4 → Finset (Fin 6) :=
   ![{0, 1}, {0, 2}, {1, 2, 3, 4, 5}, {0, 3, 4}]

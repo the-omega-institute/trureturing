@@ -802,7 +802,7 @@ private theorem score_le_of_subset {S T : Finset (Fin 5)} (sub : S ⊆ T)
   · simp [hi, sub hi]
   · by_cases ht : i ∈ T <;> simp [hi, ht, nonnegative i]
 
-private theorem floorGap_at_radius_one {k m : ℕ} (M : Finset (Finset (Fin k)))
+theorem floorGap_at_radius_one {k m : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) : floorGap M rows 1 = 0 := by
   let labels : Fin k → ℤ := fun _ => 1
   let scores : Finset ℤ := M.image fun S => signedAxisScore S labels
