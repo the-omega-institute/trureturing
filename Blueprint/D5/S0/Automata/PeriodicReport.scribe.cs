@@ -21,8 +21,9 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
                 "Word denotes a finite list of bits. Machine(S,Y) has a fixed initial state "
                 + "in S and two total functions on a state and a bit. They return the next "
                 + "state and the current output in Y. Reachable(M) consists of the states "
-                + "reached by finite words, including the initial state. Fintype(S) gives "
-                + "a finite enumeration of S. The output type Y may be arbitrary.")),
+                + "reached by finite words, including the initial state. The anonymous bracket "
+                + "in each existence claim requires a finite enumeration of S. "
+                + "The output type Y may be arbitrary.")),
             Paragraph(Text(
                 "TraceCorrectNat requires the complete list of outputs on every input. "
                 + "A hit means that w is a suffix of the bits read so far. The first "
@@ -30,8 +31,8 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
                 + "every bit, and the machine emits nothing on empty input.")),
             Paragraph(Text(
                 "The table starts at index zero. Write ZMod(q) for residues modulo q, "
-                + "and val for the least nonnegative representative. ActiveNat(q,A,blank) "
-                + "consists of the residues a for which A(val(a)) differs from blank. "
+                + "and val for the least nonnegative representative. The set in the "
+                + "bound contains the residues a for which A(val(a)) differs from blank. "
                 + "Each such residue counts once even if labels repeat. Subtraction "
                 + "on natural numbers stops at zero.")),
             Entry("exact-minimum-nat", "exact_minimum_nat",
@@ -67,7 +68,7 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
 
     private static Formula ExactMinimumNat()
     {
-        Formula q = V("q"), a = V("A"), k = V("k");
+        Formula q = V("q"), a = V("a"), k = V("k");
         Formula Period(Formula p) =>
             All("t", Nat(), Equal(
                 Call("A", Seq(V("t"), Sp, Plus, Sp, p)),
@@ -77,7 +78,10 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
             Implies(Positive(k),
                 Implies(Par(Period(k)), Le(q, k))));
 
-        var active = Call("ActiveNat", q, a, V("blank"));
+        var active = new Formula.SetBuilder(
+            new Formula.Relation(Call("A", Call("val", a)),
+                FormulaRelationOperator.NotEqual, V("blank")),
+            a, Call("ZMod", q));
         var result = Minimum("TraceCorrectNat", active);
 
         return BindData(Nat(),
@@ -89,7 +93,7 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
         Formula a = V("A"), e = V("e"), f = V("f");
         var active = Call("Active", a, V("blank"));
 
-        var nonempty = Exists("e", active, Equal(e, e));
+        var nonempty = Positive(Call("card", active));
         var injective = All("e", active, All("f", active,
             Implies(
                 Equal(Call("A", Call("val", e)),
@@ -115,7 +119,8 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
             var witness = And(ok, Equal(count, n));
 
             return Exists("S", TypeDomain(),
-                Exists("i", Call("Fintype", V("S")),
+                Seq(F.Exists, Sp, OpenBracket, Call("Fintype", V("S")),
+                    CloseBracket, Comma, Sp,
                     Exists("M", Call("Machine", V("S"), V("Y")),
                         Par(witness))));
         }
