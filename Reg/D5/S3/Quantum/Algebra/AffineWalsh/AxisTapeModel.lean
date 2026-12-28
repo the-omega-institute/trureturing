@@ -27,11 +27,13 @@ private theorem lanes_differ : laneZero ≠ laneOne := by
 
 namespace Agreement
 
+private abbrev Parameters := Σ _ : Controller, Σ _ : Nat, Fin 3
+
 private abbrev reading : Signature :=
-  signature (Controller × Nat × Fin 3) (fun _ => State) (fun _ => Lane)
+  signature Parameters (fun _ => State) (fun _ => Lane)
 
 private def actual : Realization reading :=
-  realize reading (fun _ (p, fuel, i) a => run p fuel a i) (fun e => nomatch e)
+  realize reading (fun _ p a => run p.1 p.2.1 a p.2.2) (fun e => nomatch e)
 
 private def replacement : Realization reading :=
   realize reading (fun _ _ _ => laneZero) (fun e => nomatch e)
@@ -39,7 +41,7 @@ private def replacement : Realization reading :=
 private abbrev arena : Arena where
   signature := reading
   Law O := ∀ (p : Controller) (fuel : Nat) (a b : State) (i : Fin 3),
-    a i = b i → O.readout () (p, fuel, i) a = run p fuel b i
+    a i = b i → O.readout () ⟨p, ⟨fuel, i⟩⟩ a = run p fuel b i
 
 private theorem replacement_fails : ¬ arena.Law replacement := by
   intro h
@@ -48,7 +50,7 @@ private theorem replacement_fails : ¬ arena.Law replacement := by
 private theorem depends : ObservationalDependence reading actual := by
   intro i
   cases i
-  exact ⟨(wires, 0, 0), fun _ => laneZero, fun _ => laneOne, lanes_differ⟩
+  exact ⟨⟨wires, ⟨0, 0⟩⟩, fun _ => laneZero, fun _ => laneOne, lanes_differ⟩
 
 def family : Registration arena (type_of% @run_axis_congr) where
   actual := actual
@@ -70,7 +72,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize reading (fun _ (p, fuel, i) a => run p fuel a i) (fun e => nomatch e))
+  readout := some (realize reading (fun _ p a => run p.1 p.2.1 a p.2.2) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -93,22 +95,25 @@ end Agreement
 
 namespace Codec
 
+private abbrev Parameters := Σ _ : Controller, Σ _ : Nat, Σ _ : State, Fin 3
+
 private abbrev reading : Signature :=
-  signature (Controller × Nat × State × Fin 3) (fun _ => Fin 16) (fun _ => Fin 4 × Fin 4)
+  signature Parameters (fun _ => Fin 16) (fun _ => Fin 4 × Fin 4)
 
 private def actual : Realization reading :=
   realize reading
-    (fun _ (p, fuel, base, i) n => (run p fuel (loadRegister base (AxisRecoding.raw n)) i).control)
+    (fun _ p n =>
+      (run p.1 p.2.1 (loadRegister p.2.2.1 (AxisRecoding.raw n)) p.2.2.2).control)
     (fun e => nomatch e)
 
 private def replacement : Realization reading :=
-  realize reading (fun _ (_, _, _, i) n => axisPair i (affineCode.symm (AxisRecoding.encode n)))
+  realize reading (fun _ p n => axisPair p.2.2.2 (affineCode.symm (AxisRecoding.encode n)))
     (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := reading
   Law O := ∀ (p : Controller) (fuel : Nat) (base : State),
-    (¬ ∀ (n : Fin 16) (i : Fin 3), O.readout () (p, fuel, base, i) n =
+    (¬ ∀ (n : Fin 16) (i : Fin 3), O.readout () ⟨p, ⟨fuel, ⟨base, i⟩⟩⟩ n =
       axisPair i (affineCode.symm (AxisRecoding.encode n))) ∧
     (¬ ∀ (n : Fin 16) (i : Fin 3),
       (run p fuel (loadRegister base (AxisRecoding.encode n)) i).control =
@@ -121,7 +126,7 @@ private theorem replacement_fails : ¬ arena.Law replacement := by
 private theorem depends : ObservationalDependence reading actual := by
   intro i
   cases i
-  refine ⟨(wires, 0, fun _ => laneZero, 0), 0, 1, ?_⟩
+  refine ⟨⟨wires, ⟨0, ⟨fun _ => laneZero, 0⟩⟩⟩, 0, 1, ?_⟩
   change ((0, 0) : Fin 4 × Fin 4) ≠ (0, 1)
   decide
 
@@ -146,7 +151,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize reading
-    (fun _ (p, fuel, base, i) n => (run p fuel (loadRegister base (AxisRecoding.raw n)) i).control)
+    (fun _ p n =>
+      (run p.1 p.2.1 (loadRegister p.2.2.1 (AxisRecoding.raw n)) p.2.2.2).control)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
