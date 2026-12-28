@@ -18,5 +18,7 @@ Equation (6) defines a column's score from its quadratic form under the pseudoin
 
 The Lean bounds use regularization one. They compare a block query with the sum of the corresponding column scores, then bound the omitted contribution. The retained-block and equality results are established in the repository.
 
+## Verified locator
+
 - [Preprint equation (6), PDF page 7](https://arxiv.org/pdf/1511.07263#page=7)
 - [Published article](https://doi.org/10.1137/1.9781611974782.115)
