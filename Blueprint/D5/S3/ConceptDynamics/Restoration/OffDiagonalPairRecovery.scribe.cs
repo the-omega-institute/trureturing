@@ -7,7 +7,7 @@ internal sealed class OffDiagonalPairRecoveryDocument : IScribeDocumentDefinitio
     private const string Owner = "D5/S3/ConceptDynamics/Restoration/OffDiagonalPairRecovery.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two distinct first labels can be individually recovered from the second label of an ordered pair exactly when two positions form the designated set and each has a unique allowed label in the carrier.",
+        "Two distinct first g labels are recoverable from their second g labels exactly when the designated set consists of two positions with equal f labels and distinct allowed g labels, each occurring once in the entire carrier.",
         H("Recovering labels from distinct positions"),
         Blocks(
             Paragraph(Text("A legal pair has its first position in the designated set and its second position anywhere in the carrier, distinct from the first. The second label under the map g must avoid a fixed forbidden value. A recoverable pair has a first label under f common to all legal pairs. Its observed second label under g determines its first label under g.")),
