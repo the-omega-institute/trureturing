@@ -127,34 +127,45 @@ private theorem one_extra_energy {A : Type*} [Fintype A] (x : A → Fin d → K)
 
 private theorem one_extra_energy_defect {A : Type*} [Fintype A]
     (x : A → Fin d → K) (y : Fin d → K) (hx : ∀ i, x i ≠ 0) (hy : y ≠ 0)
-    (t m a : K) (hm : m = Fintype.card A) (hd : 0 < (d : K))
+    (t m a : K) (hm : m = Fintype.card A) (hd : 1 < (d : K))
     (hcal : (m + a) / (d : K) = a + m * t) :
-    (m + a) ^ 2 / (d : K) + ((∑ i, overlap (x i) y) - m * t) ^ 2 ≤
+    (m + a) ^ 2 / (d : K) +
+      (d : K) / ((d : K) - 1) * ((∑ i, overlap (x i) y) - m * t) ^ 2 ≤
       offSum (fun i j => overlap (x i) (x j)) + m +
         2 * a * (∑ i, overlap (x i) y) + a ^ 2 := by
   let u := offSum (fun i j => overlap (x i) (x j))
   let c := ∑ i, overlap (x i) y
   let s := c - m * t
-  have hvar : 0 ≤ (d : K) * (u + m + 2 * (a - s) * c + (a - s) ^ 2) -
-      (m + a - s) ^ 2 := by
-    apply sub_nonneg.mpr
-    simpa only [← hm, u, c, add_sub_assoc] using one_extra_energy x y hx hy (a - s)
-  have hcal' := (div_eq_iff hd.ne').mp hcal
-  have hdiff : (d : K) * (u + m + 2 * (a - s) * c + (a - s) ^ 2) - (m + a - s) ^ 2 =
-      (d : K) * (u + m + 2 * a * c + a ^ 2) - (m + a) ^ 2 - ((d : K) + 1) * s ^ 2 := by
-    dsimp only [s]
-    linear_combination (2 * (c - m * t)) * hcal'
-  rw [hdiff] at hvar
-  have hbound : (m + a) ^ 2 + (d : K) * s ^ 2 ≤
-      (d : K) * (u + m + 2 * a * c + a ^ 2) := by
-    nlinarith only [hvar, sq_nonneg s]
-  have hmultiply : (d : K) * ((m + a) ^ 2 / (d : K) + s ^ 2) =
-      (m + a) ^ 2 + (d : K) * s ^ 2 := by
+  let step := (d : K) * s / ((d : K) - 1)
+  have hd0 := zero_lt_one.trans hd
+  have hdsub := sub_pos.mpr hd
+  have hstep : ((d : K) - 1) * step = (d : K) * s := by
+    dsimp only [step]
     field_simp
-  apply (mul_le_mul_iff_right₀ hd).mp
-  change (d : K) * ((m + a) ^ 2 / (d : K) + s ^ 2) ≤
-    (d : K) * (u + m + 2 * a * c + a ^ 2)
-  rwa [hmultiply]
+  have hvar : 0 ≤ (d : K) * (u + m + 2 * (a - step) * c + (a - step) ^ 2) -
+      (m + a - step) ^ 2 := by
+    apply sub_nonneg.mpr
+    simpa only [← hm, u, c, add_sub_assoc] using one_extra_energy x y hx hy (a - step)
+  have hcal' := (div_eq_iff hd0.ne').mp hcal
+  have hdiff : (d : K) * (u + m + 2 * (a - step) * c + (a - step) ^ 2) -
+      (m + a - step) ^ 2 =
+      (d : K) * (u + m + 2 * a * c + a ^ 2) - (m + a) ^ 2 -
+        ((d : K) - 1) * step ^ 2 := by
+    dsimp only [s] at hstep
+    linear_combination (2 * step) * hcal' + (2 * step) * hstep
+  rw [hdiff] at hvar
+  have hscale : (d : K) * ((m + a) ^ 2 / (d : K) +
+      (d : K) / ((d : K) - 1) * s ^ 2) = (m + a) ^ 2 +
+      ((d : K) - 1) * step ^ 2 := by
+    dsimp only [step]
+    field_simp
+  apply (mul_le_mul_iff_right₀ hd0).mp
+  change (d : K) * ((m + a) ^ 2 / (d : K) +
+      (d : K) / ((d : K) - 1) * s ^ 2) ≤
+      (d : K) * (u + m + 2 * a * c + a ^ 2)
+  rw [hscale]
+  linarith only [hvar]
+
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 private theorem offSum_eq_erase {A : Type*} [Fintype A] [DecidableEq A] (f : A → A → K) :
@@ -167,16 +178,16 @@ private theorem offSum_eq_erase {A : Type*} [Fintype A] [DecidableEq A] (f : A �
 private theorem projected_linear_lower {A B : Type*} [Fintype A] [Fintype B]
     (x : A → Fin d → K) (y : B → Fin d → K) (hx : ∀ i, x i ≠ 0) (hy : ∀ j, y j ≠ 0)
     (t m b a r : K) (hm : m = Fintype.card A) (hb : b = Fintype.card B) (hbpos : 0 < b)
-    (hd : 0 < (d : K)) (hcal : (m + a) / (d : K) = a + m * t) (hr : b * r = 2 * a) :
+    (hd : 1 < (d : K)) (hcal : (m + a) / (d : K) = a + m * t) (hr : b * r = 2 * a) :
     (1 - t) * (m * (a - 1)) +
-      (∑ j, ((∑ i, overlap (x i) (y j)) - m * t) ^ 2) / b ≤
+      (∑ j, (d : K) / ((d : K) - 1) * ((∑ i, overlap (x i) (y j)) - m * t) ^ 2) / b ≤
       offSum (fun i j => overlap (x i) (x j) - t) +
         r * (∑ i, ∑ j, (overlap (x i) (y j) - t)) := by
   let u := offSum (fun i j => overlap (x i) (x j))
   let v := ∑ i, ∑ j, overlap (x i) (y j)
-  let defect := ∑ j, ((∑ i, overlap (x i) (y j)) - m * t) ^ 2
-  have hrow (j : B) :
-      (m + a) ^ 2 / (d : K) + ((∑ i, overlap (x i) (y j)) - m * t) ^ 2 ≤
+  let defect := ∑ j, (d : K) / ((d : K) - 1) * ((∑ i, overlap (x i) (y j)) - m * t) ^ 2
+  have hrow (j : B) : (m + a) ^ 2 / (d : K) +
+      (d : K) / ((d : K) - 1) * ((∑ i, overlap (x i) (y j)) - m * t) ^ 2 ≤
         u + m + 2 * a * (∑ i, overlap (x i) (y j)) + a ^ 2 :=
     one_extra_energy_defect x (y j) hx (hy j) t m a hm hd hcal
   have hrows := sum_le_sum (s := (Finset.univ : Finset B)) fun j _ => hrow j
@@ -226,14 +237,19 @@ private theorem penalty_scaled_ge (t k r : K) (ht : 0 < 1 - t)
       (penalty_ge t k ht)
 
 /-- The positive-part penalty on ordered pairs originating in the first family obeys
-the calibrated dimension bound. It is strict when any cross overlap differs from the cutoff. -/
+the calibrated dimension bound. Cross overlaps away from the cutoff force strictness.
+The quantitative lower bound includes the mean squared deviation of the cross sums. -/
 theorem grouped_bound {A B : Type*} [Fintype A] [Fintype B]
     (x : A → Fin d → K) (y : B → Fin d → K) (hx : ∀ i, x i ≠ 0) (hy : ∀ j, y j ≠ 0)
     (hd : 1 < d) (t : K) (ht : (d : K) * t < 1)
     (hsize : 2 * addedWeight d t (Fintype.card A : K) ≤ (Fintype.card B : K)) :
     (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) ≤ total t x y ∧
     ((∃ i j, overlap (x i) (y j) ≠ t) →
-      (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) < total t x y) := by
+      (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) < total t x y) ∧
+    (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) +
+      (∑ j, (d : K) / ((d : K) - 1) *
+        ((∑ i, overlap (x i) (y j)) - (Fintype.card A : K) * t) ^ 2) /
+        (Fintype.card B : K) / (1 - t) ≤ total t x y := by
   classical
   by_cases hEmpty : Fintype.card A = 0
   · let : IsEmpty A := Fintype.card_eq_zero_iff.mp hEmpty
@@ -244,7 +260,9 @@ theorem grouped_bound {A B : Type*} [Fintype A] [Fintype B]
   let r := (2 * a) / b
   change 2 * a ≤ b at hsize
   change m * (a - 1) ≤ total t x y ∧
-    ((∃ i j, overlap (x i) (y j) ≠ t) → m * (a - 1) < total t x y)
+    ((∃ i j, overlap (x i) (y j) ≠ t) → m * (a - 1) < total t x y) ∧
+    m * (a - 1) + (∑ j, (d : K) / ((d : K) - 1) *
+      ((∑ i, overlap (x i) (y j)) - m * t) ^ 2) / b / (1 - t) ≤ total t x y
   have hm : 0 < m := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hEmpty)
   have hd1 : (1 : K) < d := by exact_mod_cast hd
   have hd0 : (0 : K) < d := zero_lt_one.trans hd1
@@ -267,10 +285,12 @@ theorem grouped_bound {A B : Type*} [Fintype A] [Fintype B]
   have hcal : (m + a) / (d : K) = a + m * t := by
     apply (div_eq_iff hd0.ne').mpr
     linear_combination -hadd
-  let defect := ∑ j, ((∑ i, overlap (x i) (y j)) - m * t) ^ 2
+  let coeff : K := (d : K) / ((d : K) - 1)
+  have hcoeff : 0 < coeff := div_pos hd0 (sub_pos.mpr hd1)
+  let defect := ∑ j, coeff * ((∑ i, overlap (x i) (y j)) - m * t) ^ 2
   have hdefect : 0 ≤ defect / b :=
-    div_nonneg (sum_nonneg fun _ _ => sq_nonneg _) hb.le
-  have hraw := projected_linear_lower x y hx hy t m b a r rfl rfl hb hd0 hcal hprod
+    div_nonneg (sum_nonneg fun _ _ => mul_nonneg hcoeff.le (sq_nonneg _)) hb.le
+  have hraw := projected_linear_lower x y hx hy t m b a r rfl rfl hb hd1 hcal hprod
   change (1 - t) * (m * (a - 1)) + defect / b ≤ _ at hraw
   have hbase := (le_add_of_nonneg_right hdefect).trans hraw
   have hoff : offSum (fun i j => overlap (x i) (x j) - t) ≤
@@ -285,7 +305,7 @@ theorem grouped_bound {A B : Type*} [Fintype A] [Fintype B]
       (1 - t) * ∑ i, ∑ j, penalty t (overlap (x i) (y j)) := by
     simp only [mul_sum]
     exact sum_le_sum fun i _ => sum_le_sum fun j _ => hcross i j
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · apply (mul_le_mul_iff_right₀ ht0).mp
     simpa only [total, mul_add] using hbase.trans (add_le_add hoff hweak)
   · rintro ⟨i, j, hij⟩
@@ -307,10 +327,16 @@ theorem grouped_bound {A B : Type*} [Fintype A] [Fintype B]
       have hs : m * t < ∑ i, overlap (x i) (y j) := by
         simpa [m, nsmul_eq_mul] using sum_lt_sum (s := (Finset.univ : Finset A))
           (fun i _ => habove i j) ⟨i, mem_univ i, lt_of_le_of_ne (habove i j) hij.symm⟩
-      have hdpos : 0 < defect := (pow_pos (sub_pos.mpr hs) 2).trans_le
-        (single_le_sum (f := fun j : B => ((∑ i, overlap (x i) (y j)) - m * t) ^ 2)
-          (fun _ _ => sq_nonneg _) (mem_univ j))
+      have hdpos : 0 < defect := (mul_pos hcoeff (pow_pos (sub_pos.mpr hs) 2)).trans_le
+        (single_le_sum (f := fun j : B => coeff * ((∑ i, overlap (x i) (y j)) - m * t) ^ 2)
+          (fun _ _ => mul_nonneg hcoeff.le (sq_nonneg _)) (mem_univ j))
       have hstrong := (lt_add_of_pos_right _ (div_pos hdpos hb)).trans_le hraw
       simpa only [total, mul_add] using hstrong.trans_le (add_le_add hoff hweak)
+  · change m * (a - 1) + defect / b / (1 - t) ≤ total t x y
+    apply (mul_le_mul_iff_right₀ ht0).mp
+    have hnormalize : (1 - t) * (defect / b / (1 - t)) = defect / b := by
+      field_simp
+    rw [mul_add, hnormalize]
+    simpa only [total, mul_add] using hraw.trans (add_le_add hoff hweak)
 
 end D5.S3.QuantumBounds.Designs.GroupedFramePenalty

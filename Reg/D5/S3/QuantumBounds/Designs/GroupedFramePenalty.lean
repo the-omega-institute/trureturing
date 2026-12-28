@@ -39,7 +39,11 @@ private abbrev arena : Arena where
     (Fintype.card A : K) * (addedWeight (O.readout () () d) t (Fintype.card A : K) - 1) ≤
         total t x y ∧
     ((∃ i j, overlap (x i) (y j) ≠ t) →
-      (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) < total t x y)
+      (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) < total t x y) ∧
+    (Fintype.card A : K) * (addedWeight d t (Fintype.card A : K) - 1) +
+      (∑ j, (d : K) / ((d : K) - 1) *
+        ((∑ i, overlap (x i) (y j)) - (Fintype.card A : K) * t) ^ 2) /
+        (Fintype.card B : K) / (1 - t) ≤ total t x y
 
 private local instance liftedRatOrder : IsStrictOrderedRing (ULift.{k} ℚ) :=
   Function.Injective.isStrictOrderedRing ULift.down rfl rfl (fun _ _ => rfl)
