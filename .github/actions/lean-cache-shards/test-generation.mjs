@@ -91,6 +91,10 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (process.env.MODULE_READ_WARNING) {
+      require("@actions/core").warning(process.env.MODULE_READ_WARNING);
+      return undefined;
+    }
     if (throttleOnce(storage, options?.lookupOnly ? "lookup" : "get")) return undefined;
     if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
@@ -946,17 +950,47 @@ test('the same readable module key retrieves either version and readers cannot p
     assert.equal(repeated.status, 0, repeated.stderr);
   }
   env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev';
+  env.LEAN_MODULE_READ_TRACE = '1';
+  function observed(result, hash, outcome) {
+    const lines = result.stderr.split('\n').filter(line => line.startsWith('MODULE_CACHE_READ '));
+    assert.equal(lines.length, 1);
+    const { ms, ...read } = JSON.parse(lines[0].slice('MODULE_CACHE_READ '.length));
+    assert.ok(Number.isInteger(ms) && ms >= 0);
+    assert.deepEqual(read, { key, version: 'sdk-version', digest: hash, result: outcome, delivered: outcome === 'verified' });
+  }
   for (const [hash, body] of versions) {
     const lookup = entry('pull_request', 'module-get', hash, 'restored');
+    observed(lookup, hash, 'verified');
     assert.equal(lookup.status, 0, lookup.stderr);
     assert.equal(await readFile(join(root, 'restored'), 'utf8'), body);
     assert.equal(entry('push', 'module-put', hash, 'restored').status, 1);
   }
-  assert.equal(entry('push', 'module-get', '0'.repeat(64), 'restored').status, 4);
+  const miss = entry('push', 'module-get', '0'.repeat(64), 'restored');
+  assert.equal(miss.status, 4);
+  observed(miss, '0'.repeat(64), 'miss');
   assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 2);
   const [hash] = versions.keys();
+  for (const [diagnostic, outcome] of [
+    ['Failed to restore: getCacheEntry failed: Cache Service Url not found, unable to restore cache.', 'no-service-url'],
+    ['Failed to restore: HTTP 403', 'read-error'],
+  ]) {
+    env.MODULE_READ_WARNING = diagnostic;
+    const failed = entry('push', 'module-get', hash, 'restored');
+    assert.equal(failed.status, 1);
+    observed(failed, hash, outcome);
+  }
+  delete env.MODULE_READ_WARNING;
+  const copy = entry('push', 'module-get', hash, 'missing-directory/restored');
+  assert.equal(copy.status, 1);
+  observed(copy, hash, 'copy-error');
   await writeFile(join(root, key + '.' + hash), 'damaged');
-  assert.equal(entry('push', 'module-get', hash, 'restored').status, 5);
+  const corrupt = entry('push', 'module-get', hash, 'restored');
+  assert.equal(corrupt.status, 5);
+  observed(corrupt, hash, 'checksum-mismatch');
+  await writeFile(join(root, key + '.' + hash), versions.get(hash));
+  const retry = entry('push', 'module-get', hash, 'restored');
+  assert.equal(retry.status, 0, retry.stderr);
+  observed(retry, hash, 'verified');
 });
 
 test('the two protected publishers stage type-specific plans and reject retired workers', async t => {

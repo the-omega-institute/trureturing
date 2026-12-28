@@ -6,6 +6,10 @@ on:
       source:
         required: true
         type: string
+      cache-service:
+        description: Run the scoped integration reader in an Actions runtime
+        type: boolean
+        default: false
       exact:
         description: Require artifacts from the exact source
         type: boolean
@@ -20,6 +24,12 @@ on:
         default: ''
 
     outputs:
+      selection:
+        description: Whether this push selected scoped recovery
+        value: ${{ jobs.recover.outputs.selection }}
+      recovery:
+        description: Verified index and archive identities and recovered file hashes
+        value: ${{ jobs.recover.outputs.recovery }}
       candidate_sha256:
         description: Digest of the compiler candidate used by the successful Lake verification
         value: ${{ jobs.recover.outputs.candidate_sha256 }}
@@ -35,6 +45,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
     outputs:
+      selection: ${{ steps.entry.outputs.hit }}
+      recovery: ${{ steps.restored_files.outputs.recovery }}
       candidate_sha256: ${{ steps.restore_compilers.outputs.candidate_sha256 }}
       report_sha256: ${{ steps.restore_reports.outputs.candidate_sha256 }}
     permissions:
@@ -270,7 +282,29 @@ jobs:
       - if: inputs.exact && inputs.kind == 'compiler'
         name: Load the restored compiler with Lake
         run: lake --no-build build "+$CACHE_SCOPE:olean" "+$IMPORT_SCOPE:olean"
-      - if: (inputs.exact && inputs.kind == 'report') || steps.entry.outputs.hit == 'true'
+      - if: steps.entry.outputs.hit == 'true' && inputs.cache-service
+        id: restore_actions
+        name: Restore the selected module with the job cache service
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEAN_CACHE_OBSERVE: '1'
+          LEAN_MODULE_READ_TRACE: '1'
+          PUBLICATION_KIND: ${{ inputs.kind }}
+          STAGED: ${{ inputs.staged }}
+        with:
+          script: |
+            const log = require('node:path').join(process.env.RUNNER_TEMP, 'module-recovery.log')
+            const record = bytes => require('node:fs').appendFileSync(log, bytes)
+            await exec.exec('mise', [
+              '-C', 'recovery-runtime/Meta/publication-job-checkout',
+              'exec', 'http:trureturing-compiled-judge-runtime', '--',
+              'trureturing-compiled-judge-runtime', '--host-root', process.env.GITHUB_WORKSPACE,
+              'module-shard-recovery', 'restore', process.env.PUBLICATION_KIND ?? '',
+              process.env.STAGED, '', 'targets', process.env.CACHE_SCOPE
+            ], {listeners: {stdout: record, stderr: record}})
+      - if: (inputs.exact && inputs.kind == 'report') || (steps.entry.outputs.hit == 'true' && !inputs.cache-service)
         id: restore_reports
         name: Restore the selected module through the CI reader
         continue-on-error: ${{ !inputs.exact }}
@@ -279,7 +313,17 @@ jobs:
           PUBLICATION_KIND: ${{ inputs.kind }}
           STAGED: ${{ inputs.staged }}
           SHARD_RELEASE_TAG: ${{ inputs.exact && format('lean-modules-{0}-report', inputs.source) || '' }}
+          EXACT: ${{ inputs.exact }}
+          SERVICE: ${{ inputs.cache-service }}
+        shell: bash
         run: |
+          if [[ "$EXACT" == false ]]; then
+            export LEAN_CACHE_OBSERVE=1 LEAN_MODULE_READ_TRACE=1
+            if [[ "$SERVICE" == false ]]; then
+              unset ACTIONS_RESULTS_URL ACTIONS_CACHE_URL ACTIONS_CACHE_SERVICE_V2
+            fi
+            exec > >(tee "$RUNNER_TEMP/module-recovery.log") 2>&1
+          fi
           mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
             trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery restore "$PUBLICATION_KIND" "$STAGED" "$SHARD_RELEASE_TAG" targets "$CACHE_SCOPE"
       - if: inputs.exact && inputs.kind == 'report'
@@ -319,9 +363,55 @@ jobs:
           sed -n 's/^LEAN_INSPECTOR_SCOPED_WORK //p' "$RUNNER_TEMP/report-check.log" |
             jq -se 'length == 1 and .[0].selected_modules > 0 and .[0].extracted_modules == 0'
       - if: steps.entry.outputs.hit == 'true'
+        id: restored_files
+        name: Check the index keys, payload transport and files before the cold build
+        continue-on-error: true
+        shell: bash
+        env:
+          SERVICE: ${{ inputs.cache-service }}
+        run: |
+          log="$RUNNER_TEMP/module-recovery.log"
+          echo "Scoped recovery  revision=$GITHUB_SHA  attempt=$GITHUB_RUN_ATTEMPT  service=$SERVICE  module=$CACHE_SCOPE"
+          sed -n 's/^MODULE_CACHE_READ //p' "$log" | jq -scS 'sort_by(.key)' > "$RUNNER_TEMP/reads"
+          sed -n 's/^LEAN_CACHE_TRANSFER //p' "$log" | jq -scS 'sort_by(.kind)' > "$RUNNER_TEMP/transfers"
+          jq -r '.[] | "Module read  result=\(.result)  key=\(.key)  version=\(.version)  sha256=\(.digest)  delivered=\(.delivered)  \(.ms)ms"' "$RUNNER_TEMP/reads"
+          jq -r '.[] | "\(.kind)  \(.shard)  via \(.transport)  \(.status)  \(.archive_bytes) bytes"' "$RUNNER_TEMP/transfers"
+          sha256sum ".lake/build/lib/lean/${CACHE_SCOPE//.//}.olean" \
+            ".lake/build/lean-inspector/modules/$CACHE_SCOPE.zip" | tee "$RUNNER_TEMP/recovered.sha256"
+          sed -n '/^{"requested":/p' "$log" | jq -escS \
+            --argjson service "$SERVICE" --slurpfile reads "$RUNNER_TEMP/reads" \
+            --slurpfile transfers "$RUNNER_TEMP/transfers" --rawfile files "$RUNNER_TEMP/recovered.sha256" '
+            (if length != 1 or (.[0] | [.requested,.restored,.compiler_restored,.reports_requested,.reports_restored] != [1,1,1,1,1])
+            then error("Expected one recovered compiler and one Report before the build") else .[0].source end) as $source |
+            ($reads[0] | map(.key)) as $keys |
+            if ($keys | index("lean-module-index-" + $source)) == null
+              or (any($keys[]; test("^lean-module-index-[0-9a-f]{40}-report$")) | not)
+              or (any($keys[]; endswith(".tar.gz")) | not)
+              or (any($keys[]; endswith(".tar.gz-report")) | not)
+              then error("Missing compiler or Report index or payload key") else . end |
+            (if $service then "verified" else "no-service-url" end) as $expectedRead |
+            [$reads[0][] | select(.delivered != $service or .result != $expectedRead) | .key + "=" + (.result // "unknown")] as $unexpected |
+            if ($unexpected | length) > 0
+              then error("Expected " + $expectedRead + " for every module read. Observed " + ($unexpected | join(", "))) else . end |
+            (if $service then "actions-cache" else "github-release" end) as $expected |
+            if ($transfers[0] | map(.kind)) != ["compiler","report"]
+              or any($transfers[0][]; .transport != $expected or .status != "completed")
+              then error("Expected both verified payloads via " + $expected) else . end |
+            {source:$source, reads:[$reads[0][] | {key,version,digest}], files:$files}
+          ' > "$RUNNER_TEMP/recovery.json"
+          jq -r '"Verified source " + .source + " after " + (.reads | length | tostring) + " cache lookups"' "$RUNNER_TEMP/recovery.json"
+          echo "recovery=$(cat "$RUNNER_TEMP/recovery.json")" >> "$GITHUB_OUTPUT"
+      - if: steps.entry.outputs.hit == 'true'
         name: Build the selected module with any recovered inputs
         env:
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
           make lean LEAN_TARGETS="$CACHE_SCOPE"
           lake --no-build build "$CACHE_SCOPE"
+      - if: >-
+          steps.entry.outputs.hit == 'true' &&
+          (steps.restored_files.outcome != 'success' ||
+           (inputs.cache-service && steps.restore_actions.outcome != 'success') ||
+           (!inputs.cache-service && steps.restore_reports.outcome != 'success'))
+        name: Reject an incomplete recovery even when the cold build passed
+        run: exit 1
