@@ -33,6 +33,12 @@ Start with `{"schema":"chrono-worktree-scope/v1","roots":["/work/projects"],"own
 
 To remove the managed policy and installation files as well, finish outstanding work and update Copier with `-d worktree_maintenance=false`.
 
+From the root of a linked worktree enrolled under this cleanup policy, write reproducible research CLI briefs, drafts, reports and logs to `build/research-tmp/`. Keep that path absent in the primary checkout. A primary checkout enrolled under `main_cache_only` can select a registered disposable path that is absent at enrollment. Keep existing primary scratch, user originals, active drafts and evidence still needed outside that path. After the task is complete and all readers and writers have exited, the existing Worktree lifecycle reclaims the directory when its disposal conditions are met.
+
+Start new tasks from `dev` once this policy is delivered. Existing linked worktrees continue under the committed policy bound to their enrollment. To migrate an enrolled tree, first commit the matching cleanup policy and exact untracked artifact registration in that tree. Wait for all users of the tree to exit and reconcile pending handoffs. Then run `mise exec -- chrono-worktree migrate --path <tree>` from the target checkout root to adopt its own committed policy. Native migration requires the exact registration at the target's committed `HEAD` even if the directory is absent. Leave older `HEAD`s that lack this registration on their current policy.
+
+When updating with Copier, check that both platform registries and the cleanup policy retain the exact path.
+
 
 
 
