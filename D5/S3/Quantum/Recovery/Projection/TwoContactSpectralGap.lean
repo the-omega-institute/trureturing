@@ -1,10 +1,10 @@
 /- GID: D5/S3/Quantum/Recovery/Projection/TwoContactSpectralGap
-  generality: I
-  mirror-B: D5/B/S3/Quantum/Recovery/Projection/TwoContactSpectralGap
-  mirror-E: none(waiver:exact-mixed-rank-two-contact)
-  anchors: []
-  utility: none
-  digest: Exact two-contact physical optimum and uniform single-product dual gap. -/
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/Projection/TwoContactSpectralGap
+   mirror-E: none(waiver:exact-mixed-rank-two-contact)
+   anchors: []
+   utility: none
+   digest: Exact two-contact physical optimum and uniform single-product dual gap. -/
 import D5.S3.Quantum.Recovery.Projection.PPTIncidenceDual
 import Mathlib.Tactic
 
