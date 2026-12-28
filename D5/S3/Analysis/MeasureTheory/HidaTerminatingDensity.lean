@@ -99,7 +99,7 @@ private theorem grid_curve (D : ℕ) (hD : 0 < (D : ℝ)) (m : ℕ) :
       · have hx₀ : 0 < p.1 := by simpa only [hz] using hyx
         filter_upwards [Ioo_mem_nhds hx₀ hx] with t ht
         exact ⟨⟨le_rfl, ht.1.le, ht.2⟩, rfl⟩
-    · have hy₀ : 0 < p.2 := lt_of_le_of_ne hy hz.symm
+    · have hy₀ : 0 < p.2 := lt_of_le_of_ne hy (fun h => hz h.symm)
       let k := digit p
       let c : ℤ := a + k * b - (D : ℤ)
       have hrem := (digit_eq_iff hy₀ k).mp (show digit p = k from rfl)
@@ -152,7 +152,7 @@ private theorem grid_curve (D : ℕ) (hD : 0 < (D : ℝ)) (m : ℕ) :
         rw [hbranch]
         exact ⟨ht.1.1, hGstrict⟩)
       have hstep : groupedStep (F t) = G t := by
-        rw [groupedStep, if_neg ht₀.ne', hdigit, hbranch]
+        rw [groupedStep, ite_eq_right ht₀.ne', hdigit, hbranch]
       refine ⟨⟨ht₀.le, htyx.le, htx⟩, ?_⟩
       rw [Function.iterate_succ_apply, hstep]
       exact ht.2
@@ -168,10 +168,10 @@ private theorem groupedStep_mapsTo_rationalPlane :
   let z : ℝ × ℝ := ((r.1 : ℝ), (r.2 : ℝ))
   change groupedStep z ∈ rationalPlane
   by_cases hz : z.2 = 0
-  · rw [groupedStep, if_pos hz]
+  · rw [groupedStep, ite_eq_left hz]
     exact ⟨r, rfl⟩
   · let k := digit z
-    rw [groupedStep, if_neg hz]
+    rw [groupedStep, ite_eq_right hz]
     refine ⟨(r.2, r.1 + (k : ℚ) * r.2 - 1), ?_⟩
     change ((r.2 : ℝ), ((r.1 + (k : ℚ) * r.2 - 1 : ℚ) : ℝ)) =
       ((r.2 : ℝ), (r.1 : ℝ) + (k : ℝ) * (r.2 : ℝ) - 1)
