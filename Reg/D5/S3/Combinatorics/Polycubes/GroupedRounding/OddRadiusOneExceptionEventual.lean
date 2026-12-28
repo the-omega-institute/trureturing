@@ -3,6 +3,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima
 import Reg.Support.SingleDependentReadout
 
+/-! The grouped score and physical timing observations in the uniform period theorem. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
@@ -15,23 +17,23 @@ open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open LeanInformationAudit
 
 private abbrev signature := Reg.Support.SingleDependentReadout.signature Unit
-  (fun _ => ℤ) (fun _ => ℤ)
+  (fun _ => ℝ) (fun _ => ℤ)
 
-private def actual : Realization signature :=
-  realize signature (fun _ _ q => q) (fun e => nomatch e)
+private noncomputable def actual : Realization signature :=
+  realize signature (fun _ _ q => ⌊q⌋) (fun e => nomatch e)
 
-private def shifted : Realization signature :=
-  realize signature (fun _ _ q => q+1) (fun e => nomatch e)
+private def zeroFloor : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 open _root_.Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima.OneExceptionZeroRadius
 private abbrev realSignature := Reg.Support.SingleDependentReadout.signature Unit
-  (fun _ => ℝ) (fun _ => ℝ)
+  (fun _ => ℤ) (fun _ => ℝ)
 
-private def realActual : Realization realSignature :=
-  realize realSignature (fun _ _ q => q) (fun e => nomatch e)
+private noncomputable def realActual : Realization realSignature :=
+  realize realSignature (fun _ _ q => (q : ℝ)) (fun e => nomatch e)
 
 private noncomputable def realShifted : Realization realSignature :=
-  realize realSignature (fun _ _ q => q+1) (fun e => nomatch e)
+  realize realSignature (fun _ _ q => (q : ℝ)+1) (fun e => nomatch e)
 
 private abbrev groupedArena : Arena where
   signature := realSignature
@@ -40,8 +42,7 @@ private abbrev groupedArena : Arena where
     (∀ g, g ≠ exception → (changes (groupMember rows) g).card ≤ 2) →
     (∃ i, groupMember rows i exception ≠ groupMember rows 0 exception) →
     ∀ r : ℕ, 32*k+48 ≤ r → r % 2 = 1 →
-      V.readout () () (sSup (realScores M (r+4) rows) -
-        ((groupedBest M (r+4) rows).getD 0 : ℤ)) =
+      sSup (realScores M (r+4) rows) - V.readout () () ((groupedBest M (r+4) rows).getD 0) =
       sSup (realScores M r rows) - ((groupedBest M r rows).getD 0 : ℤ)
 
 private theorem grouped_rejects_shift : ¬ groupedArena.Law realShifted := by
@@ -52,7 +53,8 @@ private theorem grouped_rejects_shift : ¬ groupedArena.Law realShifted := by
   dsimp [realShifted, realize] at bad
   linarith
 
-noncomputable def groupedGapFamily : Registration groupedArena (type_of% @grouped_gap_mod_four_above) where
+noncomputable def groupedGapFamily :
+    Registration groupedArena (type_of% @grouped_gap_mod_four_above) where
   actual := realActual
   bridge := Iff.rfl
   variation := ⟨@grouped_gap_mod_four_above, realShifted, grouped_rejects_shift⟩
@@ -60,7 +62,7 @@ noncomputable def groupedGapFamily : Registration groupedArena (type_of% @groupe
   dependence := by
     intro _
     refine ⟨(), 0, 1, ?_⟩
-    change (0 : ℝ) ≠ 1
+    change ((0 : ℤ) : ℝ) ≠ ((1 : ℤ) : ℝ)
     norm_num
 
 noncomputable def groupedGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -76,7 +78,7 @@ noncomputable def groupedGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, 
   realization := .source groupedArena ⟨groupedGapFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize realSignature (fun _ _ q => q) (fun e => nomatch e))
+  readout := some (realize realSignature (fun _ _ q => (q : ℝ)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -87,10 +89,10 @@ noncomputable def groupedGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, 
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "fn", "arg"]
+        "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #[]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -113,9 +115,9 @@ private abbrev physicalArena : Arena where
         (∃ i, groupMember rows i exception ≠ groupMember rows 0 exception) →
     ∃ T : ℕ → ℕ, (∀ r, IsLeast {n | AttainableBy L R (r+1) D n} (T r)) ∧
       let deviation (r : ℕ) : ℤ :=
-        ⌊(2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2⌋ - (T r : ℤ)
+        V.readout () () ((2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2) - (T r : ℤ)
       ∀ r : ℕ, 32*k+48 ≤ r → r % 2 = 1 →
-        V.readout () () (deviation (r+4)) = deviation r
+        deviation (r+4) = deviation r
 
 private def margin : Fin 1 → ℕ := fun _ => 1
 
@@ -131,7 +133,7 @@ private theorem reachableUnit : (feasibleVectors margin margin 1).Nonempty := by
   unfold feasible
   decide +kernel
 
-private theorem physical_rejects_shift : ¬ physicalArena.Law shifted := by
+private theorem physical_rejects_zero_floor : ¬ physicalArena.Law zeroFloor := by
   intro law
   have hD : (bilateralAxes margin margin).card ≤ 1 := by decide +kernel
   have feasibleCover : cover ⊆
@@ -141,34 +143,40 @@ private theorem physical_rejects_shift : ¬ physicalArena.Law shifted := by
         (2 * (1 : ℤ) - baseCapacity margin margin)).image posSet, ∃ W ∈ cover, W ⊆ S := by
     intro S _
     exact ⟨∅, by simp [cover], Finset.empty_subset S⟩
-  obtain ⟨a,ha,periodA⟩ :=
+  obtain ⟨T, least, period⟩ :=
     law margin margin 1 axisNumbering reachableUnit hD cover rows complete feasibleCover coverAll
       exception regular varies
-  obtain ⟨b,hb,periodB⟩ :=
-    physical_floor_mod_four_above margin margin 1 axisNumbering reachableUnit hD cover rows complete
-      feasibleCover coverAll exception regular varies
-  have bad := periodA 121 (by decide) (by decide)
-  have good := periodB 121 (by decide) (by decide)
-  have agree (j : ℕ) : a j = b j := (ha j).unique (hb j)
-  dsimp [shifted, realize] at bad good
-  rw [agree 121, agree (121+4)] at bad
-  let deviation (r : ℕ) : ℤ :=
-    ⌊(2*((r : ℝ)+1)*(↑(1 : ℕ) : ℝ)-(↑(1 : ℕ) : ℝ)*r+sSup (realScores cover r rows))/2⌋ - (b r : ℤ)
-  change deviation (121+4) + 1 = deviation 121 at bad
-  change deviation (121+4) = deviation 121 at good
-  linarith only [bad.trans good.symm]
+  have bad := period 121 (by decide) (by decide)
+  change (0 : ℤ) - (T 125 : ℤ) = 0 - (T 121 : ℤ) at bad
+  obtain ⟨v, _, _, _, N, hN, _⟩ := optimal_fill_rate margin margin 1 hD reachableUnit
+  have agreed (r : ℕ) : T r = N (r+1) :=
+    (least r).unique ⟨(hN (r+1) (by omega)).1, (hN (r+1) (by omega)).2.1⟩
+  have same : N 126 = N 122 := by
+    simp only [agreed] at bad
+    change (0 : ℤ) - (N 126 : ℤ) = 0 - (N 122 : ℤ) at bad
+    omega
+  have axes : (bilateralAxes margin margin).card = 1 := by decide +kernel
+  have lower := (hN 126 (by decide)).2.2.1
+  have upper := (hN 122 (by decide)).2.2.2
+  rw [axes, same] at lower
+  rw [axes] at upper
+  have nonnegative : 0 ≤ l1Norm v := sum_nonneg fun i _ => abs_nonneg (v i)
+  norm_num at lower upper
+  linarith
 
-def physicalPeriodFamily : Registration physicalArena (type_of% @physical_floor_mod_four_above) where
+noncomputable def physicalPeriodFamily :
+    Registration physicalArena (type_of% @physical_floor_mod_four_above) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@physical_floor_mod_four_above, shifted, physical_rejects_shift⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ physical_rejects_shift
+  variation := ⟨@physical_floor_mod_four_above, zeroFloor, physical_rejects_zero_floor⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ physical_rejects_zero_floor
   dependence := by
     intro _
     refine ⟨(), 0, 1, ?_⟩
-    decide +revert
+    change ⌊(0 : ℝ)⌋ ≠ ⌊(1 : ℝ)⌋
+    norm_num
 
-def physicalPeriodAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+noncomputable def physicalPeriodAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@physical_floor_mod_four_above) (Realization signature) Unit Unit where
   unitName := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual.physical_floor_mod_four_above.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual.physicalPeriodFamily
@@ -181,7 +189,7 @@ def physicalPeriodAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   realization := .source physicalArena ⟨physicalPeriodFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ q => q) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ q => ⌊q⌋) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -193,10 +201,10 @@ def physicalPeriodAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "body", "arg", "body", "body", "body", "body", "fn", "arg"]
+        "arg", "body", "arg", "value", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #[]
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

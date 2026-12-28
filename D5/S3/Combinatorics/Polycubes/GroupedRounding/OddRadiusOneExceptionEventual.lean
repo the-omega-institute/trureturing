@@ -895,4 +895,3 @@ theorem physical_floor_mod_four_above {d k m : ℕ}
     M rows complete feasible cover exception regular varies T least
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
-
