@@ -49,6 +49,8 @@ private noncomputable def groupIndex : Fin 5 ≃ ↥(groups cover) :=
     unfold Function.Bijective Function.Injective Function.Surjective
     decide +kernel)
 
+private theorem index_apply (i : Fin 5) : groupIndex i = asGroup i := rfl
+
 private def lowLabels : Fin 5 → ℤ := ![1, 1, 1, 2, 1]
 private def countCaps : Fin 5 → ℤ := ![2, 2, 2, 4, 2]
 
@@ -58,21 +60,22 @@ private theorem low_at_five : ∀ i, low cover 5 (asGroup i).val = lowLabels i :
 private theorem cap_at_five : ∀ i, groupCapacity 5 (asGroup i) = countCaps i := by
   decide +kernel
 
-private def rowMasks : Fin 4 → Finset (Fin 5) :=
-  ![{0, 1}, {0, 2}, {1, 2, 3, 4}, {0, 3}]
+private def rowBits : Fin 4 → Fin 5 → Bool :=
+  ![![true, true, false, false, false], ![true, false, true, false, false],
+    ![false, true, true, true, true], ![true, false, false, true, false]]
 
 private theorem member_eq : ∀ (j : Fin 4) (i : Fin 5),
-    groupMember order j (asGroup i) = decide (i ∈ rowMasks j) := by
+    groupMember order j (asGroup i) = rowBits j i := by
   decide +kernel
 
 private def score {R : Type*} [Ring R] (y : Fin 5 → R) : Fin 4 → R :=
   ![y 0 + y 1 - y 2 - y 3 - y 4, y 0 - y 1 + y 2 - y 3 - y 4,
     -y 0 + y 1 + y 2 + y 3 + y 4, y 0 - y 1 - y 2 + y 3 - y 4]
 
-private theorem score_eq {R : Type*} [Ring R] (y : Fin 5 → R) (j : Fin 4) :
+private theorem score_eq {R : Type*} [CommRing R] (y : Fin 5 → R) (j : Fin 4) :
     (∑ i, if groupMember order j (asGroup i) then y i else -y i) = score y j := by
   simp_rw [member_eq]
-  fin_cases j <;> norm_num [rowMasks, score, Fin.sum_univ_succ] <;> ring
+  fin_cases j <;> simp [rowBits, score, Fin.sum_univ_succ] <;> ring
 
 private theorem real_row_eq (x : ↥(groups cover) → ℝ) (j : Fin 4) :
     originalRows (groupMember order) (rowOffset cover 5 fun i => (order i).val) x j =
@@ -81,7 +84,7 @@ private theorem real_row_eq (x : ↥(groups cover) → ℝ) (j : Fin 4) :
   apply sum_congr rfl
   intro i _
   change (if groupMember order j (asGroup i) then _ else _) = _
-  rw [low_at_five]
+  rw [index_apply, low_at_five]
 
 private theorem real_five : IsGreatest (realScores cover 5 order) (2 : ℝ) := by
   constructor
@@ -120,8 +123,8 @@ private theorem real_five : IsGreatest (realScores cover 5 order) (2 : ℝ) := b
 private theorem grid_lower : achieves (groupedBest cover 5 order) 0 := by
   let labels : Fin 6 → ℤ := ![5, 1, 1, 1, 1, 1]
   refine grouped_grid_score_of_axis_labels cover 5 order complete.surjective 0 labels ?_ ?_
-  · change ∀ i : Fin 6, parityOK (5 % 2 : ℕ) 5 (labels i)
-    decide +kernel
+  · intro i
+    fin_cases i <;> norm_num [labels, parityOK]
   · change ∀ S ∈ cover, 0 ≤ signedAxisScore S labels
     decide +kernel
 
@@ -133,8 +136,10 @@ private theorem grid_no_one : ¬ achieves (groupedBest cover 5 order) 1 := by
   have bounds (j : Fin 4) : 1 ≤ score y j := by
     have raw := rowBounds (order j).val (order j).property
     rw [← Finset.sum_coe_sort, ← groupIndex.sum_comp] at raw
-    change 1 ≤ ∑ i, (if groupMember order j (asGroup i) then 1 else -1) * y i at raw
-    simpa only [ite_mul, one_mul, neg_one_mul, score_eq] using raw
+    simp_rw [index_apply] at raw
+    have signed : 1 ≤ ∑ i, if groupMember order j (asGroup i) then y i else -y i := by
+      simpa only [groupMember, decide_eq_true_eq, ite_mul, one_mul, neg_one_mul] using raw
+    rwa [score_eq] at signed
   have residue (i : Fin 5) : (y i - lowLabels i) % 2 = 0 := by
     rw [← low_at_five]
     exact (box (asGroup i).val (asGroup i).property).2.2
