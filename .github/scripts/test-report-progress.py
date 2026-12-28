@@ -2242,7 +2242,9 @@ class ProgressTest(unittest.TestCase):
 
         popen = progress.subprocess.Popen
 
-        def fixture(command, *, cwd, stdin, **kwargs):
+        def fixture(command, *, cwd=None, stdin, **kwargs):
+            if command[-1] == "report-archive-checks":
+                return popen(command, cwd=cwd, stdin=stdin, **kwargs)
             self.assertEqual(cwd, self.root)
             self.assertEqual(command[-1], "extract")
             self.assertEqual(json.load(stdin), dict(reports=["D5.A"], inputs=["Reg.Claim"]))
@@ -2258,6 +2260,179 @@ class ProgressTest(unittest.TestCase):
                   redirect_stdout(captured), self.assertRaises(error)):
                 progress.materialize(self.root, ["D5.A"], {"Reg.Claim"})
             self.assertEqual(captured.getvalue(), output)
+
+    def test_pinned_prebuilt_reader_keeps_the_inspector_failure_on_refusal(self):
+        output = ("✖ [1/1] Building A.B\nerror: target is out-of-date and needs to be rebuilt\n"
+                  "Some required targets logged failures:\n- A.B\nerror: build failed\n")
+        command = [sys.executable, "-c", "import sys; print(sys.stdin.read(), end=''); sys.exit(12)"]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES="/pinned"),
+              patch.object(progress, "_archive_checks") as open_reader):
+            check = open_reader.return_value
+            for result in ([], None, "A.B", [None], [""], ["a..b"], ["a-b"], ["A.C"], ["A.B", "A.B"],
+                           OSError(), ValueError(), ["A.B"]):
+                check.reset_mock()
+                check.side_effect = [result]
+                expected = progress.PrebuiltMiss if result == ["A.B"] else progress.subprocess.CalledProcessError
+                captured = io.StringIO()
+                with self.subTest(result=result), redirect_stdout(captured), self.assertRaises(expected) as error:
+                    progress.run_inspector(self.root, command, output)
+                open_reader.assert_called_with("/pinned")
+                check.assert_called_once_with("report-prebuilt-misses", output)
+                self.assertEqual(captured.getvalue(), output)
+                if expected is progress.PrebuiltMiss:
+                    self.assertEqual(str(error.exception), "A.B")
+                else:
+                    self.assertEqual(error.exception.returncode, 12)
+                    self.assertEqual(error.exception.cmd, command)
+
+    def test_prebuilt_transcript(self):
+        runtime = progress._standalone_wave_reader()
+        commands = progress.subprocess.check_output([runtime, "--help"], text=True).split()
+        if ("report-prebuilt-misses" not in commands
+                and not progress.os.environ.get("TRURETURING_REPORT_PREBUILT_MISSES")):
+            self.skipTest("The pinned publisher uses legacy Python classification")
+        self.assertIn("report-prebuilt-misses", commands)
+        reader = progress._archive_checks(runtime)
+        failure = "error: target is out-of-date and needs to be rebuilt\n"
+        header = "".join(f"✖ [٢/३] Building {n}\n{failure}" for n in ("A", "A", "B"))
+        summary = "Some required targets logged failures:\n- B\n- A\n- A\nerror: build failed\n"
+        transcript = header + summary
+        self.assertEqual(reader("report-prebuilt-misses", transcript), ["B", "A", "A"])
+        command = [sys.executable, "-c",
+                   "import sys; sys.stdout.buffer.write(b'\\xff' + sys.stdin.buffer.read()); sys.exit(12)"]
+        limit = 2 * 1024**2
+        with patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=runtime):
+            for text, size, hit in [
+                ("error: other\n" + transcript, None, False),
+                (header + summary.replace("- B", "- C"), None, False),
+                (header + summary.replace("- A", "- B", 1), None, False),
+                (transcript, limit - 1, True),
+                (transcript, limit, True),
+                (transcript, limit + 1, False),
+                (transcript, None, True),
+            ]:
+                # Include the invalid byte and LF in the raw Inspector byte count.
+                padding = 0 if size is None else size - len(text.encode()) - 2
+                request = "x" * padding + "\n" + text
+                captured = io.StringIO()
+                calls = progress._archive_checks.cache_info().hits
+                expected = progress.PrebuiltMiss if hit else progress.subprocess.CalledProcessError
+                with self.subTest(text=text, size=size):
+                    with redirect_stdout(captured), self.assertRaises(expected) as error:
+                        progress.run_inspector(self.root, command, request)
+                    self.assertEqual(captured.getvalue(), "\ufffd" + request)
+                    queries = progress._archive_checks.cache_info().hits - calls
+                    self.assertEqual(queries, int(size is None or size <= limit))
+                    if hit:
+                        self.assertEqual(str(error.exception), "B, A, A")
+                    else:
+                        self.assertEqual(error.exception.returncode, 12)
+                        self.assertEqual(error.exception.cmd, command)
+        self.assertIs(progress._archive_checks(runtime), reader)
+
+    def test_prebuilt_reader_pipe_failure(self):
+        output = ("✖ [1/1] Building A\nerror: target is out-of-date and needs to be rebuilt\n"
+                  "Some required targets logged failures:\n- A\nerror: build failed\n")
+        command = [sys.executable, "-c", "import sys; print(sys.stdin.read(), end=''); sys.exit(12)"]
+        popen = progress.subprocess.Popen
+        for i, reply in enumerate([b'["A"]\n', b'["A"]', b'["A"]\r', b'["A"', b'']):
+            runtime = str(self.root / f"reader-{i}")
+            writer = ("import sys; sys.stdin.readline(); "
+                      f"sys.stdout.buffer.write({reply!r}); sys.exit(7)")
+            children = []
+
+            def start(args, **kwargs):
+                if args == command:
+                    return popen(args, **kwargs)
+                self.assertEqual(args, [runtime, "report-archive-checks"])
+                child = popen([sys.executable, "-c", writer], **kwargs)
+                children.append(child)
+                return child
+
+            with (patch.object(progress.subprocess, "Popen", side_effect=start),
+                  patch("report_backlog.atexit.register", side_effect=self.addCleanup),
+                  patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=runtime)):
+                for attempt in range(2):
+                    captured = io.StringIO()
+                    hit = attempt == 0 and reply == b'["A"]\n'
+                    expected = progress.PrebuiltMiss if hit else progress.subprocess.CalledProcessError
+                    with self.subTest(reply=reply, attempt=attempt):
+                        with redirect_stdout(captured), self.assertRaises(expected) as error:
+                            progress.run_inspector(self.root, command, output)
+                        self.assertEqual(captured.getvalue(), output)
+                        if not hit:
+                            self.assertEqual(error.exception.returncode, 12)
+                            self.assertEqual(error.exception.cmd, command)
+                    self.assertEqual(len(children), 1)
+                    self.assertEqual(children[0].wait(), 7)
+
+    def test_prebuilt_reader_resynchronizes_after_invalid_reply(self):
+        output = ("✖ [1/1] Building A\nerror: target is out-of-date and needs to be rebuilt\n"
+                  "Some required targets logged failures:\n- A\nerror: build failed\n")
+        command = [sys.executable, "-c", "import sys; print(sys.stdin.read(), end=''); sys.exit(12)"]
+        popen = progress.subprocess.Popen
+        deep = b"[" * 10000 + b"0" + b"]" * 10000 + b"\n"
+        for i, bad in enumerate([b'["A"]\r["A"]\n', b'["A"]\r["A"]\r["A"]\n', deep]):
+            runtime = str(self.root / f"persistent-reader-{i}")
+            writer = f"""import sys
+for reply in (b'["A"]\\n', {bad!r}, b'[]\\n', b'["A"]\\n', b'true\\n'):
+    if not sys.stdin.buffer.readline():
+        sys.exit(1)
+    sys.stdout.buffer.write(reply)
+    sys.stdout.buffer.flush()
+"""
+            with (patch.object(progress.subprocess, "Popen",
+                               side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
+                  patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
+                reader = progress._archive_checks(runtime)
+            with patch.dict(progress.os.environ, TRURETURING_REPORT_PREBUILT_MISSES=runtime):
+                for step, text in enumerate([output, output, "error: other\n" + output, output]):
+                    expected = progress.PrebuiltMiss if step in (0, 3) else progress.subprocess.CalledProcessError
+                    captured = io.StringIO()
+                    with self.subTest(fault=i, step=step):
+                        with redirect_stdout(captured), self.assertRaises(expected) as error:
+                            progress.run_inspector(self.root, command, text)
+                        self.assertEqual(captured.getvalue(), text)
+                        if expected is progress.PrebuiltMiss:
+                            self.assertEqual(str(error.exception), "A")
+                        else:
+                            self.assertEqual(error.exception.returncode, 12)
+                            self.assertEqual(error.exception.cmd, command)
+                self.assertIs(progress._archive_checks(runtime), reader)
+                self.assertIs(reader("report-paired-shard", [[True, False], [False, True]]), True)
+
+    def test_other_archive_requests_keep_cr_and_json_errors(self):
+        runtime = str(self.root / "legacy-reader")
+        popen = progress.subprocess.Popen
+        writer = r"""import sys
+sys.stdin.readline()
+sys.stdout.write("true\rfalse\n")
+sys.stdout.flush()
+sys.stdin.readline()
+sys.stdin.readline()
+print('["A"]')
+"""
+        with (patch.object(progress.subprocess, "Popen",
+                           side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
+              patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
+            reader = progress._archive_checks(runtime)
+        self.assertIs(reader("report-paired-shard", [[True, False], [False, True]]), True)
+        # The nesting depth accepted by json.loads varies across Python versions.
+        with patch("report_backlog.json.loads", side_effect=RecursionError) as decode:
+            with self.assertRaises(RecursionError):
+                reader("report-paired-shard", [])
+            decode.assert_called_once_with("false\n")
+            self.assertIsNone(reader("report-prebuilt-misses", "transcript"))
+            decode.assert_called_with('["A"]\n')
+
+    def test_other_archive_requests_keep_their_final_json_without_lf(self):
+        runtime = str(self.root / "reader")
+        popen = progress.subprocess.Popen
+        writer = "import sys; sys.stdin.readline(); sys.stdout.write('true')"
+        with (patch.object(progress.subprocess, "Popen",
+                           side_effect=lambda args, **kw: popen([sys.executable, "-c", writer], **kw)),
+              patch("report_backlog.atexit.register", side_effect=self.addCleanup)):
+            self.assertIs(progress._archive_checks(runtime)("report-paired-shard", [[True, False], [False, True]]), True)
 
     def test_inspector_stream_is_visible_before_exit_and_preserves_large_diagnostics(self):
         marker = self.root / "observed"
