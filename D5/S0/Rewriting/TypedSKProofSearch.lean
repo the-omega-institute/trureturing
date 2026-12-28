@@ -254,7 +254,7 @@ private theorem ready_sound {u : List Ty} {table : List Entry} (sound : Sound u 
     | atom n => cases h
     | arr a b =>
       have hb : Marked table (project u (a :: Γ), b) := by simpa [introReady, marked_iff] using h
-      exact .intro ha (relevant_weaken (sound hb) (fun hx => (mem_project.mp hx).2))
+      exact .intro ha (relevant_weaken (sound hb) (fun {_ : Ty} hx => (mem_project.mp hx).2))
   · have hp : Marked table (Γ, arr a t) ∧ Marked table (Γ, a) := by
       simpa [elimReady, marked_iff] using h
     exact .elim (sound hp.1) (sound hp.2)
@@ -314,7 +314,7 @@ private abbrev Sealed (u : List Ty) (table : List Entry) :=
 private theorem trace_correct (Γ : List Ty) (a : Ty) :
     Sound (formulas Γ a) (trace Γ a) ∧ Sealed (formulas Γ a) (trace Γ a) := by
   let u := formulas Γ a
-  obtain ⟨sound, closed⟩ := saturate_correct u _ (states u) [] (state_count u).le
+  obtain ⟨sound, closed⟩ := saturate_correct u _ (states u) [] (Nat.le_of_eq (state_count u))
     (fun _ hs => state_formula hs) (by intro s h; cases h)
   exact ⟨sound, fun hs => closed _ (Or.inl hs)⟩
 
@@ -333,11 +333,11 @@ private theorem extended_hyp {u : List Ty} (w : World u) {a : Ty} (ha : a ∈ u)
   mem_project.mpr ⟨ha, List.mem_cons_self⟩
 
 private theorem complete {u : List Ty} {table : List Entry}
-    (hc : ClosedUnderChildren u) (seal : Sealed u table)
+    (hc : ClosedUnderChildren u) (sealed : Sealed u table)
     {Γ : List Ty} {t : Ty} (d : Relevant u Γ t)
     (w : World u) (le : Γ ⊆ w.val) : Marked table (w.val, t) := by
   induction d generalizing w with
-  | hyp ha h => exact seal (state_mem w.property ha) (Or.inl (le h))
+  | hyp ha h => exact sealed (state_mem w.property ha) (Or.inl (le h))
   | @intro Γ a b ha _ ih =>
     have hx := (hc ha).1
     have inc : a :: Γ ⊆ (extend w a).val := by
@@ -345,11 +345,11 @@ private theorem complete {u : List Ty} {table : List Entry}
       rcases List.mem_cons.mp hz with rfl | hz
       · exact extended_hyp w hx
       · exact le_extend w _ (le hz)
-    exact seal (state_mem w.property ha) (Or.inr (Or.inl (by
+    exact sealed (state_mem w.property ha) (Or.inr (Or.inl (by
       simpa [introReady, marked_iff, extend] using ih (extend w _) inc)))
   | elim df _ hf ha =>
     have arrMem := relevant_mem hc df
-    exact seal (state_mem w.property (hc arrMem).2)
+    exact sealed (state_mem w.property (hc arrMem).2)
       (Or.inr (Or.inr ⟨_, (hc arrMem).1, by simp [elimReady, marked_iff, hf w le, ha w le]⟩))
 
 private def forces {u : List Ty} (table : List Entry) (w : World u) : Ty → Prop
@@ -357,17 +357,17 @@ private def forces {u : List Ty} (table : List Entry) (w : World u) : Ty → Pro
   | arr a b => ∀ v : World u, w.val ⊆ v.val → forces table v a → forces table v b
 
 private theorem forces_mono {u : List Ty} {table : List Entry} (hc : ClosedUnderChildren u)
-    (sound : Sound u table) (seal : Sealed u table)
+    (sound : Sound u table) (sealed : Sealed u table)
     {w v : World u} (le : w.val ⊆ v.val) (t : Ty) :
     forces table w t → forces table v t := by
   cases t with
-  | atom n => exact fun h => complete hc seal (sound h) v le
+  | atom n => exact fun h => complete hc sealed (sound h) v le
   | arr a b =>
     intro h z vz ha
-    exact h z (fun hx => vz (le hx)) ha
+    exact h z (fun {_ : Ty} hx => vz (le hx)) ha
 
 private theorem truth {u : List Ty} {table : List Entry} (hc : ClosedUnderChildren u)
-    (sound : Sound u table) (seal : Sealed u table) :
+    (sound : Sound u table) (sealed : Sealed u table) :
     ∀ (t : Ty), t ∈ u → ∀ w : World u, Marked table (w.val, t) ↔ forces table w t := by
   intro t
   induction t with
@@ -377,15 +377,15 @@ private theorem truth {u : List Ty} {table : List Entry} (hc : ClosedUnderChildr
     obtain ⟨ha, hb⟩ := hc ht
     constructor
     · intro h v le pa
-      have f := complete hc seal (sound h) v le
+      have f := complete hc sealed (sound h) v le
       have x := (iha ha v).mpr pa
-      exact (ihb hb v).mp (seal (state_mem v.property hb)
+      exact (ihb hb v).mp (sealed (state_mem v.property hb)
         (Or.inr (Or.inr ⟨a, ha, by simp [elimReady, marked_iff, f, x]⟩)))
     · intro h
       let v := extend w a
-      have x := seal (state_mem v.property ha) (Or.inl (extended_hyp w ha))
+      have x := sealed (state_mem v.property ha) (Or.inl (extended_hyp w ha))
       have y := (ihb hb v).mpr (h v (le_extend w a) ((iha ha v).mp x))
-      exact seal (state_mem w.property ht) (Or.inr (Or.inl (by
+      exact sealed (state_mem w.property ht) (Or.inr (Or.inl (by
         simpa [introReady, marked_iff, v, extend] using y)))
 
 private theorem weakening {Γ Δ : List Ty} {a : Ty} (h : Γ ⊆ Δ) (d : Derives Γ a) :
@@ -425,9 +425,9 @@ private theorem hilbert_forces {u : List Ty} {table : List Entry}
     exact mono vz a ha
   | s a b c =>
     intro v _ f z vz g q zq x
-    have fb := f q (fun h => zq (vz h)) x
-    exact fb q (fun h => h) (g q zq x)
-  | mp _ _ f x => exact f w (fun h => h) x
+    have fb := f q (fun {_ : Ty} h => zq (vz h)) x
+    exact fb q (fun {_ : Ty} h => h) (g q zq x)
+  | mp _ _ f x => exact f w (fun {_ : Ty} h => h) x
 
 private theorem projected_index {Γ : List Ty} {a t : Ty} :
     t ∈ project (formulas Γ a) Γ ↔ ∃ i : Nat, Γ[i]? = some t := by
@@ -438,21 +438,21 @@ private theorem projected_index {Γ : List Ty} {a t : Ty} :
 theorem search_iff_derives (Γ : List Ty) (a : Ty) : search Γ a = true ↔ Derives Γ a := by
   let u := formulas Γ a
   let w : World u := ⟨project u Γ, project_world u Γ⟩
-  obtain ⟨sound, seal⟩ := trace_correct Γ a
+  obtain ⟨sound, sealed⟩ := trace_correct Γ a
   have hc := formulas_closed Γ a
   have ha : a ∈ u := input_mem List.mem_cons_self
   change marked (trace Γ a) (w.val, a) = true ↔ Derives Γ a
   rw [marked_iff]
   constructor
   · intro h
-    exact weakening (fun hx => (mem_project.mp hx).2) (relevant_sound (sound h))
+    exact weakening (fun {_ : Ty} hx => (mem_project.mp hx).2) (relevant_sound (sound h))
   · intro d
-    apply (truth hc sound seal a ha w).mpr
-    apply hilbert_forces (forces_mono hc sound seal) d w
+    apply (truth hc sound sealed a ha w).mpr
+    apply hilbert_forces (forces_mono hc sound sealed) d w
     intro t ht
     have hu : t ∈ u := input_mem (List.mem_cons_of_mem _ ht)
-    exact (truth hc sound seal t hu w).mp
-      (seal (state_mem w.property hu)
+    exact (truth hc sound sealed t hu w).mp
+      (sealed (state_mem w.property hu)
         (Or.inl (projected_index.mpr (List.mem_iff_getElem?.mp ht))))
 
 private def A := atom 0
