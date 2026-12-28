@@ -7,6 +7,7 @@
    digest: A finite cover-and-radius window characterizes the uniform physical odd-radius cutoff. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionCutoffLowerBound
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+import D5.S3.Combinatorics.Polycubes.IntervalThresholdObstruction
 
 set_option autoImplicit false
 
@@ -18,76 +19,6 @@ open IntervalRowFiber IntervalThresholdObstruction MembershipParityFill OddBound
 open OddRadiusOneExceptionCutoffLowerBound OddRadiusOneExceptionEventual
 
 /-! First-occurrence order preserves the optima and cannot add membership changes. -/
-
-private theorem equal_of_no_flip (f : ℕ → Bool) (a b : ℕ) (hab : a ≤ b)
-    (constant : ∀ i, a ≤ i → i < b → f i = f (i + 1)) : f a = f b := by
-  induction b with
-  | zero =>
-    have h : a = 0 := by omega
-    rw [h]
-  | succ b ih =>
-    by_cases h : a = b+1
-    · rw [h]
-    · have ha : a ≤ b := by omega
-      exact (ih ha (fun i hai hib => constant i hai (by omega))).trans
-        (constant b ha (by omega))
-
-private theorem flip_between (f : ℕ → Bool) (a b : ℕ) (hab : a ≤ b) (different : f a ≠ f b) :
-    ∃ i, a ≤ i ∧ i < b ∧ f i ≠ f (i+1) := by
-  by_contra! noFlip
-  exact different (equal_of_no_flip f a b hab noFlip)
-
-private theorem changes_card_subsequence_le {m n : ℕ} {G : Type*}
-    (member : Fin (n+1) → G → Bool) (sub : Fin (m+1) → Fin (n+1))
-    (order : StrictMono sub) (group : G) :
-    (changes (fun i g => member (sub i) g) group).card ≤ (changes member group).card := by
-  classical
-  let sampled := changes (fun i g => member (sub i) g) group
-  let original := changes member group
-  let bits (t : ℕ) : Bool := if ht : t < n+1 then member ⟨t, ht⟩ group else false
-  have chooseFlip (i : ↥sampled) : ∃ j : ↥original,
-      (sub i.val.castSucc).val ≤ j.val.val ∧ j.val.val < (sub i.val.succ).val := by
-    have before : sub i.val.castSucc < sub i.val.succ := order Fin.castSucc_lt_succ
-    have changesHere : member (sub i.val.castSucc) group ≠ member (sub i.val.succ) group :=
-      (Finset.mem_filter.mp i.property).2
-    have varied : bits (sub i.val.castSucc).val ≠ bits (sub i.val.succ).val := by
-      simpa only [bits, Fin.isLt, dite_eq_left, Fin.eta] using changesHere
-    obtain ⟨j, lower, upper, flip⟩ := flip_between bits _ _ before.le varied
-    have jlt : j < n := by
-      have limit := (sub i.val.succ).isLt
-      omega
-    have hj : (⟨j, jlt⟩ : Fin n) ∈ original := by
-      apply Finset.mem_filter.mpr
-      refine ⟨mem_univ _, ?_⟩
-      have j0 : j < n+1 := by omega
-      have j1 : j+1 < n+1 := by omega
-      rw [show bits j = member (Fin.castSucc ⟨j, jlt⟩) group by simp only [bits, dite_eq_left j0]; rfl,
-          show bits (j+1) = member (Fin.succ ⟨j, jlt⟩) group by simp only [bits, dite_eq_left j1]; rfl] at flip
-      exact flip
-    exact ⟨⟨⟨j, jlt⟩, hj⟩, lower, upper⟩
-  choose select bound using chooseFlip
-  have separates (i j : ↥sampled) (early : i.val < j.val) : select i ≠ select j := by
-    have gap : i.val.succ ≤ j.val.castSucc := by
-      have lt : i.val.val < j.val.val := early
-      apply Fin.mk_le_mk.mpr
-      change i.val.val + 1 ≤ j.val.val
-      omega
-    have ordered : sub i.val.succ ≤ sub j.val.castSucc := order.monotone gap
-    intro same
-    have right := (bound i).2
-    have left := (bound j).1
-    have step : (sub i.val.succ).val ≤ (sub j.val.castSucc).val := ordered
-    rw [same] at right
-    omega
-  have injective : Function.Injective select := by
-    intro i j same
-    apply Subtype.ext
-    by_contra unequal
-    rcases lt_or_gt_of_ne unequal with early | late
-    · exact separates i j early same
-    · exact separates j i late same.symm
-  change sampled.card ≤ original.card
-  simpa only [Fintype.card_coe] using Fintype.card_le_of_injective select injective
 
 /-- Retaining only first occurrences gives a bijective row listing with the same root. -/
 private theorem first_occurrence_order {n : ℕ} {Row : Type*} (rows : Fin (n+1) → Row)
@@ -143,8 +74,8 @@ private theorem one_exception_order_compression {n : ℕ} {Row G : Type*}
   obtain ⟨m, sub, order, root, bijective⟩ := first_occurrence_order rows complete
   refine ⟨m, sub, order, root, bijective, ?_, ?_⟩
   · intro g ordinary
-    exact (changes_card_subsequence_le (fun i => member (rows i)) sub order g).trans
-      (regular g ordinary)
+    exact (restrict_changes (fun i => member (rows i) g)
+      (OrderEmbedding.ofStrictMono sub order)).trans (regular g ordinary)
   · obtain ⟨i, hi⟩ := varies
     obtain ⟨j, eq⟩ := bijective.surjective (rows i)
     refine ⟨j, ?_⟩

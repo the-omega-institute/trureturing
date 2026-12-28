@@ -23,6 +23,8 @@ internal sealed class FiniteOddRadiusOnsetDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "OddRadiusOneExceptionCutoffLowerBound")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "OddRadiusOneExceptionEventual"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "OddRadiusOneExceptionEventual")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Combinatorics/Polycubes/IntervalThresholdObstruction"))
         ]));
 }
