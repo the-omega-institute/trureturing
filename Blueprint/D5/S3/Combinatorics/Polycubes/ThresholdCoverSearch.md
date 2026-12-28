@@ -4,7 +4,19 @@
 
 A search for at most five minimal feasible sets determines whether a rectangle admits an inclusion cover with at most four rows.
 
-**Theorem 1.1 (The threshold search decides whether at most four rows cover the family).**
+**Theorem 1.1 (A signed threshold is a quota on the positive set).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.positive_set_quota`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.positive_set_quota` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural weights, add the total weight to the integer signed threshold, divide by two, round up, and truncate at zero. The resulting natural quota is met exactly by the positive sets of feasible sign vectors.
+
+**Theorem 1.2 (The threshold search decides whether at most four rows cover the family).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.rectangle_cover_search`
 
@@ -22,7 +34,7 @@ The search branches on selecting or omitting each axis. It prunes a prefix when 
 
 If the search exhausts its branches before collecting five sets, the returned sets cover the feasible family by inclusion. Every feasible inclusion cover contains each minimal feasible set, so five distinct outputs certify that every cover has at least five rows. With k bilateral axes and r returned sets the search visits at most 1 + 2kr nodes, including rejected children. This count begins after sorting and excludes the bit cost of arithmetic and the cost of evaluating a least fill tick.
 
-**Theorem 1.2 (Five unit gaps at quota one give five minimal feasible sets).**
+**Theorem 1.3 (Five unit gaps at quota one give five minimal feasible sets).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.equal_gap_five_rows`
 
@@ -37,6 +49,7 @@ All five left margins are one, all five right margins are two, and the coarse di
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.equal_gap_five_rows`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.positive_set_quota`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/ThresholdCoverSearch.rectangle_cover_search`
 - Dependency: [D5/S3/Combinatorics/Polycubes/MembershipParityFill](MembershipParityFill.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/OddClassBoundaryFill](OddClassBoundaryFill.md)

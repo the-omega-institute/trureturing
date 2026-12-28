@@ -133,22 +133,25 @@ private theorem reachableUnit : (feasibleVectors margin margin 1).Nonempty := by
   unfold feasible
   decide +kernel
 
+private theorem unitAxesBound : (bilateralAxes margin margin).card ≤ 1 := by decide +kernel
+
+private theorem feasibleUnitCover : cover ⊆
+    (thresholdSigns (marginGap margin margin ∘ axisNumbering)
+      (2 * (1 : ℤ) - baseCapacity margin margin)).image posSet := by decide +kernel
+
+private theorem unitCoverAll : ∀ S ∈ (thresholdSigns (marginGap margin margin ∘ axisNumbering)
+    (2 * (1 : ℤ) - baseCapacity margin margin)).image posSet, ∃ W ∈ cover, W ⊆ S := by
+  intro S _
+  exact ⟨∅, by simp [cover], Finset.empty_subset S⟩
+
 private theorem physical_rejects_zero_floor : ¬ physicalArena.Law zeroFloor := by
   intro law
-  have hD : (bilateralAxes margin margin).card ≤ 1 := by decide +kernel
-  have feasibleCover : cover ⊆
-      (thresholdSigns (marginGap margin margin ∘ axisNumbering)
-        (2 * (1 : ℤ) - baseCapacity margin margin)).image posSet := by decide +kernel
-  have coverAll : ∀ S ∈ (thresholdSigns (marginGap margin margin ∘ axisNumbering)
-        (2 * (1 : ℤ) - baseCapacity margin margin)).image posSet, ∃ W ∈ cover, W ⊆ S := by
-    intro S _
-    exact ⟨∅, by simp [cover], Finset.empty_subset S⟩
   obtain ⟨T, least, period⟩ :=
-    law margin margin 1 axisNumbering reachableUnit hD cover rows complete feasibleCover coverAll
-      exception regular varies
+    law margin margin 1 axisNumbering reachableUnit unitAxesBound cover rows complete
+      feasibleUnitCover unitCoverAll exception regular varies
   have bad := period 121 (by decide) (by decide)
   change (0 : ℤ) - (T 125 : ℤ) = 0 - (T 121 : ℤ) at bad
-  obtain ⟨v, _, _, _, N, hN, _⟩ := optimal_fill_rate margin margin 1 hD reachableUnit
+  obtain ⟨v, _, _, _, N, hN, _⟩ := optimal_fill_rate margin margin 1 unitAxesBound reachableUnit
   have agreed (r : ℕ) : T r = N (r+1) :=
     (least r).unique ⟨(hN (r+1) (by omega)).1, (hN (r+1) (by omega)).2.1⟩
   have same : N 126 = N 122 := by
@@ -202,6 +205,76 @@ noncomputable def physicalPeriodAudit : Contract.Registration.{_, _, _, 0, 0, 0,
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "value", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private noncomputable def raisedFloor : Realization signature :=
+  realize signature (fun _ _ q => ⌊q⌋ + 1) (fun e => nomatch e)
+
+private abbrev physicalGapArena : Arena where
+  signature := signature
+  Law V := ∀ {d k m : ℕ} (L R : Fin d → ℕ) (D : ℕ) (e : Fin k ≃ Axis L R),
+    (signFamily L R D).Nonempty → (bilateralAxes L R).card ≤ D →
+    ∀ (M : Finset (Finset (Fin k))) (rows : Fin (m+1) → ↥M),
+      Function.Surjective rows →
+      M ⊆ (thresholdSigns (marginGap L R ∘ e) (2*(D : ℤ)-baseCapacity L R)).image posSet →
+      (∀ S ∈ (thresholdSigns (marginGap L R ∘ e) (2*(D : ℤ)-baseCapacity L R)).image posSet,
+        ∃ W ∈ M, W ⊆ S) →
+      ∀ (r tick : ℕ), IsLeast {n | AttainableBy L R (r+1) D n} tick →
+        V.readout () () ((2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2) - (tick : ℤ) =
+          ⌊(sSup (realScores M r rows) - ((groupedBest M r rows).getD 0 : ℤ))/2⌋
+
+private theorem gap_rejects_raised_floor : ¬ physicalGapArena.Law raisedFloor := by
+  intro law
+  have signs := signFamily_nonempty margin margin 1 reachableUnit
+  obtain ⟨_, _, _, N, hN, _⟩ :=
+    eventual_optimal_fill_period margin margin 1 unitAxesBound reachableUnit
+  have least := hN 2 (by decide)
+  have good := physical_gap_eq_grouped_gap margin margin 1 axisNumbering signs unitAxesBound cover rows
+    complete feasibleUnitCover unitCoverAll 1 (N 2) least
+  have bad := law margin margin 1 axisNumbering signs unitAxesBound cover rows complete
+    feasibleUnitCover unitCoverAll 1 (N 2) least
+  dsimp [raisedFloor, realize] at bad
+  omega
+
+noncomputable def physicalGapFamily : Registration physicalGapArena (type_of% @physical_gap_eq_grouped_gap) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@physical_gap_eq_grouped_gap, raisedFloor, gap_rejects_raised_floor⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ gap_rejects_raised_floor
+  dependence := physicalPeriodFamily.dependence
+
+noncomputable def physicalGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@physical_gap_eq_grouped_gap) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual.physical_gap_eq_grouped_gap.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual.physicalGapFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨physicalGapArena⟩
+  objectArena := .source ⟨physicalGapArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source physicalGapArena ⟨physicalGapFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ q => ⌊q⌋) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

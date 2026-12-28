@@ -169,4 +169,76 @@ def certificateRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, 
 
 end
 
+abbrev positiveSetSignature := Reg.Support.SingleDependentReadout.signature ℕ
+  (fun k => Fin k → ℤ) (fun k => Finset (Fin k))
+
+def positiveSetReadout : Realization positiveSetSignature :=
+  realize positiveSetSignature (fun _ _ sign => posSet sign) (fun e => nomatch e)
+
+def emptyPositiveSetReadout : Realization positiveSetSignature :=
+  realize positiveSetSignature (fun _ _ _ => ∅) (fun e => nomatch e)
+
+theorem positiveSetDependence : ObservationalDependence positiveSetSignature positiveSetReadout := by
+  intro _
+  refine ⟨1, fun _ => 1, fun _ => -1, ?_⟩
+  change posSet (fun _ : Fin 1 => (1 : ℤ)) ≠ posSet (fun _ => -1)
+  intro same
+  have distinct := congrArg (fun S : Finset (Fin 1) => decide ((0 : Fin 1) ∈ S)) same
+  simp [posSet] at distinct
+
+private abbrev positiveSetArena : Arena where
+  signature := positiveSetSignature
+  Law T := ∀ {k : ℕ} (weight : Fin k → ℕ) (height : ℤ) (S : Finset (Fin k)),
+    S ∈ (thresholdSigns (fun i => (weight i : ℤ)) height).image (T.readout () k) ↔
+      ((height + ∑ i, (weight i : ℤ) + 1) / 2).toNat ≤ ∑ i ∈ S, weight i
+
+private theorem reject_empty_positive_sets : ¬ positiveSetArena.Law emptyPositiveSetReadout := by
+  intro law
+  have membership := (law (fun _ : Fin 1 => 0) 0 Finset.univ).mpr (by simp)
+  obtain ⟨_, _, eq⟩ := Finset.mem_image.mp membership
+  change (∅ : Finset (Fin 1)) = Finset.univ at eq
+  apply Finset.notMem_empty (0 : Fin 1)
+  rw [eq]
+  exact Finset.mem_univ _
+
+def positiveSetFamily : Registration positiveSetArena (type_of% @positive_set_quota) where
+  actual := positiveSetReadout
+  bridge := Iff.rfl
+  variation := ⟨@positive_set_quota, emptyPositiveSetReadout, reject_empty_positive_sets⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ reject_empty_positive_sets
+  dependence := positiveSetDependence
+
+def positiveSetRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@positive_set_quota) (Realization positiveSetSignature) Unit Unit where
+  unitName := Lean.Name.str
+    `D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch.positive_set_quota "__information_unit"
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch.positiveSetFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨positiveSetArena⟩
+  objectArena := .source ⟨positiveSetArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source positiveSetArena ⟨positiveSetFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize positiveSetSignature (fun _ _ sign => posSet sign) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch

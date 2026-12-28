@@ -6,7 +6,9 @@
    utility: none
    digest: Weighted rectangles force a linear lower bound on the uniform odd-radius period onset. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddBlockThresholdModel
+import D5.S3.Combinatorics.Polycubes.IntervalThresholdObstruction
 import D5.S3.Combinatorics.Polycubes.OrderedFillProbe
+import D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 import Mathlib.Data.Fin.Embedding
 
 set_option autoImplicit false
@@ -825,5 +827,35 @@ theorem physical_lower_bound (k : ℕ) (hk : 8 ≤ k) : Witness k (2*(k/2)-6) :=
   · have dim : k = 2*a+7 := by dsimp [a]; omega
     rw [cut, dim]
     exact odd_case a positive
+
+open CooperativeFillTime IntervalThresholdObstruction OddBoundaryCapacity OrderedFillProbe
+open ThresholdCoverSearch
+
+/-- The upward closure of a nonempty cover is realizable exactly when it has a natural threshold. -/
+theorem natural_threshold_iff_reachable_cover {k : ℕ} (M : Finset (Finset (Fin k)))
+    (nonempty : M.Nonempty) :
+    (∃ (w : Fin k → ℕ) (q : ℕ), ∀ S, (∃ U ∈ M, U ⊆ S) ↔ winning w q S) ↔
+    ∃ (d : ℕ) (L R : Fin d → ℕ) (D : ℕ) (e : Fin k ≃ Axis L R),
+      (feasibleVectors L R D).Nonempty ∧ k ≤ D ∧
+      ∀ S, (∃ U ∈ M, U ⊆ S) ↔
+        S ∈ (thresholdSigns (marginGap L R ∘ e) (2 * (D : ℤ) - baseCapacity L R)).image posSet := by
+  classical
+  constructor
+  · rintro ⟨w, q, wins⟩
+    obtain ⟨U, hU⟩ := nonempty
+    have enough : q ≤ ∑ i, w i := (wins univ).mp ⟨U, hU, subset_univ _⟩
+    refine ⟨k, WeightedRectangle.left k, WeightedRectangle.right w, k + q,
+      WeightedRectangle.axis w, WeightedRectangle.reachable w q enough,
+      Nat.le_add_right _ _, fun S => ?_⟩
+    exact (wins S).trans (WeightedRectangle.winning_pos w q).symm
+  · rintro ⟨d, L, R, D, e, _, _, cover⟩
+    let H : ℤ := 2 * (D : ℤ) - baseCapacity L R
+    let w (i : Fin k) := (marginGap L R (e i)).toNat
+    let q := ((H + ∑ i, (w i : ℤ) + 1) / 2).toNat
+    have gaps : marginGap L R ∘ e = fun i => (w i : ℤ) :=
+      funext fun _ => (Int.toNat_of_nonneg (abs_nonneg _)).symm
+    refine ⟨w, q, fun S => ?_⟩
+    rw [cover, gaps, positive_set_quota]
+    rfl
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionCutoffLowerBound
