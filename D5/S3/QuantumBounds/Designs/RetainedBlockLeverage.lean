@@ -7,6 +7,7 @@
    digest: Bounds for regularized block scores retaining the omitted keys. -/
 
 import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
@@ -505,11 +506,32 @@ theorem full_bound (key : I × J → E) (v : I → E)
   exact ⟨le_min (dimension_bound key v hu hv).1 (block_cap key v hu hv).1,
     (dimension_bound key v hu hv).2, (block_cap key v hu hv).2⟩
 
-omit [Nonempty I] in
+omit [FiniteDimensional ℝ E] [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] in
+private theorem score_normalize (key : A → E) (owner : A → I) (i : I) (v : E) :
+    score key owner i (NormedSpace.normalize v) = score key owner i v := by
+  by_cases hv : v = 0
+  · simp [hv]
+  let c : ℝ := ‖v‖⁻¹
+  have hc : c ≠ 0 := inv_ne_zero (norm_ne_zero_iff.mpr hv)
+  have hs (x : A) : ⟪key x, c • v⟫_ℝ ^ 2 = c ^ 2 * ⟪key x, v⟫_ℝ ^ 2 := by
+    rw [real_inner_smul_right, mul_pow]
+  have hnum (x : A) :
+      (if owner x = i then ⟪key x, c • v⟫_ℝ ^ 2 else 0) =
+        c ^ 2 * (if owner x = i then ⟪key x, v⟫_ℝ ^ 2 else 0) := by
+    split_ifs <;> simp [hs]
+  have hn : ‖c • v‖ ^ 2 = c ^ 2 * ‖v‖ ^ 2 := by
+    rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+  change score key owner i (c • v) = score key owner i v
+  unfold score
+  simp_rw [hnum]
+  simp only [hs, hn, ← mul_sum, ← mul_add]
+  exact mul_div_mul_left _ _ (pow_ne_zero _ hc)
+
+omit [Nonempty I] [Nonempty J] in
 /-- Selected blocks with scores above one half are constrained both by the
 retained-key bound and by the bound for the selected keys alone. -/
 theorem majority_count (key : I × J → E) (v : I → E)
-    (hu : ∀ a, ‖key a‖ = 1) (hv : ∀ i, ‖v i‖ = 1) (s : Finset I)
+    (hu : ∀ a, ‖key a‖ = 1) (s : Finset I)
     (hs : s.Nonempty) (hscore : ∀ i ∈ s, 1 / 2 < score key Prod.fst i (v i)) :
     let d : ℝ := Module.finrank ℝ E
     let n : ℝ := Fintype.card I
@@ -523,6 +545,15 @@ theorem majority_count (key : I × J → E) (v : I → E)
   let b : ℝ := Fintype.card J
   let r : ℝ := s.card
   have hr : 0 < r := Nat.cast_pos.mpr hs.card_pos
+  let : Nonempty J := by
+    by_contra hJ
+    have : IsEmpty J := not_nonempty_iff.mp hJ
+    have h := hscore hs.choose hs.choose_spec
+    norm_num [score] at h
+  have hv (i : I) (hi : i ∈ s) : v i ≠ 0 := by
+    intro hz
+    have h := hscore i hi
+    norm_num [score, hz] at h
   have hb : 0 < b := Nat.cast_pos.mpr Fintype.card_pos
   have hfilter : (univ : Finset (I × J)).filter (fun a => a.1 ∉ s) =
       sᶜ ×ˢ (univ : Finset J) := by ext; simp
@@ -535,18 +566,20 @@ theorem majority_count (key : I × J → E) (v : I → E)
   let K := {i : I // i ∈ s}
   let : Nonempty K := ⟨⟨hs.choose, hs.choose_spec⟩⟩
   let k : K × J → E := fun a => key (a.1, a.2)
-  let w : K → E := fun i => v i
+  let w : K → E := fun i => NormedSpace.normalize (v i)
   have hk : ∀ a, ‖k a‖ = 1 := fun a => hu _
-  have hw : ∀ i, ‖w i‖ = 1 := fun i => hv _
+  have hw : ∀ i, ‖w i‖ = 1 := fun i => NormedSpace.norm_normalize (hv i.1 i.2)
   have hcard : Fintype.card K = s.card := by simp [K]
   have hmono (i : K) : score key Prod.fst i.1 (v i.1) ≤ score k Prod.fst i (w i) := by
-    rw [unit_score key i.1 (v i.1) (hv _), unit_score k i (w i) (hw _)]
-    have hnum : localEnergy k i (w i) = localEnergy key i.1 (v i.1) := rfl
+    rw [← score_normalize key Prod.fst i.1 (v i.1)]
+    change score key Prod.fst i.1 (w i) ≤ score k Prod.fst i (w i)
+    rw [unit_score key i.1 (w i) (hw i), unit_score k i (w i) (hw i)]
+    have hnum : localEnergy k i (w i) = localEnergy key i.1 (w i) := rfl
     rw [hnum]
-    have hrestrict : totalEnergy k (w i) ≤ totalEnergy key (v i.1) := by
-      simp only [totalEnergy, Fintype.sum_prod_type, k, w]
-      change (∑ j ∈ s.attach, ∑ l : J, ⟪key (j.1, l), v i.1⟫_ℝ ^ 2) ≤ _
-      rw [sum_attach s (fun j => ∑ l : J, ⟪key (j, l), v i.1⟫_ℝ ^ 2)]
+    have hrestrict : totalEnergy k (w i) ≤ totalEnergy key (w i) := by
+      simp only [totalEnergy, Fintype.sum_prod_type, k]
+      change (∑ j ∈ s.attach, ∑ l : J, ⟪key (j.1, l), w i⟫_ℝ ^ 2) ≤ _
+      rw [sum_attach s (fun j => ∑ l : J, ⟪key (j, l), w i⟫_ℝ ^ 2)]
       exact sum_le_sum_of_subset_of_nonneg (subset_univ s) (fun j _ _ =>
         sum_nonneg fun _ _ => sq_nonneg _)
     apply div_le_div_of_nonneg_left (sum_nonneg fun _ _ => sq_nonneg _) (by

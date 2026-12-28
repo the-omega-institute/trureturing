@@ -181,8 +181,8 @@ private abbrev majorityArena : Arena where
   signature := countSignature
   Law R := ∀ {E : Type e} {I : Type i}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [DecidableEq I]
-    {J : Type a} [Fintype I] [Fintype J] [Nonempty J]
-    (key : I × J → E) (v : I → E) (_ : ∀ x, ‖key x‖ = 1) (_ : ∀ j, ‖v j‖ = 1)
+    {J : Type a} [Fintype I] [Fintype J]
+    (key : I × J → E) (v : I → E) (_ : ∀ x, ‖key x‖ = 1)
     (s : Finset I) (_ : s.Nonempty) (_ : ∀ j ∈ s, 1 / 2 < score key Prod.fst j (v j)),
     let d : ℝ := Module.finrank ℝ E
     let n : ℝ := Fintype.card I
@@ -203,7 +203,7 @@ private theorem majority_rejected : ¬ majorityArena.{e,i,a}.Law countRejected :
       1 / 2 < score key Prod.fst j (v j) := by
     have hh (x : ULift.{i} Unit × ULift.{a} (Fin 2)) : x.1 = j := Subsingleton.elim _ _
     norm_num [score, key, v, hh, hf, Fintype.card_prod]
-  have h := (law key v (fun _ => hf) (fun _ => hf) univ univ_nonempty hpred).2.2
+  have h := (law key v (fun _ => hf) univ univ_nonempty hpred).2.2
   norm_num [countRejected, realize] at h
 
 def majoritySource.{E,I,J} :
@@ -237,7 +237,7 @@ def majorityAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value", "fn"]
+        "body", "body", "body", "body", "body", "body", "body", "value", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

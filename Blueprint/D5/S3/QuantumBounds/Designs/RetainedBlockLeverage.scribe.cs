@@ -29,8 +29,8 @@ internal sealed class RetainedBlockLeverageDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "majority_count"), H("Count of scores above one half"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For unit keys and unit queries in equal blocks, let a nonempty selection of r blocks have every score strictly above one half. Then r/2 is strictly below the retained bound with omitted mass (n − r)b, rb < d(2b − 1), and b > 1. In particular a single unit key per block cannot give a strict majority score.")),
-                    Paragraph(Text("Sum the strict per-block comparisons over the selection. For the second bound, restrict the family to the selected blocks. This decreases each denominator, so the selected scores can only increase. Apply the dimension bound to that restricted family and cancel the positive block count."))),
+                    Paragraph(Text("For unit keys in equal blocks and arbitrary queries, let a nonempty selection of r blocks have every score strictly above one half. Then r/2 is strictly below the retained bound with omitted mass (n − r)b, rb < d(2b − 1), and b > 1. In particular a single unit key per block cannot give a strict majority score.")),
+                    Paragraph(Text("A strict score forces a nonzero query and a nonempty key index. Normalizing the query preserves the quotient. Sum the strict per-block comparisons over the selection. For the second bound, restrict the family to the selected blocks. This decreases each denominator, so the selected scores can only increase. Apply the dimension bound to that restricted family and cancel the positive block count."))),
                 DescribeRole.Theorem)),
         []));
 }
