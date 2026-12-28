@@ -1,10 +1,10 @@
 /- GID: D5/S3/Quantum/Recovery/Projection/PPTIncidenceDual
-  generality: I
-  mirror-B: D5/B/S3/Quantum/Recovery/Projection/PPTIncidenceDual
-  mirror-E: none(waiver:exact-incidence-ppt-certificate)
-  anchors: []
-  utility: none
-  digest: Finite incidence dual weak certificates and exact real CLDUI PPT contact obstruction. -/
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/Projection/PPTIncidenceDual
+   mirror-E: none(waiver:exact-incidence-ppt-certificate)
+   anchors: []
+   utility: none
+   digest: Finite incidence dual weak certificates and exact real CLDUI PPT contact obstruction. -/
 import D5.S3.Quantum.Recovery.Projection.LiteralDirectedRoot
 import Mathlib.Tactic
 open scoped BigOperators
