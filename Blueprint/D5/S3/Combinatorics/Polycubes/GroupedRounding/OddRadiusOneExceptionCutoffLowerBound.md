@@ -16,9 +16,9 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExcep
 
 For every k at least eight, there is a wall-free rectangle with k bilateral axes. Its left margins are one, its right margins are one plus the natural weights, and its distance is k plus the quota. The five cover rows generate the winning sets. One occupied membership pattern changes three times and every other pattern changes at most twice.
 
-The timing error is the integer floor of the real-score time minus the least attainable tick. The smallest integer r0 for which the error at r+4 equals the error at r for every odd r at least r0 is 2 times floor(k/2) minus six. The equality fails at the preceding odd radius.
+The timing error is the integer floor of the real-score time minus the least attainable tick. The smallest natural number r0 for which the error at r+4 equals the error at r for every odd r at least r0 is 2 times floor(k/2) minus six. The equality fails at the preceding odd radius.
 
-The odd-block cover gives even dimensions. For an odd dimension, add a weight greater than the total of the other weights and increase the quota by that weight. The extra axis belongs to every row and increases each optimal score by the radius. The exact grid tick and the floored real formula then change by the same amount. The least uniform cutoff for all covers remains open.
+The odd-block cover gives even dimensions. For an odd dimension, add an axis of weight 43 times the odd block size plus one and increase the quota by that weight. The extra axis belongs to every row and increases each optimal score by the radius. The exact grid tick and the floored real formula then change by the same amount. The least uniform cutoff for covers with one varying exceptional pattern remains open.
 
 ## References
 
