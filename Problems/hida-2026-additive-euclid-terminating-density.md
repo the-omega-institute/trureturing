@@ -96,9 +96,11 @@ terminating set. [Frozen measure state](../Golden/Frozen/state/D5/S3/Analysis/Me
   SHA-256 `c2c31ad9e4ab8ff643cfd529bbc4fcb6f7cc66b142cdcb3393513f787a60a5cb`.
   [Journal PDF](https://math.colgate.edu/~integers/aag5/aag5.pdf) · [Zenodo edition](https://doi.org/10.5281/zenodo.24474166)
 - **Lean evidence.** The scoped build for both D5 and Reg passed. The
-  theorem's statement ID is
+  theorem declaration `result` has statement ID
   `sha256:653cbdf565cda88086ad68b41495150921d790ddbcf77ded909fc5c060e1555a`.
-  Its axiom closure is `Classical.choice`, `Quot.sound`, and `propext`.
+  The frozen density module has statement ID
+  `sha256:1203931d32990b24c92c642540c00a40b37ab62812da01db2b5ee377225088c5`.
+  The theorem uses `Classical.choice`, `Quot.sound`, and `propext`.
   [Lean source](../D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.lean)
 - **Registration.** The combined scoped report
   `7274eb846cf4fa2fb9b988c8a61c7b1e1cdae63e1d307a9e8ab3e6f7b51763c2`
