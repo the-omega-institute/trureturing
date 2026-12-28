@@ -115,7 +115,7 @@ theorem matching_beta_complex_obstruction (a b t s : ℝ) (d h : ℂ) (D2 : ℝ)
     ring
   have hplus : normSq (1+h)=1 := by
     rw [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.one_re,
-      Complex.one_im, hhre] 
+      Complex.one_im, hhre]
     rw [Complex.normSq_apply,hhre] at hhunit
     linarith
   have hminus : normSq (1-h)=3 := by
