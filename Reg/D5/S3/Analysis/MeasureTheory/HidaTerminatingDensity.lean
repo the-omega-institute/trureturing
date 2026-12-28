@@ -78,7 +78,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun (_ : Unit) (p q : ℝ × ℝ) =>
+    dist (WithLp.toLp 2 p) (WithLp.toLp 2 q)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
