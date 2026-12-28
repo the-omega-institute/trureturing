@@ -30,7 +30,7 @@ private abbrev arena : Arena where
     (∃ p : Protocol ι 3, Valid p) ↔ R.readout () () (Fintype.card ι) = true
 
 private theorem source_iff : (type_of% @capacity) ↔ arena.Law actual := by
-  simp [arena, actual, realize]
+  simp [actual, realize]
 
 /-- A constant positive threshold would produce an eleven-label protocol. -/
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -43,7 +43,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨(), 10, 11, ?_⟩
-  exact Bool.true_ne_false
+  change true ≠ false
+  decide
 
 def sourceRegistration : Registration arena (type_of% @capacity) where
   actual := actual
