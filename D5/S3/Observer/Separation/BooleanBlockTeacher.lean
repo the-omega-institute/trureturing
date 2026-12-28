@@ -156,14 +156,15 @@ private theorem nearest_exists (s : Tables I X J) (f : Realized X (J → Bool)) 
   rw [hd]
   exact Nat.find_min' hex ⟨r, hr.trans ht, rfl⟩
 
-/-- A hint scheme chooses an old visited row that differs from the fixed destination on each
+/-- A hint scheme selects a row toward a nearest destination, for any realizable target and
 erroneous query. The student receives the current tables, query and stated label record. -/
 def HintFeasible {C : Type*} (record : (J → Bool) → C) (k : ℕ) : Prop :=
   ∃ decode : Tables I X J → (∀ i, X i) → C → Fin k → Move I J,
-    ∀ (s t : Tables I X J) (x : ∀ i, X i), s.predict x ≠ t.predict x →
-      ∃ h, ChangesToward s t x (decode s x (record (t.predict x)) h)
+    ∀ (s : Tables I X J) (f : Realized X (J → Bool)),
+      ∃ t, t.predict = f.val ∧ Nearest s t ∧
+        ∀ (x : ∀ i, X i), s.predict x ≠ f.val x →
+          ∃ h, ChangesToward s t x (decode s x (record (f.val x)) h)
 
-omit [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] in
 private theorem enough {C A : Type*} [Fintype A] [Nonempty A] (record : (J → Bool) → C)
     (read : Tables I X J → (∀ i, X i) → C → A → Move I J)
     (hread : ∀ s t x, s.predict x ≠ t.predict x →
@@ -174,18 +175,19 @@ private theorem enough {C A : Type*} [Fintype A] [Nonempty A] (record : (J → B
   let e := Fintype.equivFin A
   let get (z : Fin k) : A :=
     if h : z.val < Fintype.card A then e.symm ⟨z.val, h⟩ else Classical.arbitrary A
-  refine ⟨fun s x c z => read s x c (get z), fun s t x err => ?_⟩
-  obtain ⟨z, hz⟩ := hread s t x err
+  refine ⟨fun s x c z => read s x c (get z), fun s f => ?_⟩
+  obtain ⟨t, ht, hmin⟩ := nearest_exists s f
+  refine ⟨t, ht, hmin, fun x err => ?_⟩
+  obtain ⟨z, hz⟩ := hread s t x (by rw [ht]; exact err)
   have hget : get (Fin.castLE hk (e z)) = z := by simp [get, (e z).isLt]
-  exact ⟨Fin.castLE hk (e z), by simpa only [hget] using hz⟩
+  refine ⟨Fin.castLE hk (e z), ?_⟩
+  simpa only [hget, ht] using hz
 
-omit [DecidableEq I] [∀ i, Fintype (X i)] in
 private theorem enough_error [Nonempty J] (k : ℕ) (hk : Fintype.card I + Fintype.card J ≤ k) :
     HintFeasible (X := X) (fun _ : J → Bool => ()) k := by
   apply enough _ (fun _ _ _ (m : Move I J) => m) (fun s t x h => find_move s t x h)
   simpa using hk
 
-omit [DecidableEq I] [∀ i, Fintype (X i)] in
 private theorem enough_label [Nonempty J] (k : ℕ) (hk : Fintype.card I + 1 ≤ k) :
     HintFeasible (X := X) (id : (J → Bool) → J → Bool) k := by
   classical
@@ -351,17 +353,14 @@ private theorem necessary {C A : Type*} [Fintype A] (record : (J → Bool) → C
   classical
   obtain ⟨decode, hdecode⟩ := hf
   obtain ⟨c, hc⟩ := hrecord
+  let f (a : A) : Realized X (J → Bool) :=
+    ⟨(flip s x (witness a)).predict, (flip s x (witness a)).hidden,
+      (flip s x (witness a)).output, rfl⟩
   have h (a : A) : ∃ z : Fin k, decode s x c z = witness a := by
-    obtain ⟨z, hp⟩ := hdecode s (flip s x (witness a)) x (herr a)
-    rw [hc a] at hp
-    have hnear : Nearest s (flip s x (witness a)) := by
-      intro r hr
-      rw [flip_edits]
-      by_contra! hd
-      have he := row_distance_zero (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hd))
-      apply herr a
-      rw [← hr, ← he]
-    exact ⟨z, forced_move s x _ hinj _ rfl hnear _ hp⟩
+    obtain ⟨t, ht, hmin, htoward⟩ := hdecode s (f a)
+    obtain ⟨z, hp⟩ := htoward x (herr a)
+    rw [show record ((f a).val x) = c from hc a] at hp
+    exact ⟨z, forced_move s x _ hinj t ht hmin _ hp⟩
   choose label hl using h
   have hi : Injective label := by
     intro a b he
