@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 private abbrev Row := Finset (Fin 4)
 
-private def signedAxisScore {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k)) (x : Fin k → R) : R :=
+def signedAxisScore {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k)) (x : Fin k → R) : R :=
   ∑ i, (if i ∈ S then 1 else -1) * x i
 
 private theorem axis_score_by_groups {k : ℕ} {R : Type*} [Ring R]
@@ -59,7 +59,7 @@ private theorem grouped_row_as_labels {k m : ℕ} (M : Finset (Finset (Fin k))) 
   by_cases member : (rows i).val ∈ g.val <;> simp [groupMember, member]
 
 /-- A grouped real threshold is witnessed by axis labels, with the same scores. -/
-private theorem axis_labels_of_real_score {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
+theorem axis_labels_of_real_score {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) (s : ℝ)
     (feasible : s ∈ realScores M r rows) :
     ∃ x : Fin k → ℝ, (∀ i, (↑(r % 2) : ℝ) ≤ x i ∧ x i ≤ (r : ℝ)) ∧
@@ -110,7 +110,7 @@ private theorem axis_labels_of_real_score {k m : ℕ} (M : Finset (Finset (Fin k
     exact bound
 
 /-- Integer axis witnesses aggregate to valid grouped grid labels. -/
-private theorem grouped_grid_score_of_axis_labels {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
+theorem grouped_grid_score_of_axis_labels {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) (z : ℤ)
     (x : Fin k → ℤ) (box : ∀ i, parityOK (r % 2 : ℕ) r (x i))
     (score : ∀ S ∈ M, z ≤ signedAxisScore S x) : achieves (groupedBest M r rows) z := by
