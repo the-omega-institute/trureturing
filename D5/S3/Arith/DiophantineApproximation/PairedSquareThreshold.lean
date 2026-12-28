@@ -25,10 +25,12 @@ def normSq (r : Row) : ℤ := r.l ^ 2 + r.j ^ 2 + r.k ^ 2
 
 def planar (r : Row) (x y : ℤ) : ℤ := r.scale * (r.l * x + r.j * y) ^ 2
 
-def score (r : Row) (x y : ℤ) : ℚ := (r.planar x y : ℚ) / (r.normSq : ℚ)
+def denominator (r : Row) : ℤ := max 1 r.normSq
+
+def score (r : Row) (x y : ℤ) : ℚ := (r.planar x y : ℚ) / (r.denominator : ℚ)
 
 def valid (r : Row) (opened : Bool) : Prop :=
-  0 < r.scale ∧ 0 < r.normSq ∧ (opened = true → r.scale * r.k ^ 2 ≤ r.normSq)
+  0 < r.scale ∧ (opened = true → r.scale * r.k ^ 2 ≤ r.normSq)
 
 def pair (r : Row) (opened : Bool) (x y z m : ℤ) : Prop :=
   let a := r.l * x + r.j * y
@@ -45,7 +47,8 @@ private theorem pair_zero (r : Row) {opened : Bool} {x y z m : ℤ}
     r.pair opened x y 0 m := by
   let a := r.l * x + r.j * y
   let b := r.k * z
-  obtain ⟨hscale, hnorm, hkb⟩ := hr
+  obtain ⟨hscale, hkb⟩ := hr
+  have hnorm : 0 ≤ r.normSq := by unfold normSq; positivity
   cases opened
   · change r.scale * (a + b) ^ 2 ≤ r.normSq * m ∧
       r.scale * (a - b) ^ 2 ≤ r.normSq * m at h
@@ -59,7 +62,7 @@ private theorem pair_zero (r : Row) {opened : Bool} {x y z m : ℤ}
       r.scale * b ^ 2 = (r.scale * r.k ^ 2) * z ^ 2 := by dsimp [b]; ring
       _ ≤ r.normSq * z ^ 2 :=
         mul_le_mul_of_nonneg_right (hkb rfl) (sq_nonneg z)
-      _ ≤ r.normSq * m := mul_le_mul_of_nonneg_left hm hnorm.le
+      _ ≤ r.normSq * m := mul_le_mul_of_nonneg_left hm hnorm
     have hplanar : r.normSq * m < r.scale * a ^ 2 := by
       by_contra! ha
       have hdiff : abs (|a| - |b|) ≤ max |a| |b| := abs_le.mpr ⟨by
@@ -88,15 +91,36 @@ private theorem pair_zero (r : Row) {opened : Bool} {x y z m : ℤ}
         exact (not_lt_of_ge (he ▸ hsmall)) h.1
     simpa [pair, a] using (And.intro hplanar hplanar)
 
-private theorem score_le_iff (r : Row) (hn : 0 < r.normSq) (x y m : ℤ) :
-    r.score x y ≤ (m : ℚ) ↔ r.planar x y ≤ r.normSq * m := by
-  have hnq : (0 : ℚ) < (r.normSq : ℚ) := by exact_mod_cast hn
-  rw [score, div_le_iff₀ hnq, mul_comm (m : ℚ)]
-  constructor <;> intro h <;> exact_mod_cast h
+private theorem planar_zero {r : Row} (h : r.normSq = 0) (x y : ℤ) :
+    r.planar x y = 0 := by
+  have h' : r.l ^ 2 + r.j ^ 2 + r.k ^ 2 = 0 := h
+  have hl : r.l = 0 := by
+    by_contra hne
+    nlinarith only [h', sq_pos_of_ne_zero hne, sq_nonneg r.j, sq_nonneg r.k]
+  have hj : r.j = 0 := by
+    by_contra hne
+    nlinarith only [h', sq_nonneg r.l, sq_pos_of_ne_zero hne, sq_nonneg r.k]
+  simp [planar, hl, hj]
 
-private theorem lt_score_iff (r : Row) (hn : 0 < r.normSq) (x y m : ℤ) :
+private theorem denominator_pos (r : Row) : 0 < r.denominator :=
+  (show (0 : ℤ) < 1 by decide).trans_le (le_max_left _ _)
+
+private theorem denominator_eq {r : Row} (h : 0 < r.normSq) : r.denominator = r.normSq :=
+  max_eq_right (by omega)
+
+private theorem score_le_iff (r : Row) {x y m : ℤ} (hm : 0 ≤ m) :
+    r.score x y ≤ (m : ℚ) ↔ r.planar x y ≤ r.normSq * m := by
+  by_cases h : 0 < r.normSq
+  · have hq : (0 : ℚ) < (r.normSq : ℚ) := by exact_mod_cast h
+    rw [score, denominator_eq h, div_le_iff₀ hq, mul_comm (m : ℚ)]
+    constructor <;> intro h <;> exact_mod_cast h
+  · have hn : 0 ≤ r.normSq := by unfold normSq; positivity
+    have hz : r.normSq = 0 := by omega
+    simp [score, planar_zero hz, hz, hm]
+
+private theorem lt_score_iff (r : Row) {x y m : ℤ} (hm : 0 ≤ m) :
     (m : ℚ) < r.score x y ↔ r.normSq * m < r.planar x y := by
-  rw [← not_le, ← not_le, score_le_iff r hn]
+  rw [← not_le, ← not_le, score_le_iff r hm]
 
 end Row
 
@@ -125,7 +149,7 @@ private theorem realization_at_iff {ι : Type*} [Fintype ι] (rows : ι → Row)
         rw [hi] at hoff
         have h : (rows i).planar x y ≤ (rows i).normSq * m := by
           simpa [Row.pair, Row.planar] using hoff
-        have he := (Row.score_le_iff (rows i) (hv i).2.1 x y m).2 h
+        have he := (Row.score_le_iff (rows i) hm0).2 h
         have hcast : (m.toNat : ℚ) = (m : ℚ) := by
           exact_mod_cast Int.toNat_of_nonneg hm0
         rw [← hcast] at he
@@ -137,9 +161,10 @@ private theorem realization_at_iff {ι : Type*} [Fintype ι] (rows : ι → Row)
     rw [hi] at he
     have hopen : (rows i).normSq * m < (rows i).planar x y := by
       simpa [Row.pair, Row.planar] using he
-    exact (Row.lt_score_iff (rows i) (hv i).2.1 x y m).2 hopen
+    exact (Row.lt_score_iff (rows i) hm0).2 hopen
   · rintro ⟨hm, h⟩
-    refine ⟨0, by simpa using (Int.natCast_nonneg _).trans hm, ?_⟩
+    have hm0 := (Int.natCast_nonneg _).trans hm
+    refine ⟨0, by simpa using hm0, ?_⟩
     intro i
     cases hi : opened i
     · have hs := Finset.le_sup (f := fun a => if opened a then 0 else
@@ -150,9 +175,9 @@ private theorem realization_at_iff {ι : Type*} [Fintype ι] (rows : ι → Row)
         exact_mod_cast hm
       have hs : (rows i).score x y ≤ (m : ℚ) := (Nat.ceil_le.mp hc).trans hn
       simpa [hi, Row.pair, Row.planar] using
-        (Row.score_le_iff (rows i) (hv i).2.1 x y m).1 hs
+        (Row.score_le_iff (rows i) hm0).1 hs
     · simpa [hi, Row.pair, Row.planar] using
-        (Row.lt_score_iff (rows i) (hv i).2.1 x y m).1 (h i hi)
+        (Row.lt_score_iff (rows i) hm0).1 (h i hi)
 
 
 /-- The feasible integer thresholds form an interval. Its lower endpoint is the least
@@ -190,8 +215,8 @@ namespace Comparison
 /-- Difference of projected scores after clearing the positive denominators. -/
 def gap {ι : Type*} {opened : ι → Bool} (p : Comparison opened) (rows : ι → Row)
     (x y : ℤ) : ℤ :=
-  (rows p.closedRow).normSq * (rows p.openRow).planar x y -
-    (rows p.openRow).normSq * (rows p.closedRow).planar x y
+  (rows p.closedRow).denominator * (rows p.openRow).planar x y -
+    (rows p.openRow).denominator * (rows p.closedRow).planar x y
 
 private theorem gap_pos {ι : Type*} {opened : ι → Bool} (p : Comparison opened)
     (rows : ι → Row) {x y z m : ℤ} (hv : ∀ i, (rows i).valid (opened i))
@@ -205,14 +230,23 @@ private theorem gap_pos {ι : Type*} {opened : ι → Bool} (p : Comparison open
     simpa [Row.pair, Row.planar] using hop
   have hb : (rows p.closedRow).planar x y ≤ (rows p.closedRow).normSq * m := by
     simpa [Row.pair, Row.planar] using hcl
-  have hleft := mul_le_mul_of_nonneg_left hb (hv p.openRow).2.1.le
-  have hright := mul_lt_mul_of_pos_left ha (hv p.closedRow).2.1
+  have hopPos : 0 < (rows p.openRow).normSq := by
+    have hnorm : 0 ≤ (rows p.openRow).normSq := by unfold Row.normSq; positivity
+    rcases eq_or_lt_of_le hnorm with he | hp
+    · rw [← he, Row.planar_zero he.symm, zero_mul] at ha
+      exact (lt_irrefl (0 : ℤ) ha).elim
+    · exact hp
+  rw [← Row.denominator_eq hopPos] at ha
+  have hclosed : (rows p.closedRow).planar x y ≤ (rows p.closedRow).denominator * m :=
+    hb.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) ((sq_nonneg z).trans hm))
+  have hleft := mul_le_mul_of_nonneg_left hclosed (Row.denominator_pos (rows p.openRow)).le
+  have hright := mul_lt_mul_of_pos_left ha (Row.denominator_pos (rows p.closedRow))
   apply sub_pos.mpr
   calc
-    (rows p.openRow).normSq * (rows p.closedRow).planar x y
-        ≤ (rows p.openRow).normSq * ((rows p.closedRow).normSq * m) := hleft
-    _ = (rows p.closedRow).normSq * ((rows p.openRow).normSq * m) := by ring
-    _ < (rows p.closedRow).normSq * (rows p.openRow).planar x y := hright
+    (rows p.openRow).denominator * (rows p.closedRow).planar x y
+        ≤ (rows p.openRow).denominator * ((rows p.closedRow).denominator * m) := hleft
+    _ = (rows p.closedRow).denominator * ((rows p.openRow).denominator * m) := by ring
+    _ < (rows p.closedRow).denominator * (rows p.openRow).planar x y := hright
 
 private theorem gap_abs {ι : Type*} {opened : ι → Bool} (p : Comparison opened)
     (rows : ι → Row) {x y : ℤ} (hsame : 0 < x * y) :
@@ -236,28 +270,34 @@ private theorem positive_linear {a b x y : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 score differences then certify a strict unimodular interval and its integer denominator
 bound. The factor identities are required for the compared rows themselves. -/
 theorem coordinate_bound {ι : Type*} (rows : ι → Row) (opened : ι → Bool)
-    (sign lower upper : Comparison opened) (x y z m l j scale c d e f : ℤ)
+    (sign lower upper : Comparison opened) (x y z m l j k scale c d e f : ℤ)
     (hv : ∀ i, (rows i).valid (opened i)) (hm : z ^ 2 ≤ m)
     (hall : ∀ i, (rows i).pair (opened i) x y z m)
-    (hl : 0 < l) (hj : 0 < j)
-    (hsignOpen : rows sign.openRow = ⟨l, j, 0, scale⟩)
-    (hsignClosed : rows sign.closedRow = ⟨l, -j, 0, scale⟩)
-    (hd : 0 < d) (hf : 0 < f) (hdet : d * e - c * f = 1)
+    (hcoef : 0 < l * j)
+    (hsignOpen : rows sign.openRow = ⟨l, j, k, scale⟩)
+    (hsignClosed : rows sign.closedRow = ⟨l, -j, k, scale⟩)
+    (hd : 0 < d) (hf : 0 < f)
     (p q r s : ℤ) (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : 0 < p + q)
     (hr : 0 ≤ r) (hs : 0 ≤ s) (hrs : 0 < r + s)
     (hlower : ∀ u v : ℤ, lower.gap rows u v = (p * u + q * v) * (d * v - c * u))
     (hupper : ∀ u v : ℤ, upper.gap rows u v = (r * u + s * v) * (e * u - f * v)) :
-    0 < x * y ∧ c * |x| < d * |y| ∧ f * |y| < e * |x| ∧ d + f ≤ |x| := by
+    0 < x * y ∧ c * |x| < d * |y| ∧ f * |y| < e * |x| ∧
+      (d * e - c * f = 1 → d + f ≤ |x|) := by
   have hscale : 0 < scale := by
     have h := (hv sign.openRow).1
     simpa [hsignOpen] using h
   have hsign := sign.gap_pos rows hv hm hall
-  have heq : sign.gap rows x y = (4 * (l ^ 2 + j ^ 2) * scale * l * j) * (x * y) := by
+  have hl : l ≠ 0 := fun he => by simp [he] at hcoef
+  have hls : 1 ≤ l ^ 2 := by have := sq_pos_of_ne_zero hl; omega
+  have hN : 1 ≤ l ^ 2 + j ^ 2 + k ^ 2 := by
+    linarith only [hls, sq_nonneg j, sq_nonneg k]
+  have heq : sign.gap rows x y =
+      (4 * (l ^ 2 + j ^ 2 + k ^ 2) * scale * (l * j)) * (x * y) := by
     rw [Comparison.gap, hsignOpen, hsignClosed]
-    simp only [Row.normSq, Row.planar]
+    simp only [Row.denominator, Row.normSq, Row.planar, neg_sq, max_eq_right hN]
     ring
   rw [heq] at hsign
-  have hfactor : 0 < 4 * (l ^ 2 + j ^ 2) * scale * l * j := by positivity
+  have hfactor : 0 < 4 * (l ^ 2 + j ^ 2 + k ^ 2) * scale * (l * j) := by positivity
   have hxy := pos_of_mul_pos_right hsign hfactor.le
   have hx : 0 < |x| := abs_pos.mpr fun h => by simp [h] at hxy
   have hy : 0 < |y| := abs_pos.mpr fun h => by simp [h] at hxy
@@ -268,6 +308,7 @@ theorem coordinate_bound {ι : Type*} (rows : ι → Row) (opened : ι → Bool)
   have hlo' := pos_of_mul_pos_right hlo (positive_linear hp hq hpq hx hy).le
   have hup' := pos_of_mul_pos_right hup (positive_linear hr hs hrs hx hy).le
   refine ⟨hxy, sub_pos.mp hlo', sub_pos.mp hup', ?_⟩
+  intro hdet
   have hleft : f * 1 ≤ f * (d * |y| - c * |x|) :=
     mul_le_mul_of_nonneg_left (by omega) hf.le
   have hright : d * 1 ≤ d * (e * |x| - f * |y|) :=

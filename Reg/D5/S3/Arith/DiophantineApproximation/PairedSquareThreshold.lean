@@ -38,19 +38,19 @@ set_option linter.checkUnivs false in
 private abbrev boundArena : Arena where
   signature := integerReadout
   Law Q := ∀ {ι : Type u} (rows : ι → Row) (opened : ι → Bool)
-      (sign lower upper : Comparison opened) (x y z m l j scale c d e f : ℤ)
+      (sign lower upper : Comparison opened) (x y z m l j k scale c d e f : ℤ)
       (_ : ∀ i, (rows i).valid (opened i)) (_ : z ^ 2 ≤ m)
       (_ : ∀ i, (rows i).pair (opened i) x y z m)
-      (_ : 0 < l) (_ : 0 < j)
-      (_ : rows sign.openRow = ⟨l, j, 0, scale⟩)
-      (_ : rows sign.closedRow = ⟨l, -j, 0, scale⟩)
-      (_ : 0 < d) (_ : 0 < f) (_ : d * e - c * f = 1)
+      (_ : 0 < l * j)
+      (_ : rows sign.openRow = ⟨l, j, k, scale⟩)
+      (_ : rows sign.closedRow = ⟨l, -j, k, scale⟩)
+      (_ : 0 < d) (_ : 0 < f)
       (p q r s : ℤ) (_ : 0 ≤ p) (_ : 0 ≤ q) (_ : 0 < p + q)
       (_ : 0 ≤ r) (_ : 0 ≤ s) (_ : 0 < r + s)
       (_ : ∀ u v : ℤ, lower.gap rows u v = (p * u + q * v) * (d * v - c * u))
       (_ : ∀ u v : ℤ, upper.gap rows u v = (r * u + s * v) * (e * u - f * v)),
     0 < x * y ∧ c * |x| < d * |y| ∧ f * |y| < e * |x| ∧
-      d + f ≤ |Q.readout () () x|
+      (d * e - c * f = 1 → d + f ≤ |Q.readout () () x|)
 
 private theorem realization_bad : ¬ realizationArena.{u}.Law rejected := by
   intro h
@@ -82,12 +82,12 @@ private theorem bound_bad : ¬ boundArena.{u}.Law rejected := by
     rcases i with ⟨i⟩
     fin_cases i <;> norm_num [witnessRows, witnessPattern, Row.valid, Row.pair, Row.normSq]
   have h' := h witnessRows witnessPattern sign lower upper
-    2 3 0 12 1 1 1 1 1 2 1 hv (by decide) hall (by decide) (by decide) rfl rfl
-    (by decide) (by decide) (by decide) 2 2 2 1
+    2 3 0 12 1 1 0 1 1 1 2 1 hv (by decide) hall (by decide) rfl rfl
+    (by decide) (by decide) 2 2 2 1
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by intro a b; norm_num [Comparison.gap, witnessRows, lower, Row.normSq, Row.planar]; ring)
-    (by intro a b; norm_num [Comparison.gap, witnessRows, upper, Row.normSq, Row.planar]; ring)
-  exact (show ¬ (1 + 1 : ℤ) ≤ |(0 : ℤ)| by decide) h'.2.2.2
+    (by intro a b; norm_num [Comparison.gap, witnessRows, lower, Row.denominator, Row.normSq, Row.planar]; ring)
+    (by intro a b; norm_num [Comparison.gap, witnessRows, upper, Row.denominator, Row.normSq, Row.planar]; ring)
+  exact (show ¬ (1 + 1 : ℤ) ≤ |(0 : ℤ)| by decide) (h'.2.2.2 (by decide))
 
 private theorem actual_depends : ObservationalDependence integerReadout actual := by
   intro _
@@ -164,7 +164,7 @@ def boundAudit.{U} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := (List.replicate 39 "body" ++ List.replicate 5 "arg").toArray
+      path := (List.replicate 38 "body" ++ ["arg", "arg", "arg", "body", "arg", "arg"]).toArray
       stateBinder := 6
       functionOperand := false
       stateOperand := none
