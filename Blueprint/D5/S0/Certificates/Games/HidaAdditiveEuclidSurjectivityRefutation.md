@@ -34,6 +34,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hida-2026-additive-euclid-surjectivity` (refuted) by `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hida-2026-additive-euclid-surjectivity","declaration_gid":"D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Takanori Hida (2026). *An Additive Variant of the Game Euclid*. DOI: [10.5281/zenodo.24474166](https://doi.org/10.5281/zenodo.24474166). URL: <https://math.colgate.edu/~integers/aag5/aag5.pdf>.

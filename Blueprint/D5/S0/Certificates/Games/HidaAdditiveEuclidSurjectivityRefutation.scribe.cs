@@ -58,7 +58,10 @@ internal sealed class HidaAdditiveEuclidSurjectivityRefutationDocument : IScribe
                     + "second coordinate minus n times that amount. Choose n larger than the "
                     + "initial second coordinate divided by the fixed drop. The bound is then "
                     + "negative, contradicting positivity."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hida-2026-additive-euclid-surjectivity"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimBody()
     {
