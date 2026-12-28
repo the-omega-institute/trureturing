@@ -22,6 +22,156 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  verify-published-plan:
+    name: Check compiler and Report readers on a published source
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == github.event.pull_request.head.repo.full_name &&
+      github.base_ref == 'integration-ci-report-source-47597-tests' &&
+      github.head_ref == 'lane/governance/report-reads-47597'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/compiler-pin/mise.toml
+            /Meta/report-publisher-facts/mise.toml
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/report-publisher-facts
+          install_args: http:trureturing-compiled-judge-runtime
+          env: false
+          cache: false
+          github_token: ''
+          github_job_token: ''
+      - name: Install the Report source selector
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        run: mise -C Meta/compiler-pin install http:trureturing-compiler-publication
+      - name: Check the integration workflow identity and installed Linux ARM64 programs
+        shell: bash
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml:${{ github.workspace }}/Meta/compiler-pin/mise.toml
+        run: |
+          [[ $GITHUB_RUN_ATTEMPT == 1 && $(git rev-parse HEAD) == "$GITHUB_WORKFLOW_SHA" ]]
+          echo "Reader check  workflow=$GITHUB_WORKFLOW_SHA  event=$GITHUB_SHA  attempt=$GITHUB_RUN_ATTEMPT"
+          reader=$(mise -C Meta/compiler-pin which trureturing-compiler-publication)
+          echo "e128b512c2dd877578948f1e68d3ede6b26a8e7c6b224ddaeb38e9f3161a6220  $reader" | sha256sum -c -
+          sha256sum "$reader" "$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)"
+      - name: Read the existing compiler plan and paired releases without publishing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml:${{ github.workspace }}/Meta/compiler-pin/mise.toml
+          SOURCE: 46bc41ecd13a36af743ae4f7ffcc360d47324bb3
+          OWNER: '52196319356'
+          PLAN: '18011980158'
+          DIGEST: sha256:b5fb910e076178875ed4cbc265ff90a035304b8c29bf82ad6e31d26e3e7cf164
+        run: |
+          set -euo pipefail
+          umask 077
+          phase=setup
+          scratch=$(mktemp -d "$RUNNER_TEMP/reader.XXXXXXXX")
+          trap 'code=$?; echo "Reader check  step=$phase  exit=$code  elapsed_seconds=$SECONDS"; rm -rf -- "$scratch"' EXIT
+          export RUNNER_TEMP="$scratch" GITHUB_OUTPUT="$scratch/fields"
+          touch "$GITHUB_OUTPUT"
+          reader=$(mise -C Meta/compiler-pin which trureturing-compiler-publication)
+          runtime=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)
+          export TRURETURING_REPORT_PHASE="$runtime" TRURETURING_REPORT_SESSION="$runtime" TRURETURING_REPORT_PLAN="$runtime"
+          echo "Published source=$SOURCE  compiler_run=$OWNER  attempt=1  plan=$PLAN  digest=$DIGEST"
+          phase=compiler-owner
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$OWNER" |
+            jq -e --arg source "$SOURCE" '.event=="push" and .head_branch=="dev" and .head_sha==$source and .run_attempt==1 and .conclusion=="success" and .path==".github/workflows/cache-release-publish.yml"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PLAN" |
+            jq -e --arg run "$OWNER" --arg digest "$DIGEST" '.name==("module-plan-"+$run) and .digest==$digest and .expired==false and (.workflow_run.id|tostring)==$run' >/dev/null
+          phase=retained-plan
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PLAN/zip" > "$scratch/plan.zip"
+          echo "${DIGEST#sha256:}  $scratch/plan.zip" | sha256sum -c -
+          [[ $(unzip -Z1 "$scratch/plan.zip") == module-plan.json ]]
+          unzip -p "$scratch/plan.zip" module-plan.json > "$scratch/module-plan.json"
+          echo "26bf3a8e83655582e26d6fcb800632184e961c2979cd84001ae6b6eaa6141640  $scratch/module-plan.json" | sha256sum -c -
+          jq -e --arg source "$SOURCE" '.source==$source and .kind=="compiler" and (.targets|length)==41314' "$scratch/module-plan.json" >/dev/null
+          echo "Retained plan  check=independent-download  targets=41314  elapsed_seconds=$SECONDS"
+          phase=pin-compiler
+          "$reader" pin-compiler
+          printf 'source=\nupload=false\nsuperseded=true\nskipped_unpinned=true\n' | diff -u - "$GITHUB_OUTPUT"
+          [[ ! -e $RUNNER_TEMP/pin/source ]]
+          echo "pin-compiler  outcome=skipped_unpinned  upload=false  elapsed_seconds=$SECONDS"
+          phase=backlog-pin
+          : > "$GITHUB_OUTPUT"
+          REPORT_BACKFILL_SOURCE="$SOURCE" "$reader" pin-report-phase backlog
+          printf 'source=%s\nupload=true\nalready_published=true\ncache_source=%s\n' "$SOURCE" "$SOURCE" | diff -u - "$GITHUB_OUTPUT"
+          jq -e --arg source "$SOURCE" '.=={source:$source,parent_run:null}' "$RUNNER_TEMP/pin/selection.json" >/dev/null
+          echo "pin-report-phase  phase=backlog  already_published=true  pin=local-only  elapsed_seconds=$SECONDS"
+          phase=compiler-readiness
+          : > "$GITHUB_OUTPUT"
+          "$reader" require-compiler-release "$SOURCE"
+          printf 'ready=true\n' | diff -u - "$GITHUB_OUTPUT"
+          "$reader" compiler-published "$SOURCE" | jq -es '.==[true]' >/dev/null
+          echo "Compiler  ready=true  published=true  elapsed_seconds=$SECONDS"
+          phase=report-confirmation
+          : > "$GITHUB_OUTPUT"
+          "$reader" confirm-report "$SOURCE"
+          [[ ! -s $GITHUB_OUTPUT ]]
+          echo "Report  confirmed=true  elapsed_seconds=$SECONDS"
+          phase=empty-session
+          jq -cn --argjson run "$OWNER" '{preferred_run:$run,session:null}' |
+            "$reader" follow-compiler-plan "$SOURCE" | jq -es '.==[{state:"wait"}]' >/dev/null
+          echo "follow-compiler-plan  owner=completed  session=empty  state=wait  elapsed_seconds=$SECONDS"
+          phase=saved-session
+          jq -cn --argjson run "$OWNER" --argjson artifact "$PLAN" --arg digest "$DIGEST" \
+            '{preferred_run:$run,session:{run:$run,attempt:1,artifact_id:$artifact,digest:$digest}}' |
+            "$reader" follow-compiler-plan "$SOURCE" | jq -es '.==[{state:"reuse"}]' >/dev/null
+          echo "follow-compiler-plan  owner=completed  session=retained  state=reuse  elapsed_seconds=$SECONDS"
+          phase=current-source
+          mkdir "$scratch/current"
+          export RUNNER_TEMP="$scratch/current"
+          : > "$GITHUB_OUTPUT"
+          "$reader" pin-report-phase current
+          pin="$RUNNER_TEMP/pin/selection.json"
+          source=$(jq -er '.source | select(test("^[a-f0-9]{40}$"))' "$pin")
+          owner=$(jq -er 'if .parent_run==null then "none" else .parent_run end' "$pin")
+          grep -Fxq "source=$source" "$GITHUB_OUTPUT"
+          echo "pin-report-phase  phase=current  source=$source  owner=$owner  pin=local-only  elapsed_seconds=$SECONDS"
+          if [[ "$owner" == none ]]; then
+            echo "No active owner selected. Live plan replacement remains unobserved in this job."
+          else
+            phase=current-session
+            jq -c '{preferred_run:.parent_run,session:null}' "$pin" |
+              "$reader" follow-compiler-plan "$source" > "$scratch/current.json"
+            state=$(jq -er '.state' "$scratch/current.json")
+            if [[ "$state" == wait ]]; then
+              jq -es '.==[{state:"wait"}]' "$scratch/current.json" >/dev/null
+              echo "No active replacement plan available. Live plan replacement remains unobserved in this job."
+            else
+              phase=current-replacement
+              jq -es --arg source "$source" 'length==1 and (.[0] |
+                .state=="replace" and .session.run>0 and .session.attempt>0 and .session.artifact_id>0 and
+                (.session.digest|test("^sha256:[0-9a-f]{64}$")) and .plan.source==$source and
+                .plan.kind=="compiler" and (.plan.compiler_dag|type)=="object" and (.plan.targets|type)=="object" and
+                .plan.version==("lean-modules-"+$source) and .plan.schema=="lean-module-shards-v1")' "$scratch/current.json" >/dev/null
+              jq -c '{state,session,source:.plan.source,targets:(.plan.targets|length)}' "$scratch/current.json"
+            fi
+          fi
+
   detect:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
