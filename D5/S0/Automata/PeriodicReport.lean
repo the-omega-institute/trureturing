@@ -16,7 +16,8 @@ import Mathlib.Data.Nat.Find
 /-! Binary occurrence reporting with periodic output labels.
 Research 477, comment 8145893094. Request 4301.
 Use the cyclic table at its least period. An output at phase zero is
-allowed. The first consumed bit is at phase one. -/
+allowed. The first consumed bit is at phase one. An empty pattern
+matches after every step, with no emission before the first step. -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 namespace D5.S0.Automata.PeriodicReport
@@ -28,7 +29,7 @@ structure Machine (σ Y : Type) where
   step : σ → Bool → σ
   emit : σ → Bool → Y
 
-variable {σ Y : Type} {q : ℕ} [NeZero q] (w : Word) (A : ZMod q → Y) (blank : Y)
+variable {σ Y : Type} {q : ℕ} (w : Word) (A : ZMod q → Y) (blank : Y)
 
 def run (M : Machine σ Y) (u : Word) : σ := u.foldl M.step M.init
 
@@ -44,46 +45,44 @@ noncomputable def desired (u : Word) : Y := by
 def Correct (M : Machine σ Y) : Prop :=
   ∀ (u : Word) (b : Bool), M.emit (run M u) b = desired w A blank (u ++ [b])
 
-def Primitive : Prop :=
+private def Primitive : Prop :=
   ∀ z : ZMod q, (∀ a, A (a+z) = A a) → z = 0
 
 abbrev Active := {e : ZMod q // A e ≠ blank}
 
-abbrev Cell := ZMod q ⊕ (Fin (w.length - 1) × Active A blank)
+private abbrev Cell := ZMod q ⊕ (Fin (w.length - 1) × Active A blank)
 
-def phase : Cell w A blank → ZMod q
+private def phase : Cell w A blank → ZMod q
   | .inl a => a
   | .inr (i,e) => e.val - ((w.length - (i.val+1) : ℕ) : ZMod q)
 
-def size : Cell w A blank → ℕ
+private def size : Cell w A blank → ℕ
   | .inl _ => 0
   | .inr (i,_) => i.val + 1
 
-def eligible (u : Word) (a : ZMod q) (j : ℕ) : Prop :=
+private def eligible (u : Word) (a : ZMod q) (j : ℕ) : Prop :=
   0 < j ∧ j < w.length ∧ w.take j <:+ u ∧ A (a + ((w.length-j : ℕ) : ZMod q)) ≠ blank
 
-noncomputable def best (u : Word) (a : ZMod q) : ℕ := by
+private noncomputable def best (u : Word) (a : ZMod q) : ℕ := by
   classical
-  exact Nat.findGreatest (eligible w A blank u a) (w.length-1)
+  exact Nat.findGreatest (eligible w A blank u a) (w.length - 1)
 
-open scoped Classical
-
-noncomputable def desiredTrace : Word → Word → List Y
+private noncomputable def desiredTrace : Word → Word → List Y
   | _, [] => []
   | u, b :: v =>
       desired w A blank (u ++ [b]) ::
         desiredTrace (u ++ [b]) v
 
-theorem run_append (M : Machine σ Y) (u v : Word) :
+private theorem run_append (M : Machine σ Y) (u v : Word) :
     run M (u ++ v) = v.foldl M.step (run M u) := by
   simp only [run, List.foldl_append]
 
-theorem run_append_singleton (M : Machine σ Y) (u : Word) (b : Bool) :
+private theorem run_append_singleton (M : Machine σ Y) (u : Word) (b : Bool) :
     run M (u ++ [b]) = M.step (run M u) b := by
   rw [run_append]
   rfl
 
-theorem Correct.traceFrom_eq {M : Machine σ Y}
+private theorem Correct.traceFrom_eq {M : Machine σ Y}
     (h : Correct w A blank M) (u v : Word) :
     traceFrom M (run M u) v = desiredTrace w A blank u v := by
   induction v generalizing u with
@@ -92,12 +91,12 @@ theorem Correct.traceFrom_eq {M : Machine σ Y}
       rw [traceFrom, desiredTrace, h u b, ← run_append_singleton,
         ih (u ++ [b])]
 
-theorem Correct.trace_eq {M : Machine σ Y}
+private theorem Correct.trace_eq {M : Machine σ Y}
     (h : Correct w A blank M) (v : Word) :
     traceFrom M M.init v = desiredTrace w A blank [] v := by
   exact Correct.traceFrom_eq w A blank h [] v
 
-theorem desired_append_eq_of_run_eq
+private theorem desired_append_eq_of_run_eq
     (M : Machine σ Y) (hM : Correct w A blank M)
     {u v : Word} (h : run M u = run M v)
     (z : Word) (hz : z ≠ []) :
@@ -115,7 +114,7 @@ theorem desired_append_eq_of_run_eq
       simpa [List.append_assoc] using
         ih (u := u ++ [b]) (v := v ++ [b]) hs (by simp)
 
-theorem primitive_of_least_period
+private theorem primitive_of_least_period [NeZero q]
     (A0 : ℕ → Y)
     (hA : ∀ n : ℕ, A (n : ZMod q) = A0 n)
     (hleast : ∀ k : ℕ, 0 < k → (∀ n : ℕ, A0 (n + k) = A0 n) → q ≤ k) :
@@ -136,14 +135,14 @@ theorem primitive_of_least_period
     exact hz (n : ZMod q)
   exact (Nat.not_le_of_lt (ZMod.val_lt z)) (hleast z.val hpos hperiod)
 
-open scoped Classical in
-theorem card_cell :
+open Classical in
+private theorem card_cell [NeZero q] :
     Fintype.card (Cell w A blank) =
       q + (w.length - 1) * Fintype.card (Active A blank) := by
   unfold Cell
   rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, ZMod.card]
 
-theorem phase_size_injective :
+private theorem phase_size_injective :
     Function.Injective
       (fun c : Cell w A blank => (phase w A blank c, size w A blank c)) := by
   intro x y h
@@ -178,14 +177,14 @@ theorem phase_size_injective :
       subst f
       rfl
 
-lemma best_spec {u : Word} {a : ZMod q}
+private lemma best_spec {u : Word} {a : ZMod q}
     (h : 0 < best w A blank u a) :
     eligible w A blank u a (best w A blank u a) := by
   classical
   unfold best at *
   exact Nat.findGreatest_of_ne_zero rfl (Nat.ne_of_gt h)
 
-lemma best_max {u : Word} {a : ZMod q} {j : ℕ}
+private lemma best_max {u : Word} {a : ZMod q} {j : ℕ}
     (hj : eligible w A blank u a j) :
     j ≤ best w A blank u a := by
   classical
@@ -193,7 +192,7 @@ lemma best_max {u : Word} {a : ZMod q} {j : ℕ}
   exact Nat.le_findGreatest
     (by have := hj.2.1; omega) hj
 
-lemma best_eq {u v : Word} {a b : ZMod q}
+private lemma best_eq {u v : Word} {a b : ZMod q}
     (h : ∀ j, eligible w A blank u a j ↔ eligible w A blank v b j) :
     best w A blank u a = best w A blank v b := by
   classical
@@ -202,7 +201,7 @@ lemma best_eq {u v : Word} {a b : ZMod q}
   · exact Nat.findGreatest_mono_left (fun j => (h j).mp) _
   · exact Nat.findGreatest_mono_left (fun j => (h j).mpr) _
 
-noncomputable def encode (u : Word) (a : ZMod q) : Cell w A blank := by
+private noncomputable def encode (u : Word) (a : ZMod q) : Cell w A blank := by
   classical
   exact if h : eligible w A blank u a (best w A blank u a) then
     .inr
@@ -215,7 +214,7 @@ noncomputable def encode (u : Word) (a : ZMod q) : Cell w A blank := by
   else
     .inl a
 
-theorem phase_encode (u : Word) (a : ZMod q) :
+private theorem phase_encode (u : Word) (a : ZMod q) :
     phase w A blank (encode w A blank u a) = a := by
   classical
   unfold encode
@@ -229,7 +228,7 @@ theorem phase_encode (u : Word) (a : ZMod q) :
     rw [he, add_sub_cancel_right]
   · rfl
 
-theorem size_encode
+private theorem size_encode
     (u : Word) (a : ZMod q) :
     size w A blank (encode w A blank u a) = best w A blank u a := by
   classical
@@ -258,23 +257,26 @@ private theorem suffix_nested {x y u : Word}
   rw [List.drop_append_of_le_length hst, List.drop_left] at hd
   exact ⟨s.drop t.length, hd⟩
 
-theorem eligible_recovery (u : Word) (a : ZMod q) (j : ℕ)
-    (hs : w.take (best w A blank u a) <:+ u)
-    (hmax : ∀ k, eligible w A blank u a k →
-      k ≤ best w A blank u a) :
+/-- At every phase the best eligible prefix stores exactly the eligible set. -/
+private theorem eligible_recovery (u : Word) (a : ZMod q) (j : ℕ) :
     eligible w A blank u a j ↔
       eligible w A blank (w.take (best w A blank u a)) a j := by
+  have hs : w.take (best w A blank u a) <:+ u := by
+    by_cases hz : best w A blank u a = 0
+    · rw [hz]
+      exact ⟨u, by simp⟩
+    · exact (best_spec w A blank (Nat.pos_of_ne_zero hz)).2.2.1
   constructor
   · intro hj
     refine ⟨hj.1, hj.2.1, ?_, hj.2.2.2⟩
     apply suffix_nested hj.2.2.1 hs
     simp only [List.length_take]
-    exact min_le_min (hmax j hj) le_rfl
+    exact min_le_min (best_max w A blank hj) le_rfl
   · intro hj
     exact ⟨hj.1, hj.2.1,
       List.IsSuffix.trans hj.2.2.1 hs, hj.2.2.2⟩
 
-theorem single_bit_extension
+private theorem single_bit_extension
     {u v : Word} {a : ZMod q}
     (recover : ∀ i : ℕ,
       eligible w A blank u a i ↔ eligible w A blank v a i)
@@ -324,7 +326,7 @@ theorem single_bit_extension
         ⟨x, by simp⟩
       simp only [hempty, true_and]
 
-theorem eligible_append_bit_iff
+private theorem eligible_append_bit_iff
     {u v : Word} {a : ZMod q}
     (recover : ∀ i : ℕ,
       eligible w A blank u a i ↔ eligible w A blank v a i)
@@ -341,8 +343,7 @@ theorem eligible_append_bit_iff
       (single_bit_extension w A blank recover b hj hd.le).mpr
         ⟨hs, ha⟩⟩
 
-theorem desired_append_bit_eq
-    (hw : 0 < w.length)
+private theorem desired_append_bit_eq
     {u v : Word} {a : ZMod q}
     (hu : (u.length : ZMod q) = a)
     (hv : (v.length : ZMod q) = a)
@@ -351,6 +352,11 @@ theorem desired_append_bit_eq
     (b : Bool) :
     desired w A blank (u ++ [b]) =
       desired w A blank (v ++ [b]) := by
+  classical
+  by_cases hw0 : w = []
+  · subst w
+    simp [desired, hu, hv]
+  have hw : 0 < w.length := List.length_pos_iff.mpr hw0
   have hfull :
       (w <:+ (u ++ [b]) ∧ A (a + 1) ≠ blank) ↔
       (w <:+ (v ++ [b]) ∧ A (a + 1) ≠ blank) := by
@@ -369,13 +375,13 @@ theorem desired_append_bit_eq
       simpa only [ne_eq, ha, not_false_eq_true, and_true] using hfull
     simp only [hs]
 
-noncomputable def representative
+private noncomputable def representative
     (encode : Word → Cell w A blank)
     (c : Cell w A blank) : Word := by
   classical
   exact if h : ∃ u, encode u = c then Classical.choose h else []
 
-theorem representative_encode
+private theorem representative_encode
     (encode : Word → Cell w A blank)
     (u : Word) :
     encode (representative w A blank encode (encode u)) = encode u := by
@@ -385,7 +391,7 @@ theorem representative_encode
   rw [dite_eq_left h]
   exact Classical.choose_spec h
 
-noncomputable def encodedMachine
+private noncomputable def encodedMachine
     (encode : Word → Cell w A blank) :
     Machine (Cell w A blank) Y where
   init := encode []
@@ -394,7 +400,7 @@ noncomputable def encodedMachine
   emit := fun c b =>
     desired w A blank (representative w A blank encode c ++ [b])
 
-theorem encodedMachine_run
+private theorem encodedMachine_run
     (encode : Word → Cell w A blank)
     (hstep : ∀ (u v : Word) (b : Bool), encode u = encode v →
       encode (u ++ [b]) = encode (v ++ [b]))
@@ -421,7 +427,7 @@ theorem encodedMachine_run
     encode u
   simpa using aux u []
 
-theorem encodedMachine_correct
+private theorem encodedMachine_correct
     (encode : Word → Cell w A blank)
     (hstep : ∀ (u v : Word) (b : Bool), encode u = encode v →
       encode (u ++ [b]) = encode (v ++ [b]))
@@ -432,10 +438,10 @@ theorem encodedMachine_correct
   rw [encodedMachine_run w A blank encode hstep u]
   exact hemit _ u b (representative_encode w A blank encode u)
 
-lemma distinguish_phases
+private lemma distinguish_phases [NeZero q]
     (hprim : Primitive A) (u v : Word)
     (hne : (u.length : ZMod q) ≠ (v.length : ZMod q)) :
-    ∃ x : Word, w.length ≤ x.length ∧ w <:+ x ∧
+    ∃ x : Word, x ≠ [] ∧
       desired w A blank (u ++ x) ≠ desired w A blank (v ++ x) := by
   classical
   by_contra h
@@ -443,22 +449,26 @@ lemma distinguish_phases
   apply sub_eq_zero.mp
   apply hprim
   intro a
-  let n := (a - (v.length : ZMod q) - (w.length : ZMod q)).val
+  -- Adding a whole period makes the extension observable even for an empty pattern.
+  let n := (a - (v.length : ZMod q) - (w.length : ZMod q)).val + q
   let x : Word := List.replicate n false ++ w
-  have hx : w <:+ x := ⟨List.replicate n false, rfl⟩
-  have hlen : w.length ≤ x.length := by
-    simp [x]
+  have hx : x ≠ [] := by
+    intro hnil
+    have hlen := congrArg List.length hnil
+    simp only [x, n, List.length_append, List.length_replicate, List.length_nil] at hlen
+    have hq := NeZero.ne q
+    omega
   have heq :
       desired w A blank (u ++ x) = desired w A blank (v ++ x) := by
     by_contra hd
-    exact h ⟨x, hlen, hx, hd⟩
+    exact h ⟨x, hx, hd⟩
   have hu : w <:+ (u ++ x) := by
     exact ⟨u ++ List.replicate n false, by simp [x, List.append_assoc]⟩
   have hv : w <:+ (v ++ x) := by
     exact ⟨v ++ List.replicate n false, by simp [x, List.append_assoc]⟩
   have hn : (n : ZMod q) =
       a - (v.length : ZMod q) - (w.length : ZMod q) := by
-    exact ZMod.natCast_zmod_val _
+    simp only [n, Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_self, add_zero]
   have hvphase : ((v ++ x).length : ZMod q) = a := by
     simp only [x, List.length_append, List.length_replicate, Nat.cast_add]
     rw [hn, sub_add_cancel, add_comm, sub_add_cancel]
@@ -468,72 +478,68 @@ lemma distinguish_phases
     rw [hn, sub_add_cancel, add_comm, sub_add_eq_add_sub, add_sub_assoc]
   simpa only [desired, ite_eq_left hu, ite_eq_left hv, huphase, hvphase] using heq
 
-def padBit : Bool := !(w.headD false)
+private def padBit : Bool := !(w.headD false)
 
-def padLength (r : ZMod q) (j : ℕ) : ℕ :=
+private def padLength (r : ZMod q) (j : ℕ) : ℕ :=
   w.length + (r - (w.length : ZMod q) - (j : ZMod q)).val
 
-def paddedHistory (r : ZMod q) (j : ℕ) : Word :=
+private def paddedHistory (r : ZMod q) (j : ℕ) : Word :=
   List.replicate (padLength w r j) (padBit w) ++ w.take j
 
-theorem padLength_phase (r : ZMod q) (j : ℕ) :
+private theorem padLength_phase [NeZero q] (r : ZMod q) (j : ℕ) :
     (padLength w r j : ZMod q) + (j : ZMod q) = r := by
   unfold padLength
   rw [Nat.cast_add, ZMod.natCast_zmod_val, add_assoc,
       sub_add_cancel, add_comm, sub_add_cancel]
 
-theorem paddedHistory_length (r : ZMod q) (j : ℕ)
-    (hj : j < w.length) :
+private theorem paddedHistory_length (r : ZMod q) (j : ℕ)
+    (hj : j ≤ w.length) :
     (paddedHistory w r j).length = padLength w r j + j := by
   unfold paddedHistory
   rw [List.length_append, List.length_replicate,
-      List.length_take, min_eq_left (Nat.le_of_lt hj)]
+      List.length_take, min_eq_left hj]
 
-theorem paddedHistory_phase (r : ZMod q) (j : ℕ)
-    (hj : j < w.length) :
+private theorem paddedHistory_phase [NeZero q] (r : ZMod q) (j : ℕ)
+    (hj : j ≤ w.length) :
     ((paddedHistory w r j).length : ZMod q) = r := by
   rw [paddedHistory_length w r j hj, Nat.cast_add]
   exact padLength_phase w r j
 
-theorem no_longer_prefix_suffix
-    (n i j : ℕ) (hij : i < j) (hj : j < w.length) :
+private theorem no_longer_prefix_suffix
+    (n i j : ℕ) (hij : i < j) (hi : i < w.length) :
     ¬ List.IsSuffix (w.take j)
       (List.replicate n (!(w.headD false)) ++ w.take i) := by
   induction n with
   | zero =>
     intro h
     have hlen := h.length_le
-    simp only [List.replicate_zero, List.nil_append, List.length_take,
-      Nat.min_eq_left hj.le,
-      Nat.min_eq_left (Nat.le_trans hij.le hj.le)] at hlen
-    exact (Nat.not_le_of_lt hij) hlen
+    simp only [List.replicate_zero, List.nil_append,
+      List.length_take] at hlen
+    omega
   | succ n ih =>
     rintro ⟨u, hu⟩
     rw [List.replicate_succ, List.cons_append] at hu
     cases u with
     | nil =>
       cases w with
-      | nil =>
-        simp at hj
+      | nil => simp at hi
       | cons a t =>
         cases j with
-        | zero =>
-          exact (Nat.not_lt_zero i) hij
-        | succ j =>
-          cases a <;> simp at hu
+        | zero => exact (Nat.not_lt_zero i) hij
+        | succ j => cases a <;> simp at hu
     | cons a u =>
       rw [List.cons_append] at hu
       exact ih ⟨u, (List.cons.inj hu).2⟩
 
-lemma desired_ne_of_same_phase
+private lemma desired_ne_of_active_hit
     {j : ℕ} {u v : Word}
     (hu : w.take j <:+ u)
     (hv : ¬ (w.take j <:+ v))
-    (hphase : (u.length : ZMod q) = (v.length : ZMod q))
-    (hactive : A ((v.length : ZMod q) +
+    (hactive : A ((u.length : ZMod q) +
       ((w.length - j : ℕ) : ZMod q)) ≠ blank) :
     desired w A blank (u ++ w.drop j) ≠
       desired w A blank (v ++ w.drop j) := by
+  classical
   have hhit : w <:+ u ++ w.drop j := by
     obtain ⟨s, hs⟩ := hu
     refine ⟨s, ?_⟩
@@ -548,10 +554,10 @@ lemma desired_ne_of_same_phase
     exact List.append_cancel_right he
   unfold desired
   rw [ite_eq_left hhit, ite_eq_right hmiss, List.length_append,
-      List.length_drop, Nat.cast_add, hphase]
+      List.length_drop, Nat.cast_add]
   exact hactive
 
-theorem primitive_of_unique_active
+private theorem primitive_of_unique_active
     (e : Active A blank)
     (hunique : ∀ a : ZMod q, A a = A e.val → a = e.val) :
     Primitive A := by
@@ -559,7 +565,7 @@ theorem primitive_of_unique_active
   have he := hunique (e.val + z) (hz e.val)
   exact add_left_cancel (show e.val + z = e.val + 0 by rw [he, add_zero])
 
-theorem primitive_of_distinct_active
+private theorem primitive_of_distinct_active
     (hne : Nonempty (Active A blank))
     (hinj : Function.Injective
       (fun e : Active A blank => A e.val)) :
@@ -573,18 +579,8 @@ theorem primitive_of_distinct_active
   have hx : (⟨a, hactive⟩ : Active A blank) = e := hinj ha
   exact congrArg Subtype.val hx
 
-/-- At every phase the best eligible prefix stores exactly the eligible set. -/
-private theorem recovery (u : Word) (a : ZMod q) (j : ℕ) :
-    eligible w A blank u a j ↔
-      eligible w A blank (w.take (best w A blank u a)) a j := by
-  apply eligible_recovery w A blank u a j
-  · by_cases hz : best w A blank u a = 0
-    · rw [hz]
-      exact ⟨u, by simp⟩
-    · exact (best_spec w A blank (Nat.pos_of_ne_zero hz)).2.2.1
-  · exact fun _ h => best_max w A blank h
-
-theorem construct (hw : 0 < w.length) :
+/-- The phase and longest eligible suffix suffice even if the clock is redundant. -/
+private theorem construct :
     ∃ M : Machine (Cell w A blank) Y, Correct w A blank M := by
   let enc := fun u : Word => encode w A blank u (u.length : ZMod q)
   have agree (u v : Word) (h : enc u = enc v) :
@@ -596,7 +592,8 @@ theorem construct (hw : 0 < w.length) :
     simp only [enc, phase_encode] at hph
     simp only [enc, size_encode, hph] at hl
     refine ⟨hph, fun j => ?_⟩
-    rw [hph, recovery w A blank u _ j, recovery w A blank v _ j, hl]
+    rw [hph, eligible_recovery w A blank u _ j,
+      eligible_recovery w A blank v _ j, hl]
   refine ⟨encodedMachine w A blank enc, encodedMachine_correct w A blank enc ?_ ?_⟩
   · intro u v b h
     obtain ⟨hp, ha⟩ := agree u v h
@@ -610,25 +607,23 @@ theorem construct (hw : 0 < w.length) :
       exact best_eq w A blank (eligible_append_bit_iff w A blank ha b)
   · intro u v b h
     obtain ⟨hp, ha⟩ := agree u v h
-    exact desired_append_bit_eq w A blank hw rfl hp.symm ha b
+    exact desired_append_bit_eq w A blank rfl hp.symm ha b
 
 abbrev Reachable (M : Machine σ Y) :=
   {s : σ // ∃ u : Word, run M u = s}
 
-def witness (c : Cell w A blank) : Word :=
+private def witness (c : Cell w A blank) : Word :=
   paddedHistory w (phase w A blank c) (size w A blank c)
 
-private theorem size_lt (hw : 0 < w.length) (c : Cell w A blank) :
-    size w A blank c < w.length := by
+private theorem witness_phase [NeZero q] (c : Cell w A blank) :
+    ((witness w A blank c).length : ZMod q) = phase w A blank c := by
+  unfold witness
+  apply paddedHistory_phase
   rcases c with a | ⟨i, e⟩
-  · exact hw
-  · change i.val + 1 < w.length
+  · exact Nat.zero_le _
+  · change i.val + 1 ≤ w.length
     have := i.isLt
     omega
-
-private theorem witness_phase (hw : 0 < w.length) (c : Cell w A blank) :
-    ((witness w A blank c).length : ZMod q) = phase w A blank c :=
-  paddedHistory_phase w _ _ (size_lt w A blank hw c)
 
 private theorem active_end (c : Cell w A blank) (hc : 0 < size w A blank c) :
     A (phase w A blank c + ((w.length - size w A blank c : ℕ) : ZMod q)) ≠ blank := by
@@ -637,29 +632,41 @@ private theorem active_end (c : Cell w A blank) (hc : 0 < size w A blank c) :
   · simp only [phase, size, sub_add_cancel]
     exact e.property
 
-private theorem size_forced (hw : 0 < w.length) (M : Machine σ Y)
+private theorem size_forced [NeZero q] (M : Machine σ Y)
     (ok : Correct w A blank M) (c c' : Cell w A blank)
-    (ph : phase w A blank c = phase w A blank c')
-    (hr : run M (witness w A blank c) = run M (witness w A blank c')) :
+    (hr : run M (witness w A blank c) =
+      run M (witness w A blank c')) :
     size w A blank c ≤ size w A blank c' := by
   by_contra hn
   have lt := Nat.lt_of_not_ge hn
-  have hj := size_lt w A blank hw c
+  have hc := Nat.zero_lt_of_lt lt
+  have hj : size w A blank c < w.length := by
+    rcases c with a | ⟨i, e⟩
+    · exact (Nat.lt_irrefl 0 hc).elim
+    · change i.val + 1 < w.length
+      have := i.isLt
+      omega
   have hit : w.take (size w A blank c) <:+ witness w A blank c :=
-    ⟨List.replicate (padLength w (phase w A blank c) (size w A blank c)) (padBit w), rfl⟩
+    ⟨List.replicate
+      (padLength w (phase w A blank c) (size w A blank c))
+      (padBit w), rfl⟩
   have miss : ¬ w.take (size w A blank c) <:+ witness w A blank c' :=
-    no_longer_prefix_suffix w (padLength w (phase w A blank c') (size w A blank c')) _ _ lt hj
-  have active := active_end w A blank c (Nat.zero_lt_of_lt lt)
-  rw [ph, ← witness_phase w A blank hw c'] at active
-  apply desired_ne_of_same_phase w A blank hit miss
-    (by rw [witness_phase w A blank hw, witness_phase w A blank hw, ph]) active
+    no_longer_prefix_suffix w
+      (padLength w (phase w A blank c') (size w A blank c'))
+      _ _ lt (Nat.lt_trans lt hj)
+  have active := active_end w A blank c hc
+  rw [← witness_phase w A blank c] at active
+  apply desired_ne_of_active_hit w A blank hit miss active
   apply desired_append_eq_of_run_eq w A blank M ok hr
   intro he
   have hd := congrArg List.length he
   rw [List.length_drop, List.length_nil] at hd
   omega
 
-theorem reachable_lower_bound (hw : 0 < w.length) (prim : Primitive A)
+variable [NeZero q]
+
+open Classical in
+private theorem reachable_lower_bound (prim : Primitive A)
     [Fintype σ] (M : Machine σ Y) (ok : Correct w A blank M) :
     q + (w.length - 1) * Fintype.card (Active A blank) ≤ Fintype.card (Reachable M) := by
   let f : Cell w A blank → Reachable M := fun c =>
@@ -670,52 +677,51 @@ theorem reachable_lower_bound (hw : 0 < w.length) (prim : Primitive A)
   have hr : run M (witness w A blank c) = run M (witness w A blank c') :=
     congrArg Subtype.val h
   have ph : phase w A blank c = phase w A blank c' := by
-    rw [← witness_phase w A blank hw c, ← witness_phase w A blank hw c']
+    rw [← witness_phase w A blank c, ← witness_phase w A blank c']
     by_contra ne
-    obtain ⟨z, hlen, _, hd⟩ := distinguish_phases w A blank prim _ _ ne
-    apply hd
-    apply desired_append_eq_of_run_eq w A blank M ok hr
-    intro hz
-    rw [hz, List.length_nil] at hlen
-    omega
+    obtain ⟨z, hz, hd⟩ := distinguish_phases w A blank prim _ _ ne
+    exact hd (desired_append_eq_of_run_eq w A blank M ok hr z hz)
   apply phase_size_injective w A blank
-  exact Prod.ext ph (le_antisymm (size_forced w A blank hw M ok c c' ph hr)
-    (size_forced w A blank hw M ok c' c ph.symm hr.symm))
+  exact Prod.ext ph (le_antisymm
+    (size_forced w A blank M ok c c' hr)
+    (size_forced w A blank M ok c' c hr.symm))
 
+open Classical in
 /-- All binary inputs, counting reachable states only. -/
-theorem exact_minimum (hw : 0 < w.length) (prim : Primitive A) :
+private theorem exact_minimum (prim : Primitive A) :
     IsLeast {n : ℕ | ∃ (σ : Type) (_inst : Fintype σ) (M : Machine σ Y),
       Correct w A blank M ∧ Fintype.card (Reachable M) = n}
-      (q + (w.length-1) * Fintype.card (Active A blank)) := by
+      (q + (w.length - 1) * Fintype.card (Active A blank)) := by
   constructor
-  · obtain ⟨M, ok⟩ := construct w A blank hw
+  · obtain ⟨M, ok⟩ := construct w A blank
     refine ⟨Cell w A blank, inferInstance, M, ok, le_antisymm ?_
-      (reachable_lower_bound w A blank hw prim M ok)⟩
+      (reachable_lower_bound w A blank prim M ok)⟩
     rw [← card_cell w A blank]
     exact Fintype.card_le_of_injective (fun s : Reachable M => s.val) Subtype.val_injective
   · rintro n ⟨σ, inst, M, ok, rfl⟩
-    exact reachable_lower_bound w A blank hw prim M ok
+    exact reachable_lower_bound w A blank prim M ok
 
-theorem distinct_phase_minimum (hw : 0 < w.length)
+open Classical in
+/-- Different labels at the active phases force the entire clock period. -/
+theorem distinct_phase_minimum {Y : Type} {q : ℕ} [NeZero q]
+    (w : Word) (A : ZMod q → Y) (blank : Y)
     (hne : Nonempty (Active A blank))
     (hinj : Function.Injective (fun e : Active A blank => A e.val)) :
     IsLeast {n : ℕ | ∃ (τ : Type) (_inst : Fintype τ) (M : Machine τ Y),
       Correct w A blank M ∧ Fintype.card (Reachable M) = n}
-      (q + (w.length-1) * Fintype.card (Active A blank)) :=
-  exact_minimum w A blank hw (primitive_of_distinct_active A blank hne hinj)
+      (q + (w.length - 1) * Fintype.card (Active A blank)) :=
+  exact_minimum w A blank (primitive_of_distinct_active A blank hne hinj)
 
 end D5.S0.Automata.PeriodicReport
 
 namespace D5.S0.Automata.PeriodicReport
 
-open scoped Classical
+variable {Y σ : Type} {q : ℕ}
 
-variable {Y σ : Type} {q : ℕ} [NeZero q]
-
-def cyclicTable (q : ℕ) (A0 : ℕ → Y) : ZMod q → Y :=
+private def cyclicTable (q : ℕ) (A0 : ℕ → Y) : ZMod q → Y :=
   fun a => A0 a.val
 
-theorem cyclicTable_cast (A0 : ℕ → Y)
+private theorem cyclicTable_cast (A0 : ℕ → Y)
     (hper : ∀ n : ℕ, A0 (n + q) = A0 n)
     (n : ℕ) :
     cyclicTable q A0 (n : ZMod q) = A0 n := by
@@ -729,6 +735,7 @@ theorem cyclicTable_cast (A0 : ℕ → Y)
   exact (hm (n % q) (n / q)).symm.trans
     (congrArg A0 (Nat.mod_add_div n q))
 
+open Classical in
 noncomputable def desiredNat
     (w : Word) (A0 : ℕ → Y) (blank : Y) (u : Word) : Y :=
   if w <:+ u then A0 u.length else blank
@@ -747,7 +754,7 @@ def TraceCorrectNat
   ∀ v : Word,
     traceFrom M M.init v = desiredTraceNat w A0 blank [] v
 
-theorem traceCorrectNat_iff
+private theorem traceCorrectNat_iff
     (w : Word) (A0 : ℕ → Y) (blank : Y)
     (hper : ∀ n : ℕ, A0 (n + q) = A0 n)
     (M : Machine σ Y) :
@@ -788,9 +795,11 @@ theorem traceCorrectNat_iff
     exact (Correct.trace_eq w (cyclicTable q A0) blank h v).trans
       (ht [] v)
 
-theorem exact_minimum_nat
+open Classical in
+/-- The least number of reachable states realizing the entire trace, with attainment.
+    For the empty word natural subtraction gives zero proper positive prefix lengths. -/
+theorem exact_minimum_nat {Y : Type} {q : ℕ} [NeZero q]
     (w : Word) (A0 : ℕ → Y) (blank : Y)
-    (hw : 0 < w.length)
     (hper : ∀ n : ℕ, A0 (n + q) = A0 n)
     (hleast : ∀ k : ℕ, 0 < k →
       (∀ n : ℕ, A0 (n + k) = A0 n) → q ≤ k) :
@@ -804,7 +813,7 @@ theorem exact_minimum_nat
   have hp : Primitive (cyclicTable q A0) :=
     primitive_of_least_period (cyclicTable q A0) A0
       (cyclicTable_cast A0 hper) hleast
-  have he := exact_minimum w (cyclicTable q A0) blank hw hp
+  have he := exact_minimum w (cyclicTable q A0) blank hp
   constructor
   · obtain ⟨τ, inst, M, ok, hc⟩ := he.1
     exact ⟨τ, inst, M,
@@ -816,8 +825,6 @@ theorem exact_minimum_nat
 end D5.S0.Automata.PeriodicReport
 
 namespace D5.S0.Automata.PeriodicReport
-
-open scoped Classical
 
 def word010 : Word := [false, true, false]
 
@@ -887,6 +894,7 @@ theorem table8_primitive : Primitive table8 := by
     exact (show table8 3 ≠ table8 1 by decide) ha
   · simp [table8, h, h2] at ha
 
+open Classical in
 theorem word010_exact_four :
     IsLeast {n : ℕ |
       ∃ (σ : Type) (_inst : Fintype σ)
@@ -895,13 +903,14 @@ theorem word010_exact_four :
         Fintype.card (Reachable M) = n} 4 := by
   have hc (I : Fintype (Active table4 0)) :
       @Fintype.card (Active table4 0) I = 1 := by
-    letI : Fintype (Active table4 0) := I
+    let _ : Fintype (Active table4 0) := I
     exact (Fintype.card_congr active4Equiv).trans (Fintype.card_fin 1)
   have h := exact_minimum word010 table4 0
-    (by decide) table4_primitive
+    table4_primitive
   rw [hc] at h
   exact h
 
+open Classical in
 theorem word010_exact_eight :
     IsLeast {n : ℕ |
       ∃ (σ : Type) (_inst : Fintype σ)
@@ -910,11 +919,63 @@ theorem word010_exact_eight :
         Fintype.card (Reachable M) = n} 8 := by
   have hc (I : Fintype (Active table8 0)) :
       @Fintype.card (Active table8 0) I = 2 := by
-    letI : Fintype (Active table8 0) := I
+    let _ : Fintype (Active table8 0) := I
     exact (Fintype.card_congr active8Equiv).trans (Fintype.card_fin 2)
   have h := exact_minimum word010 table8 0
-    (by decide) table8_primitive
+    table8_primitive
   rw [hc] at h
   exact h
+
+end D5.S0.Automata.PeriodicReport
+
+namespace D5.S0.Automata.PeriodicReport
+
+open Classical in
+private theorem trace_minimum_of_cyclic
+    {Y : Type} {q : ℕ} [NeZero q]
+    (w : Word) (A : ZMod q → Y) (blank : Y) (k : ℕ)
+    (cyclic_minimum :
+      IsLeast {n : ℕ |
+        ∃ (σ : Type) (_inst : Fintype σ) (M : Machine σ Y),
+          Correct w A blank M ∧
+          Fintype.card (Reachable M) = n} k) :
+    IsLeast {n : ℕ |
+      ∃ (σ : Type) (_inst : Fintype σ) (M : Machine σ Y),
+        TraceCorrectNat w (fun n : ℕ => A (n : ZMod q)) blank M ∧
+        Fintype.card (Reachable M) = n} k := by
+  let A0 : ℕ → Y := fun n => A (n : ZMod q)
+  have hper : ∀ n : ℕ, A0 (n + q) = A0 n := by
+    intro n
+    simp only [A0, Nat.cast_add, ZMod.natCast_self, add_zero]
+  have htable : cyclicTable q A0 = A := by
+    funext a
+    change A (a.val : ZMod q) = A a
+    rw [ZMod.natCast_zmod_val]
+  have hiff {σ : Type} (M : Machine σ Y) :
+      TraceCorrectNat w A0 blank M ↔ Correct w A blank M := by
+    rw [traceCorrectNat_iff w A0 blank hper M, htable]
+  constructor
+  · obtain ⟨σ, inst, M, ok, hc⟩ := cyclic_minimum.1
+    exact ⟨σ, inst, M, (hiff M).mpr ok, hc⟩
+  · rintro n ⟨σ, inst, M, ok, hc⟩
+    exact cyclic_minimum.2 ⟨σ, inst, M, (hiff M).mp ok, hc⟩
+
+open Classical in
+theorem word010_trace_exact_four :
+    IsLeast {n : ℕ |
+      ∃ (σ : Type) (_inst : Fintype σ) (M : Machine σ (Fin 3)),
+        TraceCorrectNat word010
+          (fun t : ℕ => table4 (t : ZMod 2)) 0 M ∧
+        Fintype.card (Reachable M) = n} 4 :=
+  trace_minimum_of_cyclic word010 table4 0 4 word010_exact_four
+
+open Classical in
+theorem word010_trace_exact_eight :
+    IsLeast {n : ℕ |
+      ∃ (σ : Type) (_inst : Fintype σ) (M : Machine σ (Fin 3)),
+        TraceCorrectNat word010
+          (fun t : ℕ => table8 (t : ZMod 4)) 0 M ∧
+        Fintype.card (Reachable M) = n} 8 :=
+  trace_minimum_of_cyclic word010 table8 0 8 word010_exact_eight
 
 end D5.S0.Automata.PeriodicReport
