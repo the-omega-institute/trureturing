@@ -28,7 +28,7 @@ jobs:
       github.event_name == 'pull_request' &&
       github.repository == github.event.pull_request.head.repo.full_name &&
       github.base_ref == 'integration-ci-report-source-47597-tests' &&
-      github.head_ref == 'lane/governance/report-reads-47597'
+      github.head_ref == 'lane/governance/reader-diagnostic-47742'
     permissions:
       contents: read
       actions: read
@@ -46,7 +46,7 @@ jobs:
       github.event_name == 'pull_request' &&
       github.repository == github.event.pull_request.head.repo.full_name &&
       github.base_ref == 'integration-ci-report-source-47597-tests' &&
-      github.head_ref == 'lane/governance/report-reads-47597'
+      github.head_ref == 'lane/governance/reader-diagnostic-47742'
     permissions:
       contents: read
       actions: read
@@ -86,7 +86,7 @@ jobs:
       github.event_name == 'pull_request' &&
       github.repository == github.event.pull_request.head.repo.full_name &&
       github.base_ref == 'integration-ci-report-source-47597-tests' &&
-      github.head_ref == 'lane/governance/report-reads-47597'
+      github.head_ref == 'lane/governance/reader-diagnostic-47742'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     permissions:
