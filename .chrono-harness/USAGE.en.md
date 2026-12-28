@@ -33,6 +33,8 @@ Start with `{"schema":"chrono-worktree-scope/v1","roots":["/work/projects"],"own
 
 To remove the managed policy and installation files as well, finish outstanding work and update Copier with `-d worktree_maintenance=false`.
 
+From the root of a linked worktree enrolled under this cleanup policy, write reproducible research CLI briefs, drafts, reports and logs to `build/research-tmp/`. Use this path only in linked worktrees. Keep originals, active drafts and evidence still needed outside it. After the task is complete and all readers and writers have exited, the existing Worktree lifecycle reclaims the directory when its disposal conditions are met. When updating with Copier, check that both platform registries and the cleanup policy retain the exact path.
+
 
 
 
