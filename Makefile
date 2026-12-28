@@ -15,7 +15,7 @@ export LEAN_SKIP_LOCK ?= 0
 export DOTNET_EnableDiagnostics ?= 0
 # Local commands use the component pins selected by each target.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: scribe-release-verify-publish filemap help require-full-build pr pr-open pr-open-only $(TOOLS_TARGETS)
+.PHONY: filemap help require-full-build pr pr-open pr-open-only $(TOOLS_TARGETS)
 # The scoped runtime prepares the four judge targets for its nested Lean build.
 compiled_judge_without_installer := compiled-judge-test
 ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
@@ -389,16 +389,14 @@ scribe-release:
 	@mise exec http:trureturing-scribe -- trureturing-scribe release
 
 scribe-release-publish: scribe_target = --target "$$TARGET"
-scribe-release-verify-publish: scribe_target = --verification-branch "$$VERIFY_BRANCH"
-scribe-release-publish scribe-release-verify-publish:
+scribe-release-publish:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- $(env_in_directory) "$(CURDIR)" trureturing-scribe-publish --release-page --prefix "$$PREFIX" $(scribe_target)
 
 scribe-release-fetch:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-fetch exec http:trureturing-scribe-fetch http:chrono-distribution -- trureturing-scribe-fetch "$$DIGEST" --prefix "$$PREFIX"
 
-scribe-release-publish scribe-release-verify-publish scribe-release-fetch: export PREFIX ?= scribe-resources
+scribe-release-publish scribe-release-fetch: export PREFIX ?= scribe-resources
 scribe-release-publish: export TARGET ?=
-scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
 
 .PHONY: research-ledger-add research-ledger-repin
