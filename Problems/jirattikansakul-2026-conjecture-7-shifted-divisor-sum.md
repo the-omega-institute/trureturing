@@ -78,8 +78,10 @@ Against baseline `82059f410e6210774db0625fb7015278c3a38082`, the owner retains i
 
 The same-owner Reg mirror compiles and selects the full natural sum before the remainder. Its source SHA-256 is `c9c7e3fb6511f38f28227396c7d71a4aa2987e969b2544df1068bf3da48e76cc`. The scoped report records `declared_unresolved` for the source-equivalence binding. `IE-C050 ClosedTruthReadout` reports `source.unsafe_or_external` at `Nat.decLt`, and the binding certificate is missing. The unfinished registration is tracked under CLAUDE §3.9. [Reg mirror](../Reg/D5/S3/Combinatorics/TwoColorPartition/JirattikansakulConjectureSeven.lean) · [#47814](https://github.com/the-omega-institute/trureturing/issues/47814)
 
-The versioned preprint and journal article establish the attribution, statement, and numbering. The preregistration's bounded literature and repository search found no earlier settlement. Global priority remains unverified. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/47789)
-
 ## Triage
 
 The typed Scribe `Proved` claim binds the public theorem to the exact Tier 1 external conjecture under `admission_basis = open-problem-resolution`. The same proof establishes sufficiency for $N=8n+6$ through the private helper `shiftedDivisorSum_mod_four`. The authors' further conjecture concerns necessity for arbitrary progressions $An+B$. Its probe ended unresolved. [#47789](https://github.com/the-omega-institute/trureturing/issues/47789) · [#47793 outcome](https://github.com/the-omega-institute/trureturing/issues/47793#issuecomment-8149876921)
+
+## ASSUMED-UNVERIFIED
+
+The versioned preprint and journal article establish the attribution, statement, and numbering. The preregistration's bounded literature and repository search found no earlier settlement. Global priority remains unverified. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/47789)
