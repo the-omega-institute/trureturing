@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from report_progress_stats import artifact_prefix as artifact_name, artifact_stats, with_stats
 
@@ -22,6 +22,10 @@ POLL = 30
 
 def title(args):
     return "Report worker {owner_run}/{owner_attempt} {phase}/{batch}/{lane}".format(**args)
+
+
+def timestamp_us(value):
+    return (datetime.fromisoformat(value) - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(microseconds=1)
 
 
 def verify_worker(api, env):
@@ -38,7 +42,6 @@ def verify_worker(api, env):
     # publication recheck the same observations with the protected runtime.
     runtime = env.get("TRURETURING_REPORT_WORKER_OWNER")
     if runtime:
-        from report_schedule import timestamp_us
         from restore_report_progress import _archive_checks
         reader = _archive_checks(runtime)
         identity = [int(args["owner_run"]), int(args["owner_attempt"]), args["phase"],
@@ -292,23 +295,17 @@ def supervise(dispatch, source, maximum, discover, stage, published):
         time.sleep(POLL)
 
 
-def refresh_compiler_session(source, session, preferred_run):
-    from report_schedule import compiler_run, compiler_session
-    from report_backlog import session_state
-    if session:
-        row = compiler_run(session["run"])
-        state = session_state(session["run"], session["attempt"], row)
-        if state == "active":
-            return session
-        replacement = compiler_session(source, preferred_run)
-        return replacement or (session if state == "ended" else None)
-    return compiler_session(source, preferred_run)
+def compiler_observation(command, source, request=None):
+    reader = os.environ["TRURETURING_REPORT_COMPILER"]
+    result = subprocess.run([reader, command, source], text=True, capture_output=True,
+                            input=json.dumps(request) if request is not None else "")
+    if result.returncode:
+        raise RuntimeError(f"{command} failed at {source} (exit {result.returncode}): {result.stderr.strip()}")
+    return json.loads(result.stdout)
 
 
 def coordinate():
     from report_progress import ROOT, Remote, ReportCompilerInputs, check_inputs, prepare, publisher, write
-    from report_schedule import read_compiler_plan
-    from report_backlog import publication_status
     publisher("report")
     maximum = min(64, common.positive(os.environ["LEAN_REPORT_WORKERS"]))
     directory = Path(os.environ["RUNNER_TEMP"]) / "report-progress"
@@ -322,22 +319,28 @@ def coordinate():
     reports = Remote(ROOT, kind="report")
 
     def published():
-        return publication_status("compiler", source) == "published"
+        result = compiler_observation("compiler-published", source)
+        if type(result) is not bool:
+            raise ValueError("invalid compiler publication response")
+        return result
 
     def discover(free, excluded):
         nonlocal preferred_run, session, plan, inventory, next_session_check
         if time.monotonic() >= next_session_check:
-            observed = refresh_compiler_session(source, session, preferred_run)
-            if observed is None:
+            result = compiler_observation("follow-compiler-plan", source,
+                                          {"preferred_run": preferred_run, "session": session})
+            if result["state"] == "wait":
                 session = None
-            if observed and observed != session:
-                replacement = read_compiler_plan(source, observed)
+            elif result["state"] == "replace":
                 session = None
-                if replacement is not None:
-                    inventory = check_inputs(ROOT, source, replacement, inventory=inventory)
-                    plan, session, preferred_run = replacement, observed, observed["run"]
-                    write(directory / "module-plan.json", plan)
-                    print(f"Following compiler {preferred_run}/{session['attempt']} at {source}.", flush=True)
+                replacement = result["plan"]
+                inventory = check_inputs(ROOT, source, replacement, inventory=inventory)
+                plan, session = replacement, result["session"]
+                preferred_run = session["run"]
+                write(directory / "module-plan.json", plan)
+                print(f"Following compiler {preferred_run}/{session['attempt']} at {source}.", flush=True)
+            elif result["state"] != "reuse" or session is None:
+                raise ValueError("invalid compiler plan response")
             next_session_check = time.monotonic() + 120
         if session is None:
             return None

@@ -1,16 +1,16 @@
-# Source 2894a914f51a6538e22b89d3e75786e77c8ee092
+# Source c37db21571d9cdfb19f13b6555ed7540a2c382b0
 [tools."http:trureturing-compiler-publication"]
-version = "0.1.0-alpha.3.pr.986"
+version = "0.1.0-alpha.5.pr.1003"
 bin = "trureturing-compiler-publication"
 
 [tools."http:trureturing-compiler-publication".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.3.pr.986/trureturing-compiler-publication-linux-aarch64"
-checksum = "sha256:ce66682b64ed9c353c173c3aada8106448135820cb35fceb8bbc18c0114dbcfe"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.5.pr.1003/trureturing-compiler-publication-linux-aarch64"
+checksum = "sha256:e128b512c2dd877578948f1e68d3ede6b26a8e7c6b224ddaeb38e9f3161a6220"
 
 [tools."http:trureturing-compiler-publication".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.3.pr.986/trureturing-compiler-publication-linux-x86_64"
-checksum = "sha256:d0ac09695f83633ee9b72dcf7d7f710186d96bcd065ac254a5b366a20444eb05"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.5.pr.1003/trureturing-compiler-publication-linux-x86_64"
+checksum = "sha256:f88ff8c7838e1624385aa86be6d272a6c4cd19fb5f20b0fb6344cad56da69a1e"
 
 [tools."http:trureturing-compiler-publication".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.3.pr.986/trureturing-compiler-publication-macos-aarch64"
-checksum = "sha256:a809c0019b54ebddea7e63968488164647a3c66cdb16fe0f10629371635c018e"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-publication-v0.1.0-alpha.5.pr.1003/trureturing-compiler-publication-macos-aarch64"
+checksum = "sha256:d3aed65d549b2bc3fbd43fb1da0480b470b4c8addb6f136ac2ade58be614b084"

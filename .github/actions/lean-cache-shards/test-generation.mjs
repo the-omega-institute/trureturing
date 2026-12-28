@@ -796,24 +796,23 @@ gh_read(*sys.argv[2:])
 `);
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
 set -eu
-if test -f next && test "$1" = "$TEST_OPERATION"; then
+if test -f next && test "$1" = api; then
   cat next
   if test "$TEST_PERSISTENT" = false; then rm next; fi
   echo "gh: $TEST_ERROR" >&2
   exit 1
 fi
 case "$*" in
-  *branches/dev|'run download '*) exit 0 ;;
-  'api rate_limit '*) echo 1400 ;;
+  *branches/dev*) exit 0 ;;
   *) exit 2 ;;
 esac
 `, { mode: 0o755 });
-  const invoke = async (headers, error, operation = 'api', persistent = false) => {
+  const invoke = async (headers, error, persistent = false) => {
     await rm(join(root, 'sleeps'), { force: true });
     await writeFile(join(root, 'next'), headers + '\r\n\r\n{}');
-    const args = operation === 'api' ? ['api', '--include', 'repos/owner/repo/branches/dev'] : ['run', 'download', '7'];
+    const args = ['api', '--include', 'repos/owner/repo/branches/dev'];
     return spawnSync('python3', ['-B', harness, command, ...args], { cwd: root, encoding: 'utf8', env: { ...env,
-      TEST_ERROR: error, TEST_OPERATION: operation, TEST_PERSISTENT: String(persistent) } });
+      TEST_ERROR: error, TEST_PERSISTENT: String(persistent) } });
   };
   const primary = await invoke('HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1400',
     'API rate limit exceeded for installation (HTTP 403)');
@@ -828,12 +827,9 @@ esac
   const expired = await invoke('HTTP/2.0 403 Forbidden\r\nRetry-After: 3950', 'HTTP 403');
   assert.notEqual(expired.status, 0);
   await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
-  const repeated = await invoke('HTTP/2.0 429 Too Many Requests', 'HTTP 429', 'api', true);
+  const repeated = await invoke('HTTP/2.0 429 Too Many Requests', 'HTTP 429', true);
   assert.notEqual(repeated.status, 0);
   assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '60\n120\n240\n');
-  const download = await invoke('', 'API rate limit exceeded for installation (HTTP 403)', 'run');
-  assert.equal(download.status, 0, download.stderr);
-  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
 });
 
 for (const [scenario, rejection] of [

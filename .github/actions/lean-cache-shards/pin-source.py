@@ -11,7 +11,6 @@ import time
 
 
 PREFIX = "lean-modules-"
-VERIFIED_COMPILER_INDEX = "verified-compiler-index"
 VERIFIED_REPORT_INDEX = "verified-report-index"
 INDEX_SCHEMA = "lean-module-shards-v1"
 MAX_INDEX = 128 * 1024 * 1024
@@ -55,15 +54,6 @@ def gh_read(*args):
             "rate limit" in message.lower() or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"))
         if not limited or attempt == 3:
             raise RuntimeError(message)
-        # gh's download commands omit response headers. The rate-limit endpoint
-        # exposes the same core quota and is exempt from the primary limit.
-        if args[0] != "api" and "api rate limit exceeded" in message.lower():
-            quota = subprocess.run(["gh", "api", "rate_limit", "--jq",
-                                    ".resources.core | select(.remaining == 0) | .reset"],
-                                   capture_output=True, timeout=30)
-            reset = quota.stdout.decode(errors="replace").strip()
-            if quota.returncode == 0 and reset.isdigit():
-                headers.update({"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset})
         delay = 60 * 2 ** attempt
         if headers.get("retry-after", "").isdigit():
             delay = max(1, int(headers["retry-after"]))
@@ -99,7 +89,9 @@ def protected_tip(name):
 
 
 def marker_source(kind):
-    marker = "lean-modules-published" + ("-report" if kind == "report" else "")
+    if kind != "report":
+        raise ValueError("invalid publication kind")
+    marker = "lean-modules-published-report"
     refs = api("git/matching-refs/heads/" + marker)
     matching = [row["object"]["sha"] for row in refs if row["ref"] == "refs/heads/" + marker]
     if not matching:
@@ -200,7 +192,9 @@ def read_asset(row):
 
 
 def publication_refs(kind):
-    suffix = "-report" if kind == "report" else ""
+    if kind != "report":
+        raise ValueError("invalid publication kind")
+    suffix = "-report"
     refs = {}
     for page in api("git/matching-refs/tags/" + PREFIX + "?per_page=100", pages=True):
         for row in page:
@@ -211,16 +205,17 @@ def publication_refs(kind):
 
 
 def index_status(kind, source, assets, marker):
-    tag = PREFIX + source + ("-report" if kind == "report" else "")
+    if kind != "report":
+        raise ValueError("invalid publication kind")
+    tag = PREFIX + source + "-report"
     index = uploaded(assets, "index.json")
     if index is None:
         if uploaded(assets, "candidate-index.json"):
             return "staged"
         return "missing"
-    verified_label = VERIFIED_REPORT_INDEX if kind == "report" else VERIFIED_COMPILER_INDEX
-    verified = index.get("label") == verified_label
-    promotion = uploaded(assets, "published.json") if kind == "report" or not verified and source != marker else None
-    if (not verified and source != marker) or (kind == "report" and promotion is not None):
+    verified = index.get("label") == VERIFIED_REPORT_INDEX
+    promotion = uploaded(assets, "published.json")
+    if (not verified and source != marker) or promotion is not None:
         if promotion is None:
             return "staged"
         # Historical receipts bind the exact index digest and version.
@@ -232,12 +227,9 @@ def index_status(kind, source, assets, marker):
     value = read_asset(index)
     if value.get("schema") != INDEX_SCHEMA or value.get("version") != tag or value.get("source") != source:
         raise ValueError(f"{kind} index differs from its source for {tag}")
-    if kind == "compiler" and "kind" not in value:
-        # Combined-format releases cannot supply the split report publisher.
-        return "legacy"
     if value.get("kind") != kind:
         raise ValueError(f"expected a {kind} index for {tag}")
-    if kind == "report" and value.get("compiler_version") != PREFIX + source:
+    if value.get("compiler_version") != PREFIX + source:
         raise ValueError(f"report index differs from its compiler source for {tag}")
     return "published"
 
@@ -246,9 +238,9 @@ def publication_status(kind, source):
     """Classify the exact version of a source already verified on protected dev."""
     if not SHA.fullmatch(source):
         raise ValueError("invalid publication source")
-    if kind not in ("compiler", "report"):
+    if kind != "report":
         raise ValueError("invalid publication kind")
-    tag = PREFIX + source + ("-report" if kind == "report" else "")
+    tag = PREFIX + source + "-report"
     refs = api(f"git/matching-refs/tags/{tag}")
     matching = [row["object"] for row in refs if row["ref"] == f"refs/tags/{tag}"]
     if not matching:

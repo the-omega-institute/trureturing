@@ -565,6 +565,10 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     '  test -n "$SCRIBE" || exit 1\n' +
     '  case "$3 $4" in "install http:trureturing-scribe-lean-inputs") exit 0;; "which trureturing-scribe") echo "$SCRIBE"; exit 0;; *) exit 1;; esac\n' +
     'fi\n' +
+    'if test "$2" = "$MISE_CEILING_PATHS/compiler-pin"; then\n' +
+    '  test -n "$COMPILER" || exit 1\n' +
+    '  case "$3 $4" in "install http:trureturing-compiler-publication") exit 0;; "which trureturing-compiler-publication") echo "$COMPILER"; exit 0;; *) exit 1;; esac\n' +
+    'fi\n' +
     'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
     '  test "$TARGETS" != "" || exit 1\n' +
     '  case "$3 $4" in "install http:trureturing-compiler-cache") exit 0;; "which trureturing-compiler-publication") echo "$TARGETS"; exit 0;; *) exit 1;; esac\n' +
@@ -594,6 +598,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     'test "$TRURETURING_REPORT_OWNER_LANES" = "$OWNER_LANES" || exit 1\n' +
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
     'test "$TRURETURING_REPORT_REPAIR" = "$REPAIR" || exit 1\n' +
+    'test "$TRURETURING_REPORT_COMPILER" = "$COMPILER" || exit 1\n' +
     'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
     'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
@@ -620,7 +625,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
   await chmod(finalWorker, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
-    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient',
+    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient', TRURETURING_REPORT_COMPILER: 'ambient',
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
@@ -670,7 +675,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
         TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
-        TARGETS: join(dir, 'compiler'),
+        TARGETS: join(dir, 'compiler'), COMPILER: op === 'coordinate' ? join(dir, 'pin') : '',
         TRURETURING_REPORT_SCRIBE: 'ambient',
         SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',

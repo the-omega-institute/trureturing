@@ -119,6 +119,7 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
+            /Meta/compiler-pin/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/publisher-dispatch/mise.toml
@@ -128,7 +129,6 @@ jobs:
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_backlog.py
             /.github/scripts/report_coordinator.py
-            /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
             /.github/scripts/report_compiler_units.py
             /.github/scripts/report_cache_facts.py

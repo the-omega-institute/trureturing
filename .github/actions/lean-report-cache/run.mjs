@@ -545,6 +545,10 @@ function publisherFacts(helpers, env, op) {
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
   env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
     'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
+  delete env.TRURETURING_REPORT_COMPILER;
+  if (op === 'coordinate') {
+    env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
+  }
   delete env.TRURETURING_REPORT_SCRIBE;
   if (op === 'backfill') {
     env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
