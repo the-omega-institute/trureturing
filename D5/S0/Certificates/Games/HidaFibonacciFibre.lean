@@ -332,4 +332,91 @@ theorem tail_exists_affine (j : ℕ) :
         tail_affine left right t hr₀ hr₁ hb j
       _ = c + (5 * (e - c)) * (t : ℝ) := by ring
 
+/-- Every successor coordinate is positive, and the tail strictly decreases from `z₁`. -/
+theorem tail_succ_pos_and_decreases (t : Parameter) (j : ℕ) :
+    0 < (tail t (j + 1) : ℝ) ∧ (tail t (j + 2) : ℝ) < (tail t (j + 1) : ℝ) := by
+  have hprev : Nat.fib (j + 4) < Nat.fib (j + 5) := Nat.fib_lt_fib_succ (by omega)
+  have h₆ : Nat.fib (j + 6) = Nat.fib (j + 4) + Nat.fib (j + 5) :=
+    Nat.fib_add_two (n := j + 4)
+  have h₇ : Nat.fib (j + 7) = Nat.fib (j + 5) + Nat.fib (j + 6) :=
+    Nat.fib_add_two (n := j + 5)
+  have hgrowth : 3 * Nat.fib (j + 6) < 2 * Nat.fib (j + 7) := by omega
+  have hgrowth' : 3 * (Nat.fib (j + 6) : ℝ) < 2 * (Nat.fib (j + 7) : ℝ) := by
+    exact_mod_cast hgrowth
+  have hj := tail_succ_bounds t j
+  have hk := tail_succ_bounds t (j + 1)
+  refine ⟨(div_pos (by norm_num) (digit_pos j)).trans_le hj.1, ?_⟩
+  refine hk.2.trans_lt (lt_of_lt_of_le ?_ hj.1)
+  apply (div_lt_div_iff₀ (digit_pos (j + 1)) (digit_pos j)).mpr
+  change (6 / 5 : ℝ) * (Nat.fib (j + 6) : ℝ) < (4 / 5 : ℝ) * (Nat.fib (j + 7) : ℝ)
+  linarith only [hgrowth']
+
+/-- The two level roots of the prefix inequalities bound precisely the admissible parameters. -/
+theorem exists_level_roots :
+    ∃ α β : Parameter,
+      0 < (α : ℝ) ∧ (α : ℝ) < 1 / 6 ∧ (1 / 6 : ℝ) < β ∧ (β : ℝ) < 1 / 5 ∧
+      90 * (α : ℝ) - 17 * (tail α 1 : ℝ) = 13 ∧
+      143 * (β : ℝ) - 27 * (tail β 1 : ℝ) = 21 ∧
+      ∀ t : Parameter,
+        (13 < 90 * (t : ℝ) - 17 * (tail t 1 : ℝ) ∧
+          143 * (t : ℝ) - 27 * (tail t 1 : ℝ) ≤ 21) ↔
+          (α : ℝ) < t ∧ (t : ℝ) ≤ β := by
+  obtain ⟨c, m, hm, hu⟩ := tail_exists_affine 1
+  let left : Parameter := ⟨0, by constructor <;> norm_num⟩
+  let mid : Parameter := ⟨1 / 6, by constructor <;> norm_num⟩
+  let right : Parameter := ⟨1 / 5, by constructor <;> norm_num⟩
+  let A : ℝ := 90 - 17 * m
+  let B : ℝ := 143 - 27 * m
+  have hA : 0 < A := by dsimp only [A]; linarith only [(abs_le.mp hm).2]
+  have hB : 0 < B := by dsimp only [B]; linarith only [(abs_le.mp hm).2]
+  let a := (13 + 17 * c) / A
+  let b := (21 + 27 * c) / B
+  have ha : a * A = 13 + 17 * c := (eq_div_iff hA.ne').mp rfl
+  have hb : b * B = 21 + 27 * c := (eq_div_iff hB.ne').mp rfl
+  have hR (t : Parameter) : 90 * (t : ℝ) - 17 * (tail t 1 : ℝ) = (t : ℝ) * A - 17 * c := by
+    rw [hu t]
+    dsimp only [A]
+    ring
+  have hS (t : Parameter) : 143 * (t : ℝ) - 27 * (tail t 1 : ℝ) = (t : ℝ) * B - 27 * c := by
+    rw [hu t]
+    dsimp only [B]
+    ring
+  have hc := (tail_one_bounds left).1
+  rw [hu left] at hc
+  change 0 < c + m * 0 at hc
+  have ha₀ : 0 < a := div_pos (by linarith only [hc]) hA
+  have huMid : (349 / 3120 : ℝ) ≤ (tail mid 1 : ℝ) ∧ (tail mid 1 : ℝ) ≤ 361 / 3120 := by
+    have h₂ := tail_succ_bounds mid 1
+    have h₀ : (tail mid 0 : ℝ) = 1 / 6 := (tail_isTail mid).2.1
+    have h₁ : (tail mid 1 : ℝ) = (1 - (tail mid 0 : ℝ) + (tail mid 2 : ℝ)) /
+        (Nat.fib 6 : ℝ) := (tail_isTail mid).2.2 0
+    rw [h₀] at h₁
+    norm_num at h₁ h₂
+    exact ⟨by linarith only [h₁, h₂.1], by linarith only [h₁, h₂.2]⟩
+  have hRmid := hR mid
+  have hSmid := hS mid
+  have hSright := hS right
+  change 90 * (1 / 6 : ℝ) - 17 * (tail mid 1 : ℝ) = (1 / 6 : ℝ) * A - 17 * c at hRmid
+  change 143 * (1 / 6 : ℝ) - 27 * (tail mid 1 : ℝ) = (1 / 6 : ℝ) * B - 27 * c at hSmid
+  change 143 * (1 / 5 : ℝ) - 27 * (tail right 1 : ℝ) = (1 / 5 : ℝ) * B - 27 * c at hSright
+  have haMid : a < 1 / 6 := (mul_lt_mul_iff_left₀ hA).mp (by linarith only [ha, hRmid, huMid.2])
+  have hMidb : 1 / 6 < b := (mul_lt_mul_iff_left₀ hB).mp (by linarith only [hb, hSmid, huMid.1])
+  have hbMax : b < 1 / 5 := (mul_lt_mul_iff_left₀ hB).mp
+    (by linarith only [hb, hSright, (tail_one_bounds right).2])
+  have hb₀ : 0 < b := lt_trans (by norm_num) hMidb
+  let α : Parameter := ⟨a, ⟨ha₀.le, haMid.le.trans (by norm_num)⟩⟩
+  let β : Parameter := ⟨b, ⟨hb₀.le, hbMax.le⟩⟩
+  refine ⟨α, β, ha₀, haMid, hMidb, hbMax, ?_, ?_, ?_⟩
+  · rw [hR α]
+    change a * A - 17 * c = 13
+    linarith only [ha]
+  · rw [hS β]
+    change b * B - 27 * c = 21
+    linarith only [hb]
+  · intro t
+    change _ ↔ a < (t : ℝ) ∧ (t : ℝ) ≤ b
+    rw [hR t, hS t, ← (mul_lt_mul_iff_left₀ hA : a * A < (t : ℝ) * A ↔ a < t),
+      ← (mul_le_mul_iff_left₀ hB : (t : ℝ) * B ≤ b * B ↔ (t : ℝ) ≤ b), ha, hb]
+    constructor <;> intro h <;> exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
+
 end HidaFibonacciTail
