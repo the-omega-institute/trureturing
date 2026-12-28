@@ -828,6 +828,33 @@ theorem grouped_gap_mod_four_above
 open FillTimePeriodicity ComplementaryFillShift OrderedFillProbe
 open CooperativeFillTime ConvexFillRate OddBoundaryCapacity
 
+/-- At a least attainable tick, the physical floor discrepancy equals the grouped floor gap. -/
+theorem physical_gap_eq_grouped_gap {d k m : ℕ}
+    (L R : Fin d → ℕ) (D : ℕ) (e : Fin k ≃ Axis L R)
+    (hSign : (signFamily L R D).Nonempty) (hk : (bilateralAxes L R).card ≤ D)
+    (M : Finset (Finset (Fin k))) (rows : Fin (m+1) → ↥M)
+    (complete : Function.Surjective rows)
+    (feasible : M ⊆ (thresholdSigns (marginGap L R ∘ e) (2*(D : ℤ)-baseCapacity L R)).image posSet)
+    (cover : ∀ S ∈ (thresholdSigns (marginGap L R ∘ e) (2*(D : ℤ)-baseCapacity L R)).image posSet,
+      ∃ W ∈ M, W ⊆ S)
+    (r tick : ℕ) (least : IsLeast {n | AttainableBy L R (r+1) D n} tick) :
+    ⌊(2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2⌋ - (tick : ℤ) =
+      ⌊(sSup (realScores M r rows) - ((groupedBest M r rows).getD 0 : ℤ))/2⌋ := by
+  have cardinal : (bilateralAxes L R).card = k := by
+    simpa [Axis] using (Fintype.card_congr e).symm
+  have timing := least_tick_grid_identity L R D r tick hk hSign least.1 least.2
+  rw [cardinal] at timing
+  let p := gridLevel (signFamily L R D) hSign r
+  have actual : groupedBest M r rows = some p :=
+    GroupedFillTick.RectangleScore.rectangleBest_eq L R D r e hSign hk M rows complete feasible cover
+  change (2 : ℤ) * tick = 2 * (r + 1) * D - k * (r : ℤ) + p at timing
+  have real_timing : (2 : ℝ) * (tick : ℝ) = 2 * ((r : ℝ) + 1) * D - k * (r : ℝ) + (p : ℝ) := by
+    exact_mod_cast timing
+  have identity : (2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2 =
+      (tick : ℝ) + (sSup (realScores M r rows)-(p : ℝ))/2 := by linarith
+  rw [actual, Option.getD_some, identity, Int.floor_natCast_add]
+  omega
+
 private theorem physical_tail_of_least {d k m : ℕ}
     (L R : Fin d → ℕ) (D : ℕ) (e : Fin k ≃ Axis L R)
     (hSign : (signFamily L R D).Nonempty) (hk : (bilateralAxes L R).card ≤ D)
@@ -846,25 +873,8 @@ private theorem physical_tail_of_least {d k m : ℕ}
     ∀ r : ℕ, 32*k+48 ≤ r → r % 2 = 1 → deviation (r+4) = deviation r := by
   intro deviation
   have agree (r : ℕ) :
-      deviation r = ⌊(sSup (realScores M r rows) - ((groupedBest M r rows).getD 0 : ℤ))/2⌋ := by
-    have cardinal : (bilateralAxes L R).card = k := by
-      simpa [Axis] using (Fintype.card_congr e).symm
-    have timing := least_tick_grid_identity L R D r (T r) hk hSign (least r).1 (least r).2
-    rw [cardinal] at timing
-    let p := gridLevel (signFamily L R D) hSign r
-    have actual : groupedBest M r rows = some p :=
-      GroupedFillTick.RectangleScore.rectangleBest_eq L R D r e hSign hk M rows complete feasible cover
-    change (2 : ℤ) * T r = 2 * (r + 1) * D - k * (r : ℤ) + p at timing
-    have real_timing :
-        (2 : ℝ) * (T r : ℝ) = 2 * ((r : ℝ) + 1) * D - k * (r : ℝ) + (p : ℝ) := by
-      exact_mod_cast timing
-    have identity :
-        (2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2 =
-        (T r : ℝ) + (sSup (realScores M r rows)-(p : ℝ))/2 := by linarith
-    change ⌊(2*((r : ℝ)+1)*D-(k : ℝ)*r+sSup (realScores M r rows))/2⌋ - (T r : ℤ) = _
-    rw [actual, Option.getD_some, identity]
-    rw [Int.floor_natCast_add]
-    omega
+      deviation r = ⌊(sSup (realScores M r rows) - ((groupedBest M r rows).getD 0 : ℤ))/2⌋ :=
+    physical_gap_eq_grouped_gap L R D e hSign hk M rows complete feasible cover r (T r) (least r)
   intro r hr odd
   rw [agree, agree]
   exact congrArg (fun gap : ℝ => ⌊gap/2⌋)

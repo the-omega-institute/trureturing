@@ -20,7 +20,21 @@ For each odd residue class modulo four, the pair costs are affine in the number 
 
 Clipping and taking the maximum over the integer residues preserve affine behavior by 8k+12 four-radius steps. A grid score is feasible in the real box, and the real score exceeds the grid optimum by at most three. A bounded difference between the two affine tails forces equal slopes.
 
-**Theorem 1.2 (The real-floor delay repeats with the same threshold).**
+**Theorem 1.2 (The physical floor discrepancy equals the grouped floor gap).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_gap_eq_grouped_gap`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_gap_eq_grouped_gap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take a complete feasible cover of the positive-set family of a rectangle. Identify the k axes of the cover with the bilateral axes, require a nonempty sign family and distance at least k, and use the least attainable tick at width r+1.
+
+At any radius r, the integer timing equation writes the exact grid numerator as twice the least tick. Subtracting that tick from the floored real time gives the floor of half the real-minus-grid grouped score. The identity needs no conditions on the order of membership changes.
+
+**Theorem 1.3 (The real-floor delay repeats with the same threshold).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_floor_mod_four_above`
 
@@ -38,6 +52,7 @@ The least attainable tick exists at each width r+1. The integer timing identity 
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.grouped_gap_mod_four_above`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_floor_mod_four_above`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_gap_eq_grouped_gap`
 - Dependency: [D5/S3/Combinatorics/Polycubes/ComplementaryFillShift](../ComplementaryFillShift.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/FillTimePeriodicity](../FillTimePeriodicity.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedFillTick](../GroupedFillTick.md)
