@@ -1,6 +1,6 @@
-/- GID: D5/S3/Geometry/Hyperideal/CFMPFlatSplitCrossWitness
+/- GID: D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPFlatSplitCrossWitness
    generality: G
-   mirror-B: D5/B/S3/Geometry/Hyperideal/CFMPFlatSplitCrossWitness
+   mirror-B: D5/B/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPFlatSplitCrossWitness
    mirror-E: none(waiver:exact-split-cosine-sign)
    anchors: []
    utility: none
@@ -10,7 +10,7 @@ import Mathlib.Tactic
 
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Geometry.Hyperideal.CFMPFlatSplitCrossWitness
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPFlatSplitCrossWitness
 open D5.S3.Geometry.Hyperideal.OriginalCosineDeterminantInterface
 open D5.S3.Geometry.Hyperideal.CFMPAnisotropicAngleCorners
 
@@ -118,4 +118,4 @@ theorem singleton_pi_sharp : rawCos 2 2 2 17 2 2 = -1 := by
   norm_num
 
 
-end D5.S3.Geometry.Hyperideal.CFMPFlatSplitCrossWitness
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPFlatSplitCrossWitness
