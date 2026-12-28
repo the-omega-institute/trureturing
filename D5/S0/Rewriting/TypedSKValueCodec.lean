@@ -6,9 +6,13 @@
    utility: none
    digest: Length and value frames preserve arbitrary bitstrings, source fuel and complete readouts. -/
 
+module
+
 import D5.S0.Computability.PhysicalDivider.WordArithmetic
 import D5.S0.Rewriting.TypedSKProofAcceptance
 import Mathlib.Computability.PartrecCode
+
+/-! Length/value frames preserve arbitrary bitstrings, source fuel and complete readouts. -/
 
 set_option autoImplicit false
 
@@ -16,7 +20,8 @@ namespace D5.S0.Rewriting.TypedSKValueCodec
 
 open TypedSKCodec (Bits)
 open TypedSKProofAcceptance (ReadError)
-open Lax51Proofs.RamToTM (bitsValue fixedBits fixedBits_length bitsValue_fixedBits fixedBits_bitsValue)
+open Lax51Proofs.RamToTM
+  (bitsValue fixedBits fixedBits_length bitsValue_fixedBits fixedBits_bitsValue)
 
 abbrev RunResult := Except ReadError (Bool × Bits)
 
@@ -32,7 +37,7 @@ private theorem bitsValue_bound (bits : Bits) : bitsValue bits < 2 ^ bits.length
   | nil => decide
   | cons b bits ih =>
       cases b <;>
-        simp only [bitsValue, Nat.bit_val, Bool.toNat, List.length_cons, Nat.pow_succ] <;> omega
+        simp [bitsValue, Nat.bit_val, Bool.toNat, List.length_cons, Nat.pow_succ, ih] <;> omega
 
 private theorem bitDecode_bitCode (bits : Bits) : bitDecode (bitCode bits) = some bits := by
   simp [bitDecode, bitCode, bitsValue_bound, fixedBits_bitsValue]
@@ -121,7 +126,8 @@ private theorem readFields_roundtrip (r : RunResult) :
   · cases b <;> simp [runFields, readFields, bitDecode_bitCode]
 
 private theorem readFields_sound {tag payload : Nat} {r : RunResult}
-    (h : readFields tag payload = some r) : (tag, payload) = ((runFields r).1, bitCode (runFields r).2) := by
+    (h : readFields tag payload = some r) :
+    (tag, payload) = ((runFields r).1, bitCode (runFields r).2) := by
   rcases tag with _ | _ | _ | _ | _ | _ | tag <;> simp only [readFields] at h
   all_goals
     first
@@ -183,7 +189,10 @@ private theorem bitCode_primrec : Primrec bitCode := by
   have value : Primrec bitsValue :=
     (Primrec.list_foldr (Primrec.id : Primrec (id : Bits → Bits)) (Primrec.const 0)
       (digit.comp₂ (Primrec.fst.comp₂ Primrec₂.right) (Primrec.snd.comp₂ Primrec₂.right))).of_eq
-      fun bits => by induction bits <;> simp [bitsValue, *]
+      fun bits => by
+        induction bits with
+        | nil => rfl
+        | cons b bits ih => simp [bitsValue, ih]
   exact Primrec₂.natPair.comp Primrec.list_length value
 
 private def peel (state : Nat × Bits) : Nat × Bits :=
@@ -210,7 +219,7 @@ private theorem fixedBits_primrec : Primrec₂ fixedBits := by
 
 private theorem bitDecode_primrec : Primrec bitDecode := by
   have pow : Primrec (fun n : Nat => (2 : Nat) ^ n) :=
-    Primrec.nat_iff.2 (Nat.Primrec.pow.comp ((Nat.Primrec.const 2).pair Nat.Primrec.id))
+    (Primrec₂.unpaired'.1 Nat.Primrec.pow).comp (Primrec.const 2) Primrec.id
   have width := Primrec.fst.comp Primrec.unpair
   have value := Primrec.snd.comp Primrec.unpair
   exact Primrec.ite (Primrec.nat_lt.comp value (pow.comp width))
@@ -235,11 +244,16 @@ example : [bitCode [], bitCode [false], bitCode [false, false],
     bitCode [false, true], bitCode [true]] = [0, 2, 6, 8, 3] := by decide
 
 example : bitDecode (Nat.pair 0 1) = none := by decide
-example : unpackInput (Nat.pair (Nat.pair 2 4) 0) = none := by decide
-example : unpackRun (Nat.pair 0 1) = none := rfl
-example : unpackRun (Nat.pair 4 (Nat.pair 0 1)) = none := rfl
-example : unpackRun (Nat.pair 6 0) = none := rfl
-example : unpackRun (Nat.pair 4 0) = some (.ok (false, [])) := rfl
+example : unpackInput (Nat.pair (Nat.pair 2 4) 0) = none := by
+  simp [unpackInput, bitDecode, Nat.pair_unpair]
+example : unpackRun (Nat.pair 0 1) = none := by
+  simp [unpackRun, readFields, Nat.pair_unpair]
+example : unpackRun (Nat.pair 4 (Nat.pair 0 1)) = none := by
+  simp [unpackRun, readFields, bitDecode, Nat.pair_unpair]
+example : unpackRun (Nat.pair 6 0) = none := by
+  simp [unpackRun, readFields, Nat.pair_unpair]
+example : unpackRun (Nat.pair 4 0) = some (.ok (false, [])) := by
+  simp [unpackRun, readFields, bitDecode, Nat.pair_unpair]
 example : packRun (.ok (false, [false, false])) = 40 := by decide
 example : packRun (.ok (false, [false, true])) = 68 := by decide
 
