@@ -14,23 +14,35 @@ internal sealed class AxisTapeModelDocument : IScribeDocumentDefinition
                 "Each axis owns a pair of register digits and a tape split at its head. "
                 + "A fixed word term sees the register word and the scanned word. Its outputs "
                 + "supply the next register, write digit, direction, fault and halting signals. "
-                + "Composition, halfword exchange and fixed constants suffice for the allowed "
-                + "terms. Forked wires keep their axis. The clock advances at a fixed rate. "
-                + "A terminal signal freezes the register, head and tape of its own axis. "
-                + "Missing cells are blank. Continuing writes happen before movement.")),
+                + "Legal terms use variables, fixed constants, composition and halfword exchange, "
+                + "with no packed XOR. Forked wires keep their axis. A common fuel value fixes "
+                + "the number of steps in advance. Each axis has its own terminal latch, which "
+                + "freezes its register, head and tape on later steps. Missing cells are blank. "
+                + "Continuing writes happen before movement.")),
             Describe.Lean(
                 DescribeId.Create("run-axis-congr"),
                 DeclarationHandle.Create($"{Module}.run_axis_congr"),
                 H("Private heads preserve agreement"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For any controller, tick count and axis, two initial configurations with "
-                    + "the same register, split tape and terminal latch on that axis agree there "
-                    + "after all those ticks. The corresponding input digits and term outputs "
-                    + "agree at each step. Both commits therefore act on the same local data. "
-                    + "Induction yields equality of the whole local configuration, including "
-                    + "its explicit blanks. The argument also admits packed XOR."))),
+                Blocks(
+                    Paragraph(Text(
+                        "For any controller, common fuel and axis, two initial configurations "
+                        + "with the same register, split tape and terminal latch on that axis "
+                        + "agree there after the given number of steps. At each step the local "
+                        + "inputs and term outputs agree, so both commits act on the same "
+                        + "data. Induction gives equality of the whole local configuration, "
+                        + "including its explicit blanks. "
+                        + "The theorem covers arbitrary tapes and the larger term language with "
+                        + "packed XOR, so it applies in particular to legal controllers.")),
+                    Paragraph(Text(
+                        "The scanned digit is the tape word modulo four. On a valid four-symbol "
+                        + "tape, every stored word is below four, so the digit agrees with the "
+                        + "reference scanned word, including the implicit blank. At state zero "
+                        + "with a right list containing just the word four, the projected digit "
+                        + "is zero and the reference tick reports a symbol fault. Matching "
+                        + "reference transitions and the complete terminal tape requires a "
+                        + "separate simulation argument."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("run-codec-requires-crossing"),
@@ -54,10 +66,12 @@ internal sealed class AxisTapeModelDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "A second track starts with the same head and a one immediately to its left. "
-                    + "Its current and right cells are implicit blanks. The driver scans blank. "
-                    + "State zero of the reference table moves left, whereas state one moves right. "
-                    + "With a fixed zero write on the second track, its next scan distinguishes "
-                    + "the driver states by reading one or zero at the selected address."))),
+                    "Both runs start with the same observing track and head position, with "
+                    + "just the word one in the left list and an empty right list. The driver "
+                    + "scans blank. The reference table sends state zero left and state one right. The "
+                    + "one-step operation writes zero at the current cell of the observing "
+                    + "track, moves its head in the driver's direction and scans the new cell. "
+                    + "The scan reads one after moving left and implicit blank zero after "
+                    + "moving right. This isolates one transfer through the shared head address."))),
                 DescribeRole.Theorem))));
 }
