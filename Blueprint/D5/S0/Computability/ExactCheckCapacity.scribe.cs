@@ -46,15 +46,18 @@ internal sealed class ExactCheckCapacityDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "If all outside rows project to pairwise compatible tails, there are "
                         + "at most five. Otherwise a pair with incompatible tails needs a "
-                        + "mismatch in the first position. Each of the five normalized tails "
-                        + "must admit a prefix compatible with both rows. Testing this necessary "
-                        + "condition rules out initial letters one and five. For two and seven "
-                        + "the other rows avoid initial letter two and have at most three possible "
-                        + "tails. Those tails must be pairwise compatible, so at most three "
-                        + "more rows can join the pair.")),
+                        + "mismatch in the first position. Up to order the only possible first "
+                        + "letters for such a pair are (1,5) and (2,7). Each normalized tail "
+                        + "must admit a first letter making its row compatible with both rows "
+                        + "of the pair. This test excludes (1,5) for incompatible tails. "
+                        + "For (2,7) the remaining rows cannot start with 2 and have at most "
+                        + "three possible tails. They now project injectively to compatible "
+                        + "tails, so at most three more rows can join the pair.")),
                     Paragraph(Text(
-                        "For the converse, append either four or five to each normalized "
-                        + "two-letter word. Restrict the resulting ten-label family along "
+                        "For the converse, form both extensions of each normalized two-letter "
+                        + "word by appending 4 and 5 separately. All ninety ordered pairs of "
+                        + "distinct indices pass the compatibility tests. This forces distinctness "
+                        + "and gives a valid protocol. Restrict the ten-label family along "
                         + "any injection of the given labels. This also covers the empty set."))),
                 DescribeRole.Theorem))));
 

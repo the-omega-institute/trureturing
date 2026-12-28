@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Compatible rows characterize valid blocks and give ten labels in three rounds. -/
+   digest: Compatibility characterizes valid fixed-action half-duplex blocks of any length. -/
 
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Pi
@@ -234,7 +234,8 @@ private theorem diagonal_row (u : Row d) : ¬ Mismatch u u ∧ ¬ Silent u u := 
   · rintro ⟨t, ht⟩
     exact (diagonal_symbol (u t)).2 ht
 
-private theorem compatible_ne {u v : Row d} (h : Compatible u v) : u ≠ v := by
+/-- At least one order has a mismatch, which no word has with itself. -/
+theorem compatible_ne {u v : Row d} (h : Compatible u v) : u ≠ v := by
   intro he
   subst v
   exact h.2.2.elim (diagonal_row u).1 (diagonal_row u).1
@@ -309,25 +310,5 @@ theorem valid_iff_compatible_rows (p : Protocol ι d) :
     exact compatible_ne (hf i j hij) heq
   · rintro ⟨w, rfl, _, hf⟩
     exact (decoded_valid_iff w).mpr hf
-
-/-- Each of the five two-round histories is followed by either directed bit. -/
-def tenRows (i : Fin 10) (j : Fin 3) : Fin 8 :=
-  if j.val = 2 then if i.val < 5 then 4 else 5
-  else
-    let pair : Fin 8 × Fin 8 :=
-      match i.val % 5 with
-      | 0 => (0,4)
-      | 1 => (2,5)
-      | 2 => (4,2)
-      | 3 => (5,0)
-      | _ => (7,7)
-    if j.val = 0 then pair.1 else pair.2
-
-set_option maxHeartbeats 2000000 in
-/-- The ten-label protocol is valid on every ordered input pair for all noise. -/
-theorem ten_labels_valid : Valid (decoded tenRows) := by
-  apply (decoded_valid_iff tenRows).mpr
-  unfold Family
-  decide +kernel
 
 end D5.S0.Computability.ExactCheckProtocol

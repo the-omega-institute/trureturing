@@ -7,7 +7,6 @@
    digest: Three fixed half-duplex data rounds with exact checks have sharp capacity ten. -/
 
 import D5.S0.Computability.ExactCheckProtocol
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -32,7 +31,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S0.Computability.ExactCheckCapacity
 
 open D5.S0.Computability.ExactCheckProtocol
-open private compatible_ne from D5.S0.Computability.ExactCheckProtocol
 
 private theorem compatible_symm {d : ℕ} {u v : Row d} (h : Compatible u v) : Compatible v u :=
   ⟨h.2.1, h.1, h.2.2.elim Or.inr Or.inl⟩
@@ -84,6 +82,20 @@ private def GoodRows {d : ℕ} (s : Finset (Row d)) : Prop :=
 private def part {d : ℕ} (s : Finset (Row (d + 1))) (p : Fin 5) : Finset (Row (d + 1)) :=
   s.filter fun u => inPattern p (u 0) = true
 
+/-- A map preserving pairwise compatibility on distinct rows preserves cardinality. -/
+private theorem compatible_image {d k : ℕ} {s : Finset (Row d)} (f : Row d → Row k)
+    (proj : ∀ u ∈ s, ∀ v ∈ s, u ≠ v → Compatible (f u) (f v)) :
+    GoodRows (s.image f) ∧ (s.image f).card = s.card := by
+  constructor
+  · intro x hx y hy ne
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
+    exact proj u hu v hv (fun e => ne (congrArg f e))
+  · apply Finset.card_image_iff.mpr
+    intro u hu v hv e
+    by_contra ne
+    exact compatible_ne (proj u hu v hv ne) e
+
 private theorem project_part {d : ℕ} {s : Finset (Row (d + 1))}
     (h : GoodRows s) (p : Fin 5) :
     GoodRows ((part s p).image tailRow) ∧
@@ -94,15 +106,7 @@ private theorem project_part {d : ℕ} {s : Finset (Row (d + 1))}
     obtain ⟨hu',hu''⟩ := Finset.mem_filter.mp hu
     obtain ⟨hv',hv''⟩ := Finset.mem_filter.mp hv
     exact compatible_tail hu'' hv'' (h u hu' v hv' ne)
-  constructor
-  · intro x hx y hy ne
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
-    exact proj u hu v hv (fun e => ne (congrArg tailRow e))
-  · apply Finset.card_image_iff.mpr
-    intro u hu v hv e
-    by_contra ne
-    exact compatible_ne (proj u hu v hv ne) e
+  exact compatible_image tailRow proj
 
 private theorem double_count {d : ℕ} (s : Finset (Row (d + 1))) :
     (∑ p : Fin 5, (part s p).card) = s.card * 2 := by
@@ -244,15 +248,8 @@ private theorem head_eq : ∀ p : Fin 5, p ≠ 0 → ∀ (e : Bool) (x : Fin 8),
 private theorem relabel_good {s : Finset (Row d)} (h : GoodRows s) (f : Fin d → Fin 4)
     (e : Bool) :
     GoodRows (s.image (relabel f e)) ∧ (s.image (relabel f e)).card = s.card := by
-  constructor
-  · intro x hx y hy ne
-    obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hy
-    exact relabel_preserves f e (h u hu v hv (fun q => ne (congrArg (relabel f e) q)))
-  · apply Finset.card_image_iff.mpr
-    intro u hu v hv eq
-    by_contra ne
-    exact compatible_ne (relabel_preserves f e (h u hu v hv ne)) eq
+  exact compatible_image (relabel f e) fun u hu v hv ne =>
+    relabel_preserves f e (h u hu v hv ne)
 
 private theorem relabel_part {s : Finset (Row 3)} {p : Fin 5} (hp : p ≠ 0)
     {f : Fin 3 → Fin 4} (hf : f 0 = firstMask p) (e : Bool) :
@@ -857,15 +854,7 @@ private theorem projects {t : Finset (Row 3)} (ho : Outside t) (hl : LinkedRows 
       exact hfree ⟨u, hu, v, hv, h, k, bad⟩
     · by_contra bad
       exact hfree ⟨v, hv, u, hu, k, h, fun e => bad (compatible_symm e)⟩
-  constructor
-  · intro x hx y hy ne
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
-    exact proj u hu v hv (fun e => ne (congrArg tailRow e))
-  · apply Finset.card_image_iff.mpr
-    intro u hu v hv e
-    by_contra ne
-    exact compatible_ne (proj u hu v hv ne) e
+  exact compatible_image tailRow proj
 
 private theorem outside_bound {t : Finset (Row 3)} (ho : Outside t)
     (hl : LinkedRows t) : t.card ≤ 5 := by
@@ -980,6 +969,8 @@ private theorem normalized_bound_of_part (s : Finset (Row 3)) (a : Fin 5 → Fin
   · exact mem (a 3) 5 0 (by simp [standard])
   · exact mem (a 4) 7 7 (by simp [standard])
 
+set_option maxHeartbeats 2000000 in
+-- The lower bound checks compatibility on all 90 distinct ordered pairs.
 /-- The exact threshold holds for every finite label type, including an empty one. -/
 theorem capacity (ι : Type) [Fintype ι] :
     (∃ p : Protocol ι 3, Valid p) ↔ Fintype.card ι ≤ 10 := by
@@ -993,8 +984,16 @@ theorem capacity (ι : Type) [Fintype ι] :
   · intro hc
     obtain ⟨j⟩ : Nonempty (ι ↪ Fin 10) :=
       Function.Embedding.nonempty_of_card_le (by simpa using hc)
-    obtain ⟨w, _, inj, good⟩ := (valid_iff_compatible_rows _).mp ten_labels_valid
-    refine ⟨decoded (w ∘ j), (valid_iff_compatible_rows _).mpr ?_⟩
-    exact ⟨w ∘ j, rfl, inj.comp j.injective, fun i k h => good _ _ (fun eq => h (j.injective eq))⟩
+    let w : Fin 10 → Row 3 := fun i =>
+      let b : Fin 8 := if i.val < 5 then 4 else 5
+      match i.val % 5 with
+      | 0 => triple 0 4 b | 1 => triple 2 5 b
+      | 2 => triple 4 2 b | 3 => triple 5 0 b
+      | _ => triple 7 7 b
+    have good : Family w := by unfold Family w; decide +kernel
+    have hf : Family (w ∘ j) := fun i k h => good _ _ (fun eq => h (j.injective eq))
+    refine ⟨decoded (w ∘ j), (valid_iff_compatible_rows _).mpr ⟨w ∘ j, rfl, ?_, hf⟩⟩
+    intro i k he
+    exact Classical.byContradiction fun h => compatible_ne (hf i k h) he
 
 end D5.S0.Computability.ExactCheckCapacity

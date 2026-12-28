@@ -9,7 +9,7 @@ internal sealed class ExactCheckProtocolDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S0/Computability/ExactCheckProtocol.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Compatible rows characterize valid blocks and give ten labels in three rounds.",
+        "Compatibility characterizes valid fixed-action half-duplex blocks of any length.",
         H("Half-duplex blocks with exact receipt checks"),
         Blocks(
             Paragraph(Text(
@@ -52,13 +52,16 @@ internal sealed class ExactCheckProtocolDocument : IScribeDocumentDefinition
                 + "two directional tests make the decoded output independent of the adversary, "
                 + "and separation supplies a rejecting order for every unequal pair.",
                 DescribeRole.Theorem),
-            Entry("ten-labels-valid", "ten_labels_valid", "Ten labels in three data rounds",
-                Disp(Call("Valid", Call("decoded", V("tenRows")))),
-                "Take the five pairs (0,4), (2,5), (4,2), (5,0) and (7,7). In this order append "
-                + "four to each, then append five to each in the same order. The resulting "
-                + "ten words pass both directional tests for every pair of distinct indices. "
-                + "The reconstruction theorem gives a valid protocol with three data rounds "
-                + "and two further rounds for exchanging pass bits.", DescribeRole.Theorem))));
+            Entry("compatible-ne", "compatible_ne", "Compatible rows are distinct", Separation(),
+                "Every diagonal symbol avoids a mismatch. A row compared with itself "
+                + "therefore fails the last compatibility test.", DescribeRole.Lemma))));
+
+    private static Formula Separation()
+    {
+        Formula u = V("u"), v = V("v"), row = Call("Row", V("d"));
+        return Disp(All("d", Nat(), All("u", row, All("v", row,
+            Implies(Call("Compatible", u, v), Distinct(u, v))))));
+    }
 
     private static DocumentBlock Entry(string id, string name, string title, Formula statement,
         string proof, DescribeRole role) =>

@@ -2,7 +2,7 @@ import D5.S0.Computability.ExactCheckProtocol
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
-/-! Observe the protocol obtained by decoding the two parties' rows. -/
+/-! Observe the decoded schedules and the compatibility of two rows. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -16,11 +16,13 @@ open LeanInformationAudit
 /-- Replacing every symbol by S00 makes both parties send in every round. -/
 private def erased (ι : Type) (d : ℕ) : ι → Row d := fun _ _ => 0
 
-private theorem different :
-    decoded tenRows ≠ decoded (erased (Fin 10) 3) := by
+/-- One label, with Alice sending zero to Bob. -/
+private def listening : Unit → Row 1 := fun _ _ => 4
+
+private theorem different : decoded listening ≠ decoded (erased Unit 1) := by
   intro h
   have clash : Action.listen false = Action.send false :=
-    congrArg (fun p : Protocol (Fin 10) 3 => p.bob 0 2) h
+    congrArg (fun p : Protocol Unit 1 => p.bob () 0) h
   cases clash
 
 namespace CompatibleRows
@@ -43,12 +45,16 @@ private abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨_, he, _, _⟩ := (h (decoded tenRows)).mp ten_labels_valid
+  have valid : Valid (decoded listening) := by
+    apply (valid_iff_compatible_rows _).mpr
+    exact ⟨listening, rfl, by intro i j _; exact Subsingleton.elim i j,
+      fun i j ne => (ne (Subsingleton.elim i j)).elim⟩
+  obtain ⟨_, he, _, _⟩ := (h (decoded listening)).mp valid
   exact different he.symm
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  exact ⟨⟨Fin 10, 3⟩, tenRows, erased (Fin 10) 3, different⟩
+  exact ⟨⟨Unit, 1⟩, listening, erased Unit 1, different⟩
 
 def sourceRegistration : Registration arena (type_of% @valid_iff_compatible_rows) where
   actual := actual
@@ -92,47 +98,47 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end CompatibleRows
 
-namespace TenLabels
+namespace Separation
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.UniverseSingleReadout.signature Unit
-    (fun _ => Fin 10 → Row 3) (fun _ => Protocol (Fin 10) 3)
+  _root_.Reg.Support.UniverseSingleReadout.signature (Σ d : ℕ, Row d)
+    (fun p => Row p.1) (fun _ => Bool)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ w => decoded w) (fun e => nomatch e)
+  realize signature (fun _ p v => decide (Compatible p.2 v)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => decoded (erased (Fin 10) 3)) (fun e => nomatch e)
+  realize signature (fun _ _ _ => true) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := Valid (R.readout () () tenRows)
+  Law R := ∀ {d : ℕ} {u v : Row d}, R.readout () ⟨d, u⟩ v = true → u ≠ v
+
+private theorem source_iff : (type_of% @compatible_ne) ↔ arena.Law actual := by
+  simp only [arena, actual, realize, decide_eq_true_eq]
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  change Valid (decoded (erased (Fin 10) 3)) at h
-  let z : Noise 3 := fun _ => (false, false)
-  have pass (i j : Fin 10) :
-      outputs (decoded (erased (Fin 10) 3)) i j z = (true, true) := h.2.1 0 z
-  rcases h.2.2 0 1 (by decide) with h01 | h10
-  · exact Bool.noConfusion (congrArg Prod.fst ((pass 0 1).symm.trans (h01 z)))
-  · exact Bool.noConfusion (congrArg Prod.fst ((pass 1 0).symm.trans (h10 z)))
+  exact (@h 1 (fun _ => 4) (fun _ => 4) rfl) rfl
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  exact ⟨(), tenRows, erased (Fin 10) 3, different⟩
+  refine ⟨⟨1, fun _ => 4⟩, (fun _ => 4), (fun _ => 5), ?_⟩
+  change decide (Compatible (d := 1) (fun _ => 4) (fun _ => 4)) ≠
+    decide (Compatible (d := 1) (fun _ => 4) (fun _ => 5))
+  decide
 
-def sourceRegistration : Registration arena (type_of% @ten_labels_valid) where
+def sourceRegistration : Registration arena (type_of% @compatible_ne) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨ten_labels_valid, rejected, rejected_law⟩
+  bridge := source_iff
+  variation := ⟨source_iff.mp (@compatible_ne), rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
     arena.Law actual rejected rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@ten_labels_valid) (Realization signature) Unit Unit where
-  unitName := .str ``ten_labels_valid "__information_unit"
+    (@compatible_ne) (Realization signature) Unit Unit where
+  unitName := .str ``compatible_ne "__information_unit"
   realizationName := ``sourceRegistration
   realizationSource := none
   generated := false
@@ -143,7 +149,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ w => decoded w) (fun e => nomatch e))
+  readout := some
+    (realize signature (fun _ p v => decide (Compatible p.2 v)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -151,17 +158,17 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.ExactCheckProtocol
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["arg"]
+      path := #["body", "body", "body", "domain"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
-      booleanPredicate := false }] }
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
 
-end TenLabels
+end Separation
 
 end Reg.D5.S0.Computability.ExactCheckProtocol

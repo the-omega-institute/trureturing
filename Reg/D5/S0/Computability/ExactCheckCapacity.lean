@@ -2,7 +2,7 @@ import D5.S0.Computability.ExactCheckCapacity
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
-/-! Observe validity of the proposed protocol before existential quantification. -/
+/-! Observe the threshold on the finite label count in the equivalence. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -14,15 +14,12 @@ open _root_.D5.S0.Computability.ExactCheckCapacity
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-noncomputable section
-
 private abbrev signature : Signature :=
-  _root_.Reg.Support.UniverseSingleReadout.signature Type
-    (fun ι => Protocol ι 3) (fun _ => Bool)
+  _root_.Reg.Support.UniverseSingleReadout.signature Unit
+    (fun _ => ℕ) (fun _ => Bool)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ p => @decide (Valid p) (Classical.propDecidable _))
-    (fun e => nomatch e)
+  realize signature (fun _ _ n => decide (n ≤ 10)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => true) (fun e => nomatch e)
@@ -30,40 +27,23 @@ private def rejected : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (ι : Type) [Fintype ι],
-    (∃ p : Protocol ι 3, R.readout () ι p = true) ↔ Fintype.card ι ≤ 10
+    (∃ p : Protocol ι 3, Valid p) ↔ R.readout () () (Fintype.card ι) = true
 
 private theorem source_iff : (type_of% @capacity) ↔ arena.Law actual := by
   simp [arena, actual, realize]
 
-/-- Accepting every proposed protocol would allow eleven labels. -/
+/-- A constant positive threshold would produce an eleven-label protocol. -/
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have bad : Fintype.card (Fin 11) ≤ 10 :=
-    (h (Fin 11)).mp ⟨decoded (fun _ _ => 0), rfl⟩
+    (capacity (Fin 11)).mp ((h (Fin 11)).mpr rfl)
   rw [Fintype.card_fin] at bad
   exact (by decide : ¬ (11 : ℕ) ≤ 10) bad
 
-/-- With both parties always sending the outputs ignore both input labels.
-Diagonal acceptance would then contradict off-diagonal rejection. -/
-private def constantProtocol : Protocol (Fin 10) 3 := decoded (fun _ _ => 0)
-
-private theorem constant_invalid : ¬ Valid constantProtocol := by
-  intro h
-  let z : Noise 3 := fun _ => (false, false)
-  have pass (i j : Fin 10) : outputs constantProtocol i j z = (true, true) :=
-    h.2.1 0 z
-  rcases h.2.2 0 1 (by decide) with h01 | h10
-  · exact Bool.noConfusion (congrArg Prod.fst ((pass 0 1).symm.trans (h01 z)))
-  · exact Bool.noConfusion (congrArg Prod.fst ((pass 1 0).symm.trans (h10 z)))
-
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨Fin 10, decoded tenRows, constantProtocol, ?_⟩
-  classical
-  change decide (Valid (decoded tenRows)) ≠ decide (Valid constantProtocol)
-  intro heq
-  have hyes := decide_eq_true ten_labels_valid
-  exact constant_invalid (of_decide_eq_true (heq.symm.trans hyes))
+  refine ⟨(), 10, 11, ?_⟩
+  exact Bool.true_ne_false
 
 def sourceRegistration : Registration arena (type_of% @capacity) where
   actual := actual
@@ -87,7 +67,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some
-    (realize signature (fun _ _ p => @decide (Valid p) (Classical.propDecidable _))
+    (realize signature (fun _ _ n => decide (n ≤ 10))
       (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -96,17 +76,15 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.ExactCheckCapacity
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "fn", "arg", "arg", "body"]
+      path := #["body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
-
-end
 
 end Reg.D5.S0.Computability.ExactCheckCapacity
