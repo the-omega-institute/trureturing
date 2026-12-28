@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Nat.Pairing]
    utility: none
-   digest: Length and value frames preserve arbitrary bitstrings, source fuel and complete readouts. -/
+   digest: Length/value frames preserve raw bits, fuel and complete readouts. -/
 
 module
 
