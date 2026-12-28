@@ -111,7 +111,7 @@ def fullSource.{E,I,J} :
   dependence := countDependence
 
 def retainedAudit.{E,I,A} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@retained_bound.{E,I,A}) (Realization countSignature) Unit Unit where
+    (@retained_bound.{E,I,A}) (Realization rootSignature) Unit Unit where
   unitName := .str ``retained_bound "audit"
   realizationName := ``retainedSource
   realizationSource := none
@@ -123,7 +123,7 @@ def retainedAudit.{E,I,A} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source retainedArena.{E,I,A} ⟨retainedSource.{E,I,A}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some countActual
+  readout := some rootActual
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
