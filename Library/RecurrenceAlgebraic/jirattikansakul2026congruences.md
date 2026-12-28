@@ -23,6 +23,10 @@ URL: https://arxiv.org/abs/2604.25394v1
 - Preprint §5, Conjecture 7. [Numbered statement](https://arxiv.org/html/2604.25394v1#Thmtheorem7)
 - Journal §7, Conjecture 1, printed page 12, Integers 26 (2026), A145. The DOI appears on page 1. [Journal article](https://doi.org/10.5281/zenodo.25538108)
 
+## Source search log
+
+The preregistration checked arXiv:2604.25394v1, Conjecture 7, against the published Integers 26 (2026), A145, which retains it as Conjecture 1. Its arXiv search by author, title, and topic found no later settlement. The screen of the then-current `dev` snapshot and open issues and pull requests found that #39495 mentions this conjecture as distinct from the DeWitt–Keith rank-parity claim. The screen found no exact settlement. Worldwide priority remains unverified. [Preregistration #47789](https://github.com/the-omega-institute/trureturing/issues/47789) · [#39495](https://github.com/the-omega-institute/trureturing/issues/39495)
+
 ## Source statement
 
 For every nonnegative integer $n$, set $N=16n+6$. The conjecture is
