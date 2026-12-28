@@ -78,10 +78,12 @@ internal sealed class PeriodicReportDocument : IScribeDocumentDefinition
             Implies(Positive(k),
                 Implies(Par(Period(k)), Le(q, k))));
 
-        var active = new Formula.SetBuilder(
+        var active = Seq(OpenBrace,
+            new Formula.Relation(a, FormulaRelationOperator.MemberOf, Call("ZMod", q)),
+            Sp, Mid, Sp,
             new Formula.Relation(Call("A", Call("val", a)),
                 FormulaRelationOperator.NotEqual, V("blank")),
-            a, Call("ZMod", q));
+            CloseBrace);
         var result = Minimum("TraceCorrectNat", active);
 
         return BindData(Nat(),
