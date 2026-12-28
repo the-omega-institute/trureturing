@@ -1,7 +1,5 @@
-"""Exercise Report readers, worker handoff, and compiler session and plan checks."""
+"""Exercise Report readers and worker handoff."""
 
-import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -10,11 +8,6 @@ import sys
 import textwrap
 import tempfile
 import unittest
-from unittest.mock import Mock, call, patch
-import zipfile
-
-
-import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
@@ -169,33 +162,6 @@ esac
                 self.assertEqual(len((root / "calls").read_text().splitlines()), attempts)
                 self.assertEqual((root / "built").exists(), status == 0)
 
-    @classmethod
-    def setUpClass(cls):
-        runtime = os.environ.get("TRURETURING_REPORT_SESSION")
-        if not runtime:
-            profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
-            env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
-                       MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
-            tool = "trureturing-compiled-judge-runtime"
-            runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
-                                               "--", "/usr/bin/which", tool], env=env, text=True).strip()
-        cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime,
-                                         TRURETURING_REPORT_PLAN=runtime))
-
-    def setUp(self):
-        self.old, self.live = "a" * 40, "b" * 40
-        self.repo = "owner/project"
-        self.enterContext(patch.dict(os.environ, GITHUB_REPOSITORY=self.repo))
-        self.backlog = Mock()
-        self.enterContext(patch.object(schedule, "backlog", self.backlog))
-        self.enterContext(patch.object(schedule, "require_first_parent"))
-
-    def run_row(self, attempt, **changes):
-        row = dict(id=42, run_attempt=attempt, status="completed", conclusion="failure",
-                   head_branch="dev", path=".github/workflows/cache-release-publish.yml", event="push",
-                   repository={"full_name": self.repo}, head_repository={"full_name": self.repo})
-        return dict(row, **changes)
-
     def test_automatic_and_manual_wakes_enter_the_same_exclusive_report_job(self):
         workflows = Path(__file__).resolve().parents[1] / "workflows"
         entry = (workflows / "report-release-publish.yml").read_text()
@@ -265,181 +231,6 @@ esac
                     (directory / "report-plan.json").write_text(json.dumps(item))
                     result = subprocess.run(["bash", "-c", command], env=dict(env, LANE=lane))
                     self.assertEqual(result.returncode == 0, valid)
-
-    def test_compiler_run_checks_id_repository_workflow_and_dispatch_owner(self):
-        row = self.run_row(2, status="in_progress", conclusion=None)
-        manual = dict(row, event="workflow_dispatch", actor=dict(login="loning"), triggering_actor=dict(login="loning"))
-        with patch.object(schedule.pin, "api", return_value=manual):
-            self.assertEqual(schedule.compiler_run(42), manual)
-        for changes in (dict(id=43), dict(repository=dict(full_name="other/project")),
-                        dict(head_repository=dict(full_name="fork/project")), dict(head_branch="feature"),
-                        dict(path="another-workflow.yml"), dict(actor=dict(login="someone")),
-                        dict(triggering_actor=dict(login="someone")), dict(event="pull_request")):
-            with self.subTest(changes=changes), patch.object(schedule.pin, "api", return_value=dict(manual, **changes)):
-                with self.assertRaisesRegex(ValueError, "identity or attempt"):
-                    schedule.compiler_run(42)
-
-    def test_protected_session_and_plan_lifetime(self):
-        import report_backlog as backlog
-        row = self.run_row(2, status="in_progress", conclusion=None)
-        self.assertEqual(backlog.session_state(42, 2, row), "active")
-        self.assertEqual(backlog.session_state(42, 1, row), "changed")
-        self.assertEqual(backlog.session_state(42, 2, dict(row, conclusion="failure")), "ended")
-        job = dict(name="writer / publish / plan", run_id=42, run_attempt=2, runner_id=8,
-                   conclusion="success", started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
-        artifact = dict(id=33, name="module-plan-42", digest="sha256:" + "f" * 64,
-                        expired=False, created_at="2026-01-01T11:05:00+01:00")
-        with (patch.object(schedule.pin, "api", return_value=[dict(jobs=[job])]),
-              patch.object(schedule, "run_artifacts", return_value=[artifact])):
-            self.assertTrue(backlog.compiler_writer_started(row))
-            self.assertFalse(backlog.compiler_writer_started(dict(row, run_attempt=3)))
-            self.assertEqual(schedule.effective_plan_artifact(42, 2),
-                             dict(run=42, attempt=2, artifact_id=33, digest=artifact["digest"]))
-            for change in [dict(expired=True), dict(created_at="2026-01-01T10:05:00.000001Z")]:
-                with patch.dict(artifact, change), self.assertRaisesRegex(ValueError, "effective plan job"):
-                    schedule.effective_plan_artifact(42, 2)
-
-    def test_publisher_selects_one_job_before_requesting_the_compiler_artifact(self):
-        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=2,
-                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
-        reader = Mock()
-        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report",
-                         TRURETURING_REPORT_SESSION="/pinned/report"),
-              patch.object(schedule, "_archive_checks", reader._archive_checks),
-              patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan])]),
-              patch.object(schedule, "run_artifacts", return_value=[]) as artifacts):
-            query = reader._archive_checks.return_value
-            for invalid in (None, True, -1, 1, "ambiguous", "invalid"):
-                query.return_value = invalid
-                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
-                    schedule.effective_plan_artifact(42, 2)
-            query.return_value = "wait"
-            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
-            artifacts.assert_not_called()
-            query.side_effect = [0, "wait"]
-            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
-            artifacts.assert_called_once_with(42)
-            query.assert_any_call("report-plan-job", [42, 2, False, [["publish / plan", 42, 2, "success", None]]])
-            self.assertEqual(query.call_args.args[0], "report-plan-artifact")
-
-    def test_gateway_fallback_keeps_the_effective_plan_across_attempts(self):
-        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
-                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
-        coordinator = dict(name="publish / coordinate", run_id=42, run_attempt=2, status="in_progress")
-        artifact = dict(name="module-plan-42", id=123, expired=False, created_at="2026-01-01T10:04:00Z",
-                        digest="sha256:" + "a" * 64)
-        history = [dict(jobs=[plan, dict(coordinator, run_attempt=1)]), dict(jobs=[coordinator])]
-
-        def list_jobs(path, *, pages):
-            self.assertTrue(pages)
-            if path == "actions/runs/42/jobs?filter=latest&per_page=100":
-                raise RuntimeError("gh: Server Error (HTTP 502)")
-            self.assertEqual(path, "actions/runs/42/jobs?filter=all&per_page=20")
-            return history
-
-        with (patch.object(schedule.pin, "api", side_effect=list_jobs),
-              patch.object(schedule, "run_artifacts", return_value=[artifact]) as artifacts):
-            for name in ("TRURETURING_REPORT_PLAN", "TRURETURING_REPORT_SESSION"):
-                with self.subTest(name=name), patch.dict(os.environ):
-                    del os.environ[name]
-                    with self.assertRaisesRegex(KeyError, name):
-                        schedule.effective_plan_artifact(42, 2)
-            for changes in (dict(status="queued"), dict(name="writer / publish / coordinate")):
-                with self.subTest(changes=changes), patch.dict(coordinator, changes):
-                    self.assertIsNone(schedule.effective_plan_artifact(42, 2))
-            artifacts.assert_not_called()
-            self.assertEqual(schedule.effective_plan_artifact(42, 2)["artifact_id"], 123)
-            history[1]["jobs"].append(dict(plan, run_attempt=2, conclusion="failure"))
-            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
-            history[1]["jobs"].append(dict(plan, run_attempt=2))
-            with self.assertRaisesRegex(ValueError, "single effective compiler plan"):
-                schedule.effective_plan_artifact(42, 2)
-            history[1]["jobs"] = [dict(plan, run_attempt=3)]
-            with self.assertRaisesRegex(ValueError, "later attempt"):
-                schedule.effective_plan_artifact(42, 2)
-
-    def test_waiter_looks_up_resumed_or_replacement_run_by_pinned_source(self):
-        with self.assertRaisesRegex(ValueError, "invalid report source"):
-            schedule.compiler_session(None, 42)
-        self.backlog.matching_parent.side_effect = [
-            None, self.run_row(2), self.run_row(3, status="in_progress", conclusion=None),
-            self.run_row(1, id=73, status="in_progress", conclusion=None),
-        ]
-        artifact = dict(run=73, attempt=1, artifact_id=300, digest="sha256:" + "c" * 64)
-        with patch.object(schedule, "effective_plan_artifact", side_effect=[None, artifact]) as plan, \
-                patch.object(schedule, "current_attempt", return_value=True):
-            self.assertEqual([schedule.compiler_session(self.old, 42) for _ in range(4)], [None, None, None, artifact])
-        self.assertEqual(plan.call_args_list, [call(42, 3), call(73, 1)])
-        self.assertEqual(self.backlog.matching_parent.call_args_list, [call(self.old, 42)] * 4)
-
-    def test_read_authenticates_plan_bytes_and_source_across_attempt_rollover(self):
-        expected = dict(schema=schedule.pin.INDEX_SCHEMA, source=self.old, version=schedule.pin.PREFIX + self.old,
-                        kind="compiler", compiler_dag={})
-
-        def plan_zip(fields, members=("module-plan.json",)):
-            data = io.BytesIO()
-            with zipfile.ZipFile(data, "w") as archive:
-                for name in members:
-                    archive.writestr(name, json.dumps(fields) if name == "module-plan.json" else b"bundle")
-            return data.getvalue()
-
-        data = plan_zip(expected)
-        session = dict(run=42, attempt=2, artifact_id=123, digest="sha256:" + hashlib.sha256(data).hexdigest())
-        self.backlog.recorded_parent_source.return_value = self.old
-        live = self.enterContext(patch.object(schedule, "current_attempt", return_value=True))
-        official = self.enterContext(patch.object(schedule, "effective_plan_artifact", return_value=session))
-        download = self.enterContext(patch.object(schedule.pin, "gh_read", return_value=(data, {})))
-        self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
-        download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
-        reader = Mock()
-        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
-              patch.object(schedule, "_archive_checks", reader._archive_checks)):
-            query = reader._archive_checks.return_value
-            query.return_value = None
-            with self.assertRaisesRegex(ValueError, "invalid metadata"):
-                schedule.read_compiler_plan(self.old, session)
-            query.assert_called_with("report-plan-source", [self.old, schedule.pin.INDEX_SCHEMA, self.old,
-                                                             schedule.pin.PREFIX + self.old, "compiler", True])
-            query.return_value = True
-            self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
-        live.side_effect = [True, False]
-        self.assertIsNone(schedule.read_compiler_plan(self.old, session))
-        live.side_effect = None
-
-        with self.assertRaisesRegex(ValueError, "selected artifact"):
-            schedule.read_compiler_plan(self.old, dict(session, artifact_id=55))
-        self.backlog.recorded_parent_source.return_value = self.live
-        with self.assertRaisesRegex(ValueError, "differs from report source"):
-            schedule.read_compiler_plan(self.old, session)
-        self.backlog.recorded_parent_source.return_value = self.old
-        download.return_value = (data + b"changed", {})
-        with self.assertRaisesRegex(ValueError, "differs from its digest"):
-            schedule.read_compiler_plan(self.old, session)
-
-        def select_archive(data):
-            selected = dict(session, digest="sha256:" + hashlib.sha256(data).hexdigest())
-            official.return_value = selected
-            download.return_value = (data, {})
-            return selected
-
-        root = "module-plan.json"
-        bundle = "compiler-producer/StrataLint.Lean.dll"
-        bundled = plan_zip(expected, (bundle, root))
-        self.assertEqual(schedule.read_compiler_plan(self.old, select_archive(bundled)), expected)
-
-        with self.assertWarnsRegex(UserWarning, "Duplicate name"):
-            duplicate = plan_zip(expected, (root, root))
-        for reason, invalid in [("duplicate plan", duplicate), ("missing plan", plan_zip(expected, (bundle,))),
-                                ("unexpected member", plan_zip(expected, (root, "unexpected.json")))]:
-            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "invalid compiler plan archive"):
-                schedule.read_compiler_plan(self.old, select_archive(invalid))
-
-        for changes in (dict(source=self.live), dict(version=schedule.pin.PREFIX + self.live), dict(kind="report"),
-                        dict(schema="other"), dict(compiler_dag=[])):
-            with self.subTest(changes=changes):
-                changed = plan_zip(dict(expected, **changes))
-                with self.assertRaisesRegex(ValueError, "invalid metadata"):
-                    schedule.read_compiler_plan(self.old, select_archive(changed))
 
 
 if __name__ == "__main__":

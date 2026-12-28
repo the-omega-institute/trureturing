@@ -217,12 +217,78 @@ class CoordinatorTests(unittest.TestCase):
                 self.assertEqual(listings, [])
                 dispatch.json.assert_not_called()
 
-    def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
-        session = dict(run=77, attempt=1)
-        row = dict(id=77, run_attempt=2, status="in_progress", conclusion=None)
-        with patch("report_schedule.compiler_run", return_value=row), patch(
-                "report_schedule.compiler_session", return_value=None):
-            self.assertIsNone(coordinator.refresh_compiler_session("a"*40, session, 77))
+    def test_report_plans_follow_the_saved_identity_until_wait_or_replacement(self):
+        import report_progress as progress
+
+        source = "a" * 40
+        first = dict(run=72, attempt=1, artifact_id=5, digest="sha256:" + "1" * 64)
+        next_run = dict(run=73, attempt=2, artifact_id=8, digest="sha256:" + "2" * 64)
+        inputs, requests = [], []
+        answers = iter([dict(state="reuse"), dict(state="replace", session=first, plan={"first": 1}),
+                        dict(state="reuse"), dict(state="wait"),
+                        dict(state="replace", session=next_run, plan={"next": 2})])
+
+        def observe(command, selected, request=None):
+            self.assertEqual(selected, source)
+            if command == "compiler-published":
+                return "false"
+            self.assertEqual(command, "follow-compiler-plan")
+            requests.append(request)
+            return next(answers)
+
+        def supervise(dispatch, selected, maximum, discover, stage, published):
+            with self.assertRaises(ValueError):
+                published()
+            with self.assertRaises(ValueError):
+                discover(2, set())
+            for second in (1, 120, 121, 241, 361):
+                clock.return_value = second
+                discover(2, set())
+
+        def prepare(root, selected, plan, free, reports, run, attempt, **options):
+            inputs.append((plan, run, attempt, options["inventory"]))
+
+        with (patch.dict(os.environ, SOURCE=source, PARENT_RUN="71", LEAN_REPORT_WORKERS="2", RUNNER_TEMP="/private"),
+              patch.object(coordinator, "Dispatch"), patch.object(coordinator, "supervise", supervise),
+              patch.object(coordinator, "compiler_observation", observe),
+              patch.object(coordinator.time, "monotonic", return_value=0) as clock,
+              patch.object(progress, "Remote"), patch.object(progress, "ReportCompilerInputs"),
+              patch.object(progress, "publisher"), patch.object(progress, "prepare", prepare),
+              patch.object(progress, "check_inputs", side_effect=["old", "fresh"]) as check,
+              patch.object(progress, "write") as write):
+            coordinator.coordinate()
+        self.assertEqual([(item["preferred_run"], item["session"]) for item in requests],
+                         [(71, None), (71, None), (72, first), (72, first), (72, None)])
+        self.assertEqual(inputs, [({"first": 1}, 72, 1, "old")] * 3 + [({"next": 2}, 73, 2, "fresh")])
+        self.assertEqual(check.call_count, 2)
+        self.assertEqual(check.call_args.kwargs["inventory"], "old")
+        self.assertEqual([call.args[1] for call in write.call_args_list], [{"first": 1}, {"next": 2}])
+
+    def test_compiler_observation_uses_the_protected_tool_and_preserves_rate_limits(self):
+        source = "a" * 40
+        command = "/protected/compiler"
+        request = dict(preferred_run=77, session=None)
+        limited = subprocess.CompletedProcess([], 1, "", "Too Many Requests (HTTP 429)")
+        denied = subprocess.CompletedProcess([], 1, "", "Resource not accessible by integration (HTTP 403)")
+        ready = subprocess.CompletedProcess([], 0, "true", "")
+        waiting = subprocess.CompletedProcess([], 0, '{"state":"wait"}', "")
+        with (patch.dict(os.environ, TRURETURING_REPORT_COMPILER=command),
+              patch.object(subprocess, "run", side_effect=[limited, waiting, ready, denied]) as call,
+              patch.object(subprocess, "check_output", return_value=b'{"remaining":1}'),
+              patch.object(coordinator.time, "sleep") as sleep):
+            read = coordinator.compiler_observation
+            self.assertEqual(coordinator.retry_observation(read, "follow-compiler-plan", source, request),
+                             {"state": "wait"})
+            sleep.assert_called_once_with(60)
+            for invocation in call.call_args_list:
+                self.assertEqual(invocation.args[0], [command, "follow-compiler-plan", source])
+                self.assertEqual(json.loads(invocation.kwargs["input"]), request)
+            self.assertIs(read("compiler-published", source), True)
+            self.assertEqual(call.call_args.args[0], [command, "compiler-published", source])
+            with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+                coordinator.retry_observation(read, "compiler-published", source)
+            self.assertEqual(call.call_count, 4)
+            sleep.assert_called_once_with(60)
 
     def test_upload_uses_an_immutable_artifact_and_reads_the_action_output(self):
         def upload(args, *, env, check):
