@@ -123,7 +123,7 @@ def retainedAudit.{E,I,A} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source retainedArena.{E,I,A} ⟨retainedSource.{E,I,A}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q))
+  readout := some countActual
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -157,7 +157,7 @@ def fullAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source fullArena.{E,I,J} ⟨fullSource.{E,I,J}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q))
+  readout := some countActual
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -168,10 +168,10 @@ def fullAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "value"]
+        "body", "body", "body", "body", "body", "body", "body", "value", "fn"]
       stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -226,7 +226,7 @@ def majorityAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source majorityArena.{E,I,J} ⟨majoritySource.{E,I,J}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q))
+  readout := some countActual
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -237,10 +237,10 @@ def majorityAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value", "fn"]
       stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
