@@ -70,7 +70,7 @@ internal sealed class ZhangAntiregularIndependenceRefutationDocument : IScribeDo
         Seq(OpenBracket, Call("Fintype", v), CloseBracket, Sp,
             OpenBracket, Call("DecidableEq", v), CloseBracket);
     private static Formula VertexType(string name, Formula body) =>
-        Seq(Forall, Sp, Parenthesized(Seq(F.Id(name), Colon, Sp, Named("Type"))), Sp,
+        Seq(Forall, Sp, Parenthesized(Seq(F.Id(name), Colon, Sp, Named("Type"), Sp, F.Id("u"))), Sp,
             InstanceBinders(F.Id(name)), Comma, Sp, body);
     private static Formula HypergraphType(Formula v) => Call("KHypergraph", F.Id("k"), v);
 
