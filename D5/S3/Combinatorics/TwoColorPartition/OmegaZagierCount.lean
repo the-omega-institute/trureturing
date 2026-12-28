@@ -616,4 +616,10 @@ theorem result : ∀ n : ℕ, (4:ℤ) ∣ signed (8*n+6) + 2*correction (8*n+6) 
   rw [signedEq K (by omega),correctionEq K (by omega)]
   omega
 
+namespace ShiftedDivisorBridge
+
+export LimitingEight.Zagier (ordered memSol orderCard poolParity fixedC memC fixedParity)
+
+end ShiftedDivisorBridge
+
 end D5.S3.Combinatorics.TwoColorPartition.OmegaZagierCount
