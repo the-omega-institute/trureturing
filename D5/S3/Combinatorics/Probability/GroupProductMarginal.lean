@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Probability/GroupProductMarginal
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Probability/GroupProductMarginal
    mirror-E: none(waiver:finite-signed-group-product-observation)
    anchors: []
