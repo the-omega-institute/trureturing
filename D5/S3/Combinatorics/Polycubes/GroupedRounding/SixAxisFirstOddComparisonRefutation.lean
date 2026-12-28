@@ -137,9 +137,14 @@ private theorem grid_no_one : ¬ achieves (groupedBest cover 5 order) 1 := by
     have raw := rowBounds (order j).val (order j).property
     rw [← Finset.sum_coe_sort, ← groupIndex.sum_comp] at raw
     simp_rw [index_apply] at raw
-    have signed : 1 ≤ ∑ i, if groupMember order j (asGroup i) then y i else -y i := by
-      simpa only [groupMember, decide_eq_true_eq, ite_mul, one_mul, neg_one_mul] using raw
-    rwa [score_eq] at signed
+    change 1 ≤ ∑ i, (if (order j).val ∈ (asGroup i).val then 1 else -1) * y i at raw
+    have signed :
+        (∑ i, (if (order j).val ∈ (asGroup i).val then 1 else -1) * y i) =
+          ∑ i, if groupMember order j (asGroup i) then y i else -y i := by
+      apply sum_congr rfl
+      intro i _
+      by_cases h : (order j).val ∈ (asGroup i).val <;> simp [groupMember, h]
+    rwa [signed, score_eq] at raw
   have residue (i : Fin 5) : (y i - lowLabels i) % 2 = 0 := by
     rw [← low_at_five]
     exact (box (asGroup i).val (asGroup i).property).2.2
