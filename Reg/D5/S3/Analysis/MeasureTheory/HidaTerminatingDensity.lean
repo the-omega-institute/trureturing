@@ -55,7 +55,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   change dist (WithLp.toLp 2 origin) (WithLp.toLp 2 origin) ≠
     dist (WithLp.toLp 2 origin) (WithLp.toLp 2 east)
   rw [dist_self]
-  exact (dist_pos.mpr hne).ne'
+  exact ne_of_lt (dist_pos.mpr hne)
 
 def sourceRegistration : Registration arena (type_of% @result) where
   actual := actual

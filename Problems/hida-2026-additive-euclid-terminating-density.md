@@ -82,26 +82,40 @@ admitted, and the inward move has coordinates $(s/2,s/4)$ for $0<s<1$.
 
 The reviewed mathematical argument constructs the local inverse curve and
 uses rationality preservation to exclude the rational plane.
-[Accepted proof](https://github.com/the-omega-institute/trureturing/issues/47804#issuecomment-8151208309)
+[Reviewed issue answer](https://github.com/the-omega-institute/trureturing/issues/47804#issuecomment-8151208309)
 
-The candidate theorem is `D5.S3.Analysis.MeasureTheory.HidaTerminatingDensity.result`.
-The private `grid_curve` construction is used to produce its witness. Source
-inspection used repository snapshot `82059f410e6210774db0625fb7015278c3a38082`
-and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The imported
-shared definitions come from the measure source draft for #47797.
-[Lean draft](../D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.lean)
-· [Scribe draft](../Blueprint/D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.scribe.cs)
-· [Registration draft](../Reg/D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.lean)
+The compiled theorem is `D5.S3.Analysis.MeasureTheory.HidaTerminatingDensity.result`.
+The private `grid_curve` construction is used to produce its witness. The
+sole direct frozen import is `D5/S3/Analysis/MeasureTheory/HidaTerminatingMeasure`,
+with module statement ID
+`sha256:2448959b6cb92ea2515474adc0718d82fee6e7a1d2c80651674c174a8ad1d306`.
+It supplies the allowed domain, the grouped step and the irrational
+terminating set. [Frozen measure state](../Golden/Frozen/state/D5/S3/Analysis/MeasureTheory/HidaTerminatingMeasure.lean.json)
+
+- **Fixed article.** The journal and Zenodo PDFs are byte-identical, with
+  SHA-256 `c2c31ad9e4ab8ff643cfd529bbc4fcb6f7cc66b142cdcb3393513f787a60a5cb`.
+  [Journal PDF](https://math.colgate.edu/~integers/aag5/aag5.pdf) · [Zenodo edition](https://doi.org/10.5281/zenodo.24474166)
+- **Lean evidence.** The scoped build for both D5 and Reg passed. The
+  theorem's statement ID is
+  `sha256:653cbdf565cda88086ad68b41495150921d790ddbcf77ded909fc5c060e1555a`.
+  Its axiom closure is `Classical.choice`, `Quot.sound`, and `propext`.
+  [Lean source](../D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.lean)
+- **Registration.** The combined scoped report
+  `7274eb846cf4fa2fb9b988c8a61c7b1e1cdae63e1d307a9e8ab3e6f7b51763c2`
+  reports `declared_validated` for the source-equivalence binding and an
+  open residual. The selector binds the center and witness to the exact
+  Euclidean distance in the theorem. The Blueprint emitted successfully.
+  [Registration source](../Reg/D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.lean) · [Blueprint](../Blueprint/D5/S3/Analysis/MeasureTheory/HidaTerminatingDensity.md)
 
 ## Triage
 
-The reviewed argument answers the density question affirmatively. The Scribe
-resolution binding is drafted for Stage B after the result is deposited.
+The kernel-checked theorem answers the density question affirmatively in
+the Euclidean topology relative to the initial domain. The construction
+gives a witness even for a center on the terminal edge or the diagonal.
 
 ## ASSUMED-UNVERIFIED
 
-Lean elaboration, kernel verification, axiom closure, Scribe emission,
-deposit and source-bound registration remain pending. The pinned base
-predates the measure module. Stage the reviewed #47797 source before
-the density build. The issue carries the source review and literature
-screen. Fresh source and literature verification are pending.
+The bounded literature search leaves publication priority undetermined.
+The identification between legal-play termination and finite arrival of
+the grouped map at the terminal edge is taken from Hida's proof of
+Theorem 3, pp. 14–15. The Lean theorem uses the grouped criterion.
