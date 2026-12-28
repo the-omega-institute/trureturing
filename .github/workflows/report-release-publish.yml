@@ -127,12 +127,9 @@ jobs:
           path: report-verifier
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_backlog.py
             /.github/scripts/report_coordinator.py
             /.github/scripts/report_progress_stats.py
-            /.github/scripts/report_schedule.py
           persist-credentials: false
       - name: Verify the dispatching report publisher and assignment artifact
         id: owner
