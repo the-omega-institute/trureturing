@@ -283,4 +283,71 @@ noncomputable def physicalGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _,
   familyRecord := none
   options := #[]
 
+private abbrev gridThresholdArena : Arena where
+  signature := realSignature
+  Law V := ∀ {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
+    (r : ℕ), Function.Surjective rows → ∀ z : ℤ,
+      achieves (groupedBest M r rows) z → V.readout () () z ∈ realScores M r rows
+
+private theorem grid_threshold_rejects_shift : ¬ gridThresholdArena.Law realShifted := by
+  intro law
+  have grid : achieves (groupedBest cover 0 rows) 0 := by
+    apply (groupedBest_correct cover 0 rows complete 0).mpr
+    refine ⟨fun _ => 0, ?_, ?_⟩
+    · intro g _
+      simp [low, high]
+    · intro S _
+      simp
+  obtain ⟨counts, bounds, scores⟩ := law cover rows 0 complete 0 grid
+  have zero (g : ↥(groups cover)) : counts g = 0 := by
+    exact le_antisymm (by simpa [groupCapacity] using (bounds g).2) (bounds g).1
+  have impossible := scores 0
+  norm_num [realShifted, realize, originalRows, rowOffset, low, zero] at impossible
+
+noncomputable def gridThresholdFamily :
+    Registration gridThresholdArena (type_of% @grid_threshold_real) where
+  actual := realActual
+  bridge := Iff.rfl
+  variation := ⟨@grid_threshold_real, realShifted, grid_threshold_rejects_shift⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ grid_threshold_rejects_shift
+  dependence := groupedGapFamily.dependence
+
+noncomputable def gridThresholdAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@grid_threshold_real) (Realization realSignature) Unit Unit where
+  unitName := Lean.Name.str
+    (Lean.Name.str
+      `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+      "grid_threshold_real")
+    "__information_unit"
+  realizationName := Lean.Name.str
+    `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+    "gridThresholdFamily"
+  realizationSource := none
+  generated := false
+  arena := .source ⟨gridThresholdArena⟩
+  objectArena := .source ⟨gridThresholdArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source gridThresholdArena ⟨gridThresholdFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize realSignature (fun _ _ z => (z : ℝ)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual

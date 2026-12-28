@@ -745,7 +745,8 @@ private theorem grid_score_from_cutoff (e : ℕ) (he : e ≤ 1)
   rw [← first, ← second, value]
   ring
 
-private theorem grid_threshold_real (r : ℕ) (complete : Function.Surjective rows)
+/-- A threshold attained by the grouped grid is feasible in the grouped real box. -/
+theorem grid_threshold_real (r : ℕ) (complete : Function.Surjective rows)
     (z : ℤ) (hz : achieves (groupedBest M r rows) z) : (z : ℝ) ∈ realScores M r rows := by
   obtain ⟨counts, box, row⟩ := (cover_oriented_threshold M r rows complete z).mp hz
   let countsReal : ↥(groups M) → ℝ := fun g => (counts g : ℝ)
