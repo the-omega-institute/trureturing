@@ -61,7 +61,7 @@ private theorem retained_rejected : ¬ retainedArena.{e,i,a}.Law rootRejected :=
 
 def retainedSource.{E,I,A} :
     Registration retainedArena.{E,I,A} (type_of% @retained_bound.{E,I,A}) where
-  actual := rootActual
+  actual := realize rootSignature (fun _ _ z => Real.sqrt z) (fun q => nomatch q)
   bridge := Iff.rfl
   variation := ⟨@retained_bound.{E,I,A}, rootRejected, retained_rejected⟩
   sensitivity := sensitivity retainedArena.Law rootActual rootRejected retained_rejected
@@ -104,7 +104,7 @@ private theorem full_rejected : ¬ fullArena.{e,i,a}.Law countRejected := by
 
 def fullSource.{E,I,J} :
     Registration fullArena.{E,I,J} (type_of% @full_bound.{E,I,J}) where
-  actual := countActual
+  actual := realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q)
   bridge := Iff.rfl
   variation := ⟨@full_bound.{E,I,J}, countRejected, full_rejected⟩
   sensitivity := sensitivity fullArena.Law countActual countRejected full_rejected
@@ -123,7 +123,7 @@ def retainedAudit.{E,I,A} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source retainedArena.{E,I,A} ⟨retainedSource.{E,I,A}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some rootActual
+  readout := some (realize rootSignature (fun _ _ z => Real.sqrt z) (fun q => nomatch q))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -157,7 +157,7 @@ def fullAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source fullArena.{E,I,J} ⟨fullSource.{E,I,J}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some countActual
+  readout := some (realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -208,7 +208,7 @@ private theorem majority_rejected : ¬ majorityArena.{e,i,a}.Law countRejected :
 
 def majoritySource.{E,I,J} :
     Registration majorityArena.{E,I,J} (type_of% @majority_count.{E,I,J}) where
-  actual := countActual
+  actual := realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q)
   bridge := Iff.rfl
   variation := ⟨@majority_count.{E,I,J}, countRejected, majority_rejected⟩
   sensitivity := sensitivity majorityArena.Law countActual countRejected majority_rejected
@@ -226,7 +226,7 @@ def majorityAudit.{E,I,J} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source majorityArena.{E,I,J} ⟨majoritySource.{E,I,J}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some countActual
+  readout := some (realize countSignature (fun _ _ z => (z : ℝ)) (fun q => nomatch q))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
