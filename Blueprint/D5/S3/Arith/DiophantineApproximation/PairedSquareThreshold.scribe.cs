@@ -7,7 +7,7 @@ internal sealed class PairedSquareThresholdDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Arith/DiophantineApproximation/PairedSquareThreshold.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Paired squared threshold observations give an exact interval of integer thresholds and certify a strict unimodular ratio bound.",
+        "Paired squared threshold observations give an exact interval of integer thresholds and certify a strict ratio interval with a unimodular denominator bound.",
         H("Paired squared thresholds and ratio bounds"),
         Blocks(
             Describe.Lean(DescribeId.Create("paired-square-threshold-realization"),
@@ -19,7 +19,7 @@ internal sealed class PairedSquareThresholdDocument : IScribeDocumentDefinition
                     Paragraph(Text("For finitely many rows, the smallest nonnegative integer covering all closed scores is the maximum of zero and their ceilings. A fixed integer m is feasible exactly when it is at least this lower endpoint and strictly below each open score. Some integer threshold is feasible precisely when the lower endpoint itself passes the open tests. Empty families use lower endpoint zero."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("paired-square-threshold-coordinate-bound"),
-                DeclarationHandle.Create(Owner + "coordinate_bound"), H("Strict unimodular ratio and coordinate bound"),
+                DeclarationHandle.Create(Owner + "coordinate_bound"), H("Strict ratio interval and unimodular denominator bound"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Select three comparisons, each from an open row to a closed row of the observed pattern. The difference of the projected scores after clearing their positive denominators is strictly positive. A comparison using reflected rows with the same scale and third coefficient and with lj > 0 forces xy > 0.")),

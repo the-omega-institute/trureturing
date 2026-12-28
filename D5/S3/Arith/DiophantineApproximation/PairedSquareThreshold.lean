@@ -267,8 +267,8 @@ private theorem positive_linear {a b x y : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   · exact add_pos_of_nonneg_of_pos (mul_nonneg ha hx.le) (mul_pos (by omega) hy)
 
 /-- A reflected comparison determines the sign of the coordinate product. Two factored
-score differences then certify a strict unimodular interval and its integer denominator
-bound. The factor identities are required for the compared rows themselves. -/
+score differences certify a strict ratio interval and give a denominator bound when
+the determinant is one. The factor identities are required for the compared rows themselves. -/
 theorem coordinate_bound {ι : Type*} (rows : ι → Row) (opened : ι → Bool)
     (sign lower upper : Comparison opened) (x y z m l j k scale c d e f : ℤ)
     (hv : ∀ i, (rows i).valid (opened i)) (hm : z ^ 2 ≤ m)

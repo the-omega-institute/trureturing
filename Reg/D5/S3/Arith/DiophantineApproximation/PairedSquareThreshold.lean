@@ -122,7 +122,7 @@ def realizationAudit.{U} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source realizationArena.{U} ⟨realizationSource.{U}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize integerReadout (fun _ _ n => n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -132,7 +132,8 @@ def realizationAudit.{U} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := (List.replicate 7 "body" ++ ["fn", "arg", "body", "arg", "fn", "arg", "arg"]).toArray
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "body",
+        "arg", "fn", "arg", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none
@@ -154,7 +155,7 @@ def boundAudit.{U} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source boundArena.{U} ⟨boundSource.{U}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize integerReadout (fun _ _ n => n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -164,7 +165,11 @@ def boundAudit.{U} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := (List.replicate 38 "body" ++ ["arg", "arg", "arg", "body", "arg", "arg"]).toArray
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg",
+        "arg", "body", "arg", "arg"]
       stateBinder := 6
       functionOperand := false
       stateOperand := none
