@@ -6,6 +6,7 @@ internal sealed class JirattikansakulConjectureSevenDocument : IScribeDocumentDe
 {
     private const string Declaration =
         "D5/S3/Combinatorics/TwoColorPartition/JirattikansakulConjectureSeven.conjecture_seven";
+    private const string Slug = "jirattikansakul-2026-conjecture-7-shifted-divisor-sum";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/jirattikansakul2026congruences");
 
@@ -53,6 +54,8 @@ internal sealed class JirattikansakulConjectureSevenDocument : IScribeDocumentDe
                         + "which gives the C tuples (b,b,z,z). Thus A and C have the same parity. "
                         + "The total is 2A+2C ≡ 0 modulo four. The named Lean declaration specializes "
                         + "the calculation to N = 16n+6."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create(Slug), ResolutionKind.Proved))),
         [DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/TwoColorPartition/OmegaZagierCount"))]));
 }

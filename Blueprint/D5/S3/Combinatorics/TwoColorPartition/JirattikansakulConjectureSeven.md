@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/TwoColorPartition/JirattikansakulConjecture
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/TwoColorPartition/JirattikansakulConjectureSeven.conjecture_seven` (`✓ std3`). ∎
 
+*Resolves.* `Problems/jirattikansakul-2026-conjecture-7-shifted-divisor-sum` (proved) by `D5/S3/Combinatorics/TwoColorPartition/JirattikansakulConjectureSeven.conjecture_seven`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"jirattikansakul-2026-conjecture-7-shifted-divisor-sum","declaration_gid":"D5/S3/Combinatorics/TwoColorPartition/JirattikansakulConjectureSeven.conjecture_seven","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Sittinon Jirattikansakul, Teeradej Kittipassorn, Kraiwich Kongsiri, Nitipon Moonwichit, Kirati Sriamorn (2026). *Congruences via Partitions with Exactly Two Part Sizes*. DOI: [10.5281/zenodo.25538108](https://doi.org/10.5281/zenodo.25538108). URL: <https://arxiv.org/abs/2604.25394v1>.
