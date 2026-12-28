@@ -14,7 +14,7 @@ $$claim = (\forall a \in \mathbb{N} \to \mathbb{N},\; (\forall i \in \mathbb{N},
 
 *Commentary.*
 
-Section 4, p. 19 asks whether the correspondence is one-to-one. The claim expresses injectivity on positions outside E, using indices that start at zero. The two initial coordinates may be equal within each pair. The proposed conclusion is equality of the ordered initial pairs. Both orbits satisfy D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.Realizes for the same code.
+Section 4, p. 19 asks, “Is this correspondence one-to-one?” The claim expresses injectivity on positions outside E, using indices that start at zero. The two initial coordinates may be equal within each pair. The proposed conclusion is equality of the ordered initial pairs. Both orbits satisfy `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.Realizes` for the same code.
 
 The proof of Hida's Theorem 3 groups legal moves into transitions. Every play reaches the next pair after finitely many moves. A positive strictly smaller remainder at each step gives an infinite orbit. The recurrence casts each digit to a real number. The integer ceiling is compared with the digit cast to an integer.
 
@@ -23,6 +23,10 @@ The proof of Hida's Theorem 3 groups legal moves into transitions. Every play re
 $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Games/HidaAdditiveEuclidInjectivityRefutation.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/hida-2026-additive-euclid-injectivity` (refuted) by `D5/S0/Certificates/Games/HidaAdditiveEuclidInjectivityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hida-2026-additive-euclid-injectivity","declaration_gid":"D5/S0/Certificates/Games/HidaAdditiveEuclidInjectivityRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
@@ -38,4 +42,5 @@ At a fixed point, the digit times the next coordinate lies between one half and 
 
 - Truth anchor: `D5/S0/Certificates/Games/HidaAdditiveEuclidInjectivityRefutation.claim`
 - Truth anchor: `D5/S0/Certificates/Games/HidaAdditiveEuclidInjectivityRefutation.result`
+- Truth anchor: `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.Realizes`
 - Dependency: [D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation](HidaAdditiveEuclidSurjectivityRefutation.md)

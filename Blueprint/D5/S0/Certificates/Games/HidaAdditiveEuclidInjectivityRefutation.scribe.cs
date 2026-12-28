@@ -23,12 +23,13 @@ internal sealed class HidaAdditiveEuclidInjectivityRefutationDocument : IScribeD
                 StatementSource.FromAuthor(Disp(Equal(F.Id("claim"), Parenthesized(ClaimBody())))),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
-                    Paragraph(Text(
-                        "Section 4, p. 19 asks whether the correspondence is one-to-one. "
-                        + "The claim expresses injectivity on positions outside E, using indices "
-                        + "that start at zero. The two initial coordinates may be equal within each pair. "
-                        + "The proposed conclusion is equality of the ordered initial pairs. "
-                        + "Both orbits satisfy " + SurjectivityModule + ".Realizes for the same code.")),
+                    Paragraph(
+                        Text("Section 4, p. 19 asks, “Is this correspondence one-to-one?” "
+                            + "The claim expresses injectivity on positions outside E, using indices "
+                            + "that start at zero. The two initial coordinates may be equal within each pair. "
+                            + "The proposed conclusion is equality of the ordered initial pairs. "
+                            + "Both orbits satisfy "),
+                        Ref(SurjectivityModule + ".Realizes"), Text(" for the same code.")),
                     Paragraph(Text(
                         "The proof of Hida's Theorem 3 groups legal moves into transitions. "
                         + "Every play reaches the next pair after finitely many moves. "
@@ -59,8 +60,10 @@ internal sealed class HidaAdditiveEuclidInjectivityRefutationDocument : IScribeD
                         + "Rearranging the affine recurrence and using the strict bounds recovers "
                         + "the prescribed ceiling at every index. Choosing b equal to three eighths "
                         + "and one half gives distinct first coordinates and hence distinct pairs."))),
-                DescribeRole.Theorem
-            )),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hida-2026-additive-euclid-injectivity"),
+                    ResolutionKind.Refuted))),
         [DocumentEdge.Dependency.Create(GidRef.Create(SurjectivityModule))]));
 
     private static Formula ClaimBody()
