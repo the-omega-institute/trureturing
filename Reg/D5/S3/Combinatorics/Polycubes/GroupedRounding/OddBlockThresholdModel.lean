@@ -59,7 +59,7 @@ def weightAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨weightFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some weightReadout
+  readout := some (realize signature (fun _ _ size => 43 * size) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
