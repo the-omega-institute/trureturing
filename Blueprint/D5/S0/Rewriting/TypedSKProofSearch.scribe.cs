@@ -39,8 +39,10 @@ internal sealed class TypedSKProofSearchDocument : IScribeDocumentDefinition
                             + "removes at least one pending state. The bound by the number of states therefore "
                             + "suffices for closure. The result tests the original goal in the projected context.")),
                         Paragraph(Text(
-                            "Marked states yield Hilbert derivations. A hypothesis is any one occurrence of "
-                            + "its type in the original list. Modus ponens interprets elimination, and "
+                            "Marked states yield Hilbert derivations. Each hypothesis in the root context has "
+                            + "an occurrence in the original list. A local context extended for implication "
+                            + "introduction also admits the added antecedent as a hypothesis. "
+                            + "Modus ponens interprets elimination, and "
                             + "the deduction theorem for K and S interprets introduction. Contexts with "
                             + "the same members admit the same derivations.")),
                         Paragraph(Text(
@@ -50,8 +52,8 @@ internal sealed class TypedSKProofSearchDocument : IScribeDocumentDefinition
                             + "extension. An unmarked implication has an extension that includes its antecedent "
                             + "and still leaves its consequent unmarked, by closure under introduction. "
                             + "Thus forcing agrees with marking on the subformula list. "
-                            + "All unrestricted Hilbert derivations preserve forcing, including instances of K "
-                            + "and S whose intermediate types are outside the list."))),
+                            + "Every derivation in TypedSK.Derives preserves forcing, even when intermediate "
+                            + "formulas lie outside the subformula list."))),
                     DescribeRole.Theorem))));
     }
 }
