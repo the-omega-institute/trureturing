@@ -314,8 +314,14 @@ noncomputable def gridThresholdFamily :
 
 noncomputable def gridThresholdAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@grid_threshold_real) (Realization realSignature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual.grid_threshold_real.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual.gridThresholdFamily
+  unitName := Lean.Name.str
+    (Lean.Name.str
+      `D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+      "grid_threshold_real")
+    "__information_unit"
+  realizationName := Lean.Name.str
+    `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
+    "gridThresholdFamily"
   realizationSource := none
   generated := false
   arena := .source ⟨gridThresholdArena⟩
@@ -336,7 +342,7 @@ noncomputable def gridThresholdAudit : Contract.Registration.{_, _, _, 0, 0, 0, 
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 6
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
       booleanPredicate := false }] }

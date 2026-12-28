@@ -4,7 +4,19 @@
 
 With one varying exceptional membership pattern, the odd-radius score gap and timing discrepancy repeat every four radii above a uniform linear threshold.
 
-**Theorem 1.1 (The exact score gap repeats on odd radii from 32k+48).**
+**Theorem 1.1 (Every attainable grid threshold is feasible in the real box).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.grid_threshold_real`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.grid_threshold_real` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A complete cover listing identifies a grid score with reflected integer counts. Cast the counts to the real box and undo the root reflection to obtain a witness for the same real threshold.
+
+**Theorem 1.2 (The exact score gap repeats on odd radii from 32k+48).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.grouped_gap_mod_four_above`
 
@@ -20,7 +32,7 @@ For each odd residue class modulo four, the pair costs are affine in the number 
 
 Clipping and taking the maximum over the integer residues preserve affine behavior by 8k+12 four-radius steps. A grid score is feasible in the real box, and the real score exceeds the grid optimum by at most three. A bounded difference between the two affine tails forces equal slopes.
 
-**Theorem 1.2 (The physical floor discrepancy equals the grouped floor gap).**
+**Theorem 1.3 (The physical floor discrepancy equals the grouped floor gap).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_gap_eq_grouped_gap`
 
@@ -34,7 +46,7 @@ Take a complete feasible cover of the positive-set family of a rectangle. Identi
 
 At any radius r, the integer timing equation writes the exact grid numerator as twice the least tick. Subtracting that tick from the floored real time gives the floor of half the real-minus-grid grouped score. The identity needs no conditions on the order of membership changes.
 
-**Theorem 1.3 (The real-floor delay repeats with the same threshold).**
+**Theorem 1.4 (The real-floor delay repeats with the same threshold).**
 
 Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_floor_mod_four_above`
 
@@ -50,6 +62,7 @@ The least attainable tick exists at each width r+1. The integer timing identity 
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.grid_threshold_real`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.grouped_gap_mod_four_above`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_floor_mod_four_above`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OddRadiusOneExceptionEventual.physical_gap_eq_grouped_gap`

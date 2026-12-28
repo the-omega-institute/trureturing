@@ -38,8 +38,13 @@ def cutoffFamily : Registration arena (type_of% @physical_cutoff_isLeast_iff_eq_
 
 def cutoffAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@physical_cutoff_isLeast_iff_eq_zero) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Polycubes.GroupedRounding.SmallOddRadiusOnset.physical_cutoff_isLeast_iff_eq_zero.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.SmallOddRadiusOnset.cutoffFamily
+  unitName := Lean.Name.str
+    (Lean.Name.str
+      `D5.S3.Combinatorics.Polycubes.GroupedRounding.SmallOddRadiusOnset
+      "physical_cutoff_isLeast_iff_eq_zero")
+    "__information_unit"
+  realizationName := Lean.Name.str
+    `Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.SmallOddRadiusOnset "cutoffFamily"
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
