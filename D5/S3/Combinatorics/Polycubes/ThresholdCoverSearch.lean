@@ -21,7 +21,8 @@ namespace D5.S3.Combinatorics.Polycubes.ThresholdCoverSearch
 
 open ConvexFillRate MembershipParityFill OddClassBoundaryFill OrderedFillProbe
 
-private theorem positiveSetQuota {k : ℕ} (weight : Fin k → ℕ) (height : ℤ)
+/-- An integer signed threshold on natural weights is a natural quota on positive sets. -/
+theorem positive_set_quota {k : ℕ} (weight : Fin k → ℕ) (height : ℤ)
     (S : Finset (Fin k)) :
     S ∈ (thresholdSigns (fun i => (weight i : ℤ)) height).image posSet ↔
       ((height + ∑ i, (weight i : ℤ) + 1) / 2).toNat ≤ ∑ i ∈ S, weight i := by
@@ -518,7 +519,7 @@ private theorem rectangle_proof {d k : ℕ} (L R : Fin d → ℕ) (D : ℕ)
   have castFunction : (fun i => (weight i : ℤ)) = marginGap L R ∘ number :=
     funext castWeight
   have member (S : Finset (Fin k)) : S ∈ F ↔ quota ≤ ∑ i ∈ S, weight i := by
-    have comparison := positiveSetQuota weight height S
+    have comparison := positive_set_quota weight height S
     rw [castFunction] at comparison
     exact comparison
   have sortedWeights : (List.ofFn weight).Pairwise (· ≥ ·) := by

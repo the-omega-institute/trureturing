@@ -121,4 +121,97 @@ theorem representable_with_cycle (n : Nat) (f : (Fin n → Affine) → Affine) :
     _ = lifted f (expand u) := computes (expand u)
     _ = f u := lifted_expand f u
 
+
+private abbrev exchangeAxis : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+
+/-- An output axis depends only on input pairs on its own orbit under the first-two exchange. -/
+def ExchangeLocal {Var : Type*} (f : (Var → Affine) → Affine) : Prop :=
+  ∀ (k : Fin 3) (u v : Var → Affine),
+    (∀ x, axisPair k (u x) = axisPair k (v x) ∧
+      axisPair (exchangeAxis k) (u x) = axisPair (exchangeAxis k) (v x)) →
+    axisPair k (f u) = axisPair k (f v)
+
+private theorem axisPair_exchange (k : Fin 3) (a : Affine) :
+    axisPair k (exchangeFirstTwo a) = axisPair (exchangeAxis k) a := by
+  fin_cases k <;> rfl
+
+private theorem eval_exchange_local {Var : Type*} (t : Term Var) :
+    ExchangeLocal (fun u => t.eval exchangeFirstTwo u) := by
+  induction t with
+  | «variable» x => exact fun _ _ _ h => (h x).1
+  | constant _ => exact fun _ _ _ _ => rfl
+  | comp l r hl hr =>
+      intro k u v h
+      let gate : WordTerm (Fin 2) := .comp (.variable 0) (.variable 1)
+      exact gate.eval_axis_congr k
+        ![l.eval exchangeFirstTwo u, r.eval exchangeFirstTwo u]
+        ![l.eval exchangeFirstTwo v, r.eval exchangeFirstTwo v] (by
+          intro i
+          fin_cases i
+          · exact hl k u v h
+          · exact hr k u v h)
+  | swap t ih =>
+      intro k u v h
+      let gate : WordTerm Unit := .swap (.variable ())
+      exact gate.eval_axis_congr k
+        (fun _ => t.eval exchangeFirstTwo u) (fun _ => t.eval exchangeFirstTwo v)
+        (fun _ => ih k u v h)
+  | route t ih =>
+      intro k u v h
+      change axisPair k (exchangeFirstTwo (t.eval exchangeFirstTwo u)) =
+        axisPair k (exchangeFirstTwo (t.eval exchangeFirstTwo v))
+      rw [axisPair_exchange, axisPair_exchange]
+      exact ih (exchangeAxis k) u v (fun x => ⟨(h x).2, by simpa using (h x).1⟩)
+
+private abbrev exchangeSlot {n : Nat} : Fin 2 × Fin n ≃ Fin (2 * n) := finProdFinEquiv
+
+private def exchangeLeaf {n : Nat} (j : Fin (2 * n)) : Term (Fin n) :=
+  let p := (exchangeSlot (n := n)).symm j
+  if p.1 = 0 then .variable p.2 else .route (.variable p.2)
+
+private def exchangeReconstruct {n : Nat} (k : Fin 3) (v : Fin (2 * n) → Affine) :
+    Fin n → Affine :=
+  fun j => assemble fun i =>
+    axisPair k (v (exchangeSlot (if i = k then 0 else 1, j)))
+
+private theorem exchangeReconstruct_agree {n : Nat} (k : Fin 3) (u : Fin n → Affine)
+    (x : Fin n) :
+    let v := fun j => (exchangeLeaf j).eval exchangeFirstTwo u
+    axisPair k (exchangeReconstruct k v x) = axisPair k (u x) ∧
+      axisPair (exchangeAxis k) (exchangeReconstruct k v x) =
+        axisPair (exchangeAxis k) (u x) := by
+  constructor
+  · simp [exchangeReconstruct, axisPair_assemble, exchangeLeaf, Term.eval]
+  · by_cases h : exchangeAxis k = k
+    · simp [exchangeReconstruct, axisPair_assemble, exchangeLeaf, Term.eval, h]
+    · simp [exchangeReconstruct, axisPair_assemble, exchangeLeaf, Term.eval, h, axisPair_exchange]
+
+/-- With first-two exchange as the sole router, the representable functions are precisely
+those local to the two axis orbits. The same term works on all assignments. -/
+theorem representable_iff_exchange_local (n : Nat) (f : (Fin n → Affine) → Affine) :
+    (∃ t : Term (Fin n), ∀ u, t.eval exchangeFirstTwo u = f u) ↔ ExchangeLocal f := by
+  constructor
+  · rintro ⟨t, ht⟩
+    have he : (fun u => t.eval exchangeFirstTwo u) = f := funext ht
+    exact he ▸ eval_exchange_local t
+  · intro hf
+    let g (v : Fin (2 * n) → Affine) := assemble fun k =>
+      axisPair k (f (exchangeReconstruct k v))
+    have hg (k : Fin 3) (u v : Fin (2 * n) → Affine)
+        (h : ∀ x, axisPair k (u x) = axisPair k (v x)) :
+        axisPair k (g u) = axisPair k (g v) := by
+      have hr : exchangeReconstruct k u = exchangeReconstruct k v := by
+        funext x
+        exact congrArg assemble (funext fun i => h (exchangeSlot (_, x)))
+      simp only [g, axisPair_assemble, hr]
+    obtain ⟨t, ht, he⟩ := (representable_iff_axis_local (2 * n) g).mpr hg
+    refine ⟨substituteXorFree exchangeLeaf t ht, fun u => ?_⟩
+    rw [eval_substituteXorFree, he]
+    change assemble (fun k =>
+      axisPair k (f (exchangeReconstruct k (fun j => (exchangeLeaf j).eval exchangeFirstTwo u)))) = f u
+    calc
+      _ = assemble (fun k => axisPair k (f u)) :=
+        congrArg assemble (funext fun k => hf k _ u (exchangeReconstruct_agree k u))
+      _ = f u := assemble_axisPairs _
+
 end D5.S3.Quantum.Algebra.AffineWalsh.AxisRoutingCompleteness

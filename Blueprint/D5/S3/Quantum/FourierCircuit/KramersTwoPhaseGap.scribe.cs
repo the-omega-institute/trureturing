@@ -1,0 +1,50 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.FourierCircuit;
+internal sealed class KramersTwoPhaseGapDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "KramersTwoPhaseGap", H("Actual cubic mean phase handedness gap"), Blocks(
+            Describe.Lean(DescribeId.Create("one-same"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.one_same"),
+                H("one same"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("One-axis same value case yields total squared axis length at least 26/3 from the completed-square inequality."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("both-flip"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.both_flip"),
+                H("both flip"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Both sign-flip coordinate cases force total squared axis length at least 32/3."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("two-phase-bound"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.two_phase_bound"),
+                H("two phase bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Complete sign-case classification gives the universal relaxed squared axis total lower bound 26/3."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("ellipse-frame"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.ellipse_frame"),
+                H("ellipse frame"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Orthogonal input vectors of squared lengths one and three give exact weighted norm and inner-product identities for arbitrary real coefficient rows."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mean-alpha-eval-any"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.mean_alpha_eval_any"),
+                H("mean alpha eval any"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("At any unit phase the actual alpha mean gate is its real affine coordinate square plus the fixed second mean square minus six."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mean-beta-eval-any"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.mean_beta_eval_any"),
+                H("mean beta eval any"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("At any unit phase the actual beta mean gate is its real affine coordinate square plus the fixed second mean square minus six."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-two-mean-phase-gap"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersTwoPhaseGap.actual_two_mean_phase_gap"),
+                H("actual two mean phase gap"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two distinct unit cubic phases solving both actual mean gates force the handedness product at least minus eleven twenty-fourths, strengthening the previous half bound."))),
+                DescribeRole.Theorem)
+        )));
+}
