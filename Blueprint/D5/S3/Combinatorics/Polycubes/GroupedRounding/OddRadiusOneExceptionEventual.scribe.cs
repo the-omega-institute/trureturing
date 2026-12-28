@@ -12,6 +12,13 @@ internal sealed class OddRadiusOneExceptionEventualDocument : IScribeDocumentDef
         "With one varying exceptional membership pattern, the odd-radius score gap and timing discrepancy repeat every four radii above a uniform linear threshold.",
         H("The odd-radius period and a uniform threshold with one exceptional pattern"),
         Blocks(
+            Describe.Lean(DescribeId.Create("grouped-grid-threshold-real-feasibility"),
+                DeclarationHandle.Create(Module + ".grid_threshold_real"),
+                H("Every attainable grid threshold is feasible in the real box"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("A complete cover listing identifies a grid score with reflected integer counts. Cast the counts to the real box and undo the root reflection to obtain a witness for the same real threshold."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("one-exception-grouped-period-bound"),
                 DeclarationHandle.Create(Module + ".grouped_gap_mod_four_above"),
                 H("The exact score gap repeats on odd radii from 32k+48"),
