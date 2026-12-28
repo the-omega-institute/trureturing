@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Recovery/Projection/CommonFluxRoot
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Recovery/Projection/CommonFluxRoot
    mirror-E: none(waiver:stationary-common-flux-recovery-gate)
    anchors: []
