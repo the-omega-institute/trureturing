@@ -139,4 +139,11 @@ private theorem not_isomorphic : ¬ Isomorphic H5 K5 := by
 theorem result : ¬ D5.S3.Combinatorics.Hypergraphs.ZhangThresholdIndependenceRefutation.claim := by
   intro h
   exact not_isomorphic (h 3 (Fin 5) (Fin 5) H5 K5 h5_threshold k5_threshold polynomials_equal)
+
+namespace Witnesses
+
+export ZhangThresholdIndependenceRefutation (H5 K5 h5_threshold k5_threshold polynomials_equal not_isomorphic)
+
+end Witnesses
+
 end D5.S3.Combinatorics.Hypergraphs.ZhangThresholdIndependenceRefutation
