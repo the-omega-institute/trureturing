@@ -1,6 +1,6 @@
-/- GID: D5/S3/Geometry/Hyperideal/CFMPAsymmetricMinSix
+/- GID: D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPAsymmetricMinSix
    generality: I
-   mirror-B: D5/B/S3/Geometry/Hyperideal/CFMPAsymmetricMinSix
+   mirror-B: D5/B/S3/Geometry/Hyperideal/PhysicalCap/CFMPAsymmetricMinSix
    mirror-E: none(waiver:exact-asymmetric-angle-corner-bounds)
    anchors: []
    utility: none
@@ -9,7 +9,7 @@ import D5.S3.Geometry.Hyperideal.CFMPAnisotropicAngleCorners
 open D5.S3.Geometry.Hyperideal.OriginalCosineDeterminantInterface
 open D5.S3.Geometry.Hyperideal.CFMPAnisotropicAngleCorners
 set_option autoImplicit false
-namespace D5.S3.Geometry.Hyperideal.CFMPAsymmetricMinSix
+namespace D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPAsymmetricMinSix
 
 theorem rawCos_le_of_sq (r a b o c d q : ℝ)
     (hq : 0 ≤ q) (hD : 0 < D1 r a d * D2 r b c)
@@ -103,4 +103,4 @@ theorem uemura_opposite_lower (C z : ℝ) (hC : 3/2 ≤ C)
 #print axioms high_cap_zero
 #print axioms high_cap_one
 #print axioms high_cap_two
-end D5.S3.Geometry.Hyperideal.CFMPAsymmetricMinSix
+end D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPAsymmetricMinSix
