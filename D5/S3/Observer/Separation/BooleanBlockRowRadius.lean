@@ -54,7 +54,7 @@ def rowDistance (s t : Tables I X J) : ℕ :=
   (∑ i, hammingDist (s.hidden i) (t.hidden i)) +
     ∑ j, hammingDist (fun a => s.output a j) (fun a => t.output a j)
 
-/-- The proposed radius for carriers of even positive sizes. -/
+/-- The base row bound before subtracting one. -/
 def rowBound (X : I → Type*) (J : Type*) [Fintype J] [∀ i, Fintype (X i)] : ℕ :=
   (∑ i, Fintype.card (X i) / 2) + Fintype.card J * 2 ^ Fintype.card I
 
