@@ -22,6 +22,83 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  read-module-versions:
+    name: Verify original cache entry ${{ matrix.id }}
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'integration-ci-report-source-47597-tests' &&
+      github.head_ref == 'lane/governance/cache-reads-47713'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: "12834027369"
+            key: lean-module-index-872a5cba144f439110c8b3e652d75407f437c397
+            version: a18c823540fa276d6cdf4780d37af26b31cfbb3ff54ae64d1ed6d64342dcd399
+            digest: f736fecbbcb666e1cefca78551529b5518a29a209e5bb908b1c84eef164df228
+          - id: "12796523795"
+            key: v4.35.0-D5.S3.Quantum.AURICOmega.tar.gz
+            version: cc8b9c5932487339a3ab374c8702da8cc8bcda88ab0f2c0044bde2f8328daa5a
+            digest: e99b7927b986ac001c5a9e4e9cf9a56c153a976c32b6a1fc298eff62af831353
+          - id: "12833794302"
+            key: lean-module-index-379a3b4292dcc43ad845cac45379b14f5f86e659-report
+            version: 60e83a57e27441ee4c1bd6ca68d92ea5b8f38ec49ab8199334d486a55def2c55
+            digest: 3703cf61a296f7ca2b0410119e2cd09a846b75ebfc4c771e8c576157cce38746
+          - id: "12832585849"
+            key: lean-module-index-379a3b4292dcc43ad845cac45379b14f5f86e659
+            version: 160aee8b726369d7e557c640f447e2574636767c3df5e0ed80c315718ae3670a
+            digest: f85bed60763434e5dcb0b56240d8d54a84ccdf558e497534a7cf83bfff60959a
+          - id: "12797387495"
+            key: v4.35.0-D5.S3.Quantum.AURICOmega.tar.gz-report
+            version: e1a043977113f8b57cf4ead903c5b367f1a82f37a3b69dd7b5a0a126e1285373
+            digest: befb5912c723b8ee61b15c2896f26283680531de27751a002a88ee2a237614bf
+    steps:
+      - name: Load the candidate module reader and its dependency lock
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/run.mjs
+            /.github/actions/lean-cache-shards/package.json
+            /.github/actions/lean-cache-shards/package-lock.json
+      - name: Read the exact cache address through the module consumer
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          EXPECTED_KEY: ${{ matrix.key }}
+          EXPECTED_DIGEST: ${{ matrix.digest }}
+          LEAN_MODULE_READ_TRACE: '1'
+          READ_MODULE: |
+            node .github/actions/lean-cache-shards/run.mjs module-get \
+              "$EXPECTED_KEY" "$EXPECTED_DIGEST" "$RUNNER_TEMP/original" \
+              >"$RUNNER_TEMP/read.log" 2>&1
+        with:
+          script: await exec.exec('sh', ['-eu', '-c', process.env.READ_MODULE])
+      - name: Verify the SDK request and the restored Release bytes
+        if: success() || failure()
+        shell: sh
+        env:
+          EXPECTED_KEY: ${{ matrix.key }}
+          EXPECTED_VERSION: ${{ matrix.version }}
+          EXPECTED_DIGEST: ${{ matrix.digest }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          sed -n 's/^MODULE_CACHE_READ //p' read.log > reads.jsonl
+          jq -c '{key, version, digest, delivered, result, ms}' reads.jsonl
+          jq -es --arg key "$EXPECTED_KEY" --arg version "$EXPECTED_VERSION" --arg digest "$EXPECTED_DIGEST" '
+            length == 1 and (.[0] | .key == $key and .version == $version and
+              .digest == $digest and .result == "verified" and .delivered == true)
+          ' reads.jsonl
+          printf '%s  original\n' "$EXPECTED_DIGEST" | sha256sum --check
+          printf 'Restored %s bytes and verified the Release digest.\n' "$(wc -c < original)"
+
   detect:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
