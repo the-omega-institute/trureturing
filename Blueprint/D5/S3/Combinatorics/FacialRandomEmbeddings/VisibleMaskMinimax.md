@@ -266,3 +266,5 @@ A complete-period slack absorbs the entire remainder deficit.
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/VisibleMaskMinimax.subset_fibre_bound`
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/VisibleMaskMinimax.subset_ratio_upper`
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/VisibleMaskMinimax.subset_total_success`
+- Dependency: [D5/S3/Arith/Coding/ResidueCodeDynamicRange](../../Arith/Coding/ResidueCodeDynamicRange.md)
+- Dependency: [D5/S3/Combinatorics/FacialRandomEmbeddings/FiniteFibreMinimax](FiniteFibreMinimax.md)
