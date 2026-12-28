@@ -6,15 +6,11 @@
    utility: none
    digest: Length/value frames preserve raw bits, fuel and complete readouts. -/
 
-module
-
-public import D5.S0.Computability.PhysicalDivider.WordArithmetic
-public import D5.S0.Rewriting.TypedSKProofAcceptance
-public import Mathlib.Computability.PartrecCode
+import D5.S0.Computability.PhysicalDivider.WordArithmetic
+import D5.S0.Rewriting.TypedSKProofAcceptance
+import Mathlib.Computability.PartrecCode
 
 /-! Length/value frames preserve arbitrary bitstrings, source fuel and complete readouts. -/
-
-@[expose] public section
 
 set_option autoImplicit false
 
