@@ -79,9 +79,10 @@ internal sealed class ZhangAntiregularIndependenceRefutationDocument : IScribeDo
         Formula k = F.Id("k"), v = F.Id("V"), a = F.Id("A"), n = F.Id("n"), f = F.Id("f");
         Formula b = F.Id("b"), s = F.Id("S"), i = F.Id("i"), j = F.Id("j");
         Formula indices = Call("Fin", n);
-        Formula start = Call("Nat.sub", k, D(1));
-        Formula offset = Call("Nat.sub", Member(i, "val"), start);
-        Formula parity = Equal(Call("Nat.mod", offset, D(2)), Call("ite", Equal(b, Named("true")), D(0), D(1)));
+        Formula start = App(Member(Named("Nat"), "sub"), k, D(1));
+        Formula offset = App(Member(Named("Nat"), "sub"), Member(i, "val"), start);
+        Formula parity = Equal(App(Member(Named("Nat"), "mod"), offset, D(2)),
+            Call("ite", Equal(b, Named("true")), D(0), D(1)));
         Formula greatest = All("j", indices, Implies(InSet(j, s), Le(j, i)));
         Formula dominating = Some("i", indices, And(InSet(i, s),
             And(Parenthesized(greatest), And(Le(start, Member(i, "val")), parity))));
