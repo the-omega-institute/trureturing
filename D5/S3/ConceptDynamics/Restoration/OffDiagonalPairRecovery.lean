@@ -19,8 +19,8 @@ universe u v
 
 variable {U : Type u} {L : Type v}
 
-/-- Only the first position lies in the designated set. The second is distinct
-and carries an allowed label. -/
+/-- The first position must lie in the designated set. The second can be anywhere
+in the carrier, provided it is distinct from the first and carries an allowed label. -/
 def Legal (D : Set U) (g : U → L) (forbidden : L) (y z : U) : Prop :=
   y ∈ D ∧ y ≠ z ∧ g z ≠ forbidden
 
