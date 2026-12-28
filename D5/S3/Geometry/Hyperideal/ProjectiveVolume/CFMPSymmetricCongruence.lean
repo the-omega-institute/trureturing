@@ -438,4 +438,3 @@ end Attachment
 #print axioms symCong_det_inverse_gram
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPSymmetricCongruence
-
