@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Probability/MeetClosedFacetMarginal
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Probability/MeetClosedFacetMarginal
    mirror-E: none(waiver:finite-signed-marginal-poset-zeta)
    anchors: []
