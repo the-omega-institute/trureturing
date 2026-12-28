@@ -6,6 +6,8 @@ internal sealed class OneExceptionSubcoverOrderDocument : IScribeDocumentDefinit
 {
     private const string Polycubes = "D5/S3/Combinatorics/Polycubes/";
     private const string Module = Polycubes + "GroupedRounding/OneExceptionSubcoverOrder";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Combinatorics/kurz2012minimum");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The one-exception change bound survives increasing row restriction and regrouping.",
@@ -14,7 +16,7 @@ internal sealed class OneExceptionSubcoverOrderDocument : IScribeDocumentDefinit
             DescribeId.Create("retained-order-one-exception"),
             DeclarationHandle.Create(Module + ".retained_order_one_exception"),
             H("Transport of the one-exception change bound"),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
                     "Take two finite families of sets of axes, with the second contained in the first. "

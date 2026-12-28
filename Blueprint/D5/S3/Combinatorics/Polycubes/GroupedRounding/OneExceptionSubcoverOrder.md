@@ -12,6 +12,8 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/OneExceptionSubco
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Sascha Kurz (2012). *On minimum sum representations for weighted voting games*. DOI: [10.1007/s10479-012-1108-3](https://doi.org/10.1007/s10479-012-1108-3). URL: <https://arxiv.org/abs/1103.1445v2>.
+
 *Commentary.*
 
 Take two finite families of sets of axes, with the second contained in the first. Their nonempty row listings agree along an increasing selection of positions from the first listing. Each occupied membership pattern is the set of family rows containing some axis. Designate one pattern in the first family and assume all other patterns change their membership bit at most twice along the first listing.
