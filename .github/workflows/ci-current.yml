@@ -22,6 +22,64 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  exact-actions:
+    name: Load the staged compiler with the job cache service
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == github.event.pull_request.head.repo.full_name &&
+      github.base_ref == 'integration-ci-report-source-47597-tests' &&
+      github.head_ref == 'lane/governance/report-reads-47597'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-lean-module-verify.yml
+    with:
+      source: 46bc41ecd13a36af743ae4f7ffcc360d47324bb3
+      kind: compiler
+      exact: true
+      staged: true
+      cache-service: true
+
+  exact-release:
+    name: Load the staged compiler without the cache endpoint
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == github.event.pull_request.head.repo.full_name &&
+      github.base_ref == 'integration-ci-report-source-47597-tests' &&
+      github.head_ref == 'lane/governance/report-reads-47597'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-lean-module-verify.yml
+    with:
+      source: 46bc41ecd13a36af743ae4f7ffcc360d47324bb3
+      kind: compiler
+      exact: true
+      staged: true
+
+  exact-compare:
+    name: Check the promotion digest and all restored compiler files
+    needs: [exact-actions, exact-release]
+    if: always() && (needs.exact-actions.result != 'skipped' || needs.exact-release.result != 'skipped')
+    permissions: {}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - shell: bash
+        env:
+          ACTIONS_RESULT: ${{ needs.exact-actions.result }}
+          RELEASE_RESULT: ${{ needs.exact-release.result }}
+          ACTIONS_INDEX: ${{ needs.exact-actions.outputs.candidate_sha256 }}
+          RELEASE_INDEX: ${{ needs.exact-release.outputs.candidate_sha256 }}
+          ACTIONS_FILES: ${{ needs.exact-actions.outputs.exact_files }}
+          RELEASE_FILES: ${{ needs.exact-release.outputs.exact_files }}
+        run: |
+          echo "Compiler staged verification  attempt=$GITHUB_RUN_ATTEMPT  actions=$ACTIONS_RESULT  release=$RELEASE_RESULT"
+          [[ $ACTIONS_RESULT == success && $RELEASE_RESULT == success ]]
+          [[ $ACTIONS_INDEX == 51b153363bbde42fb637cd31bdf2d73285dd3c05e0a7f9937c090cab4cffe708 && $RELEASE_INDEX == "$ACTIONS_INDEX" ]]
+          [[ $ACTIONS_FILES =~ ^[0-9a-f]{64}$ && $RELEASE_FILES == "$ACTIONS_FILES" ]]
+          echo "Verified both no-build loads  candidate_sha256=$ACTIONS_INDEX  compiler_manifest_sha256=$ACTIONS_FILES"
+
   verify-published-plan:
     name: Check compiler and Report readers on a published source
     if: >-
