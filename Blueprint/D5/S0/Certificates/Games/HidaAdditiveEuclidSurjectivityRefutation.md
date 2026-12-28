@@ -4,6 +4,8 @@
 
 The constant one sequence cannot occur as the infinite digit sequence of Hida's additive Euclid game.
 
+The ordinary Gauss step recovers its digit by taking a floor, as in `D5/S1/Depth/ContinuedFractions/GaussInverseStep.gauss_inverse_step_recovers_quotient`. Hida's grouped move uses a ceiling allowance and requires each new remainder to stay positive for play to continue indefinitely.
+
 **Definition 1.1 (Realizing a digit sequence).**
 
 $$\forall a \in \mathbb{N} \to \mathbb{N},\; \forall x \in \mathbb{N} \to \mathbb{R},\; Realizes\left(a, x\right) \Leftrightarrow ((0 < x\left(1\right)) \land ((x\left(1\right) \le x\left(0\right)) \land ((x\left(0\right) < 1) \land (\forall i \in \mathbb{N},\; (0 < x\left(i + 2\right)) \land ((x\left(i + 2\right) < x\left(i + 1\right)) \land ((x\left(i + 2\right) = x\left(i\right) + (a\left(i\right):\mathbb{R}) \cdot x\left(i + 1\right) - 1) \land (\operatorname{Int}.\operatorname{ceil}\left(\frac{1 - x\left(i\right)}{x\left(i + 1\right)}\right) = (a\left(i\right):\mathbb{Z}))))))))$$
@@ -51,3 +53,4 @@ The constant one sequence is positive and weakly increasing. Suppose it has a re
 - Truth anchor: `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.Realizes`
 - Truth anchor: `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.claim`
 - Truth anchor: `D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.result`
+- Truth anchor: `D5/S1/Depth/ContinuedFractions/GaussInverseStep.gauss_inverse_step_recovers_quotient`

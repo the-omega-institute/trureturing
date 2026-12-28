@@ -16,6 +16,10 @@ internal sealed class HidaAdditiveEuclidSurjectivityRefutationDocument : IScribe
         "The constant one sequence cannot occur as the infinite digit sequence of Hida's additive Euclid game.",
         H("Hida's additive Euclid digit sequences"),
         Blocks(
+            Paragraph(
+                Text("The ordinary Gauss step recovers its digit by taking a floor, as in "),
+                Ref("D5/S1/Depth/ContinuedFractions/GaussInverseStep.gauss_inverse_step_recovers_quotient"),
+                Text(". Hida's grouped move uses a ceiling allowance and requires each new remainder to stay positive for play to continue indefinitely.")),
             Describe.Lean(
                 DescribeId.Create("hida-additive-euclid-realizes"),
                 DeclarationHandle.Create(Module + ".Realizes"),
