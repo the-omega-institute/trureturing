@@ -5,7 +5,7 @@ year: 2003
 title: Generalized Welch Bound Equality Sequences Are Tight Frames
 doi: 10.1109/TIT.2003.815788
 url: https://www.math.auckland.ac.nz/~waldron/Preprints/Welch-bound/CLN-02-481.pdf
-claim: For nonzero finite real or complex frame data, the squared Gram energy normalized by the squared total vector energy is at least the reciprocal of the ambient dimension.
+claim: For at least as many real or complex vectors as the ambient dimension, with positive total energy, the squared Gram energy normalized by the squared total vector energy is at least the reciprocal of the ambient dimension.
 strata_touched:
   - D5/S3/QuantumBounds/Designs/GroupedFramePenalty
 license: citation-only
