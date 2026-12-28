@@ -18,12 +18,6 @@ namespace D5.S0.Rewriting.TypedSKProofSearch
 open _root_.D5.S0.Rewriting.TypedSK
 open Ty
 
-local instance : BEq Ty := ⟨fun a b => decide (a = b)⟩
-
-local instance : LawfulBEq Ty where
-  eq_of_beq h := of_decide_eq_true h
-  rfl := decide_eq_true rfl
-
 private def subformulas : Ty → List Ty
   | atom n => [atom n]
   | arr a b => arr a b :: (subformulas a ++ subformulas b)
@@ -146,7 +140,12 @@ private def marked (table : List Entry) (s : State) : Bool :=
 private theorem marked_iff {table : List Entry} {s : State} :
     marked table s = true ↔ Marked table s := by
   change (table.any fun e => decide (e.1 = s)) = true ↔ s ∈ table.map Prod.fst
-  simp only [List.any_eq_true, decide_eq_true_eq, List.mem_map, Prod.fst]
+  simp only [List.any_eq_true, decide_eq_true_eq, List.mem_map]
+
+private theorem marked_append {new old : List Entry} {s : State} :
+    Marked (new ++ old) s ↔ Marked new s ∨ Marked old s := by
+  change s ∈ (new ++ old).map Prod.fst ↔ _
+  rw [List.map_append, List.mem_append]
 
 private def introReady (u : List Ty) (table : List Entry) (s : State) : Bool :=
   match s.2 with
@@ -230,12 +229,12 @@ private theorem cons_subset {Γ Δ : List Ty} {a : Ty} (h : Γ ⊆ Δ) : a :: Γ
   · exact List.mem_cons_self
   · exact List.mem_cons_of_mem a (h ht)
 
-private theorem relevant_weaken {u Γ Δ : List Ty} {a : Ty}
-    (d : Relevant u Γ a) (incl : Γ ⊆ Δ) : Relevant u Δ a := by
-  induction d generalizing Δ with
-  | hyp ha h => exact .hyp ha (incl h)
-  | intro ha _ ih => exact .intro ha (ih (cons_subset incl))
-  | elim _ _ hf hx => exact .elim (hf incl) (hx incl)
+private theorem relevant_weaken {u Γ : List Ty} {a : Ty} (d : Relevant u Γ a) :
+    ∀ {Δ : List Ty}, Γ ⊆ Δ → Relevant u Δ a := by
+  induction d with
+  | hyp ha h => exact fun incl => .hyp ha (incl h)
+  | intro ha _ ih => exact fun incl => .intro ha (ih (cons_subset incl))
+  | elim _ _ hf hx => exact fun incl => .elim (hf incl) (hx incl)
 
 private theorem relevant_mem {u Γ : List Ty} {a : Ty}
     (closed : ClosedUnderChildren u) (d : Relevant u Γ a) : a ∈ u := by
@@ -293,9 +292,7 @@ private theorem saturate_correct (u : List Ty) (fuel : Nat) (pending : List Stat
       have b : (discard (e :: es) pending).length ≤ fuel := by omega
       have nextSound : Sound u ((e :: es) ++ table) := by
         intro s marked
-        change s ∈ (((e :: es) ++ table).map Prod.fst) at marked
-        rw [List.map_append, List.mem_append] at marked
-        rcases marked with new | old
+        rcases marked_append.mp marked with new | old
         · have fresh : Marked (sift u table pending) s := by simpa [pick] using new
           have h := sift_marked.mp fresh
           exact ready_sound sound (valid _ h.1) h.2
@@ -305,10 +302,11 @@ private theorem saturate_correct (u : List Ty) (fuel : Nat) (pending : List Stat
       obtain ⟨ok, closure⟩ := ih _ _ b nextValid nextSound
       refine ⟨ok, fun s hs h => closure s ?_ h⟩
       by_cases new : Marked (e :: es) s
-      · exact Or.inr (List.mem_append.mpr (Or.inl new))
+      · exact Or.inr (marked_append.mpr (Or.inl new))
       · rcases hs with hp | ht
-        · exact Or.inl (List.mem_filter.mpr ⟨hp, by simpa [marked_iff] using new⟩)
-        · exact Or.inr (List.mem_append.mpr (Or.inr ht))
+        · have notFound := Bool.eq_false_iff.mpr (fun yes => new (marked_iff.mp yes))
+          exact Or.inl (List.mem_filter.mpr ⟨hp, by simp [notFound]⟩)
+        · exact Or.inr (marked_append.mpr (Or.inr ht))
 
 private abbrev Sealed (u : List Ty) (table : List Entry) :=
   ∀ {s : State}, s ∈ states u → Ready u table s → Marked table s
@@ -369,11 +367,13 @@ private theorem forces_mono {u : List Ty} {table : List Entry} (hc : ClosedUnder
     exact h z (fun hx => vz (le hx)) ha
 
 private theorem truth {u : List Ty} {table : List Entry} (hc : ClosedUnderChildren u)
-    (sound : Sound u table) (seal : Sealed u table)
-    (t : Ty) (ht : t ∈ u) (w : World u) : Marked table (w.val, t) ↔ forces table w t := by
-  induction t generalizing w with
-  | atom => rfl
+    (sound : Sound u table) (seal : Sealed u table) :
+    ∀ (t : Ty), t ∈ u → ∀ w : World u, Marked table (w.val, t) ↔ forces table w t := by
+  intro t
+  induction t with
+  | atom => intro _ _; rfl
   | arr a b iha ihb =>
+    intro ht w
     obtain ⟨ha, hb⟩ := hc ht
     constructor
     · intro h v le pa
@@ -400,8 +400,9 @@ private theorem deduction {Γ : List Ty} {a b : Ty} (d : Derives (a :: Γ) b) :
     Derives Γ (arr a b) := by
   induction d with
   | hyp hb =>
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact .mp (.mp (.s a (arr a a) a) (.k a (arr a a))) (.k a a)
+    rcases List.mem_cons.mp hb with eq | hb
+    · rw [eq]
+      exact .mp (.mp (.s a (arr a a) a) (.k a (arr a a))) (.k a a)
     · exact .mp (.k _ a) (.hyp hb)
   | k x y => exact .mp (.k _ a) (.k x y)
   | s x y z => exact .mp (.k _ a) (.s x y z)
