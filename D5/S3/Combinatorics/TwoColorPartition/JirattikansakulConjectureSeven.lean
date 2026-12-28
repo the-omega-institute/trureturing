@@ -11,6 +11,8 @@ import D5.S3.Combinatorics.Partitions.DeWittKeith.PartitionPairing
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Data.Nat.Sqrt
 
+/-! The square-shifted divisor sum at (16n+6) and the parity of Zagier fixed points. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -57,7 +59,8 @@ private lemma mem_ordered (N : ℤ) (a d k : ℤ) :
     (a, d, k) ∈ ordered N ↔
       (0 < a ∧ 0 < d ∧ 0 < k ∧ a % 2 = 1 ∧ d % 2 = 1 ∧ k % 2 = 1 ∧
         a * d + k ^ 2 = N) ∧ a < d := by
-  rw [ordered, mem_filter, memSol] <;> rfl
+  rw [ordered, mem_filter, memSol]
+  rfl
 
 private lemma oddPairsCard (N : ℕ) (hN : N % 8 = 6) :
     ((oddShifts N).sigma fun k => strictPairs (N - k ^ 2)).card =
@@ -106,7 +109,9 @@ private lemma oddPairsCard (N : ℕ) (hN : N % 8 = 6) :
       exact_mod_cast h
     change (⟨k.toNat, d.toNat, a.toNat⟩ : Sigma fun _ : ℕ => ℕ × ℕ) ∈
       (oddShifts N).sigma (fun k => strictPairs (N - k ^ 2))
-    refine mem_sigma.mpr ⟨mem_oddShifts.mpr ⟨by omega, hks, by omega⟩, ?_⟩
+    have hkmem : k.toNat ∈ oddShifts N :=
+      mem_oddShifts.mpr ⟨by omega, hks, by omega⟩
+    refine mem_sigma.mpr ⟨hkmem, ?_⟩
     change (d.toNat, a.toNat) ∈ strictPairs (N - k.toNat ^ 2)
     unfold strictPairs
     refine mem_filter.mpr ⟨Nat.mem_divisorsAntidiagonal.mpr ⟨?_, by omega⟩, ?_⟩
@@ -161,6 +166,7 @@ private lemma divisorCardParity {m : ℕ} (hm : m ≠ 0) :
     · intro he
       exact (congrArg Prod.fst he).symm
     · intro he
+      change a = b at he
       subst b
       rfl)
   have hcard : m.divisorsAntidiagonal.card = m.divisors.card := by
@@ -170,7 +176,7 @@ private lemma divisorCardParity {m : ℕ} (hm : m ≠ 0) :
       if m.sqrt ^ 2 = m then {(m.sqrt, m.sqrt)} else ∅ := by
     ext ⟨a, b⟩
     by_cases hs : m.sqrt ^ 2 = m
-    · rw [if_pos hs]
+    · rw [ite_eq_left hs]
       constructor
       · intro hp
         obtain ⟨hp, hab⟩ := mem_filter.mp hp
@@ -185,7 +191,7 @@ private lemma divisorCardParity {m : ℕ} (hm : m ≠ 0) :
         rw [mem_singleton.mp hp]
         exact mem_filter.mpr ⟨Nat.mem_divisorsAntidiagonal.mpr
           ⟨by simpa only [pow_two] using hs, hm⟩, rfl⟩
-    · rw [if_neg hs]
+    · rw [ite_eq_right hs]
       constructor
       · intro hp
         obtain ⟨hp, hab⟩ := mem_filter.mp hp
@@ -219,7 +225,8 @@ private lemma evenShiftSum (N : ℕ) (hN : N % 8 = 6) :
         rw [he, hc.card_divisors_mul, show (2 : ℕ).divisors.card = 2 by decide]
       rw [hτ, Nat.cast_mul, Nat.cast_ofNat]
       have hm : halfShift N k ≠ 0 := by omega
-      simpa only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero] using double_cast (divisorCardParity hm)
+      simpa only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero] using
+        double_cast (divisorCardParity hm)
     _ = _ := by rw [← mul_sum, sum_boole, squareShifts]
 
 private lemma halfShift_of_diagonal {N : ℕ} {b z : ℤ} (hb : 0 < b) (hz : 0 < z)

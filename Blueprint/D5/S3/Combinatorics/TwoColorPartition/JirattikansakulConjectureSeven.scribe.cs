@@ -53,5 +53,6 @@ internal sealed class JirattikansakulConjectureSevenDocument : IScribeDocumentDe
                         + "which gives the C tuples (b,b,z,z). Thus A and C have the same parity. "
                         + "The total is 2A+2C ≡ 0 modulo four. The named Lean declaration specializes "
                         + "the calculation to N = 16n+6."))),
+                DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/TwoColorPartition/OmegaZagierCount"))]));
 }
