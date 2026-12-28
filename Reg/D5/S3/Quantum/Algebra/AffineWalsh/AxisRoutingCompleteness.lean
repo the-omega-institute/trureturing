@@ -6,6 +6,7 @@ namespace Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisRoutingCompleteness
 
 open _root_.D5.S3.Quantum.Algebra.AffineWalsh.FiniteAffine
 open _root_.D5.S3.Quantum.Algebra.AffineWalsh.AxisRoutingTerm
+open _root_.D5.S3.Quantum.Algebra.AffineWalsh.AxisTermLocality (exchangeFirstTwo)
 open _root_.D5.S3.Quantum.Algebra.AffineWalsh.AxisRoutingCompleteness
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
@@ -80,5 +81,66 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+private def exchangeActual : Realization evalSignature :=
+  realize evalSignature (fun _ p u => p.2.eval exchangeFirstTwo u)
+    (fun e => nomatch e)
+
+private abbrev exchangeArena : Arena where
+  signature := evalSignature
+  Law O := ∀ (n : Nat) (f : (Fin n → Affine) → Affine),
+    (∃ t : Term (Fin n), ∀ u, O.readout () ⟨n, t⟩ u = f u) ↔ ExchangeLocal f
+
+private theorem erased_exchange_fails : ¬ exchangeArena.Law erased := by
+  intro law
+  have hlocal : ExchangeLocal (fun _ : Fin 0 → Affine => constant (1, 0, 0)) :=
+    fun _ _ _ _ => rfl
+  obtain ⟨_, h⟩ := (law 0 (fun _ => constant (1, 0, 0))).mpr hlocal
+  exact (by decide : constant (0, 0, 0) ≠ constant (1, 0, 0)) (h Fin.elim0)
+
+private theorem exchange_depends : ObservationalDependence evalSignature exchangeActual := by
+  intro _
+  refine ⟨⟨1, .variable 0⟩, fun _ => constant (0, 0, 0), fun _ => constant (1, 0, 0), ?_⟩
+  exact (by decide : constant (0, 0, 0) ≠ constant (1, 0, 0))
+
+def exchangeFamily : Registration exchangeArena (type_of% @representable_iff_exchange_local) where
+  actual := exchangeActual
+  bridge := Iff.rfl
+  variation := ⟨@representable_iff_exchange_local, erased, erased_exchange_fails⟩
+  sensitivity := sensitivity exchangeArena.Law exchangeActual erased erased_exchange_fails
+  dependence := exchange_depends
+
+def exchangeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@representable_iff_exchange_local) (Realization evalSignature) Unit Unit where
+  unitName := .str ``representable_iff_exchange_local "audit"
+  realizationName := ``exchangeFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨exchangeArena⟩
+  objectArena := .source ⟨exchangeArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source exchangeArena ⟨exchangeFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize evalSignature (fun _ p u => p.2.eval exchangeFirstTwo u)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.AxisRoutingCompleteness
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "arg", "body", "body", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 end
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisRoutingCompleteness

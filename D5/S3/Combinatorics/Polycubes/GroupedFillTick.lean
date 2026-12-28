@@ -735,4 +735,8 @@ def fourSingletons (j : Fin 4) : Finset (Fin 4) := {j}
 theorem four_singletons_tick_two :
     rectangleTick 5 1 _ (listedRows fourSingletons) = some 7 := by decide +kernel
 
+namespace RectangleScore
+export D5.S3.Combinatorics.Polycubes.GroupedFillTick (rectangleBest_eq)
+end RectangleScore
+
 end D5.S3.Combinatorics.Polycubes.GroupedFillTick
