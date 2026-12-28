@@ -1,3 +1,16 @@
+/- GID: D5/S0/Certificates/Games/HidaFibonacciFibre
+   generality: I
+   mirror-B: D5/B/S0/Certificates/Games/HidaFibonacciFibre
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Hida's infinite Fibonacci code has a nondegenerate half-open segment as its fibre. -/
+
+/- result: proof_shape: content; escape_witness: exists_level_roots.
+   admission_basis: open-problem-resolution (#47918; Proved)
+   Direct frozen dependency: D5/S0/Certificates/Games/HidaAdditiveEuclidSurjectivityRefutation.Realizes
+     statement_id: sha256:6b215221ccca52da3f3865ed360890ec6ce775e78f2ae4a67251f05ae4ba809e. -/
+
 import D5.S0.Certificates.Games.HidaAdditiveEuclidSurjectivityRefutation
 import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Topology.MetricSpace.Contracting
@@ -17,13 +30,14 @@ of a contraction on bounded real sequences.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace HidaFibonacciPrefix
+namespace D5.S0.Certificates.Games.HidaFibonacciFibre
 
+open scoped BoundedContinuousFunction
 open D5.S0.Certificates.Games.HidaAdditiveEuclidSurjectivityRefutation (Realizes)
 
 /-- Inverting the five affine branches with digits `1, 1, 2, 3, 5` fixes each
 preceding coordinate in terms of `t` and `u`. -/
-theorem firstFiveBranches_iff (x₀ x₁ x₂ x₃ x₄ t u : ℝ) :
+private theorem firstFiveBranches_iff (x₀ x₁ x₂ x₃ x₄ t u : ℝ) :
     (x₂ = x₀ + x₁ - 1 ∧ x₃ = x₁ + x₂ - 1 ∧ x₄ = x₂ + 2 * x₃ - 1 ∧
       t = x₃ + 3 * x₄ - 1 ∧ u = x₄ + 5 * t - 1) ↔
     (x₀ = 14 - 90 * t + 17 * u ∧ x₁ = -7 + 53 * t - 10 * u ∧
@@ -40,35 +54,30 @@ theorem firstFiveBranches_iff (x₀ x₁ x₂ x₃ x₄ t u : ℝ) :
     rw [hx₀, hx₁, hx₂, hx₃, hx₄]
     exact ⟨by ring, by ring, by ring, by ring, by ring⟩
 
-/-- Given the branch equations and `0 < u ≤ 3/20`, the two affine inequalities
-are equivalent to the entire initial ordering, including the junction `u < t`. -/
-theorem initialOrdering_iff {x₀ x₁ x₂ x₃ x₄ t u : ℝ}
+/-- The affine bounds give the entire initial ordering, including the junction `u < t`. -/
+private theorem initialOrdering_of_bounds {x₀ x₁ x₂ x₃ x₄ t u : ℝ}
     (hu : 0 < u) (huMax : u ≤ 3 / 20)
     (hsteps : x₂ = x₀ + x₁ - 1 ∧ x₃ = x₁ + x₂ - 1 ∧ x₄ = x₂ + 2 * x₃ - 1 ∧
-      t = x₃ + 3 * x₄ - 1 ∧ u = x₄ + 5 * t - 1) :
-    (0 < u ∧ u < t ∧ t < x₄ ∧ x₄ < x₃ ∧ x₃ < x₂ ∧ x₂ < x₁ ∧ x₁ ≤ x₀ ∧ x₀ < 1) ↔
-      (13 < 90 * t - 17 * u ∧ 143 * t - 27 * u ≤ 21) := by
+      t = x₃ + 3 * x₄ - 1 ∧ u = x₄ + 5 * t - 1)
+    (hbounds : 13 < 90 * t - 17 * u ∧ 143 * t - 27 * u ≤ 21) :
+    0 < u ∧ u < t ∧ t < x₄ ∧ x₄ < x₃ ∧ x₃ < x₂ ∧ x₂ < x₁ ∧ x₁ ≤ x₀ ∧ x₀ < 1 := by
   obtain ⟨hx₀, hx₁, hx₂, hx₃, hx₄⟩ :=
     (firstFiveBranches_iff x₀ x₁ x₂ x₃ x₄ t u).mp hsteps
   rw [hx₀, hx₁, hx₂, hx₃, hx₄]
-  constructor
-  · rintro ⟨_, _, _, _, _, _, h₁₀, h₀⟩
-    exact ⟨by linarith only [h₀], by linarith only [h₁₀]⟩
-  · rintro ⟨hR, hS⟩
-    refine ⟨hu, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · linarith only [hR, huMax]
-    · linarith only [hS, huMax]
-    · linarith only [hR, huMax]
-    · linarith only [hS, huMax]
-    · linarith only [hR]
-    · linarith only [hS]
-    · linarith only [hR]
+  obtain ⟨hR, hS⟩ := hbounds
+  refine ⟨hu, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · linarith only [hR, huMax]
+  · linarith only [hS, huMax]
+  · linarith only [hR, huMax]
+  · linarith only [hS, huMax]
+  · linarith only [hR]
+  · linarith only [hS]
+  · linarith only [hR]
 
-/-- Every realized Fibonacci orbit has its entire tail from `x 5` in `(0, 1/5)`.
-The digit `8` at index `5` also bounds `x 6` by `3/20`. -/
-theorem tailBox_of_realizes {x : ℕ → ℝ}
+/-- Every realized Fibonacci orbit has its entire tail from `x 5` in `(0, 1/5)`. -/
+private theorem tailBox_of_realizes {x : ℕ → ℝ}
     (hx : Realizes (fun i => Nat.fib (i + 1)) x) :
-    (∀ j : ℕ, 0 < x (j + 5) ∧ x (j + 5) < 1 / 5) ∧ x 6 ≤ 3 / 20 := by
+    ∀ j : ℕ, 0 < x (j + 5) ∧ x (j + 5) < 1 / 5 := by
   unfold Realizes at hx
   obtain ⟨_, h₁₀, _, step⟩ := hx
   have h₀ := (step 0).2.2.1
@@ -76,35 +85,25 @@ theorem tailBox_of_realizes {x : ℕ → ℝ}
   have h₂ := (step 2).2.2.1
   have h₃ := (step 3).2.2.1
   have h₄ := (step 4).2.2.1
-  have h₅ := (step 5).2.2.1
-  norm_num at h₀ h₁ h₂ h₃ h₄ h₅
+  norm_num at h₀ h₁ h₂ h₃ h₄
   obtain ⟨hx₀, hx₁, _, _, _⟩ :=
     (firstFiveBranches_iff (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6)).mp
       ⟨h₀, h₁, h₂, h₃, h₄⟩
   have h₆₅ : x 6 < x 5 := (step 4).2.1
   have h116 : 116 * x 5 < 21 := by linarith only [hx₀, hx₁, h₁₀, h₆₅]
   have ht : x 5 < (1 / 5 : ℝ) := by linarith only [h116]
-  constructor
-  · intro j
-    induction j with
-    | zero => exact ⟨(step 3).1, ht⟩
-    | succ j ih =>
-      have next := step (j + 4)
-      exact ⟨next.1, next.2.1.trans ih.2⟩
-  · have h₇₅ : x 7 < x 5 := (step 5).2.1.trans h₆₅
-    linarith only [h₅, h₇₅]
+  intro j
+  induction j with
+  | zero => exact ⟨(step 3).1, ht⟩
+  | succ j ih =>
+    have next := step (j + 4)
+    exact ⟨next.1, next.2.1.trans ih.2⟩
 
-end HidaFibonacciPrefix
-
-namespace HidaFibonacciTail
-
-open scoped BoundedContinuousFunction
-
-abbrev Parameter := ↥(Set.Icc (0 : ℝ) (1 / 5))
-abbrev Sequences := ℕ →ᵇ Parameter
+private abbrev Parameter := ↥(Set.Icc (0 : ℝ) (1 / 5))
+private abbrev Sequences := ℕ →ᵇ Parameter
 
 /-- A real sequence in the closed tail box with the prescribed zeroth coordinate. -/
-def IsTail (t : ℝ) (z : ℕ → ℝ) : Prop :=
+private def IsTail (t : ℝ) (z : ℕ → ℝ) : Prop :=
   (∀ j : ℕ, z j ∈ Set.Icc (0 : ℝ) (1 / 5)) ∧ z 0 = t ∧
     ∀ j : ℕ, z (j + 1) = (1 - z j + z (j + 2)) / (Nat.fib (j + 6) : ℝ)
 
@@ -177,14 +176,14 @@ private theorem operator_contracts (t : Parameter) :
     exact mul_nonneg (by norm_num) dist_nonneg
   | succ j => exact successor_dist_le t t z w j
 
-local instance : CompleteSpace Parameter :=
+private local instance parameterComplete : CompleteSpace Parameter :=
   (isClosed_Icc : IsClosed (Set.Icc (0 : ℝ) (1 / 5))).isComplete.completeSpace_coe
 
-local instance : Nonempty Sequences :=
+private local instance sequencesNonempty : Nonempty Sequences :=
   ⟨BoundedContinuousFunction.const ℕ ⟨0, by constructor <;> norm_num⟩⟩
 
 /-- The fixed point of the tail update in the sup metric. -/
-noncomputable def tail (t : Parameter) : Sequences :=
+private noncomputable def tail (t : Parameter) : Sequences :=
   ContractingWith.fixedPoint (operator t) (operator_contracts t)
 
 private theorem tail_fixed (t : Parameter) : operator t (tail t) = tail t :=
@@ -193,12 +192,12 @@ private theorem tail_fixed (t : Parameter) : operator t (tail t) = tail t :=
 private theorem tail_zero (t : Parameter) : tail t 0 = t :=
   (congrArg (fun z : Sequences => z 0) (tail_fixed t)).symm
 
-theorem tail_isTail (t : Parameter) : IsTail (t : ℝ) (fun j => (tail t j : ℝ)) := by
+private theorem tail_isTail (t : Parameter) : IsTail (t : ℝ) (fun j => (tail t j : ℝ)) := by
   refine ⟨fun j => (tail t j).property, congrArg (fun p : Parameter => (p : ℝ)) (tail_zero t), ?_⟩
   intro j
   exact (congrArg (fun z : Sequences => (z (j + 1) : ℝ)) (tail_fixed t)).symm
 
-theorem eq_tail_of_isTail (t : Parameter) {z : ℕ → ℝ} (hz : IsTail (t : ℝ) z) :
+private theorem eq_tail_of_isTail (t : Parameter) {z : ℕ → ℝ} (hz : IsTail (t : ℝ) z) :
     z = fun j => (tail t j : ℝ) := by
   let w : Sequences := sequenceOf (fun j => ⟨z j, hz.1 j⟩)
   have hw : Function.IsFixedPt (operator t) w := by
@@ -217,12 +216,12 @@ theorem eq_tail_of_isTail (t : Parameter) {z : ℕ → ℝ} (hz : IsTail (t : �
   exact congrArg (fun f : Sequences => fun j => (f j : ℝ)) h
 
 /-- Every parameter in the closed interval has exactly one real tail in the box. -/
-theorem existsUnique_tail {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) (1 / 5)) :
+private theorem existsUnique_tail {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) (1 / 5)) :
     ∃! z : ℕ → ℝ, IsTail t z := by
   let b : Parameter := ⟨t, ht⟩
   exact ⟨(fun j => (tail b j : ℝ)), tail_isTail b, fun _ hz => eq_tail_of_isTail b hz⟩
 
-theorem tail_succ_bounds (t : Parameter) (j : ℕ) :
+private theorem tail_succ_bounds (t : Parameter) (j : ℕ) :
     (4 / 5 : ℝ) / (Nat.fib (j + 6) : ℝ) ≤ (tail t (j + 1) : ℝ) ∧
       (tail t (j + 1) : ℝ) ≤ (6 / 5 : ℝ) / (Nat.fib (j + 6) : ℝ) := by
   have h := tail_isTail t
@@ -235,13 +234,13 @@ theorem tail_succ_bounds (t : Parameter) (j : ℕ) :
   · apply (div_le_div_iff_of_pos_right (digit_pos j)).mpr
     linarith only [(h.1 j).1, (h.1 (j + 2)).2]
 
-theorem tail_one_bounds (t : Parameter) : 0 < (tail t 1 : ℝ) ∧ (tail t 1 : ℝ) ≤ 3 / 20 := by
+private theorem tail_one_bounds (t : Parameter) : 0 < (tail t 1 : ℝ) ∧ (tail t 1 : ℝ) ≤ 3 / 20 := by
   have h := tail_succ_bounds t 0
   norm_num at h
   exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
 
 /-- The full tail preserves parameter distance in the sup metric. -/
-theorem dist_tail_eq (s t : Parameter) : dist (tail s) (tail t) = dist s t := by
+private theorem dist_tail_eq (s t : Parameter) : dist (tail s) (tail t) = dist s t := by
   have h₀ : dist (tail s 0) (tail t 0) = dist s t := by rw [tail_zero s, tail_zero t]
   have hmax : dist (tail s) (tail t) ≤
       max (dist s t) ((1 / 4 : ℝ) * dist (tail s) (tail t)) := by
@@ -260,10 +259,7 @@ theorem dist_tail_eq (s t : Parameter) : dist (tail s) (tail t) = dist s t := by
   · rw [← h₀]
     exact BoundedContinuousFunction.dist_coe_le_dist 0
 
-theorem tail_lipschitz : LipschitzWith 1 tail :=
-  LipschitzWith.mk_one fun s t => (dist_tail_eq s t).le
-
-theorem tail_apply_lipschitz (s t : Parameter) (j : ℕ) :
+private theorem tail_apply_lipschitz (s t : Parameter) (j : ℕ) :
     |(tail s j : ℝ) - (tail t j : ℝ)| ≤ |(s : ℝ) - (t : ℝ)| := by
   have h := BoundedContinuousFunction.dist_coe_le_dist (f := tail s) (g := tail t) j
   rw [dist_tail_eq] at h
@@ -271,7 +267,7 @@ theorem tail_apply_lipschitz (s t : Parameter) (j : ℕ) :
   simpa only [Real.dist_eq] using h
 
 /-- Taking a convex combination of parameters takes the same combination of all tail entries. -/
-theorem tail_affine (s t b : Parameter) {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1)
+private theorem tail_affine (s t b : Parameter) {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1)
     (hb : (b : ℝ) = (1 - r) * (s : ℝ) + r * (t : ℝ)) (j : ℕ) :
     (tail b j : ℝ) = (1 - r) * (tail s j : ℝ) + r * (tail t j : ℝ) := by
   let z : ℕ → ℝ := fun k => (1 - r) * (tail s k : ℝ) + r * (tail t k : ℝ)
@@ -309,7 +305,7 @@ theorem tail_affine (s t b : Parameter) {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r �
   exact congrFun (eq_tail_of_isTail b hz).symm j
 
 /-- Each coordinate, in particular `u(t) = z_1(t)`, has an affine formula on the interval. -/
-theorem tail_exists_affine (j : ℕ) :
+private theorem tail_exists_affine (j : ℕ) :
     ∃ c m : ℝ, |m| ≤ 1 ∧ ∀ t : Parameter, (tail t j : ℝ) = c + m * (t : ℝ) := by
   let left : Parameter := ⟨0, by constructor <;> norm_num⟩
   let right : Parameter := ⟨1 / 5, by constructor <;> norm_num⟩
@@ -333,7 +329,7 @@ theorem tail_exists_affine (j : ℕ) :
       _ = c + (5 * (e - c)) * (t : ℝ) := by ring
 
 /-- Every successor coordinate is positive, and the tail strictly decreases from `z₁`. -/
-theorem tail_succ_pos_and_decreases (t : Parameter) (j : ℕ) :
+private theorem tail_succ_pos_and_decreases (t : Parameter) (j : ℕ) :
     0 < (tail t (j + 1) : ℝ) ∧ (tail t (j + 2) : ℝ) < (tail t (j + 1) : ℝ) := by
   have hprev : Nat.fib (j + 4) < Nat.fib (j + 5) := Nat.fib_lt_fib_succ (by omega)
   have h₆ : Nat.fib (j + 6) = Nat.fib (j + 4) + Nat.fib (j + 5) :=
@@ -352,7 +348,7 @@ theorem tail_succ_pos_and_decreases (t : Parameter) (j : ℕ) :
   linarith only [hgrowth']
 
 /-- The two level roots of the prefix inequalities bound precisely the admissible parameters. -/
-theorem exists_level_roots :
+private theorem exists_level_roots :
     ∃ α β : Parameter,
       0 < (α : ℝ) ∧ (α : ℝ) < 1 / 6 ∧ (1 / 6 : ℝ) < β ∧ (β : ℝ) < 1 / 5 ∧
       90 * (α : ℝ) - 17 * (tail α 1 : ℝ) = 13 ∧
@@ -419,9 +415,6 @@ theorem exists_level_roots :
       ← (mul_le_mul_iff_left₀ hB : (t : ℝ) * B ≤ b * B ↔ (t : ℝ) ≤ b), ha, hb]
     constructor <;> intro h <;> exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
 
-open D5.S0.Certificates.Games.HidaAdditiveEuclidSurjectivityRefutation (Realizes)
-open HidaFibonacciPrefix (firstFiveBranches_iff initialOrdering_iff tailBox_of_realizes)
-
 private noncomputable def orbit (t : Parameter) : ℕ → ℝ
   | 0 => 14 - 90 * (t : ℝ) + 17 * (tail t 1 : ℝ)
   | 1 => -7 + 53 * (t : ℝ) - 10 * (tail t 1 : ℝ)
@@ -435,7 +428,7 @@ private theorem orbit_eq_of_realizes {x : ℕ → ℝ}
     ∃ t : Parameter, x = orbit t ∧
       13 < 90 * (t : ℝ) - 17 * (tail t 1 : ℝ) ∧
       143 * (t : ℝ) - 27 * (tail t 1 : ℝ) ≤ 21 := by
-  have hbox := (tailBox_of_realizes hx).1
+  have hbox := tailBox_of_realizes hx
   let t : Parameter := ⟨x 5, ⟨(hbox 0).1.le, (hbox 0).2.le⟩⟩
   obtain ⟨_, h₁₀, h₀, step⟩ := hx
   have hz : IsTail (t : ℝ) (fun j => x (j + 5)) := by
@@ -488,7 +481,7 @@ private theorem realizes_orbit (t : Parameter)
     exact ⟨rfl, rfl, rfl, rfl, rfl⟩
   have hu : 0 < x 6 ∧ x 6 ≤ 3 / 20 := tail_one_bounds t
   obtain ⟨h₆, h₆₅, h₅₄, h₄₃, h₃₂, h₂₁, h₁₀, h₀⟩ :=
-    (initialOrdering_iff hu.1 hu.2 hbranches).mpr (by simpa only [hx₅, hx₆] using h)
+    initialOrdering_of_bounds hu.1 hu.2 hbranches (by simpa only [hx₅, hx₆] using h)
   obtain ⟨e₀, e₁, e₂, e₃, e₄⟩ := hbranches
   have h₅ := h₆.trans h₆₅
   have h₄ := h₅.trans h₅₄
@@ -534,19 +527,25 @@ private theorem realizes_orbit (t : Parameter)
 
 /-- Hida's positive Fibonacci fibre is the nondegenerate half-open segment whose
 excluded end has `x₀ = 1` and whose included end has `x₀ = x₁`. The two ends
-are obtained by evaluating the explicit starting pair at the two level roots. -/
-theorem fibonacci_fibre :
-    ∃ α β : Parameter,
-      let p : Parameter → ℝ × ℝ := fun t =>
-        (14 - 90 * (t : ℝ) + 17 * (tail t 1 : ℝ), -7 + 53 * (t : ℝ) - 10 * (tail t 1 : ℝ))
-      0 < (α : ℝ) ∧ (α : ℝ) < 1 / 6 ∧ (1 / 6 : ℝ) < β ∧ (β : ℝ) < 1 / 5 ∧
-      90 * (α : ℝ) - 17 * (tail α 1 : ℝ) = 13 ∧
-      143 * (β : ℝ) - 27 * (tail β 1 : ℝ) = 21 ∧
-      (p α).1 = 1 ∧ (p β).1 = (p β).2 ∧ (p β).1 < (p α).1 ∧
+are the explicit starting pairs at the two level roots, with `uα` and `uβ`
+given by the first successor coordinates of their unique boxed tails. -/
+theorem result :
+    ∃ (α β uα uβ : ℝ) (pα pβ : ℝ × ℝ),
+      let boxedTail (t : ℝ) (z : ℕ → ℝ) : Prop :=
+        (∀ j : ℕ, z j ∈ Set.Icc (0 : ℝ) (1 / 5)) ∧ z 0 = t ∧
+          ∀ j : ℕ, z (j + 1) = (1 - z j + z (j + 2)) / (Nat.fib (j + 6) : ℝ)
+      0 < α ∧ α < 1 / 6 ∧ 1 / 6 < β ∧ β < 1 / 5 ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) (1 / 5), ∃! z : ℕ → ℝ, boxedTail t z) ∧
+      (∀ z : ℕ → ℝ, boxedTail α z → z 1 = uα) ∧
+      (∀ z : ℕ → ℝ, boxedTail β z → z 1 = uβ) ∧
+      90 * α - 17 * uα = 13 ∧ 143 * β - 27 * uβ = 21 ∧
+      pα = (14 - 90 * α + 17 * uα, -7 + 53 * α - 10 * uα) ∧
+      pβ = (14 - 90 * β + 17 * uβ, -7 + 53 * β - 10 * uβ) ∧
+      pα.1 = 1 ∧ pβ.1 = pβ.2 ∧ pβ.1 < pα.1 ∧
       ∀ q : ℝ × ℝ,
         (∃ x : ℕ → ℝ, Realizes (fun i => Nat.fib (i + 1)) x ∧ (x 0, x 1) = q) ↔
         ∃ r ∈ Set.Ioc (0 : ℝ) 1,
-          q = ((1 - r) * (p α).1 + r * (p β).1, (1 - r) * (p α).2 + r * (p β).2) := by
+          q = ((1 - r) * pα.1 + r * pβ.1, (1 - r) * pα.2 + r * pβ.2) := by
   obtain ⟨α, β, ha₀, haMid, hMidb, hbMax, hR, hS, hroots⟩ := exists_level_roots
   let p (t : Parameter) : ℝ × ℝ := (orbit t 0, orbit t 1)
   let segmentPoint (r : ℝ) : ℝ × ℝ :=
@@ -570,7 +569,18 @@ theorem fibonacci_fibre :
       (ht : (t : ℝ) = (1 - r) * (α : ℝ) + r * (β : ℝ)) : p t = segmentPoint r := by
     have hu := tail_affine α β t hr₀ hr₁ ht 1
     apply Prod.ext <;> simp only [p, segmentPoint, orbit, hu, ht] <;> ring
-  refine ⟨α, β, ha₀, haMid, hMidb, hbMax, hR, hS, hα, hβ, first_decreases α β hab, ?_⟩
+  refine ⟨(α : ℝ), (β : ℝ), (tail α 1 : ℝ), (tail β 1 : ℝ), p α, p β,
+    ha₀, haMid, hMidb, hbMax, ?_, ?_, ?_, hR, hS, rfl, rfl, hα, hβ,
+    first_decreases α β hab, ?_⟩
+  · intro t ht
+    change ∃! z : ℕ → ℝ, IsTail t z
+    exact existsUnique_tail ht
+  · intro z hz
+    change IsTail (α : ℝ) z at hz
+    exact congrFun (eq_tail_of_isTail α hz) 1
+  · intro z hz
+    change IsTail (β : ℝ) z at hz
+    exact congrFun (eq_tail_of_isTail β hz) 1
   intro q
   change (∃ x : ℕ → ℝ, Realizes (fun i => Nat.fib (i + 1)) x ∧ (x 0, x 1) = q) ↔
     ∃ r ∈ Set.Ioc (0 : ℝ) 1, q = segmentPoint r
@@ -600,4 +610,4 @@ theorem fibonacci_fibre :
     exact ⟨orbit t, realizes_orbit t ((hroots t).mpr ⟨hlower, hupper⟩),
       interpolate t r hr₀.le hr₁ rfl⟩
 
-end HidaFibonacciTail
+end D5.S0.Certificates.Games.HidaFibonacciFibre
