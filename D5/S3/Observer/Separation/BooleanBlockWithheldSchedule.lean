@@ -507,7 +507,7 @@ private theorem unique_nearest (v : J → Bool) (hv : v ≠ d.label)
     (ht : t.predict = fill (fun _ => d.label) d.u v) (hn : Nearest d.start t) :
     t = d.target v := by
   rw [← d.equations.target_predict] at ht
-  exact (d.target_nearest v hv heven t ht).2 (hn _ ht.symm)
+  exact (target_nearest d v hv heven t ht).2 (hn _ ht.symm)
 
 omit [Fintype I] [DecidableEq I] in
 private theorem all_ne_unit (h : Fintype.card J ≠ 1) :
@@ -754,7 +754,7 @@ private theorem achieve_partial (heven : ∀ i, Even (Fintype.card (X i))) :
   · subst v
     obtain ⟨r, p, hu, _⟩ := d.const_displayed _ (Fintype.card_pos_iff.mpr ⟨d.unitBit⟩)
     exact ⟨_, r, d.equations.constant_predict, d.equations.constant_nearest, p, hu, trivial⟩
-  have hn : Nearest d.start (d.target v) := fun r hr => (d.target_nearest v hv heven r hr).1
+  have hn : Nearest d.start (d.target v) := fun r hr => (target_nearest d v hv heven r hr).1
   by_cases hs : Fintype.card J = 1
   · have eq := d.equations.eq_zero_of_not_unit hs v hv
     subst v
@@ -777,7 +777,7 @@ private theorem achieve_displayed (heven : ∀ i, Even (Fintype.card (X i))) :
   · subst v
     obtain ⟨r, p, hu, hq⟩ := d.const_displayed (Fintype.card J + 1) (by omega)
     exact ⟨_, r, d.equations.constant_predict, d.equations.constant_nearest, p, hu, d.displayed_first hq _⟩
-  have hn : Nearest d.start (d.target v) := fun r hr => (d.target_nearest v hv heven r hr).1
+  have hn : Nearest d.start (d.target v) := fun r hr => (target_nearest d v hv heven r hr).1
   by_cases hs : Fintype.card J = 1
   · have eq := d.equations.eq_zero_of_not_unit hs v hv
     subst v
@@ -874,7 +874,7 @@ private theorem achieve_full (heven : ∀ i, Even (Fintype.card (X i))) :
           d.constantTarget :=
         d.pad_first (n := 1) p d.card_out_pos (d.const_at _)
       exact hp.append (idle_every _ _)
-  have hn : Nearest d.start (d.target v) := fun r hr => (d.target_nearest v hv heven r hr).1
+  have hn : Nearest d.start (d.target v) := fun r hr => (target_nearest d v hv heven r hr).1
   refine ⟨d.target v, d.target v, d.equations.target_predict v, hn, ?_, d.target_at_hole v, rfl⟩
   unfold fullSchedule
   split

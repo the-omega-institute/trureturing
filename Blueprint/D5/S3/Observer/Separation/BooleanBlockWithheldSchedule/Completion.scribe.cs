@@ -11,7 +11,7 @@ internal sealed class CompletionDocument : IScribeDocumentDefinition
         H("Nearest realizations of the single-hole completions"),
         Blocks(
             Describe.Lean(DescribeId.Create("nearest-withheld-completion"),
-                DeclarationHandle.Create(Owner + "Model.target_nearest"), H("The nearest orientation of each nonconstant completion"),
+                DeclarationHandle.Create(Owner + "target_nearest"), H("The nearest orientation of each nonconstant completion"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Each initial hidden table uses both bits equally often, and the omitted input uses the all-true address. The displayed label is a fixed unit vector. The initial outer table is that vector off the omitted address, with one further zero address in the singleton-output case.")),

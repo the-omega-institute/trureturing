@@ -440,41 +440,6 @@ private theorem target_of_code (v : J → Bool) (hv : v ≠ d.label)
   cases r
   exact congrArg₂ Tables.mk hh ho
 
-/-- A nonconstant completion has a unique nearest realization. -/
-theorem target_nearest (v : J → Bool) (hv : v ≠ d.label)
-    (heven : ∀ i, Even (Fintype.card (X i))) (r : Tables I X J)
-    (hr : r.predict = (d.target v).predict) :
-    rowDistance d.start (d.target v) ≤ rowDistance d.start r ∧
-      (rowDistance d.start r ≤ rowDistance d.start (d.target v) → r = d.target v) := by
-  have hout : d.outputCost (d.target v) ≤ d.outputCost r := by
-    have ht := d.output_spike (d.target v) v top (fun _ => rfl)
-    have hs := d.output_spike r v (code r d.u) (d.output_of_target v hv r hr)
-    rw [d.initial_top, d.weight_unit] at ht
-    rcases (show d.initialOutput (code r d.u) = zeroOutput J ∨
-        d.initialOutput (code r d.u) = d.label by
-          unfold initialOutput
-          split <;> simp) with h | h
-    · rw [h, d.weight_unit] at hs
-      omega
-    · rw [h, hammingDist_self] at hs
-      have ht' := hammingDist_triangle (zeroOutput J) d.label v
-      rw [d.weight_unit] at ht'
-      omega
-  have hsplit : (∑ i, hammingDist (d.start.hidden i) (r.hidden i)) =
-      d.repairs.card + ∑ i, if r.hidden i (d.u i) = true then 0 else 2 := by
-    simp only [d.hidden_count r _ (d.split_for_target v hv r hr _) (heven _), Finset.sum_add_distrib]
-    rw [← d.repairs_card]
-  rw [d.distance_split, d.distance_split, d.hidden_target_cost v heven, hsplit]
-  refine ⟨by omega, fun h => ?_⟩
-  have hs : (∑ i, if r.hidden i (d.u i) = true then 0 else 2) = 0 := by omega
-  have hu (i : I) : r.hidden i (d.u i) = true := by
-    by_contra h
-    have hle := Finset.single_le_sum (f := fun i => if r.hidden i (d.u i) = true then 0 else 2)
-      (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-    rw [hs, ite_eq_right h] at hle
-    omega
-  exact d.target_of_code v hv r hr (funext hu)
-
 private theorem constant_nearest : Nearest d.start d.constantTarget := by
   intro r hr
   rw [d.distance_split, d.distance_split, d.constant_outputCost]
@@ -590,5 +555,41 @@ noncomputable def ofSizes [Nonempty I] [Nonempty J]
 end
 
 end Model
+
+/-- A nonconstant completion has a unique nearest realization. -/
+theorem target_nearest (d : Model I X J) (v : J → Bool) (hv : v ≠ d.label)
+    (heven : ∀ i, Even (Fintype.card (X i))) (r : Tables I X J)
+    (hr : r.predict = (d.target v).predict) :
+    rowDistance d.start (d.target v) ≤ rowDistance d.start r ∧
+      (rowDistance d.start r ≤ rowDistance d.start (d.target v) → r = d.target v) := by
+  have hout : d.outputCost (d.target v) ≤ d.outputCost r := by
+    have ht := d.output_spike (d.target v) v Model.top (fun _ => rfl)
+    have hs := d.output_spike r v (code r d.u) (d.output_of_target v hv r hr)
+    rw [d.initial_top, d.weight_unit] at ht
+    rcases (show d.initialOutput (code r d.u) = zeroOutput J ∨
+        d.initialOutput (code r d.u) = d.label by
+          unfold Model.initialOutput
+          split <;> simp) with h | h
+    · rw [h, d.weight_unit] at hs
+      omega
+    · rw [h, hammingDist_self] at hs
+      have ht' := hammingDist_triangle (zeroOutput J) d.label v
+      rw [d.weight_unit] at ht'
+      omega
+  have hsplit : (∑ i, hammingDist (d.start.hidden i) (r.hidden i)) =
+      d.repairs.card + ∑ i, if r.hidden i (d.u i) = true then 0 else 2 := by
+    simp only [d.hidden_count r _ (d.split_for_target v hv r hr _) (heven _), Finset.sum_add_distrib]
+    rw [← d.repairs_card]
+  rw [d.distance_split, d.distance_split, d.hidden_target_cost v heven, hsplit]
+  refine ⟨by omega, fun h => ?_⟩
+  have hs : (∑ i, if r.hidden i (d.u i) = true then 0 else 2) = 0 := by omega
+  have hu (i : I) : r.hidden i (d.u i) = true := by
+    by_contra h
+    have hle := Finset.single_le_sum (f := fun i => if r.hidden i (d.u i) = true then 0 else 2)
+      (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+    rw [hs, ite_eq_right h] at hle
+    omega
+  exact d.target_of_code v hv r hr (funext hu)
+
 
 end D5.S3.Observer.Separation.BooleanBlockWithheldSchedule.Completion
