@@ -19,7 +19,7 @@ internal sealed class HiddenQueueScheduleDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("sparse-binary-recovery"),
                 DeclarationHandle.Create(Owner + "sparse_recovery_iff"), H("Sparse binary initial queues"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Use the two-element field and fix the initial queue length L, the initial rows and frames, and a limit of b ones in the entire initial queue. The chosen rows are recoverable from the full final state for every admissible initial queue precisely when each truth-table difference that changes a chosen row and has zero visit parity sums has more than twice b nonzero visits, counting each occurrence.")),
+                Blocks(Paragraph(Text("Use the two-element field. Fix the initial queue length L at least as large as the number of visits, the initial rows and frames, and a limit of b ones in the entire initial queue. The chosen rows are recoverable from the full final state for every admissible initial queue precisely when each truth-table difference that changes a chosen row and has zero visit parity sums has more than twice b nonzero visits, counting each occurrence.")),
                     Paragraph(Text("For a collision, the difference along the schedule is the coordinatewise sum of the two incoming prefixes. Conversely, a difference with at most twice b nonzero visits can split its support into two prefixes with at most b ones each. Give them a common zero suffix to obtain an admissible collision."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("binary-single-row-recovery"),
