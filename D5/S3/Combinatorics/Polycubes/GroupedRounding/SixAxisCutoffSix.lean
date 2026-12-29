@@ -9,7 +9,6 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SortedCoverCutoff
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison
-import Batteries.Tactic.OpenPrivate
 /-! The six-axis one-exception cutoff follows from two endpoint progressions. -/
 
 set_option autoImplicit false
@@ -19,11 +18,9 @@ open MembershipParityFill IntervalRowFiber IntervalGroupedScore GroupedFillTick
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
 
-open private weighted_sum_le_of_prefix_dominance upsets list_coverage from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison
-open private pop6 realBounds gridBounds gap_of_scores slopeIntercept points priceAt sides
-  pairLines selectedLine selected_prices_sound priceLines endpointCheck progression progression_sound from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic
+open GroupedRounding.FiveAxisFirstOddComparison.PrefixSearch
+open GroupedRounding.SixAxisEndpointArithmetic.Certificate
+open GroupedRounding.SixAxisAbsolutePairOptima (intAbsolute)
 
 private def decode (mask : ℕ) : Finset (Fin 6) :=
   univ.filter fun i => mask.testBit i.val
@@ -502,19 +499,16 @@ private theorem real_score (size r l n h m : ℤ)
         · linarith [show (m : ℝ) ≤ 2 * (h + size * r) by exact_mod_cast p₂]
         · linarith [show (m : ℝ) ≤ l + h by exact_mod_cast p₃]
 
-private def integerScore (size cap l n h : ℤ) : ℤ :=
-  min (n / 2) (min ((l - size) / 2) (min ((h + size) / 2 + cap) (((l - size) / 2 + (h + size) / 2) / 2)))
-
 private theorem integer_score_iff (size cap l n h z : ℤ) :
-    z ≤ integerScore size cap l n h ↔ ∀ i, 2 * z ≤ gridBounds size cap l n h i := by
-  simp [integerScore, gridBounds, Fin.forall_fin_succ]
+    z ≤ intAbsolute l n h size cap ↔ ∀ i, 2 * z ≤ gridBounds size cap l n h i := by
+  simp [intAbsolute, gridBounds, Fin.forall_fin_succ]
   omega
 
 private theorem grid_score (size cap : ℤ) (l n h : Fin 2 → ℤ) (z : ℤ)
     (greatest : IsGreatest {z : ℤ | ∃ e, ∀ i, 2 * z ≤ gridBounds size cap (l e) (n e) (h e) i} z) :
-    max (integerScore size cap (l 0) (n 0) (h 0))
-        (integerScore size cap (l 1) (n 1) (h 1)) = z := by
-  have bound (e : Fin 2) : integerScore size cap (l e) (n e) (h e) ≤ z :=
+    max (intAbsolute (l 0) (n 0) (h 0) size cap)
+        (intAbsolute (l 1) (n 1) (h 1) size cap) = z := by
+  have bound (e : Fin 2) : intAbsolute (l e) (n e) (h e) size cap ≤ z :=
     greatest.2 ⟨e, (integer_score_iff ..).mp le_rfl⟩
   apply le_antisymm (max_le (bound 0) (bound 1))
   obtain ⟨e, ok⟩ := greatest.1
@@ -667,8 +661,8 @@ private theorem checked_optima_to_floorGap {m : ℕ} (M : Finset (Finset (Fin 6)
   dsimp only [Option.getD]
   simp only [lg', ng', hg', ← sizeEq, capEq]
   change ⌊((real : ℝ) / 2 - ((2 * max
-    (integerScore size (size * (radius / 2 : ℕ)) (gr 0 0) (gr 0 1) (gr 0 2))
-    (integerScore size (size * (radius / 2 : ℕ)) (gr 1 0) (gr 1 1) (gr 1 2)) : ℤ) : ℝ)) / 2⌋ = _
+    (intAbsolute (gr 0 0) (gr 0 1) (gr 0 2) size (size * (radius / 2 : ℕ)))
+    (intAbsolute (gr 1 0) (gr 1 1) (gr 1 2) size (size * (radius / 2 : ℕ))) : ℤ) : ℝ)) / 2⌋ = _
   rw [eq, gap_of_scores]
 
 open GroupedRounding.SortedCoverCutoff
@@ -855,7 +849,7 @@ private theorem batches_pass (i : Fin 19) : batch i.val = true := by
   · exact batch_18
 
 /-- On six bilateral axes, a uniform cutoff of six gives period four under
-the one - exception hypotheses, for every exact physical cover. -/
+the one-exception hypotheses, for every exact physical cover. -/
 theorem six_axis_cutoff_six : PhysicalCutoff 6 6 := by
   apply cutoff_of_inventory
   have passed := all_of_chunks certificateData valid 64 19 remainder_empty

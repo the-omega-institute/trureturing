@@ -470,4 +470,10 @@ private theorem progression_sound (rows : List ℕ) (axis exceptional initial st
     real, grid, size, Fin.val_zero, Fin.val_one, Nat.zero_add,
     show ((2 : Fin 3) : ℕ) = 2 by decide, show 1 + 1 = 2 by decide] using checked
 
+namespace Certificate
+export D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic
+  (pop6 realBounds gridBounds gap_of_scores slopeIntercept points priceAt sides pairLines
+    selectedLine selected_prices_sound priceLines endpointCheck progression progression_sound)
+end Certificate
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic
