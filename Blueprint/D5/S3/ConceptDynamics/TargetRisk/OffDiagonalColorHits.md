@@ -28,7 +28,7 @@ Lean statement: `D5/S3/ConceptDynamics/TargetRisk/OffDiagonalColorHits.summary_o
 
 *Commentary.*
 
-The optimum is the number of allowed first positions times the largest allowed second-color multiplicity. Subtract that multiplicity exactly when all maximizing colors are allowed first and they all have the same summary. The formula includes empty legal sets whenever a decoder exists. When no allowed second color occurs, the optimum is zero.
+The optimum is the number of allowed first positions times the largest allowed second-color multiplicity. Subtract that multiplicity exactly when all maximizing colors are allowed first and they all have the same summary. Whenever a decoder exists, the formula includes empty legal sets and gives an attained zero if no allowed second color occurs.
 
 **Theorem 1.3 (Loss relative to the first color).**
 
