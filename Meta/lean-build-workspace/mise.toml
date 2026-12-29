@@ -1,20 +1,20 @@
-# Source 310444e32baa90337cdf8fe900d5c562dd721826
+# Source 1dd1368b5113f7c990177e7be35c3371b225f10b
 [tools."http:trureturing-compiled-judge-runtime"]
-version = "0.1.0-alpha.66.pr.839.from.451"
+version = "0.1.0-alpha.1.pr.1114"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.66.pr.839.from.451/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
-checksum = "sha256:ec74eaf7ab09b2f83a39e58e329e1d60f8a781b58b6ef1152bfac318945b1dc6"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-runtime-v0.1.0-alpha.1.pr.1114/lake-linux-aarch64.tar.gz"
+checksum = "sha256:a73e134fdb98cefc1eb186148229b9dac360987c8bbaf3797a8cc1b5e09b9261"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.66.pr.839.from.451/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
-checksum = "sha256:51a9680ca0c15ad80e325685eefd080eabaaf9cd899292cf5f13d782a153b0f0"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-runtime-v0.1.0-alpha.1.pr.1114/lake-linux-x86_64.tar.gz"
+checksum = "sha256:f2dfd283e42a79032162686ce586df2693b157ebb8610c37729efa3189569c8c"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.66.pr.839.from.451/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
-checksum = "sha256:364a9bf6682fa3cdfb8a479a2dade6ce10d462c2939197fdfd8be648e23dc939"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-runtime-v0.1.0-alpha.1.pr.1114/lake-macos-aarch64.tar.gz"
+checksum = "sha256:59ce5767a7de563a019ca1615bef4755d907d7c1c730b20d40c7ead8d641ee94"
 
 # Source c03e2f63e8bafd2ca886a37946da85648ed5960a
 [tools."http:trureturing-lake-build-plan"]
