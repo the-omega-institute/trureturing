@@ -19,7 +19,7 @@ internal sealed class OffDiagonalColorHitsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("off-diagonal-color-hits-summary"),
                 DeclarationHandle.Create(Owner + "summary_optimum"), H("Exact optimum for a summary"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The optimum is the number of allowed first positions times the largest allowed second-color multiplicity. Subtract that multiplicity exactly when all maximizing colors are allowed first and they all have the same summary. The formula includes empty legal sets whenever a decoder exists. When no allowed second color occurs, the optimum is zero."))),
+                Blocks(Paragraph(Text("The optimum is the number of allowed first positions times the largest allowed second-color multiplicity. Subtract that multiplicity exactly when all maximizing colors are allowed first and they all have the same summary. Whenever a decoder exists, the formula includes empty legal sets and gives an attained zero if no allowed second color occurs."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("off-diagonal-color-hits-loss"),
                 DeclarationHandle.Create(Owner + "hit_loss"), H("Loss relative to the first color"),
