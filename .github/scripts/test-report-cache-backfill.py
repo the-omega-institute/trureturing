@@ -1,5 +1,6 @@
 """Exercise protected report cache backfill after compiler interruption."""
 
+from functools import partial
 from importlib import import_module
 import hashlib
 from http.client import RemoteDisconnected
@@ -15,6 +16,7 @@ from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
 import report_cache_backfill as job
+from lean_module_cache import shard_fingerprint
 
 
 class ReportCheckoutTests(unittest.TestCase):
@@ -127,6 +129,7 @@ class BackfillTests(unittest.TestCase):
         self.migrate = self.enterContext(patch.object(job, "migrate_legacy_reports"))
 
     def test_older_source_recovery_preserves_the_newer_shared_catalog_and_is_idempotent(self):
+        self.enterContext(patch("restore_report_progress.report_fingerprint", partial(shard_fingerprint, kind="report")))
         units = job.progress.report_units
         older, newer = self.source, "d" * 40
         mathlib = "c" * 40
@@ -387,6 +390,7 @@ class UnitBackfillTests(unittest.TestCase):
         self.assertEqual(remote.download.call_count, 2)
 
     def test_backfill_assembles_one_complete_unit_from_two_final_shards(self):
+        self.enterContext(patch("restore_report_progress.report_fingerprint", partial(shard_fingerprint, kind="report")))
         from pathlib import Path
         from unittest.mock import Mock
         source = "a" * 40
@@ -619,6 +623,7 @@ globalThis.fetch = async (url, options) => {
 
 class InheritedUnitTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch("restore_report_progress.report_fingerprint", partial(shard_fingerprint, kind="report")))
         self.source, self.origin, self.mathlib = ("a" * 40, "b" * 40, "c" * 40)
         self.tag = "lean-modules-" + self.origin
         self.key, self.other = ("1" * 64, "2" * 64)

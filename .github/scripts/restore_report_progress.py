@@ -13,7 +13,6 @@ import sys
 import tempfile
 import time
 import zlib
-import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,7 +27,7 @@ from lean_cache_release import remaining
 import lean_module_cache as transport
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, restore as restore_scoped,
-    shard_fingerprint, validate_report_pair,
+    validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
 import lean_module_shards
@@ -127,13 +126,12 @@ def matching_groups(layout, source, mathlib, wanted, targets):
 
 
 def report_fingerprint(mathlib, targets, members):
-    if runtime := os.environ.get("TRURETURING_REPORT_FINGERPRINT"):
-        request = [mathlib, [(name, targets[name]["key"]) for name in members]]
-        result = _archive_checks(runtime)("report-fingerprint", request)
-        if not isinstance(result, str) or not valid_digest(result):
-            raise ValueError("invalid report fingerprint inputs")
-        return result
-    return shard_fingerprint(mathlib, targets, members, kind="report")
+    runtime = os.environ.get("TRURETURING_REPORT_FINGERPRINT") or _standalone_facts_reader()
+    request = [mathlib, [(name, targets[name]["key"]) for name in members]]
+    result = _archive_checks(runtime)("report-fingerprint", request)
+    if not isinstance(result, str) or not valid_digest(result):
+        raise ValueError("invalid report fingerprint inputs")
+    return result
 
 
 def report_candidates(remote, plan):
@@ -171,26 +169,15 @@ def _report_addresses(candidates):
 
 def _verify_report_source(root, archive, name, module):
     """Retain the Inspector's source and provenance checks independently of Lake traces."""
-    if runtime := os.environ.get("TRURETURING_REPORT_SOURCE"):
-        request = [str(root.absolute()), str(archive.absolute()), name, module.source.as_posix(), module.report_utility]
-        if _archive_checks(runtime)("report-source", request) is not True:
-            raise ValueError("report differs from its current source, obligation or production origin")
-        return
-    public = lean_module_shards.inspector_publication()
-    source = root / module.source
-    if source.is_symlink() or has_unsafe_parent(root, module.source) or not source.is_file():
-        raise ValueError("unsafe report source")
-    try:
-        with tempfile.TemporaryDirectory() as directory:
-            report = public.unpack(archive, directory, ("", ".materials.zip", ".provenance.json"))
-            rows = public.validate_rows(report, public.member(report, ".materials.zip"))
-            if (len(rows) != 1 or rows[0]["module"] != name or rows[0]["source_path"] != module.source.as_posix()
-                    or rows[0]["source_sha256"] != "sha256:" + public.digest(source)):
-                raise ValueError("report differs from the current module or source")
-            lean_module_shards.check_report_utility(root, name, rows[0], module, public)
-            public.validate_origin(report, rows)
-    except zipfile.BadZipFile as error:
-        raise ValueError("invalid report ZIP") from error
+    runtime = os.environ.get("TRURETURING_REPORT_SOURCE")
+    if not runtime:
+        # The reader checks the path components below the supplied root.
+        if root.is_symlink():
+            raise ValueError("unsafe report source")
+        runtime = _standalone_facts_reader()
+    request = [str(root.absolute()), str(archive.absolute()), name, module.source.as_posix(), module.report_utility]
+    if _archive_checks(runtime)("report-source", request) is not True:
+        raise ValueError("report differs from its current source, obligation or production origin")
 
 
 def _report_traces(runtime, root, stage, selected, destination, trusted, hash_reader):

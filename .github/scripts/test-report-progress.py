@@ -2,6 +2,7 @@
 
 from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
+from functools import partial
 from graphlib import CycleError
 from importlib import import_module
 import gzip
@@ -226,6 +227,9 @@ class ProgressTest(unittest.TestCase):
         self.enterContext(patch.object(progress, "publication_mathlib",
                                       return_value=(self.mathlib, self.mathlib_version)))
         self.enterContext(patch.object(progress, "checkout_targets", return_value=(self.modules, self.targets)))
+        fingerprint = partial(shard_fingerprint, kind="report")
+        self.enterContext(patch.object(progress, "report_fingerprint", fingerprint))
+        self.enterContext(patch("restore_report_progress.report_fingerprint", fingerprint))
         self.enterContext(patch.object(progress, "publisher"))
         self.enterContext(patch("lean_module_remote.publisher"))
         self.remote = self.make_remote(kind="report")

@@ -17,6 +17,7 @@ from lean_artifact_inventory import Module, PROJECT_BUILD
 import lean_cache_release as host
 import lean_module_shards as shards
 from lean_generation_objects import GitHubHTTP
+from lean_module_cache import shard_fingerprint
 from lean_module_shards import inspector_publication, pack_shard, report_paths
 
 
@@ -110,6 +111,10 @@ class ReportProgressTests(unittest.TestCase):
     def check_archive(self, operation, request):
         if operation == "report-mirrors":
             return self.mirrors(request)
+        if operation == "report-fingerprint":
+            mathlib, rows = request
+            targets = {name: {"key": key} for name, key in rows}
+            return shard_fingerprint(mathlib, targets, targets, kind="report")
         self.assertEqual(operation, "fingerprint")
         path, key = request
         self.assertTrue(Path(path).is_absolute() and Path(path).is_file())
@@ -290,7 +295,7 @@ class ReportProgressTests(unittest.TestCase):
     def stage_group(self, group, names, *, changed=(), overflow=False, uploaded=True):
         members = {name: digest(name.encode()) if name in changed else self.targets[name]["key"] for name in names}
         inputs = {name: {"key": key} for name, key in members.items()}
-        fingerprint = reader.shard_fingerprint(self.mathlib, inputs, members, kind="report")
+        fingerprint = shard_fingerprint(self.mathlib, inputs, members, kind="report")
         asset = f"early-report-{fingerprint}.tar.gz"
         self.layout["groups"][group] = dict(members=members, fingerprint=fingerprint, asset=asset)
         tag = self.version + "-part-2" if overflow else self.version
@@ -385,6 +390,42 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(reader.restore_artifacts(*args, "report", report_candidates=True), set())
             self.assertEqual(unpack.call_args.kwargs["report_candidates"], {name})
             self.assertTrue(unpack.call_args.kwargs["projection_receipts"])
+
+    def test_standalone_source_rejects_a_linked_root_before_reading(self):
+        link = self.root / "checkout"
+        link.symlink_to(self.producer, target_is_directory=True)
+        name = "Demo.Root"
+        with (patch.object(reader, "_standalone_facts_reader") as resolve,
+              self.assertRaisesRegex(ValueError, "unsafe report source")):
+            reader._verify_report_source(link, self.root / "report.zip", name, self.modules[name])
+        resolve.assert_not_called()
+
+    def test_source_reader_must_confirm_the_current_obligation_before_hashing(self):
+        name = "Demo.Root"
+        source = self.modules[name].source
+        utility = dict(resultModule=name, modulePath=source.as_posix(), claimGid="claim", resultGid="result",
+                       claimSourcePath="Demo/Dependency.lean", claimSourceSha256="sha256:" + "a" * 64)
+        module = Module("trureturing", source, Path("."), report=True, report_utility=utility)
+        stage = self.producer / PROJECT_BUILD
+        request = [str(self.root), str(stage / report_paths(name)[0]), name, source.as_posix(), utility]
+        args = ("trace", self.root, stage, {name: module}, self.destination, False, None)
+        for pin in ("", "source"):
+            trace = Mock(side_effect=[[{name: "0" * 16}, [], []]] * 4 + [[]])
+            verify = Mock(side_effect=[False, 1, OSError("read failed"), True])
+            readers = {"trace": trace, pin or "facts": verify}
+            with (self.subTest(pin=pin),
+                  patch.dict(os.environ, TRURETURING_REPORT_SOURCE=pin, TRURETURING_REPORT_HASH_STREAM="trace",
+                             TRURETURING_REPORT_FINGERPRINT="inputs"),
+                  patch.object(reader, "_standalone_facts_reader", return_value="facts") as resolve,
+                  patch.object(reader, "_archive_checks", readers.__getitem__)):
+                for error in (ValueError, ValueError, OSError):
+                    with self.assertRaises(error):
+                        reader._report_traces(*args)
+                self.assertEqual(reader._report_traces(*args), [])
+                self.assertEqual(resolve.call_count, 0 if pin else 4)
+            self.assertEqual([call.args for call in verify.call_args_list], [("report-source", request)] * 4)
+            self.assertEqual([call.args[0] for call in trace.call_args_list],
+                             ["report-traces"] * 4 + ["report-hash-stream"])
 
     def test_invalid_owner_plan_stops_before_lookup(self):
         name = "Demo.Root"
@@ -513,9 +554,10 @@ class ReportProgressTests(unittest.TestCase):
         owners = Mock(return_value=[row["members"], [name], [asset]])
         members = Mock(side_effect=[None, ["Outside"], PermissionError("unreadable manifest"), [name]])
         archive = Mock(side_effect=[{asset: address}] * 4 + [True])
-        readers = {"owners": owners, "conflicts": members, "archive": archive}
+        fingerprint = Mock(return_value=row["fingerprint"])
+        readers = {"owners": owners, "conflicts": members, "archive": archive, "inputs": fingerprint}
         with (patch.dict(os.environ, TRURETURING_REPORT_OWNERS="owners", TRURETURING_REPORT_CONFLICTS="conflicts",
-                         TRURETURING_REPORT_ARCHIVE="archive"),
+                         TRURETURING_REPORT_ARCHIVE="archive", TRURETURING_REPORT_FINGERPRINT="inputs"),
               patch.object(reader, "_standalone_facts_reader") as resolve,
               patch.object(reader, "_archive_checks", readers.__getitem__), patch.object(reader, "warn") as warn):
             for _ in range(3):
@@ -526,6 +568,7 @@ class ReportProgressTests(unittest.TestCase):
             resolve.assert_not_called()
         self.assertEqual([call.args[0] for call in warn.call_args_list], [asset] * 3)
         self.assertEqual([call.args[0] for call in members.call_args_list], ["report-members"] * 4)
+        fingerprint.assert_called_once_with("report-fingerprint", [self.mathlib, [(name, self.targets[name]["key"])]])
         self.assertEqual([call.args[0] for call in archive.call_args_list], ["candidates"] * 4 + ["fingerprint"])
         path = members.call_args.args[1]
         self.assertTrue(Path(path).is_absolute())
@@ -551,7 +594,7 @@ class ReportProgressTests(unittest.TestCase):
         mirrors = ["report-mirrors", [[asset, tag, "uploaded", address[1], "sha256:" + address[2]]]]
         requests = [request, mirrors]
         child = self.expect_reader([runtime, "report-archive-checks"], requests,
-                                   [reply, [{asset: address}, []], sorted(members), True])
+                                   [reply, [{asset: address}, []], sorted(members), row["fingerprint"], True])
         self.addCleanup(child.wait.assert_called_once_with)
         self.addCleanup(child.stdin.close.assert_called_once_with)
         with (patch.object(subprocess, "check_output", return_value=runtime + "\n") as resolve,
@@ -566,7 +609,9 @@ class ReportProgressTests(unittest.TestCase):
         self.assertNotIn((tag, old, None), self.downloads)
         install.assert_called_once()
         path = str(install.call_args.args[1].absolute())
-        requests.extend([["report-members", path], ["fingerprint", [path, row["fingerprint"]]]])
+        requests.extend([["report-members", path],
+                         ["report-fingerprint", [self.mathlib, [[n, members[n]] for n in sorted(members)]]],
+                         ["fingerprint", [path, row["fingerprint"]]]])
         self.assertEqual(install.call_args.args[2]["members"], sorted(members))
         self.assertEqual(install.call_args.args[6], row["fingerprint"])
         self.assertEqual(result["restored_module_names"], [name])
@@ -1012,12 +1057,11 @@ class ReportProgressTests(unittest.TestCase):
     def test_mirror_reader_failure_leaves_a_cold_miss_until_the_next_restore(self):
         tag, asset = self.stage_group("matching", ["Demo.Root"])
         failure = BrokenPipeError("reader unavailable")
-        with (patch.object(reader, "_standalone_facts_reader", return_value="facts"),
-              patch.object(reader, "_archive_checks") as checks, patch.object(reader, "warn") as warn):
-            checks.return_value.side_effect = failure
+        self.mirrors.side_effect = failure
+        with patch.object(reader, "warn") as warn:
             self.assertEqual(self.restore("Demo.Root")["restored"], 0)
             warn.assert_called_once_with(self.version, failure)
-            checks.return_value.assert_called_once()
+            self.mirrors.assert_called_once()
         self.assertNotIn((tag, asset, None), self.downloads)
         self.assert_present(set())
         self.expect_mirrors("matching")
@@ -1113,6 +1157,21 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(command[4:], [self.base])
             self.assertEqual(json.loads(invocation.kwargs["input"]),
                              dict(status="ahead", ahead_by=2, merge_base_commit={"sha": self.base}))
+
+    def test_invalid_input_fingerprint_stops_before_asset_lookup_and_recovers(self):
+        tag, asset = self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])
+        row = self.layout["groups"]["matching"]
+        check = Mock(side_effect=[None, "A" * 64, BrokenPipeError("reader unavailable")])
+        with patch.object(reader, "_archive_checks", return_value=check), patch.object(reader, "warn") as warn:
+            for _ in range(3):
+                self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+                check.assert_called_with("report-fingerprint", [self.mathlib, list(row["members"].items())])
+            self.assertEqual([str(call.args[1]) for call in warn.call_args_list],
+                             ["invalid report fingerprint inputs"] * 2 + ["reader unavailable"])
+        self.assertNotIn((tag, asset, None), self.downloads)
+        self.assertEqual(check.call_count, 3)
+        self.expect_mirrors("matching")
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
 
     def test_fingerprint_covers_even_the_unrequested_member(self):
         self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])
