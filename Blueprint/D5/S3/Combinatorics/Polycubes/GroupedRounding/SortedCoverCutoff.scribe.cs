@@ -17,7 +17,9 @@ internal sealed class SortedCoverCutoffDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For each natural axis count and cutoff, the physical cutoff holds exactly when the finite criterion holds for an inclusion antichain represented by nonincreasing natural weights and a natural quota. The row count, bijective listing, single varying exception, bounds on ordinary changes and odd-radius window are those of the minimal-cover criterion.")),
+                        "Fix a natural axis count k and natural cutoff cut. The physical cutoff holds exactly when the grouped floor gaps at r and r+4 agree for every input satisfying the following conditions.")),
+                    Paragraph(Text(
+                        "The cover M is an inclusion antichain on the k axes. Its weights are nonincreasing natural numbers and its quota is natural. For every subset of axes, its weight sum reaches the quota exactly when it contains a row of M. The listing is bijective, with m+1 equal to the size of M and with at most 4k-2 rows. One designated occupied membership pattern differs from its initial bit somewhere in the listing, and each other occupied pattern changes at most twice. The starting radius r is odd and satisfies cut <= r < 32k+48.")),
                     Paragraph(Text(
                         "Sort a threshold representation by permuting the axes. Map every row by that permutation and keep its position in the listing. Subset inclusion, row count and the quota inequality are preserved. Each occupied membership pattern maps bijectively to a pattern with the same axis count and the same membership bit at every position.")),
                     Paragraph(Text(
