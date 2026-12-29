@@ -18,8 +18,9 @@ set_option relaxedAutoImplicit false
 /-!
 # Two-input Boolean permutations
 
-A bijection makes each output bit balanced, including on its two-input truth table. The
-coordinatewise affine representations then assemble into a single affine equivalence.
+A bijection makes each output bit balanced. When a gate reads two distinct coordinates,
+its truth table is also balanced. The coordinatewise affine representations then assemble
+into a single affine equivalence.
 -/
 
 universe u v

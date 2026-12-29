@@ -6,7 +6,7 @@ internal sealed class TwoLocalAffineDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Permutation/TwoLocalAffine.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Automata/aracena2026dynamics");
+        LibraryNoteRef.Create("D5/L/DirectedGraphs/aracena2026dynamics");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Two-input binary permutations are affine. With common input and output relabelings, each relative subgroup has the corresponding affine form and a half-carrier fixed-point bound.",
