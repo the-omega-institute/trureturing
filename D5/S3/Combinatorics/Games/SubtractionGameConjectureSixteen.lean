@@ -421,10 +421,12 @@ private theorem score_agreement (a b c : Nat) (ha : 0 < a) (hab : a < b) (hbc : 
     (hypothesis : b ≤ 2*a ∨ c ≥ b+a) (h : Nat) :
     ShortMove.scoreAt [a,b,c] h =
       ShortMove.Margin (ShortMove.firstAt [a,b,c]) (ShortMove.secondAt [a,b,c]) h := by
-  by_cases near : b ≤ 2*a
-  · exact df16_first_branch ha hab hbc near h
-  · by_cases large : 2*b ≤ c
-    · exact ShortMove.LargeMove.all_heaps ha hab hbc large h
+  by_cases large : 2*b ≤ c
+  · exact ShortMove.LargeMove.all_heaps ha hab hbc large h
+  · by_cases near : b ≤ 2*a
+    · by_cases close : c ≤ a+b
+      · exact ShortMove.three_move_sum_bound_agreement ha hab hbc near close h
+      · exact ShortMove.NearMiddle.agreement ha hab hbc near (by omega) (by omega) h
     · have separated := hypothesis.resolve_left near
       have equation : b+(c-b) = c := by omega
       let claim (m : Nat) : Prop := ShortMove.scoreAt [a,b,m] h =
