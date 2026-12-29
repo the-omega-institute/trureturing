@@ -20,7 +20,7 @@ With a varying exceptional pattern, each pair price is affine in the odd radius 
 
 The two progressions run from 7 to 243 and from 9 to 241 in steps of four. Their endpoints certify a common active real bound and a common attaining grid layer, with a bound excluding the next integer score in each grid layer. Affine interpolation then gives a constant floor gap within each of these two progressions. The finite-window theorem extends those comparisons to the required physical period.
 
-The conclusion uses an exact cover and one varying exceptional pattern, with at most two changes in every other occupied pattern.
+The physical theorem assumes nonempty feasible vectors, target distance D at least six, an exact cover indexed by the six bilateral axes, and a row listing that includes every cover row. One exceptional occupied pattern varies, and every other occupied pattern changes at most twice. At odd radii r at least seven, compare the physical gaps at the least attainable ticks for r and r plus four, whenever both ticks exist.
 
 ## References
 
