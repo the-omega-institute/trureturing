@@ -364,6 +364,10 @@ test('publisher verifies compiler receipts once and waits for cache throttling o
   const { root, requests, run } = await fixture(t);
   const key = 'lean-generation-v1-' + digest;
   const publish = () => run('push', 'compiler-receipts-put', digest, 'input.json');
+  const denied = run('pull_request', 'compiler-receipts-put', digest, 'input.json');
+  assert.equal(denied.status, 1);
+  assert.match(denied.stderr, /require the protected dev Release publisher/);
+  assert.equal(await requests(), '');
   await writeFile(join(root, key + '.get-429'), '');
   await writeFile(join(root, key + '.put-429'), '');
   const stored = publish();
@@ -383,7 +387,6 @@ test('publisher verifies compiler receipts once and waits for cache throttling o
   assert.match(publish().stderr, /corrupt Actions generation index/);
   await writeFile(join(root, 'input.json'), 'changed');
   assert.match(publish().stderr, /generation index digest mismatch/);
-  assert.equal(run('pull_request', 'compiler-receipts-put', digest, 'input.json').status, 1);
 });
 
 test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {
