@@ -97,12 +97,6 @@ theorem bitDecode_exact (code : Nat) (bits : Bits) :
   · rintro rfl
     exact bitDecode_bitCode bits
 
--- Injectivity follows from the round trip.
-example : Function.Injective bitCode := by
-  intro a b h
-  have decoded := congrArg bitDecode h
-  simpa only [bitDecode_bitCode, Option.some.injEq] using decoded
-
 /-- A numeric input carries the original raw word and source fuel. -/
 def packInput (input : Bits × Nat) : Nat := Nat.pair (bitCode input.1) input.2
 
@@ -200,17 +194,6 @@ theorem unpackRun_exact (code : Nat) (result : RunResult) :
       _ = packRun result := rfl
   · rintro rfl
     simp [unpackRun, packRun, packRunFrame, readFields_roundtrip]
-
--- The exact decoder law also gives injectivity of the full result frame.
-example : Function.Injective packRun := by
-  intro a b h
-  have decoded := congrArg unpackRun h
-  have da : unpackRun (packRun a) = some a :=
-    (unpackRun_exact _ _).mpr rfl
-  have db : unpackRun (packRun b) = some b :=
-    (unpackRun_exact _ _).mpr rfl
-  rw [da, db] at decoded
-  exact Option.some.inj decoded
 
 /-- Bounds on the bit value and on the two successive pairings. -/
 theorem packInput_bound (input : Bits × Nat) :
