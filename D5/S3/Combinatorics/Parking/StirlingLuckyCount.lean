@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.StirlingLuckyDisplacementSpectrum
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.List.MinMax
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,17 +24,6 @@ admission_basis: open-problem-resolution (issue #47988)
 Direct frozen dependency: D5/S3/Combinatorics/StirlingLuckyDisplacementSpectrum
 -/
 namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount.ParkingPrefix
-
-private theorem mem_le_occBound {occ : List Nat} {p s : Nat} (hs : s ∈ occ) :
-    s ≤ occBound occ p := by
-  induction occ with
-  | nil => cases hs
-  | cons a rest ih =>
-      rw [occBound, List.foldr_cons]
-      rcases List.mem_cons.mp hs with h | h
-      · subst s
-        exact le_max_left _ _
-      · exact le_trans (ih h) (le_max_right _ _)
 
 /-- A vacant fuel endpoint rules out exhaustion at an occupied spot. -/
 private theorem freeFrom_spec (occ : List Nat) (fuel start : Nat)
@@ -64,7 +54,8 @@ private theorem firstFree_spec (occ : List Nat) (p : Nat) :
       ∀ s, p ≤ s → s < firstFree occ p → s ∈ occ := by
   apply freeFrom_spec
   intro hMem
-  have hBound : p + (occBound occ p + 1) ≤ occBound occ p := mem_le_occBound hMem
+  have hBound : p + (occBound occ p + 1) ≤ occBound occ p :=
+    List.le_max_of_le' p hMem le_rfl
   omega
 
 /-- Equal occupied prefixes give equal visible assignments and equal updated prefixes.
@@ -778,7 +769,7 @@ open CountBridge CountTransfer LuckyTrace
 private abbrev Word (n : Nat) := {w : List Nat // IsStirling n w}
 private abbrev State := List Bool × Nat
 
-noncomputable local instance (n : Nat) : Fintype (Word n) := stirlingWordsFintype n
+attribute [local instance] stirlingWordsFintype
 
 private def wordState (n : Nat) (w : Word n) : State := state n w.val
 

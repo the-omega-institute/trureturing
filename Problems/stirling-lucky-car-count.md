@@ -5,16 +5,17 @@ doi: 10.48550/arXiv.2403.03280
 url: https://cs.uwaterloo.ca/journals/JIS/VOL27/Tenner/tenner12.html
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Parking/StirlingLuckyCount.result
+  - D5/S3/Combinatorics/StirlingLuckyDisplacementSpectrum.result
 ---
 
 # Counting Stirling permutations by lucky cars
 
 ## Problem
 
-Colmenarejo, Dawkins, Elder, Harris, Harry, Kara, Smith and Tenner ask in
-Problem 49 of *Journal of Integer Sequences* 27 (2024), Article 24.6.7,
-for the number of words $w\in Q_n$ whose displacement composition has $k$ zero
+Colmenarejo, Dawkins, Elder, Harris, Harry, Kara, Smith and Tenner, in *On the
+lucky and displacement statistics of Stirling permutations*, ask in Problem 49
+of *Journal of Integer Sequences* 27 (2024), Article 24.6.7, for the number of
+words $w\in Q_n$ whose displacement composition has $k$ zero
 parts for each $k$ with $2\le k\le n-1$. The equivalent
 [Problem 4 in arXiv v1](https://arxiv.org/html/2403.03280v1#Thmproblem4)
 asks how many words in $Q_n$ have exactly $k$ lucky cars. Each label from 1 to n
@@ -22,7 +23,19 @@ occurs twice, and the entries between its copies are larger than it. A car
 parks at the first vacant spot at or above its preference and is lucky if
 that spot is its preference.
 
-## Exact count
+## Motivation
+
+The immutable Problem 48 theorem
+`D5/S3/Combinatorics/StirlingLuckyDisplacementSpectrum.result`, already on
+protected `dev`, shows that every intermediate fibre is nonempty.
+
+## Gap
+
+The source gives the two endpoint formulas. The bounded arXiv and Lean4Human
+search found no prior answer for all intermediate fibre sizes.
+[Preregistration and proof record](https://github.com/the-omega-institute/trureturing/issues/47988)
+
+## Route
 
 Record an overflow bit for each arrival, equal to one if it parks above n.
 Keep the number of words for each pair consisting of an overflow vector
@@ -41,17 +54,27 @@ order. The first such car takes spot n+1. It is a new lucky car exactly
 when it belongs to the inserted pair. This proves the transition and,
 with the insertion bijection, the count recurrence.
 
+## Falsifier
+
+A word and insertion cut whose direct parking gives a different overflow
+vector or lucky count would falsify the transition. An independently counted
+fibre of a different size would falsify the recurrence.
+
 ## Evidence
 
-The recurrence is proved in Lean for all n and k using the same parking
-semantics as `StirlingLuckyDisplacementSpectrum`. For example, the order-4
+The Lean theorem `D5/S3/Combinatorics/Parking/StirlingLuckyCount.result` proves
+`luckyCount n k = recurrenceCount n k` for all natural n and k. The order-4
 distribution from one through four lucky cars is `(6, 36, 49, 14)`. Direct
-parking and independent word enumeration agree with the recurrence at
-every state through order 7. The factorial and Catalan endpoint counts
-and the total double factorial agree through order 10.
+parking and independent word enumeration agree with the recurrence at every
+state through order 7. The factorial and Catalan endpoint counts and the
+total double factorial agree through order 10.
 
-The earlier repository result for Problem 48 establishes that the
-intermediate fibres are nonempty. The count recurrence answers the
-separate question of their sizes. The source supplies the two endpoint
-formulas. A bounded arXiv and Lean4Human search did not find a prior
-answer for all the intermediate fibres. [Preregistration and proof record](https://github.com/the-omega-institute/trureturing/issues/47988)
+## Triage
+
+`theorem` for the exact Problem 49 count. Scope follows
+[successor #47992](https://github.com/the-omega-institute/trureturing/issues/47992).
+
+## ASSUMED-UNVERIFIED
+
+Literature completeness and novelty beyond the documented search are
+unverified.
