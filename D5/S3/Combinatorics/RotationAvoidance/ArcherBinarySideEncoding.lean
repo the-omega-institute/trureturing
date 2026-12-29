@@ -17,7 +17,7 @@ word gives the value-interval encoding, where the same colors are read by positi
 
 set_option autoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 variable {m : ℕ}
 variable {color other : Fin (m + 1) → Bool}
@@ -350,4 +350,4 @@ theorem pOrder_symm_valueSideEquiv (m : ℕ)
     POrder b.val ((valueSideEquiv m) b).val.symm :=
   pOrder_positionSideEquiv m b
 
-end ArcherCyclic1432
+end ArcherCircular1432

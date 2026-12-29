@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432.OverlapCutCounts
+namespace ArcherCircular1432.OverlapCutCounts
 
 /-- Rooted words in both increasing classes, excluding the identity word. -/
 abbrev RootedNonidentityOverlap (n : ℕ) [NeZero n] :=
@@ -165,4 +165,4 @@ theorem card_overlap_containsFour (n : ℕ) [NeZero n] :
     (transfer_containsFour (rootedOverlapEquiv n)
       (fun w => ¬ AvoidsDecreasing (successorOfWord w.val.val) 4) containsFour_iff)
 
-end ArcherCyclic1432.OverlapCutCounts
+end ArcherCircular1432.OverlapCutCounts

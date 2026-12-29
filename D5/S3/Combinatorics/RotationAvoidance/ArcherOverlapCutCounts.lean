@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/RotationAvoidance/ArcherOverlapCutCounts
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherOverlapCutCounts
+   mirror-E: none(waiver:overlap-cut-enumeration)
+   anchors: [mathlib/module/Mathlib.Order.Hom.PowersetCard]
+   utility: none
+   digest: Increasing triples count swap cuts for decreasing-pattern avoidance and containment. -/
+
 import Lean.Elab.Tactic.Omega
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pi
@@ -18,7 +26,7 @@ decreasing-pattern classification as explicit hypotheses.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432.OverlapCutCounts
+namespace ArcherCircular1432.OverlapCutCounts
 
 /-- The three entries of the embedding are the positive cuts minus one. -/
 abbrev CutTriple (n : ℕ) := Fin 3 ↪o Fin n
@@ -225,4 +233,4 @@ theorem transfer_containsFour {n : ℕ} {α : Type*} (cuts : CutTriple n ≃ α)
       Nat.card_congr (cuts.subtypeEquiv h).symm
     _ = (n - 1).choose 3 - (n - 3) := card_containsFour n
 
-end ArcherCyclic1432.OverlapCutCounts
+end ArcherCircular1432.OverlapCutCounts

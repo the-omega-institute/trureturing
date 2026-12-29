@@ -51,11 +51,11 @@ abbrev End01 (n : ℕ) :=
   {w : Fin n → Bool // (List.ofFn w).head? = some false ∧ (List.ofFn w).getLast? = some true}
 
 /-- Parameters are the number of true runs minus one and the initial zeros minus one. -/
-abbrev Runs₄ (n : ℕ) :=
+abbrev RunsFour (n : ℕ) :=
   Σ i : Fin (n / 2), Fin (n - 2 * (i.val + 1) + 1)
 
 /-- The same two indices, with room for the final zero required by the length-three cutoff. -/
-abbrev Runs₂ (n : ℕ) :=
+abbrev RunsTwo (n : ℕ) :=
   Σ i : Fin ((n - 1) / 2), Fin (n - 2 * (i.val + 1))
 
 private def initialZeros : List Bool → ℕ
@@ -165,7 +165,7 @@ private theorem runIndices_ext {m : ℕ} {bound : Fin m → ℕ}
   exact Sigma.ext h ((Fin.heq_ext_iff (congrArg bound h)).2 hj)
 
 private def decodeFour {n : ℕ} (bits : List Bool) (hlen : bits.length = n)
-    (h : IsLengthFourException bits) : Runs₄ n := by
+    (h : IsLengthFourException bits) : RunsFour n := by
   let q := trueRunsFrom false bits - 1
   let a := initialZeros bits - 1
   have bounds : q < n / 2 ∧ a < n - 2 * (q + 1) + 1 := by
@@ -176,23 +176,23 @@ private def decodeFour {n : ℕ} (bits : List Bool) (hlen : bits.length = n)
     constructor <;> omega
   exact ⟨⟨q, bounds.1⟩, ⟨a, bounds.2⟩⟩
 
-private def fourBits {n : ℕ} (p : Runs₄ n) : List Bool :=
+private def fourBits {n : ℕ} (p : RunsFour n) : List Bool :=
   exceptionWord p.2.val p.1.val (n - 2 * (p.1.val + 1) - p.2.val)
 
-private theorem length_fourBits {n : ℕ} (p : Runs₄ n) : (fourBits p).length = n := by
+private theorem length_fourBits {n : ℕ} (p : RunsFour n) : (fourBits p).length = n := by
   rw [fourBits, length_exceptionWord]
   have hi := p.1.isLt
   have hj := p.2.isLt
   omega
 
-private def encodeFour {n : ℕ} (p : Runs₄ n) :
+private def encodeFour {n : ℕ} (p : RunsFour n) :
     {w : End01 n // IsLengthFourException (List.ofFn w.val)} := by
   let w := tupleOfList (fourBits p) (length_fourBits p)
   have h : IsLengthFourException (List.ofFn w) :=
     ⟨p.2.val, p.1.val, _, ofFn_tupleOfList (fourBits p) (length_fourBits p)⟩
   exact ⟨⟨w, exception_endpoints h⟩, h⟩
 
-private theorem ofFn_encodeFour {n : ℕ} (p : Runs₄ n) :
+private theorem ofFn_encodeFour {n : ℕ} (p : RunsFour n) :
     List.ofFn (encodeFour p).val.val =
       exceptionWord p.2.val p.1.val (n - 2 * (p.1.val + 1) - p.2.val) :=
   ofFn_tupleOfList (fourBits p) (length_fourBits p)
@@ -200,7 +200,7 @@ private theorem ofFn_encodeFour {n : ℕ} (p : Runs₄ n) :
 /-- The common exceptions are reconstructed from the initial zero count and true run count.
 This equivalence includes the empty parameter types for sizes zero and one. -/
 def lengthFourExceptionEquiv (n : ℕ) :
-    {w : End01 n // IsLengthFourException (List.ofFn w.val)} ≃ Runs₄ n where
+    {w : End01 n // IsLengthFourException (List.ofFn w.val)} ≃ RunsFour n where
   toFun w := decodeFour (List.ofFn w.val.val) List.length_ofFn w.property
   invFun := encodeFour
   left_inv w := by
@@ -227,7 +227,7 @@ def lengthFourExceptionEquiv (n : ℕ) :
     · change initialZeros (List.ofFn (encodeFour p).val.val) - 1 = p.2.val
       simp only [ofFn_encodeFour, initialZeros_exceptionWord, Nat.add_sub_cancel]
 
-private theorem card_runs_four (n : ℕ) : Nat.card (Runs₄ n) = n ^ 2 / 4 := by
+private theorem card_runs_four (n : ℕ) : Nat.card (RunsFour n) = n ^ 2 / 4 := by
   change Nat.card (Σ i : Fin (n / 2), Fin (n - 2 * (i.val + 1) + 1)) = _
   rw [Nat.card_sigma]
   simp_rw [Nat.card_fin]
@@ -317,7 +317,7 @@ theorem card_length_four_candidates_all (n : ℕ) :
   rw [ite_eq_left (Nat.lt_of_not_ge hn), @Nat.card_of_isEmpty _ hempty]
 
 private def decodePositionThree {n : ℕ} (bits : List Bool) (hlen : bits.length = n)
-    (h : IsPositionLengthThree bits) : Runs₂ n := by
+    (h : IsPositionLengthThree bits) : RunsTwo n := by
   let q := trueRunsFrom false bits - 1
   let a := initialZeros bits - 1
   have bounds : q < (n - 1) / 2 ∧ a < n - 2 * (q + 1) := by
@@ -328,27 +328,27 @@ private def decodePositionThree {n : ℕ} (bits : List Bool) (hlen : bits.length
     constructor <;> omega
   exact ⟨⟨q, bounds.1⟩, ⟨a, bounds.2⟩⟩
 
-private def positionBits {n : ℕ} (p : Runs₂ n) : List Bool :=
+private def positionBits {n : ℕ} (p : RunsTwo n) : List Bool :=
   positionThreeWord p.2.val p.1.val (n - 2 * (p.1.val + 1) - (p.2.val + 1))
 
-private theorem length_positionBits {n : ℕ} (p : Runs₂ n) : (positionBits p).length = n := by
+private theorem length_positionBits {n : ℕ} (p : RunsTwo n) : (positionBits p).length = n := by
   rw [positionBits, length_positionThreeWord]
   have hj := p.2.isLt
   omega
 
-private def encodePositionThree {n : ℕ} (p : Runs₂ n) :
+private def encodePositionThree {n : ℕ} (p : RunsTwo n) :
     {w : Fin n → Bool // IsPositionLengthThree (List.ofFn w)} :=
   ⟨tupleOfList (positionBits p) (length_positionBits p), p.2.val, p.1.val, _,
     ofFn_tupleOfList (positionBits p) (length_positionBits p)⟩
 
-private theorem ofFn_encodePositionThree {n : ℕ} (p : Runs₂ n) :
+private theorem ofFn_encodePositionThree {n : ℕ} (p : RunsTwo n) :
     List.ofFn (encodePositionThree p).val =
       positionThreeWord p.2.val p.1.val (n - 2 * (p.1.val + 1) - (p.2.val + 1)) :=
   ofFn_tupleOfList (positionBits p) (length_positionBits p)
 
 /-- The position-side grammar reads back the two run indices even with no trailing zeros. -/
 def positionThreeEquiv (n : ℕ) :
-    {w : Fin n → Bool // IsPositionLengthThree (List.ofFn w)} ≃ Runs₂ n where
+    {w : Fin n → Bool // IsPositionLengthThree (List.ofFn w)} ≃ RunsTwo n where
   toFun w := decodePositionThree (List.ofFn w.val) List.length_ofFn w.property
   invFun := encodePositionThree
   left_inv w := by
@@ -374,7 +374,7 @@ def positionThreeEquiv (n : ℕ) :
     · change initialZeros (List.ofFn (encodePositionThree p).val) - 1 = p.2.val
       simp only [ofFn_encodePositionThree, initialZeros_positionThreeWord, Nat.add_sub_cancel]
 
-private theorem card_runs_two (n : ℕ) : Nat.card (Runs₂ n) = (n - 1) ^ 2 / 4 := by
+private theorem card_runs_two (n : ℕ) : Nat.card (RunsTwo n) = (n - 1) ^ 2 / 4 := by
   change Nat.card (Σ i : Fin ((n - 1) / 2), Fin (n - 2 * (i.val + 1))) = _
   rw [Nat.card_sigma]
   simp_rw [Nat.card_fin]
@@ -421,7 +421,7 @@ private def valueThreePrefixEquiv (m : ℕ) :
     rw [Fin.snoc_castSucc]
 
 /-- Appending a zero preserves both parameter indices. -/
-private def runsAfterZero (m : ℕ) : Runs₄ m ≃ Runs₂ (m + 1) := by
+private def runsAfterZero (m : ℕ) : RunsFour m ≃ RunsTwo (m + 1) := by
   change (Σ i : Fin (m / 2), Fin (m - 2 * (i.val + 1) + 1)) ≃
     (Σ i : Fin (m / 2), Fin (m + 1 - 2 * (i.val + 1)))
   refine Equiv.sigmaCongrRight fun i => finCongr ?_
@@ -430,7 +430,7 @@ private def runsAfterZero (m : ℕ) : Runs₄ m ≃ Runs₂ (m + 1) := by
 
 /-- Remove the final zero, then read the initial zero count and true run count. -/
 def valueThreeEquiv (n : ℕ) :
-    {w : Fin n → Bool // IsValueLengthThree (List.ofFn w)} ≃ Runs₂ n := by
+    {w : Fin n → Bool // IsValueLengthThree (List.ofFn w)} ≃ RunsTwo n := by
   cases n with
   | zero =>
     letI : IsEmpty {w : Fin 0 → Bool // IsValueLengthThree (List.ofFn w)} := ⟨by
@@ -439,7 +439,7 @@ def valueThreeEquiv (n : ℕ) :
       have hlen := congrArg List.length hw
       simp only [List.length_ofFn, List.length_append, List.length_singleton] at hlen
       omega⟩
-    letI : IsEmpty (Runs₂ 0) := ⟨fun p => Fin.elim0 (show Fin 0 from p.1)⟩
+    letI : IsEmpty (RunsTwo 0) := ⟨fun p => Fin.elim0 (show Fin 0 from p.1)⟩
     exact Equiv.equivOfIsEmpty _ _
   | succ m =>
     exact (valueThreePrefixEquiv m).trans

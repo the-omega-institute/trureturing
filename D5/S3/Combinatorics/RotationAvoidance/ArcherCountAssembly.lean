@@ -22,7 +22,7 @@ import Mathlib.Tactic.Tauto
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432.CountAssembly
+namespace ArcherCircular1432.CountAssembly
 
 /-- A permutation word rooted at its minimum label. -/
 abbrev RootedWord (n : ℕ) [NeZero n] := {w : Equiv.Perm (Fin n) // w 0 = 0}
@@ -260,7 +260,7 @@ theorem wishpool_target_of_side_counts
     (hvalueFour : ∀ (n : ℕ) [NeZero n], 3 ≤ n → Nat.card {w : RootedWord n //
       w.val ≠ Equiv.refl (Fin n) ∧ ShufflesIncreasingValueIntervals w.val ∧
       ¬ AvoidsDecreasing (successorOfWord w.val) 4} = 2 ^ (n - 2) - n ^ 2 / 4) :
-    wishpool_target_prop := by
+    ArcherCircular1432.enumerationStatement := by
   intro n k hn hk
   have hpos : 0 < n := by omega
   letI : NeZero n := ⟨Nat.ne_of_gt hpos⟩
@@ -272,4 +272,4 @@ theorem wishpool_target_of_side_counts
   · exact count_eq_formula_three_of_side_counts n (hposThree n) (hvalueThree n)
   · exact count_eq_formula_four_of_side_counts n (hposFour n) (hvalueFour n)
 
-end ArcherCyclic1432.CountAssembly
+end ArcherCircular1432.CountAssembly

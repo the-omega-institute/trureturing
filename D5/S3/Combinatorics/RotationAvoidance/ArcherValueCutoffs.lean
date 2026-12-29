@@ -18,7 +18,7 @@ intervals. The edge returning to the root is handled separately. -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 section ValueIntervals
 
@@ -445,4 +445,4 @@ theorem avoidsDecreasing_four_valueInterval_iff (hroot : w 0 = 0) :
 
 end ValueIntervals
 
-end ArcherCyclic1432
+end ArcherCircular1432

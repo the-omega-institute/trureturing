@@ -18,7 +18,7 @@ import D5.S3.Combinatorics.RotationAvoidance.ArcherValueBinaryCutoffs
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 open ArcherBinaryRunCounts
 
@@ -189,7 +189,7 @@ private theorem value_side_four_cardinality (m : ℕ) [NeZero (m + 1)] (hm : 3 �
     (card_length_four_candidates (m + 1) (by omega))
 
 /-- The circular `1432` count has the stated closed form for all positive lengths and cutoffs. -/
-theorem wishpool_target : wishpool_target_prop := by
+theorem wishpool_target : ArcherCircular1432.enumerationStatement := by
   apply CountAssembly.wishpool_target_of_side_counts
   · intro n _
     cases n with
@@ -208,4 +208,4 @@ theorem wishpool_target : wishpool_target_prop := by
     | zero => omega
     | succ m => exact value_side_four_cardinality m hn
 
-end ArcherCyclic1432
+end ArcherCircular1432

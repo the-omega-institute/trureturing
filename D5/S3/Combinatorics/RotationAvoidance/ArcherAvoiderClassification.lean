@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/RotationAvoidance/ArcherAvoiderClassification
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherAvoiderClassification
+   mirror-E: none(waiver:inversion-cut-classification)
+   anchors: [mathlib/module/Mathlib.Data.Finset.Max]
+   utility: none
+   digest: Avoidance of 321 and 2143 forces all inversions across one position cut or one value cut. -/
+
 import D5.S3.Combinatorics.RotationAvoidance.ArcherRootedCycleBridge
 import Mathlib.Data.Finset.Max
 
@@ -5,7 +13,7 @@ import Mathlib.Data.Finset.Max
 
 set_option autoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 section LinearOrders
 
@@ -256,4 +264,4 @@ theorem avoids1432_iff_minimum_rooted_positionBlocks_or_valueShuffle [NeZero n]
 
 end FinWords
 
-end ArcherCyclic1432
+end ArcherCircular1432

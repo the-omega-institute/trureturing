@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/RotationAvoidance/ArcherPositionCutoffs
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherPositionCutoffs
+   mirror-E: none(waiver:position-block-successor-conditions)
+   anchors: [mathlib/module/Mathlib.Logic.Equiv.Fin.Rotate, mathlib/module/Mathlib.Data.Fin.VecNotation]
+   utility: none
+   digest: Color runs and the block boundary determine decreasing successor patterns in two position blocks. -/
+
 import D5.S3.Combinatorics.RotationAvoidance.ArcherAvoiderClassification
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Order.Fin.Basic
@@ -8,7 +16,7 @@ import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 /-- An ordinary edge joins two labels of the same color with no intervening label of that color. -/
 def OrdinaryEdge {n : ℕ} (color : Fin n → Bool) (x y : Fin n) : Prop :=
@@ -464,4 +472,4 @@ theorem positionBlock_successor_cutoffs {m cut : ℕ} {w : Equiv.Perm (Fin (m + 
       · exact sourceNotWrap hthird hz
       · exact noThreeOrdinary h0 h1 h2 hfirst hsecond
 
-end ArcherCyclic1432
+end ArcherCircular1432

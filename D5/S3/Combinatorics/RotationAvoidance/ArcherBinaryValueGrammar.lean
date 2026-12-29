@@ -16,7 +16,7 @@ and detect long internal runs at terminal one. -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 open ArcherBinaryRunCounts (alternatingPairs exceptionWord)
 
@@ -412,4 +412,4 @@ theorem value_three_grammar_iff (color : Fin (m + 1) → Bool) :
   · rintro ⟨hzero, hcross, hlast, hlow, hhigh⟩
     exact valueWord_of_no_obstructions color hzero hcross hlast hlow hhigh
 
-end ArcherCyclic1432
+end ArcherCircular1432

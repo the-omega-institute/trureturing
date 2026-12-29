@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/RotationAvoidance/ArcherBlockOverlap
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherBlockOverlap
+   mirror-E: none(waiver:adjacent-interval-swap-classification)
+   anchors: [mathlib/module/Mathlib.Order.Fin.Basic]
+   utility: none
+   digest: Adjacent interval swaps classify the nonidentity overlap and its successor cutoffs. -/
+
 import D5.S3.Combinatorics.RotationAvoidance.ArcherAvoiderClassification
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Order.Fin.Basic
@@ -10,7 +18,7 @@ import Mathlib.Tactic.SplitIfs
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 /-- The adjacent, nonempty value intervals `[first, middle)` and `[middle, last)` are
 exchanged, with all values within each interval still in increasing order. -/
@@ -614,4 +622,4 @@ theorem nonidentity_overlap_iff_unique_swap {n : ℕ} (w : Equiv.Perm (Fin n)) :
   · rintro ⟨t, rfl, _⟩
     exact ⟨t.word_ne_refl, t.word_blocks_and_shuffle⟩
 
-end ArcherCyclic1432
+end ArcherCircular1432

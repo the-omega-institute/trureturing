@@ -14,7 +14,7 @@ import Mathlib.Order.Preorder.Finite
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 /-- From length five onward, the decreasing condition leaves the circular count unchanged. -/
 theorem count_eq_formula_ge_five (n k : ℕ) (hn : 0 < n) (hk : 5 ≤ k) :
@@ -114,4 +114,4 @@ theorem count_eq_formula_two (n : ℕ) (hn : 0 < n) : count n 2 = formula n 2 :=
     rw [hπ] at hcycle
     exact h ((isSingleCycle_refl_iff hn).mp hcycle)
 
-end ArcherCyclic1432
+end ArcherCircular1432

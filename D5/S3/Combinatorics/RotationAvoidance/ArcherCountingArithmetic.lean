@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/RotationAvoidance/ArcherCountingArithmetic
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherCountingArithmetic
+   mirror-E: none(waiver:run-count-identities)
+   anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Sum]
+   utility: none
+   digest: Finite run sums and inclusion-exclusion identities simplify the two cutoff counts. -/
+
 import Mathlib.Data.Nat.Choose.Sum
 
 open scoped BigOperators

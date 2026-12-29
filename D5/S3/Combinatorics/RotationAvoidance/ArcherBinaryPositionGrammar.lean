@@ -19,7 +19,7 @@ the bits between the initial zeros and the final constant run alternate. -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 open ArcherBinaryRunCounts
 
@@ -400,4 +400,4 @@ theorem length_four_exception_grammar_iff {m : ℕ} (color : Fin (m + 1) → Boo
       exact (Bool.false_ne_true (hlast.symm.trans (Option.some.inj h)).symm).elim
     · exact hexception
 
-end ArcherCyclic1432
+end ArcherCircular1432

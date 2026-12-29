@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/RotationAvoidance/ArcherDecreasingCutoff
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherDecreasingCutoff
+   mirror-E: none(waiver:decreasing-pattern-cutoff)
+   anchors: [mathlib/module/Mathlib.Logic.Equiv.Fin.Rotate]
+   utility: none
+   digest: Circular 1432 avoidance rules out one-line decreasing subsequences of length at least five. -/
+
 import D5.S3.Combinatorics.RotationAvoidance.ArcherAvoiderClassification
 import Mathlib.Tactic.SplitIfs
 
@@ -5,7 +13,7 @@ import Mathlib.Tactic.SplitIfs
 
 set_option autoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 private theorem avoidsDecreasing_of_edgeLabels {n k : ℕ} [NeZero n]
     {π : Equiv.Perm (Fin n)} (hπ : IsSingleCycle π) (hk : 5 ≤ k)
@@ -158,4 +166,4 @@ theorem avoidsDecreasing_ge_five {n : ℕ} {π : Equiv.Perm (Fin n)}
     · exact avoidsDecreasing_of_positionBlocks hπ hk hblocks
     · exact avoidsDecreasing_of_valueShuffle hπ hk hshuffle
 
-end ArcherCyclic1432
+end ArcherCircular1432

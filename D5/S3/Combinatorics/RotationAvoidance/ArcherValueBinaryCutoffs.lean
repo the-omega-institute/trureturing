@@ -2,8 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherValueBinaryCutoffs
    mirror-E: none(waiver:value-binary-cutoffs)
-   anchors: [D5/S3/Combinatorics/RotationAvoidance/ArcherBinarySideEncoding,
-     D5/S3/Combinatorics/RotationAvoidance/ArcherValueCutoffs]
+   anchors: [mathlib/module/Mathlib.Logic.Equiv.Fin.Rotate]
    utility: none
    digest: Binary value-side cutoffs for the Archer cyclic 1432 decoder. -/
 
@@ -15,7 +14,7 @@ import D5.S3.Combinatorics.RotationAvoidance.ArcherValueCutoffs
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 variable {m : ℕ}
 
@@ -121,4 +120,4 @@ theorem avoidsDecreasing_four_valueSideEquiv_iff
   simpa only [hlowRun, hhighRun, hside1] using
     avoidsDecreasing_four_valueInterval_iff hlow hhigh hroot
 
-end ArcherCyclic1432
+end ArcherCircular1432

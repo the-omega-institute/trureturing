@@ -15,7 +15,7 @@ import Mathlib.Data.List.NodupEquivFin
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace ArcherCyclic1432
+namespace ArcherCircular1432
 
 open D5.S3.Combinatorics
 open D5.S3.Combinatorics.RotationAvoidance
@@ -332,4 +332,4 @@ theorem card_singleCycle_avoids1432 (n : ℕ) (hn : 0 < n) :
     circular_ascending_count]
   omega
 
-end ArcherCyclic1432
+end ArcherCircular1432
