@@ -6,7 +6,7 @@
 
 只读诊断复用当前检出，不新建工作树、不为状态回答启动 Lean。修改或会写构建产物的验证先按 CLAUDE.md §6.1 复用兼容 linked worktree，必要时用 `make worktree` 隔离；主检出保持 `dev`。
 
-证明优化属于内容面工作，不能夹带修改 `tools/**`、验证器 Interface/Impl、`.github/**` 或其他判官面。实际问题在判官时，按现行规则披露具体阻塞并交所有者线，继续可做的内容优化。仅为性能调整读取但不绕过现有缓存锁；不使用 `LEAN_SKIP_LOCK=1` 排除等待以冒称提速。
+证明优化属于内容面工作，不能夹带修改 `tools/**`、验证器 Interface/Impl、`.github/**` 或其他判官面。实际问题在判官时，按现行规则披露具体阻塞并交所有者线，继续可做的内容优化。测量时保留相同的构建条件，分别记录等待和实际编译耗时。
 
 精简 imports 时，沿导入链区分只用 Mathlib 的模块和使用 Omega 数学的模块。纯 Mathlib 模块可移除只为选择后端而引入的 `OmegaBuild.Commands` 和 `compile_only_with_mathlib`。公开转出的 Omega 声明属于下游接口，优化时保留其可见性。[后端选择](../../../src/README.md#选择编译后端)
 
