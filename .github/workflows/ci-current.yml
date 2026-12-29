@@ -28,7 +28,6 @@ jobs:
     outputs:
       base: ${{ steps.entry.outputs.base }}
       binding: ${{ steps.bind.outputs.binding }}
-      tools_pin_changed: ${{ steps.detect.outputs.tools_pin_changed }}
       hits: ${{ steps.detect.outputs.hits }}
       report: ${{ steps.detect.outputs.report }}
     steps:
@@ -41,6 +40,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
+            /.github/scripts/candidate_paths.rs
             /Meta/required-job-checkout/mise.toml
             /Meta/ci-units.json
             /Meta/ci-unit-definition/mise.toml
@@ -62,17 +62,14 @@ jobs:
         run: |
           mise -C Meta/required-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-required-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
-      - name: Freeze writes to the old Omega sources during migration
+      - name: Guard Omega ownership and the retired Tools pin
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: |
-          git diff --no-renames --diff-filter=d --name-status "${CI_BASE:?missing verified CI base}" HEAD \
-            -- 'src/Omega*' 'strict/Omega*' > "$RUNNER_TEMP/omega-writes"
-          if [[ -s "$RUNNER_TEMP/omega-writes" ]]; then
-            echo '::error::迁移期间禁止写入 trureturing 的旧 Omega 目录，仅允许删除或移出。Omega 禁止依赖 Mathlib。纯 Lean 的需求请提交到 https://github.com/the-omega-institute/omegamath ，需要 Mathlib 的定义和证明请放在 trureturing 的 D5。'
-            cat "$RUNNER_TEMP/omega-writes"
-            exit 1
-          fi
+          rustc --edition=2021 .github/scripts/candidate_paths.rs -o "$RUNNER_TEMP/candidate-paths"
+          rustc --edition=2021 --cfg test -A dead_code .github/scripts/candidate_paths.rs -o "$RUNNER_TEMP/test-paths"
+          "$RUNNER_TEMP/test-paths" "$RUNNER_TEMP/candidate-paths"
+          "$RUNNER_TEMP/candidate-paths" "$RUNNER_TEMP/changed-paths"
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
@@ -86,9 +83,6 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: |
           mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect "$RUNNER_TEMP/changed-paths"
-          if grep -Fxzq 'Meta/tools-release.json' "$RUNNER_TEMP/changed-paths"; then
-            echo 'tools_pin_changed=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Bind the selected jobs to this candidate
         id: bind
         env:
@@ -146,7 +140,7 @@ jobs:
         id: generation_tests
         shell: bash
         run: |
-          if grep -zEq '^(Meta/(publisher-dispatch|report-publisher-facts|compiler-pin|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(bind-compiler-checkpoints|test-scoped-report-entry)\.sh$|scripts/report_progress_(origins|stats|units)\.py$|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(publisher-dispatch|report-publisher-facts|compiler-pin|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(bind-compiler-checkpoints|test-scoped-report-entry)\.sh$|scripts/report_progress_(origins|stats|units)\.py$|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             echo "selected=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check out the pinned Release test fixture
@@ -192,8 +186,7 @@ jobs:
             bash .github/scripts/test-scoped-report-entry.sh "$workspace"
             python3 -B .github/scripts/test-seed-final-reports.py
           ); fi
-          if grep -zEq '^(Meta/compiler-ready/mise\.toml|Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_command|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
-            python3 -B .github/scripts/test-omega-audit-results.py
+          if grep -zEq '^(Meta/compiler-ready/mise\.toml|Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(consumer|ci-workers|current-products)|omega_command|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
             mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
@@ -1041,7 +1034,6 @@ jobs:
           working_directory: Meta/omega-result-collection
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega official report collector
-        if: hashFiles('Meta/omega-official-report/mise.toml') != ''
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
@@ -1054,13 +1046,8 @@ jobs:
           report="$RUNNER_TEMP/selected-official-axioms.json"
           plan="$RUNNER_TEMP/omega-plan/plan.json"
           python3 -B .github/scripts/omega-ci-workers.py collect "$plan" "$RUNNER_TEMP/omega-parts"
-          if [[ -f Meta/omega-official-report/mise.toml ]]; then
-            mise -C Meta/omega-official-report exec http:trureturing-omega-audit-profile -- \
-              trureturing-omega-audit-profile collect-reports "$plan" "$RUNNER_TEMP/omega-parts" "$report"
-          else
-            python3 -B .github/scripts/omega-consumer.py --collect-dag "$plan" \
-              --reports "$RUNNER_TEMP/omega-parts" --output "$report"
-          fi
+          mise -C Meta/omega-official-report exec http:trureturing-omega-audit-profile -- \
+            trureturing-omega-audit-profile collect-reports "$plan" "$RUNNER_TEMP/omega-parts" "$report"
           echo "unit=omega-consumer" >> "$GITHUB_OUTPUT"
           if [[ -f "$report" ]]; then
             echo "report=$report" >> "$GITHUB_OUTPUT"
@@ -1146,25 +1133,8 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
             /Meta/ci-selected-jobs/mise.toml
-            /Meta/tools-release.json
-            /Meta/tools-retirement/mise.toml
             /Meta/ci-units.json
           persist-credentials: false
-      - name: Classify the checked-out tools pin
-        id: tools_retirement_pin
-        if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
-        uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
-      - name: Reject a return to the retired Tools archive
-        if: steps.tools_retirement_pin.outputs.retired == 'false'
-        run: |
-          echo 'Meta/tools-release.json has been retired. Use component releases.' >&2
-          exit 1
-      - name: Verify the consumer dev tools retirement
-        if: steps.tools_retirement_pin.outputs.retired == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
-        run: '"$CHECKER" current verify-tools-retirement --event "$GITHUB_EVENT_NAME"'
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
