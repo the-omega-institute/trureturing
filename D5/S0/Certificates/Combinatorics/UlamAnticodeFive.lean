@@ -36,47 +36,19 @@ def anchor : Word := List.finRange 5
 def HasCommonSubsequence (k : ℕ) (p q : Word) : Prop :=
   ∃ s ∈ p.sublistsLen k, s ∈ q.sublistsLen k
 
-instance (k : ℕ) (p q : Word) : Decidable (HasCommonSubsequence k p q) := by
-  unfold HasCommonSubsequence
-  infer_instance
-
 /-- Every ordered triple of distinct symbols is absent from some member. -/
 def NoCylinder (F : Finset Word) : Prop :=
   ∀ a b c : Fin 5, a ≠ b → a ≠ c → b ≠ c → ∃ w ∈ F, [a, b, c] ∉ w.sublistsLen 3
 
-instance (F : Finset Word) : Decidable (NoCylinder F) := by
-  apply decidable_of_iff
-    (∀ a ∈ List.finRange 5, ∀ b ∈ List.finRange 5, ∀ c ∈ List.finRange 5,
-      a ≠ b → a ≠ c → b ≠ c → ∃ w ∈ F, [a, b, c] ∉ w.sublistsLen 3)
-  constructor
-  · intro h a b c
-    exact h a (List.mem_finRange a) b (List.mem_finRange b) c (List.mem_finRange c)
-  · intro h a _ b _ c _
-    exact h a b c
-
 /-- Every permutation center has a member at Ulam distance greater than one. -/
 def NoRadiusOneBall (F : Finset Word) : Prop :=
   ∀ center : Word, center.Perm anchor → ∃ w ∈ F, ¬ HasCommonSubsequence 4 center w
-
-instance (F : Finset Word) : Decidable (NoRadiusOneBall F) :=
-  decidable_of_iff
-    (∀ center ∈ anchor.permutations', ∃ w ∈ F, ¬ HasCommonSubsequence 4 center w)
-    (by
-      constructor
-      · intro h center hcenter
-        exact h center ((List.mem_permutations').2 hcenter)
-      · intro h center hcenter
-        exact h center ((List.mem_permutations').1 hcenter))
 
 /-- A family of permutations of Ulam diameter at most two outside both kinds of container. -/
 def Admissible (F : Finset Word) : Prop :=
   (∀ w ∈ F, w.Perm anchor) ∧
     (∀ p ∈ F, ∀ q ∈ F, HasCommonSubsequence 3 p q) ∧
     NoCylinder F ∧ NoRadiusOneBall F
-
-instance (F : Finset Word) : Decidable (Admissible F) := by
-  unfold Admissible
-  infer_instance
 
 /-- Common relabelling maps the symbols in each word without moving positions. -/
 def relabel (e : Equiv.Perm (Fin 5)) : Word ↪ Word :=

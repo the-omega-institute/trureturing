@@ -35,17 +35,6 @@ internal sealed class UlamAnticodeFiveOrbitActionDocument : IScribeDocumentDefin
                     + "(Bool.xor r s) F. The value action composes in the written order and "
                     + "the two position reversals combine by exclusive-or."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("image-reverse-relabel"),
-                DeclarationHandle.Create(Prefix + "image_reverse_relabel"),
-                H("Reversal commutes with relabelling"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "D5.S0.Certificates.Combinatorics.UlamAnticodeFiveOrbitAction.image_reverse_relabel "
-                    + "has type ∀ labels : UlamAnticodeFiveCertificate.Permutation, ∀ rev : Bool, "
-                    + "∀ F : UlamAnticodeFiveCertificate.Family, image (Equiv.refl (Fin 5)) rev "
-                    + "(image labels false F) = image labels false "
-                    + "(image (Equiv.refl (Fin 5)) rev F)."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("image-inverse"),
                 DeclarationHandle.Create(Prefix + "image_inverse"), H("Inverse action"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
@@ -53,23 +42,6 @@ internal sealed class UlamAnticodeFiveOrbitActionDocument : IScribeDocumentDefin
                     "D5.S0.Certificates.Combinatorics.UlamAnticodeFiveOrbitAction.image_inverse "
                     + "has type ∀ labels : UlamAnticodeFiveCertificate.Permutation, ∀ rev : Bool, "
                     + "∀ F : UlamAnticodeFiveCertificate.Family, image labels.symm rev (image labels rev F) = F."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("image-card"),
-                DeclarationHandle.Create(Prefix + "image_card"), H("Cardinality is preserved"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "D5.S0.Certificates.Combinatorics.UlamAnticodeFiveOrbitAction.image_card "
-                    + "has type ∀ labels : UlamAnticodeFiveCertificate.Permutation, ∀ rev : Bool, "
-                    + "∀ F : UlamAnticodeFiveCertificate.Family, (image labels rev F).card = F.card."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("same-orbit-refl"),
-                DeclarationHandle.Create(Prefix + "sameOrbit_refl"), H("Orbit reflexivity"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "D5.S0.Certificates.Combinatorics.UlamAnticodeFiveOrbitAction.sameOrbit_refl "
-                    + "has type ∀ F : UlamAnticodeFiveCertificate.Family, "
-                    + "UlamAnticodeFiveCertificate.SameOrbit F F, witnessed by identity labels "
-                    + "with the reversal flag set to false."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("same-orbit-symm"),
                 DeclarationHandle.Create(Prefix + "sameOrbit_symm"), H("Orbit symmetry"),

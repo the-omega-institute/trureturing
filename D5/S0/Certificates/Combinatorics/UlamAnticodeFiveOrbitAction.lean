@@ -85,32 +85,9 @@ theorem image_comp (first second : Permutation) (r s : Bool) (F : Family) :
   intro p _
   exact act_comp first second r s p
 
-/-- Simultaneous position reversal commutes with a common value relabelling. -/
-theorem image_reverse_relabel (labels : Permutation) (rev : Bool) (F : Family) :
-    image (Equiv.refl Symbol) rev (image labels false F) =
-      image labels false (image (Equiv.refl Symbol) rev F) := by
-  simp only [image_comp, Equiv.trans_refl, Equiv.refl_trans,
-    Bool.false_xor, Bool.xor_false]
-
 theorem image_inverse (labels : Permutation) (rev : Bool) (F : Family) :
     image labels.symm rev (image labels rev F) = F := by
   rw [image_comp, Equiv.self_trans_symm, Bool.xor_self, image_id]
-
-theorem image_card (labels : Permutation) (rev : Bool) (F : Family) :
-    (image labels rev F).card = F.card := by
-  have hForward : (image labels rev F).card ≤ F.card := by
-    rw [image_eq]
-    exact Finset.card_image_le
-  have hBackward :
-      (image labels.symm rev (image labels rev F)).card ≤
-        (image labels rev F).card := by
-    rw [image_eq labels.symm rev]
-    exact Finset.card_image_le
-  rw [image_inverse] at hBackward
-  exact Nat.le_antisymm hForward hBackward
-
-theorem sameOrbit_refl (F : Family) : SameOrbit F F :=
-  ⟨Equiv.refl Symbol, false, image_id F⟩
 
 theorem sameOrbit_symm {F G : Family} (h : SameOrbit F G) : SameOrbit G F := by
   obtain ⟨labels, rev, hImage⟩ := h

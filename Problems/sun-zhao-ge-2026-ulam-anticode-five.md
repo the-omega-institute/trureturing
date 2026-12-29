@@ -75,7 +75,7 @@ counts distinct families and their images under the allowed actions.
 
 The registered host `make lean` build checked `UlamAnticodeFiveResult.result`
 at `acabc7825aa314dc4e199940eacf6f5de47d72bd`, completing 721 jobs with exit
-status 0. The real scoped report gives statement ID
+status 0. The scoped report gives the declaration statement ID
 `sha256:49f24a3baeae1bc2fb54130d9031ea86f674f0a9b2c1b218e6dc970762f1eb74`
 and axiom closure `Classical.choice`, `Quot.sound` and `propext`. Its type,
 `UlamAnticodeFiveCertificate.Result`, gives an upper bound of eighteen,
@@ -86,12 +86,16 @@ The bound and all three orbit clauses are rendered as authored in
 `Blueprint/D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.md`.
 The registered `make emit` command completed with exit status 0. The exact
 verification is recorded in [issue comment 8170537441](https://github.com/the-omega-institute/trureturing/issues/47924#issuecomment-8170537441).
-[Lean theorem](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.lean#L22) · [Proposition definition](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.lean#L265) · [Bibliography note](../Library/Combinatorics/sun2026ulam.md)
+[Lean theorem](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.lean#L22) · [Proposition definition](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.lean#L265) · [Bibliography note](../Library/CayleyGrowth/sun2026ulam.md)
 
 ## Triage
 
 `theorem`. Lean checked the exact maximum and classification for $n=5$ and
-$d=2$. The freeze record, Reg acceptance and merge remain pending.
+$d=2$. The Result module is frozen with module statement ID
+`sha256:198c58e5d6f7a87747444f4cd72f809234dd00d33c0c80eb901b0396ac9dfaf4`.
+[Frozen Result module record](../Golden/Frozen/state/D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.lean.json)
+
+Reg acceptance and merge remain pending.
 
 ## ASSUMED-UNVERIFIED
 
