@@ -24,7 +24,7 @@ private theorem one_ne_zero_lifted : (1 : ULift.{v} (ZMod 2)) ≠ 0 := by
 namespace Compatibility
 
 set_option linter.checkUnivs false in
-private abbrev Params := Type u × Type v
+private abbrev Params := Σ _I : Type u, Type v
 private abbrev Tables (P : Params.{u,v}) := P.1 → P.2
 
 set_option linter.checkUnivs false in
