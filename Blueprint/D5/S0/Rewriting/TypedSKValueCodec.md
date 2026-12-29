@@ -44,19 +44,9 @@ For every number and run result, decoding gives that result exactly when the num
 
 The decoder laws imply injectivity. Equal codes decode to equal bitstrings or equal complete run results, including their decision and every payload bit.
 
-**Theorem 1.4 (Bound the two input pairings).**
+For any bitstring b and natural fuel f, let w be its length, v = bitsValue(b), and c = bitCode(b). Then v < 2^w, c < (max(w, v) + 1)^2, and packInput((b, f)) < (max(c, f) + 1)^2. In WordArithmetic, fixedBits_bitsValue and bitsValue_fixedBits give v = v mod 2^w. Since 2^w is positive, Nat.mod_lt gives the first bound. The pinned Mathlib lemma Nat.pair_lt_max_add_one_sq applied to (w, v) and (c, f) gives the other two.
 
-Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packInput_bound`
-
-*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKValueCodec.packInput_bound` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The binary value is less than two to the power of the original width. Each pairing is smaller than the square of one plus its larger coordinate.
-
-**Theorem 1.5 (Pack and unpack inputs by primitive recursion).**
+**Theorem 1.4 (Pack and unpack inputs by primitive recursion).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.input_codec_primrec`
 
@@ -68,7 +58,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.input_codec_primrec`
 
 Encoding folds over the raw bits. Decoding reads one digit per step for the declared width, subject to the canonical value check.
 
-**Theorem 1.6 (Pack the numeric fields of a run result).**
+**Theorem 1.5 (Pack the numeric fields of a run result).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packRunFrame_primrec`
 
@@ -80,7 +70,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packRunFrame_primrec`
 
 Pair the result tag with the length and value code of the returned word. The pairing and the fold over the bits are primitive recursive.
 
-**Theorem 1.7 (Pack and unpack complete run results by primitive recursion).**
+**Theorem 1.6 (Pack and unpack complete run results by primitive recursion).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.run_codec_primrec`
 
@@ -96,7 +86,6 @@ The source result is equivalent to a choice between four errors and a decision w
 
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.bitDecode_exact`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.input_codec_primrec`
-- Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.packInput_bound`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.packRunFrame_primrec`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.run_codec_primrec`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.unpackInput_exact`
