@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Observer/Separation/BooleanBlockTeacher.fits_allowance_if
 
 *Commentary.*
 
-The cost is one flip at the old visited address followed by the whole-table distance to any realization of the target. Every first move costs at most two more than the nearest distance. Below two extra edits, the selected old row must differ in a realization whose original distance fits the budget. With zero allowance this is exactly a move toward a nearest realization.
+The cost is one flip at the old visited address followed by the least whole-table distance to a realization of the target. Every first move costs at most two more than the nearest distance. Below two extra edits, the selected old row must differ in a realization whose original distance fits the budget. With zero allowance this is exactly a move toward a nearest realization. This bound describes the distance after the first flip. Once the completion is known, shortest correction applies under the recurrence assumption.
 
 **Theorem 1.4 (A withheld point can separate the nearest first moves).**
 
@@ -56,7 +56,7 @@ Lean statement: `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_all
 
 *Commentary.*
 
-For every nonempty finite hidden block family with at least two rows per block and a nonempty finite output family, two realizable targets can agree everywhere except one withheld point. They agree at a different erroneous first query. A move toward any nearest realization of one target cannot move toward any nearest realization of the other. A common first move exists with exactly one extra edit of allowance.
+Given any prescribed first query and withheld point that differ on one coordinate, with a nonempty finite output family, there are two realizable targets that agree everywhere except the withheld point. The initial prediction at the first query disagrees with their common label. A move toward any nearest realization of one target cannot move toward any nearest realization of the other. A common first move exists with exactly one extra edit of allowance.
 
 The initial prediction is supported on the withheld point and the queried point. One nearest target removes both labels and the other removes only the queried label. After the hidden flip that removes the queried label, one further output edit can remove the remaining spike.
 
