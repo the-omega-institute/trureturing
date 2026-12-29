@@ -118,7 +118,7 @@ theorem split_run (cut : Nat) (occupied prefs : List Nat)
         have pr : ¬ cut < p := by omega
         simp only [List.filter_cons, decide_eq_true_eq, qleft, qr, left, pr,
           ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
-        rw [← hstep]
+        rw [← (show q = firstFree _ p from hstep)]
         exact ⟨congrArg (List.cons q) hl, hr⟩
       · have greater : cut < p := by
           by_contra! hp
@@ -132,7 +132,7 @@ theorem split_run (cut : Nat) (occupied prefs : List Nat)
           park_right_of_vacancy occupied p cut greater
         simp only [List.filter_cons, decide_eq_true_eq, nql, left, qgreater, greater,
           ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
-        rw [← hstep]
+        rw [← (show q = firstFree _ p from hstep)]
         exact ⟨hl, congrArg (List.cons q) hr⟩
 
 theorem translate_run (occupied prefs : List Nat) (offset : Nat) :
@@ -234,7 +234,7 @@ theorem pairs_split_run (cut : Nat) (occupied prefs : List Nat)
         have pr : ¬ cut < p := by omega
         simp only [List.zip_cons_cons, List.filter_cons, decide_eq_true_eq, qleft, qr,
           left, pr, ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
-        rw [← hstep]
+        rw [← (show q = firstFree _ p from hstep)]
         exact ⟨congrArg (List.cons (p, q)) hl, hr⟩
       · have greater : cut < p := by
           by_contra! hp
@@ -248,7 +248,7 @@ theorem pairs_split_run (cut : Nat) (occupied prefs : List Nat)
           park_right_of_vacancy occupied p cut greater
         simp only [List.zip_cons_cons, List.filter_cons, decide_eq_true_eq, nql, left,
           qgreater, greater, ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
-        rw [← hstep]
+        rw [← (show q = firstFree _ p from hstep)]
         exact ⟨hl, congrArg (List.cons (p, q)) hr⟩
 
 
