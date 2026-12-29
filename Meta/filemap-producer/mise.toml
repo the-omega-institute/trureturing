@@ -1,19 +1,19 @@
-# CI adapter source 53a3db89c9a85f06ca16230399a496ce4b99286a
+# CI adapter source 8487094c6cd80bc4b25985d8ee3e0d5eb4b66b35
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.127.pr.1143"
+version = "0.1.0-alpha.128.pr.1148"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.127.pr.1143/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:9e3620c42eadcae56c2a8a2fc9675426872c81bd43b0269bc1fa1310b985512a"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.128.pr.1148/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:88b1751212b40d31d5d014322f9c6f7c13fbf53f5dd478c4153d4dd3b680fec6"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.127.pr.1143/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:f72bec14b073b1113a2fcbb8d626b5e5aae0bc8684b0cd4d91206a9564d31f7d"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.128.pr.1148/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:b840de4abe32371f38e6e7bd13f30faad8fb94e30181f64d03cb9645084a9e28"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.127.pr.1143/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:9fbc55683415a276734b1efaeb552d124932d20e138a17b7cea3b6878899764a"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.128.pr.1148/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:1fec6eb27b341114348f583f195469dd99e2249c3ab5860fc3967f6f8228e3e8"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
