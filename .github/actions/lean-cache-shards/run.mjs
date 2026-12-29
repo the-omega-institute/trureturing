@@ -15,7 +15,6 @@ process.chdir(workspace);
 
 const stage = 'build/lean-cache/shards';
 const operation = process.argv[2] || process.env.INPUT_OPERATION;
-const targets = (process.env.INPUT_TARGETS || '').trim().split(/\s+/).filter(Boolean);
 const targetsFile = process.env['INPUT_TARGETS-FILE'];
 const actionPath = dirname(fileURLToPath(import.meta.url));
 const cacheReadDenied = /cache read denied:/i;
@@ -551,105 +550,65 @@ async function runCompilerDispatch() {
   }
 }
 
-function planPublisher(kind) {
-  const profile = join(workspace, 'release-workflow/Meta', kind === 'report' ? 'module-report-plan' : 'module-plan');
+function planPublisher(directory, selector) {
+  const profile = join(workspace, 'release-workflow/Meta', directory);
   const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
-    'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
+    selector, 'trureturing-compiler-publication'], {
     encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
   }).trim();
   if (!isAbsolute(tool)) throw new Error('missing controller publication planner');
   return tool;
 }
 
-async function replayCompilerPlan(tool, plan) {
-  let data;
-  try {
-    data = execFileSync(tool, ['replay-compiler-plan'], {
-      env: { ...process.env, INPUT_KIND: 'compiler' },
-      stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 128 * 1024 * 1024,
-    });
-  } catch (error) {
-    if (error.status === 3) return false;
-    throw error;
-  }
-  const saved = JSON.parse(data);
-  let end = data.length;
-  while (end && (data[end - 1] === 10 || data[end - 1] === 13)) end--;
-  await writeFile(plan + '.partial', Buffer.concat([data.subarray(0, end), Buffer.from('\n')]));
-  await rename(plan + '.partial', plan);
-  console.log(JSON.stringify({ shards: Object.keys(saved.shards).length, lanes: saved.lanes.length }));
-  return true;
-}
-
 async function runModuleCache() {
   const temp = process.env.RUNNER_TEMP;
   const plan = join(temp, 'module-plan.json');
-  const tool = 'tools/scripts/worktree/lean_module_cache.py';
   const kind = process.env.INPUT_KIND || '';
   if (kind && !['compiler', 'report'].includes(kind)) throw new Error('invalid publication kind');
-  let args;
   if (operation === 'restore-published') {
-    if (targetsFile && !(await readFile(targetsFile, 'utf8')).trim()) return;
-    args = ['restore'];
-    if (kind) args.push('--kind', kind);
-    if (process.env.INPUT_STAGED === 'true') args.push('--staged');
-    if (process.env.INPUT_VERSION) args.push('--version', process.env.INPUT_VERSION);
-    const job = process.env.GITHUB_JOB;
-    // Omega batches share the planner's published compiler version.
-    if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request'
-        && ['current', 'omega-batch'].includes(job) && kind !== 'report'
-        && (!process.env.INPUT_VERSION || (job === 'omega-batch' && !kind)) && process.env.INPUT_STAGED !== 'true') {
-      args.push('--lake-seed');
+    if (process.env.GITHUB_JOB !== 'omega-batch' || kind || !targetsFile || !process.env.INPUT_VERSION
+        || process.env.INPUT_STAGED === 'true') {
+      throw new Error('expected an Omega batch with a targets file and a published compiler version');
     }
-    if (job === 'omega-batch' && !kind && targetsFile && process.env.INPUT_VERSION
-        && process.env.INPUT_STAGED !== 'true') {
-      // Both report selection and compiler keys read the Inspector workspace before restoration.
-      const issuer = await lstat(join(workspace, 'Meta/tools-release.json')).catch(error => {
-        if (error.code !== 'ENOENT') throw error;
-      });
-      if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
-      const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
-      if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
-      execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
-        '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
-        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
-          MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
-        stdio: 'inherit',
-      });
-      const profile = join(workspace, 'Meta/omega-published-restore');
-      const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
-      if (args.includes('--lake-seed')) restore.push('--lake-seed');
-      return execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
-        'http:trureturing-compiled-judge-runtime', '--', '/usr/bin/env', '-C', workspace,
-        'trureturing-compiler-publication', ...restore, '--reports', 'trureturing-compiled-judge-runtime'], {
-        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
-          MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
-        stdio: 'inherit',
-      });
-    }
-    if (targetsFile) args.push('--targets-file', targetsFile);
-    else if (targets.length) args.push('--targets', ...targets);
-  } else if (operation === 'module-plan') {
-    const publisher = planPublisher(kind);
-    if (kind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
-      return execFileSync(publisher, ['plan-report-checkout'], {
-        stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
-      });
-    }
-    const request = execFileSync(publisher, ['module-request', operation], {
-      encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
+    if (!(await readFile(targetsFile, 'utf8')).trim()) return;
+    // Both report selection and compiler keys read the Inspector workspace before restoration.
+    const issuer = await lstat(join(workspace, 'Meta/tools-release.json')).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
     });
-    const planned = JSON.parse(request);
-    args = planned.args;
-    if (!Array.isArray(args) || args[0] !== 'plan') throw new Error('invalid module plan request');
-    if (kind !== 'report') {
-      if (await replayCompilerPlan(publisher, plan)) return;
-      if (planned.checkout === true) {
-        return execFileSync(publisher, ['plan-compiler-checkout'], {
-          stdio: 'inherit', env: { ...process.env, INPUT_KIND: 'compiler', LEAN_MODULE_ACTIONS_CACHE: '1' },
-        });
-      }
+    if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
+    const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
+    if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
+    execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
+      '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
+      env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
+        MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
+      stdio: 'inherit',
+    });
+    const profile = join(workspace, 'Meta/omega-published-restore');
+    const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
+    if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request') {
+      restore.push('--lake-seed');
     }
+    return execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+      'http:trureturing-compiled-judge-runtime', '--', '/usr/bin/env', '-C', workspace,
+      'trureturing-compiler-publication', ...restore, '--reports', 'trureturing-compiled-judge-runtime'], {
+      env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+        MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+      stdio: 'inherit',
+    });
+  } else if (operation === 'module-plan') {
+    if (!kind) throw new Error('missing publication kind');
+    const options = { stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' } };
+    // A Report controller already processing backlog can select a newer source for current.
+    const route = process.env.LEAN_PUBLICATION_PLANNER;
+    if (route === undefined && kind === 'report') {
+      if (process.env.LEAN_REPORT_PLAN_CHECKOUT !== 'true') throw new Error('missing report checkout selection');
+      const previous = planPublisher('module-report-plan', 'http:trureturing-compiler-cache');
+      return execFileSync(previous, ['plan-report-checkout'], options);
+    }
+    if (route !== 'pinned') throw new Error('missing controller publication planner route');
+    const publisher = planPublisher('publication-planner', 'http:trureturing-compiler-publication');
+    return execFileSync(publisher, ['module-plan-action'], options);
   } else {
     requirePublisher(kind || 'compiler');
     const profile = resolve(actionPath, '../../../Meta/module-stage');
@@ -664,14 +623,6 @@ async function runModuleCache() {
       await pending.close();
     }
     return rename(output + '.partial', output);
-  }
-  try {
-    execFileSync('python3', ['-B', tool, ...args], {
-      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
-    });
-  } catch (error) {
-    if (operation !== 'restore-published' || error.status !== 3 || process.env.INPUT_VERSION) throw error;
-    console.log('No published module cache yet. Continuing with the local Lean build.');
   }
 }
 

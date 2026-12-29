@@ -5,16 +5,11 @@ inputs:
     description: Module publication, compiler dispatch, published restore or Omega worker operation
     required: true
   kind:
-    description: Publication to build or restore (compiler or report). Omit for ordinary combined restoration.
-  targets:
-    description: Space-delimited project Lean modules whose imports are needed
+    description: Publication to build (compiler or report)
   version:
     description: Immutable module Release to read during restore-published
-  staged:
-    description: Verify the specified immutable candidate before advancing its publication marker
-    default: 'false'
   lake-seed:
-    description: Permit Lake-revalidated compiler seeds in the current and Omega worker pull request jobs
+    description: Permit Lake-revalidated compiler seeds in Omega batch pull requests
     default: 'false'
   targets-file:
     description: File of whitespace-delimited Lean modules for a scoped restore
