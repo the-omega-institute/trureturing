@@ -6,17 +6,22 @@
    utility: none
    digest: An 18-member Ulam anticode outside every two-free-symbol cylinder and radius-one ball. -/
 
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Permutation
+public import Mathlib.Data.List.Sublists
+
+import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.NodupEquivFin
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.List.Sublists
 
 /-!
 The witness is the small example of Sun, Zhao and Ge (arXiv:2612.40620v1).
 The two exclusions specialize their lifted-ball condition to `|C| + 2r = 2`
 (trureturing #47924).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,8 +45,14 @@ def NoCylinder (F : Finset Word) : Prop :=
   ∀ a b c : Fin 5, a ≠ b → a ≠ c → b ≠ c → ∃ w ∈ F, [a, b, c] ∉ w.sublistsLen 3
 
 instance (F : Finset Word) : Decidable (NoCylinder F) := by
-  unfold NoCylinder
-  infer_instance
+  apply decidable_of_iff
+    (∀ a ∈ List.finRange 5, ∀ b ∈ List.finRange 5, ∀ c ∈ List.finRange 5,
+      a ≠ b → a ≠ c → b ≠ c → ∃ w ∈ F, [a, b, c] ∉ w.sublistsLen 3)
+  constructor
+  · intro h a b c
+    exact h a (List.mem_finRange a) b (List.mem_finRange b) c (List.mem_finRange c)
+  · intro h a _ b _ c _
+    exact h a b c
 
 /-- Every permutation center has a member at Ulam distance greater than one. -/
 def NoRadiusOneBall (F : Finset Word) : Prop :=
@@ -129,17 +140,20 @@ theorem exists_anchored_relabel {F : Finset Word} (hF : Admissible F) :
       rw [List.getElem_map, List.getElem_finRange]
       change finCongr hlen (readWord.symm (readWord ⟨i, hiw⟩)) =
         Fin.cast List.length_finRange ⟨i, hj⟩
-      rw [Equiv.symm_apply_apply] <;> exact Fin.ext rfl
+      rw [Equiv.symm_apply_apply]
+      exact Fin.ext rfl
   refine ⟨e, ?_⟩
   refine ⟨Finset.mem_map.mpr ⟨w, hw, hAnchor⟩, Finset.card_map _, ?_⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro p hp
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hp
-    exact ((hWords p hp).map e).trans (Equiv.Perm.map_finRange_perm e)
+    obtain ⟨q, hq, hmap⟩ := Finset.mem_map.mp hp
+    rw [← hmap]
+    exact ((hWords q hq).map e).trans (Equiv.Perm.map_finRange_perm e)
   · intro p hp q hq
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_map.mp hq
-    exact common_relabel e (hPair p hp q hq)
+    obtain ⟨p', hp', hmapP⟩ := Finset.mem_map.mp hp
+    obtain ⟨q', hq', hmapQ⟩ := Finset.mem_map.mp hq
+    rw [← hmapP, ← hmapQ]
+    exact common_relabel e (hPair p' hp' q' hq')
   · intro a b c hab hac hbc
     obtain ⟨p, hp, hmiss⟩ :=
       hCylinder (e.symm a) (e.symm b) (e.symm c)
