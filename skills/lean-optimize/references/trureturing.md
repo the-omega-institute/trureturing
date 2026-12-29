@@ -25,7 +25,7 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 
 清理局部 `set_option maxHeartbeats … in` 的告警时，先移除该覆盖，用同一钉版工具链和显式目标运行 `make lean`。默认限额通过后，用相同的 `LEAN_TARGETS` 运行 `make lean-report-prepare` 和 `make lean-report-scoped`，对比声明、公理闭包、冻结指纹和适用的 Reg 结果。默认限额失败时，定位失败声明并记录诊断，恢复原有的局部限额，用相同目标确认原设置仍可通过。要报告提速，另做可比较的真实重编测量。
 
-`make lean` 不带目标会走全项目及后续包；不要用它做单个证明的性能探针。显式全量缓存准备使用 `make lean-cache-ensure FULL_BUILD=1`，读取 `LEAN_CACHE` 中的 project/mathlib 状态、恢复方式和原因。warm 不保证 trace 当前，报告种子不相符也不自动证明正在全量重编。不要删除共享 `.lake`、伪造缓存状态或启动另一个 `warm-donor` 来代替诊断。
+`make lean` 不带目标会构建全项目及后续包。测量单个证明时指定 `LEAN_TARGETS`，依据 Lake trace 区分恢复和编译，记录本次目标和缺失依赖。
 
 冷构建缺少 Mathlib 产物时，沿显式目标的传递导入链确定依赖缓存范围。若闭包含 `import Mathlib`，在 linked worktree 使用仓库的缓存入口。
 
@@ -41,8 +41,6 @@ MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-
 ```
 
 核对下载和解包读数，再以相同的显式 `LEAN_TARGETS` 构建。
-
-需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
 
 ## 托管 Lean 检查超时
 

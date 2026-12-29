@@ -25,7 +25,7 @@ CONTRIBUTION_BASE=$(git rev-parse upstream/dev)
 export SCRIBE_DOTNET="$(python3 -c 'import pathlib,shutil; print(pathlib.Path(shutil.which("dotnet")).resolve())')"
 ```
 
-`CONTRIBUTION_BASE` 是开始贡献时取得的受保护上游提交，后续命令一直使用它。需要同步时 merge 新的上游，并重新确定基线、重做受影响检查。不要把贡献分支自己的 `HEAD` 当成受保护基线来漏掉已提交的新定理；适配器只验证提交存在且为祖先，上游来源是调用方条件。不要为了缓存先运行 `make lean`、`warm-donor` 或项目缓存下载命令。定向构建从本机 Lake 缓存恢复产物，缺失时编译目标及其依赖。
+`CONTRIBUTION_BASE` 是开始贡献时取得的受保护上游提交，后续命令一直使用它。需要同步时 merge 新的上游，并重新确定基线、重做受影响检查。不要把贡献分支自己的 `HEAD` 当成受保护基线来漏掉已提交的新定理；适配器只验证提交存在且为祖先，上游来源是调用方条件。不要为了缓存先运行全量构建或项目缓存下载命令。定向构建从本机 Lake 缓存恢复产物，缺失时编译目标及其依赖。
 
 ## 写内容与定向核验
 
