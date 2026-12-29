@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Parking/StirlingOccupiedRange
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Parking/StirlingOccupiedRange
    mirror-E: none(waiver:actual-stirling-parking-occupancy)
    anchors: []

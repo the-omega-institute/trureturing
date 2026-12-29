@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Parking/StirlingInfiniteOrbitObstruction
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Parking/StirlingInfiniteOrbitObstruction
    mirror-E: none(waiver:exact-all-order-stirling-fibre-orbit)
    anchors: []
