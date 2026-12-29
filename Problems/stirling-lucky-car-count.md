@@ -14,9 +14,10 @@ motivation_gids:
 
 Colmenarejo, Dawkins, Elder, Harris, Harry, Kara, Smith and Tenner ask in
 Problem 49 of *Journal of Integer Sequences* 27 (2024), Article 24.6.7,
-“how many $w\in Q_n$ have exactly $k$ lucky cars?” for $2\le k\le n-1$.
-The equivalent question is Problem 4 of the final section in the fixed
-[arXiv preprint](https://arxiv.org/html/2403.03280v1). Each label from 1 to n
+for the number of words $w\in Q_n$ whose displacement composition has $k$ zero
+parts for each $k$ with $2\le k\le n-1$. The equivalent
+[Problem 4 in arXiv v1](https://arxiv.org/html/2403.03280v1#Thmproblem4)
+asks how many words in $Q_n$ have exactly $k$ lucky cars. Each label from 1 to n
 occurs twice, and the entries between its copies are larger than it. A car
 parks at the first vacant spot at or above its preference and is lucky if
 that spot is its preference.

@@ -11,7 +11,7 @@ internal sealed class StirlingLuckyCountDocument : IScribeDocumentDefinition
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An exact recurrence for the number of Stirling permutations with a prescribed lucky count.",
-        H("Counting lucky cars in Stirling permutations"),
+        H("Counting Stirling permutations by number of lucky cars"),
         Blocks(
             Describe.Lean(DescribeId.Create("lucky-count"),
                 DeclarationHandle.Create(Prefix + "luckyCount"),
