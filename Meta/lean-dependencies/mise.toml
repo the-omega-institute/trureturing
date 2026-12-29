@@ -1,0 +1,17 @@
+# Source ed6cc72798fde4b5116bae67b8becd89d4e2a7c6
+[tools."http:trureturing-report-worker"]
+version = "0.1.0-alpha.1.pr.1144"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-report-worker".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-dependencies-v0.1.0-alpha.1.pr.1144/dependencies-linux-aarch64.tar.gz"
+checksum = "sha256:b5c4aa37552c202649ac17b494f55644cbbf0bc6080234f662b429a4cc530dbb"
+
+[tools."http:trureturing-report-worker".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-dependencies-v0.1.0-alpha.1.pr.1144/dependencies-linux-x86_64.tar.gz"
+checksum = "sha256:6d03916c4bca101b2cd3587cacd4fbbec4797069887124ce40be6205c6d670cc"
+
+[tools."http:trureturing-report-worker".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-dependencies-v0.1.0-alpha.1.pr.1144/dependencies-macos-aarch64.tar.gz"
+checksum = "sha256:e2bc4804404a5626605aa41eac3068ccf701dd0297f2672ac5e397e7fc64ce26"
