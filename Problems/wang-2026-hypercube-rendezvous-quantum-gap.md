@@ -103,9 +103,11 @@ Every other declaration is a definition used by a public statement, or a private
 - Every finite-dimensional quantum strategy has value at most (c/n)(1 − κ(d,t)), with κ(d,t) = 1/(C(d,t)⁴(4√2·t + 2)²), uniformly in the local dimensions.
 - c/n is attained by a no-signalling correlation.
 
-**Argued, not formalized.** The bound is far from tight: κ decays like C(d,t)⁻⁴. The argument uses only a Gram matrix of measurement vectors. A correlation in the first level of the NPA hierarchy supplies such vectors, with exact orthogonality, which is stronger than the sub-orthogonality used here. After the same symmetrisation, the bound (c/n)(1 − κ) therefore holds for every first-level correlation. The paper's second question, whether quantum strategies still outperform classical ones for t ≥ 2, is not addressed.
+**Argued, not formalized.** The bound is far from tight: κ decays like C(d,t)⁻⁴. The argument uses only a Gram matrix of measurement vectors. A correlation in the first level of the NPA hierarchy supplies such vectors, with exact orthogonality, which is stronger than the sub-orthogonality used here. After the same symmetrisation, the bound (c/n)(1 − κ) therefore holds for every first-level correlation. The dimension-free argument above addresses the first question of §7.
 
-**Open.** The exact value of ω_Q(d,t) for t ≥ 2, and whether it exceeds the classical value.
+**Finite second-clause advance.** At (d,t) = (5,2), the same ordered and uniformly weighted game has 160 promised input pairs. The exact classical value over input-independent shared-random strategies is 9/20. A rational strategy with local complex dimensions ten, the maximally entangled density operator and ten rank-one projectors per measurement has value strictly greater than 469735133247/10^12. The result is expressed in `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Separation.result`. The classical proof reduces each parity class to an exhaustive, kernel-checked upper certificate for at most 36 ordered wins and supplies a matching deterministic strategy. The quantum proof checks integer Gram identities and a rational lower floor sum for all winning branches. [Finite case #40430](https://github.com/the-omega-institute/trureturing/issues/40430)
+
+**Open.** The exact value of ω_Q(d,t) for t ≥ 2, including the optimum at (5,2), and the strict classical–quantum inequality across the full higher-cardinality regime.
 
 **Effect on the paper.** The first question of §7 is answered: the quantum value is strictly below the no-signalling value for t ≥ 2 and d > 2t, by an explicit dimension-free margin.
 
