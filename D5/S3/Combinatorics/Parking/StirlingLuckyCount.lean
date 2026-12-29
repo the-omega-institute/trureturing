@@ -49,7 +49,7 @@ private theorem freeFrom_spec (occ : List Nat) (fuel start : Nat)
         exact ⟨le_rfl, hStart, fun _ h₁ h₂ => ((Nat.not_lt_of_ge h₁) h₂).elim⟩
 
 /-- The production search returns the least vacant spot at or above the preference. -/
-private theorem firstFree_spec (occ : List Nat) (p : Nat) :
+theorem firstFree_spec (occ : List Nat) (p : Nat) :
     p ≤ firstFree occ p ∧ firstFree occ p ∉ occ ∧
       ∀ s, p ≤ s → s < firstFree occ p → s ∈ occ := by
   apply freeFrom_spec
@@ -105,7 +105,7 @@ end D5.S3.Combinatorics.Parking.StirlingLuckyCount.ParkingPrefix
 
 namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount
 
-private theorem mem_le_order {n x : Nat} {w : List Nat}
+theorem mem_le_order {n x : Nat} {w : List Nat}
     (h : IsStirling n w) (hx : x ∈ w) : x ≤ n := by
   have hpos := List.count_pos_iff.mpr hx
   rw [h.2.1 x] at hpos
@@ -283,7 +283,7 @@ private def insertMaxPair {n : Nat} (p : {w : List Nat // IsStirling n w} × Fin
 
 /-- Removing the largest pair records its cut in the smaller Stirling permutation.
 The inverse inserts the pair at that cut, including the cuts at either end. -/
-private def stirlingMaxPairEquiv (n : Nat) :
+def stirlingMaxPairEquiv (n : Nat) :
     {w : List Nat // IsStirling (n + 1) w} ≃
       ({w : List Nat // IsStirling n w} × Fin (2 * n + 1)) where
   toFun := removeMaxPair
@@ -321,7 +321,7 @@ private def stirlingMaxPairEquiv (n : Nat) :
       omega
 
 /-- The inverse equivalence inserts the new maximum at the specified cut. -/
-@[simp] private theorem stirlingMaxPairEquiv_symm_val (n : Nat)
+@[simp] theorem stirlingMaxPairEquiv_symm_val (n : Nat)
     (w : {w : List Nat // IsStirling n w}) (j : Fin (2 * n + 1)) :
     ((stirlingMaxPairEquiv n).symm (w, j)).val =
       w.val.take j.val ++ [n + 1, n + 1] ++ w.val.drop j.val := rfl
@@ -333,7 +333,7 @@ namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount.VisibleTrace
 open ParkingPrefix
 
 /-- Keep the assigned spot exactly when it lies at or below the cutoff. -/
-private def visible (n : Nat) (s : Nat) : Option Nat := if s ≤ n then some s else none
+def visible (n : Nat) (s : Nat) : Option Nat := if s ≤ n then some s else none
 
 /-- Two lots that agree through the cutoff give identical visible traces for the same word. -/
 private theorem parkAux_map_visible_eq {n : Nat} (w : List Nat) {occ occ' : List Nat}
@@ -346,7 +346,7 @@ private theorem parkAux_map_visible_eq {n : Nat} (w : List Nat) {occ occ' : List
       exact congrArg₂ List.cons hHead (ih hNext)
 
 /-- Inserting the new maximum pair inserts two invisible assignments at the same cut. -/
-private theorem parkAux_insert_max_pair_visible (n : Nat) (u v occ : List Nat) :
+theorem parkAux_insert_max_pair_visible (n : Nat) (u v occ : List Nat) :
     let trace := (parkAux (u ++ v) occ).map (visible n)
     (parkAux (u ++ [n + 1, n + 1] ++ v) occ).map (visible n) =
       trace.take u.length ++ [none, none] ++ trace.drop u.length := by
@@ -374,7 +374,7 @@ end D5.S3.Combinatorics.Parking.StirlingLuckyCount.VisibleTrace
 namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount
 
 /-- Clear the earliest true bit and preserve all other bits. -/
-private def clearFirstOne : List Bool → List Bool
+def clearFirstOne : List Bool → List Bool
   | [] => []
   | true :: bs => false :: bs
   | false :: bs => false :: clearFirstOne bs
@@ -428,7 +428,7 @@ private theorem parkAux_raise_cutoff {n : Nat} {w occ : List Nat}
           simp [hOcc, hOcc', hOverflow, hBelow, clearFirstOne]
 
 /-- In an initially empty lot, raising the cutoff clears the first overflow bit. -/
-private theorem spots_raise_cutoff {n : Nat} {w : List Nat} (hw : ∀ p ∈ w, p ≤ n + 1) :
+theorem spots_raise_cutoff {n : Nat} {w : List Nat} (hw : ∀ p ∈ w, p ≤ n + 1) :
     (spots w).map (fun s => decide (n + 1 < s)) =
       clearFirstOne ((spots w).map (fun s => decide (n < s))) := by
   simpa [spots] using (parkAux_raise_cutoff (occ := []) hw)
@@ -581,7 +581,7 @@ namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount.CountBridge
 
 open LuckyTrace VisibleTrace
 
-private def overflow (n : Nat) (w : List Nat) : List Bool :=
+def overflow (n : Nat) (w : List Nat) : List Bool :=
   (spots w).map (fun s => decide (n < s))
 
 private def state (n : Nat) (w : List Nat) : List Bool × Nat :=
@@ -600,7 +600,7 @@ private theorem visible_isNone (n s : Nat) :
   · simp [h, Nat.not_lt_of_ge h]
   · simp [h, Nat.lt_of_not_ge h]
 
-private theorem overflow_insert_old_cutoff (n : Nat) (u v : List Nat) :
+theorem overflow_insert_old_cutoff (n : Nat) (u v : List Nat) :
     overflow n (u ++ [n + 1, n + 1] ++ v) =
       (overflow n (u ++ v)).take u.length ++ [true, true] ++
         (overflow n (u ++ v)).drop u.length := by
@@ -676,7 +676,7 @@ open scoped BigOperators
 namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount.CountTransfer
 
 /-- The number of objects with a given state. -/
-private def stateCount {W S : Type*} [Fintype W] [DecidableEq S] (state : W → S) (s : S) : Nat :=
+def stateCount {W S : Type*} [Fintype W] [DecidableEq S] (state : W → S) (s : S) : Nat :=
   (Finset.univ.filter (fun w => state w = s)).card
 
 /-- Sum any additive observation of the new states using only the old state counts
@@ -721,7 +721,7 @@ private theorem count_next_filter {W W' C S T : Type*}
 /-- Exact recurrence at a target state. Each old state contributes its count once
 per cut whose update reaches the target. A cover is always available as
 `Finset.univ.image oldState`, witnessed by `Finset.mem_image_of_mem`. -/
-private theorem count_next {W W' C S T : Type*}
+theorem count_next {W W' C S T : Type*}
     [Fintype W] [Fintype W'] [Fintype C] [DecidableEq S] [DecidableEq T]
     (e : W × C ≃ W') (oldState : W → S) (newState : W' → T)
     (step : S → C → T)
@@ -754,7 +754,7 @@ private theorem stirlingWordCode_injective (n : Nat) :
 /-- A finite enumeration of Stirling words, obtained by encoding the entries in a
 fixed-length word over a finite alphabet. This can be used as a local instance. -/
 @[instance_reducible]
-private noncomputable def stirlingWordsFintype (n : Nat) : Fintype {w : List Nat // IsStirling n w} :=
+noncomputable def stirlingWordsFintype (n : Nat) : Fintype {w : List Nat // IsStirling n w} :=
   Fintype.ofInjective (stirlingWordCode n) (stirlingWordCode_injective n)
 
 end D5.S3.Combinatorics.Parking.StirlingLuckyCount.CountTransfer
@@ -766,7 +766,7 @@ namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount
 open D5.S3.Combinatorics.StirlingLuckyDisplacementSpectrum
 open CountBridge CountTransfer LuckyTrace
 
-private abbrev Word (n : Nat) := {w : List Nat // IsStirling n w}
+abbrev Word (n : Nat) := {w : List Nat // IsStirling n w}
 private abbrev State := List Bool × Nat
 
 attribute [local instance] stirlingWordsFintype
@@ -797,7 +797,7 @@ private theorem state_next (n : Nat) (w : Word n) (j : Fin (2 * n + 1)) :
   have h := state_insert_pair n (w.val.take j.val) (w.val.drop j.val) (by simpa using bound)
   simpa only [List.take_append_drop, hlen, wordState] using h
 
-private theorem parkAux_length (w occ : List Nat) : (parkAux w occ).length = w.length := by
+theorem parkAux_length (w occ : List Nat) : (parkAux w occ).length = w.length := by
   induction w generalizing occ with
   | nil => rfl
   | cons p ps ih => simp [parkAux, ih]
@@ -828,7 +828,7 @@ private theorem wordState_mem (n : Nat) (w : Word n) : wordState n w ∈ stateRa
     simp [stateOfCode, f, wordState, state]
   · rfl
 
-private theorem zero_words : ∀ w : Word 0, w.val = [] := by
+theorem zero_words : ∀ w : Word 0, w.val = [] := by
   intro w
   exact List.length_eq_zero_iff.mp (by simpa using w.property.1)
 
