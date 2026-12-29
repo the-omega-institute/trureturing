@@ -6,9 +6,9 @@ KramersConstantAxialReciprocalObstruction
 
 **Theorem 1.1 (Three distinct signed axial roots have an exact squared sum-product relation).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.signed_triple_axial_identity`
+Lean statement: `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.signed_triple_axial_identity`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.signed_triple_axial_identity` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.signed_triple_axial_identity` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,9 +18,9 @@ The same signed axial quartic vanishes on all three distinct real pairs. Its lit
 
 **Theorem 1.2 (Four signed axial anchor triples contradict the six reciprocal edge laws).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.six_edge_reciprocal_no_go`
+Lean statement: `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.six_edge_reciprocal_no_go`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.six_edge_reciprocal_no_go` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.six_edge_reciprocal_no_go` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -30,9 +30,9 @@ Each of four literal three-target rows has interior squared magnitudes, distinct
 
 **Theorem 1.3 (Actual chirp sign parity and reciprocal physical side equations exclude the full constant-axial parameter class).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.all_six_chirp_no_go`
+Lean statement: `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.all_six_chirp_no_go`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.all_six_chirp_no_go` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.all_six_chirp_no_go` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -42,6 +42,6 @@ The explicit three physical chirp signs at each anchor have square one and produ
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.all_six_chirp_no_go`
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.signed_triple_axial_identity`
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction.six_edge_reciprocal_no_go`
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.all_six_chirp_no_go`
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.signed_triple_axial_identity`
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction.six_edge_reciprocal_no_go`

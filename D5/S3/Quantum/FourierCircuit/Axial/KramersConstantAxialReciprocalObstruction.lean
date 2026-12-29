@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction
+/- GID: D5/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction
    generality: G
-   mirror-B: D5/B/S3/Quantum/FourierCircuit/KramersConstantAxialReciprocalObstruction
+   mirror-B: D5/B/S3/Quantum/FourierCircuit/Axial/KramersConstantAxialReciprocalObstruction
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Basic.Real.Basic, mathlib/module/Mathlib.Tactic.Ring, mathlib/module/Mathlib.Tactic.Linarith, mathlib/module/Mathlib.Tactic.LinearCombination, mathlib/module/Mathlib.Tactic.NormNum, mathlib/module/Mathlib.Tactic.FieldSimp, mathlib/module/Mathlib.Data.Fintype.Fin, mathlib/module/Mathlib.Tactic.FinCases]
    utility: none
@@ -18,7 +18,7 @@ noncomputable section
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 
-namespace D5.S3.Quantum.FourierCircuit.KramersConstantAxialReciprocalObstruction
+namespace D5.S3.Quantum.FourierCircuit.Axial.KramersConstantAxialReciprocalObstruction
 
 /-- The common signed quartic of the unequal axial rotor branches, after
 using the negative chirp parity to choose consistent signed square roots. -/
@@ -238,4 +238,4 @@ theorem all_six_chirp_no_go (w e : Fin 4 → Fin 3 → ℝ)
   all_goals simp only [hvsq]
   all_goals assumption
 
-end D5.S3.Quantum.FourierCircuit.KramersConstantAxialReciprocalObstruction
+end D5.S3.Quantum.FourierCircuit.Axial.KramersConstantAxialReciprocalObstruction
