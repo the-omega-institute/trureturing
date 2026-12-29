@@ -31,8 +31,11 @@ protected `dev`, shows that every intermediate fibre is nonempty.
 
 ## Gap
 
-The source gives the two endpoint formulas. The bounded arXiv and Lean4Human
-search found no prior answer for all intermediate fibre sizes.
+The source gives the two endpoint formulas.
+[Problem 4 in arXiv:2403.03280v1](https://arxiv.org/html/2403.03280v1#Thmproblem4)
+asks for the intermediate fibre sizes. The pinned DeepMind formalization
+expressly covers §§1–5.
+[DeepMind formalization scope](https://github.com/google-deepmind/formal-papers-2024/blob/8c34f76dd2f3b34eb1690de3e4c723a8941a48f1/arxiv/2403.03280/README.md#scope)
 [Preregistration and proof record](https://github.com/the-omega-institute/trureturing/issues/47988)
 
 ## Route
@@ -63,11 +66,15 @@ fibre of a different size would falsify the recurrence.
 ## Evidence
 
 The Lean theorem `D5/S3/Combinatorics/Parking/StirlingLuckyCount.result` proves
-`luckyCount n k = recurrenceCount n k` for all natural n and k. The order-4
-distribution from one through four lucky cars is `(6, 36, 49, 14)`. Direct
-parking and independent word enumeration agree with the recurrence at every
-state through order 7. The factorial and Catalan endpoint counts and the
-total double factorial agree through order 10.
+`luckyCount n k = recurrenceCount n k` for all natural n and k.
+
+The original `exact_count.stdout` lists `(6, 36, 49, 14)` for `n=4`, from one
+through four lucky cars. It records agreement between direct parking,
+independent word enumeration, and the recurrence at every state through
+`n=7`. The factorial and Catalan endpoint counts and the total double
+factorial agree through `n=10`.
+[Order-4 comparison](https://github.com/the-omega-institute/trureturing/issues/47988#issuecomment-8185194791)
+[Checks through order 10](https://github.com/the-omega-institute/trureturing/issues/47988#issuecomment-8183006395)
 
 ## Triage
 
@@ -76,5 +83,4 @@ total double factorial agree through order 10.
 
 ## ASSUMED-UNVERIFIED
 
-Literature completeness and novelty beyond the documented search are
-unverified.
+Literature completeness and novelty are unverified.
