@@ -19,14 +19,18 @@ internal sealed class CenteredBoxGapDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Fix the competing coordinate of the first vector at the upper endpoint "
                         + "of the lower interval. A candidate is specified by one of the two upper-interval "
-                        + "endpoints and the count of lower endpoints on the remaining coordinates. Every "
-                        + "candidate is attained, and a real number bounds the gap uniformly from below "
+                        + "endpoints and how many of the remaining coordinates are assigned the lower endpoint. "
+                        + "Every candidate is attained, and a real number bounds the gap uniformly from below "
                         + "exactly when it bounds every candidate from below.")),
+                    Paragraph(Text("Let w be the lower interval width, g the gap between intervals, e the upper "
+                        + "interval width, and m the number of coordinates other than the two distinguished ones. "
+                        + "For upper endpoint offset p and lower endpoint count L, the value is "
+                        + "(ng − mw)p − 2Lw² − (e + (2(m − L) + 1)w) max(0, Lw − p).")),
                     Paragraph(Text("For fixed comparison vectors, the centered score is linear in the first "
                         + "vector, so its corner bounds extend to the box by convexity. At a corner, "
                         + "the other vectors can be optimized coordinate by coordinate. A first vector "
-                        + "with the competing coordinate at the bottom can be replaced by a no-worse "
-                        + "corner at the top, using either the same count or one additional lower endpoint."))),
+                        + "with the competing coordinate at the bottom can be replaced by a corner whose "
+                        + "competing coordinate is at the top and whose optimized gap is no larger. The count either stays fixed or increases by one."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("centered-box-sharp-minimum"),
                 DeclarationHandle.Create("D5/S3/Analytic/Convexity/CenteredBoxGap.sharp_minimum"),
@@ -36,7 +40,7 @@ internal sealed class CenteredBoxGapDocument : IScribeDocumentDefinition
                     Paragraph(Text("At each upper-interval endpoint there is an optimal count. If the "
                         + "endpoint measured from the top of the lower interval is at least the lower "
                         + "width times the number of remaining coordinates, use that full count. Otherwise "
-                        + "choose any allowable integer closest to the vertex of the associated quadratic. "
+                        + "choose any integer from zero to m nearest to (2p + e + (2m + 3)w)/(4w). "
                         + "The smaller of the two resulting values is attained and is the exact minimum.")),
                     Paragraph(Text("A strict bound holds everywhere exactly when it lies below this "
                         + "minimum. To test strict positivity it suffices to use the lower endpoint of "
