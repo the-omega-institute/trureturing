@@ -20,17 +20,12 @@ universe u v w
 
 namespace Schedule
 
-set_option linter.checkUnivs false in
-private abbrev Params := Σ I : Type u, (Σ _J : Type v, I → Type w)
+private abbrev sig := signature Unit (fun _ => ℕ) (fun _ => ℕ)
+private def actual := realize sig (fun _ _ n => n) (fun e => nomatch e)
+private def erased := realize sig (fun _ _ _ => 0) (fun e => nomatch e)
 
-set_option linter.checkUnivs false in
-private abbrev sig := signature Params.{u,v,w} (fun _ => ℕ) (fun _ => ℕ)
-private def actual : Realization sig.{u,v,w} := realize sig (fun _ _ n => n) (fun e => nomatch e)
-private def erased : Realization sig.{u,v,w} := realize sig (fun _ _ _ => 0) (fun e => nomatch e)
-
-set_option linter.checkUnivs false in
 private abbrev arena : Arena where
-  signature := sig.{u,v,w}
+  signature := sig
   Law R :=
     ∀ {I : Type u} {J : Type v} {X : I → Type w}
     [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] [Nonempty I] [Nonempty J]
@@ -41,38 +36,39 @@ private abbrev arena : Arena where
       Achieves s u (unitOutput j₀) .withheld (List.replicate (Fintype.card J) q) ∧
       Achieves s u (unitOutput j₀) .displayed (List.replicate (Fintype.card J + 1) q) ∧
       ∀ k : ℕ,
-        (Feasible s u q (unitOutput j₀) .withheld (R.readout () ⟨I,J,X⟩ k) ↔ Fintype.card J ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .withheld k ↔ Fintype.card J ≤ R.readout () () k) ∧
         (Feasible s u q (unitOutput j₀) .displayed k ↔ Fintype.card J + 1 ≤ k) ∧
         (Feasible s u q (unitOutput j₀) .full k ↔
           (∑ i, (Fintype.card (X i) / 2 - 1)) + Fintype.card J ≤ k)
 
-private theorem bad : ¬ arena.{u,v,w}.Law erased.{u,v,w} := by
+private theorem bad : ¬ arena.{u,v,w}.Law erased := by
   intro h
   let I := ULift.{u} Unit
   let J := ULift.{v} Unit
   let X : I → Type w := fun _ => ULift.{w} (Fin 4)
   have hn (i : I) : 4 ≤ Fintype.card (X i) := by simp [X]
   have he (i : I) : Even (Fintype.card (X i)) := by simpa [X] using (show Even (4 : ℕ) from ⟨2, rfl⟩)
-  obtain ⟨s, u, q, j, hs⟩ := h (X := X) (J := J) hn he
-  have hf := ((hs.2.2.2.2.2.2 1).1).mpr (by simp [J])
-  change Feasible s u q (unitOutput j) .withheld 0 at hf
-  obtain ⟨xs, hh, _, hl, _⟩ := hf
-  cases xs with
-  | nil => simp at hh
-  | cons x xs => simp at hl
+  obtain ⟨s, u, q, j, hne, _, _, _, hrep, _, hlen⟩ := h (X := X) (J := J) hn he
+  have hc : Fintype.card J = 1 := by simp [J]
+  rw [hc] at hrep
+  have hf : Feasible s u q (unitOutput j) .withheld 1 :=
+    ⟨[q], rfl, by simpa using hne.symm, Nat.le_refl _, hrep⟩
+  have hb := ((hlen 1).1).mp hf
+  change Fintype.card J ≤ 0 at hb
+  omega
 
-private theorem depends : ObservationalDependence sig.{u,v,w} actual.{u,v,w} :=
-  fun _ => ⟨⟨ULift.{u} Unit, ULift.{v} Unit, fun _ => ULift.{w} Unit⟩, 0, 1, Nat.zero_ne_one⟩
+private theorem depends : ObservationalDependence sig actual :=
+  fun _ => ⟨(), 0, 1, Nat.zero_ne_one⟩
 
 def source : Registration arena.{u,v,w} (type_of% @sharp_schedule_lengths.{u,v,w}) where
-  actual := actual.{u,v,w}
+  actual := actual
   bridge := Iff.rfl
-  variation := ⟨@sharp_schedule_lengths.{u,v,w}, erased.{u,v,w}, bad⟩
-  sensitivity := sensitivity arena.Law actual.{u,v,w} erased bad
+  variation := ⟨@sharp_schedule_lengths.{u,v,w}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
   dependence := depends
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@sharp_schedule_lengths.{u,v,w}) (Realization sig.{u,v,w}) Unit Unit where
+    (@sharp_schedule_lengths.{u,v,w}) (Realization sig) Unit Unit where
   unitName := .str ``sharp_schedule_lengths "audit"
   realizationName := ``source
   realizationSource := none
@@ -92,9 +88,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Observer.Separation.BooleanBlockWithheldSchedule
     definition := none
-    coordinates := #[0, 1, 2]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "body", "fn", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "body", "arg", "fn", "arg", "arg"]
       stateBinder := 15
       functionOperand := false
       stateOperand := none
