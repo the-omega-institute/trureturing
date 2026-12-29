@@ -195,14 +195,6 @@ theorem unpackRun_exact (code : Nat) (result : RunResult) :
   · rintro rfl
     simp [unpackRun, packRun, packRunFrame, readFields_roundtrip]
 
-/-- Bounds on the bit value and on the two successive pairings. -/
-theorem packInput_bound (input : Bits × Nat) :
-    let width := input.1.length
-    let value := bitsValue input.1
-    value < 2 ^ width ∧ bitCode input.1 < (max width value + 1) ^ 2 ∧
-      packInput input < (max (bitCode input.1) input.2 + 1) ^ 2 :=
-  ⟨bitsValue_bound _, Nat.pair_lt_max_add_one_sq _ _, Nat.pair_lt_max_add_one_sq _ _⟩
-
 private theorem bitCode_primrec : Primrec bitCode := by
   have digit : Primrec₂ Nat.bit :=
     (Primrec.nat_add.comp (Primrec.nat_double.comp Primrec.snd)

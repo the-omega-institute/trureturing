@@ -31,9 +31,12 @@ internal sealed class TypedSKValueCodecDocument : IScribeDocumentDefinition
                 + "and unreadable tapes have separate tags. Both decisions retain every payload bit."),
             Paragraph(Text("The decoder laws imply injectivity. Equal codes decode to equal bitstrings "
                 + "or equal complete run results, including their decision and every payload bit.")),
-            Result("input-bound", "packInput_bound", "Bound the two input pairings",
-                "The binary value is less than two to the power of the original width. "
-                + "Each pairing is smaller than the square of one plus its larger coordinate."),
+            Paragraph(Text("For any bitstring b and natural fuel f, let w be its length, "
+                + "v = bitsValue(b), and c = bitCode(b). Then v < 2^w, c < (max(w, v) + 1)^2, "
+                + "and packInput((b, f)) < (max(c, f) + 1)^2. In WordArithmetic, "
+                + "fixedBits_bitsValue and bitsValue_fixedBits give v = v mod 2^w. "
+                + "Since 2^w is positive, Nat.mod_lt gives the first bound. The pinned Mathlib lemma "
+                + "Nat.pair_lt_max_add_one_sq applied to (w, v) and (c, f) gives the other two.")),
             Result("input-primitive-recursive", "input_codec_primrec",
                 "Pack and unpack inputs by primitive recursion",
                 "Encoding folds over the raw bits. Decoding reads one digit per step for "
