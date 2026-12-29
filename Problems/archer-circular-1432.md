@@ -136,8 +136,11 @@ test $1432$ in all rotations.
   for `D5.S3.Combinatorics.RotationAvoidance.ArcherSideCardinalityTransfer`
   exited 0 with 3173 jobs. The scoped report lists
   `Classical.choice`, `Quot.sound` and `propext` for the baseline theorem
-  `ArcherCyclic1432.wishpool_target`. The repackaged theorem is to be named
-  `ArcherCircular1432.wishpool_target`.
+  `ArcherCyclic1432.wishpool_target`. The post-rename scoped proof at
+  checkpoint `57eba8249943d0385be209e86df8d468d4f3be83` shows that the
+  exact pinned frozen `Target.lean` elaborates together with the repository
+  import. The local check reports `wishpool_solution : wishpool_target_prop`
+  with standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Triage
 
@@ -152,6 +155,8 @@ Lean4Human submission are pending.
 The quotation comes from the local record of the pre-registration. The
 paper was not reopened for this dossier. The comparison between the paper's
 conventions and the Lean definitions is a reading comparison. The build
-and scoped report apply to the named baseline. Verification of the
-repackaged theorem is pending. The literature screen covers the sources
-listed in the pre-registration.
+and scoped report apply to the named baseline. The post-rename proof and
+frozen-target elaboration are recorded at checkpoint
+`57eba8249943d0385be209e86df8d468d4f3be83`; the local check reports only
+`propext`, `Classical.choice` and `Quot.sound`. The literature screen covers
+the sources listed in the pre-registration.
