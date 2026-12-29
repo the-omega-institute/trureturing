@@ -24,8 +24,8 @@ private theorem one_ne_zero_lifted : (1 : ULift.{v} (ZMod 2)) ≠ 0 := by
 namespace Compatibility
 
 set_option linter.checkUnivs false in
-private abbrev Params := Σ _I : Type u, Σ A : Type v, AddCommGroup A
-private abbrev Tables (P : Params.{u,v}) := P.1 → P.2.1
+private abbrev Params := Type u × Type v
+private abbrev Tables (P : Params.{u,v}) := P.1 → P.2
 
 set_option linter.checkUnivs false in
 private abbrev sig := signature Params.{u,v} Tables Tables
@@ -34,28 +34,32 @@ private def actual : Realization sig.{u,v} :=
   realize sig (fun _ _ x => x) (fun e => nomatch e)
 
 private def erased : Realization sig.{u,v} :=
-  realize sig (fun _ P _ => let _ := P.2.2; 0) (fun e => nomatch e)
+  realize sig (fun _ _ x => Classical.choice ⟨x⟩) (fun e => nomatch e)
 
 set_option linter.checkUnivs false in
 private abbrev arena : Arena where
   signature := sig.{u,v}
-  Law R := ∀ {I : Type u} {A : Type v} [G : AddCommGroup A] (l : List I)
+  Law R := ∀ {I : Type u} {A : Type v} [AddCommGroup A] (l : List I)
     (truth other rows : I → A) (frames : A × A) (q q' : List A)
     (_ : l.length ≤ q.length) (_ : l.length ≤ q'.length),
     run truth l ⟨rows, frames, q⟩ = run other l ⟨rows, frames, q'⟩ ↔
       q'.take l.length = l.zipWith (fun i a => a + truth i - other i) q ∧
       q'.drop l.length = q.drop l.length ∧
-      paritySums (l.map truth) = paritySums (l.map (R.readout () ⟨I,A,G⟩ other))
+      paritySums (l.map truth) = paritySums (l.map (R.readout () ⟨I,A⟩ other))
 
 private theorem bad : ¬ arena.{u,v}.Law erased.{u,v} := by
   intro h
   let I := ULift.{u} Unit
   let A := ULift.{v} (ZMod 2)
   let t : I → A := fun _ => 1
-  have hh := (h [⟨()⟩] t t 0 0 [0] [0] (by decide) (by decide)).mp rfl
-  have hz := congrArg Prod.fst hh.2.2
-  change (1 : A) = 0 at hz
-  exact one_ne_zero_lifted hz
+  have hz := (h [⟨()⟩] (0 : I → A) 0 0 0 [0] [0] (by decide) (by decide)).mp rfl
+  have ho := (h [⟨()⟩] t t 0 0 [0] [0] (by decide) (by decide)).mp rfl
+  have hz' := congrArg Prod.fst hz.2.2
+  have ho' := congrArg Prod.fst ho.2.2
+  simp only [List.map_cons, List.map_nil, paritySums, add_zero] at hz' ho'
+  change (0 : A) = erased.{u,v}.readout () ⟨I,A⟩ 0 ⟨()⟩ at hz'
+  change (1 : A) = erased.{u,v}.readout () ⟨I,A⟩ t ⟨()⟩ at ho'
+  exact one_ne_zero_lifted (ho'.trans hz'.symm)
 
 def source : Registration arena.{u,v} (type_of% @schedule_compatible_iff.{u,v}) where
   actual := actual
@@ -64,7 +68,7 @@ def source : Registration arena.{u,v} (type_of% @schedule_compatible_iff.{u,v}) 
   sensitivity := sensitivity arena.Law actual erased bad
   dependence := by
     intro _
-    let P : Params.{u,v} := ⟨ULift.{u} Unit, ULift.{v} (ZMod 2), inferInstance⟩
+    let P : Params.{u,v} := ⟨ULift.{u} Unit, ULift.{v} (ZMod 2)⟩
     refine ⟨P, (fun _ => 1), (fun _ => 0), ?_⟩
     intro h
     exact one_ne_zero_lifted (congrFun h ⟨()⟩)
@@ -90,7 +94,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.ObserverMemory.Dynamics.HiddenQueueSchedule
     definition := none
-    coordinates := #[0, 1, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 5
