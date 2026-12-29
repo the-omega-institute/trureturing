@@ -1,6 +1,5 @@
-"""Read protected history and release state for publication consumers."""
+"""Read protected history and compiler pins."""
 
-import hashlib
 import json
 import os
 import re
@@ -11,10 +10,6 @@ import time
 
 
 PREFIX = "lean-modules-"
-VERIFIED_REPORT_INDEX = "verified-report-index"
-INDEX_SCHEMA = "lean-module-shards-v1"
-MAX_INDEX = 128 * 1024 * 1024
-DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -81,27 +76,6 @@ def api(endpoint, *, pages=False):
         page += 1
 
 
-def protected_tip(name):
-    branch = api("branches/" + name)
-    if not branch["protected"]:
-        raise ValueError(f"{name} must be protected")
-    return branch["commit"]["sha"]
-
-
-def marker_source(kind):
-    if kind != "report":
-        raise ValueError("invalid publication kind")
-    marker = "lean-modules-published-report"
-    refs = api("git/matching-refs/heads/" + marker)
-    matching = [row["object"]["sha"] for row in refs if row["ref"] == "refs/heads/" + marker]
-    if not matching:
-        return None
-    source, = matching
-    if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source):
-        raise ValueError("source_commit must be a lowercase 40-hex string")
-    return source
-
-
 def first_parents(tip, marker, *, api_request=None, deadline=None):
     """Walk protected dev in newest-first order, up to the exclusive lower bound."""
     if not SHA.fullmatch(tip):
@@ -138,114 +112,3 @@ def first_parents(tip, marker, *, api_request=None, deadline=None):
             raise ValueError("source_commit must be on the first-parent history of protected dev")
         return commits[:commits.index(marker)]
     return commits
-
-
-def exact_release(tag, source, ref):
-    """Require a Release tag that points directly at its stated source."""
-    if ref.get("type") != "commit" or ref.get("sha") != source:
-        raise ValueError(f"Release tag {tag} differs from its protected source")
-    try:
-        release = api(f"releases/tags/{tag}")
-    except RuntimeError as error:
-        # Tags may exist without a Release. Preserve all other read failures.
-        if re.search(r"\(HTTP 404\)$", str(error)):
-            return {}
-        raise
-    if release["tag_name"] != tag:
-        raise ValueError(f"unexpected Release for {tag}")
-    if release["draft"] or release["prerelease"]:
-        return {}
-    assets = {row["name"]: row for row in release["assets"]}
-    if len(assets) != len(release["assets"]):
-        raise ValueError(f"duplicate Release asset name for {tag}")
-    return assets
-
-
-def uploaded(assets, name):
-    row = assets.get(name)
-    if row is None or (row["state"] == "starter" and row["size"] == 0):
-        return None
-    if (row["state"] != "uploaded" or type(row["size"]) is not int
-            or not 0 < row["size"] <= MAX_INDEX or not DIGEST.fullmatch(row.get("digest") or "")):
-        raise ValueError(f"invalid Release metadata for {name}")
-    return row
-
-
-def unique_object(pairs):
-    value = dict(pairs)
-    if len(value) != len(pairs):
-        raise ValueError("duplicate field in publication metadata")
-    return value
-
-
-def read_asset(row):
-    repository = os.environ["GITHUB_REPOSITORY"]
-    asset = positive_id(row["id"])
-    data, _ = gh_read("api", "-H", "Accept: application/octet-stream",
-                          f"repos/{repository}/releases/assets/{asset}")
-    if len(data) != row["size"] or "sha256:" + hashlib.sha256(data).hexdigest() != row["digest"]:
-        raise ValueError(f"Release asset {row['name']} differs from its digest or size")
-    value = json.loads(data, object_pairs_hook=unique_object)
-    if not isinstance(value, dict):
-        raise ValueError(f"expected an object in Release asset {row['name']}")
-    return value
-
-
-def publication_refs(kind):
-    if kind != "report":
-        raise ValueError("invalid publication kind")
-    suffix = "-report"
-    refs = {}
-    for page in api("git/matching-refs/tags/" + PREFIX + "?per_page=100", pages=True):
-        for row in page:
-            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})" + suffix, row["ref"])
-            if match:
-                refs[match[1]] = row["object"]
-    return refs
-
-
-def index_status(kind, source, assets, marker):
-    if kind != "report":
-        raise ValueError("invalid publication kind")
-    tag = PREFIX + source + "-report"
-    index = uploaded(assets, "index.json")
-    if index is None:
-        if uploaded(assets, "candidate-index.json"):
-            return "staged"
-        return "missing"
-    verified = index.get("label") == VERIFIED_REPORT_INDEX
-    promotion = uploaded(assets, "published.json")
-    if (not verified and source != marker) or promotion is not None:
-        if promotion is None:
-            return "staged"
-        # Historical receipts bind the exact index digest and version.
-        evidence = json.dumps({"index_digest": index["digest"], "version": tag},
-                              sort_keys=True, separators=(",", ":")).encode()
-        if (promotion["size"] != len(evidence)
-                or promotion["digest"] != "sha256:" + hashlib.sha256(evidence).hexdigest()):
-            raise ValueError(f"{kind} promotion differs from its index for {tag}")
-    value = read_asset(index)
-    if value.get("schema") != INDEX_SCHEMA or value.get("version") != tag or value.get("source") != source:
-        raise ValueError(f"{kind} index differs from its source for {tag}")
-    if value.get("kind") != kind:
-        raise ValueError(f"expected a {kind} index for {tag}")
-    if value.get("compiler_version") != PREFIX + source:
-        raise ValueError(f"report index differs from its compiler source for {tag}")
-    return "published"
-
-
-def publication_status(kind, source):
-    """Classify the exact version of a source already verified on protected dev."""
-    if not SHA.fullmatch(source):
-        raise ValueError("invalid publication source")
-    if kind != "report":
-        raise ValueError("invalid publication kind")
-    tag = PREFIX + source + "-report"
-    refs = api(f"git/matching-refs/tags/{tag}")
-    matching = [row["object"] for row in refs if row["ref"] == f"refs/tags/{tag}"]
-    if not matching:
-        return "missing"
-    ref, = matching
-    assets = exact_release(tag, source, ref)
-    marker = marker_source(kind) if uploaded(assets, "index.json") else None
-    return index_status(kind, source, assets, marker)

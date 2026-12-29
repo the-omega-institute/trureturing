@@ -1,6 +1,5 @@
 import hashlib
 import io
-import json
 import os
 from pathlib import Path
 import unittest
@@ -11,11 +10,7 @@ import report_backlog as backlog
 
 
 REPO = "example/project"
-BASE, A, B, C, SIDE = (f"{value:040x}" for value in (19, 18, 17, 16, 15))
-
-
-def tag(source, *, report=False):
-    return "lean-modules-" + source + ("-report" if report else "")
+BASE, A, C, SIDE = (f"{value:040x}" for value in (19, 18, 17, 16))
 
 
 def digest(data):
@@ -24,32 +19,8 @@ def digest(data):
 
 class GitHub:
     def __init__(self):
-        self.marker = BASE
-        self.refs = {}
-        self.releases = {}
-        self.assets = {}
         self.artifacts = {}
         self.blobs = {}
-        self.protected = True
-
-    def release(self, version, source):
-        self.refs[version] = {"sha": source, "type": "commit", "url": "unused"}
-        self.releases[version] = {"tag_name": version, "draft": False, "prerelease": False, "assets": []}
-
-    def asset(self, version, name, value):
-        data = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
-        identifier = len(self.assets) + 1
-        self.assets[identifier] = data
-        row = {"name": name, "id": identifier, "state": "uploaded", "size": len(data), "digest": digest(data)}
-        self.releases[version]["assets"].append(row)
-        return row
-
-    def report(self, source):
-        version = tag(source, report=True)
-        self.release(version, source)
-        self.asset(version, "index.json", dict(schema="lean-module-shards-v1", kind="report",
-                                               source=source, version=version, compiler_version=tag(source)))
-        return version
 
     def run(self, identifier, source):
         self.artifacts[identifier] = []
@@ -62,21 +33,6 @@ class GitHub:
                                                digest=digest(data), expired=False))
 
     def api(self, path, *, pages=False):
-        if path.startswith("git/matching-refs/tags/") and not pages:
-            prefix = path.removeprefix("git/matching-refs/tags/")
-            return [{"ref": f"refs/tags/{version}", "object": obj}
-                    for version, obj in self.refs.items() if version.startswith(prefix)]
-        if path.startswith("git/matching-refs/heads/"):
-            name = path.rsplit("/", 1)[1]
-            source = self.marker
-            return [{"ref": f"refs/heads/{name}", "object": {"sha": source}}] if source else []
-        if path == "branches/dev":
-            return {"protected": self.protected, "commit": {"sha": C}}
-        if path.startswith("releases/tags/"):
-            version = path.removeprefix("releases/tags/")
-            if version not in self.releases:
-                raise RuntimeError("gh: Not Found (HTTP 404)")
-            return self.releases[version]
         if path.startswith("actions/runs/"):
             run, _, rest = path.removeprefix("actions/runs/").partition("/")
             if rest == "artifacts?per_page=100" and pages:
@@ -85,52 +41,17 @@ class GitHub:
 
     def gh(self, *args):
         path = args[-1]
-        if args[:3] == ("api", "-H", "Accept: application/octet-stream"):
-            return self.assets[int(path.rsplit("/", 1)[1])], {}
         if args[0] == "api" and path.startswith(f"repos/{REPO}/actions/artifacts/") and path.endswith("/zip"):
             return self.blobs[int(path.split("/")[-2])], {}
         raise AssertionError(args)
 
 
-class PublicationAndParentTests(unittest.TestCase):
+class ParentSourceTests(unittest.TestCase):
     def setUp(self):
         self.remote = GitHub()
         self.enterContext(patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}))
         self.enterContext(patch.object(backlog.pin, "api", self.remote.api))
         self.enterContext(patch.object(backlog.pin, "gh_read", self.remote.gh))
-
-    def test_report_receipt_without_marker_binds_the_exact_index(self):
-        remote = self.remote
-        remote.marker = None
-        version = remote.report(A)
-        staged = remote.report(C)
-        row = remote.releases[version]["assets"][0]
-        self.assertEqual(backlog.pin.publication_status("report", A), "staged")
-        remote.asset(version, "published.json", dict(index_digest=row["digest"], version=version))
-        self.assertEqual(backlog.pin.publication_status("report", A), "published")
-        remote.asset(staged, "published.json", dict(index_digest=row["digest"], version=staged))
-        with self.assertRaisesRegex(ValueError, "promotion differs"):
-            backlog.pin.publication_status("report", C)
-
-    def test_verified_report_and_staged_candidate_have_distinct_status(self):
-        remote = self.remote
-        remote.marker = None
-        old = remote.report(A)
-        new = remote.report(C)
-        remote.releases[old]["assets"][0]["label"] = "verified-report-index"
-        remote.releases[new]["assets"][0]["name"] = "candidate-index.json"
-        remote.releases[old]["assets"].append(dict(name="published.json", id=159, state="starter", size=0))
-        self.assertEqual(backlog.pin.publication_status("report", A), "published")
-        self.assertEqual(backlog.pin.publication_status("report", C), "staged")
-
-    def test_report_marker_rejects_a_conflicting_receipt(self):
-        remote = self.remote
-        remote.marker = A
-        version = remote.report(A)
-        self.assertEqual(backlog.pin.publication_status("report", A), "published")
-        remote.asset(version, "published.json", dict(index_digest="sha256:" + "0" * 64, version=version))
-        with self.assertRaisesRegex(ValueError, "promotion differs"):
-            backlog.pin.publication_status("report", A)
 
     def test_parent_source_ignores_expired_pins_and_rejects_live_duplicates(self):
         self.remote.run(11, A)
@@ -142,24 +63,6 @@ class PublicationAndParentTests(unittest.TestCase):
         pins.append(pins[-1].copy())
         with self.assertRaisesRegex(ValueError, "single unexpired artifact"):
             backlog.recorded_parent_source(11)
-
-    def test_rejects_mismatched_release_tag_and_mutated_metadata(self):
-        version = self.remote.report(A)
-        self.remote.marker = A
-        self.remote.refs[version]["sha"] = SIDE
-        with self.assertRaisesRegex(ValueError, "differs from its protected source"):
-            backlog.pin.publication_status("report", A)
-        self.remote.refs[version]["sha"] = A
-        row = self.remote.releases[version]["assets"][0]
-        self.remote.assets[row["id"]] += b"\n"
-        with self.assertRaisesRegex(ValueError, "differs from its digest or size"):
-            backlog.pin.publication_status("report", A)
-
-    def test_rejects_unprotected_dev(self):
-        self.remote.protected = False
-        with self.assertRaisesRegex(ValueError, "dev must be protected"):
-            backlog.pin.protected_tip("dev")
-
 
 class HistoryTests(unittest.TestCase):
     def test_protected_history_excludes_side_parent_and_rejects_side_parent_marker(self):
