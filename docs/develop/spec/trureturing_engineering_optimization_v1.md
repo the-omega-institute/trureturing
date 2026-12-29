@@ -318,8 +318,8 @@ PR 与 push 按本次根目标及其依赖汇总所需的模块。Lake trace 决
 
 保留现有 required check 名称、merge-result 输入和 protected-base 治理逻辑。数学 no-baseline 不要求删除 Git 治理基线。
 
-CI 的种子恢复步骤调用 `lean_actions.py restore`，从 Actions 缓存材料恢复依赖与项目种子并验证恢复目录；
-不可用或无效种子不取得成功检查的资格。构建与准入检查保留各自失败退出。
+CI 通过 `trureturing-dependency-cache restore` 安装 Actions 缓存中的依赖，按需从已发布的编译和报告索引恢复模块。
+发布验证选用兼容的前序 Release 或并行编译产物。自动模式找不到兼容版本时转入并行编译，显式指定 Release 时查找失败即退出。并行编译保留各层检查点，恢复后校验目标产物。
 
 `make lean-report-scoped` 要求通过 `LEAN_TARGETS` 指定根模块。Reg 编译期检查契约数学义务，生产报告读取编译部件并评定结构，发布程序验证报告与材料。编译依赖 trace、utility 输入与报告格式标识决定模块复用。判官实现程序字节不进入复用条件。
 
@@ -381,7 +381,7 @@ CI 的种子恢复步骤调用 `lean_actions.py restore`，从 Actions 缓存材
 [S6] `tools/lean-inspector/LeanInformationAudit/CompiledSeal.lean`。
 [S7] `D5/S3/ConceptDynamics/InformationEscape/ExactRate.lean`。
 [S8] `docs/develop/spec/lean_single_compile_intrinsic_information_escape_theory_and_spec.md`。
-[S10] `.github/workflows/ci-current.yml`、`tools/scripts/worktree/lean_actions.py`。
+[S10] `.github/workflows/ci-current.yml`、`.github/workflows/ci-lean-release-compile.yml`、`.github/actions/lean-cache-release-seed/action.yml`。
 [S11] Lean 官方《Source Files and Modules》：`https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/`。
 [S12] Lean 官方《Lake》：`https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/`。
 [S13] Lean 官方《Validating a Lean Proof》：`https://lean-lang.org/doc/reference/latest/ValidatingProofs/`。
