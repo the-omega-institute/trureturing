@@ -20,7 +20,7 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
 
 open GroupedRounding.FiveAxisFirstOddComparison.PrefixSearch
 open GroupedRounding.SixAxisEndpointArithmetic.Certificate
-open GroupedRounding.SixAxisAbsolutePairOptima (intAbsolute)
+open _root_.D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima (intAbsolute)
 
 private def decode (mask : ℕ) : Finset (Fin 6) :=
   univ.filter fun i => mask.testBit i.val
