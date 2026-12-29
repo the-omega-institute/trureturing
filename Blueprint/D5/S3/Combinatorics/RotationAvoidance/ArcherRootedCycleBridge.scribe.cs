@@ -36,8 +36,6 @@ internal sealed class ArcherRootedCycleBridgeDocument : IScribeDocumentDefinitio
                 "Package the cycle word of a single cycle from a chosen starting label as an equivalence of the position set with the label set.", DescribeRole.Definition),
             Node("cycle-word-step", "One step around the cycle", "cycleWord_step",
                 "Applying the single-cycle permutation to the entry at any position yields the entry at the next cyclic position, including the step from the last position back to zero.", DescribeRole.Theorem),
-            Node("cycle-word-step-mod", "Modular form of one step", "cycleWord_step_mod",
-                "Applying the single-cycle permutation to the entry at position i gives the entry at the remainder of i plus one modulo n.", DescribeRole.Theorem),
             Node("cycle-word-rotate", "Rerooting as a position shift", "cycleWord_rotate",
                 "In a single cycle, start at the entry in position r of the original word. The new entry at position i is the original entry at the remainder of r plus i modulo n.", DescribeRole.Theorem),
             Node("cycle-word-list-rotate", "Rerooting as a list rotation", "cycleWord_ofFn_rotate",

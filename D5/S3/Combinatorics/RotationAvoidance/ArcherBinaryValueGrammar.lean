@@ -400,8 +400,8 @@ private theorem valueWord_of_no_obstructions (color : Fin (m + 1) → Bool)
         rw [← hilast] at hibit
         simpa only [valueBit, if_neg hi, if_neg hit, him, decide_false] using hibit
 
-/-- A crossing value word with no run obstructions and terminal zero is exactly an
-initial zero run, alternating pairs, a final one run, and a single terminal zero. -/
+/-- A crossing value word with initial and terminal zeros and no run obstructions is exactly
+an initial zero run, alternating pairs, a final one run, and a single terminal zero. -/
 theorem value_three_grammar_iff (color : Fin (m + 1) → Bool) :
     ArcherBinaryRunCounts.IsValueLengthThree (List.ofFn color) ↔
       color 0 = false ∧ Crosses color ∧ color (Fin.last m) = false ∧

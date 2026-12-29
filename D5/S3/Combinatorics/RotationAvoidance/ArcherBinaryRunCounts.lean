@@ -298,24 +298,6 @@ theorem card_length_four_candidates (n : ℕ) (hn : 2 ≤ n) :
   rw [Nat.card_sum, card_length_four_exceptions, card_end01 n hn] at h
   omega
 
-/-- Fixed-endpoint words outside the common exception grammar.
-At sizes zero and one the two endpoint requirements cannot both hold. -/
-theorem card_length_four_candidates_all (n : ℕ) :
-    Nat.card {w : End01 n // ¬ IsLengthFourException (List.ofFn w.val)} =
-      (if n < 2 then 0 else 2 ^ (n - 2) - n ^ 2 / 4) := by
-  by_cases hn : 2 ≤ n
-  · simpa only [ite_eq_right (Nat.not_lt_of_ge hn)] using card_length_four_candidates n hn
-  have hempty : IsEmpty {w : End01 n // ¬ IsLengthFourException (List.ofFn w.val)} := ⟨by
-    intro w
-    have hsize : n = 0 ∨ n = 1 := by omega
-    rcases hsize with rfl | rfl
-    · have hfirst := w.val.property.1
-      rw [List.ofFn_zero] at hfirst
-      cases hfirst
-    · have h := (endpoints_iff (n := 1) (by decide) w.val.val).1 w.val.property
-      exact Bool.false_ne_true (h.1.symm.trans h.2)⟩
-  rw [ite_eq_left (Nat.lt_of_not_ge hn), @Nat.card_of_isEmpty _ hempty]
-
 private def decodePositionThree {n : ℕ} (bits : List Bool) (hlen : bits.length = n)
     (h : IsPositionLengthThree bits) : RunsTwo n := by
   let q := trueRunsFrom false bits - 1

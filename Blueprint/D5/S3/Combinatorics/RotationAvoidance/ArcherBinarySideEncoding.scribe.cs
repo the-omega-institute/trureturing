@@ -32,9 +32,11 @@ internal sealed class ArcherBinarySideEncodingDocument : IScribeDocumentDefiniti
                 "Positional bit order holds exactly when a cut at or before the word length makes both blocks "
                 + "increasing and the bits mark the values of the first block by zero and those of the second by one.",
                 DescribeRole.Theorem),
-            Node("unique-color", "The word determines the bits", "pOrder_color_unique",
+            Node("unique-color", "Unique positional bits for nonidentity words in initial-zero decoding",
+                "pOrder_color_unique",
                 "If two bit functions put the same nonidentity word in positional bit order, they agree on every "
-                + "label. Both must use the cut at the unique descent.", DescribeRole.Theorem),
+                + "label. Both must use the cut at the unique descent. This includes the positional decoder's "
+                + "bit functions with initial zero.", DescribeRole.Theorem),
             Node("position-equiv", "Positional decoding bijection", "positionSideEquiv",
                 "Crossing bit functions whose bit at label zero is zero correspond bijectively to nonidentity "
                 + "permutation words starting at zero with two increasing position blocks. The reverse map reads "

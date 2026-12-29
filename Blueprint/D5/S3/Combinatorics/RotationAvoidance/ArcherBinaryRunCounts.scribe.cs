@@ -61,9 +61,6 @@ internal sealed class ArcherBinaryRunCountsDocument : IScribeDocumentDefinition
             Node("candidate-card", "Count outside the length-four exception grammar", "card_length_four_candidates",
                 "For n at least two, the fixed endpoints leave n minus two free bits. Subtracting the exception count "
                 + "from two to that power gives the number of remaining words.", DescribeRole.Theorem),
-            Node("candidate-card-all", "Count outside the grammar for all lengths", "card_length_four_candidates_all",
-                "For n below two there are no words with the required endpoints. For all other n, the count is "
-                + "two raised to the power (n minus two), less the floor of n squared divided by four.", DescribeRole.Theorem),
             Node("position-three-card", "Count of positional length-three words", "card_position_length_three",
                 "For every n, the count is the square of the natural-number difference n minus one, divided by "
                 + "four and rounded down.", DescribeRole.Theorem),

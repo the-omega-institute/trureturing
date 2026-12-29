@@ -104,16 +104,6 @@ theorem cycleWord_step (hπ : IsSingleCycle π) (start i : Fin n) :
         exact (hne ((cycleWord_bijective hπ start).injective (π.injective hsame))).elim
     · exact cycleWord_step_of_ne_last π start i hi
 
-/-- The modular successor identity in the zero-based cycle word. -/
-theorem cycleWord_step_mod (hπ : IsSingleCycle π) (start i : Fin n) :
-    π (cycleWord π start i) =
-      cycleWord π start ⟨(i.val + 1) % n, Nat.mod_lt _ i.pos⟩ := by
-  rw [cycleWord_step hπ start i]
-  haveI : NeZero n := i.neZero
-  apply congrArg (cycleWord π start)
-  apply Fin.ext
-  simp only [finRotate_apply, Fin.val_add, Fin.val_one', Nat.add_mod_mod, Fin.val_mk]
-
 private theorem cycleWord_eq_of_semiconj {w : Fin n → Fin n}
     (h : Function.Semiconj w (finRotate n : Fin n → Fin n) (π : Fin n → Fin n))
     (r i : Fin n) : cycleWord π (w r) i = w (finCycle i r) := by

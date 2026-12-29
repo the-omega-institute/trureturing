@@ -16,12 +16,18 @@ motivation_gids:
 Kassie Archer, Ethan Borsh, Jensen Bridges, Christina Graves and Millie Jeske
 identify the open case in *Pattern-restricted cyclic permutations with a
 pattern-restricted cycle form*, arXiv:2408.15000v1, §4, p. 15. The
-pre-registration quotes the passage below. [arXiv v1, p. 15](https://arxiv.org/pdf/2408.15000v1#page=15) · [Issue #47909](https://github.com/the-omega-institute/trureturing/issues/47909)
+pre-registration quotes the passage below. The coordinator subsequently
+verified it directly against the original v1 text. [arXiv v1, §4](https://arxiv.org/html/2408.15000v1#S4) · [arXiv v1, p. 15](https://arxiv.org/pdf/2408.15000v1#page=15) · [Issue #47909](https://github.com/the-omega-institute/trureturing/issues/47909)
 
 > we enumerate cyclic permutations that avoid the decreasing pattern
 > $\delta_k = k(k-1)\ldots21$ such that every cyclic rotation of its cycle
 > form avoids a pattern $\tau$ of length 4, with the exception of
 > $\tau = 1432$, which also remains open.
+
+Section 4 requires avoidance in every cyclic rotation of the cycle form
+for the $1432$ case. Section 2 poses a separate $321$ question using the
+one standard cycle form. The Lean target follows the all-rotations
+convention in §4. [arXiv v1, §4](https://arxiv.org/html/2408.15000v1#S4) · [arXiv v1, §2](https://arxiv.org/html/2408.15000v1#S2)
 
 The Tier 2 scope is to determine $a^\circ_{n,k}(1432)$ for every $n,k \ge 1$.
 Count each permutation $\pi$ of $[n]$ that consists of a single cycle once.
@@ -30,8 +36,9 @@ subsequence of length $k$. Every rotation of the cycle word
 $(1,\pi(1),\ldots,\pi^{n-1}(1))$ must avoid $1432$. An occurrence uses
 four increasing positions whose entries have relative ranks $1,4,3,2$.
 
-The pinned catalogue target gives the following six regimes. Set
-$m=\max(0,n-2)$.
+The paper poses the enumeration question. The six-regime formula below
+is the adopted resolution from the pinned Lean4Human target. Set
+$m=\max(0,n-2)$. [Pinned Lean target](https://github.com/lean4human/L4H-20261209-055011-1ED7-ArcherCyclicDecreasing1432AllRotationsCount/blob/cc44e50aa6c9afdb5a811395e73904716326a0cf/lean/targets/proposition/Target.lean)
 
 | Regime | Candidate count |
 | --- | --- |
@@ -126,6 +133,15 @@ test $1432$ in all rotations.
 
 ## Evidence
 
+- After pre-registration, the coordinator reran the duplicate screen
+  against repository base `5579f8460ee001c9a5a691fa1d9894421159502e`.
+  Searches with `git grep` for `Avoids1432`, `1432InEveryRotation`,
+  `circular` near `1432`, and `2408.15000` found
+  `ArcherCyclicDefs` and the separate Problems entries for 4123 and
+  4132/1324. The screen of Mathlib's `Mathlib/Combinatorics` at
+  `56a005855ea17e0b0958f73ec801ae140b0a1679` returned no hits for the exact
+  1432 family or signature keywords. The result is limited to those
+  revisions, search terms and scopes. [ArcherCyclicDefs](https://github.com/the-omega-institute/trureturing/blob/5579f8460ee001c9a5a691fa1d9894421159502e/D5/S3/Combinatorics/ArcherCyclicDefs.lean) · [4123 entry](https://github.com/the-omega-institute/trureturing/blob/5579f8460ee001c9a5a691fa1d9894421159502e/Problems/archer-cyclic-4123-1324-tetranacci.md) · [4132/1324 entry](https://github.com/the-omega-institute/trureturing/blob/5579f8460ee001c9a5a691fa1d9894421159502e/Problems/archer-cyclic-4132-1324-padovan.md) · [Mathlib Combinatorics](https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics)
 - Issue #47909 records the pre-registration and the upstream frozen
   `wishpool_target_prop` at commit
   `cc44e50aa6c9afdb5a811395e73904716326a0cf`. The local copy of that target
@@ -147,16 +163,42 @@ test $1432$ in all rotations.
 `theorem` for the exact Tier 2 enumeration. The baseline proof covers all
 six regimes for positive $n$ and $k$. The mechanism is the pair of rooted
 classifications, the successor cutoffs and the correction for their
-overlap. Reg registration, repository freeze, independent reviews and
-Lean4Human submission are pending.
+overlap. Reg registration, repository freeze, final independent review
+and submission on the Lean4Human site are pending.
 
-## ASSUMED-UNVERIFIED
+### What the settlement shows
 
-The quotation comes from the local record of the pre-registration. The
-paper was not reopened for this dossier. The comparison between the paper's
-conventions and the Lean definitions is a reading comparison. The build
-and scoped report apply to the named baseline. The post-rename proof and
-frozen-target elaboration are recorded at checkpoint
-`57eba8249943d0385be209e86df8d468d4f3be83`; the local check reports only
-`propext`, `Classical.choice` and `Quot.sound`. The literature screen covers
-the sources listed in the pre-registration.
+**Proved** — `D5/S3/Combinatorics/RotationAvoidance/ArcherSideCardinalityTransfer.wishpool_target`
+gives the exact counts in all six rows above for every positive $n,k$.
+This fills the quoted $\tau=1432$ exception in §4. Rooting each single
+cycle at $1$ counts it once. Testing all rotations forces the tail to
+avoid both $321$ and $2143$, giving the two classes in the Route.
+Reading successors in increasing label order recovers the one-line word.
+The binary run counts count survivors at $k=3$ and exclusions at $k=4$.
+Correcting for the adjacent interval swaps shared by the two classes
+prevents double counting in each calculation.
+
+**Proved upper bound** — In both classes the successors admit no decreasing
+subsequence of length five. Thus for every $n\ge1$ and every $k\ge5$,
+all $2^n+1-2n-\binom n3$ single cycles avoiding $1432$ in every rotation
+survive the one-line test.
+
+**Proved sharpness** — At $n=5$ the same theorem gives
+$a^\circ_{5,4}=16-5=11$ and $a^\circ_{5,5}=32+1-10-10=13$.
+The two cycles lost at $k=4$ each attain decreasing length four.
+Five is therefore the least uniform cutoff over all positive sizes.
+
+**Open here** — Testing $1432$ only in the standard cycle form rooted at
+$1$ leaves the other rotations unchecked. The two-class reduction uses
+those checks. Counts for that single-root test and extensions to other
+patterns $\tau$ lie outside this result. The other length-four cases
+retain their separate justification in §4. “Open here” describes the
+scope of this proof and makes no claim about the wider literature.
+
+## Evidence limits
+
+The source comparison checks the avoidance conventions by reading the
+paper alongside the Lean definitions. The build and axiom evidence apply
+to the baseline and post-rename checkpoint named above. Whether an exact
+answer exists outside the recorded searches remains undetermined by
+those searches.
