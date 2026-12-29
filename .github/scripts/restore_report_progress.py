@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 import zlib
@@ -33,7 +32,7 @@ from lean_module_cache import (
 )
 from lean_module_remote import TAG, Remote
 import lean_module_shards
-from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, report_paths, restore_shard
+from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
 from lean_release_index import valid_digest
 from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, _standalone_facts_reader, first_parents
 if os.environ.get("TRURETURING_REPORT_TARGETS"):
@@ -330,12 +329,8 @@ def install_report_archive(root, archive, row, members, modules, destination, fi
                 lean_module_shards.stage_report_candidates(stage, destination, set(), proofs)
             return restored
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
-    if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
-        matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
-    else:
-        with archive.open("rb") as payload:
-            header = payload.read(75)
-        matches = header[:4] == b"\x1f\x8b\x08\x08" and header[10:] == fingerprint.encode("ascii") + b"\x00"
+    runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_facts_reader()
+    matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
     if matches is not True:
         raise ValueError("embedded report fingerprint differs from its input map")
     options = {"projection_receipts": True} if projection_receipts and HAS_PROJECTION_RECEIPTS else {}
@@ -403,15 +398,8 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
                 archive = Path(directory) / "report.tar.gz"
                 row = dict(key=name, asset=name, artifact_kind="report", version=tag, sha256=digest, bytes=size)
                 remote.download(row, archive)
-                if runtime := os.environ.get("TRURETURING_REPORT_CONFLICTS"):
-                    members = _archive_checks(runtime)("report-members", str(archive.absolute()))
-                else:
-                    with tarfile.open(archive, "r|gz") as bundle:
-                        entry = bundle.next()
-                        if not entry or entry.name != MANIFEST or not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
-                            raise ValueError("invalid canonical report member manifest")
-                        manifest = json.load(bundle.extractfile(entry))
-                    members = sorted(manifest) if isinstance(manifest, dict) else None
+                runtime = os.environ.get("TRURETURING_REPORT_CONFLICTS") or _standalone_facts_reader()
+                members = _archive_checks(runtime)("report-members", str(archive.absolute()))
                 if not members or not set(members) <= keys.keys():
                     raise ValueError("canonical report members are outside the pinned layout")
                 selected = requested.intersection(members) - restored
