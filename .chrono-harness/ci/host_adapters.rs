@@ -33,7 +33,7 @@ pub fn required_job_tests() -> &'static str {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 14] {
+pub fn report_inventory_sources() -> [&'static str; 15] {
     [
         include_str!("../../.github/actions/lean-report-cache/readers/action.yml"),
         include_str!("../../.github/actions/lean-report-cache/readers/worker-profile.sh"),
@@ -43,6 +43,7 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
         include_str!("../../.github/actions/lean-report-cache/test.mjs"),
         include_str!("../../.github/scripts/report_backlog.py"),
         include_str!("../../.github/scripts/report_cache_backfill.py"),
+        include_str!("../../.github/scripts/report_coordinator.py"),
         include_str!("../../.github/scripts/report_progress.py"),
         include_str!("../../.github/scripts/report_progress_units.py"),
         include_str!("../../.github/scripts/test-report-backlog.py"),
@@ -54,9 +55,10 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
 
 // Include the component-only paths and their regression tests in the host
 // adapter dependency inventory. Their command behavior is tested by CI.
-pub fn component_sources() -> [&'static str; 22] {
+pub fn component_sources() -> [&'static str; 23] {
     [
         include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
+        include_str!("../../.github/actions/lean-cache-shards/pin-source.py"),
         include_str!("../../.github/actions/lean-cache-shards/run.mjs"),
         include_str!("../../.github/actions/lean-cache-shards/test-generation.mjs"),
         include_str!("../../.github/actions/lean-compile-layer/prepare-dependencies.sh"),

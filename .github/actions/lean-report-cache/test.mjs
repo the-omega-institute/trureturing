@@ -551,7 +551,7 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });
 
-test('report action rechecks the owner of bounded work and keeps the historical compiler check', async t => {
+test('report action requires and rechecks the owner of bounded work', async t => {
   environment(t, () => { throw Error('unexpected network access'); });
   const dir = await directory(t);
   const python = join(dir, 'python3');
@@ -564,6 +564,10 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'if test "$2" = "$MISE_CEILING_PATHS/ci-unit-definition"; then\n' +
     '  test -n "$SCRIBE" || exit 1\n' +
     '  case "$3 $4" in "install http:trureturing-scribe-lean-inputs") exit 0;; "which trureturing-scribe") echo "$SCRIBE"; exit 0;; *) exit 1;; esac\n' +
+    'fi\n' +
+    'if test "$2" = "$MISE_CEILING_PATHS/compiler-pin"; then\n' +
+    '  test -n "$COMPILER" || exit 1\n' +
+    '  case "$3 $4" in "install http:trureturing-compiler-publication") exit 0;; "which trureturing-compiler-publication") echo "$COMPILER"; exit 0;; *) exit 1;; esac\n' +
     'fi\n' +
     'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
     '  test "$TARGETS" != "" || exit 1\n' +
@@ -594,11 +598,13 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_OWNER_LANES" = "$OWNER_LANES" || exit 1\n' +
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
     'test "$TRURETURING_REPORT_REPAIR" = "$REPAIR" || exit 1\n' +
+    'test "$TRURETURING_REPORT_COMPILER" = "$COMPILER" || exit 1\n' +
     'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
     'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PHASE" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_WORKER_OWNER" = "$WORKER_OWNER" || exit 1\n' +
@@ -619,7 +625,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   await chmod(finalWorker, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
-    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient',
+    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient', TRURETURING_REPORT_COMPILER: 'ambient',
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
@@ -630,7 +636,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_OWNER_LANES: 'ambient',
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
     TRURETURING_REPORT_REPAIR: 'ambient',
-    TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
+    TRURETURING_REPORT_PHASE: 'ambient', TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
     TRURETURING_REPORT_READY_WAVE: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
@@ -642,14 +648,14 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'report-index', 'report-owners', 'report-projections'];
   const compose = [...facts, 'report-compose-facts'];
   const required = {
-    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-phase', 'report-plan-job', 'report-plan-source',
       'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
     'finalize-lane': final,
     backfill: compose,
-    publish: [...compose, 'report-wave'],
-    reuse: [...compose, 'report-assigned-facts'],
+    publish: [...compose, 'report-worker-owner', 'report-wave'],
+    reuse: [...compose, 'report-worker-owner', 'report-assigned-facts'],
   };
-  const current = [...new Set(Object.values(required).flat()), 'report-worker-owner', 'report-unit-writes',
+  const current = [...new Set(Object.values(required).flat()), 'report-unit-writes',
     'report-backfill-units', 'report-lanes', 'report-owner-lanes', 'report-paired-shard',
     'report-repair-missing', 'report-repair-members'];
   for (const [op, owner, expected] of [
@@ -658,20 +664,18 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     ['backfill', '', 'report_cache_backfill.py --source'],
     ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
     ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
-    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work'],
   ]) {
     const reader = op === 'finalize-lane' ? '' : runtime;
-    const worker = (op === 'publish' || op === 'reuse') && owner;
-    const versions = [current, worker ? [...required[op], 'report-worker-owner'] : required[op]];
+    const versions = [current, required[op]];
     if (op === 'backfill') versions.push([...required[op], 'report-unit-writes']);
     if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
     for (const commands of versions) {
       await writeFile(calls, '');
-      execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+      const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
         GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
         TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
-        TARGETS: join(dir, 'compiler'),
+        TARGETS: join(dir, 'compiler'), COMPILER: op === 'coordinate' ? join(dir, 'pin') : '',
         TRURETURING_REPORT_SCRIBE: 'ambient',
         SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
@@ -682,12 +686,18 @@ test('report action rechecks the owner of bounded work and keeps the historical 
         LANES: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
         OWNER_LANES: commands === current && ['coordinate', 'backfill'].includes(op) ? runtime : '',
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
-        WORKER_OWNER: worker ? runtime : '',
+        WORKER_OWNER: owner ? runtime : '',
         WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
         ARCHIVE: reader, SHARD: reader, CONFLICTS: reader, TRACE: reader, FINGERPRINT: reader,
         SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
         PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
-        INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader}});
+        INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader};
+      if (owner && commands === current) {
+        const denied = spawnSync(process.execPath, [script], {env: {...invocation, OWNER_RUN: ''}});
+        assert.equal(denied.status, 1);
+        assert.equal(await readFile(calls, 'utf8'), '');
+      }
+      execFileSync(process.execPath, [script], {env: invocation});
       const hostedFinal = op === 'finalize-lane' && commands === current;
       assert.equal((await readFile(calls, 'utf8')).trim(), hostedFinal ? 'pinned report worker\n' + expected : expected);
     }
@@ -701,7 +711,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   ]) {
     const commands = current.filter(name => name !== missing);
     const result = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op,
-      OWNER_RUN: missing === 'report-worker-owner' ? '41' : '',
+      OWNER_RUN: op === 'publish' || op === 'reuse' ? '41' : '',
       COMMANDS: [...commands, missing + '-old'].join(' ')}});
     assert.equal(result.status, 1);
     assert.ok(result.stderr.toString().includes(`Report publisher ${op} requires ${missing}`));
