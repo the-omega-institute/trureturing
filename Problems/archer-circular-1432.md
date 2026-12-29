@@ -158,13 +158,19 @@ test $1432$ in all rotations.
   import. The local check reports `wishpool_solution : wishpool_target_prop`
   with standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
+The source comparison checks the avoidance conventions by reading the
+paper alongside the Lean definitions. The build and axiom evidence apply
+to the baseline and post-rename checkpoint named above.
+
 ## Triage
 
 `theorem` for the exact Tier 2 enumeration. The baseline proof covers all
 six regimes for positive $n$ and $k$. The mechanism is the pair of rooted
 classifications, the successor cutoffs and the correction for their
-overlap. Reg registration, repository freeze, final independent review
-and submission on the Lean4Human site are pending.
+overlap. The endpoint's frozen record has been deposited. Preliminary
+independent review passed at head `4ecac459f64d51af14138a591c23a6fbb373047e`.
+Reg registration, final independent review and submission on the
+Lean4Human site are pending.
 
 ### What the settlement shows
 
@@ -195,10 +201,7 @@ patterns $\tau$ lie outside this result. The other length-four cases
 retain their separate justification in §4. “Open here” describes the
 scope of this proof and makes no claim about the wider literature.
 
-## Evidence limits
+## ASSUMED-UNVERIFIED
 
-The source comparison checks the avoidance conventions by reading the
-paper alongside the Lean definitions. The build and axiom evidence apply
-to the baseline and post-rename checkpoint named above. Whether an exact
-answer exists outside the recorded searches remains undetermined by
-those searches.
+Whether an exact answer exists outside the recorded searches remains
+undetermined by those searches.
