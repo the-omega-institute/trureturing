@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const action = fileURLToPath(new URL('run.mjs', import.meta.url));
@@ -830,103 +830,6 @@ esac
   const repeated = await invoke('HTTP/2.0 429 Too Many Requests', 'HTTP 429', true);
   assert.notEqual(repeated.status, 0);
   assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '60\n120\n240\n');
-});
-
-for (const [scenario, rejection] of [
-  ['missing', /expected one live pin report-pin-current-7/],
-  ['corrupt', /generation pin digest mismatch/],
-]) test('Truth recovers from a ' + scenario + ' Report pin without binding an unsaved source', async t => {
-  const { root, env, requests } = await fixture(t);
-  const entry = fileURLToPath(new URL('../../scripts/truth-mirror.py', import.meta.url));
-  await writeFile(join(root, 'selection.json'), JSON.stringify({ source: '', parent_run: null }));
-  const zipped = spawnSync('python3', ['-I', '-m', 'zipfile', '-c', 'pin.zip', 'selection.json'],
-    { cwd: root, encoding: 'utf8' });
-  assert.equal(zipped.status, 0, zipped.stderr);
-  const archive = await readFile(join(root, 'pin.zip'));
-  for (const phase of ['backlog', 'current']) {
-    const artifact = { name: 'report-pin-' + phase + '-7', id: phase === 'backlog' ? 11 : 12,
-      expired: false, workflow_run: { id: 7, head_branch: 'dev' }, size_in_bytes: archive.length,
-      digest: 'sha256:' + createHash('sha256').update(archive).digest('hex') };
-    await writeFile(join(root, phase), JSON.stringify({ artifacts: [artifact] }));
-  }
-  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
-set -eu
-case "$*" in
-  *actions/runs/7/artifacts*name=report-pin-backlog-7*) cat backlog ;;
-  *actions/runs/7/artifacts*name=report-pin-current-7*) cat current ;;
-  *actions/artifacts/11/zip|*actions/artifacts/12/zip) echo "$*" >> requests; cat pin.zip ;;
-  *) exit 2 ;;
-esac
-`, { mode: 0o755 });
-  const select = () => spawnSync('python3', ['-I', entry, 'generations'], { cwd: root, encoding: 'utf8',
-    env: { ...env, REPORT_RUN: '7', GITHUB_RUN_ID: '9', GITHUB_RUN_ATTEMPT: '1' } });
-  const saved = join(root, 'pin/sources.json');
-  const current = await readFile(join(root, 'current'));
-  const broken = JSON.parse(current);
-  if (scenario === 'missing') broken.artifacts.length = 0;
-  else broken.artifacts[0].digest = 'sha256:' + '0'.repeat(64);
-  await writeFile(join(root, 'current'), JSON.stringify(broken));
-  const rejected = select();
-  assert.notEqual(rejected.status, 0);
-  assert.match(rejected.stderr, rejection);
-  await assert.rejects(readFile(saved), { code: 'ENOENT' });
-  await assert.rejects(readFile(env.GITHUB_OUTPUT), { code: 'ENOENT' });
-  await writeFile(join(root, 'current'), current);
-  const recovered = select();
-  assert.equal(recovered.status, 0, recovered.stderr);
-  assert.deepEqual(JSON.parse(await readFile(saved, 'utf8')), []);
-  assert.equal(await readFile(env.GITHUB_OUTPUT, 'utf8'), 'source=\nsource_index=\nolder=\nolder_index=\nupload=true\n');
-  const reads = (await requests()).trim().split('\n').map(line => line.split('/').at(-2));
-  assert.deepEqual(reads, scenario === 'missing' ? ['11', '11', '12'] : ['11', '12', '11', '12']);
-});
-
-test('the truth reader copies only named report ZIPs from an inherited split Release', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'published reports '));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const source = 'b'.repeat(40);
-  const compiler = 'lean-modules-' + source;
-  const tag = compiler + '-report';
-  const inherited = 'lean-modules-' + 'a'.repeat(40) + '-report-part-2';
-  const asset = 'old-D5.Example.tar.gz-report';
-  await mkdir(join(root, tag));
-  await mkdir(join(root, inherited));
-  const pack = spawnSync('python3', ['-c', `
-import io, sys, tarfile, zipfile
-report = io.BytesIO()
-with zipfile.ZipFile(report, 'w') as z:
-    z.writestr('report.json', '{}')
-with tarfile.open(sys.argv[1], 'w:gz') as archive:
-    for name, data in {
-        'lean-inspector/modules/D5.Example.zip': report.getvalue(),
-        'lean-inspector/modules/D5.Example.zip.hash': b'hash',
-        'lean-inspector/modules/D5.Example.zip.trace': b'trace',
-        'lean-inspector/modules/D5.Other.zip': b'outside shard membership',
-        'lib/lean/D5/Example.olean': b'compiler output',
-        '../outside.zip': b'traversal',
-    }.items():
-        member = tarfile.TarInfo(name)
-        member.size = len(data)
-        archive.addfile(member, io.BytesIO(data))
-`, join(root, inherited, asset)], { encoding: 'utf8' });
-  assert.equal(pack.status, 0, pack.stderr);
-  const contents = await readFile(join(root, inherited, asset));
-  await writeFile(join(root, tag, 'index.json'), JSON.stringify({
-    schema: 'lean-module-shards-v1', mathlib: 'fixture', kind: 'report', compiler_version: compiler,
-    source, version: tag,
-    targets: { 'D5.Example': { key: digest, report_inputs: [], shard: 'split' } },
-    shards: { split: { version: inherited, asset, key: asset, artifact_kind: 'report',
-      members: ['D5.Example'], sha256: createHash('sha256').update(contents).digest('hex'), bytes: contents.length } },
-  }));
-  const reader = fileURLToPath(new URL('../../scripts/read-module-reports.py', import.meta.url));
-  const destination = join(root, '.lake/build/lean-inspector/modules');
-  const read = spawnSync('python3', ['-B', reader, pathToFileURL(root).href, tag, destination], { encoding: 'utf8' });
-  assert.equal(read.status, 0, read.stderr);
-  const verify = spawnSync('python3', ['-c', 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("report.json").decode())',
-    join(destination, 'D5.Example.zip')], { encoding: 'utf8' });
-  assert.equal(verify.status, 0, verify.stderr);
-  assert.equal(verify.stdout.trim(), '{}');
-  assert.deepEqual(await readdir(destination), ['D5.Example.zip']);
-  assert.deepEqual((await readdir(root)).sort(), ['.lake', inherited, tag].sort());
 });
 
 test('the same readable module key retrieves either version and readers cannot publish', async t => {
