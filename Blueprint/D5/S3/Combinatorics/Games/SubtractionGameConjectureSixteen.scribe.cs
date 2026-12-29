@@ -1,0 +1,59 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Games;
+
+internal sealed class SubtractionGameConjectureSixteenDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S3/Combinatorics/Games/SubtractionGameConjectureSixteen";
+    private static LibraryNoteRef Source =>
+        LibraryNoteRef.Create("D5/L/bhagatkulkarnilarssonmurali2026tiebreaking");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Either spacing condition in Conjecture 16 gives score agreement at every heap.",
+        H("Zero-sum scores and antagonistic play with three moves"),
+        Blocks(Describe.Lean(DescribeId.Create("conjecture16"),
+            DeclarationHandle.Create(Module + ".conjecture16"), H("Agreement at every heap"),
+            StatementSource.FromAuthor(Disp(Statement())), AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(Text(
+                "The zero-sum recurrence maximizes the move minus the continuation score. "
+                + "The antagonistic recurrence maximizes the mover's payoff, then minimizes "
+                + "the opponent's payoff among ties. A legal move realizing both extrema "
+                + "gives the zero-sum score as the payoff difference by induction.")),
+                Paragraph(Text(
+                    "The proof follows AlyciaBHZ's block induction and two-move comparison. "
+                    + "The narrower moves and the largest move determine the two alternating phases. "
+                    + "In the intermediate spacing range, subtracting the stride from the middle "
+                    + "move to the largest moves the remainder across the middle-move cutoff. "
+                    + "The first crossing determines the profile used in the induction."))),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("bhagat-kulkarni-larsson-murali-conjecture-16"),
+                ResolutionKind.Proved)))));
+
+    private static Formula Statement()
+    {
+        var a = F.Id("a");
+        var b = F.Id("b");
+        var c = F.Id("c");
+        var heap = F.Id("h");
+        var moves = Seq(OpenBracket, a, Comma, Sp, b, Comma, Sp, c, CloseBracket);
+        var payoff = Call("outcome", moves, F.Id("AvA"), heap);
+        var spacing = Seq(Open, new Formula.Logic(Seq(b, Le, D(2), Times, a),
+            FormulaLogicOperator.Or, Seq(b, Plus, a, Le, c)), Close);
+        var equality = Seq(Call("scoreAt", moves, heap), Eq, CastProjection(payoff, 1),
+            Minus, CastProjection(payoff, 2));
+        var hypotheses = Seq(D(0), Lt, a, Implies, Sp, a, Lt, b, Implies, Sp,
+            b, Lt, c, Implies, Sp, spacing, Implies, Sp, equality);
+        return Seq(Forall, Sp, a, Comma, b, Comma, c, Comma, heap, Colon, Sp,
+            Mathbb, Grp(F.Id("N")), Comma, Sp, hypotheses);
+    }
+
+    private static Formula CastProjection(Formula payoff, int index) =>
+        Seq(Open, new Formula.Subscript(payoff, D(index)), Sp, Colon, Sp,
+            Mathbb, Grp(F.Id("Z")), Close);
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+}
