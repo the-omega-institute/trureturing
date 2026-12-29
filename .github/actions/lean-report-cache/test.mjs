@@ -671,11 +671,11 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
     for (const commands of versions) {
       await writeFile(calls, '');
-      const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+      const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner, REPORT_PUBLISHED_BACKFILL: 'false',
         GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
         TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
-        TARGETS: join(dir, 'compiler'), COMPILER: op === 'coordinate' ? join(dir, 'pin') : '',
+        TARGETS: join(dir, 'compiler'), COMPILER: ['coordinate', 'backfill'].includes(op) ? join(dir, 'pin') : '',
         TRURETURING_REPORT_SCRIBE: 'ambient',
         SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
@@ -692,6 +692,16 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
         PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
         INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader};
+      if (op === 'backfill' && commands === current) {
+        const withoutCompiler = {...invocation, COMPILER: '', REPORT_PUBLISHED_BACKFILL: 'false'};
+        const missing = spawnSync(process.execPath, [script], {env: withoutCompiler});
+        assert.equal(missing.status, 1);
+        assert.match(missing.stderr.toString(), /compiler-pin/);
+        assert.equal(await readFile(calls, 'utf8'), '');
+        execFileSync(process.execPath, [script], {env: {...withoutCompiler, REPORT_PUBLISHED_BACKFILL: 'true'}});
+        assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+        await writeFile(calls, '');
+      }
       if (owner && commands === current) {
         const denied = spawnSync(process.execPath, [script], {env: {...invocation, OWNER_RUN: ''}});
         assert.equal(denied.status, 1);
@@ -806,8 +816,29 @@ test('report restore uses explicit business inputs and the fixed PR runtime', as
   await copyFile(new URL('./run.mjs', import.meta.url), action);
   const fixture = join(root, 'worker.mjs');
   await writeFile(fixture, `
-console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
-  shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
+import assert from 'node:assert/strict';
+import {appendFileSync} from 'node:fs';
+const args = process.argv.slice(2);
+const profile = process.env.FIXTURE_ROOT + '/Meta/compiler-pin';
+if (args[2] === profile) {
+  const publisher = 'trureturing-compiler-publication';
+  assert.equal(process.env.MISE_CEILING_PATHS, process.env.FIXTURE_ROOT + '/Meta');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, profile);
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.TRURETURING_REPORT_COMPILER, undefined);
+  appendFileSync(process.env.FIXTURE_LOG, args[3] + ' ');
+  if (args[3] === 'install') {
+    assert.deepEqual(args, ['mise', '-C', profile, 'install', 'http:' + publisher]);
+    if (process.env.FIXTURE_FAIL) process.exit(23);
+  } else {
+    assert.deepEqual(args, ['mise', '-C', profile, 'which', publisher, '--tool', 'http:' + publisher]);
+    console.log(process.env.FIXTURE_ROOT + '/pin reader');
+  }
+} else {
+  console.log(JSON.stringify({args, bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
+    history: process.env.TRURETURING_REPORT_COMPILER,
+    shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
+}
 `);
   for (const command of ['mise', 'python3']) {
     const path = join(root, command);
@@ -835,19 +866,28 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
     ['restore', 'pull_request', '', '', '', null, '0'],
     ['restore', 'push', selection, targets, '', pushReports, '0'],
     ['restore', 'push', '', targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, 'unavailable', pushReports, '0'],
     ['restore', 'push', '', '', '', null, '0'],
     ['restore-compilers', 'pull_request', selection, targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
     ['restore-compilers', 'push', '', targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
   ];
   for (const [op, event, report, target, profile, args, shardCache] of cases) {
+    const log = join(root, 'history.log');
+    await writeFile(log, '');
+    const unavailable = profile === 'unavailable';
     const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
       ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+      FIXTURE_ROOT: root, FIXTURE_LOG: log, FIXTURE_FAIL: unavailable ? 'yes' : '',
+      TRURETURING_REPORT_COMPILER: 'ambient',
       INPUT_OPERATION: op, GITHUB_EVENT_NAME: event, GITHUB_JOB: 'current',
       GITHUB_REPOSITORY: 'fork/trureturing', STRATALINT_CACHE_WRITES: 'false',
       'INPUT_REPORT-SELECTION': report, 'INPUT_TARGETS-FILE': target, 'INPUT_REPORT-RUNTIME-PROFILE': profile,
     }});
     assert.ifError(result.error);
     assert.equal(result.status, args ? 0 : 1, result.stderr);
+    assert.equal(await readFile(log, 'utf8'), args !== pushReports ? '' : unavailable ? 'install ' : 'install which ');
+    if (unavailable) assert.match(result.stderr, /Published Report history unavailable: .*compiler-pin .*exit 23/);
+    else assert.doesNotMatch(result.stderr, /Published Report history unavailable/);
     if (!args) {
       assert.equal(result.stdout, '');
       assert.match(result.stderr, /requires/);
@@ -855,6 +895,7 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
     }
     const observed = JSON.parse(result.stdout);
     assert.deepEqual(observed.args, args);
+    assert.equal(observed.history, args === pushReports && !unavailable ? join(root, 'pin reader') : undefined);
     assert.equal(observed.bridge, action);
     assert.equal(observed.shardCache, shardCache);
     if (args[0] === 'mise') assert.equal(observed.aggressive, '1');

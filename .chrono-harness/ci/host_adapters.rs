@@ -66,12 +66,15 @@ pub fn report_inventory_sources() -> [&'static str; 15] {
 
 // Include the component-only paths and their regression tests in the host
 // adapter dependency inventory. Their command behavior is tested by CI.
-pub fn component_sources() -> [&'static str; 18] {
+pub fn component_sources() -> [&'static str; 22] {
     [
         include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
-        include_str!("../../.github/actions/lean-cache-shards/pin-source.py"),
+        include_str!("../../.github/actions/lean-cache-shards/action.yml"),
         include_str!("../../.github/actions/lean-cache-shards/run.mjs"),
         include_str!("../../.github/actions/lean-cache-shards/test-generation.mjs"),
+        include_str!("../../.github/actions/lean-compile-checkpoint/bootstrap.mjs"),
+        include_str!("../../.github/actions/lean-compile-checkpoint/run.mjs"),
+        include_str!("../../.github/actions/lean-compile-layer/action.yml"),
         include_str!("../../.github/actions/lean-compile-layer/prepare-dependencies.sh"),
         include_str!("../../.github/actions/lean-publication-plan/action.yml"),
         include_str!("../../.github/actions/lean-recover-layer/action.yml"),
@@ -80,6 +83,7 @@ pub fn component_sources() -> [&'static str; 18] {
         include_str!("../../.github/scripts/compiler-release-coordinator.py"),
         include_str!("../../.github/scripts/report_progress_origins.py"),
         include_str!("../../.github/scripts/test-compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/test-final-report-seed-entry.py"),
         include_str!("../../.github/scripts/test-omega-ci-workers.py"),
         include_str!("../../.github/scripts/test-restore-report-progress.py"),
         include_str!("../../.github/scripts/test-scoped-report-entry.sh"),

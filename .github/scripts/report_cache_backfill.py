@@ -1,13 +1,14 @@
 """Recover complete compiler-shaped report units from verified CI and Release inputs."""
 
 import argparse
-import os
 from itertools import batched
+import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 
 
-import report_backlog
 import report_progress as progress
 import lean_module_dag
 from lean_module_remote import COMPILER_PLAN
@@ -34,10 +35,16 @@ def migrate_legacy_reports(root, remote, source, layout, modules, targets, verif
     progress.check_layout(layout, plan, targets)
     parent = layout["compiler_parent"]
     run, attempt = parent["run"], parent["attempt"]
+    reader = os.environ.get("TRURETURING_REPORT_COMPILER", "")
+    if not Path(reader).is_absolute():
+        raise ValueError("legacy report migration requires an absolute TRURETURING_REPORT_COMPILER path")
     origin = compiler.api(f"actions/runs/{run}/attempts/{attempt}")
-    if (not report_backlog.compiler_origin(origin) or (origin["id"], origin["run_attempt"]) != (run, attempt)
-            or report_backlog.recorded_parent_source(run) != source):
-        raise ValueError("legacy report migration requires its recorded protected compiler source")
+    result = subprocess.run([reader, "verify-report-parent", source, str(run), str(attempt)],
+                            input=json.dumps(origin), text=True, capture_output=True,
+                            timeout=progress.host.remaining(compiler.deadline))
+    if result.returncode:
+        reason = result.stderr.strip() or f"exit {result.returncode}"
+        raise ValueError(f"verify-report-parent failed for compiler run {run} attempt {attempt}: {reason}")
     physical = compiler.confirmed(progress.matching(plan, plan["inherited"]))
     available = {n: row for row in physical.values() for n in row["members"]}
     available.update(progress.current_compilers(dict(plan, source_only=True), compiler, physical_rows=physical))

@@ -20,13 +20,9 @@ on:
         type: boolean
         default: false
       sparse-volume:
-        description: Named verification volume namespace to probe before Actions caches
+        description: Named verification volume namespace to probe for a compatible Release
         type: string
         default: ''
-      indexed:
-        description: Check the sharded Actions seed before scheduling a cold build
-        type: boolean
-        default: false
     outputs:
       seed:
         description: Effective Release seed selection for the checked-out source
@@ -75,7 +71,6 @@ jobs:
             /Meta/source-tool-route/mise.toml
             /Meta/compiler-supervisor/mise.toml
             /Meta/analysis-toolchain/mise.toml
-            /Meta/analysis-cache-keys/mise.toml
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('build/reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'build/reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -166,24 +161,8 @@ jobs:
             depth="$((10#$ahead + 1))"
           fi
           echo "depth=$depth" >> "$GITHUB_OUTPUT"
-      - id: keys
-        if: steps.support.outputs.supported == 'true' && steps.sparse.outputs.found != 'true' && inputs.strategy == 'auto' && inputs.indexed
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow
-        run: |
-          mise -C build/reg-interface-workflow/Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
-      - id: indexed
-        if: inputs.indexed && steps.keys.outputs.project_key != ''
-        uses: ./.github/actions/lean-cache-shards
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          operation: lookup
       - id: previous
-        if: inputs.strategy != 'parallel' && steps.sparse.outputs.found != 'true' && steps.support.outputs.supported == 'true' && steps.indexed.outputs.complete != 'true' && hashFiles('.github/actions/lean-release-base/action.yml') != ''
+        if: inputs.strategy != 'parallel' && steps.sparse.outputs.found != 'true' && steps.support.outputs.supported == 'true' && hashFiles('.github/actions/lean-release-base/action.yml') != ''
         uses: ./.github/actions/lean-release-base
         env:
           GH_TOKEN: ${{ github.token }}
@@ -194,13 +173,10 @@ jobs:
       - id: route
         if: steps.support.outputs.supported == 'true'
         env:
-          INDEXED: ${{ steps.indexed.outputs.complete }}
           PREVIOUS: ${{ steps.sparse.outputs.found == 'true' || steps.previous.outputs.found == 'true' }}
           STRATEGY: ${{ inputs.strategy }}
         run: |
-          if [[ "$INDEXED" == true ]]; then
-            echo 'seed=auto' >> "$GITHUB_OUTPUT"
-          elif [[ "$PREVIOUS" == true ]]; then
+          if [[ "$PREVIOUS" == true ]]; then
             echo 'seed=release' >> "$GITHUB_OUTPUT"
           elif [[ "$STRATEGY" == release ]]; then
             echo 'No compatible published Release for the requested rolling verification.' >&2

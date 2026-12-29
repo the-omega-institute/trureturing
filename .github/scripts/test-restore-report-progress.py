@@ -69,8 +69,10 @@ class ReportProgressTests(unittest.TestCase):
         self.tag_source = self.source
         self.overflow_source = self.source
         self.protected = True
-        self.ancestry = True
-        self.history = [self.dev, self.source]
+        self.compiler = "/protected/compiler"
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_COMPILER=self.compiler))
+        self.history = self.enterContext(patch("report_backlog.subprocess", wraps=subprocess)).run
+        self.history.return_value = subprocess.CompletedProcess([], 0, json.dumps([self.dev, self.source]), "")
         self.tags = [self.version, self.base_version]
         self.downloads, self.requests = [], []
         self.assets, self.payloads = {}, {}
@@ -93,7 +95,6 @@ class ReportProgressTests(unittest.TestCase):
                 source.write_text("def exampleValue := 0\n")
         self.enterContext(patch.object(reader, "checkout_targets", side_effect=self.checkout))
         self.enterContext(patch.object(reader, "publication_mathlib", return_value=(self.mathlib, "fixture")))
-        self.enterContext(patch.object(reader, "first_parents", side_effect=self.first_parents))
         self.enterContext(patch.object(host, "gh", side_effect=self.gh))
         self.enterContext(patch.object(GitHubHTTP, "api", side_effect=self.api))
         self.enterContext(patch.object(GitHubHTTP, "asset", side_effect=self.asset))
@@ -174,12 +175,6 @@ class ReportProgressTests(unittest.TestCase):
             raise host.GitHubCommandError(1, args, output='{"status":"404"}', stderr="HTTP 404: Not Found")
         return json.dumps({"ref": "refs/heads/lean-modules-published-report", "object": {"sha": self.base}})
 
-    def first_parents(self, tip, source, *, api, deadline):
-        self.assertEqual(tip, self.dev)
-        self.assertIn(source, (self.source, self.base))
-        self.assertGreater(deadline, 0)
-        return self.history if self.ancestry else [tip]
-
     def api(self, path, *, method="GET", **_):
         self.assertEqual(method, "GET")
         self.requests.append(path)
@@ -192,8 +187,9 @@ class ReportProgressTests(unittest.TestCase):
             return dict(ref="refs/tags/" + self.version, object=dict(type="commit", sha=self.tag_source))
         if path == "git/ref/tags/" + self.version + "-part-2":
             return dict(ref="refs/tags/" + self.version + "-part-2", object=dict(type="commit", sha=self.overflow_source))
-        if path == f"compare/{self.source}...{self.dev}?per_page=1":
-            return dict(status="ahead" if self.ancestry else "diverged", merge_base_commit={"sha": self.source})
+        for marker in (self.base, self.source):
+            if marker is not None and path == f"compare/{marker}...{self.dev}?per_page=1":
+                return dict(status="ahead", ahead_by=2, merge_base_commit={"sha": marker})
         if path == "git/matching-refs/tags/" + self.version + "-part-":
             return [{"ref": "refs/tags/" + self.version + "-part-2"}]
         if path.startswith("releases/tags/"):
@@ -603,6 +599,7 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(result["actions_cache_module_names"], [name])
         self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 0, 0))
         self.assertEqual(self.requests, [])
+        self.history.assert_not_called()
         self.assert_present({name})
         receipt = self.destination / "lean-inspector/report-candidates" / (name + ".classification.json")
         if reader.HAS_PROJECTION_RECEIPTS:
@@ -791,34 +788,86 @@ class ReportProgressTests(unittest.TestCase):
                 (self.source, self.source, False, True),
                 (self.source, self.source, True, False)):
             with self.subTest(layout_source=layout_source, tag_source=tag_source, ancestry=ancestry, protected=protected):
-                self.layout["source"], self.tag_source, self.ancestry, self.protected = (
-                    layout_source, tag_source, ancestry, protected)
+                self.layout["source"], self.tag_source, self.protected = layout_source, tag_source, protected
+                self.history.return_value.stdout = json.dumps([self.dev, self.source] if ancestry else [self.dev])
                 self.downloads.clear()
                 self.assertEqual(self.restore("Demo.Root")["restored"], 0)
                 self.assertFalse(any(name != reader.LAYOUT for _, name, _ in self.downloads))
                 self.assert_present(set())
 
     def test_merged_side_parent_is_rejected_before_shard_lookup(self):
-        from report_backlog import first_parents
-
         # Both parents share the merge tip, and GitHub's compare returns
         # "ahead" for either. Only the merge's first parent may seed a report.
         self.stage_group("matching", ["Demo.Root"])
-        with patch.object(reader, "first_parents", wraps=first_parents) as history, \
-                patch.dict(os.environ, {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "owner/repo"}), \
-                patch("subprocess.run") as git, patch("subprocess.check_output", return_value=self.dev + "\n" + self.base + "\n"):
-            self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
-            remote = reader.Remote(self.root, kind="report")
-            original_api = remote.api
-            remote.api = lambda path: (dict(ahead_by=2, merge_base_commit={"sha": self.source})
-                                       if path.startswith("compare/") else original_api(path))
-            with self.assertRaisesRegex(ValueError, "first-parent history"):
-                reader.restore_version(self.root, remote, self.version, self.dev, self.mathlib,
-                                       self.modules, self.targets, {"Demo.Root"}, set())
-            history.assert_called_once()
-            self.assertIn("--depth=3", git.call_args.args[0])
+        self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
+        remote = reader.Remote(self.root, kind="report")
+        self.history.return_value = subprocess.CompletedProcess([], 1, "", "missing marker in first-parent history")
+        with self.assertRaisesRegex(ValueError, "first-parent history"):
+            reader.restore_version(self.root, remote, self.version, self.dev, self.mathlib,
+                                   self.modules, self.targets, {"Demo.Root"}, set())
+        self.assertEqual(self.requests, ["releases/tags/" + self.version,
+                                         f"compare/{self.source}...{self.dev}?per_page=1"])
+        self.history.assert_called_once()
+        command, = self.history.call_args.args
+        self.assertEqual(command[:3], [self.compiler, "report-history", self.dev])
+        self.assertEqual(command[4:], [self.source])
+        self.assertGreater(int(command[3]), 0)
+        self.assertEqual(json.loads(self.history.call_args.kwargs["input"]),
+                         dict(status="ahead", ahead_by=2, merge_base_commit={"sha": self.source}))
         self.assert_present(set())
         self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
+
+    def test_final_seed_at_the_tip_needs_no_history_reader(self):
+        del os.environ["TRURETURING_REPORT_COMPILER"]
+        self.stage_group("matching", ["Demo.Root"])
+        self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
+        remote = reader.Remote(self.root, kind="report")
+        restored = set()
+        reader.restore_version(self.root, remote, self.version, self.source, self.mathlib,
+                               self.modules, self.targets, {"Demo.Root"}, restored)
+        self.assertEqual(restored, {"Demo.Root"})
+        self.history.assert_not_called()
+        self.assertFalse(any(path.startswith("compare/") for path in self.requests))
+
+    def test_history_reader_is_required_only_when_a_range_is_needed(self):
+        del os.environ["TRURETURING_REPORT_COMPILER"]
+        remote = reader.Remote(self.root, reader.time.monotonic() + reader.READ_SECONDS, kind="report")
+        self.assertEqual(list(reader.versions(remote, self.base, set())), [])
+        self.assertEqual(self.requests, [])
+        self.tags = [self.base_version]
+        self.assertEqual(list(reader.versions(remote, self.dev, set())), [])
+        self.assertEqual(self.requests, ["git/matching-refs/tags/lean-modules-"])
+        self.tags.append(self.version)
+        with patch.object(reader, "warn") as warn:
+            self.assertEqual(self.restore("Demo.Root")["missed"], 4)
+        warn.assert_called_once()
+        self.assertIn("TRURETURING_REPORT_COMPILER", str(warn.call_args.args[1]))
+        self.history.assert_not_called()
+        self.assertFalse(any(path.startswith("compare/") for path in self.requests))
+        self.assertEqual(self.downloads, [])
+
+    def test_failed_history_leaves_a_cold_miss_and_recovery_reuses_one_walk(self):
+        self.stage_group("matching", ["Demo.Root"])
+        self.history.side_effect = [subprocess.CompletedProcess([], 1, "", "history unavailable"),
+                                    self.history.return_value]
+        with patch.object(reader, "warn") as warn:
+            self.assertEqual(self.restore("Demo.Root")["missed"], 4)
+        warn.assert_called_once()
+        self.assertIn("history unavailable", str(warn.call_args.args[1]))
+        self.assertEqual(self.downloads, [])
+        self.assert_present(set())
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
+        query = f"compare/{self.base}...{self.dev}?per_page=1"
+        self.assertEqual(self.requests[:6], ["branches/dev", "git/matching-refs/tags/lean-modules-", query] * 2)
+        self.assertEqual([p for p in self.requests if p.startswith("compare/")], [query, query])
+        self.assertEqual(self.history.call_count, 2)
+        for invocation in self.history.call_args_list:
+            command, = invocation.args
+            self.assertEqual(command[:3], [self.compiler, "report-history", self.dev])
+            self.assertTrue(0 < int(command[3]) <= reader.READ_SECONDS * 1000)
+            self.assertEqual(command[4:], [self.base])
+            self.assertEqual(json.loads(invocation.kwargs["input"]),
+                             dict(status="ahead", ahead_by=2, merge_base_commit={"sha": self.base}))
 
     def test_fingerprint_covers_even_the_unrequested_member(self):
         self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])
@@ -897,7 +946,7 @@ class ReportProgressTests(unittest.TestCase):
 
     def test_lookup_budget_applies_to_primary_reports_in_publisher_order(self):
         sources = [f"{n:040x}" for n in range(1, 9)]
-        self.history = [self.dev, *sources]
+        self.history.return_value.stdout = json.dumps([self.dev, *sources])
         self.tags = [f"lean-modules-{s}-report" for s in sources]
         self.assertEqual(self.restore("Demo.Root")["restored"], 0)
         self.assertEqual([p for p in self.requests if p.startswith("releases/tags/")],
