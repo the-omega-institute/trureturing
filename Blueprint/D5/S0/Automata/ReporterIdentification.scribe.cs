@@ -23,8 +23,9 @@ internal sealed class ReporterIdentificationDocument : IScribeDocumentDefinition
                 + "empty, whose observations identify the initial equivalence class. "
                 + "Adaptive allows a tree that chooses each bit from previous outputs "
                 + "and stops within a uniform finite bound. Both use one copy without "
-                + "resets. UnaryTail means that removing the first bit leaves at most "
-                + "one distinct bit value. This includes an empty tail.")),
+                + "resets. Write tail(w) for the word after removing its first bit, "
+                + "with the empty word unchanged. A unary tail contains at most one "
+                + "of the two bits true and false. This includes an empty tail.")),
             Entry("single-run", "adaptive_iff_preset_and_unary",
                 "Feedback preserves feasibility for nonsilent periodic tables",
                 Criterion(),
@@ -49,9 +50,13 @@ internal sealed class ReporterIdentificationDocument : IScribeDocumentDefinition
             Call("A", t), FormulaRelationOperator.NotEqual, V("blank")));
         Formula Run(string name) => Call(name, V("w"), V("A"), V("blank"));
         var preset = Run("Preset");
+        var tail = Call("tail", V("w"));
+        Formula InTail(string bit) =>
+            new Formula.Relation(V(bit), FormulaRelationOperator.MemberOf, tail);
+        var unary = Seq(Neg, Sp, Par(And(InTail("true"), InTail("false"))));
         var result = Par(And(
             Par(new Formula.Logic(Run("Adaptive"), FormulaLogicOperator.Iff, preset)),
-            Par(new Formula.Logic(preset, FormulaLogicOperator.Iff, Call("UnaryTail", V("w"))))));
+            Par(new Formula.Logic(preset, FormulaLogicOperator.Iff, unary))));
         return BindData(Nat(), Implies(Par(periodic), Implies(Par(active), result)));
     }
 
