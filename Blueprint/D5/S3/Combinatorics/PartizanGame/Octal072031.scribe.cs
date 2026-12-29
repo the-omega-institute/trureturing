@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.PartizanGame;
 
 internal sealed class Octal072031Document : IScribeDocumentDefinition
 {
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/liang2026partizanoctal");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphGames/liang2026partizanoctal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Even heaps in the normal-play partizan octal game 0.72:0.31.",
