@@ -59,7 +59,7 @@ antagonistic tie-breaking rules.
 
 ## Evidence
 
-The two recurrences and the full equality are in the
+The [recurrence module](../D5/S3/Combinatorics/Games/SubtractionGameRecurrence.lean) checks the two evaluators. The full equality is in the
 [conjecture module](../D5/S3/Combinatorics/Games/SubtractionGameConjectureSixteen.lean).
 The Lean declaration states the equality against the production
 antagonistic payoff evaluator. [Exact topic](https://github.com/lean4human/L4H-20261211-061903-DF16-ZeroSumAndAntagonisticPlayInThreeMoveSubtractionGames) · [Formalization record](https://github.com/the-omega-institute/trureturing/issues/47975)
