@@ -959,4 +959,9 @@ theorem refutes_first_odd_comparison_gap : ¬ claim := by
   rintro ⟨M, m, rows, except, threshold, complete, regular, _, different⟩
   exact different (first_odd_period_comparison M rows complete threshold except regular)
 
+namespace PrefixSearch
+export D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison
+  (weighted_sum_le_of_prefix_dominance upsets list_coverage)
+end PrefixSearch
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison

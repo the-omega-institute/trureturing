@@ -167,7 +167,6 @@ jobs:
             Meta/publication-managed-lean/mise.toml
             Meta/publication-managed-lean-selector/mise.toml
             .config/mise/conf.d/chrono-cache.toml
-            .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
             .globalconfig
             .github/workflows/ci-publication-verify.yml
