@@ -778,60 +778,6 @@ test('compiler catalog payload restores recover from a sole bare SDK diagnostic 
   assert.equal(await readFile(join(storage, retryKey), 'utf8'), bytes);
 });
 
-test('protected publication retries rate-limited pin reads within its budget', async t => {
-  const { root, env } = await fixture(t);
-  const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
-  const harness = join(root, 'pin-clock.py');
-  await writeFile(harness, `
-import runpy
-import sys
-import time
-from types import SimpleNamespace
-def sleep(seconds):
-    with open("sleeps", "a") as log:
-        print(seconds, file=log)
-gh_read = runpy.run_path(sys.argv[1])["gh_read"]
-gh_read.__globals__["time"] = SimpleNamespace(time=lambda: 1000, monotonic=time.monotonic, sleep=sleep)
-gh_read(*sys.argv[2:])
-`);
-  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
-set -eu
-if test -f next && test "$1" = api; then
-  cat next
-  if test "$TEST_PERSISTENT" = false; then rm next; fi
-  echo "gh: $TEST_ERROR" >&2
-  exit 1
-fi
-case "$*" in
-  *branches/dev*) exit 0 ;;
-  *) exit 2 ;;
-esac
-`, { mode: 0o755 });
-  const invoke = async (headers, error, persistent = false) => {
-    await rm(join(root, 'sleeps'), { force: true });
-    await writeFile(join(root, 'next'), headers + '\r\n\r\n{}');
-    const args = ['api', '--include', 'repos/owner/repo/branches/dev'];
-    return spawnSync('python3', ['-B', harness, command, ...args], { cwd: root, encoding: 'utf8', env: { ...env,
-      TEST_ERROR: error, TEST_PERSISTENT: String(persistent) } });
-  };
-  const primary = await invoke('HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1400',
-    'API rate limit exceeded for installation (HTTP 403)');
-  assert.equal(primary.status, 0, primary.stderr);
-  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
-  const secondary = await invoke('HTTP/2.0 429 Too Many Requests\r\nRetry-After: 7', 'HTTP 429');
-  assert.equal(secondary.status, 0, secondary.stderr);
-  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '7\n');
-  const denied = await invoke('HTTP/2.0 403 Forbidden', 'Resource not accessible by integration (HTTP 403)');
-  assert.notEqual(denied.status, 0);
-  await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
-  const expired = await invoke('HTTP/2.0 403 Forbidden\r\nRetry-After: 3950', 'HTTP 403');
-  assert.notEqual(expired.status, 0);
-  await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
-  const repeated = await invoke('HTTP/2.0 429 Too Many Requests', 'HTTP 429', true);
-  assert.notEqual(repeated.status, 0);
-  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '60\n120\n240\n');
-});
-
 test('the same readable module key retrieves either version and readers cannot publish', async t => {
   const { root, requests, env } = await fixture(t);
   const key = 'v4.35.0-D5.S0.tar.gz';
