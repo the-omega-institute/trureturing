@@ -377,4 +377,227 @@ end TwoExtra
 
 end
 
+
+namespace EditedRow
+
+universe u v w
+
+private abbrev sig := signature Unit (fun _ => Bool) (fun _ => Bool)
+private def actual := realize sig (fun _ _ b => b) (fun e => nomatch e)
+private def erased := realize sig (fun _ _ _ => false) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := sig
+  Law R := ∀ {I : Type u} {J : Type v} {X : I → Type w}
+    (s : Tables I X J) (x : ∀ i, X i) (m : Move I J),
+    rows (flip s x m) (address s x m) = !(R.readout () () (rows s (address s x m)))
+
+private theorem bad : ¬ arena.{u,v,w}.Law erased := by
+  intro h
+  let I := ULift.{u} Unit
+  let J := ULift.{v} Unit
+  let X : I → Type w := fun _ => ULift.{w} Unit
+  let s : Tables I X J := ⟨fun _ _ => true, fun _ _ => true⟩
+  let q : (i : I) → X i := fun _ => ⟨()⟩
+  let m : Move I J := .inl ⟨()⟩
+  have hh := h s q m
+  rw [rows_flip_same] at hh
+  exact (by decide : false ≠ true) hh
+
+private theorem depends : ObservationalDependence sig actual :=
+  fun _ => ⟨(), false, true, (by decide : false ≠ true)⟩
+
+def source : Registration arena.{u,v,w} (type_of% @rows_flip_same.{u,v,w}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@rows_flip_same.{u,v,w}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@rows_flip_same.{u,v,w}) (Realization sig) Unit Unit where
+  unitName := .str ``rows_flip_same "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v,w}⟩
+  objectArena := .source ⟨arena.{u,v,w}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u,v,w} ⟨source.{u,v,w}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ b => b) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Separation.BooleanBlockTeacher
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "arg", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := some #[]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms audit
+
+end EditedRow
+
+namespace OtherRows
+
+universe u v w
+
+private abbrev sig := signature Unit (fun _ => Bool) (fun _ => Bool)
+private def actual := realize sig (fun _ _ b => b) (fun e => nomatch e)
+private def erased := realize sig (fun _ _ _ => false) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := sig
+  Law R := ∀ {I : Type u} {J : Type v} {X : I → Type w}
+    (s : Tables I X J) (x : ∀ i, X i) (m : Move I J) (a : Address X J) (_ : a ≠ address s x m),
+    rows (flip s x m) a = R.readout () () (rows s a)
+
+private theorem bad : ¬ arena.{u,v,w}.Law erased := by
+  intro h
+  let I := ULift.{u} Unit
+  let J := ULift.{v} Unit
+  let X : I → Type w := fun _ => ULift.{w} Unit
+  let s : Tables I X J := ⟨fun _ _ => true, fun _ _ => true⟩
+  let q : (i : I) → X i := fun _ => ⟨()⟩
+  let m : Move I J := .inl ⟨()⟩
+  let ar : Address X J := .inr (⟨()⟩, fun _ => false)
+  have hn : ar ≠ address s q m := by decide
+  have hh := h s q m ar hn
+  rw [rows_flip_other s q m ar hn] at hh
+  exact (by decide : true ≠ false) hh
+
+private theorem depends : ObservationalDependence sig actual :=
+  fun _ => ⟨(), false, true, (by decide : false ≠ true)⟩
+
+def source : Registration arena.{u,v,w} (type_of% @rows_flip_other.{u,v,w}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@rows_flip_other.{u,v,w}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@rows_flip_other.{u,v,w}) (Realization sig) Unit Unit where
+  unitName := .str ``rows_flip_other "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v,w}⟩
+  objectArena := .source ⟨arena.{u,v,w}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u,v,w} ⟨source.{u,v,w}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ b => b) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Separation.BooleanBlockTeacher
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := some #[]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms audit
+
+end OtherRows
+
+namespace Descent
+
+universe u v w
+
+private abbrev sig := signature Unit (fun _ => ℕ) (fun _ => ℕ)
+private def actual := realize sig (fun _ _ b => b) (fun e => nomatch e)
+private def erased := realize sig (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := sig
+  Law R := ∀ {I : Type u} {J : Type v} {X : I → Type w}
+    [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)]
+    {s t : Tables I X J} {x : ∀ i, X i} {m : Move I J}
+    (_ : ChangesToward s t x m),
+    rowDistance (flip s x m) t + 1 = R.readout () () (rowDistance s t)
+
+private theorem bad : ¬ arena.{u,v,w}.Law erased := by
+  intro h
+  let I := ULift.{u} Unit
+  let J := ULift.{v} Unit
+  let X : I → Type w := fun _ => ULift.{w} Unit
+  let s : Tables I X J := ⟨fun _ _ => true, fun _ _ => true⟩
+  let q : (i : I) → X i := fun _ => ⟨()⟩
+  let m : Move I J := .inl ⟨()⟩
+  let t : Tables I X J := ⟨fun _ _ => false, fun _ _ => true⟩
+  have hp : ChangesToward s t q m := (by decide : true ≠ false)
+  have hh := h hp
+  change rowDistance (flip s q m) t + 1 = 0 at hh
+  omega
+
+private theorem depends : ObservationalDependence sig actual :=
+  fun _ => ⟨(), 0, 1, Nat.zero_ne_one⟩
+
+def source : Registration arena.{u,v,w} (type_of% @progress.{u,v,w}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@progress.{u,v,w}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@progress.{u,v,w}) (Realization sig) Unit Unit where
+  unitName := .str ``progress "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v,w}⟩
+  objectArena := .source ⟨arena.{u,v,w}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u,v,w} ⟨source.{u,v,w}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ b => b) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Separation.BooleanBlockTeacher
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := some #[]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms audit
+
+end Descent
+
 end Reg.D5.S3.Observer.Separation.BooleanBlockTeacher

@@ -24,12 +24,12 @@ variable {I J : Type*} {X : I → Type*}
 /-- Select a hidden or output table at the current query. -/
 abbrev Move (I J : Type*) := I ⊕ J
 
-private abbrev Address (X : I → Type*) (J : Type*) :=
+abbrev Address (X : I → Type*) (J : Type*) :=
   (Σ i, X i) ⊕ (J × (I → Bool))
 
-private def bits (s : Tables I X J) (x : ∀ i, X i) : I → Bool := fun i => s.hidden i (x i)
+def bits (s : Tables I X J) (x : ∀ i, X i) : I → Bool := fun i => s.hidden i (x i)
 
-private def rows (s : Tables I X J) : Address X J → Bool
+def rows (s : Tables I X J) : Address X J → Bool
   | .inl ⟨i, x⟩ => s.hidden i x
   | .inr ⟨j, a⟩ => s.output a j
 
@@ -44,7 +44,7 @@ private theorem rows_injective : Injective (rows (I := I) (X := X) (J := J)) := 
   intro s t h
   exact congrArg pack h
 
-private def address (s : Tables I X J) (x : ∀ i, X i) : Move I J → Address X J
+def address (s : Tables I X J) (x : ∀ i, X i) : Move I J → Address X J
   | .inl i => .inl ⟨i, x i⟩
   | .inr j => .inr (j, bits s x)
 
@@ -53,12 +53,12 @@ noncomputable def flip (s : Tables I X J) (x : ∀ i, X i) (m : Move I J) : Tabl
   classical
   exact pack (Function.update (rows s) (address s x m) (!(rows s (address s x m))))
 
-private theorem rows_flip_same (s : Tables I X J) (x : ∀ i, X i) (m : Move I J) :
+theorem rows_flip_same (s : Tables I X J) (x : ∀ i, X i) (m : Move I J) :
     rows (flip s x m) (address s x m) = !(rows s (address s x m)) := by
   classical
   simp [flip, rows_pack]
 
-private theorem rows_flip_other (s : Tables I X J) (x : ∀ i, X i) (m : Move I J)
+theorem rows_flip_other (s : Tables I X J) (x : ∀ i, X i) (m : Move I J)
     (a : Address X J) (h : a ≠ address s x m) :
     rows (flip s x m) a = rows s a := by
   classical
@@ -120,7 +120,7 @@ private theorem flip_edits (s : Tables I X J) (x : ∀ i, X i) (m : Move I J) :
     · simp [rows_flip_other s x m a h, h]
   rw [he, Finset.card_singleton]
 
-private theorem progress {s t : Tables I X J} {x : ∀ i, X i} {m : Move I J}
+theorem progress {s t : Tables I X J} {x : ∀ i, X i} {m : Move I J}
     (h : ChangesToward s t x m) : rowDistance (flip s x m) t + 1 = rowDistance s t := by
   classical
   rw [distance_rows, distance_rows, hammingDist, hammingDist]
