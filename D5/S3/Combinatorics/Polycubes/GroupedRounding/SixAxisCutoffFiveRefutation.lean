@@ -2,9 +2,13 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisCutoffFiveRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisCutoffFiveRefutation.claim; result=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisCutoffFiveRefutation.refutes_cutoff_through_five; claim=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisCutoffFiveRefutation.claim
    digest: A six-axis cover with one exceptional pattern has different floor gaps at radii five and nine. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
+
+/-! The five-row natural-threshold cover below changes its floor gap between
+odd radii five and nine, excluding these early uniform cutoffs on six axes. -/
 
 set_option autoImplicit false
 
@@ -54,9 +58,19 @@ private def rowScore {R : Type*} [Ring R] (x : Fin 5 → R) : Fin 5 → R :=
     -x 0 + x 1 + x 2 + x 3 - x 4, x 0 - x 1 - x 2 + x 3 - x 4,
     x 0 - x 1 - x 2 - x 3 + x 4]
 
-private theorem score_real_upper (r : ℕ) (s : ℝ) (feasible : s ∈ realScores cover r order) :
+private def rowBits : Fin 5 → Fin 5 → Bool :=
+  ![![true, true, false, false, false], ![true, false, true, false, false],
+    ![false, true, true, true, false], ![true, false, false, true, false],
+    ![true, false, false, false, true]]
+
+private theorem member_eq : ∀ j i, decide ((order j).val ∈ (asGroup i).val) = rowBits j i := by
+  decide +kernel
+
+private theorem score_real_upper (r : ℕ) (s : ℝ)
+    (feasible : s ∈ realScores cover r order) :
     s ≤ 0 := by
-  obtain ⟨x, _, scores⟩ := (real_score_iff_axis_labels cover r order complete.surjective s).mp feasible
+  obtain ⟨x, _, scores⟩ :=
+    (real_score_iff_axis_labels cover r order complete.surjective s).mp feasible
   have first := scores (order 2).val (order 2).property
   have second := scores (order 4).val (order 4).property
   have cancel : signedAxisScore (order 2).val x + signedAxisScore (order 4).val x = 0 := by
@@ -73,7 +87,9 @@ private theorem real_five_zero : IsGreatest (realScores cover 5 order) (0 : ℝ)
   let x : Fin 6 → ℝ := ![5, 2, 2, 3, 1, 1]
   refine ⟨x, fun i => ?_, fun S member => ?_⟩
   · fin_cases i <;> norm_num [x]
-  · obtain ⟨j, rfl⟩ := complete.surjective ⟨S, member⟩
+  · obtain ⟨j, hj⟩ := complete.surjective ⟨S, member⟩
+    have hjval : (order j).val = S := congrArg Subtype.val hj
+    rw [← hjval]
     fin_cases j <;> norm_num [signedAxisScore, order, listed, x, Fin.sum_univ_succ]
 
 private theorem grid_lower (r : ℕ) (x : Fin 6 → ℤ)
@@ -82,17 +98,29 @@ private theorem grid_lower (r : ℕ) (x : Fin 6 → ℤ)
     achieves (groupedBest cover r order) (-2) := by
   apply grouped_grid_score_of_axis_labels cover r order complete.surjective (-2) x legal
   intro S hS
-  obtain ⟨j, rfl⟩ := complete.surjective ⟨S, hS⟩
+  obtain ⟨j, hj⟩ := complete.surjective ⟨S, hS⟩
+  have hjval : (order j).val = S := congrArg Subtype.val hj
+  rw [← hjval]
   exact bound j
 
 private theorem grid_five_no_minus_one : ¬ achieves (groupedBest cover 5 order) (-1) := by
   intro possible
-  obtain ⟨y, box, rowBounds⟩ := (groupedBest_correct cover 5 order complete.surjective (-1)).mp possible
+  obtain ⟨y, box, rowBounds⟩ :=
+    (groupedBest_correct cover 5 order complete.surjective (-1)).mp possible
   let x (i : Fin 5) : ℤ := y (asGroup i).val
   have read (j : Fin 5) :
       (∑ i : Fin 5, (if (order j).val ∈ (asGroup i).val then (1 : ℤ) else -1) * x i) =
         rowScore x j := by
-    fin_cases j <;> simp [asGroup, order, listed, cover, mask, rowScore, Fin.sum_univ_succ] <;> ring
+    have cond_eq (i : Fin 5) :
+        (if (order j).val ∈ (asGroup i).val then (1 : ℤ) else -1) =
+          (if rowBits j i then 1 else -1) := by
+      by_cases h : (order j).val ∈ (asGroup i).val
+      · have bit : rowBits j i = true := (member_eq j i).symm.trans (decide_eq_true h)
+        simp [h, bit]
+      · have bit : rowBits j i = false := (member_eq j i).symm.trans (decide_eq_false h)
+        simp [h, bit]
+    simp_rw [cond_eq]
+    fin_cases j <;> simp [rowBits, rowScore, Fin.sum_univ_succ] <;> ring
   have scores (j : Fin 5) : -1 ≤ rowScore x j := by
     have h := rowBounds (order j).val (order j).property
     rw [← Finset.sum_coe_sort, ← groupIndex.sum_comp] at h
@@ -140,14 +168,18 @@ private theorem gap_nine : floorGap cover order 9 = 0 := by
     · intro i
       fin_cases i <;> norm_num [witness, parityOK]
     · intro S hS
-      obtain ⟨j, rfl⟩ := complete.surjective ⟨S, hS⟩
+      obtain ⟨j, hj⟩ := complete.surjective ⟨S, hS⟩
+      have hjval : (order j).val = S := congrArg Subtype.val hj
+      rw [← hjval]
       fin_cases j <;> norm_num [witness, order, listed, signedAxisScore, Fin.sum_univ_succ]
   obtain ⟨p, exactBest, ge⟩ := attainable
   have feasible := grid_threshold_real cover order 9 complete.surjective p ⟨p, exactBest, le_rfl⟩
   have upper := score_real_upper 9 _ feasible
-  have hp : p = 0 := by exact_mod_cast le_antisymm upper (show (0 : ℝ) ≤ (p : ℝ) by exact_mod_cast ge)
+  have hp : p = 0 := by
+    exact_mod_cast le_antisymm upper (show (0 : ℝ) ≤ (p : ℝ) by exact_mod_cast ge)
   have realZero : IsGreatest (realScores cover 9 order) (0 : ℝ) := by
-    simpa only [hp, Int.cast_zero] using And.intro feasible (fun (s : ℝ) hs => score_real_upper 9 s hs)
+    refine ⟨?_, fun _ hs => score_real_upper 9 _ hs⟩
+    simpa only [hp, Int.cast_zero] using feasible
   rw [floorGap, exactBest, hp, realZero.csSup_eq]
   norm_num
 
