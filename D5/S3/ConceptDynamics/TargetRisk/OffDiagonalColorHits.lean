@@ -327,11 +327,26 @@ private theorem group_rows (h : Y → M) (b : M) :
   rfl
 
 /-- Exact and attained best hit count for an arbitrary summary of the first color. -/
-theorem summary_optimum (hB : (colors f B).Nonempty) (h : Y → M) :
+theorem summary_optimum (h : Y → M) (available : Nonempty (M → Y)) :
     Optimal f A B h (by
       classical
       exact (rows f A).card * maximum f B - if CommonMode f A B h then maximum f B else 0) := by
   classical
+  by_cases hB : (colors f B).Nonempty
+  swap
+  · have hz : colors f B = ∅ := not_nonempty_iff_eq_empty.mp hB
+    have hm : maximum f B = 0 := by simp [maximum, hz]
+    simp only [hm, Nat.mul_zero, Nat.zero_sub]
+    have hzero (predict : M → Y) : hits f A B h predict = 0 := by
+      unfold hits
+      apply card_eq_zero.mpr
+      apply eq_empty_iff_forall_notMem.mpr
+      intro p _
+      have hp : f p.val.2 ∈ colors f B :=
+        mem_colors.mpr ⟨⟨p.val.2, rfl⟩, p.property.2.1⟩
+      simp [hz] at hp
+    obtain ⟨predict⟩ := available
+    exact ⟨fun g => (hzero g).le, predict, hzero predict⟩
   let m := maximum f B
   let G := (rows f A).image (h ∘ f)
   let S (b : M) : Set Y := A ∩ {a | h a = b}
@@ -397,13 +412,13 @@ exactly in the tied case when the maximizing colors are all admitted first
 and share a message. Otherwise the two optimum hit counts agree. -/
 theorem hit_loss (hB : (colors f B).Nonempty) (h : Y → M) (full reduced : ℕ)
     (hf : Optimal f A B id full) (hr : Optimal f A B h reduced) :
-    full = reduced + (by
-      classical
-      exact if 1 < (modes f B).card ∧ CommonMode f A B h then maximum f B else 0) := by
+    (full = reduced + maximum f B ↔ (modes f B).Nontrivial ∧ CommonMode f A B h) ∧
+      (full = reduced ↔ ¬ ((modes f B).Nontrivial ∧ CommonMode f A B h)) := by
   classical
-  have heF := optimal_unique id hf (summary_optimum hB id)
-  have heR := optimal_unique h hr (summary_optimum hB h)
-  rw [heF, heR, common_id hB h]
+  have heF := optimal_unique id hf (summary_optimum id ⟨hf.2.choose⟩)
+  have heR := optimal_unique h hr (summary_optimum h ⟨hr.2.choose⟩)
+  rw [heF, heR, common_id hB h, ← one_lt_card_iff_nontrivial]
+  have hm := maximum_pos hB
   by_cases hc : CommonMode f A B h
   · have hd : maximum f B ≤ (rows f A).card := by
       obtain ⟨b, hb⟩ := hc
@@ -412,8 +427,11 @@ theorem hit_loss (hB : (colors f B).Nonempty) (h : Y → M) (full reduced : ℕ)
     by_cases ht : 1 < (modes f B).card
     · have hn : ¬ (modes f B).card ≤ 1 := not_le_of_gt ht
       simp [hc, ht, hn, Nat.sub_add_cancel hb]
+      omega
     · have hle := Nat.le_of_not_gt ht
       simp [hc, ht, hle]
+      omega
   · simp [hc]
+    omega
 
 end D5.S3.ConceptDynamics.TargetRisk.OffDiagonalColorHits

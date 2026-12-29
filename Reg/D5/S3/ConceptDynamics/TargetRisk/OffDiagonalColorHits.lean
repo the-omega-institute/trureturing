@@ -65,7 +65,7 @@ private theorem model_separates {M : Type w} {h : Label.{v} → M} (hi : Functio
 private theorem model_optimal {M : Type w} {h : Label.{v} → M} (hi : Function.Injective h) :
     Optimal color.{u,v} Set.univ Set.univ h 2 := by
   classical
-  have hh := summary_optimum (A := Set.univ) model_has_color.{u,v} h
+  have hh := summary_optimum (f := color.{u,v}) (A := Set.univ) (B := Set.univ) h inferInstance
   simpa [model_rows, model_max, model_separates hi] using hh
 
 private theorem model_hit (y : Label.{v}) :
@@ -160,7 +160,7 @@ private abbrev arena : Arena where
   signature := setSig.{v}
   Law R :=
     ∀ {X : Type u} {Y : Type v} {M : Type w} [Fintype X] {f : X → Y} {A B : Set Y}
-      (_ : (colors f B).Nonempty) (h : Y → M),
+      (h : Y → M) (_ : Nonempty (M → Y)),
       Optimal f A B h (by
         classical
         exact (rows f (R.readout () Y A)).card * maximum f B -
@@ -171,7 +171,7 @@ private theorem bad : ¬ arena.{u,v,w}.Law setErased := by
   classical
   let h : Label.{v} → ULift.{w} Bool := fun y => ⟨y.down⟩
   have hinj : Function.Injective h := fun _ _ e => ULift.ext (congrArg (fun z : ULift.{w} Bool => z.down) e)
-  have hbad := H (A := Set.univ) model_has_color.{u,v} h
+  have hbad := H (f := color.{u,v}) (A := Set.univ) (B := Set.univ) h inferInstance
   have hzero : Optimal color.{u,v} Set.univ Set.univ h 0 := by
     change Optimal color.{u,v} Set.univ Set.univ h
       ((rows color.{u,v} ∅).card * maximum color Set.univ -
@@ -230,9 +230,10 @@ private abbrev arena : Arena where
     ∀ {X : Type u} {Y : Type v} {M : Type w} [Fintype X] {f : X → Y} {A B : Set Y}
       (_ : (colors f B).Nonempty) (h : Y → M) (full reduced : ℕ)
       (_ : Optimal f A B id full) (_ : Optimal f A B h reduced),
-      R.readout () () full = reduced + (by
-        classical
-        exact if 1 < (modes f B).card ∧ CommonMode f A B h then maximum f B else 0)
+      (full = reduced + maximum f B ↔
+        (modes f B).Nontrivial ∧ CommonMode f A B h) ∧
+      (R.readout () () full = reduced ↔
+        ¬ ((modes f B).Nontrivial ∧ CommonMode f A B h))
 
 private theorem bad : ¬ arena.{u,v,w}.Law natErased := by
   intro H
@@ -241,10 +242,9 @@ private theorem bad : ¬ arena.{u,v,w}.Law natErased := by
   have hinj : Function.Injective h := fun _ _ e => ULift.ext (congrArg (fun z : ULift.{w} Bool => z.down) e)
   have hf : Optimal color.{u,v} Set.univ Set.univ id 2 := model_optimal (fun _ _ e => e)
   have e := H model_has_color.{u,v} h 2 2 hf (model_optimal hinj)
-  change 0 = 2 +
-    (if 1 < (modes color.{u,v} Set.univ).card ∧ CommonMode color Set.univ Set.univ h
-      then maximum color Set.univ else 0) at e
-  omega
+  have e0 := e.2.mpr (fun modesTogether => model_separates hinj modesTogether.2)
+  change 0 = 2 at e0
+  exact (by decide : (0 : ℕ) ≠ 2) e0
 
 def source : Registration arena.{u,v,w} (type_of% @hit_loss.{u,v,w}) where
   actual := natActual
@@ -276,7 +276,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 9
       functionOperand := false
       stateOperand := none
