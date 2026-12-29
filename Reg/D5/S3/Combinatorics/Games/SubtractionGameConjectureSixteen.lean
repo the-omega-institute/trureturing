@@ -52,8 +52,8 @@ def scoreAgreement : Registration arena (type_of% @conjecture16) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@conjecture16) (Realization signature) Unit Unit where
-  unitName := .str `conjecture16 "__information_unit"
-  realizationName := `scoreAgreement
+  unitName := .str ``conjecture16 "__information_unit"
+  realizationName := ``scoreAgreement
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩

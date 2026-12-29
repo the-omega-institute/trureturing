@@ -14,7 +14,7 @@ internal sealed class SubtractionGameShortMovesDocument : IScribeDocumentDefinit
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(
                 "For two moves, the profile below the larger move follows the smaller move alone. "
-                + "Above that cutoff, the larger move attains the best first payoff and the least "
-                + "second payoff. These choices determine the score by induction over the heap."))),
+                + "When the larger move is at least twice the smaller, the larger move attains both extrema "
+                + "once it is legal. For closer moves, the short-move invariant supplies the same payoff comparison."))),
             DescribeRole.Theorem))));
 }

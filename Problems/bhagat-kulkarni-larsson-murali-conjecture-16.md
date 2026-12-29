@@ -1,11 +1,11 @@
 ---
 slug: bhagat-kulkarni-larsson-murali-conjecture-16
 bibkey: bhagatkulkarnilarssonmurali2026tiebreaking
-doi: 10.48550/arXiv.2510.24280
+doi: null
 url: https://arxiv.org/abs/2510.24280v2
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Games/SubtractionGameConjectureSixteen.conjecture16
+  - D5/S0/Certificates/SelfInterestConventionDeviationGain.outcome_recurrence
 ---
 
 # Zero-sum scores and antagonistic payoffs for three subtraction moves
@@ -50,6 +50,13 @@ profiles across the largest-move boundary. In the remaining separated range
 \(2a<b\) and \(a+b\le c<2b\), the remainder profile uses the first crossing
 of the cutoff \(b\) by stride \(c-b\).
 
+## Falsifier
+
+A counterexample would give positive \(a<b<c\), an admissible spacing
+condition and a heap whose signed payoff difference differs from its
+zero-sum score. Both evaluations must use the original legal-move and
+antagonistic tie-breaking rules.
+
 ## Evidence
 
 The two recurrences and the full equality are in the
@@ -61,3 +68,8 @@ antagonistic payoff evaluator. [Exact topic](https://github.com/lean4human/L4H-2
 
 The original inclusive disjunction is covered for all heaps. The argument
 does not classify three-move sets outside these two sufficient conditions.
+
+## ASSUMED-UNVERIFIED
+
+The proof makes no claim about worldwide priority or agreement outside the
+two spacing conditions.

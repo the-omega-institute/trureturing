@@ -24,8 +24,8 @@ internal sealed class SubtractionGameConjectureSixteenDocument : IScribeDocument
                 Paragraph(Text(
                     "The proof follows AlyciaBHZ's block induction and two-move comparison. "
                     + "The narrower moves and the largest move determine the two alternating phases. "
-                    + "In the intermediate spacing range, subtracting the stride from the middle "
-                    + "move to the largest moves the remainder across the middle-move cutoff. "
+                    + "In the intermediate spacing range, add the difference between the largest "
+                    + "and middle move repeatedly until the remainder reaches the middle-move cutoff. "
                     + "The first crossing determines the profile used in the induction."))),
             DescribeRole.Theorem,
             new OpenProblemResolutionClaim(
