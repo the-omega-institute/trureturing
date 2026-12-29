@@ -7,7 +7,8 @@
    digest: The one-exception physical floor gap has period four at odd radii greater than six on six bilateral axes. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SortedCoverCutoff
-import Mathlib.Tactic
+
+/-! The six-axis one-exception cutoff follows from two endpoint progressions. -/
 
 set_option autoImplicit false
 
@@ -196,7 +197,7 @@ private theorem minimal_mask_iff {family : List ℕ} (within : ∀ a ∈ family,
     rfl
 
 
-/-- The minimal masks of a complete winning-family inventory represent
+/-- The minimal masks of a complete winning - family inventory represent
 exactly the reduced antichain cover. -/
 private theorem antichain_eq_minimal_masks (M : Finset (Finset (Fin 6))) (family : List ℕ)
     (anti : IsAntichain (· ⊆ ·) (M : Set (Finset (Fin 6))))
@@ -208,10 +209,10 @@ private theorem antichain_eq_minimal_masks (M : Finset (Finset (Fin 6))) (family
   · intro hS
     let a : Fin 64 := ⟨encode S, encode_lt S⟩
     have same : decode a = S := decode_encode S
-    have memWin : a.val ∈ family := (winning a).mpr ⟨S,hS,by rw [same]⟩
+    have memWin : a.val ∈ family := (winning a).mpr ⟨S, hS, by rw [same]⟩
     have minimal : a.val ∈ minimalRows family := (minimal_mask_iff within a).mpr
       ⟨memWin, fun b hb hbS => ?_⟩
-    · exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨a.val,minimal,same⟩)
+    · exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨a.val, minimal, same⟩)
     let b' : Fin 64 := ⟨b, within b hb⟩
     obtain ⟨T, hT, hTb⟩ := (winning b').mp hb
     have hTS : T ⊆ S := (hTb.trans hbS).trans (by rw [same])
@@ -226,7 +227,7 @@ private theorem antichain_eq_minimal_masks (M : Finset (Finset (Fin 6))) (family
     obtain ⟨U, hU, inc⟩ := (winning a').mp min.1
     let b : Fin 64 := ⟨encode U, encode_lt U⟩
     have bU : decode b = U := decode_encode U
-    have hb : b.val ∈ family := (winning b).mpr ⟨U,hU,by rw [bU]⟩
+    have hb : b.val ∈ family := (winning b).mpr ⟨U, hU, by rw [bU]⟩
     have same : b.val = a'.val := min.2 b.val hb (by simpa only [bU] using inc)
     have eq : U = decode a := bU.symm.trans (congrArg decode same)
     exact eq ▸ hU
@@ -266,7 +267,7 @@ private theorem family_bounded {family : List ℕ} (membership : family ∈ cert
   inventory_bounded _ _ _ _ (fun _ h => List.mem_range.mp h) (by simp) family membership
 
 /-- Every threshold antichain with nonincreasing weights is recovered
-as the minimal masks of an enumerated prefix-dominance upset. -/
+as the minimal masks of an enumerated prefix - dominance upset. -/
 private theorem sorted_cover_in_inventory (M : Finset (Finset (Fin 6)))
     (w : Fin 6 → ℕ) (q : ℕ)
     (anti : IsAntichain (· ⊆ ·) (M : Set (Finset (Fin 6))))
@@ -314,11 +315,11 @@ private theorem sorted_cover_in_inventory (M : Finset (Finset (Fin 6)))
     (fun a => (exactFamily a).trans (by simpa [wins, a.isLt] using (represents (decode a)).symm))⟩
 
 private def realTerms (size radius : ℤ) : List ℤ → List ℤ
-  | [l, n, h] => [2*n, 2*(l-size), 2*(h+size*radius), l+h]
+  | [l, n, h] => [2 * n, 2 * (l - size), 2 * (h + size * radius), l + h]
   | _ => []
 
 private def gridTerms (size cap : ℤ) : List ℤ → List ℤ
-  | [l, n, h] => [2*(n/2), 2*((l-size)/2), 2*((h+size)/2+cap), (l-size)/2+(h+size)/2]
+  | [l, n, h] => [2 * (n / 2), 2 * ((l - size) / 2), 2 * ((h + size) / 2 + cap), (l - size) / 2 + (h + size) / 2]
   | _ => []
 
 private def gridScore (terms : List (List ℤ)) : ℤ :=
@@ -336,13 +337,13 @@ private def finalCheck (steps r₀ r₁ : ℕ) (size cap₀ cap₁ : ℤ)
   let z₁ := gridScore grid₁
   (real₀.zip real₁).any (fun (x, y) => x == m₀ && y == m₁) &&
     (grid₀.zip grid₁).any (fun (xs, ys) =>
-      (xs.zip ys).all fun (x, y) => decide (2*z₀ ≤ x ∧ 2*z₁ ≤ y)) &&
+      (xs.zip ys).all fun (x, y) => decide (2 * z₀ ≤ x ∧ 2 * z₁ ≤ y)) &&
     (grid₀.zip grid₁).all (fun (xs, ys) =>
-      (xs.zip ys).any fun (x, y) => decide (x ≤ 2*z₀+1 ∧ y ≤ 2*z₁+1)) &&
-    decide ((steps : ℤ) ∣ (z₁-z₀)) && m₁ - m₀ == 4*(z₁-z₀)
+      (xs.zip ys).any fun (x, y) => decide (x ≤ 2 * z₀+1 ∧ y ≤ 2 * z₁+1)) &&
+    decide ((steps : ℤ) ∣ (z₁-z₀)) && m₁ - m₀ == 4 * (z₁-z₀)
 
 private def between (steps t first last : ℤ) : ℤ :=
-  (steps-t)*first+t*last
+  (steps - t) * first + t * last
 
 private theorem blend_le (steps t a b c d : ℤ)
     (h0 : 0 ≤ t) (h1 : t ≤ steps) (lo : a ≤ c) (hi : b ≤ d) :
@@ -361,7 +362,7 @@ private theorem real_min_from_endpoints (cost : Fin 4 → ℤ) (lo hi : Fin 4 �
   have pickScale : steps * cost pick = between steps t score₀ score₁ := by
     rw [align, pickLo, pickHi]
   refine ⟨⟨⟨pick, rfl⟩, ?_⟩, pickScale⟩
-  rintro _ ⟨i,rfl⟩
+  rintro _ ⟨i, rfl⟩
   have le := blend_le steps t score₀ score₁ (lo i) (hi i) h0 h1 (loScore i) (hiScore i)
   rw [← align, ← pickScale] at le
   exact le_of_mul_le_mul_left le positive
@@ -371,57 +372,57 @@ private theorem grid_max_from_endpoints
     (positive : 0 < steps) (h0 : 0 ≤ t) (h1 : t ≤ steps)
     (align : ∀ e i, steps * bound e i = between steps t (lo e i) (hi e i))
     (pick : Fin 2) (block : Fin 2 → Fin 4)
-    (loScore : ∀ i, 2*score₀ ≤ lo pick i)
-    (hiScore : ∀ i, 2*(score₀ + steps*slope) ≤ hi pick i)
-    (loBlock : ∀ e, lo e (block e) ≤ 2*score₀+1)
-    (hiBlock : ∀ e, hi e (block e) ≤ 2*(score₀+steps*slope)+1) :
-    IsGreatest {z : ℤ | ∃ e, ∀ i, 2*z ≤ bound e i} (score₀+t*slope) := by
+    (loScore : ∀ i, 2 * score₀ ≤ lo pick i)
+    (hiScore : ∀ i, 2 * (score₀ + steps * slope) ≤ hi pick i)
+    (loBlock : ∀ e, lo e (block e) ≤ 2 * score₀+1)
+    (hiBlock : ∀ e, hi e (block e) ≤ 2 * (score₀+steps * slope) + 1) :
+    IsGreatest {z : ℤ | ∃ e, ∀ i, 2 * z ≤ bound e i} (score₀+t * slope) := by
   have loScale :
-      between steps t (2*score₀) (2*(score₀+steps*slope)) =
-        steps*(2*(score₀+t*slope)) := by unfold between; ring
+      between steps t (2 * score₀) (2 * (score₀+steps * slope)) =
+        steps * (2 * (score₀+t * slope)) := by unfold between; ring
   have hiScale :
-      between steps t (2*score₀+1) (2*(score₀+steps*slope)+1) =
-        steps*(2*(score₀+t*slope)+1) := by unfold between; ring
+      between steps t (2 * score₀+1) (2 * (score₀+steps * slope) + 1) =
+        steps * (2 * (score₀+t * slope) + 1) := by unfold between; ring
   refine ⟨⟨pick, fun i => ?_⟩, ?_⟩
   · have le := blend_le steps t _ _ _ _ h0 h1 (loScore i) (hiScore i)
     rw [loScale, ← align] at le
     exact le_of_mul_le_mul_left le positive
-  · rintro z ⟨e,hz⟩
+  · rintro z ⟨e, hz⟩
     have le := blend_le steps t _ _ _ _ h0 h1 (loBlock e) (hiBlock e)
     rw [hiScale, ← align] at le
     have upper := le_of_mul_le_mul_left le positive
     have below := hz (block e)
-    change z ≤ score₀+t*slope
+    change z ≤ score₀+t * slope
     omega
 
 private theorem common_floor_gap (steps t real₀ real₁ value grid₀ slope : ℤ) (positive : 0 < steps)
-    (endpoint : real₁ - real₀ = 4*(steps*slope))
-    (valueAligned : steps*value = between steps t real₀ real₁) :
-    (value - 4*(grid₀+t*slope))/4 = (real₀ - 4*grid₀)/4 := by
-  have rend : real₁ = real₀+4*(steps*slope) := by omega
+    (endpoint : real₁ - real₀ = 4 * (steps * slope))
+    (valueAligned : steps * value = between steps t real₀ real₁) :
+    (value - 4 * (grid₀+t * slope)) / 4 = (real₀ - 4 * grid₀) / 4 := by
+  have rend : real₁ = real₀+4 * (steps * slope) := by omega
   rw [rend] at valueAligned
-  have scaled : steps*value = steps*(real₀+4*(t*slope)) := by
+  have scaled : steps * value = steps * (real₀+4 * (t * slope)) := by
     calc
-      _ = between steps t real₀ (real₀+4*(steps*slope)) := valueAligned
+      _ = between steps t real₀ (real₀+4 * (steps * slope)) := valueAligned
       _ = _ := by unfold between; ring
-  have actual : value = real₀+4*(t*slope) :=
+  have actual : value = real₀+4 * (t * slope) :=
     mul_left_cancel₀ (ne_of_gt positive) scaled
   rw [actual]
   ring_nf
 
 
 private def realBounds (size radius l n h : ℤ) : Fin 4 → ℤ :=
-  ![2*n, 2*(l-size), 2*(h+size*radius), l+h]
+  ![2 * n, 2 * (l - size), 2 * (h + size * radius), l + h]
 
 private def gridBounds (size cap l n h : ℤ) : Fin 4 → ℤ :=
-  ![2*(n/2), 2*((l-size)/2), 2*((h+size)/2+cap), (l-size)/2+(h+size)/2]
+  ![2 * (n / 2), 2 * ((l - size) / 2), 2 * ((h + size) / 2 + cap), (l - size) / 2 + (h + size) / 2]
 
 private theorem realTerms_as_bounds (size radius l n h : ℤ) :
-    realTerms size radius [l,n,h] = List.ofFn (realBounds size radius l n h) := by
+    realTerms size radius [l, n, h] = List.ofFn (realBounds size radius l n h) := by
   simp [realTerms, realBounds, List.ofFn_succ]
 
 private theorem gridTerms_as_bounds (size cap l n h : ℤ) :
-    gridTerms size cap [l,n,h] = List.ofFn (gridBounds size cap l n h) := by
+    gridTerms size cap [l, n, h] = List.ofFn (gridBounds size cap l n h) := by
   simp [gridTerms, gridBounds, List.ofFn_succ]
 
 private theorem zip_ofFn {α β : Type} {n : ℕ} (u : Fin n → α) (v : Fin n → β) :
@@ -463,9 +464,9 @@ private theorem eq_terms {steps r₀ r₁ : ℕ} (size cap₀ cap₁ : ℤ)
     ∃ m₀ m₁ z₀ slope : ℤ,
       (∀ i, m₀ ≤ a i) ∧ (∀ i, m₁ ≤ b i) ∧
       (∃ i, a i = m₀ ∧ b i = m₁) ∧
-      (∃ e, ∀ i, 2*z₀ ≤ c e i ∧ 2*(z₀+steps*slope) ≤ d e i) ∧
-      (∀ e, ∃ i, c e i ≤ 2*z₀+1 ∧ d e i ≤ 2*(z₀+steps*slope)+1) ∧
-      m₁-m₀ = 4*(steps*slope) := by
+      (∃ e, ∀ i, 2 * z₀ ≤ c e i ∧ 2 * (z₀+steps * slope) ≤ d e i) ∧
+      (∀ e, ∃ i, c e i ≤ 2 * z₀+1 ∧ d e i ≤ 2 * (z₀+steps * slope) + 1) ∧
+      m₁-m₀ = 4 * (steps * slope) := by
   intro rf gf a b c d
   let m₀ := (List.ofFn a).min?.getD 0
   let m₁ := (List.ofFn b).min?.getD 0
@@ -478,10 +479,10 @@ private theorem eq_terms {steps r₀ r₁ : ℕ} (size cap₀ cap₁ : ℤ)
   have check :
       (((List.ofFn a).zip (List.ofFn b)).any (fun (x, y) => x == m₀ && y == m₁) &&
       ((List.ofFn fun e => List.ofFn (c e)).zip (List.ofFn fun e => List.ofFn (d e))).any
-        (fun (xs, ys) => (xs.zip ys).all fun (x, y) => decide (2*z₀ ≤ x ∧ 2*z₁ ≤ y)) &&
+        (fun (xs, ys) => (xs.zip ys).all fun (x, y) => decide (2 * z₀ ≤ x ∧ 2 * z₁ ≤ y)) &&
       ((List.ofFn fun e => List.ofFn (c e)).zip (List.ofFn fun e => List.ofFn (d e))).all
-        (fun (xs, ys) => (xs.zip ys).any fun (x, y) => decide (x ≤ 2*z₀+1 ∧ y ≤ 2*z₁+1)) &&
-      decide ((steps : ℤ) ∣ (z₁-z₀)) && m₁ - m₀ == 4*(z₁-z₀)) = true := by
+        (fun (xs, ys) => (xs.zip ys).any fun (x, y) => decide (x ≤ 2 * z₀+1 ∧ y ≤ 2 * z₁+1)) &&
+      decide ((steps : ℤ) ∣ (z₁-z₀)) && m₁ - m₀ == 4 * (z₁-z₀)) = true := by
     simpa only [tc realLo, tc realHi, tc (gridLo 0), tc (gridLo 1),
       tc (gridHi 0), tc (gridHi 1), finalCheck, realTerms_as_bounds, gridTerms_as_bounds,
       pc (fun e => List.ofFn (c e)), pc (fun e => List.ofFn (d e)), m₀, m₁, z₀, z₁,
@@ -490,32 +491,32 @@ private theorem eq_terms {steps r₀ r₁ : ℕ} (size cap₀ cap₁ : ℤ)
     at check
   obtain ⟨⟨⟨⟨picked, works⟩, blocked⟩, divides⟩, gap⟩ := check
   obtain ⟨slope, ends⟩ := divides
-  have equal : z₁ = z₀ + steps*slope := by omega
+  have equal : z₁ = z₀ + steps * slope := by omega
   refine ⟨m₀, m₁, z₀, slope, min_list_le a, min_list_le b, picked, ?_, ?_, ?_⟩
   · simpa only [← equal] using works
   · simpa only [← equal] using blocked
   · rwa [ends] at gap
 
-private theorem half_shift (a b t : ℤ) : (a+4*b*t)/2 = a/2+2*b*t := by
-  rw [show a+4*b*t = a+(2*b*t)*2 by ring, Int.add_mul_ediv_right _ _ (by decide)]
+private theorem half_shift (a b t : ℤ) : (a + 4 * b * t) / 2 = a / 2 + 2 * b * t := by
+  rw [show a + 4 * b * t = a + (2 * b * t) * 2 by ring, Int.add_mul_ediv_right _ _ (by decide)]
 
 private theorem real_affine (size start l n h dl dn dh steps t : ℤ) (i : Fin 4) :
-    steps * realBounds size (start+4*t) (l+4*dl*t) (n+4*dn*t) (h+4*dh*t) i =
+    steps * realBounds size (start + 4 * t) (l + 4 * dl * t) (n + 4 * dn * t) (h + 4 * dh * t) i =
       between steps t (realBounds size start l n h i)
-        (realBounds size (start+4*steps) (l+4*dl*steps) (n+4*dn*steps) (h+4*dh*steps) i) := by
+        (realBounds size (start + 4 * steps) (l + 4 * dl * steps) (n + 4 * dn * steps) (h + 4 * dh * steps) i) := by
   fin_cases i <;> simp [between, realBounds] <;> ring
 
 private theorem grid_affine (size cap l n h dl dn dh steps t : ℤ) (i : Fin 4) :
-    steps * gridBounds size (cap+2*size*t) (l+4*dl*t) (n+4*dn*t) (h+4*dh*t) i =
+    steps * gridBounds size (cap + 2 * size * t) (l + 4 * dl * t) (n + 4 * dn * t) (h + 4 * dh * t) i =
       between steps t (gridBounds size cap l n h i)
-        (gridBounds size (cap+2*size*steps) (l+4*dl*steps) (n+4*dn*steps) (h+4*dh*steps) i) := by
-  have hlo (u : ℤ) : (l+4*dl*u-size)/2 = (l-size)/2+2*dl*u := by
-    rw [show l+4*dl*u-size = l-size+4*dl*u by ring, half_shift]
-  have hhi (u : ℤ) : (h+4*dh*u+size)/2 = (h+size)/2+2*dh*u := by
-    rw [show h+4*dh*u+size = h+size+4*dh*u by ring, half_shift]
+        (gridBounds size (cap + 2 * size * steps) (l + 4 * dl * steps) (n + 4 * dn * steps) (h + 4 * dh * steps) i) := by
+  have hlo (u : ℤ) : (l + 4 * dl * u - size) / 2 = (l - size) / 2 + 2 * dl * u := by
+    rw [show l + 4 * dl * u - size = l - size + 4 * dl * u by ring, half_shift]
+  have hhi (u : ℤ) : (h + 4 * dh * u + size) / 2 = (h + size) / 2 + 2 * dh * u := by
+    rw [show h + 4 * dh * u + size = h + size + 4 * dh * u by ring, half_shift]
   fin_cases i <;> simp [between, gridBounds, half_shift, hlo, hhi] <;> ring
 
-private theorem floor_real_four (a : ℤ) : ⌊(a : ℝ)/4⌋ = a/4 := by
+private theorem floor_real_four (a : ℤ) : ⌊(a : ℝ) / 4⌋ = a / 4 := by
   apply Int.floor_eq_iff.mpr
   constructor
   · have h : a / 4 * 4 ≤ a := by omega
@@ -526,9 +527,9 @@ private theorem floor_real_four (a : ℤ) : ⌊(a : ℝ)/4⌋ = a/4 := by
     linarith
 
 private theorem gap_of_scores (real₂ grid : ℤ) :
-    ⌊((real₂ : ℝ)/2 - ((2*grid : ℤ) : ℝ))/2⌋ = (real₂ - 4*grid)/4 := by
-  have eq : ((real₂ : ℝ)/2 - ((2*grid : ℤ) : ℝ))/2 =
-      ((real₂-4*grid : ℤ) : ℝ)/4 := by push_cast; ring
+    ⌊((real₂ : ℝ) / 2 - ((2 * grid : ℤ) : ℝ)) / 2⌋ = (real₂ - 4 * grid) / 4 := by
+  have eq : ((real₂ : ℝ) / 2 - ((2 * grid : ℤ) : ℝ)) / 2 =
+      ((real₂-4 * grid : ℤ) : ℝ) / 4 := by push_cast; ring
   rw [eq, floor_real_four]
 
 private def slopeIntercept (regular a b layer : ℕ) : ℤ × ℤ :=
@@ -546,7 +547,7 @@ private def prefer (x y : ℤ × ℤ) : ℤ × ℤ :=
 private def commonMinimum (lines : List (ℤ × ℤ)) (r s : ℕ) : Option (ℤ × ℤ) := do
   let first ← lines.head?
   let (n, b) := lines.foldl prefer first
-  return (n*r+b, n*s+b)
+  return (n * r + b, n * s + b)
 
 private def layers (rows : List ℕ) (r s axis regular : ℕ) :
     Option (List (List (ℤ × ℤ))) :=
@@ -562,7 +563,7 @@ private def earlier (f g : ℤ × ℤ) : Prop :=
 
 private theorem earlier_trans {a b c : ℤ × ℤ} (hab : earlier a b) (hbc : earlier b c) :
     earlier a c := by
-  rcases hab with h | ⟨h,i⟩ <;> rcases hbc with j | ⟨j,k⟩
+  rcases hab with h | ⟨h, i⟩ <;> rcases hbc with j | ⟨j, k⟩
   · exact Or.inl (h.trans j)
   · exact Or.inl (j ▸ h)
   · exact Or.inl (h ▸ j)
@@ -575,10 +576,10 @@ private theorem preferred (x y : ℤ × ℤ) :
   · simp [h, earlier]
   · by_cases eq : y.1 = x.1
     · by_cases second : y.2 < x.2
-      · simp [eq,second,earlier,second.le]
-      · simp [eq,second,earlier,le_of_not_gt second]
+      · simp [eq, second, earlier, second.le]
+      · simp [eq, second, earlier, le_of_not_gt second]
     · have gt : x.1 < y.1 := by omega
-      simp [h,eq,earlier,gt]
+      simp [h, eq, earlier, gt]
 
 private theorem earlier_fold (xs : List (ℤ × ℤ)) (start : ℤ × ℤ) :
     let result := xs.foldl prefer start
@@ -604,17 +605,17 @@ private theorem earlier_fold (xs : List (ℤ × ℤ)) (start : ℤ × ℤ) :
 private theorem eval_mono (range : ℤ) (a b : ℤ × ℤ) (h : earlier a b)
     (x : 0 ≤ range) (ra : -range ≤ a.2 ∧ a.2 ≤ 0)
     (rb : -range ≤ b.2 ∧ b.2 ≤ 0) (r : ℤ) (rg : range ≤ r) :
-    a.1*r+a.2 ≤ b.1*r+b.2 := by
-  rcases h with lt | ⟨eq,le⟩
-  · have diff : 0 ≤ b.1-a.1-1 := by omega
+    a.1 * r + a.2 ≤ b.1 * r + b.2 := by
+  rcases h with lt | ⟨eq, le⟩
+  · have diff : 0 ≤ b.1 - a.1 - 1 := by omega
     have hr : 0 ≤ r := x.trans rg
     have prod := mul_nonneg diff hr
-    nlinarith only [prod,ra.2,rb.1,rg]
+    nlinarith only [prod, ra.2, rb.1, rg]
   · rw [eq]
     omega
 
 
-private def priceAt (r : ℤ) (line : ℤ × ℤ) : ℤ := line.1*r+line.2
+private def priceAt (r : ℤ) (line : ℤ × ℤ) : ℤ := line.1 * r + line.2
 
 private theorem small_intercept (regular a b layer : ℕ) (hr : regular < 63)
     :
@@ -636,79 +637,80 @@ private theorem minimum_of_selected (lines : List (ℤ × ℤ)) (selected : ℤ 
   exact eval_mono 7 selected y (least y hy) (by decide) (bound selected mem) (bound y hy)
     radius large
 
-private theorem add_radius (r t : ℕ) : (r+4*t)/2 = r/2+2*t := by omega
+private theorem add_radius (r t : ℕ) : (r + 4 * t) / 2 = r / 2 + 2 * t := by omega
 
 private theorem endpoint_gap_constant (steps r : ℕ) (size : ℤ)
     (real : Fin 3 → ℤ × ℤ) (grid : Fin 2 → Fin 3 → ℤ × ℤ)
-    (ok : finalCheck steps r (r+4*steps) size (size*(r/2 : ℕ)) (size*((r+4*steps)/2 : ℕ))
+    (ok : finalCheck steps r (r + 4 * steps) size (size * (r / 2 : ℕ)) (size * ((r + 4 * steps) / 2 : ℕ))
       (List.ofFn fun i => priceAt r (real i))
-      (List.ofFn fun i => priceAt (r+4*steps : ℕ) (real i))
+      (List.ofFn fun i => priceAt (r + 4 * steps : ℕ) (real i))
       (List.ofFn fun i => priceAt r (grid 0 i))
-      (List.ofFn fun i => priceAt (r+4*steps : ℕ) (grid 0 i))
+      (List.ofFn fun i => priceAt (r + 4 * steps : ℕ) (grid 0 i))
       (List.ofFn fun i => priceAt r (grid 1 i))
-      (List.ofFn fun i => priceAt (r+4*steps : ℕ) (grid 1 i)) = true)
+      (List.ofFn fun i => priceAt (r + 4 * steps : ℕ) (grid 1 i)) = true)
     (pos : 0 < steps) :
     ∃ gap : ℤ, ∀ t : ℕ, t ≤ steps →
-      let radius := r+4*t
+      let radius := r + 4 * t
       let re := fun i => priceAt (radius : ℕ) (real i)
       let gr := fun e i => priceAt (radius : ℕ) (grid e i)
       let a := realBounds size radius (re 0) (re 1) (re 2)
-      let b := fun e => gridBounds size (size*(radius/2 : ℕ)) (gr e 0) (gr e 1) (gr e 2)
+      let b := fun e => gridBounds size (size * (radius / 2 : ℕ)) (gr e 0) (gr e 1) (gr e 2)
       ∃ m z : ℤ, IsLeast (Set.range a) m ∧
-        IsGreatest {z : ℤ | ∃ e, ∀ i, 2*z ≤ b e i} z ∧ (m-4*z)/4 = gap := by
+        IsGreatest {z : ℤ | ∃ e, ∀ i, 2 * z ≤ b e i} z ∧ (m - 4 * z) / 4 = gap := by
   obtain ⟨m₀, m₁, z₀, slope, lo, hi, ⟨pick, pickLo, pickHi⟩, ⟨achieve, attain⟩, blockage, gap⟩ :=
-    eq_terms size (size*(r/2 : ℕ)) (size*((r+4*steps)/2 : ℕ))
-      (fun i => priceAt r (real i)) (fun i => priceAt (r+4*steps : ℕ) (real i))
-      (fun e i => priceAt r (grid e i)) (fun e i => priceAt (r+4*steps : ℕ) (grid e i)) ok
+    eq_terms size (size * (r / 2 : ℕ)) (size * ((r + 4 * steps) / 2 : ℕ))
+      (fun i => priceAt r (real i)) (fun i => priceAt (r + 4 * steps : ℕ) (real i))
+      (fun e i => priceAt r (grid e i)) (fun e i => priceAt (r + 4 * steps : ℕ) (grid e i)) ok
   classical
   choose block blockLo blockHi using blockage
-  refine ⟨(m₀-4*z₀)/4, ?_⟩
+  refine ⟨(m₀-4 * z₀) / 4, ?_⟩
   intro t ht radius re gr a b
   have posZ : (0 : ℤ) < steps := by exact_mod_cast pos
   have nonneg : (0 : ℤ) ≤ t := Int.natCast_nonneg t
   have leZ : (t : ℤ) ≤ steps := by exact_mod_cast ht
   have shift (line : ℤ × ℤ) (u : ℤ) :
-      priceAt ((r : ℤ)+4*u) line = priceAt r line + 4*line.1*u := by
+      priceAt ((r : ℤ) + 4 * u) line = priceAt r line + 4 * line.1 * u := by
     simp [priceAt]
     ring
   have alignedReal (i : Fin 4) :
       (steps : ℤ) * a i =
       between steps t
         (realBounds size r (priceAt r (real 0)) (priceAt r (real 1)) (priceAt r (real 2)) i)
-        (realBounds size (r+4*steps : ℕ) (priceAt (r+4*steps : ℕ) (real 0))
-          (priceAt (r+4*steps : ℕ) (real 1)) (priceAt (r+4*steps : ℕ) (real 2)) i) := by
+        (realBounds size (r + 4 * steps : ℕ) (priceAt (r + 4 * steps : ℕ) (real 0))
+          (priceAt (r + 4 * steps : ℕ) (real 1)) (priceAt (r + 4 * steps : ℕ) (real 2)) i) := by
     simp only [a, re, radius, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, shift]
     exact real_affine _ _ _ _ _ _ _ _ _ _ i
   have alignedGrid (e : Fin 2) (i : Fin 4) :
       (steps : ℤ) * b e i =
       between steps t
-        (gridBounds size (size*(r/2 : ℕ)) (priceAt r (grid e 0))
+        (gridBounds size (size * (r / 2 : ℕ)) (priceAt r (grid e 0))
           (priceAt r (grid e 1)) (priceAt r (grid e 2)) i)
-        (gridBounds size (size*((r+4*steps)/2 : ℕ)) (priceAt (r+4*steps : ℕ) (grid e 0))
-          (priceAt (r+4*steps : ℕ) (grid e 1)) (priceAt (r+4*steps : ℕ) (grid e 2)) i) := by
+        (gridBounds size (size * ((r + 4 * steps) / 2 : ℕ)) (priceAt (r + 4 * steps : ℕ) (grid e 0))
+          (priceAt (r + 4 * steps : ℕ) (grid e 1)) (priceAt (r + 4 * steps : ℕ) (grid e 2)) i) := by
     simp only [b, gr, radius, add_radius, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, shift]
-    have cap (u : ℤ) : size * (↑(r/2) + 2*u) = size * ↑(r/2) + 2*size*u := by ring
+    have cap (u : ℤ) : size * (↑(r / 2) + 2 * u) = size * ↑(r / 2) + 2 * size * u := by ring
     rw [cap, cap]
     exact grid_affine _ _ _ _ _ _ _ _ _ _ i
   obtain ⟨least, value⟩ :=
     real_min_from_endpoints a _ _ m₀ m₁ steps t posZ nonneg leZ alignedReal lo hi pick pickLo pickHi
-  refine ⟨a pick, z₀+t*slope, least, ?_, common_floor_gap steps t m₀ m₁ _ z₀ slope posZ gap value⟩
+  refine ⟨a pick, z₀+t * slope, least, ?_, common_floor_gap steps t m₀ m₁ _ z₀ slope posZ gap value⟩
   exact grid_max_from_endpoints b _ _ z₀ slope steps t posZ nonneg leZ alignedGrid achieve block
     (fun i => (attain i).1) (fun i => (attain i).2) blockLo blockHi
 
 
-private def sides : Fin 3 → Bool × Bool := ![(false,false), (false,true), (true,true)]
+private def sides : Fin 3 → Bool × Bool := ![(false, false), (false, true), (true, true)]
 
 private def pairLines (rows : List ℕ) (axis regular layer : ℕ) (i : Fin 3) :
     List (ℤ × ℤ) :=
   (points rows axis (sides i).1 (sides i).2).map (fun ab => slopeIntercept regular ab.1 ab.2 layer)
 
 private def selectedLine (lines : List (ℤ × ℤ)) : ℤ × ℤ :=
-  lines.foldl prefer (lines.headD (0,0))
+  lines.foldl prefer (lines.headD (0, 0))
 
 private theorem commonMinimum_of_nonempty (lines : List (ℤ × ℤ)) (nonempty : lines ≠ [])
     (r s : ℕ) :
-    commonMinimum lines r s = some (priceAt r (selectedLine lines), priceAt s (selectedLine lines)) := by
+    commonMinimum lines r s =
+      some (priceAt r (selectedLine lines), priceAt s (selectedLine lines)) := by
   cases lines with
   | nil => exact (nonempty rfl).elim
   | cons a as => rfl
@@ -718,7 +720,7 @@ private theorem pairLines_nonempty (rows : List ℕ) (axis regular layer : ℕ) 
     pairLines rows axis regular layer i ≠ [] := by
   obtain ⟨a, ha, abit⟩ := both (sides i).1
   obtain ⟨b, hb, bbit⟩ := both (sides i).2
-  have mem : (a,b) ∈ points rows axis (sides i).1 (sides i).2 := by
+  have mem : (a, b) ∈ points rows axis (sides i).1 (sides i).2 := by
     simp only [points, List.mem_flatMap, List.mem_filter, beq_iff_eq, List.mem_map]
     exact ⟨a, ⟨ha, abit⟩, b, ⟨hb, bbit⟩, rfl⟩
   have has : slopeIntercept regular a b layer ∈ pairLines rows axis regular layer i :=
@@ -737,11 +739,13 @@ private theorem layers_as_selected (rows : List ℕ) (axis regular r s : ℕ)
         (fun bits => commonMinimum ((points rows axis bits.1 bits.2).map
           fun ab => slopeIntercept regular ab.1 ab.2 layer) r s)
         = some (atLayer layer) := by
-    have eq (i : Fin 3) := commonMinimum_of_nonempty _ (pairLines_nonempty rows axis regular layer i both) r s
+    have eq (i : Fin 3) :=
+      commonMinimum_of_nonempty _ (pairLines_nonempty rows axis regular layer i both) r s
     have eq₀ := eq 0
     have eq₁ := eq 1
     have eq₂ := eq 2
-    simp only [pairLines, sides, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one] at eq₀ eq₁ eq₂
+    simp only [pairLines, sides, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one]
+      at eq₀ eq₁ eq₂
     simp [List.mapM_cons, eq₀, eq₁, eq₂, atLayer, List.ofFn_succ, pairLines, sides]
   simp [layers, List.mapM_cons, pair_layout]
 
@@ -765,7 +769,7 @@ private theorem selected_prices_sound (rows : List ℕ) (axis regular layer : �
       · exact hx.2.2 y hy
   apply minimum_of_selected lines _ facts.1 facts.2 _ radius (by exact_mod_cast large)
   intro y hy
-  obtain ⟨⟨a,b⟩, _, rfl⟩ := List.mem_map.mp hy
+  obtain ⟨⟨a, b⟩, _, rfl⟩ := List.mem_map.mp hy
   exact small_intercept regular a b layer limit
 
 private def progression (rows : List ℕ) (axis exceptional initial steps : ℕ) : Bool :=
@@ -786,25 +790,26 @@ private theorem progression_sound (rows : List ℕ) (axis exceptional initial st
     let size : ℤ := pop6 exceptional
     let ordinary := 63 ^^^ exceptional
     let real i := selectedLine (pairLines rows axis ordinary 0 i)
-    let grid (e : Fin 2) i := selectedLine (pairLines rows axis ordinary (e.val+1) i)
+    let grid (e : Fin 2) i := selectedLine (pairLines rows axis ordinary (e.val + 1) i)
     ∃ gap : ℤ, ∀ t : ℕ, t ≤ steps →
-      let radius := initial+4*t
+      let radius := initial + 4 * t
       let re := fun i => priceAt (radius : ℕ) (real i)
       let gr := fun e i => priceAt (radius : ℕ) (grid e i)
       let a := realBounds size radius (re 0) (re 1) (re 2)
-      let b := fun e => gridBounds size (size*(radius/2 : ℕ)) (gr e 0) (gr e 1) (gr e 2)
+      let b := fun e => gridBounds size (size * (radius / 2 : ℕ)) (gr e 0) (gr e 1) (gr e 2)
       ∃ m z : ℤ, IsLeast (Set.range a) m ∧
-        IsGreatest {z : ℤ | ∃ e, ∀ i, 2*z ≤ b e i} z ∧ (m-4*z)/4 = gap := by
+        IsGreatest {z : ℤ | ∃ e, ∀ i, 2 * z ≤ b e i} z ∧ (m - 4 * z) / 4 = gap := by
   intro size ordinary real grid
-  have hl := layers_as_selected rows axis ordinary initial (initial+4*steps) both
-  change layers rows initial (initial+4*steps) axis ordinary = _ at hl
+  have hl := layers_as_selected rows axis ordinary initial (initial + 4 * steps) both
+  change layers rows initial (initial + 4 * steps) axis ordinary = _ at hl
   unfold progression at checked
   dsimp only at checked
   dsimp only [ordinary] at hl
   rw [hl] at checked
   have cap (r : ℕ) : ((r : ℤ) / 2) = ↑(r / 2) := by omega
   apply endpoint_gap_constant steps initial size real grid _ pos
-  simpa only [List.map_ofFn, ordinary, real, grid, Function.comp_def, cap, size, Fin.val_zero, Fin.val_one, Nat.zero_add] using checked
+  simpa only [List.map_ofFn, ordinary, real, grid, Function.comp_def, cap, size,
+    Fin.val_zero, Fin.val_one, Nat.zero_add] using checked
 
 private def bitRows (rows : List ℕ) (i j : Fin 6) : Bool :=
   rows.all fun a => a.testBit i.val == a.testBit j.val
@@ -845,7 +850,7 @@ private def ordinaryAxes {k : ℕ} (M : Finset (Finset (Fin k))) (exception : �
     Finset (Fin k) := univ.filter fun i => mask M i ≠ exception.val
 
 private theorem regular_groups_as_axis_sum {k m : ℕ} (M : Finset (Finset (Fin k)))
-    (rows : Fin (m+1) → ↥M) (r : ℕ) (exception : ↥(groups M)) (a b : Fin (m+1)) :
+    (rows : Fin (m + 1) → ↥M) (r : ℕ) (exception : ↥(groups M)) (a b : Fin (m + 1)) :
     (∑ g : {g : ↥(groups M) // g ≠ exception},
       ((axesAt M g.val.val).card : ℤ) * value r (groupMember rows a g.val)
         (groupMember rows b g.val)) =
@@ -868,9 +873,8 @@ private theorem regular_groups_as_axis_sum {k m : ℕ} (M : Finset (Finset (Fin 
       (ordinaryAxes M exception).filter (fun i => mask M i = W) = axesAt M W := by
     have ne := (mem_erase.mp hW).1
     ext i
-    simp [ordinaryAxes, axesAt, and_iff_right_of_imp]
-    intro h
-    exact h.symm ▸ ne
+    simp only [ordinaryAxes, axesAt, mem_filter, mem_univ, true_and]
+    exact ⟨And.right, fun h => ⟨h.symm ▸ ne, h⟩⟩
   have sumPoint (W : Finset (Finset (Fin k))) (hW : W ∈ (groups M).erase exception.val) :
       (∑ i ∈ (ordinaryAxes M exception).filter (fun i => mask M i = W), signed (mask M i)) =
         ((axesAt M W).card : ℤ) * signed W := by
@@ -979,8 +983,8 @@ private theorem ordinary_group_masks (rows : List ℕ) (M : Finset (Finset (Fin 
     simp only [decode, ordinaryAxes, mem_filter, mem_univ, true_and, Nat.testBit_xor, allBits i]
     cases h : (groupMask rows axis.val).testBit i.val <;> simpa [h] using not_congr (bits i)
 
-private theorem member_bit {m : ℕ} (M : Finset (Finset (Fin 6))) (rows : Fin (m+1) → ↥M)
-    (ex : ↥(groups M)) (axis : Fin 6) (pattern : mask M axis = ex.val) (j : Fin (m+1))
+private theorem member_bit {m : ℕ} (M : Finset (Finset (Fin 6))) (rows : Fin (m + 1) → ↥M)
+    (ex : ↥(groups M)) (axis : Fin 6) (pattern : mask M axis = ex.val) (j : Fin (m + 1))
     (a : ℕ) (decodes : decode a = (rows j).val) :
     groupMember rows j ex = a.testBit axis.val := by
   unfold groupMember
@@ -990,14 +994,14 @@ private theorem member_bit {m : ℕ} (M : Finset (Finset (Fin 6))) (rows : Fin (
   simp [decode]
 
 private theorem regular_axis_formula {m : ℕ}
-    (M : Finset (Finset (Fin 6))) (rows : Fin (m+1) → ↥M)
-    (ex : ↥(groups M)) (r : ℕ) (regular a b : Fin 64) (i j : Fin (m+1))
+    (M : Finset (Finset (Fin 6))) (rows : Fin (m + 1) → ↥M)
+    (ex : ↥(groups M)) (r : ℕ) (regular a b : Fin 64) (i j : Fin (m + 1))
     (axes_eq : decode regular = ordinaryAxes M ex)
     (ai : decode a = (rows i).val) (bj : decode b = (rows j).val) :
     (∑ g : {g : ↥(groups M) // g ≠ ex},
       ((axesAt M g.val.val).card : ℤ) * value r (groupMember rows i g.val)
         (groupMember rows j g.val)) =
-    (pop6 (regular.val &&& a.val &&& b.val) : ℤ)*r -
+    (pop6 (regular.val &&& a.val &&& b.val) : ℤ) * r -
       (pop6 (regular.val &&& (63 ^^^ (a.val ||| b.val))) : ℤ) := by
   have b₁ : regular.val &&& a.val &&& b.val < 64 := Nat.and_le_right.trans_lt b.isLt
   have b₂ : regular.val &&& (63 ^^^ (a.val ||| b.val)) < 64 :=
@@ -1023,7 +1027,7 @@ private theorem regular_axis_formula {m : ℕ}
       reg.filter (fun axis => axis ∉ (rows i).val ∧ axis ∉ (rows j).val) := by
     ext axis
     simp
-  change _ = (((reg ∩ (rows i).val) ∩ (rows j).val).card : ℤ)*r -
+  change _ = (((reg ∩ (rows i).val) ∩ (rows j).val).card : ℤ) * r -
     ((reg ∩ ((rows i).val ∪ (rows j).val)ᶜ).card : ℤ)
   rw [part₁, part₂]
   simp only [Finset.card_eq_sum_ones, Nat.cast_sum, sum_mul, sum_filter, ← sum_sub_distrib]
@@ -1034,13 +1038,13 @@ private theorem regular_axis_formula {m : ℕ}
 
 private theorem real_score (size r l n h m : ℤ)
     (least : IsLeast (Set.range (realBounds size r l n h)) m) :
-    min (n : ℝ) (min (l-size : ℝ) (min (h+size*r : ℝ) ((l+h : ℝ)/2))) =
-      (m : ℝ)/2 := by
-  have below (i : Fin 4) : m ≤ realBounds size r l n h i := least.2 ⟨i,rfl⟩
-  have p₀ : m ≤ 2*n := below 0
-  have p₁ : m ≤ 2*(l-size) := below 1
-  have p₂ : m ≤ 2*(h+size*r) := below 2
-  have p₃ : m ≤ l+h := below 3
+    min (n : ℝ) (min (l - size : ℝ) (min (h + size * r : ℝ) ((l + h : ℝ) / 2))) =
+      (m : ℝ) / 2 := by
+  have below (i : Fin 4) : m ≤ realBounds size r l n h i := least.2 ⟨i, rfl⟩
+  have p₀ : m ≤ 2 * n := below 0
+  have p₁ : m ≤ 2 * (l - size) := below 1
+  have p₂ : m ≤ 2 * (h + size * r) := below 2
+  have p₃ : m ≤ l + h := below 3
   apply le_antisymm
   · obtain ⟨i, hi⟩ := least.1
     fin_cases i <;> simp [realBounds] at hi
@@ -1055,23 +1059,23 @@ private theorem real_score (size r l n h m : ℤ)
       exact (min_le_right _ _).trans ((min_le_right _ _).trans
         ((min_le_right _ _).trans (by push_cast; linarith)))
   · apply le_min
-    · linarith [show (m : ℝ) ≤ 2*n by exact_mod_cast p₀]
+    · linarith [show (m : ℝ) ≤ 2 * n by exact_mod_cast p₀]
     · apply le_min
-      · linarith [show (m : ℝ) ≤ 2*(l-size) by exact_mod_cast p₁]
+      · linarith [show (m : ℝ) ≤ 2 * (l - size) by exact_mod_cast p₁]
       · apply le_min
-        · linarith [show (m : ℝ) ≤ 2*(h+size*r) by exact_mod_cast p₂]
-        · linarith [show (m : ℝ) ≤ l+h by exact_mod_cast p₃]
+        · linarith [show (m : ℝ) ≤ 2 * (h + size * r) by exact_mod_cast p₂]
+        · linarith [show (m : ℝ) ≤ l + h by exact_mod_cast p₃]
 
 private def integerScore (size cap l n h : ℤ) : ℤ :=
-  min (n/2) (min ((l-size)/2) (min ((h+size)/2+cap) (((l-size)/2+(h+size)/2)/2)))
+  min (n / 2) (min ((l - size) / 2) (min ((h + size) / 2 + cap) (((l - size) / 2 + (h + size) / 2) / 2)))
 
 private theorem integer_score_iff (size cap l n h z : ℤ) :
-    z ≤ integerScore size cap l n h ↔ ∀ i, 2*z ≤ gridBounds size cap l n h i := by
+    z ≤ integerScore size cap l n h ↔ ∀ i, 2 * z ≤ gridBounds size cap l n h i := by
   simp [integerScore, gridBounds, Fin.forall_fin_succ]
   omega
 
 private theorem grid_score (size cap : ℤ) (l n h : Fin 2 → ℤ) (z : ℤ)
-    (greatest : IsGreatest {z : ℤ | ∃ e, ∀ i, 2*z ≤ gridBounds size cap (l e) (n e) (h e) i} z) :
+    (greatest : IsGreatest {z : ℤ | ∃ e, ∀ i, 2 * z ≤ gridBounds size cap (l e) (n e) (h e) i} z) :
     max (integerScore size cap (l 0) (n 0) (h 0))
         (integerScore size cap (l 1) (n 1) (h 1)) = z := by
   have bound (e : Fin 2) : integerScore size cap (l e) (n e) (h e) ≤ z :=
@@ -1097,14 +1101,14 @@ open GroupedRounding.FiniteOddRadiusOnset
 
 set_option maxHeartbeats 1000000 in
 private theorem pair_minimum_to_grouped {m : ℕ} (M : Finset (Finset (Fin 6)))
-    (rows : Fin (m+1) → ↥M) (complete : Function.Surjective rows)
+    (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
     (masks : List ℕ) (bounded : ∀ a ∈ masks, a < 64) (full : M = (masks.map decode).toFinset)
     (axis : Fin 6) (ex : ↥(groups M)) (pattern : mask M axis = ex.val)
     (radius layer : ℕ) (i : Fin 3) (both : ∀ b : Bool, ∃ a ∈ masks, a.testBit axis.val = b)
     (large : 7 ≤ radius) :
-    let cost (j k : Fin (m+1)) : ℝ :=
+    let cost (j k : Fin (m + 1)) : ℝ :=
       (if layer = 0 then regularPrice M rows radius ex j k
-       else gridPrice M rows radius ex (layer-1 : ℕ) j k : ℤ)
+       else gridPrice M rows radius ex (layer - 1 : ℕ) j k : ℤ)
     let lines := pairLines masks axis.val (63 ^^^ groupMask masks axis.val) layer i
     IsLeast (pairCostsWithBits cost (fun j => groupMember rows j ex) (sides i).1 (sides i).2)
       (priceAt radius (selectedLine lines) : ℝ) := by
@@ -1113,19 +1117,19 @@ private theorem pair_minimum_to_grouped {m : ℕ} (M : Finset (Finset (Fin 6)))
   have ordLt : ordinary < 63 := ordinaryMask_lt masks axis
   have ax := (ordinary_group_masks masks M full axis ex pattern).2
   have prices (a b : ℕ) (ha : a ∈ masks) (hb : b ∈ masks)
-      (j k : Fin (m+1)) (aj : decode a = (rows j).val) (bk : decode b = (rows k).val) :
+      (j k : Fin (m + 1)) (aj : decode a = (rows j).val) (bk : decode b = (rows k).val) :
       cost j k = (priceAt radius (slopeIntercept ordinary a b layer) : ℤ) := by
     let A : Fin 64 := ⟨a, bounded a ha⟩
     let B : Fin 64 := ⟨b, bounded b hb⟩
     have raw := regular_axis_formula M rows ex radius
       ⟨ordinary, ordLt.trans (by decide)⟩ A B j k ax aj bk
     have base : regularPrice M rows radius ex j k =
-        (pop6 (ordinary &&& a &&& b) : ℤ)*radius -
+        (pop6 (ordinary &&& a &&& b) : ℤ) * radius -
           (pop6 (ordinary &&& (63 ^^^ (a ||| b))) : ℤ) := raw
     have cA : pop6 a = (rows j).val.card := (pop_six_eq_card A).trans (congrArg Finset.card aj)
     have cB : pop6 b = (rows k).val.card := (pop_six_eq_card B).trans (congrArg Finset.card bk)
     have parity (n : ℕ) (nonzero : layer ≠ 0) :
-        (((n + layer - 1) % 2 : ℕ) : ℤ) = ((n : ℤ) - (layer-1 : ℕ)) % 2 := by omega
+        (((n + layer - 1) % 2 : ℕ) : ℤ) = ((n : ℤ) - (layer - 1 : ℕ)) % 2 := by omega
     apply congrArg (fun x : ℤ => (x : ℝ))
     by_cases zero : layer = 0
     · simp only [zero, ↓reduceIte, priceAt, slopeIntercept, sub_zero]
@@ -1137,19 +1141,19 @@ private theorem pair_minimum_to_grouped {m : ℕ} (M : Finset (Finset (Fin 6)))
       r ∈ pairCostsWithBits cost (fun j => groupMember rows j ex) (sides i).1 (sides i).2 ↔
         ∃ line ∈ lines, r = (priceAt radius line : ℤ) := by
     constructor
-    · rintro ⟨j,k,js,ks,rfl⟩
-      have rowmem (j' : Fin (m+1)) : (rows j').val ∈ (masks.map decode).toFinset :=
+    · rintro ⟨j, k, js, ks, rfl⟩
+      have rowmem (j' : Fin (m + 1)) : (rows j').val ∈ (masks.map decode).toFinset :=
         full ▸ (rows j').property
-      obtain ⟨a,ha,aj⟩ := List.mem_map.mp (List.mem_toFinset.mp (rowmem j))
-      obtain ⟨b,hb,bk⟩ := List.mem_map.mp (List.mem_toFinset.mp (rowmem k))
+      obtain ⟨a, ha, aj⟩ := List.mem_map.mp (List.mem_toFinset.mp (rowmem j))
+      obtain ⟨b, hb, bk⟩ := List.mem_map.mp (List.mem_toFinset.mp (rowmem k))
       have ja := member_bit M rows ex axis pattern j a aj
       have kb := member_bit M rows ex axis pattern k b bk
-      have occurs : (a,b) ∈ points masks axis.val (sides i).1 (sides i).2 := by
+      have occurs : (a, b) ∈ points masks axis.val (sides i).1 (sides i).2 := by
         simp only [points, List.mem_flatMap, List.mem_filter, beq_iff_eq, List.mem_map]
         exact ⟨a, ⟨ha, ja.symm.trans js⟩, b, ⟨hb, kb.symm.trans ks⟩, rfl⟩
       exact ⟨slopeIntercept ordinary a b layer, List.mem_map_of_mem occurs, prices a b ha hb j k aj bk⟩
     · rintro ⟨line, hLine, rfl⟩
-      obtain ⟨⟨a,b⟩, hab, rfl⟩ := List.mem_map.mp hLine
+      obtain ⟨⟨a, b⟩, hab, rfl⟩ := List.mem_map.mp hLine
       simp only [points, List.mem_flatMap, List.mem_filter, beq_iff_eq, List.mem_map] at hab
       obtain ⟨a', ⟨ha, abit⟩, b', ⟨hb, bbit⟩, eq⟩ := hab
       cases eq
@@ -1172,7 +1176,7 @@ private theorem pair_minimum_to_grouped {m : ℕ} (M : Finset (Finset (Fin 6)))
 
 set_option maxHeartbeats 1000000 in
 private theorem checked_optima_to_floorGap {m : ℕ} (M : Finset (Finset (Fin 6)))
-    (rows : Fin (m+1) → ↥M) (complete : Function.Surjective rows)
+    (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
     (masks : List ℕ) (bounded : ∀ a ∈ masks, a < 64) (full : M = (masks.map decode).toFinset)
     (axis : Fin 6) (ex : ↥(groups M)) (pattern : mask M axis = ex.val)
     (regular : ∀ g, g ≠ ex → (changes (groupMember rows) g).card ≤ 2)
@@ -1183,66 +1187,66 @@ private theorem checked_optima_to_floorGap {m : ℕ} (M : Finset (Finset (Fin 6)
     let size : ℤ := pop6 exceptional
     let line layer i := selectedLine (pairLines masks axis.val (63 ^^^ exceptional) layer i)
     let re i := priceAt radius (line 0 i)
-    let gr (e : Fin 2) i := priceAt radius (line (e.val+1) i)
+    let gr (e : Fin 2) i := priceAt radius (line (e.val + 1) i)
     let a := realBounds size radius (re 0) (re 1) (re 2)
-    let b := fun e => gridBounds size (size*(radius/2 : ℕ)) (gr e 0) (gr e 1) (gr e 2)
+    let b := fun e => gridBounds size (size * (radius / 2 : ℕ)) (gr e 0) (gr e 1) (gr e 2)
     ∀ real grid : ℤ, IsLeast (Set.range a) real →
-      IsGreatest {z : ℤ | ∃ e, ∀ i, 2*z ≤ b e i} grid →
-      floorGap M rows radius = (real-4*grid)/4 := by
+      IsGreatest {z : ℤ | ∃ e, ∀ i, 2 * z ≤ b e i} grid →
+      floorGap M rows radius = (real - 4 * grid) / 4 := by
   intro exceptional size line re gr a b real grid realLeast gridGreatest
   have sizeNat : pop6 exceptional = (axesAt M ex.val).card :=
     (pop_six_eq_card ⟨exceptional, groupMask_lt masks axis.val⟩).trans
       (congrArg Finset.card (ordinary_group_masks masks M full axis ex pattern).1)
   have sizeEq : size = (axesAt M ex.val).card := congrArg (fun n : ℕ => (n : ℤ)) sizeNat
-  have capEq : groupCapacity radius ex = size * ((radius/2 : ℕ) : ℤ) := by
+  have capEq : groupCapacity radius ex = size * ((radius / 2 : ℕ) : ℤ) := by
     simp [groupCapacity, sizeEq]
   have cert (layer : ℕ) (side : Fin 3) :=
     pair_minimum_to_grouped M rows complete masks bounded full axis ex pattern radius layer side both large
   have rc₀ := cert 0 0
   have rc₁ := cert 0 1
   have rc₂ := cert 0 2
-  obtain ⟨l,n,h,hl,hn,hh,realMax⟩ := root_free_real_optimum M rows radius odd ex regular varies
+  obtain ⟨l, n, h, hl, hn, hh, realMax⟩ := root_free_real_optimum M rows radius odd ex regular varies
   have lr : l = (re 0 : ℝ) := hl.unique rc₀
   have nr : n = (re 1 : ℝ) := hn.unique rc₁
   have hr : h = (re 2 : ℝ) := hh.unique rc₂
-  have realOpt : sSup (realScores M radius rows) = (real : ℝ)/2 := by
+  have realOpt : sSup (realScores M radius rows) = (real : ℝ) / 2 := by
     rw [realMax.csSup_eq, lr, nr, hr]
     have solution := real_score size radius (re 0) (re 1) (re 2) real realLeast
     simpa only [absoluteClip, sizeEq, Int.cast_natCast] using solution
-  obtain ⟨lg,ng,hg,gprices,gridOpt⟩ :=
+  obtain ⟨lg, ng, hg, gprices, gridOpt⟩ :=
     root_free_integer_optimum M rows radius odd complete ex regular varies
   have gcert (e : Fin 2) (side : Fin 3) :
       IsLeast (pairCostsWithBits (fun i j => (gridPrice M rows radius ex (e.val : ℤ) i j : ℝ))
         (fun j => groupMember rows j ex) (sides side).1 (sides side).2) (gr e side : ℝ) := by
-    simpa only [Nat.add_sub_cancel, Nat.add_one_ne_zero, ↓reduceIte] using cert (e.val+1) side
+    simpa only [Nat.add_sub_cancel, Nat.add_one_ne_zero, ↓reduceIte] using cert (e.val + 1) side
   have lg' (e : Fin 2) : lg e = gr e 0 := by exact_mod_cast (gprices e).1.unique (gcert e 0)
   have ng' (e : Fin 2) : ng e = gr e 1 := by exact_mod_cast (gprices e).2.1.unique (gcert e 1)
   have hg' (e : Fin 2) : hg e = gr e 2 := by exact_mod_cast (gprices e).2.2.unique (gcert e 2)
-  have eq := grid_score size (size*(radius/2 : ℕ))
+  have eq := grid_score size (size * (radius / 2 : ℕ))
     (fun e => gr e 0) (fun e => gr e 1) (fun e => gr e 2) grid gridGreatest
   rw [floorGap, realOpt, gridOpt]
   dsimp only [Option.getD]
   simp only [lg', ng', hg', ← sizeEq, capEq]
-  change ⌊((real : ℝ)/2 - ((2 * max
-    (integerScore size (size*(radius/2 : ℕ)) (gr 0 0) (gr 0 1) (gr 0 2))
-    (integerScore size (size*(radius/2 : ℕ)) (gr 1 0) (gr 1 1) (gr 1 2)) : ℤ) : ℝ))/2⌋ = _
+  change ⌊((real : ℝ) / 2 - ((2 * max
+    (integerScore size (size * (radius / 2 : ℕ)) (gr 0 0) (gr 0 1) (gr 0 2))
+    (integerScore size (size * (radius / 2 : ℕ)) (gr 1 0) (gr 1 1) (gr 1 2)) : ℤ) : ℝ)) / 2⌋ = _
   rw [eq, gap_of_scores]
 
 open GroupedRounding.SortedCoverCutoff
 
 private theorem eligible_cover_comparisons {m : ℕ} (M : Finset (Finset (Fin 6)))
-    (rows : Fin (m+1) → ↥M) (complete : Function.Surjective rows)
+    (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
     (family : List ℕ) (bound : ∀ a ∈ family, a < 64)
     (full : M = ((minimalRows family).map decode).toFinset) (checked : valid family = true)
     (ex : ↥(groups M))
     (regular : ∀ g, g ≠ ex → (changes (groupMember rows) g).card ≤ 2)
     (varies : ∃ i, groupMember rows i ex ≠ groupMember rows 0 ex)
-    (radius : ℕ) (lower : 6 ≤ radius) (upper : radius < 32*6+48) (odd : radius % 2 = 1) :
-    floorGap M rows (radius+4) = floorGap M rows radius := by
+    (radius : ℕ) (lower : 6 ≤ radius) (upper : radius < 32 * 6 + 48) (odd : radius % 2 = 1) :
+    floorGap M rows (radius + 4) = floorGap M rows radius := by
   obtain ⟨axis, _, pattern⟩ := Finset.mem_image.mp ex.property
   let masks := minimalRows family
   let exceptional := groupMask masks axis.val
-  have bitAt (j : Fin (m+1)) : ∃ a ∈ masks, a.testBit axis.val = groupMember rows j ex := by
+  have bitAt (j : Fin (m + 1)) : ∃ a ∈ masks, a.testBit axis.val = groupMember rows j ex := by
     have h : (rows j).val ∈ (masks.map decode).toFinset := full ▸ (rows j).property
     obtain ⟨a, ha, eq⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
     exact ⟨a, ha, (member_bit M rows ex axis pattern j a eq).symm⟩
@@ -1267,26 +1271,26 @@ private theorem eligible_cover_comparisons {m : ℕ} (M : Finset (Finset (Fin 6)
       using atAxis
   have band (start steps : ℕ) (atLeast : 7 ≤ start) (startOdd : start % 2 = 1)
       (pos : 0 < steps) (checkedBand : progression masks axis.val exceptional start steps = true) :
-      ∃ gap : ℤ, ∀ t : ℕ, t ≤ steps → floorGap M rows (start+4*t) = gap := by
+      ∃ gap : ℤ, ∀ t : ℕ, t ≤ steps → floorGap M rows (start + 4 * t) = gap := by
     obtain ⟨gap, values⟩ := progression_sound masks axis.val exceptional start steps both pos checkedBand
     refine ⟨gap, fun t ht => ?_⟩
     obtain ⟨real, grid, rleast, igreatest, eql⟩ := values t ht
     have maskBound (a : ℕ) (ha : a ∈ masks) : a < 64 :=
       bound a (List.mem_filter.mp ha).1
     rw [checked_optima_to_floorGap M rows complete masks maskBound full axis ex pattern regular
-      ⟨j, diff⟩ both (start+4*t) (by omega) (by omega) real grid rleast igreatest]
+      ⟨j, diff⟩ both (start + 4 * t) (by omega) (by omega) real grid rleast igreatest]
     exact eql
   by_cases residue : radius % 4 = 3
   · obtain ⟨gap, eq⟩ := band 7 59 (by decide) (by decide) (by decide) checks.1
-    let t := (radius-7)/4
-    have atR : radius = 7+4*t := by dsimp [t]; omega
-    have next : radius+4 = 7+4*(t+1) := by omega
-    rw [next, atR, eq (t+1) (by omega), eq t (by omega)]
+    let t := (radius - 7) / 4
+    have atR : radius = 7 + 4 * t := by dsimp [t]; omega
+    have next : radius + 4 = 7 + 4 * (t + 1) := by omega
+    rw [next, atR, eq (t + 1) (by omega), eq t (by omega)]
   · obtain ⟨gap, eq⟩ := band 9 58 (by decide) (by decide) (by decide) checks.2
-    let t := (radius-9)/4
-    have atR : radius = 9+4*t := by dsimp [t]; omega
-    have next : radius+4 = 9+4*(t+1) := by omega
-    rw [next, atR, eq (t+1) (by omega), eq t (by omega)]
+    let t := (radius - 9) / 4
+    have atR : radius = 9 + 4 * t := by dsimp [t]; omega
+    have next : radius + 4 = 9 + 4 * (t + 1) := by omega
+    rw [next, atR, eq (t + 1) (by omega), eq t (by omega)]
 
 private theorem cutoff_of_inventory (certificate : ∀ family ∈ certificateData, valid family = true) :
     PhysicalCutoff 6 6 := by
@@ -1297,26 +1301,126 @@ private theorem cutoff_of_inventory (certificate : ∀ family ∈ certificateDat
     (certificate family membership) ex regular varies r lower upper odd
 
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 80000000 in
-private theorem first_batch : (certificateData.take 600).all valid = true := by
+/-- Combine the checked slices, with an empty remainder proving complete coverage. -/
+private theorem all_of_chunks {α : Type} (xs : List α) (valid : α → Bool) (width n : ℕ)
+    (tail : xs.drop (width * n) = [])
+    (chunks : ∀ i < n, ((xs.drop (width * i)).take width).all valid = true) :
+    xs.all valid = true := by
+  induction n generalizing xs with
+  | zero =>
+    have empty : xs = [] := by simpa using tail
+    simp [empty]
+  | succ n ih =>
+    have cut (i : ℕ) : (xs.drop width).drop (width * i) = xs.drop (width * (i + 1)) := by
+      rw [List.drop_drop, Nat.mul_add, Nat.mul_one, Nat.add_comm]
+    have passedTail : (xs.drop width).all valid = true :=
+      ih (xs.drop width) (by rwa [cut]) (fun i hi => by
+        rw [cut]
+        exact chunks (i + 1) (by omega))
+    have first : (xs.take width).all valid = true := by simpa using chunks 0 (by omega)
+    calc
+      xs.all valid = ((xs.take width ++ xs.drop width).all valid) :=
+        congrArg (fun ys => ys.all valid) (List.take_append_drop width xs).symm
+      _ = true := by rw [List.all_append, first, passedTail]; rfl
+
+/-- A batch has a bounded kernel reduction, independent of the other batches. -/
+private def batch (i : ℕ) : Bool :=
+  ((certificateData.drop (64 * i)).take 64).all valid
+
+section
+set_option maxRecDepth 4096
+set_option maxHeartbeats 80000000
+
+private theorem batch_00 : batch 0 = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 80000000 in
-private theorem second_batch : (certificateData.drop 600).all valid = true := by
+private theorem batch_01 : batch 1 = true := by
   decide +kernel
+
+private theorem batch_02 : batch 2 = true := by
+  decide +kernel
+
+private theorem batch_03 : batch 3 = true := by
+  decide +kernel
+
+private theorem batch_04 : batch 4 = true := by
+  decide +kernel
+
+private theorem batch_05 : batch 5 = true := by
+  decide +kernel
+
+private theorem batch_06 : batch 6 = true := by
+  decide +kernel
+
+private theorem batch_07 : batch 7 = true := by
+  decide +kernel
+
+private theorem batch_08 : batch 8 = true := by
+  decide +kernel
+
+private theorem batch_09 : batch 9 = true := by
+  decide +kernel
+
+private theorem batch_10 : batch 10 = true := by
+  decide +kernel
+
+private theorem batch_11 : batch 11 = true := by
+  decide +kernel
+
+private theorem batch_12 : batch 12 = true := by
+  decide +kernel
+
+private theorem batch_13 : batch 13 = true := by
+  decide +kernel
+
+private theorem batch_14 : batch 14 = true := by
+  decide +kernel
+
+private theorem batch_15 : batch 15 = true := by
+  decide +kernel
+
+private theorem batch_16 : batch 16 = true := by
+  decide +kernel
+
+private theorem batch_17 : batch 17 = true := by
+  decide +kernel
+
+private theorem batch_18 : batch 18 = true := by
+  decide +kernel
+
+private theorem remainder_empty : certificateData.drop (64 * 19) = [] := by
+  decide +kernel
+
+end
+
+private theorem batches_pass (i : Fin 19) : batch i.val = true := by
+  fin_cases i
+  · exact batch_00
+  · exact batch_01
+  · exact batch_02
+  · exact batch_03
+  · exact batch_04
+  · exact batch_05
+  · exact batch_06
+  · exact batch_07
+  · exact batch_08
+  · exact batch_09
+  · exact batch_10
+  · exact batch_11
+  · exact batch_12
+  · exact batch_13
+  · exact batch_14
+  · exact batch_15
+  · exact batch_16
+  · exact batch_17
+  · exact batch_18
 
 /-- On six bilateral axes, a uniform cutoff of six gives period four under
-the one-exception hypotheses, for every exact physical cover. -/
+the one - exception hypotheses, for every exact physical cover. -/
 theorem six_axis_cutoff_six : PhysicalCutoff 6 6 := by
   apply cutoff_of_inventory
-  have passed : certificateData.all valid = true := by
-    calc
-      certificateData.all valid =
-          ((certificateData.take 600 ++ certificateData.drop 600).all valid) :=
-        congrArg (fun inventory => inventory.all valid) (List.take_append_drop 600 certificateData).symm
-      _ = true := by rw [List.all_append, first_batch, second_batch]; rfl
+  have passed := all_of_chunks certificateData valid 64 19 remainder_empty
+    (fun i hi => batches_pass ⟨i, hi⟩)
   exact List.all_eq_true.mp passed
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
