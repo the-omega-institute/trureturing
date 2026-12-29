@@ -7,12 +7,11 @@ AUTO_MERGE ?= 1
 DRAFT ?= 0
 ALLOW_LOW_DISK ?= 0
 WORKTREE_DEST = $(if $(DEST),$(DEST),../trureturing-$(NAME))
-REFRESH_STALE ?= 0
 export FULL_BUILD ?= 0
 # .NET processes started from these targets create no diagnostic pipes or sockets.
 export DOTNET_EnableDiagnostics ?= 0
 # Local commands use the component pins selected by each target.
-TOOLS_TARGETS := test lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib lean lean-report-scoped lean-report-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
+TOOLS_TARGETS := test lean-cache-to-github-without-mathlib lean lean-report-scoped lean-report-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: filemap help require-full-build pr pr-open pr-open-only $(TOOLS_TARGETS)
 # The scoped runtime prepares the four judge targets for its nested Lean build.
 compiled_judge_without_installer := compiled-judge-test
@@ -97,7 +96,7 @@ endif
 protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
 current_admission := $(wildcard Meta/current-admission/mise.toml)
 frozen_workspace := $(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
-$(filter-out $(if $(current_admission),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_inspector)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) deposit deposit-uncovered emit ci-unit gate filemap-conform gate-plan lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | require-component
+$(filter-out $(if $(current_admission),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_inspector)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) deposit deposit-uncovered emit ci-unit gate filemap-conform gate-plan pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | require-component
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -251,18 +250,13 @@ lean-cache-ensure: export LEAN_CACHE_RESTORE_DEPENDENCIES := $(if $(filter comma
 endif
 
 # Optional integration verification is explicit and validated by the producer.
-lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib: export LEAN_CACHE_MODE ?= production
-lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib: export LEAN_CACHE_SOURCE_REF ?=
-lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib: export LEAN_CACHE_SOURCE_COMMIT ?=
-lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib: export LEAN_CACHE_REPOSITORY ?= .
-lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib: export LEAN_CACHE_TAG ?=
+lean-cache-to-github-without-mathlib: export LEAN_CACHE_MODE ?= production
+lean-cache-to-github-without-mathlib: export LEAN_CACHE_SOURCE_REF ?=
+lean-cache-to-github-without-mathlib: export LEAN_CACHE_SOURCE_COMMIT ?=
+lean-cache-to-github-without-mathlib: export LEAN_CACHE_REPOSITORY ?= .
+lean-cache-to-github-without-mathlib: export LEAN_CACHE_TAG ?=
 lean-cache-to-github-without-mathlib: export LEAN_CACHE_PUBLISH_ONLY ?= 0
-lean-cache-from-github-without-mathlib: export LEAN_CACHE_APPROVED_TAG ?=
-lean-cache-from-github-without-mathlib: export LEAN_CACHE_APPROVED_PRODUCER ?=
 lean-cache-to-github-without-mathlib: export LEAN_CACHE_INDEXED ?= 0
-lean-cache-from-github-without-mathlib: export LEAN_CACHE_INDEXED ?= $(if $(filter production,$(LEAN_CACHE_MODE)),1,0)
-lean-cache-from-github-without-mathlib: export LEAN_CACHE_TARGETS ?=
-lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 
 lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),,require-full-build)
 ifeq ($(lean_indexed_writer),1)
@@ -281,21 +275,6 @@ else ifeq ($(lean_publish_with_tools),)
 else
 	$(error $(component_required))
 endif
-
-ifeq ($(LEAN_COMPILER_CACHE),bundle)
-lean-cache-from-github-without-mathlib: | require-component
-else
-lean_cache_fetch = MISE_ACTIVATE_AGGRESSIVE=1 mise exec http:trureturing-compiler-cache http:chrono-compiler-restore-cache http:trureturing-lean-report -- trureturing-lean-cache-fetch
-endif
-
-lean-cache-from-github-without-mathlib:
-	@args=(); \
-	if [[ -n "$$LEAN_CACHE_APPROVED_TAG" ]]; then args+=(--approved-tag "$$LEAN_CACHE_APPROVED_TAG"); fi; \
-	if [[ -n "$$LEAN_CACHE_APPROVED_PRODUCER" ]]; then args+=(--approved-producer "$$LEAN_CACHE_APPROVED_PRODUCER"); fi; \
-	if [[ -n "$$LEAN_CACHE_LOCAL_ASSETS" ]]; then args+=(--local-assets "$$LEAN_CACHE_LOCAL_ASSETS"); fi; \
-	if [[ "$$LEAN_CACHE_INDEXED" == 1 ]]; then args+=(--indexed); fi; \
-	read -ra targets <<< "$$LEAN_CACHE_TARGETS"; for target in "$${targets[@]}"; do args+=(--target "$$target"); done; \
-	$(lean_cache_fetch) --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
 
 lean: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-build-workspace
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
