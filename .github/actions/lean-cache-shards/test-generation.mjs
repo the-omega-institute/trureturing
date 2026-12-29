@@ -360,48 +360,14 @@ test('Omega workers exchange content addressed within their exact CI run and can
   assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
 });
 
-for (const event of ['push', 'pull_request']) {
-  test(event + ' hit and miss perform zero cache writes', async t => {
-    const { root, requests, run } = await fixture(t);
-    const published = 'lean-generation-v1-' + digest;
-    await writeFile(join(root, published), bytes);
-    const hit = run(event, 'generation-get');
-    assert.equal(hit.status, 0, hit.stderr);
-    assert.equal(await readFile(join(root, 'output.json'), 'utf8'), bytes);
-    const miss = run(event, 'generation-get', '0'.repeat(64));
-    assert.equal(miss.status, 4);
-    assert.match(miss.stderr, /missing Actions generation index/);
-    const forbidden = run(event, 'generation-put', digest, 'input.json');
-    assert.equal(forbidden.status, 1);
-    assert.match(forbidden.stderr, /require the protected dev Release publisher/);
-    assert.deepEqual((await requests()).trim().split('\n'), [
-      'get ' + published,
-      'get lean-generation-v1-' + '0'.repeat(64),
-    ]);
-  });
-}
-
-test('publisher retries verify existing bytes and conflicting contents fail', async t => {
-  const { root, requests, run } = await fixture(t);
-  for (const event of ['schedule', 'workflow_dispatch']) {
-    const result = run(event, 'generation-put', digest, 'input.json');
-    assert.equal(result.status, 0, result.stderr);
-  }
-  assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
-  assert.equal(await readFile(join(root, 'bin/installs'), 'utf8'), 'install\n');
-  await writeFile(join(root, 'lean-generation-v1-' + digest), 'different');
-  const corruptRead = run('push', 'generation-get');
-  assert.equal(corruptRead.status, 5);
-  const conflict = run('schedule', 'generation-put', digest, 'input.json');
-  assert.equal(conflict.status, 1);
-  assert.match(conflict.stderr, /corrupt Actions generation index/);
-  assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
-});
-
 test('publisher verifies compiler receipts once and waits for cache throttling or a concurrent upload', async t => {
   const { root, requests, run } = await fixture(t);
   const key = 'lean-generation-v1-' + digest;
   const publish = () => run('push', 'compiler-receipts-put', digest, 'input.json');
+  const denied = run('pull_request', 'compiler-receipts-put', digest, 'input.json');
+  assert.equal(denied.status, 1);
+  assert.match(denied.stderr, /require the protected dev Release publisher/);
+  assert.equal(await requests(), '');
   await writeFile(join(root, key + '.get-429'), '');
   await writeFile(join(root, key + '.put-429'), '');
   const stored = publish();
@@ -421,7 +387,6 @@ test('publisher verifies compiler receipts once and waits for cache throttling o
   assert.match(publish().stderr, /corrupt Actions generation index/);
   await writeFile(join(root, 'input.json'), 'changed');
   assert.match(publish().stderr, /generation index digest mismatch/);
-  assert.equal(run('pull_request', 'compiler-receipts-put', digest, 'input.json').status, 1);
 });
 
 test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {

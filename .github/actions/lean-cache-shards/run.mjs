@@ -82,30 +82,29 @@ function requirePublisher(kind, allowCompilerChild = false) {
 
 async function generationIndex(digest, file) {
   if (!/^[0-9a-f]{64}$/.test(digest) || !file) throw new Error('invalid generation index arguments');
-  const put = operation === 'generation-put' || operation === 'compiler-receipts-put';
+  const put = operation === 'compiler-receipts-put';
   if (put) {
-    requirePublisher(operation === 'compiler-receipts-put' ? 'compiler' : undefined);
+    requirePublisher('compiler');
     if (await digestFile(file) !== digest) throw new Error('generation index digest mismatch');
   }
   // The Actions cache version includes the literal path. Every run and both
   // operations must use this workspace-relative name, regardless of caller.
   const path = 'build/lean-cache/generation/index.json';
   const key = 'lean-generation-v1-' + digest;
-  const receipt = operation === 'compiler-receipts-put' || operation === 'compiler-assigned';
   const { cache, packageFile } = await loadCacheClient();
   const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
   if (!put || resolve(file) !== resolve(path)) await rm(path, { force: true });
-  let restored = await restoreCheckpoint(cache, core, path, key, receipt && !put);
+  let restored = await restoreCheckpoint(cache, core, path, key, !put);
   if (put && !restored) {
     if (resolve(file) !== resolve(path)) await copyFile(file, path);
     if (await digestFile(path) !== digest) throw new Error('generation index digest mismatch');
     // The SDK returns a positive entry ID after the service finalizes the upload.
     const finalized = id => Number.isSafeInteger(id) && id > 0;
     const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, { verifyReservation: true });
-    if (receipt && finalized(saved)) return;
+    if (finalized(saved)) return;
     await rm(path, { force: true });
-    restored = await restoreCheckpoint(cache, core, path, key, receipt);
+    restored = await restoreCheckpoint(cache, core, path, key, true);
   }
   if (!restored) {
     if (!put) process.exitCode = 4;
@@ -662,7 +661,7 @@ async function main() {
     return compilerCheckpoint(...process.argv.slice(3));
   }
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));
-  if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
+  if (operation === 'compiler-receipts-put') {
     return generationIndex(process.argv[3], process.argv[4]);
   }
   throw new Error('invalid Actions shard operation');
