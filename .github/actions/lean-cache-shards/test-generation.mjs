@@ -843,9 +843,13 @@ const fs = require('node:fs');
 const env = process.env;
 const args = process.argv.slice(2);
 if (args[3] === 'which') {
-  assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
-    'release-workflow/Meta/publication-planner'), 'which', '--tool', 'http:trureturing-compiler-publication',
+  const old = env.TEST_PLAN_OWNER === 'previous';
+  const profile = require('node:path').join(env.GITHUB_WORKSPACE, 'release-workflow/Meta',
+    old ? 'module-report-plan' : 'publication-planner');
+  assert.deepEqual(args, ['-q', '-C', profile, 'which', '--tool',
+    old ? 'http:trureturing-compiler-cache' : 'http:trureturing-compiler-publication',
     'trureturing-compiler-publication']);
+  assert.ok(fs.statSync(require('node:path').join(profile, 'mise.toml')).isFile());
   assert.equal(env.MISE_CEILING_PATHS, require('node:path').join(env.GITHUB_WORKSPACE, 'release-workflow/Meta'));
   if (env.PLAN_LOOKUP === 'error') process.exit(3);
   console.log(env.PLAN_LOOKUP === 'relative' ? './planner' : require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'planner'));
@@ -880,7 +884,9 @@ if (args[10] === 'stage-module-index') {
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const env = process.env;
-assert.deepEqual(process.argv.slice(2), ['module-plan-action']);
+assert.deepEqual(process.argv.slice(2), [
+  env.TEST_PLAN_OWNER === 'previous' ? 'plan-report-checkout' : 'module-plan-action',
+]);
 assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
 assert.equal(env.SHARD_MIB, '32');
 assert.equal(env.LEAN_COMPILER_WORKERS, '4');
@@ -903,6 +909,36 @@ if (env.INPUT_KIND === 'compiler') console.log('{"shards":2,"lanes":0}');
     SHARD_MIB: '32', LEAN_COMPILER_WORKERS: '4', ACTIONS_CACHE_URL: 'https://cache.invalid/',
     ACTIONS_RESULTS_URL: 'https://results.invalid/', ACTIONS_RUNTIME_TOKEN: 'fixture-runtime',
   });
+  const meta = join(root, 'release-workflow/Meta');
+  const current = join(meta, 'publication-planner');
+  const previous = join(meta, 'module-report-plan');
+  await mkdir(previous, { recursive: true });
+  await writeFile(join(previous, 'mise.toml'), '');
+  Object.assign(env, {
+    TEST_PLAN_OWNER: 'previous', INPUT_KIND: 'report', LEAN_REPORT_PLAN_CHECKOUT: 'true',
+    GITHUB_WORKFLOW_REF: 'owner/repo/.github/workflows/report-release-publish.yml@refs/heads/dev',
+  });
+  delete env.LEAN_PUBLICATION_PLANNER;
+  const prior = run('schedule', 'module-plan');
+  assert.equal(prior.status, 0, prior.stderr);
+  assert.equal(await readFile(join(root, 'module-plan.json'), 'utf8'), 'native-report');
+  env.LEAN_REPORT_PLAN_CHECKOUT = 'false';
+  assert.match(run('schedule', 'module-plan').stderr, /missing report checkout selection/);
+  env.LEAN_REPORT_PLAN_CHECKOUT = 'true';
+  env.PLAN_STATUS = '3';
+  assert.equal(run('schedule', 'module-plan').status, 1);
+  delete env.PLAN_STATUS;
+  for (const route of ['', 'historical', 'invalid']) {
+    env.LEAN_PUBLICATION_PLANNER = route;
+    assert.match(run('schedule', 'module-plan').stderr, /missing controller publication planner route/);
+  }
+  env.LEAN_PUBLICATION_PLANNER = 'pinned';
+  // A missing current profile must not select the historical program.
+  assert.equal(run('schedule', 'module-plan').status, 1);
+  assert.equal(await readFile(join(root, 'plan-calls'), 'utf8'), 'report\nreport\n');
+  delete env.TEST_PLAN_OWNER;
+  await mkdir(current);
+  await writeFile(join(current, 'mise.toml'), '');
   const source = 'b'.repeat(40);
   env.INPUT_KIND = '';
   assert.match(run('push', 'module-plan').stderr, /missing publication kind/);

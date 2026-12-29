@@ -550,10 +550,10 @@ async function runCompilerDispatch() {
   }
 }
 
-function planPublisher() {
-  const profile = join(workspace, 'release-workflow/Meta/publication-planner');
+function planPublisher(directory, selector) {
+  const profile = join(workspace, 'release-workflow/Meta', directory);
   const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
-    'http:trureturing-compiler-publication', 'trureturing-compiler-publication'], {
+    selector, 'trureturing-compiler-publication'], {
     encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
   }).trim();
   if (!isAbsolute(tool)) throw new Error('missing controller publication planner');
@@ -598,10 +598,17 @@ async function runModuleCache() {
     });
   } else if (operation === 'module-plan') {
     if (!kind) throw new Error('missing publication kind');
-    // Keep the runner's cache environment on the Node action's process tree.
-    return execFileSync(planPublisher(), ['module-plan-action'], {
-      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
-    });
+    const options = { stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' } };
+    // A Report controller already processing backlog can select a newer source for current.
+    const route = process.env.LEAN_PUBLICATION_PLANNER;
+    if (route === undefined && kind === 'report') {
+      if (process.env.LEAN_REPORT_PLAN_CHECKOUT !== 'true') throw new Error('missing report checkout selection');
+      const previous = planPublisher('module-report-plan', 'http:trureturing-compiler-cache');
+      return execFileSync(previous, ['plan-report-checkout'], options);
+    }
+    if (route !== 'pinned') throw new Error('missing controller publication planner route');
+    const publisher = planPublisher('publication-planner', 'http:trureturing-compiler-publication');
+    return execFileSync(publisher, ['module-plan-action'], options);
   } else {
     requirePublisher(kind || 'compiler');
     const profile = resolve(actionPath, '../../../Meta/module-stage');

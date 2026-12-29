@@ -162,6 +162,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         SHARD_MIB: ${{ inputs.shard-mib }}
         LEAN_REPORT_PLAN_CHECKOUT: ${{ inputs.kind == 'report' }}
+        LEAN_PUBLICATION_PLANNER: ${{ steps.planner.outputs.route }}
       uses: ./.github/actions/lean-cache-shards
       with:
         kind: ${{ inputs.kind }}
