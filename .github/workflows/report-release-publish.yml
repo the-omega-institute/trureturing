@@ -172,7 +172,6 @@ jobs:
             /Meta/report-worker-managed-lean/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_backlog.py

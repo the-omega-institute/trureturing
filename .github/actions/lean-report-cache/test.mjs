@@ -816,8 +816,29 @@ test('report restore uses explicit business inputs and the fixed PR runtime', as
   await copyFile(new URL('./run.mjs', import.meta.url), action);
   const fixture = join(root, 'worker.mjs');
   await writeFile(fixture, `
-console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
-  shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
+import assert from 'node:assert/strict';
+import {appendFileSync} from 'node:fs';
+const args = process.argv.slice(2);
+const profile = process.env.FIXTURE_ROOT + '/Meta/compiler-pin';
+if (args[2] === profile) {
+  const publisher = 'trureturing-compiler-publication';
+  assert.equal(process.env.MISE_CEILING_PATHS, process.env.FIXTURE_ROOT + '/Meta');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, profile);
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.TRURETURING_REPORT_COMPILER, undefined);
+  appendFileSync(process.env.FIXTURE_LOG, args[3] + ' ');
+  if (args[3] === 'install') {
+    assert.deepEqual(args, ['mise', '-C', profile, 'install', 'http:' + publisher]);
+    if (process.env.FIXTURE_FAIL) process.exit(23);
+  } else {
+    assert.deepEqual(args, ['mise', '-C', profile, 'which', publisher, '--tool', 'http:' + publisher]);
+    console.log(process.env.FIXTURE_ROOT + '/pin reader');
+  }
+} else {
+  console.log(JSON.stringify({args, bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
+    history: process.env.TRURETURING_REPORT_COMPILER,
+    shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
+}
 `);
   for (const command of ['mise', 'python3']) {
     const path = join(root, command);
@@ -845,19 +866,28 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
     ['restore', 'pull_request', '', '', '', null, '0'],
     ['restore', 'push', selection, targets, '', pushReports, '0'],
     ['restore', 'push', '', targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, 'unavailable', pushReports, '0'],
     ['restore', 'push', '', '', '', null, '0'],
     ['restore-compilers', 'pull_request', selection, targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
     ['restore-compilers', 'push', '', targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
   ];
   for (const [op, event, report, target, profile, args, shardCache] of cases) {
+    const log = join(root, 'history.log');
+    await writeFile(log, '');
+    const unavailable = profile === 'unavailable';
     const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
       ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+      FIXTURE_ROOT: root, FIXTURE_LOG: log, FIXTURE_FAIL: unavailable ? 'yes' : '',
+      TRURETURING_REPORT_COMPILER: 'ambient',
       INPUT_OPERATION: op, GITHUB_EVENT_NAME: event, GITHUB_JOB: 'current',
       GITHUB_REPOSITORY: 'fork/trureturing', STRATALINT_CACHE_WRITES: 'false',
       'INPUT_REPORT-SELECTION': report, 'INPUT_TARGETS-FILE': target, 'INPUT_REPORT-RUNTIME-PROFILE': profile,
     }});
     assert.ifError(result.error);
     assert.equal(result.status, args ? 0 : 1, result.stderr);
+    assert.equal(await readFile(log, 'utf8'), args !== pushReports ? '' : unavailable ? 'install ' : 'install which ');
+    if (unavailable) assert.match(result.stderr, /Published Report history unavailable: .*compiler-pin .*exit 23/);
+    else assert.doesNotMatch(result.stderr, /Published Report history unavailable/);
     if (!args) {
       assert.equal(result.stdout, '');
       assert.match(result.stderr, /requires/);
@@ -865,6 +895,7 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
     }
     const observed = JSON.parse(result.stdout);
     assert.deepEqual(observed.args, args);
+    assert.equal(observed.history, args === pushReports && !unavailable ? join(root, 'pin reader') : undefined);
     assert.equal(observed.bridge, action);
     assert.equal(observed.shardCache, shardCache);
     if (args[0] === 'mise') assert.equal(observed.aggressive, '1');

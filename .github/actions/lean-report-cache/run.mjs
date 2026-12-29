@@ -549,7 +549,6 @@ function publisherFacts(helpers, env, op) {
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
   env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
     'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
-  delete env.TRURETURING_REPORT_COMPILER;
   if (op === 'coordinate' || (op === 'backfill' && env.REPORT_PUBLISHED_BACKFILL !== 'true')) {
     env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
   }
@@ -590,11 +589,18 @@ async function action() {
   const helpers = resolve(dirname(script), '../../scripts');
   const reportSelection = env['INPUT_REPORT-SELECTION'];
   const isPr = env.GITHUB_EVENT_NAME === 'pull_request';
+  delete env.TRURETURING_REPORT_COMPILER;
   if (op === 'restore' && !isPr) {
     const targets = env['INPUT_TARGETS-FILE'];
     if (!targets) throw Error('restore requires targets-file');
     const root = resolve(helpers, '../..');
     const runtime = 'trureturing-compiled-judge-runtime';
+    try {
+      env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
+    } catch (error) {
+      // Local and promoted Reports can still be restored without walking the release history.
+      console.warn('Published Report history unavailable: ' + error.message);
+    }
     return runWorker('mise', ['-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
       '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets],
       {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});

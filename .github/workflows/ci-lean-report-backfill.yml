@@ -38,7 +38,6 @@ jobs:
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/source-tool-route/mise.toml
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/report_backlog.py
             /.github/scripts/report_cache_backfill.py
