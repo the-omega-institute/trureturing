@@ -42,7 +42,55 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.cy
 
 Number the five symbols from one to five for the decimal codes. The ten length-three subsequences of the identity are 123, 124, 125, 134, 135, 145, 234, 235, 245, and 345. For each code, the corresponding cylinder consists of the ranks whose words contain that triple. A cylinder can contain a family through the identity only if its triple occurs in the identity.
 
-**Definition 1.4 (Branching and leaf checks).**
+**Definition 1.4 (Cliques for the Boolean adjacency relation).**
+
+Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Clique`
+
+*Formalization.* `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Clique` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The Boolean adjacency test must return true on every ordered pair of distinct vertices in the clique.
+
+**Definition 1.5 (The finite certificate tree).**
+
+Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Certificate`
+
+*Formalization.* `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Certificate` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Every split node names a vertex and has an include subtree and an exclude subtree. A leaf directs the checker to test a size bound, a coloring bound, containment in a cylinder, or coverage by a target.
+
+**Definition 1.6 (The finite color cover).**
+
+Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.cover`
+
+*Formalization.* `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.cover` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The cover is the union of the finite vertex blocks supplied by the coloring.
+
+**Definition 1.7 (Independent coloring blocks).**
+
+Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.independent`
+
+*Formalization.* `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.independent` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+independent tests that every pair in one coloring block is equal or nonadjacent.
+
+**Definition 1.8 (Branching and leaf checks).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.check`
 
@@ -56,7 +104,7 @@ At a node, R is the selected set and P is the remaining candidate set. A split c
 
 A size leaf checks that the sum of the two set sizes is strictly below eighteen. A coloring leaf checks that the proposed blocks cover P and that each block is independent. A clique can take at most one vertex from each block, so the size of R plus the number of blocks must be strictly below eighteen. A container leaf checks that one listed container contains all of R and P. A covered leaf checks that one listed target contains all of R and P and has exactly eighteen vertices.
 
-**Theorem 1.5 (Soundness for every large completion).**
+**Theorem 1.9 (Soundness for every large completion).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.check_sound`
 
@@ -70,7 +118,7 @@ Suppose the checker accepts a tree at R and P for a Boolean adjacency relation o
 
 Follow the include or exclude branch according to whether the split vertex belongs to F. The clique property keeps every remaining member of F in the support of the include branch. The size and coloring leaves contradict the size of F, and a container leaf contradicts its escape condition. At a covered leaf, inclusion in an eighteen-vertex target forces equality with that target.
 
-**Definition 1.6 (Targets generated from representative codes).**
+**Definition 1.10 (Targets generated from representative codes).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.targets`
 
@@ -82,7 +130,7 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.ta
 
 Each of the 27 recorded actions chooses one of three representative code lists, a rank encoding a symbol relabelling, and a choice of position reversal. Apply that action to the codes and select the ranks whose words have one of the resulting codes. The list of these rank sets supplies the targets for covered leaves.
 
-**Theorem 1.7 (Kernel acceptance of the fixed payload).**
+**Theorem 1.11 (Kernel acceptance of the fixed payload).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.accepted_eq_true`
 
@@ -96,7 +144,7 @@ The acceptance flag evaluates to true in the kernel. The format checks verify 74
 
 Each of the three representative rank sets has size eighteen, contains rank zero, forms a clique, and has a member outside each listed cylinder. At each of the 120 center ranks, each set has a member whose word shares no subsequence of length four with the center's word. For every increasing pair of representative indices, the checker also verifies that none of the 120 relabelling ranks, with either reversal choice, gives equality of the two code sets.
 
-**Theorem 1.8 (Coverage at the anchored root).**
+**Theorem 1.12 (Coverage at the anchored root).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.anchored_coverage`
 
@@ -108,7 +156,7 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.an
 
 Given acceptance, take a clique of at least eighteen vertices that contains rank zero and is contained in none of the ten listed cylinders. Every other member is a neighbor of zero, so the clique fits the root support. Checker soundness gives size eighteen and membership in the target list. Radius-one checks enter acceptance through the representatives.
 
-**Definition 1.9 (Rank-to-permutation correspondence).**
+**Definition 1.13 (Rank-to-permutation correspondence).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.WordBinding`
 
@@ -120,7 +168,7 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Wo
 
 WordBinding asks for a bijection from the 120 ranks to the permutations of five symbols. At every rank, reading the corresponding permutation in position order must give the word stored at that rank.
 
-**Definition 1.10 (Admissibility on permutations).**
+**Definition 1.14 (Admissibility on permutations).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Admissible`
 
@@ -132,7 +180,7 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Ad
 
 Read each permutation as a word in position order. Distinct members must share an ordered subsequence of length three. Every word of length three must be omitted as a subsequence by some member. For each permutation center some member must share no subsequence of length four with that center.
 
-**Definition 1.11 (The permutation classification proposition).**
+**Definition 1.15 (The permutation classification proposition).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Result`
 
@@ -147,6 +195,8 @@ This proposition specifies three requirements on the permutation model. Admissib
 ## References
 
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Admissible`
+- Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Certificate`
+- Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Clique`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.Result`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.WordBinding`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.accepted_eq_true`
@@ -154,7 +204,9 @@ This proposition specifies three requirements on the permutation model. Admissib
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.check`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.check_sound`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.common_iff_hasCommonSubsequence`
+- Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.cover`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.cylinders`
+- Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.independent`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.shared_iff`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.targets`
 - Dependency: [D5/S0/Certificates/Combinatorics/UlamAnticodeFive](UlamAnticodeFive.md)
