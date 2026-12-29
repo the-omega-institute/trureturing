@@ -487,9 +487,8 @@ private def luckyFrom (w occ : List Nat) : Nat :=
   ((parkAux w occ).zipWith (fun s p => decide (s = p)) w).count true
 
 /-- Occupancy after a run, in the order used by `parkAux`. -/
-private def occupiedAfter : List Nat → List Nat → List Nat
-  | [], occ => occ
-  | p :: ps, occ => occupiedAfter ps (firstFree occ p :: occ)
+private def occupiedAfter (w occ : List Nat) : List Nat :=
+  (parkAux w occ).reverseAux occ
 
 private theorem firstFree_eq_preference (occ : List Nat) (p : Nat) :
     firstFree occ p = p ↔ p ∉ occ := by
@@ -507,9 +506,9 @@ private theorem luckyFrom_append (u v occ : List Nat) :
   | nil => simp [luckyFrom, occupiedAfter, parkAux]
   | cons p ps ih =>
       simp only [List.cons_append, luckyFrom, parkAux, List.zipWith_cons_cons,
-        List.count_cons, occupiedAfter]
+        List.count_cons, occupiedAfter, List.reverseAux_cons]
       have htail := ih (firstFree occ p :: occ)
-      unfold luckyFrom at htail
+      unfold luckyFrom occupiedAfter at htail
       omega
 
 /-- Preferences at or below the cutoff have identical lucky decisions in matching prefixes. -/
@@ -627,7 +626,9 @@ private theorem parkAux_next (u v occ : List Nat) (p : Nat) :
     (parkAux (u ++ p :: v) occ)[u.length]? = some (firstFree (occupiedAfter u occ) p) := by
   induction u generalizing occ with
   | nil => simp [parkAux, occupiedAfter]
-  | cons q qs ih => simp [parkAux, occupiedAfter, ih]
+  | cons q qs ih =>
+      simp only [List.cons_append, List.length_cons, parkAux, List.getElem?_cons_succ,
+        ih, occupiedAfter, List.reverseAux_cons]
 
 private theorem no_prior_overflow_iff (n : Nat) (u v : List Nat)
     (bound : ∀ p ∈ u, p ≤ n) :
