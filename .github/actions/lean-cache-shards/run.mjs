@@ -550,34 +550,14 @@ async function runCompilerDispatch() {
   }
 }
 
-function planPublisher(kind) {
-  const profile = join(workspace, 'release-workflow/Meta', kind === 'report' ? 'module-report-plan' : 'module-plan');
+function planPublisher() {
+  const profile = join(workspace, 'release-workflow/Meta/publication-planner');
   const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
-    'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
+    'http:trureturing-compiler-publication', 'trureturing-compiler-publication'], {
     encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
   }).trim();
   if (!isAbsolute(tool)) throw new Error('missing controller publication planner');
   return tool;
-}
-
-async function replayCompilerPlan(tool, plan) {
-  let data;
-  try {
-    data = execFileSync(tool, ['replay-compiler-plan'], {
-      env: { ...process.env, INPUT_KIND: 'compiler' },
-      stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 128 * 1024 * 1024,
-    });
-  } catch (error) {
-    if (error.status === 3) return false;
-    throw error;
-  }
-  const saved = JSON.parse(data);
-  let end = data.length;
-  while (end && (data[end - 1] === 10 || data[end - 1] === 13)) end--;
-  await writeFile(plan + '.partial', Buffer.concat([data.subarray(0, end), Buffer.from('\n')]));
-  await rename(plan + '.partial', plan);
-  console.log(JSON.stringify({ shards: Object.keys(saved.shards).length, lanes: saved.lanes.length }));
-  return true;
 }
 
 async function runModuleCache() {
@@ -618,22 +598,9 @@ async function runModuleCache() {
     });
   } else if (operation === 'module-plan') {
     if (!kind) throw new Error('missing publication kind');
-    const publisher = planPublisher(kind);
-    if (kind === 'report') {
-      if (process.env.LEAN_REPORT_PLAN_CHECKOUT !== 'true') throw new Error('missing report checkout selection');
-      return execFileSync(publisher, ['plan-report-checkout'], {
-        stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
-      });
-    }
-    const request = execFileSync(publisher, ['module-request', operation], {
-      encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
-    });
-    const { args, checkout } = JSON.parse(request);
-    if (!Array.isArray(args) || args[0] !== 'plan') throw new Error('invalid module plan request');
-    if (await replayCompilerPlan(publisher, plan)) return;
-    if (checkout !== true) throw new Error('compiler checkout planning unavailable after replay miss');
-    return execFileSync(publisher, ['plan-compiler-checkout'], {
-      stdio: 'inherit', env: { ...process.env, INPUT_KIND: 'compiler', LEAN_MODULE_ACTIONS_CACHE: '1' },
+    // Keep the runner's cache environment on the Node action's process tree.
+    return execFileSync(planPublisher(), ['module-plan-action'], {
+      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
     });
   } else {
     requirePublisher(kind || 'compiler');

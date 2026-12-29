@@ -842,20 +842,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const env = process.env;
 const args = process.argv.slice(2);
-if (args[3] === 'which' && env.INPUT_KIND === 'report') {
-  assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
-    'release-workflow/Meta/module-report-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
-    'trureturing-compiler-publication']);
-  if (env.REPORT_CASE === 'lookup-error') process.exit(3);
-  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'report-plan-writer'));
-  process.exit(0);
-}
 if (args[3] === 'which') {
   assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
-    'release-workflow/Meta/module-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
+    'release-workflow/Meta/publication-planner'), 'which', '--tool', 'http:trureturing-compiler-publication',
     'trureturing-compiler-publication']);
-  if (env.REPLAY_CASE === 'lookup-error') process.exit(3);
-  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'plan-reader'));
+  assert.equal(env.MISE_CEILING_PATHS, require('node:path').join(env.GITHUB_WORKSPACE, 'release-workflow/Meta'));
+  if (env.PLAN_LOOKUP === 'error') process.exit(3);
+  console.log(env.PLAN_LOOKUP === 'relative' ? './planner' : require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'planner'));
   process.exit(0);
 }
 assert.deepEqual(args.slice(0, 10), ['-q', '-C', env.EXPECTED_PROFILE, 'exec', 'http:trureturing-compiler-cache',
@@ -883,51 +876,33 @@ if (args[10] === 'stage-module-index') {
 }
 `, { mode: 0o755 });
   env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
-  await writeFile(join(root, 'bin', 'plan-reader'), `#!/usr/bin/env node
+  await writeFile(join(root, 'bin', 'planner'), `#!/usr/bin/env node
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const env = process.env;
-if (process.argv[2] === 'module-request') {
-  assert.deepEqual(process.argv.slice(2), ['module-request', 'module-plan']);
-  if (env.REPLAY_CASE === 'denied') process.exit(3);
-  assert.equal(env.INPUT_KIND, 'compiler');
-  if (env.GITHUB_EVENT_NAME === 'pull_request' || !env.GITHUB_WORKFLOW_REF.includes('/cache-release-')) process.exit(2);
-  const workers = Number(env.LEAN_COMPILER_WORKERS || 500);
-  if (!Number.isSafeInteger(workers) || workers < 1) {
-    console.error('LEAN_COMPILER_WORKERS must be a positive safe integer');
-    process.exit(2);
-  }
-  const args = ['plan', '--kind', env.INPUT_KIND, '--capacity', '33554432', '--output',
-    require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), '--prepare-release',
-    '--compiler-dag', '--legacy-checkpoints', '--workers', String(workers)];
-  const checkout = env.NATIVE_CHECKOUT === 'true' ? true : undefined;
-  console.log(JSON.stringify({ args, checkout }));
-  process.exit(0);
-}
-if (process.argv[2] === 'plan-compiler-checkout') {
-  assert.deepEqual(process.argv.slice(2), ['plan-compiler-checkout']);
-  assert.equal(env.INPUT_KIND, 'compiler');
-  assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
-  if (env.FAIL_CHECKOUT) process.exit(3);
-  require('node:fs').writeFileSync(require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), 'native-compiler');
-  process.exit(0);
-}
-assert.deepEqual(process.argv.slice(2), ['replay-compiler-plan']);
-assert.equal(process.env.INPUT_KIND, 'compiler');
-if (process.env.REPLAY_CASE === 'missing') process.exit(3);
-if (process.env.REPLAY_CASE === 'broken') process.exit(2);
-process.stdout.write('{"shards":{},"lanes":[]}\\n');
+assert.deepEqual(process.argv.slice(2), ['module-plan-action']);
+assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
+assert.equal(env.SHARD_MIB, '32');
+assert.equal(env.LEAN_COMPILER_WORKERS, '4');
+assert.equal(env.ACTIONS_CACHE_URL, 'https://cache.invalid/');
+assert.equal(env.ACTIONS_RESULTS_URL, 'https://results.invalid/');
+assert.equal(env.ACTIONS_RUNTIME_TOKEN, 'fixture-runtime');
+assert.equal(env.GH_TOKEN, 'test');
+assert.equal(env.STRATALINT_CACHE_WRITES, 'true');
+assert.equal(env.GITHUB_REF_PROTECTED, 'true');
+assert.equal(env.LEAN_REPORT_PLAN_CHECKOUT, String(env.INPUT_KIND === 'report'));
+fs.appendFileSync('plan-calls', env.INPUT_KIND + '\\n');
+if (env.PLAN_STATUS) process.exit(Number(env.PLAN_STATUS));
+if (env.GITHUB_EVENT_NAME === 'pull_request' ||
+    !env.GITHUB_WORKFLOW_REF.includes(env.INPUT_KIND === 'report' ? '/report-release-' : '/cache-release-')) process.exit(1);
+fs.writeFileSync(require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), 'native-' + env.INPUT_KIND);
+fs.appendFileSync(env.GITHUB_OUTPUT, 'matrix={"lane": []}\\nhas_work=false\\n');
+if (env.INPUT_KIND === 'compiler') console.log('{"shards":2,"lanes":0}');
 `, { mode: 0o755 });
-  await writeFile(join(root, 'bin', 'report-plan-writer'), `#!/usr/bin/env node
-const assert = require('node:assert/strict');
-assert.deepEqual(process.argv.slice(2), ['plan-report-checkout']);
-assert.equal(process.env.INPUT_KIND, 'report');
-assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
-if (process.env.GITHUB_EVENT_NAME === 'pull_request' ||
-    !process.env.GITHUB_WORKFLOW_REF.includes('/report-release-')) process.exit(2);
-if (process.env.REPORT_CASE === 'rejected') process.exit(3);
-require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TEMP,'module-plan.json'), 'native-report');
-`, { mode: 0o755 });
-  env.SHARD_MIB = '32';
+  Object.assign(env, {
+    SHARD_MIB: '32', LEAN_COMPILER_WORKERS: '4', ACTIONS_CACHE_URL: 'https://cache.invalid/',
+    ACTIONS_RESULTS_URL: 'https://results.invalid/', ACTIONS_RUNTIME_TOKEN: 'fixture-runtime',
+  });
   const source = 'b'.repeat(40);
   env.INPUT_KIND = '';
   assert.match(run('push', 'module-plan').stderr, /missing publication kind/);
@@ -936,71 +911,36 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
     ['report', 'report-release-publish.yml', 'workflow_run'],
   ]) {
     env.INPUT_KIND = kind;
+    env.LEAN_REPORT_PLAN_CHECKOUT = String(kind === 'report');
     env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/' + workflow + '@refs/heads/dev';
-    if (kind === 'compiler') {
-      delete env.LEAN_COMPILER_WORKERS;
-      const planFile = join(root, 'module-plan.json');
-      env.REPLAY_CASE = 'hit';
-      env.NATIVE_CHECKOUT = 'true';
-      const hit = run(event, 'module-plan');
-      assert.equal(hit.status, 0, hit.stderr);
-      assert.equal(await readFile(planFile, 'utf8'), '{"shards":{},"lanes":[]}\n');
-      await rm(planFile);
-      for (const failure of ['broken', 'lookup-error', 'denied']) {
-        env.REPLAY_CASE = failure;
-        assert.notEqual(run(event, 'module-plan').status, 0);
-        await assert.rejects(readFile(planFile), { code: 'ENOENT' });
-      }
-      env.REPLAY_CASE = 'missing';
-      env.FAIL_CHECKOUT = 'true';
-      assert.notEqual(run(event, 'module-plan').status, 0);
-      await assert.rejects(readFile(planFile), { code: 'ENOENT' });
-      delete env.FAIL_CHECKOUT;
-      const cold = run(event, 'module-plan');
-      assert.equal(cold.status, 0, cold.stderr);
-      assert.equal(await readFile(planFile, 'utf8'), 'native-compiler');
-      await rm(planFile);
-      delete env.NATIVE_CHECKOUT;
-      const miss = run(event, 'module-plan');
-      assert.equal(miss.status, 1);
-      assert.match(miss.stderr, /compiler checkout planning unavailable after replay miss/);
-      await assert.rejects(readFile(planFile), { code: 'ENOENT' });
-      env.NATIVE_CHECKOUT = 'true';
-      const defaultPlan = run(event, 'module-plan');
-      assert.equal(defaultPlan.status, 0, defaultPlan.stderr);
-      for (const invalid of ['0', '-3', '8.5', '9007199254740992', 'unlimited']) {
-        env.LEAN_COMPILER_WORKERS = invalid;
-        assert.match(run(event, 'module-plan').stderr, /positive safe integer/);
-      }
-      for (const width of ['4', '501']) {
-        env.LEAN_COMPILER_WORKERS = width;
-        const planned = run(event, 'module-plan');
-        assert.equal(planned.status, 0, planned.stderr);
-      }
+    const planFile = join(root, 'module-plan.json');
+    const calls = join(root, 'plan-calls');
+    await writeFile(planFile, 'previous');
+    await writeFile(calls, '');
+    await writeFile(env.GITHUB_OUTPUT, 'previous=1\n');
+    for (const failure of ['error', 'relative']) {
+      env.PLAN_LOOKUP = failure;
+      assert.equal(run(event, 'module-plan').status, 1);
     }
+    delete env.PLAN_LOOKUP;
+    assert.equal(await readFile(calls, 'utf8'), '');
+    for (const failure of ['1', '3']) {
+      env.PLAN_STATUS = failure;
+      const rejected = run(event, 'module-plan');
+      assert.equal(rejected.status, 1);
+      assert.equal(rejected.stdout, '');
+      assert.doesNotMatch(rejected.stderr, /fixture-runtime|cache\.invalid|results\.invalid/);
+      assert.equal(await readFile(planFile, 'utf8'), 'previous');
+      assert.equal(await readFile(env.GITHUB_OUTPUT, 'utf8'), 'previous=1\n');
+    }
+    delete env.PLAN_STATUS;
     env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-stage', import.meta.url));
-    if (kind === 'report') {
-      const planFile = join(root, 'module-plan.json');
-      env.LEAN_REPORT_PLAN_CHECKOUT = 'true';
-      const planned = run(event, 'module-plan');
-      assert.equal(planned.status, 0, planned.stderr);
-      assert.equal(await readFile(planFile, 'utf8'), 'native-report');
-      await rm(planFile);
-      for (const failure of ['lookup-error', 'rejected']) {
-        env.REPORT_CASE = failure;
-        assert.notEqual(run(event, 'module-plan').status, 0);
-        await assert.rejects(readFile(planFile), { code: 'ENOENT' });
-      }
-      delete env.REPORT_CASE;
-      delete env.LEAN_REPORT_PLAN_CHECKOUT;
-      const unselected = run(event, 'module-plan');
-      assert.equal(unselected.status, 1);
-      assert.match(unselected.stderr, /missing report checkout selection/);
-      await assert.rejects(readFile(planFile), { code: 'ENOENT' });
-      env.LEAN_REPORT_PLAN_CHECKOUT = 'true';
-    }
     const planned = run(event, 'module-plan');
     assert.equal(planned.status, 0, planned.stderr);
+    assert.equal(planned.stdout, kind === 'compiler' ? '{"shards":2,"lanes":0}\n' : '');
+    assert.equal(await readFile(calls, 'utf8'), (kind + '\n').repeat(3));
+    assert.equal(await readFile(planFile, 'utf8'), 'native-' + kind);
+    assert.equal(await readFile(env.GITHUB_OUTPUT, 'utf8'), 'previous=1\nmatrix={"lane": []}\nhas_work=false\n');
     env.MODULE_LANE = '2';
     const retired = run(event, 'module-worker');
     assert.equal(retired.status, 1);
@@ -1020,8 +960,12 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
     env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
     assert.equal(run('pull_request', 'module-plan').status, 1);
     env.INPUT_KIND = kind === 'compiler' ? 'report' : 'compiler';
-    assert.equal(run('schedule', 'module-plan').status, 1);
+    env.LEAN_REPORT_PLAN_CHECKOUT = String(env.INPUT_KIND === 'report');
+    const mismatch = run('schedule', 'module-plan');
+    assert.equal(mismatch.status, 1);
+    assert.doesNotMatch(mismatch.stderr, /AssertionError/);
     env.INPUT_KIND = kind;
+    env.LEAN_REPORT_PLAN_CHECKOUT = String(kind === 'report');
     env.INPUT_VERSION = 'lean-modules-' + source + (kind === 'report' ? '-report' : '');
     env.GITHUB_STEP_SUMMARY = join(root, 'promotion-summary');
     const promoted = run(event, 'module-promote');
