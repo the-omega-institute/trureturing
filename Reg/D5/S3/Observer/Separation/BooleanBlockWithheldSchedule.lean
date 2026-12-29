@@ -29,17 +29,18 @@ private abbrev arena : Arena where
   Law R :=
     ∀ {I : Type u} {J : Type v} {X : I → Type w}
     [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] [Nonempty I] [Nonempty J]
-    (_ : ∀ i, 4 ≤ Fintype.card (X i)) (_ : ∀ i, Even (Fintype.card (X i))),
+    (_ : ∀ i, 4 ≤ Fintype.card (X i)) (_ : ∀ i, Even (Fintype.card (X i)))
+    (m : ℕ) (_ : Fintype.card J = m),
     ∃ (s : Tables I X J) (u q : Query X) (j₀ : J),
       q ≠ u ∧ s.predict u = zeroOutput J ∧ s.predict q = zeroOutput J ∧
       (∀ a, s.output a = zeroOutput J ∨ s.output a = unitOutput j₀) ∧
-      Achieves s u (unitOutput j₀) .withheld (List.replicate (Fintype.card J) q) ∧
-      Achieves s u (unitOutput j₀) .displayed (List.replicate (Fintype.card J + 1) q) ∧
+      Achieves s u (unitOutput j₀) .withheld (List.replicate (m) q) ∧
+      Achieves s u (unitOutput j₀) .displayed (List.replicate (m + 1) q) ∧
       ∀ k : ℕ,
-        (Feasible s u q (unitOutput j₀) .withheld k ↔ Fintype.card J ≤ R.readout () () k) ∧
-        (Feasible s u q (unitOutput j₀) .displayed k ↔ Fintype.card J + 1 ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .withheld k ↔ R.readout () () m ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .displayed k ↔ m + 1 ≤ k) ∧
         (Feasible s u q (unitOutput j₀) .full k ↔
-          (∑ i, (Fintype.card (X i) / 2 - 1)) + Fintype.card J ≤ k)
+          (∑ i, (Fintype.card (X i) / 2 - 1)) + m ≤ k)
 
 private theorem bad : ¬ arena.{u,v,w}.Law erased := by
   intro h
@@ -48,14 +49,13 @@ private theorem bad : ¬ arena.{u,v,w}.Law erased := by
   let X : I → Type w := fun _ => ULift.{w} (Fin 4)
   have hn (i : I) : 4 ≤ Fintype.card (X i) := by simp [X]
   have he (i : I) : Even (Fintype.card (X i)) := by simpa [X] using (show Even (4 : ℕ) from ⟨2, rfl⟩)
-  obtain ⟨s, u, q, j, hne, _, _, _, hrep, _, hlen⟩ := h (X := X) (J := J) hn he
   have hc : Fintype.card J = 1 := by simp [J]
-  rw [hc] at hrep
-  have hf : Feasible s u q (unitOutput j) .withheld 1 :=
-    ⟨[q], rfl, by simpa using hne.symm, Nat.le_refl _, hrep⟩
-  have hb := ((hlen 1).1).mp hf
-  change Fintype.card J ≤ 0 at hb
-  omega
+  obtain ⟨s, u, q, j, _, _, _, _, _, _, hlen⟩ := h (X := X) (J := J) hn he 1 hc
+  have hf := ((hlen 0).1).mpr (Nat.zero_le _)
+  obtain ⟨xs, hh, _, hl, _⟩ := hf
+  cases xs with
+  | nil => simp at hh
+  | cons x xs => simp at hl
 
 private theorem depends : ObservationalDependence sig actual :=
   fun _ => ⟨(), 0, 1, Nat.zero_ne_one⟩
@@ -90,8 +90,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "body", "arg", "fn", "arg", "arg"]
-      stateBinder := 15
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg", "body", "fn", "arg", "arg", "fn", "arg"]
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

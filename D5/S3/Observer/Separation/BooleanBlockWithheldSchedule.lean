@@ -930,17 +930,19 @@ end Completion.Model
 /-- One starting state attains all three exact common-query thresholds. The first two
 upper bounds use only repetitions of the same query, and every schedule omits the hole. -/
 theorem sharp_schedule_lengths [Nonempty I] [Nonempty J]
-    (hsize : ∀ i, 4 ≤ Fintype.card (X i)) (heven : ∀ i, Even (Fintype.card (X i))) :
+    (hsize : ∀ i, 4 ≤ Fintype.card (X i)) (heven : ∀ i, Even (Fintype.card (X i)))
+    (m : ℕ) (hm : Fintype.card J = m) :
     ∃ (s : Tables I X J) (u q : Query X) (j₀ : J),
       q ≠ u ∧ s.predict u = zeroOutput J ∧ s.predict q = zeroOutput J ∧
       (∀ a, s.output a = zeroOutput J ∨ s.output a = unitOutput j₀) ∧
-      Achieves s u (unitOutput j₀) .withheld (List.replicate (Fintype.card J) q) ∧
-      Achieves s u (unitOutput j₀) .displayed (List.replicate (Fintype.card J + 1) q) ∧
+      Achieves s u (unitOutput j₀) .withheld (List.replicate (m) q) ∧
+      Achieves s u (unitOutput j₀) .displayed (List.replicate (m + 1) q) ∧
       ∀ k : ℕ,
-        (Feasible s u q (unitOutput j₀) .withheld k ↔ Fintype.card J ≤ k) ∧
-        (Feasible s u q (unitOutput j₀) .displayed k ↔ Fintype.card J + 1 ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .withheld k ↔ m ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .displayed k ↔ m + 1 ≤ k) ∧
         (Feasible s u q (unitOutput j₀) .full k ↔
-          (∑ i, (Fintype.card (X i) / 2 - 1)) + Fintype.card J ≤ k) := by
+          (∑ i, (Fintype.card (X i) / 2 - 1)) + m ≤ k) := by
+  subst m
   let d := Model.ofSizes (J := J) hsize
   refine ⟨d.start, d.u, d.first, d.unitBit, d.equations.first_ne, d.equations.start_u, d.equations.start_first,
     d.equations.initial_range, d.achieve_partial heven, d.achieve_displayed heven, fun k => ?_⟩
