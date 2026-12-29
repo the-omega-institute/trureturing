@@ -29,10 +29,8 @@ internal sealed class TypedSKValueCodecDocument : IScribeDocumentDefinition
                 "For every number and run result, decoding gives that result exactly when "
                 + "the number is its run code. Fuel exhaustion, state faults, symbol faults "
                 + "and unreadable tapes have separate tags. Both decisions retain every payload bit."),
-            Result("bit-injective", "bitCode_injective", "Bit frames are injective",
-                "Distinct finite bitstrings have distinct length and value codes."),
-            Result("run-injective", "packRun_injective", "Run frames are injective",
-                "Distinct read results have distinct codes, including decisions with distinct payloads."),
+            Paragraph(Text("The decoder laws imply injectivity. Equal codes decode to equal bitstrings "
+                + "or equal complete run results, including their decision and every payload bit.")),
             Result("input-bound", "packInput_bound", "Bound the two input pairings",
                 "The binary value is less than two to the power of the original width. "
                 + "Each pairing is smaller than the square of one plus its larger coordinate."),
@@ -43,5 +41,10 @@ internal sealed class TypedSKValueCodecDocument : IScribeDocumentDefinition
             Result("result-primitive-recursive", "packRunFrame_primrec",
                 "Pack the numeric fields of a run result",
                 "Pair the result tag with the length and value code of the returned word. "
-                + "The pairing and the fold over the bits are primitive recursive."))));
+                + "The pairing and the fold over the bits are primitive recursive."),
+            Result("run-codec-primitive-recursive", "run_codec_primrec",
+                "Pack and unpack complete run results by primitive recursion",
+                "The source result is equivalent to a choice between four errors and a decision with "
+                + "its full bitstring. Both directions use the same numeric frames. Decoding rejects "
+                + "unknown tags, nonempty error payloads and noncanonical bit frames."))));
 }

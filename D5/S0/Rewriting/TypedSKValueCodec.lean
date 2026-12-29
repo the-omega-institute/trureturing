@@ -23,6 +23,46 @@ open Lax51Proofs.RamToTM
 
 abbrev RunResult := Except ReadError (Bool × Bits)
 
+private abbrev RunView := Fin 4 ⊕ (Bool × Bits)
+
+private def runResultEquiv : RunResult ≃ RunView where
+  toFun
+    | .error .fuel => .inl 0
+    | .error (.fault .state) => .inl 1
+    | .error (.fault .symbol) => .inl 2
+    | .error .unreadableTape => .inl 3
+    | .ok result => .inr result
+  invFun
+    | .inl tag =>
+      match tag.val with
+      | 0 => .error .fuel
+      | 1 => .error (.fault .state)
+      | 2 => .error (.fault .symbol)
+      | _ => .error .unreadableTape
+    | .inr result => .ok result
+  left_inv r := by
+    cases r with
+    | error e => cases e with
+      | fuel => rfl
+      | fault reason => cases reason <;> rfl
+      | unreadableTape => rfl
+    | ok result => rfl
+  right_inv v := by
+    cases v with
+    | inl tag =>
+      rcases tag with ⟨tag, bound⟩
+      rcases tag with _ | _ | _ | _ | tag
+      · rfl
+      · rfl
+      · rfl
+      · rfl
+      · omega
+    | inr result => rfl
+
+/-- The result type has a finite error coordinate and an unbounded decision payload. -/
+instance runResultPrimcodable : Primcodable RunResult :=
+  Primcodable.ofEquiv RunView runResultEquiv
+
 /-- The first bit is least significant. The original width is part of the code. -/
 def bitCode (bits : Bits) : Nat := Nat.pair bits.length (bitsValue bits)
 
@@ -57,8 +97,8 @@ theorem bitDecode_exact (code : Nat) (bits : Bits) :
   · rintro rfl
     exact bitDecode_bitCode bits
 
-/-- The length/value frame is injective. -/
-theorem bitCode_injective : Function.Injective bitCode := by
+-- Injectivity follows from the round trip.
+example : Function.Injective bitCode := by
   intro a b h
   have decoded := congrArg bitDecode h
   simpa only [bitDecode_bitCode, Option.some.injEq] using decoded
@@ -161,8 +201,8 @@ theorem unpackRun_exact (code : Nat) (result : RunResult) :
   · rintro rfl
     simp [unpackRun, packRun, packRunFrame, readFields_roundtrip]
 
-/-- Tagged result frames are injective. -/
-theorem packRun_injective : Function.Injective packRun := by
+-- The exact decoder law also gives injectivity of the full result frame.
+example : Function.Injective packRun := by
   intro a b h
   have decoded := congrArg unpackRun h
   have da : unpackRun (packRun a) = some a :=
@@ -238,6 +278,80 @@ this actual result-packing function. -/
 theorem packRunFrame_primrec : Primrec packRunFrame :=
   Primrec₂.natPair.comp Primrec.fst (bitCode_primrec.comp Primrec.snd)
 
+private def runViewFields (view : RunView) : Nat × Bits :=
+  view.casesOn (fun tag => (tag.val, []))
+    (fun result => (bif result.1 then 5 else 4, result.2))
+
+private theorem packRun_primrec : Primrec packRun := by
+  have viewFields : Primrec runViewFields := by
+    have tag : Primrec (fun result : Bool × Bits => bif result.1 then 5 else 4) :=
+      (Primrec.dom_bool (fun b => bif b then (5 : Nat) else 4)).comp Primrec.fst
+    exact Primrec.sumCasesOn Primrec.id
+      ((Primrec.fin_val.comp Primrec.snd).pair (Primrec.const ([] : Bits))).to₂
+      ((tag.comp Primrec.snd).pair (Primrec.snd.comp Primrec.snd)).to₂
+  have fields : Primrec runFields :=
+    (viewFields.comp (Primrec.of_equiv (e := runResultEquiv))).of_eq fun result => by
+      cases result with
+      | error e => cases e with
+        | fuel => rfl
+        | fault reason => cases reason <;> rfl
+        | unreadableTape => rfl
+      | ok result =>
+        obtain ⟨decision, bits⟩ := result
+        cases decision <;> rfl
+  exact packRunFrame_primrec.comp fields
+
+private def readRunView (frame : Nat × Nat) : Option RunView :=
+  if frame = (0, 0) then some (.inl 0)
+  else if frame = (1, 0) then some (.inl 1)
+  else if frame = (2, 0) then some (.inl 2)
+  else if frame = (3, 0) then some (.inl 3)
+  else if frame.1 = 4 then (bitDecode frame.2).map (fun bits => .inr (false, bits))
+  else if frame.1 = 5 then (bitDecode frame.2).map (fun bits => .inr (true, bits))
+  else none
+
+private theorem readRunView_primrec : Primrec readRunView := by
+  have errorFrame (tag : Nat) : PrimrecPred (fun frame : Nat × Nat => frame = (tag, 0)) :=
+    Primrec.eq.comp Primrec.id (Primrec.const (tag, 0))
+  have error (tag : Fin 4) : Primrec (fun _ : Nat × Nat => some (Sum.inl tag : RunView)) :=
+    Primrec.const _
+  have decisions (decision : Bool) : Primrec (fun frame : Nat × Nat =>
+      (bitDecode frame.2).map (fun bits => (Sum.inr (decision, bits) : RunView))) :=
+    Primrec.option_map (bitDecode_primrec.comp Primrec.snd)
+      (Primrec.sumInr.comp ((Primrec.const decision).pair Primrec.snd)).to₂
+  exact Primrec.ite (errorFrame 0) (error 0) <|
+    Primrec.ite (errorFrame 1) (error 1) <|
+    Primrec.ite (errorFrame 2) (error 2) <|
+    Primrec.ite (errorFrame 3) (error 3) <|
+    Primrec.ite (Primrec.eq.comp Primrec.fst (Primrec.const 4)) (decisions false) <|
+    Primrec.ite (Primrec.eq.comp Primrec.fst (Primrec.const 5)) (decisions true)
+      (Primrec.const none)
+
+private theorem readRunView_exact (tag payload : Nat) :
+    (readRunView (tag, payload)).map runResultEquiv.symm = readFields tag payload := by
+  rcases tag with _ | _ | _ | _ | _ | _ | tag
+  · by_cases zero : payload = 0 <;> simp [readRunView, readFields, runResultEquiv, Equiv.symm, zero]
+  · by_cases zero : payload = 0 <;> simp [readRunView, readFields, runResultEquiv, Equiv.symm, zero]
+  · by_cases zero : payload = 0 <;> simp [readRunView, readFields, runResultEquiv, Equiv.symm, zero]
+  · by_cases zero : payload = 0 <;> simp [readRunView, readFields, runResultEquiv, Equiv.symm, zero]
+  · cases decoded : bitDecode payload <;>
+      simp [readRunView, readFields, runResultEquiv, Equiv.symm, decoded]
+  · cases decoded : bitDecode payload <;>
+      simp [readRunView, readFields, runResultEquiv, Equiv.symm, decoded]
+  · simp [readRunView, readFields]
+
+private theorem unpackRun_primrec : Primrec unpackRun :=
+  ((Primrec.option_map₁ (Primrec.of_equiv_symm (e := runResultEquiv))).comp
+    (readRunView_primrec.comp Primrec.unpair)).of_eq fun code => by
+      change (readRunView code.unpair).map runResultEquiv.symm =
+        readFields code.unpair.1 code.unpair.2
+      exact readRunView_exact code.unpair.1 code.unpair.2
+
+/-- The existing wire codec is primitive recursive on both the full source result
+and the optional result of checking an arbitrary numeric frame. -/
+theorem run_codec_primrec : Primrec packRun ∧ Primrec unpackRun :=
+  ⟨packRun_primrec, unpackRun_primrec⟩
+
 -- Boundary examples for the typed codec, including the distinction between
 -- an empty raw payload and an invalid length/value frame.
 example : [bitCode [], bitCode [false], bitCode [false, false],
@@ -255,5 +369,9 @@ example : unpackRun (Nat.pair 4 0) = some (.ok (false, [])) := by
   simp [unpackRun, readFields, bitDecode, Nat.unpair_pair, Nat.unpair_zero, fixedBits]
 example : packRun (.ok (false, [false, false])) = 40 := by decide
 example : packRun (.ok (false, [false, true])) = 68 := by decide
+example : packRun (.ok (true, [false, true])) = 69 := by decide
+example : [packRun (.error .fuel), packRun (.error (.fault .state)),
+    packRun (.error (.fault .symbol)), packRun (.error .unreadableTape),
+    packRun (.ok (false, [])), packRun (.ok (true, []))] = [0, 2, 6, 12, 20, 30] := by decide
 
 end D5.S0.Rewriting.TypedSKValueCodec
