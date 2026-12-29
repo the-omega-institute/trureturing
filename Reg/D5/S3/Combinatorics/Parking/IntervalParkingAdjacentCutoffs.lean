@@ -2,6 +2,7 @@ import D5.S3.Combinatorics.Parking.IntervalParkingAdjacentCutoffs
 import Reg.Support.UniverseSingleReadout
 import LeanInformationAuditInterface.Contract.Registration
 
+/-! A source readout for the derivative in the adjacent-cutoff reconstruction. -/
 open PowerSeries
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Combinatorics.Parking.IntervalParkingAdjacentCutoffs
@@ -53,7 +54,8 @@ def family : Registration arena (type_of% @result) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨result, rejected, rejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected rejected_law
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity
+    arena.Law actual rejected rejected_law
   dependence := by
     intro _
     refine ⟨(), 0, X, ?_⟩
