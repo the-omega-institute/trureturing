@@ -21,7 +21,7 @@ internal sealed class IntervalParkingAdjacentCutoffsDocument : IScribeDocumentDe
                 H("Either adjacent cutoff determines the other"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/PermutationPatterns/celano2025intervalparking")),
+                    LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/celano2025intervalparking")),
                 Blocks(
                     Paragraph(Text("The final car parks at the vacancy between two successful "
                         + "smaller words. An arrival mask chooses positions for the left word, "
