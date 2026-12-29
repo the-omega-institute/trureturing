@@ -101,43 +101,60 @@ end CompatibleRows
 namespace Separation
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.UniverseSingleReadout.signature (Σ d : ℕ, Row d)
-    (fun p => Row p.1) (fun _ => Bool)
+  _root_.Reg.Support.UniverseSingleReadout.signature
+    (Σ d : ℕ, Row d)
+    (fun p => Row p.1)
+    (fun p => Row p.1)
 
 private def actual : Realization signature :=
-  realize signature (fun _ p v => decide (Compatible p.2 v)) (fun e => nomatch e)
+  realize signature
+    (fun _ _ v => v)
+    (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => true) (fun e => nomatch e)
+  realize signature
+    (fun _ p _ => p.2)
+    (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {d : ℕ} {u v : Row d}, R.readout () ⟨d, u⟩ v = true → u ≠ v
-
-private theorem source_iff : (type_of% @compatible_ne) ↔ arena.Law actual := by
-  simp only [arena, actual, realize, decide_eq_true_eq]
+  Law R := ∀ {d : ℕ} {u v : Row d},
+    Compatible u v → u ≠ R.readout () ⟨d, u⟩ v
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  exact (@h 1 (fun _ => 4) (fun _ => 4) rfl) rfl
+  have hc : Compatible (d := 1)
+      (fun _ => 4) (fun _ => 5) := by
+    decide
+  have bad : (fun _ => 4 : Row 1) ≠
+      (fun _ => 4 : Row 1) :=
+    @h 1 (fun _ => 4) (fun _ => 5) hc
+  exact bad rfl
 
-private theorem dependence : ObservationalDependence signature actual := by
+private theorem dependence :
+    ObservationalDependence signature actual := by
   intro _
-  refine ⟨⟨1, fun _ => 4⟩, (fun _ => 4), (fun _ => 5), ?_⟩
-  change decide (Compatible (d := 1) (fun _ => 4) (fun _ => 4)) ≠
-    decide (Compatible (d := 1) (fun _ => 4) (fun _ => 5))
-  decide
+  refine ⟨⟨1, fun _ => 4⟩,
+    (fun _ => 4), (fun _ => 5), ?_⟩
+  change (fun _ => 4 : Row 1) ≠
+    (fun _ => 5 : Row 1)
+  intro he
+  have clash : (4 : Fin 8) = 5 :=
+    congrFun he 0
+  exact (by decide : (4 : Fin 8) ≠ 5) clash
 
-def sourceRegistration : Registration arena (type_of% @compatible_ne) where
+def sourceRegistration :
+    Registration arena (type_of% @compatible_ne) where
   actual := actual
-  bridge := source_iff
-  variation := ⟨source_iff.mp (@compatible_ne), rejected, rejected_law⟩
+  bridge := Iff.rfl
+  variation := ⟨@compatible_ne, rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
     arena.Law actual rejected rejected_law
   dependence := dependence
 
-def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@compatible_ne) (Realization signature) Unit Unit where
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@compatible_ne) (Realization signature) Unit Unit where
   unitName := .str ``compatible_ne "__information_unit"
   realizationName := ``sourceRegistration
   realizationSource := none
@@ -150,7 +167,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some
-    (realize signature (fun _ p v => decide (Compatible p.2 v)) (fun e => nomatch e))
+    (realize signature
+      (fun _ _ v => v)
+      (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -160,11 +179,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "domain"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 2
       functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
