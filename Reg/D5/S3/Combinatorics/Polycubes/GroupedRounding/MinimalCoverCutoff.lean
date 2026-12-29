@@ -54,7 +54,7 @@ def cutoffFamily : Registration arena (type_of% @cutoff_window_minimal_rows) whe
   dependence := fun _ => ⟨(), 0, 1, Nat.zero_ne_one⟩
 
 def cutoffAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@cutoff_window_minimal_rows) (Realization signature) Unit Unit where
+    (@cutoff_window_minimal_rows) (Realization signature) Type Unit where
   unitName := Lean.Name.str
     `D5.S3.Combinatorics.Polycubes.GroupedRounding.MinimalCoverCutoff.cutoff_window_minimal_rows
     "__information_unit"
@@ -69,11 +69,11 @@ def cutoffAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨cutoffFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ _ cut => cut) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := none
+  escapeFrom := some ℕ
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Polycubes.GroupedRounding.MinimalCoverCutoff
     definition := none
