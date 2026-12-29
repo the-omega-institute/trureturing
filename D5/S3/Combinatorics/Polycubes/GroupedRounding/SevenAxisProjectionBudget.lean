@@ -7,12 +7,17 @@
    digest: An eligible projected row order satisfies the connected-component change bound. -/
 import Mathlib.Tactic
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCertificateCore
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisMembershipMasks
+
 
 /-! An eligible projected row order satisfies the connected-component change bound. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCutoffDetails
 
 namespace SevenBudget
+
+open SevenPackedGroup (column_exact)
+
 
 theorem least_bit_division (bits : ℕ) (positive : bits ≠ 0) :
     ∃ k q : ℕ, bits = 2^(k+1) * q + 2^k := by
@@ -81,14 +86,6 @@ def verticesOf (bits : Nat) : Finset (Fin 128) :=
 theorem mem_vertices (bits : Nat) (a : Fin 128) :
     a ∈ verticesOf bits ↔ bits.testBit a.val = true := by simp [verticesOf]
 
-theorem nonempty_rows (bits : Nat) (bound : bits < 2 ^ 128) (nonzero : bits ≠ 0) :
-    (verticesOf bits).Nonempty := by
-  obtain ⟨index, hit⟩ := Nat.exists_testBit_of_ne_zero nonzero
-  have lt : index < 128 := by
-    by_contra b
-    have h := Nat.ge_two_pow_of_testBit hit
-    exact (not_le_of_gt bound) ((Nat.pow_le_pow_right (by decide) (Nat.le_of_not_gt b)).trans h)
-  exact ⟨⟨index, lt⟩, (mem_vertices bits _).mpr hit⟩
 
 theorem row_count_exact (limit bits : Nat) (bound : bits < 2 ^ 128) :
     rowCount limit bits = min limit (verticesOf bits).card := by
@@ -116,9 +113,6 @@ theorem row_count_exact (limit bits : Nat) (bound : bits < 2 ^ 128) :
     omega
 
 
-theorem columns_correct : ∀ (g : Fin 7) (a : Fin 128),
-    (columnMasks[g.val]!).testBit a.val = a.val.testBit g.val := by
-  decide +kernel
 
 theorem full_mask_test (a : Fin 128) : fullMask.testBit a.val = true :=
   (Nat.testBit_two_pow_sub_one 128 a.val).trans (decide_eq_true a.isLt)
@@ -180,12 +174,12 @@ theorem neighbors_toggle (keep reached : Nat) (a : Fin 128) (g : Fin 7)
   cases side : a.val.testBit g.val with
   | true =>
     have eq : (1 <<< g.val) + flipped g a = a.val := by simpa [side, Nat.add_comm] using h
-    exact Or.inr (by rw [eq, Nat.testBit_and, columns_correct g a, present, side]; rfl)
+    exact Or.inr (by rw [eq, Nat.testBit_and, column_exact g a, present, side]; rfl)
   | false =>
     have eq : flipped g a = a.val + (1 <<< g.val) := by simpa [side] using h
     refine Or.inl ?_
     rw [eq, Nat.add_sub_cancel, Nat.testBit_and, Nat.testBit_xor,
-      full_mask_test a, columns_correct g a, side, present]
+      full_mask_test a, column_exact g a, side, present]
     simp
 
 
@@ -376,19 +370,19 @@ theorem target_bound : ∀ (g : Fin 7) (a : Fin 128),
 theorem target_bit : ∀ (g : Fin 7) (a : Fin 128),
     (a.val + (1 <<< g.val)).testBit g.val = !a.val.testBit g.val := by decide +kernel
 
-theorem erase_columns_correct (g : Fin 7) (rows : Nat) (size : rows < 2 ^ 128)
+theorem erase_column_exact (g : Fin 7) (rows : Nat) (size : rows < 2 ^ 128)
     (a : Fin 128) :
     (eraseColumn g rows).testBit a.val = true ↔
       ∃ b : Fin 128, rows.testBit b.val = true ∧ eraseBit g b.val = a.val := by
   simp only [eraseColumn, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor,
-    Nat.testBit_shiftRight, full_mask_test a, columns_correct g a, Bool.true_xor, Bool.or_eq_true,
+    Nat.testBit_shiftRight, full_mask_test a, column_exact g a, Bool.true_xor, Bool.or_eq_true,
     Bool.and_eq_true, Bool.not_eq_true', erase_source]
   rw [Nat.add_comm (1 <<< g.val)]
   by_cases bitOff : a.val.testBit g.val = false
   · have bound := target_bound g a bitOff
     let lifted : Fin 128 := ⟨a.val + (1 <<< g.val), bound⟩
     have on : (columnMasks[g.val]!).testBit lifted.val = true := by
-      rw [columns_correct, target_bit g a, bitOff]
+      rw [column_exact, target_bit g a, bitOff]
       rfl
     simp only [bitOff, and_true, true_and, show (columnMasks[g.val]!).testBit
         (a.val + (1 <<< g.val)) = true from on]
@@ -408,7 +402,7 @@ theorem erase_columns_correct (g : Fin 7) (rows : Nat) (size : rows < 2 ^ 128)
             by_contra h
             have lower := Nat.ge_two_pow_of_testBit hit
             exact (not_le_of_gt size) ((Nat.pow_le_pow_right (by decide) (by omega)).trans lower)
-      simpa [target_bit g a, bitOn] using columns_correct g ⟨_, bound⟩
+      simpa [target_bit g a, bitOn] using column_exact g ⟨_, bound⟩
     simp only [bitOn, Bool.true_eq_false, and_false, false_or, false_and, exists_false, iff_false]
     exact fun ⟨h₁, h₂⟩ => Bool.noConfusion ((no h₁).symm.trans h₂)
 
@@ -449,11 +443,11 @@ theorem project_fold_sound (keep : Nat) (axes : List (Fin 7)) (rows : Nat)
       rw [ih _ (eraseColumn_bounded g rows bound)]
       constructor
       · rintro ⟨mid, member, endpoint⟩
-        obtain ⟨b, start, eq⟩ := (erase_columns_correct g rows bound mid).mp member
+        obtain ⟨b, start, eq⟩ := (erase_column_exact g rows bound mid).mp member
         exact ⟨b, start, (congrArg (retainFold keep tail) eq).trans endpoint⟩
       · rintro ⟨b, start, endpoint⟩
         let mid : Fin 128 := ⟨eraseBit g b.val, eraseBit_bounded g b⟩
-        exact ⟨mid, (erase_columns_correct g rows bound mid).mpr ⟨b, start, rfl⟩, endpoint⟩
+        exact ⟨mid, (erase_column_exact g rows bound mid).mpr ⟨b, start, rfl⟩, endpoint⟩
 
 theorem retain_fold_exact : ∀ (keep a : Fin 128),
     retainFold keep.val (List.finRange 7) a.val = a.val &&& keep.val := by

@@ -5,7 +5,7 @@
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SevenAxisCutoffSix.seven_axis_cutoff_six; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SevenAxisCertificateBatchE.leafGroup4
    digest: The seven-axis price checks hold over a fixed subcollection of search branches. -/
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCertificatePartition
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCertificateCore
 
 /-! The seven-axis price checks hold over a fixed subcollection of search branches. -/
 

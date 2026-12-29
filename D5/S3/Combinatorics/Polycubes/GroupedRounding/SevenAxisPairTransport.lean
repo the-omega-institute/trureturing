@@ -19,6 +19,9 @@ open GroupedFillTick IntervalRowFiber IntervalGroupedScore MembershipParityFill
 open GroupedRounding.SixAxisAbsolutePairOptima GroupedRounding.OneExceptionOptima
 open GroupedRounding.SixAxisEndpointArithmetic.Certificate
 open SevenPairSelection SevenPairFold SevenRegularPrice
+open SevenPackedGroup (decode)
+open GroupedRounding.SixAxisCutoffSix (ordinaryAxes)
+
 open SevenExactGap.OddAxisRowParityProbe
 set_option maxHeartbeats 300000
 
@@ -159,7 +162,7 @@ private theorem row_pair_cost_exact {m : Nat}
   · simp only [zero, ite_false, oddGridPrice, base, pairData, shiftFor, ← rowA, ← rowB]
     ring
 
-private theorem pair_transport {m : Nat}
+theorem pair_transport {m : Nat}
     (M : Finset (Finset (Fin 7))) (rows : Fin (m+1) → ↥M) (ex : ↥(groups M))
     (masks : List Nat) (ordinary : Fin 128) (axis : Fin 7)
     (axisIn : decode ordinary.val = ordinaryAxes M ex)

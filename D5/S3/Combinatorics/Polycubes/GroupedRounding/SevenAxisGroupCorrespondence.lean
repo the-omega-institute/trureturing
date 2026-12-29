@@ -17,7 +17,8 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCutoffDetails
 open Finset D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open SevenPackedGroup
-open SevenRegularPrice (ordinaryAxes)
+open GroupedRounding.SixAxisCutoffSix (ordinaryAxes)
+open SevenRegularPrice (mem_ordinaryAxes)
 set_option maxHeartbeats 900000
 
 namespace PackedGroupCover
@@ -41,8 +42,8 @@ theorem packed_pattern_eq (M : Finset (Finset (Fin 7))) (packed : Nat)
       have same : b' = a := by
         apply Fin.ext
         have h := congrArg SevenInventoryCoverage.encode eq
-        change SevenInventoryCoverage.encode (SevenInventoryCoverage.decode b'.val) =
-          SevenInventoryCoverage.encode (SevenInventoryCoverage.decode a.val) at h
+        change SevenInventoryCoverage.encode (SevenPackedGroup.decode b'.val) =
+          SevenInventoryCoverage.encode (SevenPackedGroup.decode a.val) at h
         rwa [SevenInventoryCoverage.encode_decode, SevenInventoryCoverage.encode_decode] at h
       exact same ▸ (SevenInventoryCoverage.unpack_contains _ _ bound _).mp hb
   constructor
@@ -81,7 +82,7 @@ theorem ordinary_masks (M : Finset (Finset (Fin 7))) (packed : Nat)
   · ext g
     simpa [decode, axesAt] using bits g
   · ext g
-    simp only [decode, ordinaryAxes, mem_filter, mem_univ, true_and, Nat.testBit_xor, ones]
+    simp only [decode, mem_ordinaryAxes, mem_filter, mem_univ, true_and, Nat.testBit_xor, ones]
     cases h : block.testBit g.val <;> simpa [h] using not_congr (bits g)
 
 end PackedGroupCover

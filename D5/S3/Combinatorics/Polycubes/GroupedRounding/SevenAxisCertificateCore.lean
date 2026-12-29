@@ -615,14 +615,6 @@ def packedEnumerate : Nat → PackedBranch → List Nat
       packedEnumerate fuel (winningBranch branch pivot) ++
         packedEnumerate fuel (losingBranch branch pivot)
 
-def packedShards : Nat → PackedBranch → List PackedBranch
-  | 0, branch => [branch]
-  | depth + 1, branch =>
-    if branch.pending == 0 then [branch] else
-      let pivot := branch.pending.log2
-      packedShards depth (winningBranch branch pivot) ++
-        packedShards depth (losingBranch branch pivot)
-
 def projectedBits (rows keep : Nat) : Nat :=
   (List.range 7).foldl (fun data g =>
     if keep.testBit g then data else

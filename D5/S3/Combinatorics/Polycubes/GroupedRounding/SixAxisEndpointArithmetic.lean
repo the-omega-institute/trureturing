@@ -27,7 +27,7 @@ private def gridTerms (size cap : ℤ) : List ℤ → List ℤ
 private def gridScore (terms : List (List ℤ)) : ℤ :=
   (terms.map fun bound => (bound.min?.getD 0) / 2).max?.getD 0
 
-private def finalCheck (steps r₀ r₁ : ℕ) (size cap₀ cap₁ : ℤ)
+def finalCheck (steps r₀ r₁ : ℕ) (size cap₀ cap₁ : ℤ)
     (realLow realHigh g₀₀ g₀₁ g₁₀ g₁₁ : List ℤ) : Bool :=
   let real₀ := realTerms size r₀ realLow
   let real₁ := realTerms size r₁ realHigh
@@ -44,7 +44,7 @@ private def finalCheck (steps r₀ r₁ : ℕ) (size cap₀ cap₁ : ℤ)
       (xs.zip ys).any fun (x, y) => decide (x ≤ 2 * z₀+1 ∧ y ≤ 2 * z₁+1)) &&
     decide ((steps : ℤ) ∣ (z₁-z₀)) && m₁ - m₀ == 4 * (z₁-z₀)
 
-private def between (steps t first last : ℤ) : ℤ :=
+def between (steps t first last : ℤ) : ℤ :=
   (steps - t) * first + t * last
 
 private theorem blend_le (steps t a b c d : ℤ)
@@ -54,7 +54,7 @@ private theorem blend_le (steps t a b c d : ℤ)
   exact add_le_add (mul_le_mul_of_nonneg_left lo (by omega))
     (mul_le_mul_of_nonneg_left hi h0)
 
-private theorem real_min_from_endpoints (cost : Fin 4 → ℤ) (lo hi : Fin 4 → ℤ)
+theorem real_min_from_endpoints (cost : Fin 4 → ℤ) (lo hi : Fin 4 → ℤ)
     (score₀ score₁ steps t : ℤ) (positive : 0 < steps) (h0 : 0 ≤ t) (h1 : t ≤ steps)
     (align : ∀ i, steps * cost i = between steps t (lo i) (hi i))
     (loScore : ∀ i, score₀ ≤ lo i) (hiScore : ∀ i, score₁ ≤ hi i)
@@ -151,7 +151,7 @@ private theorem min_list_le (f : Fin 4 → ℤ) (i : Fin 4) :
   | some x =>
     exact (List.min?_eq_some_iff.mp h).2 _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
 
-private theorem eq_terms {steps r₀ r₁ : ℕ} (size cap₀ cap₁ : ℤ)
+theorem eq_terms {steps r₀ r₁ : ℕ} (size cap₀ cap₁ : ℤ)
     (realLo realHi : Fin 3 → ℤ) (gridLo gridHi : Fin 2 → Fin 3 → ℤ)
     (ok : finalCheck steps r₀ r₁ size cap₀ cap₁ (List.ofFn realLo) (List.ofFn realHi)
       (List.ofFn (gridLo 0)) (List.ofFn (gridHi 0))
@@ -202,13 +202,13 @@ private theorem eq_terms {steps r₀ r₁ : ℕ} (size cap₀ cap₁ : ℤ)
 private theorem half_shift (a b t : ℤ) : (a + 4 * b * t) / 2 = a / 2 + 2 * b * t := by
   rw [show a + 4 * b * t = a + (2 * b * t) * 2 by ring, Int.add_mul_ediv_right _ _ (by decide)]
 
-private theorem real_affine (size start l n h dl dn dh steps t : ℤ) (i : Fin 4) :
+theorem real_affine (size start l n h dl dn dh steps t : ℤ) (i : Fin 4) :
     steps * realBounds size (start + 4 * t) (l + 4 * dl * t) (n + 4 * dn * t) (h + 4 * dh * t) i =
       between steps t (realBounds size start l n h i)
         (realBounds size (start + 4 * steps) (l + 4 * dl * steps) (n + 4 * dn * steps) (h + 4 * dh * steps) i) := by
   fin_cases i <;> simp [between, realBounds] <;> ring
 
-private theorem grid_affine (size cap l n h dl dn dh steps t : ℤ) (i : Fin 4) :
+theorem grid_affine (size cap l n h dl dn dh steps t : ℤ) (i : Fin 4) :
     steps * gridBounds size (cap + 2 * size * t) (l + 4 * dl * t) (n + 4 * dn * t) (h + 4 * dh * t) i =
       between steps t (gridBounds size cap l n h i)
         (gridBounds size (cap + 2 * size * steps) (l + 4 * dl * steps) (n + 4 * dn * steps) (h + 4 * dh * steps) i) := by
@@ -326,7 +326,7 @@ private theorem minimum_of_selected (lines : List (ℤ × ℤ)) (selected : ℤ 
   exact eval_mono 7 selected y (least y hy) (by decide) (bound selected mem) (bound y hy)
     radius large
 
-private theorem add_radius (r t : ℕ) : (r + 4 * t) / 2 = r / 2 + 2 * t := by omega
+theorem add_radius (r t : ℕ) : (r + 4 * t) / 2 = r / 2 + 2 * t := by omega
 
 private theorem endpoint_gap_constant (steps r : ℕ) (size : ℤ)
     (real : Fin 3 → ℤ × ℤ) (grid : Fin 2 → Fin 3 → ℤ × ℤ)

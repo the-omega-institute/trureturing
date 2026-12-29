@@ -7,17 +7,19 @@
    digest: The packed inventory covers every sorted seven-axis natural threshold family. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCertificateCore
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisMembershipMasks
+
 
 /-! The packed inventory covers every sorted seven-axis natural threshold family. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCutoffDetails
 
 namespace SevenInventoryCoverage
+open SevenPackedGroup (decode column_exact)
+
 open Finset
 open D5.S3.Combinatorics.Polycubes.GroupedRounding.FiveAxisFirstOddComparison.PrefixSearch
 
-def decode (mask : ℕ) : Finset (Fin 7) :=
-  univ.filter fun i => mask.testBit i.val
 
 def prefixCount (mask stop : ℕ) : ℕ :=
   ((List.range stop).filter mask.testBit).length
@@ -160,9 +162,6 @@ theorem full_coverage (wins : Fin 128 → Bool)
       ∀ a : Fin 128, answer.testBit a.val = wins a :=
   packed_covers wins closed 128 _ (by decide) (by decide) (by simp [test_full])
 
-theorem column_exact : ∀ (g : Fin 7) (a : Fin 128),
-    (columnMasks[g.val]!).testBit a.val = a.val.testBit g.val := by
-  decide +kernel
 
 theorem predecessor_shift : ∀ (g : Fin 7) (a : Fin 128),
     (decide ((1 <<< g.val) ≤ a.val) &&

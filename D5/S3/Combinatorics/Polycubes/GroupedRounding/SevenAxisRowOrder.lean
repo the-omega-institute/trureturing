@@ -40,7 +40,7 @@ theorem sequence_mask_exact {n : Nat} (M : Finset (Finset (Fin 7))) (rows : Fin 
     let m : Fin 128 := ⟨mask, row_list_bounded packed bounded _ member⟩
     have same : m.val = (codes i).val := by
       have h := congrArg encode eq
-      change encode (SevenInventoryCoverage.decode m.val) = (codes i).val at h
+      change encode (SevenPackedGroup.decode m.val) = (codes i).val at h
       rwa [SevenInventoryCoverage.encode_decode] at h
     rw [← same]
     exact (unpack_contains _ _ bounded _).mp member
@@ -58,7 +58,7 @@ private theorem membership_as_bits {n : Nat} (M : Finset (Finset (Fin 7))) (rows
     groupMember rows i ⟨mask M axis, mem_image_of_mem _ (mem_univ axis)⟩ =
       (encode (rows i).val).testBit axis.val := by
   have read : axis ∈ decode (encode (rows i).val) ↔ axis ∈ (rows i).val := by
-    change axis ∈ SevenInventoryCoverage.decode _ ↔ _
+    change axis ∈ SevenPackedGroup.decode _ ↔ _
     rw [decode_encode]
   apply Bool.eq_iff_iff.mpr
   simpa [groupMember, mask, (rows i).property, decode] using read.symm

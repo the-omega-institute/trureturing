@@ -13,7 +13,6 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisVaryingPattern
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisRowOrder
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisPairTransport
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisProfileTransfer
-import Batteries.Tactic.OpenPrivate
 
 /-! Six is the least natural uniform physical cutoff for seven bilateral axes. -/
 
@@ -29,18 +28,18 @@ open SevenInventoryCoverage (row_list_bounded exact_sorted_inventory)
 open SevenPackedInventory (inventory_bounded)
 open PackedGroupCover PhysicalPatternVarying SevenEligibilityPhysical SevenProfileLink
 open SevenEligibility (varying_implies_certificate)
-open SevenRegularPrice (decode ordinaryAxes pop_eq_card)
+open SevenRegularPrice (mem_ordinaryAxes pop_eq_card)
+open SevenPackedGroup (decode)
+open GroupedRounding.SixAxisCutoffSix (ordinaryAxes)
 open SevenPairFold (cellKey cellKey_min price_entry_bounded)
 open SevenExactGap (odd_gap_from_prices)
 open SevenExactGap.OddAxisRowParityProbe (oddGridPrice)
-open private pair_transport from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisPairTransport
 
 
 private theorem ordinary_bound (M : Finset (Finset (Fin 7))) (ex : ↥(groups M)) (ordinary : Fin 128)
     (cover : decode ordinary.val = ordinaryAxes M ex) : popFast ordinary.val ≤ 6 := by
   obtain ⟨g, _, hg⟩ := mem_image.mp ex.property
-  have notIn : g ∉ ordinaryAxes M ex := by simp [ordinaryAxes, hg]
+  have notIn : g ∉ ordinaryAxes M ex := by simp [mem_ordinaryAxes, hg]
   have less : (ordinaryAxes M ex).card < (univ : Finset (Fin 7)).card :=
     card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨subset_univ _, fun e => notIn (e ▸ mem_univ g)⟩)
   rw [pop_eq_card, cover]
