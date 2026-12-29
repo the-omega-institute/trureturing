@@ -7,7 +7,7 @@ internal sealed class HiddenQueueScheduleDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/ObserverMemory/Dynamics/HiddenQueueSchedule.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For a fixed finite hidden-queue schedule, classify which initial states and truth tables give the same complete final state. Binary recovery is governed by the two visit parities and, for sparse initial queues, the number of nonzero visits.",
+        "With a fixed visit list and the same initial rows and frames, classify which initial queues and truth tables give the same complete final state. Binary recovery is governed by the two visit parities and, for sparse initial queues, the number of nonzero visits.",
         H("Hidden-queue fibers for arbitrary finite schedules"),
         Blocks(
             Describe.Lean(DescribeId.Create("finite-schedule-compatibility"),
