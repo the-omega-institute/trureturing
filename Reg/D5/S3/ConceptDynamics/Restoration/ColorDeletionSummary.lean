@@ -105,15 +105,18 @@ private abbrev arena : Arena where
   signature := sig
   Law R :=
     ∀ {X : Type u} {Y : Type v} {g : X → Y} [Fintype X] [DecidableEq X] [DecidableEq Y]
-      (_ : Caps g) (_ : Fintype.card X = 5) (z : X → Y) (k : ℕ),
+      (_ : Fintype.card X = 5) (_ : ∀ v, (fiber g v).card ≤ 1) (z : X → Y) (k : ℕ),
       (∀ j v, answer g z j v = none) ∧
       (AfterBudget g z k ↔ 1 ≤ R.readout () () k) ∧ (BeforeBudget g z k ↔ 1 ≤ k)
 
 private theorem bad : ¬ arena.{u,v}.Law erased := by
   intro h
   have size : Fintype.card Position.{u} = 5 := by simp
-  have feasible := (small_budgets model_caps.{u,v} size color 1).2.1.mpr le_rfl
-  have impossible := (h model_caps.{u,v} size color 1).2.1.mp feasible
+  have small : ∀ v, (fiber color.{u,v} v).card ≤ 1 := by
+    unfold fiber
+    decide
+  have feasible := (small_budgets size small color 1).2.1.mpr le_rfl
+  have impossible := (h size small color 1).2.1.mp feasible
   change 1 ≤ 0 at impossible
   exact (by decide : ¬ 1 ≤ (0 : ℕ)) impossible
 

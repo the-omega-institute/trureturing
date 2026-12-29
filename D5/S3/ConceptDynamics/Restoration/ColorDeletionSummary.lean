@@ -378,11 +378,18 @@ theorem summary_budgets (h : Caps g) (z : X → Y) (k : ℕ) :
 
 /-- At size five every legal pair has an ambiguous answer. Each timing model has
 exactly the budgets containing at least one message. -/
-theorem small_budgets (h : Caps g) (hn : Fintype.card X = 5) (z : X → Y) (k : ℕ) :
+theorem small_budgets (hn : Fintype.card X = 5) (h : ∀ v, (fiber g v).card ≤ 1)
+    (z : X → Y) (k : ℕ) :
     (∀ j v, answer g z j v = none) ∧
     (AfterBudget g z k ↔ 1 ≤ k) ∧ (BeforeBudget g z k ↔ 1 ≤ k) := by
   have nonempty : Nonempty X := Fintype.card_pos_iff.mp (by omega)
-  have ha := one_message_at_five h hn z
+  have caps : Caps g := by
+    refine ⟨fun v => by have := h v; omega, fun v r _ => ?_⟩
+    have hUnion := card_union_le (fiber g v) (fiber g r)
+    have hv := h v
+    have hr := h r
+    omega
+  have ha := one_message_at_five caps hn z
   have hz := @no_zero_budget X Y g nonempty z
   refine ⟨ha, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · intro hk
