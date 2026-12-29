@@ -13,3 +13,5 @@ D5 和 Reg 从本仓钉定的 OmegaMath release 导入数学模块。Lake 解析
 CI 读取 Lean 导入图，拒绝只为选择后端而引入 Omega 的模块。对于仅私下导入 Omega 数学库、其余依赖均不经过 Omega 的声明模块，CI 用官方依赖试编译，核对本地声明、证明项、公开注册和匿名算例。公开转出的 Omega 导入属于下游接口。
 
 在本仓编译实际使用的 D5 或 Reg 目标，使用 `make lean LEAN_TARGETS="D5.S0.Computability.GuardedWall"`。针对某个 D5 声明核对公理和库来源时，使用 `make lean-report-scoped LEAN_TARGETS="D5.S0.Computability.GuardedWall"`，按所选后端解读报告。[冻结状态与发布口径](../docs/develop/spec/golden-ledger-repo-spec.md#omega-claim-fidelity)
+
+OmegaMath owns the Omega sources. This repository consumes the pinned release.
