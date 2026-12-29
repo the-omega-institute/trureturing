@@ -13,7 +13,8 @@ namespace D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen
 
 namespace ShortMove.FarProfile
 
-structure Data where
+/-- Two-move payoffs and the first crossing of `b` in strides of `d = c - b`. -/
+private structure Data where
   a : Nat
   b : Nat
   d : Nat
@@ -28,13 +29,13 @@ structure Data where
   game : AvA (fun s => s ∈ [a,b]) A B
   schedule : ∀ r, r < b → MiddleRange.Cross b d r (index r) (residual r)
 
-def P (data : Data) (k r : Nat) : Nat :=
+private def P (data : Data) (k r : Nat) : Nat :=
   if r < data.b then
     (MiddleRange.first data.b data.d (FarArithmetic.U data.a)
       (FarArithmetic.V data.a) data.index data.residual k r).toNat
   else data.A r
 
-def Q (data : Data) (k r : Nat) : Nat :=
+private def Q (data : Data) (k r : Nat) : Nat :=
   if r < data.b then
     MiddleRange.second (FarArithmetic.U data.a) (FarArithmetic.V data.a)
       data.index data.residual k r
@@ -42,13 +43,13 @@ def Q (data : Data) (k r : Nat) : Nat :=
 
 variable (data : Data)
 
-theorem P_low {k r : Nat} (below : r < data.b) :
+private theorem P_low {k r : Nat} (below : r < data.b) :
     (P data k r : Int) = MiddleRange.first data.b data.d
       (FarArithmetic.U data.a) (FarArithmetic.V data.a) data.index data.residual k r := by
   simp only [P, below, ↓reduceIte]
   exact Int.toNat_of_nonneg (MiddleRange.first_nonnegative _ _ _ _ _ _ _ _)
 
-theorem zero (r : Nat) : P data 0 r = data.A r ∧ Q data 0 r = data.B r := by
+private theorem zero (r : Nat) : P data 0 r = data.A r ∧ Q data 0 r = data.B r := by
   by_cases below : r < data.b
   · have crossing := data.schedule r below
     have old := TwoMoveBridge.below_bridge data.game data.positive (by have := data.far; omega) r below
@@ -56,7 +57,7 @@ theorem zero (r : Nat) : P data 0 r = data.A r ∧ Q data 0 r = data.B r := by
     simp [P, Q, below, MiddleRange.first, MiddleRange.second, unavailable, old]
   · simp [P, Q, below]
 
-theorem pareto (k r : Nat) : data.A r ≤ P data k r ∧ Q data k r ≤ data.B r := by
+private theorem pareto (k r : Nat) : data.A r ≤ P data k r ∧ Q data k r ≤ data.B r := by
   by_cases below : r < data.b
   · have old := TwoMoveBridge.below_bridge data.game data.positive (by have := data.far; omega) r below
     have first := P_low data (k := k) below
@@ -73,7 +74,7 @@ theorem pareto (k r : Nat) : data.A r ≤ P data k r ∧ Q data k r ≤ data.B r
       omega
   · simp [P, Q, below]
 
-theorem bounds (k r : Nat) : P data k r ≤ r ∧ 0 ≤ Q data k r := by
+private theorem bounds (k r : Nat) : P data k r ≤ r ∧ 0 ≤ Q data k r := by
   by_cases below : r < data.b
   · have crossing := data.schedule r below
     have identity := FarArithmetic.forced_identity data.a r
@@ -91,7 +92,7 @@ theorem bounds (k r : Nat) : P data k r ≤ r ∧ 0 ≤ Q data k r := by
     simp only [P, below, ↓reduceIte]
     omega
 
-theorem monotone {k next r : Nat} (ordered : k ≤ next) :
+private theorem monotone {k next r : Nat} (ordered : k ≤ next) :
     P data k r ≤ P data next r ∧ Q data next r ≤ Q data k r := by
   by_cases below : r < data.b
   · have first := P_low data (k := k) below
@@ -114,7 +115,7 @@ theorem monotone {k next r : Nat} (ordered : k ≤ next) :
         omega
   · simp [P, Q, below]
 
-theorem even_small (k r s : Nat) (member : s ∈ [data.a,data.b]) (legal : s ≤ r) :
+private theorem even_small (k r s : Nat) (member : s ∈ [data.a,data.b]) (legal : s ≤ r) :
     s + Q data (k+1) (r-s) ≤ P data (k+1) r ∧
     Q data (k+1) r ≤ P data (k+1) (r-s) := by
   have parent := pareto data (k+1) r
@@ -124,11 +125,11 @@ theorem even_small (k r s : Nat) (member : s ∈ [data.a,data.b]) (legal : s ≤
     (by have := data.far; omega) s ⟨member, legal⟩
   omega
 
-theorem c_candidate (k r : Nat) :
+private theorem c_candidate (k r : Nat) :
     P data k r ≤ P data (k+1) r ∧ Q data (k+1) r ≤ Q data k r :=
   monotone data (by omega)
 
-theorem selected (k r : Nat) (below : r < data.b) :
+private theorem selected (k r : Nat) (below : r < data.b) :
     (P data k r = FarArithmetic.U data.a r ∧ Q data k r = FarArithmetic.V data.a r) ∨
     (data.index r ≤ k ∧
       (P data k r : Int) = MiddleRange.crossedFirst data.b data.d
@@ -149,7 +150,7 @@ theorem selected (k r : Nat) (below : r < data.b) :
   · left; constructor <;> omega
   · right; exact ⟨crossed.1, by omega, crossed.2.2⟩
 
-theorem odd_b_low (k r : Nat) (below : r+data.d < data.b) :
+private theorem odd_b_low (k r : Nat) (below : r+data.d < data.b) :
     P data k r ≤ P data k (r+data.d) ∧
     Q data k (r+data.d) ≤ Q data k r + data.d := by
   have first := P_low data (k := k) (r := r) (by omega)
@@ -160,17 +161,17 @@ theorem odd_b_low (k r : Nat) (below : r+data.d < data.b) :
   simp only [Q, show r < data.b by omega, below, ↓reduceIte]
   omega
 
-theorem unchanged_unless_crossing (k r : Nat) (notNew : data.index r ≠ k+1) :
+private theorem unchanged_unless_crossing (k r : Nat) (notNew : data.index r ≠ k+1) :
     P data (k+1) r = P data k r ∧ Q data (k+1) r = Q data k r := by
   have same : (data.index r ≤ k+1) = (data.index r ≤ k) := propext (by omega)
   simp only [P, Q, MiddleRange.first, MiddleRange.second, same]
   exact ⟨trivial, trivial⟩
 
-theorem high (k r : Nat) (above : data.b ≤ r) :
+private theorem high (k r : Nat) (above : data.b ≤ r) :
     P data k r = data.A r ∧ Q data k r = data.B r := by
   simp [P, Q, show ¬ r < data.b by omega]
 
-theorem odd_crossover (k r s : Nat) (member : s ∈ [data.a,data.b])
+private theorem odd_crossover (k r s : Nat) (member : s ∈ [data.a,data.b])
     (wrap : r < s) (_range : r < data.b+data.d) :
     P data k r ≤ P data k (r+data.b+data.d-s) ∧
     s + Q data k (r+data.b+data.d-s) ≤ data.b+data.d+Q data k r := by
@@ -203,7 +204,7 @@ theorem odd_crossover (k r s : Nat) (member : s ∈ [data.a,data.b])
       rw [eq]
       omega
 
-theorem even_b_low (k r : Nat) (below : r+data.d < data.b) :
+private theorem even_b_low (k r : Nat) (below : r+data.d < data.b) :
     (P data k (r+data.d) : Int)-data.d ≤ P data (k+1) r ∧
     Q data (k+1) r ≤ Q data k (r+data.d) := by
   have positive : 0 < data.d := by have := data.positive; have := data.stride; omega
@@ -228,7 +229,7 @@ theorem even_b_low (k r : Nat) (below : r+data.d < data.b) :
   · simp only [active, ↓reduceIte] at parent child ⊢
     omega
 
-theorem even_b_high (k r : Nat) (below : r < data.b) (above : data.b ≤ r+data.d) :
+private theorem even_b_high (k r : Nat) (below : r < data.b) (above : data.b ≤ r+data.d) :
     (P data k (r+data.d) : Int)-data.d ≤ P data (k+1) r ∧
     Q data (k+1) r ≤ Q data k (r+data.d) := by
   have positive : 0 < data.d := by have := data.positive; have := data.stride; omega
@@ -250,7 +251,7 @@ theorem even_b_high (k r : Nat) (below : r < data.b) (above : data.b ≤ r+data.
     (FarArithmetic.U data.a (r+data.d-data.b))
   omega
 
-theorem even_b (k r : Nat) (below : r < data.b) :
+private theorem even_b (k r : Nat) (below : r < data.b) :
     (data.b + (P data k (r+data.d) : Int))-(data.b+data.d) ≤ P data (k+1) r ∧
     Q data (k+1) r ≤ Q data k (r+data.d) := by
   by_cases above : data.b ≤ r+data.d
@@ -263,7 +264,7 @@ end ShortMove.FarProfile
 
 namespace ShortMove.FarProfile
 
-theorem even_a (data : Data) (k r : Nat) (wrap : r < data.a) :
+private theorem even_a (data : Data) (k r : Nat) (wrap : r < data.a) :
     (data.a + (P data k (r+data.b+data.d-data.a) : Int))-(data.b+data.d) ≤
       P data (k+1) r ∧
     Q data (k+1) r ≤ Q data k (r+data.b+data.d-data.a) := by
@@ -294,7 +295,7 @@ theorem even_a (data : Data) (k r : Nat) (wrap : r < data.a) :
   have child := high data k (data.b+v) (by omega)
   omega
 
-theorem attains (data : Data) (k r : Nat) :
+private theorem attains (data : Data) (k r : Nat) :
     (P data (k+1) r = P data k r ∧ Q data (k+1) r = Q data k r) ∨
     (r < data.b ∧
       (P data (k+1) r : Int) = (data.b + (P data k (r+data.d) : Int))-(data.b+data.d) ∧
@@ -352,7 +353,9 @@ end ShortMove.FarProfile
 
 namespace ShortMove
 
-theorem far_middle_agreement {a b d : Nat} (ha : 0 < a) (far : 2*a < b)
+/-- First-crossing profiles give score agreement for `[a,b,b+d]` when
+`2*a < b` and `a ≤ d < b`. -/
+private theorem far_middle_agreement {a b d : Nat} (ha : 0 < a) (far : 2*a < b)
     (stride : a ≤ d) (short : d < b) (h : Nat) :
     scoreAt [a,b,b+d] h = Margin (firstAt [a,b,b+d]) (secondAt [a,b,b+d]) h := by
   have positive (s : Nat) (hs : s ∈ [a,b]) : 0 < s := by
@@ -431,6 +434,12 @@ private theorem score_agreement (a b c : Nat) (ha : 0 < a) (hab : a < b) (hbc : 
       exact Eq.mp (congrArg claim equation) checked
 
 
+/-- Conjecture 16 of Bhagat, Kulkarni, Larsson, and Murali. For positive moves
+`a < b < c` with `b ≤ 2*a` or `a+b ≤ c`, the zero-sum score equals the mover's
+antagonistic payoff minus the opponent's at every heap.
+
+The block induction follows [AlyciaBHZ's hand proof](https://github.com/the-omega-institute/trureturing-research/issues/331).
+-/
 theorem conjecture16 (small middle large : Nat)
     (positive : 0 < small) (ordered : small < middle) (ordered' : middle < large)
     (condition : middle ≤ 2 * small ∨ large ≥ middle + small) (heap : Nat) :

@@ -8,7 +8,7 @@ internal sealed class SubtractionGameRecurrenceDocument : IScribeDocumentDefinit
         "The separate score and payoff recurrences describe the same legal moves.",
         H("Score and payoff recurrences"),
         Blocks(Describe.Lean(DescribeId.Create("actual-score"),
-            DeclarationHandle.Create("D5/S3/Combinatorics/Games/SubtractionGameRecurrence.ShortMove.actual_score"),
+            DeclarationHandle.Create("D5/S3/Combinatorics/Games/SubtractionGameRecurrence.actual_score"),
             H("The score evaluator satisfies the zero-sum recurrence"),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(

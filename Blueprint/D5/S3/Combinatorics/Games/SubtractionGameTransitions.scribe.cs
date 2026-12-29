@@ -9,7 +9,7 @@ internal sealed class SubtractionGameTransitionsDocument : IScribeDocumentDefini
         H("Transitions between largest-move blocks"),
         Blocks(Describe.Lean(DescribeId.Create("large-move-agreement"),
             DeclarationHandle.Create(
-                "D5/S3/Combinatorics/Games/SubtractionGameTransitions.ShortMove.LargeMove.all_heaps"),
+                "D5/S3/Combinatorics/Games/SubtractionGameTransitions.all_heaps"),
             H("Agreement when the largest move is at least twice the middle move"),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(

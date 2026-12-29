@@ -13,9 +13,12 @@ namespace D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen
 
 namespace ShortMove
 
+/-- A legal move belongs to `S` and removes at most the current heap. -/
 def Legal (S : Nat → Prop) (h s : Nat) : Prop :=
   S s ∧ s ≤ h
 
+/-- Antagonistic play maximizes the mover's payoff `A`, breaking ties by minimizing
+the opponent's payoff `B`. -/
 structure AvA (S : Nat → Prop) (A B : Nat → Nat) : Prop where
   terminal : ∀ h, (¬ ∃ s, Legal S h s) → A h = 0 ∧ B h = 0
   selected : ∀ h, (∃ s, Legal S h s) →
@@ -23,6 +26,8 @@ structure AvA (S : Nat → Prop) (A B : Nat → Nat) : Prop where
   preferred : ∀ h s, Legal S h s →
     s + B (h-s) ≤ A h ∧ (s + B (h-s) = A h → B h ≤ A (h-s))
 
+/-- The zero-sum score is zero at a terminal heap and otherwise maximizes the move size
+minus the continuation score. -/
 structure Score (S : Nat → Prop) (z : Nat → Int) : Prop where
   terminal : ∀ h, (¬ ∃ s, Legal S h s) → z h = 0
   selected : ∀ h, (∃ s, Legal S h s) →
@@ -44,6 +49,8 @@ theorem total_payoff {S A B} (positive : ∀ s, S s → 0 < s)
     · obtain ⟨hA, hB⟩ := game.terminal h available
       omega
 
+/-- The payoff difference equals the zero-sum score when no legal move can improve it
+against the continuation payoffs. -/
 theorem margin_eq_score {S A B z} (positive : ∀ s, S s → 0 < s)
     (game : AvA S A B) (score : Score S z)
     (margin_best : ∀ h s, Legal S h s →
@@ -82,7 +89,7 @@ def Band (S : Nat → Prop) (M : Nat) (A B : Nat → Nat) (h : Nat) : Prop :=
     (2*t+M ≤ h → A h = t+M ∧ t ≤ B h ∧
       ∀ s, S s → 2*t+M+s ≤ h → t+s ≤ B h)
 
-theorem phase (h M : Nat) (positive : 0 < M) :
+private theorem phase (h M : Nat) (positive : 0 < M) :
     ∃ t, M ∣ t ∧ 2*t ≤ h ∧ h < 2*t+2*M := by
   refine ⟨M * (h / (2*M)), ⟨h / (2*M), rfl⟩, ?_, ?_⟩
   all_goals
@@ -91,7 +98,7 @@ theorem phase (h M : Nat) (positive : 0 < M) :
     have hmod := Nat.mod_lt h (by omega : 0 < 2*M)
     omega
 
-theorem strict_improvement_same_second {S M A B x y s}
+private theorem strict_improvement_same_second {S M A B x y s}
     (positive : 0 < M) (step_pos : 0 < s) (step_le : s ≤ M) (member : S s)
     (offset : y = x + (M-s)) (xBand : Band S M A B x) (yBand : Band S M A B y)
     (total_y : A y + B y ≤ y) (improved : M+B x < s+B y) :
@@ -117,7 +124,7 @@ theorem strict_improvement_same_second {S M A B x y s}
       have bx' := bxLower s member (by omega)
       omega
 
-theorem anchored_step {S M A B h}
+private theorem anchored_step {S M A B h}
     (game : AvA S A B) (at_least : M ≤ h) (largest : S M)
     (lower_second : ∀ s, S s → A (h-M) ≤ A (h-s))
     (strict_case : ∀ s, S s → M+B (h-M) < s+B (h-s) →
@@ -150,7 +157,7 @@ namespace ShortMove
 def MonotoneShifts (S : Nat → Prop) (M : Nat) (A B : Nat → Nat) (h : Nat) : Prop :=
   ∀ s, S s → M-s ≤ h → A (h-(M-s)) ≤ A h ∧ B (h-(M-s)) ≤ B h
 
-theorem base_zero_invariants {S M A B} (game : AvA S A B) (largest : S M)
+private theorem base_zero_invariants {S M A B} (game : AvA S A B) (largest : S M)
     (bounds : ∀ s, S s → 0 < s ∧ s ≤ M)
     (short_second : ∀ n, n < M → B n = 0) (h : Nat) :
     Band S M A B h ∧ MonotoneShifts S M A B h ∧
@@ -275,7 +282,7 @@ theorem base_zero_invariants {S M A B} (game : AvA S A B) (largest : S M)
       rw [child_eq_M] at child_co_M
       omega
 
-theorem base_zero_agreement {S M A B z} (game : AvA S A B) (score : Score S z)
+private theorem base_zero_agreement {S M A B z} (game : AvA S A B) (score : Score S z)
     (largest : S M) (bounds : ∀ s, S s → 0 < s ∧ s ≤ M)
     (base : ∀ n, n < M → B n = 0) :
     ∀ h, z h = Margin A B h :=
@@ -301,17 +308,11 @@ theorem short_move_invariants {S M A B} (game : AvA S A B) (largest : S M)
     omega
   · exact (game.terminal n available).2
 
-theorem short_move_agreement {S M A B z} (game : AvA S A B) (score : Score S z)
-    (largest : S M) (bounds : ∀ s, S s → 0 < s ∧ s ≤ M ∧ M ≤ 2*s) :
-    ∀ h, z h = Margin A B h :=
-  margin_eq_score (fun s hs => (bounds s hs).1) game score
-    (fun h => (short_move_invariants game largest bounds h).2.2.1)
-
 end ShortMove
 
 namespace OutcomeBridge
 open D5.S0.Certificates.SelfInterestConventionDeviationGain
-theorem outcome_avA (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
+private theorem outcome_avA (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
     ShortMove.AvA (fun step => step ∈ moves)
       (fun heap => (outcome moves AvA heap).1)
       (fun heap => (outcome moves AvA heap).2) := by
@@ -341,27 +342,27 @@ namespace ShortMove
 
 variable {α : Type u}
 
-def table (step : Array α → Nat → α) (n : Nat) : Array α :=
+private def table (step : Array α → Nat → α) (n : Nat) : Array α :=
   (List.range n).foldl
     (fun values i => values.push (step values i))
     (List.toArray ([] : List α))
 
-def value (step : Array α → Nat → α) (terminal : α) (n : Nat) : α :=
+private def value (step : Array α → Nat → α) (terminal : α) (n : Nat) : α :=
   ((table step (n + 1))[n]?).getD terminal
 
-theorem table_succ (step : Array α → Nat → α) (n : Nat) :
+private theorem table_succ (step : Array α → Nat → α) (n : Nat) :
     table step (n + 1) = (table step n).push (step (table step n) n) := by
   simp only [table, List.range_succ, List.foldl_append,
     List.foldl_cons, List.foldl_nil]
 
-theorem table_size (step : Array α → Nat → α) (n : Nat) :
+private theorem table_size (step : Array α → Nat → α) (n : Nat) :
     (table step n).size = n := by
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [table_succ, Array.size_push, ih]
 
-theorem table_prefix (step : Array α → Nat → α) (terminal : α)
+private theorem table_prefix (step : Array α → Nat → α) (terminal : α)
     (n k : Nat) (hk : k < n) :
     ((table step n)[k]?).getD terminal = value step terminal k := by
   induction n with
@@ -378,7 +379,7 @@ theorem table_prefix (step : Array α → Nat → α) (terminal : α)
       subst k
       rfl
 
-theorem value_step (step : Array α → Nat → α) (terminal : α) (n : Nat) :
+private theorem value_step (step : Array α → Nat → α) (terminal : α) (n : Nat) :
     value step terminal n = step (table step n) n := by
   unfold value
   rw [table_succ]
@@ -388,10 +389,10 @@ end ShortMove
 
 namespace ShortMove
 
-def legalMoves (moves : List Nat) (heap : Nat) : List Nat :=
+private def legalMoves (moves : List Nat) (heap : Nat) : List Nat :=
   moves.filter (fun step => decide (0 < step ∧ step ≤ heap))
 
-def scoreFinish : List Int → Int
+private def scoreFinish : List Int → Int
   | [] => 0
   | first :: rest => rest.foldl max first
 
@@ -423,20 +424,24 @@ private theorem scoreFinish_spec {scores : List Int} (nonempty : scores ≠ []) 
   | nil => exact False.elim (nonempty rfl)
   | cons first rest => exact scoreFold first rest
 
-def scoreStep (moves : List Nat) (values : Array Int) (heap : Nat) : Int :=
+private def scoreStep (moves : List Nat) (values : Array Int) (heap : Nat) : Int :=
   scoreFinish ((legalMoves moves heap).map
     (fun (step : Nat) => (step : Int) - ((values[heap-step]?).getD 0)))
 
+/-- The zero-sum score computed by filling the score table in increasing heap order. -/
 def scoreAt (moves : List Nat) (heap : Nat) : Int := value (scoreStep moves) 0 heap
 
-abbrev Dev := D5.S0.Certificates.SelfInterestConventionDeviationGain.AvA
+private abbrev Dev := D5.S0.Certificates.SelfInterestConventionDeviationGain.AvA
 
+/-- The mover's payoff under antagonistic play. -/
 def firstAt (moves : List Nat) (heap : Nat) : Nat :=
   (D5.S0.Certificates.SelfInterestConventionDeviationGain.outcome moves Dev heap).1
 
+/-- The opponent's payoff under antagonistic play. -/
 def secondAt (moves : List Nat) (heap : Nat) : Nat :=
   (D5.S0.Certificates.SelfInterestConventionDeviationGain.outcome moves Dev heap).2
 
+/-- For positive moves, the outcome evaluator satisfies the antagonistic payoff recurrence. -/
 theorem actual_avA (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
     AvA (fun step => step ∈ moves) (firstAt moves) (secondAt moves) :=
   OutcomeBridge.outcome_avA moves positive
@@ -448,7 +453,7 @@ private theorem mem_legal {moves heap step} (positive : ∀ other ∈ moves, 0 <
   exact ⟨fun member => ⟨member.1, member.2.2⟩,
     fun member => ⟨member.1, positive step member.1, member.2⟩⟩
 
-theorem scoreAt_step (moves : List Nat) (heap : Nat) :
+private theorem scoreAt_step (moves : List Nat) (heap : Nat) :
     scoreAt moves heap = scoreFinish ((legalMoves moves heap).map
       (fun (step : Nat) => (step : Int) - scoreAt moves (heap-step))) := by
   unfold scoreAt
@@ -462,6 +467,7 @@ theorem scoreAt_step (moves : List Nat) (heap : Nat) :
     (step : Int) - value (scoreStep moves) 0 (heap-step)
   rw [table_prefix (scoreStep moves) 0 heap (heap-step) (by omega)]
 
+/-- For positive moves, the score table satisfies the zero-sum recurrence. -/
 theorem actual_score (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
     Score (fun step => step ∈ moves) (scoreAt moves) := by
   have choices (heap : Nat) (available : ∃ step, Legal (fun step => step ∈ moves) heap step) :
@@ -502,7 +508,7 @@ theorem actual_score (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step
 end ShortMove
 namespace ShortMove
 
-theorem three_move_zero_base {a b c : Nat} {A B : Nat → Nat}
+private theorem three_move_zero_base {a b c : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b,c]) A B)
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hba : b ≤ 2*a) (hca : c ≤ a+b) :
@@ -536,6 +542,8 @@ theorem three_move_zero_base {a b c : Nat} {A B : Nat → Nat}
   · rw [second, child_b.1]
   · omega
 
+/-- Score agreement when the middle move is at most twice the smallest and the largest
+move is at most the sum of the two smaller moves. -/
 theorem three_move_sum_bound_agreement {a b c : Nat}
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hba : b ≤ 2*a) (hca : c ≤ a+b) :

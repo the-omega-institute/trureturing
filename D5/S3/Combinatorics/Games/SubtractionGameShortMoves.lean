@@ -13,7 +13,10 @@ namespace D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen
 
 namespace FarArithmetic
 
+/-- The mover's payoff when the only move removes `a` stones from a heap of size `r`. -/
 def U (a r : Nat) : Nat := a * ((r / a + 1) / 2)
+
+/-- The opponent's payoff in the same one-move game. -/
 def V (a r : Nat) : Nat := a * (r / a / 2)
 
 theorem forced_identity (a r : Nat) : U a r + V a r + r % a = r := by
@@ -22,7 +25,7 @@ theorem forced_identity (a r : Nat) : U a r + V a r + r % a = r := by
   rw [← Nat.mul_add, split]
   exact Nat.div_add_mod r a
 
-theorem multiple_gap {a left right : Nat} (strict : a * left < a * right) :
+private theorem multiple_gap {a left right : Nat} (strict : a * left < a * right) :
     a * left + a ≤ a * right := by
   have coefficients : left < right := by
     by_cases ordered : left < right
@@ -32,13 +35,15 @@ theorem multiple_gap {a left right : Nat} (strict : a * left < a * right) :
   have bound := Nat.mul_le_mul_left a coefficients
   simpa [Nat.mul_add] using bound
 
-theorem candidate_difference {a b r j d w : Nat} (crossing : r + j * d = b + w) :
+private theorem candidate_difference {a b r j d w : Nat} (crossing : r + j * d = b + w) :
     (b : Int) + (V a w : Int) - (j * d : Nat) - (U a r : Int) =
       (V a r : Int) - (U a w : Int) + (r % a : Nat) - (w % a : Nat) := by
   have identity_r := forced_identity a r
   have identity_w := forced_identity a w
   omega
 
+/-- The original and crossed payoff pairs are comparable by maximizing the first
+coordinate and minimizing the second. -/
 theorem candidates_comparable {a b r j d w : Nat} (positive : 0 < a)
     (crossing : r + j * d = b + w) :
     ((U a r : Int) ≤ (b : Int) + (V a w : Int) - (j * d : Nat) ∧
@@ -69,7 +74,7 @@ theorem U_monotone {a r s : Nat} (ordered : r ≤ s) : U a r ≤ U a s := by
 theorem V_monotone {a r s : Nat} (ordered : r ≤ s) : V a r ≤ V a s := by
   exact Nat.mul_le_mul_left a (Nat.div_le_div_right (Nat.div_le_div_right ordered))
 
-theorem scaled_half_stride {a r d : Nat} (positive : 0 < a) (stride : a ≤ d)
+private theorem scaled_half_stride {a r d : Nat} (positive : 0 < a) (stride : a ≤ d)
     (offset : Nat) :
     a * (((r + d) / a + offset) / 2) ≤ a * ((r / a + offset) / 2) + d := by
   have quotient_positive : 1 ≤ d / a :=
@@ -105,7 +110,7 @@ private theorem terminal {a b n : Nat} {A B : Nat → Nat}
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hs
   rcases hs with rfl | rfl <;> omega
 
-theorem below_recursion {a b n : Nat} {A B : Nat → Nat}
+private theorem below_recursion {a b n : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b]) A B) (han : a ≤ n) (hnb : n < b) :
     A n = a + B (n-a) ∧ B n = A (n-a) := by
   obtain ⟨s, ⟨hs, hle⟩, first, second⟩ := game.selected n ⟨a, by simp [Legal, han]⟩
@@ -114,7 +119,7 @@ theorem below_recursion {a b n : Nat} {A B : Nat → Nat}
   · exact ⟨first, second⟩
   · omega
 
-theorem below_bounds {a b : Nat} {A B : Nat → Nat}
+private theorem below_bounds {a b : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b]) A B) (ha : 0 < a) (hab : a ≤ b) :
     ∀ n, n < b → B n ≤ A n ∧ A n ≤ B n+a ∧ A n+B n ≤ n := by
   intro n
@@ -148,7 +153,7 @@ private theorem big_of_stride {a b : Nat} {A B : Nat → Nat}
   · subst s
     simpa only [Nat.add_sub_cancel] using And.intro first second
 
-theorem stride_bounds {a b : Nat} {A B : Nat → Nat}
+private theorem stride_bounds {a b : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b]) A B) (ha : 0 < a) (hfar : 2*a ≤ b) :
     ∀ n, A n ≤ A (n+(b-a)) ∧ A (n+(b-a)) ≤ A n+(b-a) ∧
       B n ≤ B (n+(b-a)) ∧ B (n+(b-a)) ≤ B n+(b-a) := by
@@ -184,7 +189,7 @@ theorem stride_bounds {a b : Nat} {A B : Nat → Nat}
         rw [show n-b+(b-a) = n-a by omega] at hj
         omega
 
-theorem large_recursion {a b n : Nat} {A B : Nat → Nat}
+private theorem large_recursion {a b n : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b]) A B) (ha : 0 < a)
     (hfar : 2*a ≤ b) (hbn : b ≤ n) :
     A n = b+B (n-b) ∧ B n = A (n-b) := by
@@ -192,7 +197,7 @@ theorem large_recursion {a b n : Nat} {A B : Nat → Nat}
     (stride_bounds game ha hfar (n-b))
   simpa only [Nat.sub_add_cancel hbn] using result
 
-theorem b_attains_both_extrema {a b n : Nat} {A B : Nat → Nat}
+private theorem b_attains_both_extrema {a b n : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b]) A B) (ha : 0 < a)
     (hfar : 2*a ≤ b) (hbn : b ≤ n) :
     Legal (fun s => s ∈ [a,b]) n b ∧
@@ -214,7 +219,7 @@ end ShortMove.FarTwoMove
 
 namespace ShortMove.TwoMoveBridge
 
-theorem U_add_a {a r : Nat} (positive : 0 < a) :
+private theorem U_add_a {a r : Nat} (positive : 0 < a) :
     FarArithmetic.U a (r+a) = a + FarArithmetic.V a r := by
   unfold FarArithmetic.U FarArithmetic.V
   rw [Nat.add_div_right r positive]
@@ -296,6 +301,8 @@ theorem second_minimal {a b n : Nat} {A B : Nat → Nat}
     · exact Nat.le_of_eq (FarTwoMove.below_recursion game allowed (by omega)).2
     · omega
 
+/-- With two positive moves, the zero-sum score equals the difference of the
+antagonistic payoffs at every heap. -/
 theorem score_agreement {a b : Nat} {A B : Nat → Nat} {z : Nat → Int}
     (game : AvA (fun s => s ∈ [a,b]) A B)
     (score : Score (fun s => s ∈ [a,b]) z) (positive : 0 < a)
@@ -309,7 +316,7 @@ theorem score_agreement {a b : Nat} {A B : Nat → Nat} {z : Nat → Int}
   unfold Margin
   omega
 
-theorem score_bounds {a b : Nat} {z : Nat → Int}
+private theorem score_bounds {a b : Nat} {z : Nat → Int}
     (score : Score (fun s => s ∈ [a,b]) z) (positive : 0 < a)
     (ordered : a ≤ b) : ∀ n, 0 ≤ z n ∧ z n ≤ b ∧ (n < b → z n ≤ a) := by
   intro n
@@ -360,11 +367,13 @@ end ShortMove.TwoMoveBridge
 
 namespace ShortMove.NearMiddle
 
-def g (a b c k r : Nat) : Nat :=
+private def g (a b c k r : Nat) : Nat :=
   if b ≤ r then b else if a ≤ r then a else if k > 0 ∧ 2*b-c ≤ r then 2*b-c else 0
 
-def v (a b r : Nat) : Nat := if a+b ≤ r then a else 0
+private def v (a b r : Nat) : Nat := if a+b ≤ r then a else 0
 
+/-- A legal move that attains both the maximal mover payoff and the minimal opponent
+payoff determines the antagonistic payoff pair. -/
 theorem dominant_selected {S A B} (game : AvA S A B) (h P Q : Nat)
     (bounds : ∀ s, Legal S h s → s + B (h-s) ≤ P ∧ Q ≤ A (h-s))
     (attains : ∃ s, Legal S h s ∧ s + B (h-s) = P ∧ A (h-s) = Q) :
@@ -380,19 +389,19 @@ theorem dominant_selected {S A B} (game : AvA S A B) (h P Q : Nat)
     omega
   exact ⟨firstEq, secondEq, fun s hs => by have := (bounds s hs).2; omega⟩
 
-theorem g_bounds {a b c k r : Nat} (hab : a < b) (_hba : b ≤ 2*a)
+private theorem g_bounds {a b c k r : Nat} (hab : a < b) (_hba : b ≤ 2*a)
     (_hca : a+b ≤ c) : g a b c k r ≤ r ∧ g a b c k r ≤ b := by
   unfold g
   repeat (any_goals split)
   all_goals omega
 
-theorem g_mono {a b c k r t : Nat} (hab : a < b) (_hba : b ≤ 2*a)
+private theorem g_mono {a b c k r t : Nat} (hab : a < b) (_hba : b ≤ 2*a)
     (_hca : a+b ≤ c) (hrt : r ≤ t) : g a b c k r ≤ g a b c k t := by
   unfold g
   repeat (any_goals split)
   all_goals omega
 
-theorem phases {a b c : Nat} {A B : Nat → Nat}
+private theorem phases {a b c : Nat} {A B : Nat → Nat}
     (game : AvA (fun s => s ∈ [a,b,c]) A B)
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hba : b ≤ 2*a) (hca : a+b ≤ c) (hcb : c < 2*b) :
@@ -543,6 +552,7 @@ theorem phases {a b c : Nat} {A B : Nat → Nat}
           omega
         · simp only [ceq, big.1]
 
+/-- Score agreement in the range `b ≤ 2*a` and `a+b ≤ c < 2*b`. -/
 theorem agreement {a b c : Nat} (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hba : b ≤ 2*a) (hca : a+b ≤ c) (hcb : c < 2*b) (h : Nat) :
     scoreAt [a,b,c] h = Margin (firstAt [a,b,c]) (secondAt [a,b,c]) h := by

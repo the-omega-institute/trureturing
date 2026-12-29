@@ -9,7 +9,7 @@ internal sealed class SubtractionGameShortMovesDocument : IScribeDocumentDefinit
         H("Two-move payoff profiles"),
         Blocks(Describe.Lean(DescribeId.Create("two-move-score-agreement"),
             DeclarationHandle.Create(
-                "D5/S3/Combinatorics/Games/SubtractionGameShortMoves.ShortMove.TwoMoveBridge.score_agreement"),
+                "D5/S3/Combinatorics/Games/SubtractionGameShortMoves.score_agreement"),
             H("Score agreement with two moves"),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(

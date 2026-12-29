@@ -40,8 +40,8 @@ internal sealed class SubtractionGameConjectureSixteenDocument : IScribeDocument
         var heap = F.Id("h");
         var moves = Seq(OpenBracket, a, Comma, Sp, b, Comma, Sp, c, CloseBracket);
         var payoff = Call("outcome", moves, F.Id("AvA"), heap);
-        var spacing = Seq(Open, new Formula.Logic(Seq(b, Le, D(2), Times, a),
-            FormulaLogicOperator.Or, Seq(b, Plus, a, Le, c)), Close);
+        var spacing = Seq(Open, new Formula.Logic(Seq(b, Sp, Le, Sp, D(2), Sp, Times, Sp, a),
+            FormulaLogicOperator.Or, Seq(b, Plus, a, Sp, Le, Sp, c)), Close);
         var equality = Seq(Call("scoreAt", moves, heap), Eq, CastProjection(payoff, 1),
             Minus, CastProjection(payoff, 2));
         var hypotheses = Seq(D(0), Lt, a, Implies, Sp, a, Lt, b, Implies, Sp,
@@ -50,7 +50,7 @@ internal sealed class SubtractionGameConjectureSixteenDocument : IScribeDocument
             Mathbb, Grp(F.Id("N")), Comma, Sp, hypotheses);
     }
 
-    private static Formula CastProjection(Formula payoff, int index) =>
+    private static Formula CastProjection(Formula payoff, byte index) =>
         Seq(Open, new Formula.Subscript(payoff, D(index)), Sp, Colon, Sp,
             Mathbb, Grp(F.Id("Z")), Close);
 

@@ -13,12 +13,12 @@ namespace D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen
 
 namespace ShortMove.LargeMove
 
-def ShiftBounds (a b c : Nat) (A0 B0 : Nat → Nat) : Prop :=
+private def ShiftBounds (a b c : Nat) (A0 B0 : Nat → Nat) : Prop :=
   ∀ r s, r < c → s ∈ [a,b] → r < s →
     A0 (r+(c-s)) ≤ (c-s)+A0 r ∧ B0 r ≤ B0 (r+(c-s)) ∧
     A0 r ≤ A0 (r+(c-s)) ∧ s+B0 (r+(c-s)) ≤ c+B0 r
 
-theorem shift_of_old_facts {a b c : Nat} {A0 B0 U V : Nat → Nat}
+private theorem shift_of_old_facts {a b c : Nat} {A0 B0 U V : Nat → Nat}
     (ha : 0 < a) (hab : a < b) (hbc : 2*b ≤ c)
     (old : AvA (fun s => s ∈ [a,b]) A0 B0)
     (margin : ∀ n, B0 n ≤ A0 n)
@@ -64,7 +64,7 @@ theorem shift_of_old_facts {a b c : Nat} {A0 B0 U V : Nat → Nat}
       have ord := ordered r
       omega
 
-theorem phases {a b c : Nat} {A0 B0 A B : Nat → Nat}
+private theorem phases {a b c : Nat} {A0 B0 A B : Nat → Nat}
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (old : AvA (fun s => s ∈ [a,b]) A0 B0)
     (pareto : ∀ n s, Legal (fun s => s ∈ [a,b]) n s → B0 n ≤ A0 (n-s))
@@ -207,7 +207,7 @@ theorem phases {a b c : Nat} {A0 B0 A B : Nat → Nat}
           omega
         · simp only [ceq, big.1]
 
-theorem agreement {a b c : Nat} {A0 B0 : Nat → Nat}
+private theorem agreement {a b c : Nat} {A0 B0 : Nat → Nat}
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (old : AvA (fun s => s ∈ [a,b]) A0 B0)
     (pareto : ∀ n s, Legal (fun s => s ∈ [a,b]) n s → B0 n ≤ A0 (n-s))
@@ -259,6 +259,7 @@ private theorem forced_shift {a : Nat} (ha : 0 < a) (r e : Nat) :
     rw [TwoMoveBridge.V_add_a ha] at step
     omega
 
+/-- The two-move remainder profiles give score agreement at every heap when `2*b ≤ c`. -/
 theorem all_heaps {a b c : Nat} (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (large : 2*b ≤ c) (h : Nat) :
     scoreAt [a,b,c] h = Margin (firstAt [a,b,c]) (secondAt [a,b,c]) h := by
@@ -292,6 +293,7 @@ theorem all_heaps {a b c : Nat} (ha : 0 < a) (hab : a < b) (hbc : b < c)
 end ShortMove.LargeMove
 
 
+/-- Score agreement at every heap when `b ≤ 2*a`. -/
 theorem df16_first_branch {a b c : Nat} (ha : 0 < a) (hab : a < b)
     (hbc : b < c) (hnear : b ≤ 2*a) (h : Nat) :
     ShortMove.scoreAt [a,b,c] h =
@@ -306,6 +308,8 @@ theorem df16_first_branch {a b c : Nat} (ha : 0 < a) (hab : a < b)
 
 namespace ShortMove.MiddleRange
 
+/-- Starting below `b` at `r`, the first crossing in strides of `d` occurs after
+`index` strides and lands at `b + residual`. -/
 def Cross (b d r index residual : Nat) : Prop :=
   0 < index ∧ r < b ∧ r + index*d = b + residual ∧ residual < d
 
@@ -329,7 +333,7 @@ theorem cross_unique {b d r index₁ residual₁ index₂ residual₂ : Nat}
   subst index₂
   exact ⟨rfl, by omega⟩
 
-theorem cross_shift {b d r index residual : Nat}
+private theorem cross_shift {b d r index residual : Nat}
     (crossing : Cross b d r index residual) (below : r+d < b) :
     Cross b d (r+d) (index-1) residual := by
   obtain ⟨positive, _, equation, bound⟩ := crossing
@@ -460,6 +464,8 @@ end ShortMove.MiddleRange
 
 namespace ShortMove.PhaseTransport
 
+/-- Initial values and move comparisons for transporting two payoff profiles through
+alternating blocks of width `c`. -/
 structure ProfileSteps (a b c : Nat) (A0 B0 : Nat → Nat)
     (P Q : Nat → Nat → Nat) : Prop where
   initial : ∀ r, r < c → P 0 r = A0 r ∧ Q 0 r = B0 r
@@ -478,7 +484,7 @@ structure ProfileSteps (a b c : Nat) (A0 B0 : Nat → Nat)
     (r < b ∧ (P (k+1) r : Int) = (b+P k (r+c-b) : Int)-c ∧
       Q (k+1) r = Q k (r+c-b))
 
-theorem phases {a b c : Nat} {A0 B0 A B : Nat → Nat} {P Q : Nat → Nat → Nat}
+private theorem phases {a b c : Nat} {A0 B0 A B : Nat → Nat} {P Q : Nat → Nat → Nat}
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (old : AvA (fun s => s ∈ [a,b]) A0 B0)
     (steps : ProfileSteps a b c A0 B0 P Q)
@@ -619,6 +625,7 @@ theorem phases {a b c : Nat} {A0 B0 A B : Nat → Nat} {P Q : Nat → Nat → Na
           omega
         · simp only [ceq, big.1]
 
+/-- The profile comparisons give a common optimum for the score and payoff recurrences. -/
 theorem agreement {a b c : Nat} {A0 B0 : Nat → Nat} {P Q : Nat → Nat → Nat}
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (old : AvA (fun s => s ∈ [a,b]) A0 B0)
