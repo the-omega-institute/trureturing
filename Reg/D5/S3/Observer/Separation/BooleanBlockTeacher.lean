@@ -233,9 +233,9 @@ private abbrev arena : Arena where
   signature := sig
   Law R :=
     ∀ {I : Type u} {J : Type v} {X : I → Type w}
-    [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] [Nonempty I] [Nonempty J]
-    (_ : ∀ i, 2 ≤ Fintype.card (X i)),
-    ∃ (s t z : Tables I X J) (q hole : ∀ i, X i),
+    [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] [Nonempty J]
+    (q hole : ∀ i, X i) (i : I) (_ : q i ≠ hole i) (_ : ∀ j ≠ i, q j = hole j),
+    ∃ (s t z : Tables I X J),
       q ≠ hole ∧ t.predict hole ≠ z.predict hole ∧
       (∀ x, x ≠ hole → t.predict x = z.predict x) ∧
       s.predict q ≠ t.predict q ∧ Nearest s t ∧ Nearest s z ∧
@@ -250,8 +250,11 @@ private theorem bad : ¬ arena.{u,v,w}.Law rejected := by
   let I := ULift.{u} Unit
   let J := ULift.{v} Unit
   let X : I → Type w := fun _ => ULift.{w} Bool
-  have hsize (i : I) : 2 ≤ Fintype.card (X i) := by simp [X]
-  obtain ⟨s, t, z, q, _, _, _, _, _, ht, hz, hb, _⟩ := h (J := J) hsize
+  let q : ∀ i : I, X i := fun _ => ⟨true⟩
+  let p : ∀ i : I, X i := fun _ => ⟨false⟩
+  let i : I := ⟨()⟩
+  have hoff (j : I) (hn : j ≠ i) : q j = p j := (hn (Subsingleton.elim _ _)).elim
+  obtain ⟨s, t, z, _, _, _, _, ht, hz, hb, _⟩ := h (J := J) q p i (by decide) hoff
   let m : Move I J := .inl ⟨()⟩
   have h0 := (hb 2).mp ⟨m, (fits_allowance_iff ht q m 2).mpr (Or.inl le_rfl),
     (fits_allowance_iff hz q m 2).mpr (Or.inl le_rfl)⟩
@@ -288,10 +291,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body",
-        "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg", "body", "arg",
-        "arg"]
-      stateBinder := 15
+        "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg",
+        "arg", "arg", "arg", "arg", "arg", "fn", "arg", "body", "arg", "arg"]
+      stateBinder := 16
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

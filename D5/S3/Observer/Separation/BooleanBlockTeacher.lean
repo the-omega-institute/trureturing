@@ -544,15 +544,12 @@ private theorem fits_mono {s t : Tables I X J} {x : ∀ i, X i} {m : Move I J}
 private theorem tables_self_dist (s : Tables I X J) : rowDistance s s = 0 := by
   rw [distance_rows, hammingDist_self]
 
-private theorem exists_bit_split (K : Type*) [Fintype K] (hk : 2 ≤ Fintype.card K) :
-    ∃ a b : K, a ≠ b := by
-  exact (Fintype.one_lt_card_iff_nontrivial.mp hk).exists_pair_ne
-
 /-- A pair of realizable targets agrees off one withheld point, but its nearest first moves
 are disjoint. One extra edit is the exact common allowance for this pair. -/
-theorem withheld_pair_allowance [Nonempty I] [Nonempty J]
-    (hsize : ∀ i, 2 ≤ Fintype.card (X i)) :
-    ∃ (s t u : Tables I X J) (q hiddenPoint : ∀ i, X i),
+theorem withheld_pair_allowance [Nonempty J]
+    (q hiddenPoint : ∀ i, X i) (i₀ : I) (hne : q i₀ ≠ hiddenPoint i₀)
+    (hoffAxis : ∀ i ≠ i₀, q i = hiddenPoint i) :
+    ∃ (s t u : Tables I X J),
       q ≠ hiddenPoint ∧ t.predict hiddenPoint ≠ u.predict hiddenPoint ∧
       (∀ x, x ≠ hiddenPoint → t.predict x = u.predict x) ∧
       s.predict q ≠ t.predict q ∧ Nearest s t ∧ Nearest s u ∧
@@ -561,10 +558,7 @@ theorem withheld_pair_allowance [Nonempty I] [Nonempty J]
         Nearest s t' → Nearest s u' →
         ChangesToward s t' q m → ¬ ChangesToward s u' q m) := by
   classical
-  choose hiddenPoint alt hneq using fun i => exists_bit_split (X i) (hsize i)
-  let i₀ : I := Classical.arbitrary I
   let j₀ : J := Classical.arbitrary J
-  let q := update hiddenPoint i₀ (alt i₀)
   let lab (j : J) := decide (j = j₀)
   let shape (i : I) (v : X i) :=
     decide (v = hiddenPoint i ∨ i = i₀ ∧ v = q i)
@@ -572,16 +566,13 @@ theorem withheld_pair_allowance [Nonempty I] [Nonempty J]
   let s : Tables I X J := ⟨shape, fun a j => decide (j = j₀) && allOn a⟩
   let t := flip s q (.inr j₀)
   let u := flip s q (.inl i₀)
-  have hqne : q ≠ hiddenPoint := by
-    intro he
-    exact hneq i₀ (by simpa [q] using (congrFun he i₀).symm)
-  have hq0 : q i₀ ≠ hiddenPoint i₀ := by simp [q, Ne.symm (hneq i₀)]
+  have hqne : q ≠ hiddenPoint := fun he => hne (congrFun he i₀)
   have hones : bits s q = fun _ => true := by
     funext i
     change shape i (q i) = true
     by_cases hi : i = i₀
     · simp [shape, hi]
-    · simp [shape, q, hi]
+    · simp [shape, hi, hoffAxis i hi]
   have hout (x : ∀ i, X i) : bits t x = bits s x := by
     funext i
     change rows t (.inl ⟨i, x i⟩) = rows s (.inl ⟨i, x i⟩)
@@ -619,7 +610,7 @@ theorem withheld_pair_allowance [Nonempty I] [Nonempty J]
         change rows u (address s q (.inl i₀)) = true ↔ _
         rw [rows_flip_same]
         change !(bits s q i₀) = true ↔ _
-        simp [hones, hq0]
+        simp [hones, hne]
       · rw [rows_flip_other s q (.inl i₀) _ (by simpa [address] using he)]
         change shape i₀ (x i₀) = true ↔ _
         simp [shape, he]
@@ -671,7 +662,7 @@ theorem withheld_pair_allowance [Nonempty I] [Nonempty J]
     have he : flip s q m = t' := row_distance_zero (by omega)
     have he' : flip s q m = u' := row_distance_zero (by omega)
     exact htuneq (by rw [← congrFun hpt hiddenPoint, ← congrFun hpu hiddenPoint, ← he, ← he'])
-  refine ⟨s, t, u, q, hiddenPoint, hqne, htuneq, hoff, htq, nt, nu, ?_, hdisj⟩
+  refine ⟨s, t, u, hqne, htuneq, hoff, htq, nt, nu, ?_, hdisj⟩
   · intro k
     constructor
     · rintro ⟨m, hmt, hmu⟩
@@ -715,6 +706,10 @@ theorem withheld_pair_allowance [Nonempty I] [Nonempty J]
           rw [show rowDistance (flip s q (.inl i₀)) u = 0 from tables_self_dist _,
             show rowDistance s u = 1 from flip_edits _ _ _]
           omega⟩
+
+private theorem exists_bit_split (K : Type*) [Fintype K] (hk : 2 ≤ Fintype.card K) :
+    ∃ a b : K, a ≠ b := by
+  exact (Fintype.one_lt_card_iff_nontrivial.mp hk).exists_pair_ne
 
 private abbrev SingleTables (K : Type*) (L : Type*) := Tables Unit (fun _ : Unit => K) L
 
