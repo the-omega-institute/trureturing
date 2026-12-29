@@ -38,7 +38,7 @@ private abbrev arena : Arena where
   signature := sig.{u}
   Law R :=
     ∀ {X Y : Type u} [Fintype X] [Fintype Y]
-      (a : X → Bool) (b : Y → Bool) (_ha : TwoPerFiber a) (_hb : TwoPerFiber b) (q : X × Y),
+      (a : X → Bool) (b : Y → Bool) (_ha : TwoPerFiber a) (_hb : RightFibers b) (q : X × Y),
       ((initial a b).predict (wordEquiv X Y q) ≠ (xorTable a b).predict (wordEquiv X Y q)) →
       let s := initial a b
       let t := xorTable a b
@@ -118,7 +118,7 @@ private theorem bad : ¬ arena.{u}.Law erased.{u} := by
     change Classical.choice (show Nonempty (Side.{u} × Side.{u}) from ⟨z⟩) =
       Classical.choice (show Nonempty (Side.{u} × Side.{u}) from ⟨q⟩)
     rfl
-  have moves := (h a b ha hb z hbad).2.2.2.2.2.2.2.2 (.inr ())
+  have moves := (h a b ha ⟨⟨z.2, hb₀⟩, hb true⟩ z hbad).2.2.2.2.2.2.2.2 (.inr ())
   have right := moves.1.mpr rfl
   rw [erasedSame] at right
   apply right

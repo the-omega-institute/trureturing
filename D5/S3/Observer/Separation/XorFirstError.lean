@@ -28,6 +28,10 @@ variable {X Y : Type u}
 def TwoPerFiber {A : Type u} (a : A → Bool) : Prop :=
   ∀ c, ∃ x y, x ≠ y ∧ a x = c ∧ a y = c
 
+/-- The second split has at least one false point and two true points. -/
+def RightFibers {A : Type u} (a : A → Bool) : Prop :=
+  (∃ x, a x = false) ∧ ∃ x y, x ≠ y ∧ a x = true ∧ a y = true
+
 /-- The actual two-block Boolean tables, with singleton output. -/
 abbrev State (X Y : Type u) := Tables Bool (Blocks X Y) Unit
 
@@ -55,16 +59,21 @@ private theorem choose_away {A : Type u} {a : A → Bool} (ha : TwoPerFiber a) (
   · exact ⟨y, fun e => hne (he.trans e.symm), hy⟩
   · exact ⟨x, he, hx⟩
 
-private theorem encode_fibers (a : X → Bool) (b : Y → Bool)
-    (ha : TwoPerFiber a) (hb : TwoPerFiber b) (i : Bool) :
-    TwoPerFiber (encode a b i) := by
-  cases i
-  · exact ha
-  · exact hb
+private theorem right_of_two {A : Type u} {a : A → Bool} (h : TwoPerFiber a) :
+    RightFibers a := by
+  obtain ⟨x, _, _, hx, _⟩ := h false
+  exact ⟨⟨x, hx⟩, h true⟩
 
-private theorem surjective_of_fibers {A : Type u} {a : A → Bool} (ha : TwoPerFiber a) :
-    Function.Surjective a :=
-  fun c => ⟨(ha c).choose, (ha c).choose_spec.choose_spec.2.1⟩
+private theorem right_surjective {A : Type u} {a : A → Bool} (h : RightFibers a) :
+    Function.Surjective a := by
+  intro c
+  cases c
+  · exact h.1
+  · obtain ⟨x, _, _, hx, _⟩ := h.2
+    exact ⟨x, hx⟩
+
+private theorem two_surjective {A : Type u} {a : A → Bool} (h : TwoPerFiber a) :
+    Function.Surjective a := right_surjective (right_of_two h)
 
 private theorem same_hidden (s : State X Y) (q : (i : Bool) → Blocks X Y i) (k : Bool) :
     (flip s q (.inl k)).hidden k (q k) = !(s.hidden k (q k)) :=
@@ -88,16 +97,54 @@ private theorem hidden_flip_output (s : State X Y) (q : (i : Bool) → Blocks X 
   funext v j
   exact rows_flip_other s q (.inl k) (.inr (j, v)) (by simp [address])
 
-private theorem flipped_surjective (s : State X Y) (q : (i : Bool) → Blocks X Y i)
-    (k : Bool) (h : ∀ i, TwoPerFiber (s.hidden i)) :
-    ∀ i, Function.Surjective ((flip s q (.inl k)).hidden i) := by
-  intro i c
-  obtain ⟨x, hne, hx⟩ := choose_away (h i) c (q i)
-  refine ⟨x, ?_⟩
-  by_cases hi : i = k
-  · subst i
-    rw [other_value s q k hne, hx]
-  · rw [other_hidden s q hi x, hx]
+private theorem flipped_surjective (a : X → Bool) (b : Y → Bool) (q : X × Y)
+    (ha : TwoPerFiber a) (hb : RightFibers b) :
+    ∀ i, Function.Surjective ((rival a b q).hidden i) := by
+  let s := initial a b
+  let w := wordEquiv X Y q
+  have left (h : b q.2 = false) : Function.Surjective ((rival a b q).hidden false) := by
+    intro c
+    obtain ⟨x, hne, hx⟩ := choose_away ha c q.1
+    refine ⟨x, ?_⟩
+    have eq := other_value s w false hne
+    unfold rival
+    rw [h]
+    exact eq.trans hx
+  have right (h : b q.2 = true) : Function.Surjective ((rival a b q).hidden true) := by
+    intro c
+    cases c
+    · refine ⟨q.2, ?_⟩
+      unfold rival
+      rw [h]
+      exact (same_hidden s w true).trans (congrArg Bool.not h)
+    · obtain ⟨x, y, hne, hx, hy⟩ := hb.2
+      have ex : ∃ z, z ≠ q.2 ∧ b z = true := by
+        by_cases he : x = q.2
+        · exact ⟨y, fun e => hne (he.trans e.symm), hy⟩
+        · exact ⟨x, he, hx⟩
+      obtain ⟨z, hz, he⟩ := ex
+      refine ⟨z, ?_⟩
+      unfold rival
+      rw [h]
+      exact (other_value s w true hz).trans he
+  intro i
+  cases h : b q.2
+  · cases i
+    · exact left h
+    · intro c
+      obtain ⟨y, hy⟩ := right_surjective hb c
+      refine ⟨y, ?_⟩
+      unfold rival
+      rw [h]
+      exact (other_hidden s w (by decide : true ≠ false) y).trans hy
+  · cases i
+    · intro c
+      obtain ⟨x, hx⟩ := two_surjective ha c
+      refine ⟨x, ?_⟩
+      unfold rival
+      rw [h]
+      exact (other_hidden s w (by decide : false ≠ true) x).trans hx
+    · exact right h
 
 private theorem active_at_corner (t : State X Y)
     (h : ∀ i, Function.Surjective (t.hidden i)) (i : Bool)
@@ -179,6 +226,21 @@ private instance blockFinite (i : Bool) : Fintype (Blocks X Y i) := by
   cases i
   · exact ‹Fintype X›
   · exact ‹Fintype Y›
+
+private theorem right_size {A : Type u} [Fintype A] (a : A → Bool) (h : RightFibers a) :
+    3 ≤ Fintype.card A := by
+  classical
+  let p (x : A) := a x = true
+  obtain ⟨x, hx⟩ := h.1
+  obtain ⟨y, z, hne, hy, hz⟩ := h.2
+  have lo : 1 < (Finset.univ.filter p).card :=
+    Finset.one_lt_card_iff.mpr ⟨y, z, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hz⟩, hne⟩
+  have hi : 0 < (Finset.univ.filter (fun x => ¬ p x)).card :=
+    Finset.card_pos.mpr ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [p, hx]⟩⟩
+  have eq := Finset.card_filter_add_card_filter_not (s := Finset.univ) p
+  rw [Finset.card_univ] at eq
+  omega
 
 private theorem size_of_two {A : Type u} [Fintype A] (a : A → Bool) (h : TwoPerFiber a) :
     4 ≤ Fintype.card A := by
@@ -348,15 +410,18 @@ private theorem old_correct_rival (a : X → Bool) (b : Y → Bool) (q p : X × 
 
 omit [Fintype X] [Fintype Y] in
 private theorem rival_differs (a : X → Bool) (b : Y → Bool) (q : X × Y)
-    (ha : TwoPerFiber a) (hb : TwoPerFiber b) :
+    (ha : TwoPerFiber a) (hb : RightFibers b) :
     (rival a b q).predict ≠ (xorTable a b).predict := by
   classical
   obtain ⟨x, hx, he₁⟩ := choose_away ha false q.1
-  obtain ⟨y, hy, he₂⟩ := choose_away hb false q.2
+  obtain ⟨y, he₂⟩ := hb.1
   intro eq
   have he := congrFun (congrFun eq (wordEquiv X Y (x, y))) ()
   rw [flipped_val, xor_val] at he
-  cases b q.2 <;> simp [hx, hy, he₁, he₂] at he
+  cases h : b q.2
+  · simp [h, hx, he₁, he₂] at he
+  · have hy : y ≠ q.2 := fun e => by rw [e, h] at he₂; contradiction
+    simp [h, hy, he₁, he₂] at he
 
 omit [Fintype X] [Fintype Y] in
 private theorem xor_moves (a : X → Bool) (b : Y → Bool) (q : X × Y)
@@ -391,10 +456,95 @@ private theorem rival_moves (a : X → Bool) (b : Y → Bool) (q : X × Y) (m : 
     rw [rows_flip_other s w (.inl k) _ hd]
     exact ⟨fun h => (h rfl).elim, fun eq => (he eq).elim⟩
 
+omit [Fintype X] [Fintype Y] in
+private theorem reflected_xor_output (a : X → Bool) (b : Y → Bool) (r : State X Y)
+    (hr : r.predict = (xorTable a b).predict) (ha : Function.Surjective a)
+    (hb : Function.Surjective b) (h₀ : r.hidden false = a)
+    (h₁ : r.hidden true = fun y => !(b y)) :
+    r.output = fun v _ => v false ^^ !(v true) := by
+  funext v j
+  obtain ⟨x, hx⟩ := ha (v false)
+  obtain ⟨y, hy⟩ := hb (!(v true))
+  have hbits : (fun i => r.hidden i (wordEquiv X Y (x, y) i)) = v := by
+    funext i
+    cases i
+    · change r.hidden false x = v false
+      rw [h₀, hx]
+    · change r.hidden true y = v true
+      rw [h₁]
+      simp [hy]
+  have eq := congrFun (congrFun hr (wordEquiv X Y (x, y))) j
+  change r.output (fun i => r.hidden i (wordEquiv X Y (x, y) i)) j = (a x ^^ b y) at eq
+  rw [hbits, hx, hy] at eq
+  exact eq
+
+private theorem reflected_output_distance (a : X → Bool) (b : Y → Bool) (r : State X Y)
+    (hr : r.output = fun v _ => v false ^^ !(v true)) :
+    rowDistance (initial a b) r =
+      (∑ i, hammingDist ((initial a b).hidden i) (r.hidden i)) + 1 := by
+  have c : hammingDist (fun v : Bool → Bool => !(v false || v true))
+      (fun v => v false ^^ !(v true)) = 1 := by decide
+  unfold rowDistance
+  rw [hr]
+  simp only [Fintype.sum_unique]
+  rw [show (fun v => (initial a b).output v ()) = (fun v => !(v false || v true)) from rfl, c]
+
+private theorem xor_under_unique (a : X → Bool) (b : Y → Bool)
+    (ha : TwoPerFiber a) (hb : RightFibers b) (r : State X Y)
+    (hp : r.predict = (xorTable a b).predict)
+    (hcost : rowDistance (initial a b) r ≤ 3)
+    (hs : ∀ i, Function.Surjective ((xorTable a b).hidden i))
+    (hactive : ∀ i, i ∈ sensitive (xorTable a b).predict) : r = xorTable a b := by
+  have hx : r.hidden false = (xorTable a b).hidden false := by
+    rcases orientation _ r hp hactive hs false with h | h
+    · exact h
+    · exfalso
+      have bound := hidden_le (initial a b) r false
+      have hc := size_of_two a ha
+      rw [h] at bound
+      change hammingDist a (fun x => !(a x)) ≤ rowDistance (initial a b) r at bound
+      rw [hamming_not] at bound
+      omega
+  have hy : r.hidden true = (xorTable a b).hidden true := by
+    rcases orientation _ r hp hactive hs true with h | h
+    · exact h
+    · exfalso
+      have hout := reflected_xor_output a b r hp (two_surjective ha) (right_surjective hb) hx h
+      rw [reflected_output_distance a b r hout] at hcost
+      have bound := Finset.single_le_sum
+        (f := fun i => hammingDist ((initial a b).hidden i) (r.hidden i))
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ true)
+      rw [h] at bound
+      change hammingDist b (fun y => !(b y)) ≤ _ at bound
+      rw [hamming_not] at bound
+      have hc := right_size b hb
+      omega
+  exact equal_if_hidden _ r hp hs (funext fun i => by cases i <;> assumption)
+
+private theorem xor_unique_nearest (a : X → Bool) (b : Y → Bool)
+    (ha : TwoPerFiber a) (hb : RightFibers b)
+    (hs : ∀ i, Function.Surjective ((xorTable a b).hidden i))
+    (hactive : ∀ i, i ∈ sensitive (xorTable a b).predict)
+    (dist : rowDistance (initial a b) (xorTable a b) = 3) :
+    Nearest (initial a b) (xorTable a b) ∧
+      ∀ r : State X Y, r.predict = (xorTable a b).predict → Nearest (initial a b) r →
+        r = xorTable a b := by
+  constructor
+  · intro r hr
+    by_contra! h
+    rw [dist] at h
+    have eq := xor_under_unique a b ha hb r hr h.le hs hactive
+    rw [eq, dist] at h
+    omega
+  · intro r hr h
+    have bound := h (xorTable a b) hr.symm
+    rw [dist] at bound
+    exact xor_under_unique a b ha hb r hr bound hs hactive
+
 /-- Every erroneous first query admits a sensitive rival with the same displayed answer.
 The two unique nearest realizations have disjoint legal moves at the old query address. -/
 theorem first_error_ambiguity (a : X → Bool) (b : Y → Bool)
-    (ha : TwoPerFiber a) (hb : TwoPerFiber b) (q : X × Y)
+    (ha : TwoPerFiber a) (hb : RightFibers b) (q : X × Y)
     (hbad : (initial a b).predict (wordEquiv X Y q) ≠
       (xorTable a b).predict (wordEquiv X Y q)) :
     let s := initial a b
@@ -413,19 +563,21 @@ theorem first_error_ambiguity (a : X → Bool) (b : Y → Bool)
   let t := xorTable a b
   let r := rival a b q
   let w := wordEquiv X Y q
-  have fibers (i : Bool) : TwoPerFiber (s.hidden i) := encode_fibers a b ha hb i
-  have hf : ∀ i, Function.Surjective (t.hidden i) :=
-    fun i => surjective_of_fibers (fibers i)
-  have hg : ∀ i, Function.Surjective (r.hidden i) := flipped_surjective s w (b q.2) fibers
+  have hf : ∀ i, Function.Surjective (t.hidden i) := by
+    intro i
+    cases i
+    · exact two_surjective ha
+    · exact right_surjective hb
+  have hg := flipped_surjective a b q ha hb
   have activeF := xor_active a b hf
   have activeG := rival_active a b q hg
-  have cardBound (i : Bool) : 4 ≤ Fintype.card (Blocks X Y i) :=
-    size_of_two _ (fibers i)
+  have cardBound (i : Bool) : 3 ≤ Fintype.card (Blocks X Y i) := by
+    cases i
+    · exact (by decide : 3 ≤ 4).trans (size_of_two a ha)
+    · exact right_size b hb
   have distF : rowDistance s t = 3 := xor_distance a b
   have distG : rowDistance s r = 1 := rival_distance a b q
-  have nearF := unique_nearest s t activeF hf (fun i => by
-    rw [distF, show t.hidden i = s.hidden i from rfl, hammingDist_self, Nat.add_zero]
-    exact lt_of_lt_of_le (by decide) (cardBound i))
+  have nearF := xor_unique_nearest a b ha hb hf activeF distF
   have nearG := unique_nearest s r activeG hg (fun i => by
     rw [distG]
     have hu := hidden_le s r i
