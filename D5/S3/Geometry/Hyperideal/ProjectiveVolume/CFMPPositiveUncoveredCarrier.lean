@@ -297,4 +297,3 @@ theorem uncovered_scores_surjective (v : Group → ℝ) :
     ring
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPPositiveUncoveredCarrier
-

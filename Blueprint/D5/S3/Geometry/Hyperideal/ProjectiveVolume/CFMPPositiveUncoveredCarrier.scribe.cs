@@ -114,4 +114,3 @@ internal sealed class CFMPPositiveUncoveredCarrierDocument : IScribeDocumentDefi
                 Blocks(Paragraph(Text("Any eleven real scores are attainable while the five ordinarily covered owner coordinates stay fixed."))), DescribeRole.Theorem)
         )));
 }
-
