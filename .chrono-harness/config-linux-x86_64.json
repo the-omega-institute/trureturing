@@ -329,6 +329,7 @@
   "semantic_fields": [],
   "artifacts": [
     {"path": "build/", "owner": "host", "kind": "build-output", "tracked": false},
+    {"path": "build/research-tmp/", "owner": "host", "kind": "research-scratch", "tracked": false},
     {"path": ".lake/", "owner": "host", "kind": "build-output", "tracked": false},
     {
       "path": ".chrono-harness/state/",

@@ -1,0 +1,48 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.FourierCircuit;
+internal sealed class KramersIndependentHandednessDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "KramersIndependentHandedness", H("Independent physical second covariance handedness normalization"), Blocks(
+            Paragraph(Text("The native module proves an actual quaternion right exchange of the second literal physical row array, preserving the first Incident, all actual compatibility gates and the second real covariance. This conjugates the covariance mode and exchanges the nonnegative offsets. The downstream exact interval bulk exclusions remain external certificates, not native global MUB6 theorems.")),
+            Describe.Lean(DescribeId.Create("exchange-factor-norm"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchangeFactor_norm"),
+                H("exchangeFactor norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The physical right quaternion exchange factor has exact unit squared norm."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchange-components"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchange_components"),
+                H("exchange components"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The physical right multiplication exchanges the two actual complex components with the stated unit phases."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchange-flat-alpha"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchange_flat_alpha"),
+                H("exchange flat alpha"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exchanged alpha component inherits all three Fourier flatness masses from beta."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchange-flat-beta"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchange_flat_beta"),
+                H("exchange flat beta"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exchanged beta component inherits all three Fourier flatness masses from alpha."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("compatible-exchange-rows"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.compatible_exchangeRows"),
+                H("compatible exchangeRows"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Right exchange of only the second scaled array preserves actual relative RowCompatible."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchange-incident-cov-mode"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchangeIncident_covMode"),
+                H("exchangeIncident covMode"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Swapping the two canonical scalar profiles conjugates the actual complex covariance mode."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchange-incident-covariance"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchangeIncident_covariance"),
+                H("exchangeIncident covariance"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The real covariance is exactly unchanged by this canonical exchange."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("exchanged-twisted-row"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.exchanged_twisted_row"),
+                H("exchanged twisted row"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The physical right quaternion exchange equals the new literal canonical exchanged Incident with twist minus eta."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("twisted-exchange-handedness"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.twisted_exchange_handedness"),
+                H("twisted exchange handedness"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Actual arbitrary-twist compatibility persists on exchange of only the second canonical covariance handedness."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("normalize-second-handedness"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/KramersIndependentHandedness.normalize_second_handedness"),
+                H("normalize second handedness"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every actual compatible pair with nonnegative second offsets has a representative retaining the first Incident and second real covariance exactly, with nonnegative second handedness."))), DescribeRole.Theorem))));
+}

@@ -1,0 +1,47 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.CyclotomicFields;
+internal sealed class GoldenEigenfieldNormDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "GoldenEigenfieldNorm", H("Exact finite eigenfield valuation and trace-exponent arithmetic"), Blocks(
+            Describe.Lean(DescribeId.Create("interior-grade-gt"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.interior_grade_gt"),
+                H("Strict interior Eisenstein grade"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A positive-index coefficient with valuation at least one gives grade strictly above the constant-term baseline."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("nonresonant-grade"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.nonresonant_grade"),
+                H("Interior grade above endpoint minimum"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every such interior grade is strictly larger than the minimum of the monic and constant endpoint grades."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("derivative-lower-grade"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.derivative_lower_grade"),
+                H("Interior derivative grade floor"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("An integral coefficient valuation at least one gives derivative grade at least the ramification degree."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("derivative-tame-min"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.derivative_tame_min"),
+                H("Strict interior derivative comparison"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The tame monic derivative grade is strictly below every interior derivative grade under the stated positive degree and valuation hypotheses."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("trace-ideal-exponent"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.trace_ideal_exponent"),
+                H("Exact trace ideal exponent inequality"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The integer divisibility threshold for the trace-dual lattice is equivalent to the floor quotient inequality."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("norm-ratio-shift"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.norm_ratio_shift"),
+                H("Exact deep norm-ratio exponent shift"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The floor expression after shifting a uniformizer grade by a base valuation simplifies to the stated sum of two integer exponents."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("finite-cutoff"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.finite_cutoff"),
+                H("Finite high-depth cutoff"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The integer floor-plus-one cutoff strictly exceeds the scaled discriminant threshold after multiplying by the positive degree."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("finite-cutoff-upper"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.finite_cutoff_upper"),
+                H("Uniform cutoff from a discriminant upper bound"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The same cutoff remains strictly valid when the actual discriminant exponent is bounded by the supplied upper bound."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("closest-root-margin"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.closest_root_margin"),
+                H("Closest-root finite comparison bound"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Under the stated sum and coordinate bounds, a total depth exceeding twice the comparison sum forces every comparison distance below the selected margin."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wild-different-gap"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenEigenfieldNorm.wild_different_gap"),
+                H("Strict wild different exponent separation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For natural p greater than one, the two derivative exponents p and 2p−1 are strictly distinct."))), DescribeRole.Theorem))));
+}
