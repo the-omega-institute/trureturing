@@ -18,7 +18,7 @@ Assume nonempty feasible vectors, a target distance of at least seven, an exact 
 
 After sorting the threshold weights, prefix-count dominance makes the winning family upward closed. Each minimal winning mask wins, and removing any one of its present bits makes it lose. Projecting the row list onto distinct ordinary patterns gives a lower bound on the required changes. Visiting all projected rows requires at least one change per new row, and crossing between components of one-bit adjacency adds a change.
 
-The pair prices in each residue layer have slopes given by common present ordinary axes. A larger slope uses at least one of the six available axes, so at most five are absent from both rows. The sum of the two row-residue corrections is at most two. Consequently the lexicographically least slope and intercept minimize the price for every radius at least seven.
+The pair prices in each residue layer have slopes given by common present ordinary axes. A positive increase in the slope requires at least one common present ordinary axis. There are at most six ordinary axes, so at most five can be absent from both rows. The sum of the two row-residue corrections is at most two. Consequently the lexicographically least slope and intercept minimize the price for every radius at least seven.
 
 The odd number of axes shifts the two-layer integer optimum to one plus twice the best clipped value. The real optimum depends on four bounds. A direct check compares radii seven and eleven. The two endpoint comparisons cover the progressions from nine to 273 and from eleven to 275. Affine interpolation gives a constant floor gap on each progression, and the finite-window theorem yields the physical comparison.
 
