@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate
    mirror-E: none(waiver:no-numeric-experiment-declared)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S0/Certificates/Combinatorics/UlamAnticodeFiveClassification.anchored_word_coverage; instance=D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.octets; result=D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.anchored_coverage
    digest: Packed certificate for the anchored search at size eighteen in trureturing #47924. -/
 
 module

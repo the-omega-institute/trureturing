@@ -5,7 +5,7 @@ doi: null
 url: https://arxiv.org/abs/2612.40620v1
 triage: theorem
 motivation_gids:
-  - D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.check_sound
+  - D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.result
 ---
 
 # Maximum five-letter Ulam anticodes outside the two lifted-ball containers
@@ -34,10 +34,10 @@ defines the cylinder.
 
 ## Gap
 
-The published example gives a lower bound of eighteen. The finite question
-also needs a universal upper bound and a way to identify the orbit of every
-family attaining it. Issue #47924 records the finite search and independent
-replay for this five-letter case. [Issue #47924](https://github.com/the-omega-institute/trureturing/issues/47924)
+The source gives one admissible family of eighteen permutations, which
+establishes a lower bound. The finite question also asks whether a larger
+admissible family exists and which families attain the maximum.
+[Published source, concluding remarks](https://arxiv.org/abs/2612.40620v1) · [Issue #47924](https://github.com/the-omega-institute/trureturing/issues/47924)
 
 ## Route
 
@@ -49,7 +49,7 @@ the current clique. A size or coloring bound below eighteen rules out a
 branch, and a cylinder cut requires the entire remaining support to be in a
 single cylinder. A covered leaf restricts any qualifying completion to a
 listed target of cardinality eighteen.
-[Certificate soundness theorem](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.lean#L139)
+[Certificate soundness, `UlamAnticodeFiveCertificate.check_sound`](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.lean#L139)
 
 Lean's `Family` is a finite set of permutations of `Fin 5`. Its `Admissible`
 predicate encodes the common-subsequence condition and both exclusions.
@@ -68,30 +68,34 @@ falsifies the classification.
 
 ## Evidence
 
-The independent finite replay found 180 labelled maximizers. The three
-representative orbits have sizes 40, 120 and 20 in representative index order.
-These counts come from enumerating families and their images under the
-allowed actions. [Issue #47924](https://github.com/the-omega-institute/trureturing/issues/47924)
+The independent finite replay found 180 labelled maximizers. The three orbits
+contain 40, 120 and 20 families in representative index order. The replay
+counts distinct families and their images under the allowed actions.
+[Issue #47924](https://github.com/the-omega-institute/trureturing/issues/47924)
 
-The Lean endpoint is `UlamAnticodeFiveResult.result` with statement
-`UlamAnticodeFiveCertificate.Result`. The proposition gives the upper bound
-of eighteen, admissibility and attainment for all three representatives,
-and exactly one representative index for each maximizer. The labelled
-total and orbit sizes are outside its statement. The four supporting modules
-`UlamAnticodeFive`, `UlamAnticodeFiveCertificate`, `UlamAnticodeFiveClassification`
-and `UlamAnticodeFiveOrbitAction` individually passed scoped Lean. The final
-theorem is awaiting its build with the word binding and representative transport.
-[Lean endpoint](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.lean) · [Certificate statement](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.lean#L265)
+The registered host `make lean` build checked `UlamAnticodeFiveResult.result`
+at `acabc7825aa314dc4e199940eacf6f5de47d72bd`, completing 721 jobs with exit
+status 0. The real scoped report gives statement ID
+`sha256:49f24a3baeae1bc2fb54130d9031ea86f674f0a9b2c1b218e6dc970762f1eb74`
+and axiom closure `Classical.choice`, `Quot.sound` and `propext`. Its type,
+`UlamAnticodeFiveCertificate.Result`, gives an upper bound of eighteen,
+admissibility and attainment for each of the three representatives, and a
+unique representative index for every maximizer.
+
+The bound and all three orbit clauses are rendered as authored in
+`Blueprint/D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.md`.
+The registered `make emit` command completed with exit status 0. The exact
+verification is recorded in [issue comment 8170537441](https://github.com/the-omega-institute/trureturing/issues/47924#issuecomment-8170537441).
+[Lean theorem](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.lean#L22) · [Proposition definition](../D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate.lean#L265) · [Bibliography note](../Library/Combinatorics/sun2026ulam.md)
 
 ## Triage
 
-`theorem`. The finite instance has a replayed bound and orbit census. The
-full Lean settlement is pending verification of the exact endpoint.
+`theorem`. Lean checked the exact maximum and classification for $n=5$ and
+$d=2$. The freeze record, Reg acceptance and merge remain pending.
 
 ## ASSUMED-UNVERIFIED
 
-The source scope is the concluding remarks of arXiv:2612.40620v1 and the
-five-letter instance recorded in #47924. Coverage of the broader literature
-and historical priority remain undetermined. The finite search addresses
-five symbols at diameter at most two.
+The literature evidence covers the concluding remarks of arXiv:2612.40620v1
+and the five-letter investigation recorded in #47924. Coverage of the broader
+literature and historical priority remain undetermined.
 [Published source](https://arxiv.org/abs/2612.40620v1) · [Issue #47924](https://github.com/the-omega-institute/trureturing/issues/47924)

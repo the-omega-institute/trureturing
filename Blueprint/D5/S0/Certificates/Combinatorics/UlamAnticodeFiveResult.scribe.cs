@@ -6,39 +6,40 @@ namespace StrataLint.Scribe.Blueprint.D5.S0.Certificates.Combinatorics;
 
 internal sealed class UlamAnticodeFiveResultDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult";
     private const string Certificate = "D5/S0/Certificates/Combinatorics/UlamAnticodeFiveCertificate";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The maximum size is eighteen, with three classes of maximizers under a common relabelling and optional reversal.",
+        "Admissible five-letter Ulam anticodes of diameter at most two have maximum size eighteen and exactly three orbits of maximizers.",
         H("The exact five-letter Ulam anticode classification"),
         Blocks(
             Paragraph(
-                Text("A family is a finite set of permutations of five symbols. It is admissible "
-                    + "if each pair of distinct members shares an ordered subsequence of length three, "
-                    + "no ordered triple is common to the whole family, and every permutation center "
-                    + "has a member outside its radius-one Ulam ball. Two families lie in the same orbit "
+                Text("Two permutations of five symbols are at Ulam distance at most two exactly when "
+                    + "they share an ordered subsequence of length three. A family is admissible if "
+                    + "this holds for each pair of distinct members, no ordered triple is common to the "
+                    + "whole family, and every radius-one Ulam ball misses some member. "
+                    + "Two families lie in the same orbit "
                     + "if a common symbol relabelling and optional simultaneous reversal of positions "
                     + "takes one family to the other.")),
             Describe.Lean(
                 DescribeId.Create("ulam-anticode-five-result"),
-                DeclarationHandle.Create(Module + ".result"),
+                DeclarationHandle.Create("D5/S0/Certificates/Combinatorics/UlamAnticodeFiveResult.result"),
                 H("Attainment and unique orbit classification"),
                 StatementSource.FromAuthor(Disp(ResultStatement())),
                 AssessedProvenance.FromRepo(),
                 Blocks(
+                    Paragraph(Text("The displayed statement expands "), Ref(Certificate + ".Result"), Text(".")),
                     Paragraph(
                         Text("Relabel a member to the identity. Only cylinders defined by a triple in "
                             + "the identity can contain the resulting clique. By "),
                         Ref(Certificate + ".check_sound"),
                         Text(", the accepted search tree forces any anchored clique of size at least "
                             + "eighteen that escapes these cylinders to be a target of size eighteen.")),
-                    Paragraph(Text("The representatives meet both container exclusions and attain the bound. "
+                    Paragraph(Text("Each representative is admissible and has eighteen members. "
                         + "Transporting the certificate targets through the permutation encoding and undoing "
                         + "the anchoring relabelling gives a representative orbit for each maximizer. "
                         + "Pairwise separation of the representatives makes its index unique."))),
                 DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("sun-zhao-ge-2026-ulam-anticode-five"),
                     ResolutionKind.Proved))),
         [DocumentEdge.Dependency.Create(GidRef.Create(Certificate))]));
