@@ -446,13 +446,9 @@ theorem conjecture16 (small middle large : Nat)
     (positive : 0 < small) (ordered : small < middle) (ordered' : middle < large)
     (condition : middle ≤ 2 * small ∨ large ≥ middle + small) (heap : Nat) :
     ShortMove.scoreAt [small, middle, large] heap =
-      ((D5.S0.Certificates.SelfInterestConventionDeviationGain.outcome
-        [small, middle, large]
-        D5.S0.Certificates.SelfInterestConventionDeviationGain.AvA heap).1 : Int) -
-      ((D5.S0.Certificates.SelfInterestConventionDeviationGain.outcome
-        [small, middle, large]
-        D5.S0.Certificates.SelfInterestConventionDeviationGain.AvA heap).2 : Int) := by
-  simpa [ShortMove.Margin, ShortMove.firstAt, ShortMove.secondAt] using
+      (ShortMove.firstAt [small, middle, large] heap : Int) -
+      (ShortMove.secondAt [small, middle, large] heap : Int) := by
+  simpa only [ShortMove.Margin] using
     score_agreement small middle large positive ordered ordered' condition heap
 
 

@@ -6,7 +6,9 @@
    utility: none
    digest: Payoff and zero-sum score recurrences for subtraction games. -/
 
-import D5.S0.Certificates.SelfInterestConventionDeviationGain
+import Mathlib.Data.Int.Order.Basic
+import Mathlib.Data.List.Range
+import Lean.Elab.Tactic.Omega
 
 namespace D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen
 
@@ -310,34 +312,6 @@ theorem short_move_invariants {S M A B} (game : AvA S A B) (largest : S M)
 
 end ShortMove
 
-namespace OutcomeBridge
-open D5.S0.Certificates.SelfInterestConventionDeviationGain
-private theorem outcome_avA (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
-    ShortMove.AvA (fun step => step ∈ moves)
-      (fun heap => (outcome moves AvA heap).1)
-      (fun heap => (outcome moves AvA heap).2) := by
-  constructor
-  · intro heap unavailable
-    have terminal := (outcome_recurrence moves AvA heap).1 (by
-      rintro ⟨step, member, _, small⟩
-      exact unavailable ⟨step, member, small⟩)
-    exact ⟨congrArg Prod.fst terminal, congrArg Prod.snd terminal⟩
-  · intro heap available
-    obtain ⟨step, member, small⟩ := available
-    obtain ⟨chosen, chosenMember, _, chosenSmall, equation, _⟩ :=
-      (outcome_recurrence moves AvA heap).2
-        ⟨step, member, positive step member, small⟩
-    refine ⟨chosen, ⟨chosenMember, chosenSmall⟩, ?_, ?_⟩
-    · simpa [dual, AvA, Nat.add_comm] using congrArg Prod.fst equation
-    · simpa [dual, AvA] using congrArg Prod.snd equation
-  · intro heap step legal
-    obtain ⟨_, _, _, _, _, preferred⟩ :=
-      (outcome_recurrence moves AvA heap).2
-        ⟨step, legal.1, positive step legal.1, legal.2⟩
-    simpa [Preferred, dual, AvA, Nat.add_comm] using
-      preferred step legal.1 (positive step legal.1) legal.2
-end OutcomeBridge
-
 namespace ShortMove
 
 variable {α : Type u}
@@ -431,27 +405,145 @@ private def scoreStep (moves : List Nat) (values : Array Int) (heap : Nat) : Int
 /-- The zero-sum score computed by filling the score table in increasing heap order. -/
 def scoreAt (moves : List Nat) (heap : Nat) : Int := value (scoreStep moves) 0 heap
 
-private abbrev Dev := D5.S0.Certificates.SelfInterestConventionDeviationGain.AvA
-
-/-- The mover's payoff under antagonistic play. -/
-def firstAt (moves : List Nat) (heap : Nat) : Nat :=
-  (D5.S0.Certificates.SelfInterestConventionDeviationGain.outcome moves Dev heap).1
-
-/-- The opponent's payoff under antagonistic play. -/
-def secondAt (moves : List Nat) (heap : Nat) : Nat :=
-  (D5.S0.Certificates.SelfInterestConventionDeviationGain.outcome moves Dev heap).2
-
-/-- For positive moves, the outcome evaluator satisfies the antagonistic payoff recurrence. -/
-theorem actual_avA (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
-    AvA (fun step => step ∈ moves) (firstAt moves) (secondAt moves) :=
-  OutcomeBridge.outcome_avA moves positive
-
 private theorem mem_legal {moves heap step} (positive : ∀ other ∈ moves, 0 < other) :
     step ∈ legalMoves moves heap ↔ Legal (fun other => other ∈ moves) heap step := by
   unfold legalMoves Legal
   simp only [List.mem_filter, decide_eq_true_eq]
   exact ⟨fun member => ⟨member.1, member.2.2⟩,
     fun member => ⟨member.1, positive step member.1, member.2⟩⟩
+
+private def payoffPreferred (best candidate : Nat × Nat) : Prop :=
+  candidate.1 ≤ best.1 ∧ (candidate.1 = best.1 → best.2 ≤ candidate.2)
+
+private theorem payoffPreferred_trans {best middle candidate : Nat × Nat}
+    (first : payoffPreferred best middle) (second : payoffPreferred middle candidate) :
+    payoffPreferred best candidate := by
+  unfold payoffPreferred at *
+  omega
+
+private def payoffChoose (first next : Nat × Nat) : Nat × Nat :=
+  if next.1 ≤ first.1 ∧ (next.1 = first.1 → first.2 ≤ next.2) then first else next
+
+private theorem payoffChoose_spec (first next : Nat × Nat) :
+    (payoffChoose first next = first ∨ payoffChoose first next = next) ∧
+    payoffPreferred (payoffChoose first next) first ∧
+    payoffPreferred (payoffChoose first next) next := by
+  unfold payoffChoose
+  split
+  · refine ⟨Or.inl rfl, ?_, ?_⟩ <;> unfold payoffPreferred <;> omega
+  · refine ⟨Or.inr rfl, ?_, ?_⟩ <;> unfold payoffPreferred <;> omega
+
+private def payoffFinish : List (Nat × Nat) → Nat × Nat
+  | [] => (0, 0)
+  | first :: rest => rest.foldl payoffChoose first
+
+private theorem payoffFold (first : Nat × Nat) (rest : List (Nat × Nat)) :
+    (∃ selected ∈ first :: rest, rest.foldl payoffChoose first = selected) ∧
+    (∀ candidate ∈ first :: rest,
+      payoffPreferred (rest.foldl payoffChoose first) candidate) := by
+  induction rest generalizing first with
+  | nil => simp [payoffPreferred]
+  | cons next rest inductionHypothesis =>
+    obtain ⟨⟨selected, member, equation⟩, bound⟩ :=
+      inductionHypothesis (payoffChoose first next)
+    obtain ⟨choice, firstPreferred, nextPreferred⟩ := payoffChoose_spec first next
+    constructor
+    · refine ⟨selected, ?_, equation⟩
+      simp only [List.mem_cons] at member ⊢
+      rcases member with same | member
+      · rcases choice with choice | choice <;> simp_all
+      · exact Or.inr (Or.inr member)
+    · intro candidate member
+      simp only [List.mem_cons] at member
+      rcases member with rfl | rfl | member
+      · exact payoffPreferred_trans
+          (bound (payoffChoose candidate next) (by simp)) firstPreferred
+      · exact payoffPreferred_trans
+          (bound (payoffChoose first candidate) (by simp)) nextPreferred
+      · exact bound candidate (by simp [member])
+
+private theorem payoffFinish_spec {payoffs : List (Nat × Nat)} (nonempty : payoffs ≠ []) :
+    (∃ selected ∈ payoffs, payoffFinish payoffs = selected) ∧
+    (∀ candidate ∈ payoffs, payoffPreferred (payoffFinish payoffs) candidate) := by
+  cases payoffs with
+  | nil => exact False.elim (nonempty rfl)
+  | cons first rest => exact payoffFold first rest
+
+private def payoffStep (moves : List Nat) (values : Array (Nat × Nat))
+    (heap : Nat) : Nat × Nat :=
+  payoffFinish ((legalMoves moves heap).map (fun step =>
+    let child := (values[heap-step]?).getD (0, 0)
+    (step + child.2, child.1)))
+
+private def payoffAt (moves : List Nat) (heap : Nat) : Nat × Nat :=
+  value (payoffStep moves) (0, 0) heap
+
+/-- The mover's payoff under antagonistic play. -/
+def firstAt (moves : List Nat) (heap : Nat) : Nat := (payoffAt moves heap).1
+
+/-- The opponent's payoff under antagonistic play. -/
+def secondAt (moves : List Nat) (heap : Nat) : Nat := (payoffAt moves heap).2
+
+private theorem payoffAt_step (moves : List Nat) (heap : Nat) :
+    (firstAt moves heap, secondAt moves heap) =
+      payoffFinish ((legalMoves moves heap).map (fun step =>
+        (step + secondAt moves (heap-step), firstAt moves (heap-step)))) := by
+  change value (payoffStep moves) (0, 0) heap = _
+  rw [value_step]
+  unfold payoffStep
+  apply congrArg payoffFinish
+  apply List.map_congr_left
+  intro step member
+  have range := of_decide_eq_true (List.mem_filter.mp member).2
+  change (step + (((table (payoffStep moves) heap)[heap-step]?).getD (0, 0)).2,
+    (((table (payoffStep moves) heap)[heap-step]?).getD (0, 0)).1) =
+    (step + (value (payoffStep moves) (0, 0) (heap-step)).2,
+      (value (payoffStep moves) (0, 0) (heap-step)).1)
+  rw [table_prefix (payoffStep moves) (0, 0) heap (heap-step) (by omega)]
+
+/-- For positive moves, the payoff table satisfies the antagonistic payoff recurrence. -/
+theorem actual_avA (moves : List Nat) (positive : ∀ step ∈ moves, 0 < step) :
+    AvA (fun step => step ∈ moves) (firstAt moves) (secondAt moves) := by
+  have choices (heap : Nat) (available : ∃ step, Legal (fun step => step ∈ moves) heap step) :
+      (∃ step, Legal (fun step => step ∈ moves) heap step ∧
+        (firstAt moves heap, secondAt moves heap) =
+          (step + secondAt moves (heap-step), firstAt moves (heap-step))) ∧
+      (∀ step, Legal (fun step => step ∈ moves) heap step →
+        payoffPreferred (firstAt moves heap, secondAt moves heap)
+          (step + secondAt moves (heap-step), firstAt moves (heap-step))) := by
+    let payoffs := (legalMoves moves heap).map (fun step =>
+      (step + secondAt moves (heap-step), firstAt moves (heap-step)))
+    have nonempty : payoffs ≠ [] := by
+      obtain ⟨step, legal⟩ := available
+      have member : (step + secondAt moves (heap-step), firstAt moves (heap-step)) ∈ payoffs :=
+        List.mem_map.mpr ⟨step, (mem_legal positive).2 legal, rfl⟩
+      intro empty
+      simp only [empty, List.not_mem_nil] at member
+    obtain ⟨⟨selected, member, equation⟩, bound⟩ := payoffFinish_spec nonempty
+    constructor
+    · obtain ⟨step, legal, rfl⟩ := List.mem_map.mp member
+      exact ⟨step, (mem_legal positive).1 legal, (payoffAt_step moves heap).trans equation⟩
+    · intro step legal
+      have preferred := bound _ (List.mem_map.mpr ⟨step, (mem_legal positive).2 legal, rfl⟩)
+      change payoffPreferred (payoffFinish ((legalMoves moves heap).map (fun step =>
+        (step + secondAt moves (heap-step), firstAt moves (heap-step))))) _ at preferred
+      rw [← payoffAt_step moves heap] at preferred
+      exact preferred
+  constructor
+  · intro heap unavailable
+    have empty : legalMoves moves heap = [] := by
+      apply List.eq_nil_iff_forall_not_mem.mpr
+      intro step member
+      exact unavailable ⟨step, (mem_legal positive).1 member⟩
+    have terminal : (firstAt moves heap, secondAt moves heap) = (0, 0) := by
+      rw [payoffAt_step, empty]
+      rfl
+    exact ⟨congrArg Prod.fst terminal, congrArg Prod.snd terminal⟩
+  · intro heap available
+    obtain ⟨step, legal, equation⟩ := (choices heap available).1
+    exact ⟨step, legal, congrArg Prod.fst equation, congrArg Prod.snd equation⟩
+  · intro heap step legal
+    exact (choices heap ⟨step, legal⟩).2 step legal
 
 private theorem scoreAt_step (moves : List Nat) (heap : Nat) :
     scoreAt moves heap = scoreFinish ((legalMoves moves heap).map

@@ -5,9 +5,9 @@ import Reg.Support.UniverseSingleReadout
 namespace Reg.D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen
 
 open LeanInformationAudit
-open _root_.D5.S0.Certificates.SelfInterestConventionDeviationGain (AvA outcome)
 open _root_.D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen (conjecture16)
-open _root_.D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen.ShortMove (scoreAt)
+open _root_.D5.S3.Combinatorics.Games.SubtractionGameConjectureSixteen.ShortMove
+  (scoreAt firstAt secondAt)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 set_option autoImplicit false
@@ -27,7 +27,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (a b c : Nat), 0 < a → a < b → b < c → (b ≤ 2*a ∨ c ≥ b+a) →
     ∀ heap : Nat, R.readout () ⟨a, b, c⟩ heap =
-      ((outcome [a,b,c] AvA heap).1 : Int) - ((outcome [a,b,c] AvA heap).2 : Int)
+      (firstAt [a,b,c] heap : Int) - (secondAt [a,b,c] heap : Int)
 
 private theorem shifted_rejected : ¬ arena.Law shiftedScore := by
   intro shifted
