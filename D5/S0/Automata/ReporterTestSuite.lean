@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Repeated suffixes and the least period determine the minimum number of tests. -/
+   digest: Silence, repeated suffixes and the least period determine the fewest tests. -/
 
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Finset.Dedup
@@ -582,9 +582,60 @@ private theorem forces_of_active (a : Bool) (p y : Word) (A0 : ℕ → Y) (blank
         Nat.sub_add_cancel hypos, List.take_left] at he
     exact hne (Option.some.inj he)
 
-/-- Every nonempty suffix of the tail is required as a test prefix. The witness
-histories agree on all experiments missing that prefix. -/
-theorem all_forced (q : ℕ) (hq : 0 < q) (w : Word) (A0 : ℕ → Y)
+section
+variable {w : Word} {A0 : ℕ → Y} {blank : Y}
+
+private theorem silent_output
+    (hblank : ∀ n, w.length ≤ n → A0 n = blank) (u : Word) :
+    desiredNat w A0 blank u = blank := by
+  classical
+  unfold desiredNat
+  split
+  · next h => exact hblank _ h.length_le
+  · rfl
+
+private theorem silent_traces
+    (hblank : ∀ n, w.length ≤ n → A0 n = blank) (u v x : Word) :
+    desiredTraceNat w A0 blank u x =
+      desiredTraceNat w A0 blank v x := by
+  induction x generalizing u v with
+  | nil =>
+      rfl
+  | cons b x ih =>
+      simp only [desiredTraceNat, silent_output hblank]
+      exact congrArg (List.cons blank) (ih (u ++ [b]) (v ++ [b]))
+
+end
+
+/-- For arbitrary schedules, a nonempty suffix of the tail forces a test
+prefix exactly when a nonblank output is possible after the pattern fits. -/
+theorem forced_iff_active {Y : Type} (w : Word) (A0 : ℕ → Y)
+    (blank : Y) (y : Word) (hs : y <:+ w.tail) (hy : y ≠ []) :
+    Forces w A0 blank y ↔ ∃ n, w.length ≤ n ∧ A0 n ≠ blank := by
+  constructor
+  · rintro ⟨u, v, huv⟩
+    by_contra h
+    have hsilent : ∀ n, w.length ≤ n → A0 n = blank := by
+      intro n hn
+      by_contra hne
+      exact h ⟨n, hn, hne⟩
+    exact ((huv y).mpr ⟨[], by simp⟩) (silent_traces hsilent u v y)
+  · rintro ⟨n, hn, ha⟩
+    cases w with
+    | nil =>
+        have hlen := hs.length_le
+        simp at hlen
+        exact (hy hlen).elim
+    | cons a t =>
+        obtain ⟨p, he⟩ := hs
+        change p ++ y = t at he
+        subst t
+        apply forces_of_active a p y A0 blank hy
+          (n - (a :: (p ++ y)).length)
+        rw [Nat.sub_add_cancel hn]
+        exact ha
+
+private theorem all_forced (q : ℕ) (hq : 0 < q) (w : Word) (A0 : ℕ → Y)
     (blank : Y) (hp : ∀ n, A0 (n + q) = A0 n)
     (ha : ∃ n, A0 n ≠ blank) :
     ∀ y : Word, y <:+ w.tail → y ≠ [] → Forces w A0 blank y := by
@@ -596,25 +647,12 @@ theorem all_forced (q : ℕ) (hq : 0 < q) (w : Word) (A0 : ℕ → Y)
     | succ k ih =>
         rw [Nat.succ_mul, ← Nat.add_assoc, hp, ih]
   intro y hs hy
-  cases w with
-  | nil =>
-      obtain ⟨p, he⟩ := hs
-      change p ++ y = [] at he
-      have hl := congrArg List.length he
-      simp only [List.length_append, List.length_nil] at hl
-      exact (hy (List.length_eq_zero_iff.mp (by omega))).elim
-  | cons a t =>
-      obtain ⟨p, he⟩ := hs
-      change p ++ y = t at he
-      subst t
-      let d := (a :: (p ++ y)).length
-      have hd : d ≤ m + d * q := by
-        have h : d ≤ d * q := by simpa using Nat.mul_le_mul_left d hq
-        omega
-      apply forces_of_active a p y A0 blank hy (m + d * q - d)
-      change A0 (m + d * q - d + d) ≠ blank
-      rw [Nat.sub_add_cancel hd, hper]
-      exact hm
+  apply (forced_iff_active w A0 blank y hs hy).mpr
+  have hd : w.length ≤ w.length * q := by
+    simpa using Nat.mul_le_mul_left w.length hq
+  refine ⟨m + w.length * q, by omega, ?_⟩
+  rw [hper]
+  exact hm
 
 private theorem periodic_shift_mod (q : ℕ) (A0 : ℕ → Y)
     (hp : ∀ n, A0 (n + q) = A0 n) (a n : ℕ) :
@@ -899,29 +937,12 @@ private theorem isLeast_testSuite_card
 section
 variable {w : Word} {A0 : ℕ → Y} {blank : Y}
 
-private theorem all_blank_desiredNat
-    (hblank : ∀ n, A0 n = blank) (u : Word) :
-    desiredNat w A0 blank u = blank := by
-  classical
-  simp [desiredNat, hblank]
-
-private theorem all_blank_desiredTrace_eq
-    (hblank : ∀ n, A0 n = blank) (u v x : Word) :
-    desiredTraceNat w A0 blank u x =
-      desiredTraceNat w A0 blank v x := by
-  induction x generalizing u v with
-  | nil =>
-      rfl
-  | cons b x ih =>
-      simp only [desiredTraceNat, all_blank_desiredNat hblank]
-      exact congrArg (List.cons blank) (ih (u ++ [b]) (v ++ [b]))
-
 private theorem all_blank_empty_testSuite
     (hblank : ∀ n, A0 n = blank) :
     TestSuite w A0 blank ∅ := by
   intro u v _
   funext x
-  exact all_blank_desiredTrace_eq hblank u v x
+  exact silent_traces (fun n _ => hblank n) u v x
 
 end
 

@@ -9,7 +9,7 @@ internal sealed class ReporterTestSuiteDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S0/Automata/ReporterTestSuite.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Repeated suffixes and the least period determine the minimum number of tests.",
+        "Silence, repeated suffixes and the least period determine the fewest tests.",
         H("Identifying a periodic reporter with a fixed set of inputs"),
         Blocks(
             Paragraph(Text(
@@ -36,10 +36,13 @@ internal sealed class ReporterTestSuiteDocument : IScribeDocumentDefinition
                 + "word. Forces(w,A,blank,y) means there exist histories u and v "
                 + "such that for every input x their complete output lists differ "
                 + "exactly when x starts with y.")),
-            Entry("all-forced", "all_forced",
-                "Each nonempty suffix of the tail is a necessary input prefix",
+            Entry("forced-iff-active", "forced_iff_active",
+                "When a suffix forces a test prefix",
                 Forced(),
-                "Write the pattern as its first bit, an intervening word and y. "
+                "The schedule need not be periodic. If every label from time "
+                + "length(w) onward is blank, no match can give a nonblank output. "
+                + "Even the input y cannot distinguish any histories in that case. "
+                + "Otherwise write the pattern as its first bit, an intervening word and y. "
                 + "Choose the padding length so that completing y gives an active output. "
                 + "Pad with copies of the bit opposite the first bit of the pattern, "
                 + "then append the part of the pattern before y. Flip the first bit of "
@@ -50,30 +53,39 @@ internal sealed class ReporterTestSuiteDocument : IScribeDocumentDefinition
                 "The least number of tests and a suite attaining it",
                 MinimumTests(),
                 "When all labels are blank, every history has the same behavior. "
-                + "Otherwise each nonempty suffix y of the tail must begin some test. "
+                + "Otherwise periodicity gives a nonblank label at some time at least "
+                + "length(w). Every nonempty suffix of the tail must begin some test. "
                 + "Suffixes maximal under the prefix order need different tests. "
                 + "A suffix extends to a longer suffix as a prefix exactly when it "
                 + "occurs earlier. Every shorter suffix of a repeated suffix repeats too. "
                 + "Thus the maximal lengths run from L plus one through the tail length. "
                 + "These tests see every possible match involving an earlier bit. "
+                + "For a constant clock, this family suffices even when it is empty. "
                 + "For a nonconstant clock, histories in different phases require at "
                 + "least one test. To separate all such phases, extend the tests by "
-                + "q blocks ending in w, each of length one modulo q. If there are "
+                + "q blocks ending in w, each of length q times length(w) plus one. "
+                + "If the clock is nonconstant and there are "
                 + "no forced prefixes, use the concatenated blocks as one test. "
                 + "Block ends visit every residue, revealing the entire table rotation. "
                 + "This suite therefore attains the lower bound."))));
 
     private static Formula Forced()
     {
-        Formula q = V("q"), a = V("A"), w = V("w"), y = V("y");
-        var period = All("t", Nat(), Equal(
-            Call("A", Seq(V("t"), Sp, Plus, Sp, q)), Call("A", V("t"))));
-        var active = Exists("t", Nat(), new Formula.Relation(
-            Call("A", V("t")), FormulaRelationOperator.NotEqual, V("blank")));
-        var result = All("y", V("Word"),
+        Formula a = V("A"), w = V("w"), y = V("y");
+        var active = Exists("n", Nat(), Par(And(
+            Le(Call("length", w), V("n")),
+            new Formula.Relation(Call("A", V("n")),
+                FormulaRelationOperator.NotEqual, V("blank")))));
+        var result = new Formula.Logic(Call("Forces", w, a, V("blank"), y),
+            FormulaLogicOperator.Iff, Par(active));
+        var conclusion = All("y", V("Word"),
             Implies(Call("Suffix", y, Call("tail", w)),
-                Implies(Call("Nonempty", y), Call("Forces", w, a, V("blank"), y))));
-        return BindData(Nat(), Implies(Par(period), Implies(Par(active), result)));
+                Implies(Call("Nonempty", y), Par(result))));
+        var tableType = Par(new Formula.TypeArrow(Nat(), V("Y")));
+        var statement = All("blank", V("Y"), conclusion);
+        statement = All("A", tableType, statement);
+        statement = All("w", V("Word"), statement);
+        return Disp(All("Y", TypeDomain(), statement));
     }
 
     private static Formula MinimumTests()

@@ -1,6 +1,7 @@
 import D5.S0.Automata.ReporterTestSuite
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
+import Reg.Support.TypedSK.FuelDecision
 
 /-! Observe each forced prefix and the cardinality of the test suite. -/
 
@@ -34,33 +35,31 @@ private theorem dependence : ObservationalDependence signature actual := by
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {Y : Type} (q : ℕ) (_hq : 0 < q)
-    (w : Word) (A0 : ℕ → Y) (blank : Y)
-    (_hp : ∀ n, A0 (n + q) = A0 n)
-    (_ha : ∃ n, A0 n ≠ blank),
-    ∀ y : Word, y <:+ w.tail → y ≠ [] →
-      Forces w A0 blank (R.readout () () y)
+  Law R := ∀ {Y : Type} (w : Word) (A0 : ℕ → Y)
+    (blank : Y) (y : Word) (_hs : y <:+ w.tail) (_hy : y ≠ []),
+    Forces w A0 blank (R.readout () () y) ↔
+      ∃ n, w.length ≤ n ∧ A0 n ≠ blank
 
 /-- No pair can be distinguished by the empty continuation. -/
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
   have bad : Forces [false, false] (fun _ => true) false [] :=
-    @h Bool 1 Nat.one_pos [false, false] (fun _ => true) false
-      (fun _ => rfl) ⟨0, by decide⟩ [false] ⟨[], rfl⟩ (by simp)
+    (@h Bool [false, false] (fun _ => true) false
+      [false] ⟨[], rfl⟩ (by simp)).mpr ⟨2, by decide, by decide⟩
   obtain ⟨u, v, huv⟩ := bad
   exact ((huv []).mpr ⟨[], rfl⟩) rfl
 
-def sourceRegistration : Registration arena (type_of% @all_forced) where
+def sourceRegistration : Registration arena (type_of% @forced_iff_active) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@all_forced, erased, erased_fails⟩
+  variation := ⟨@forced_iff_active, erased, erased_fails⟩
   sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
     arena.Law actual erased erased_fails
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@all_forced) (Realization signature) Unit Unit where
-  unitName := .str ``all_forced "__information_unit"
+    (@forced_iff_active) (Realization signature) Unit Unit where
+  unitName := .str ``forced_iff_active "__information_unit"
   realizationName := ``sourceRegistration
   realizationSource := none
   generated := false
@@ -83,9 +82,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body",
-        "body", "body", "body", "body",
-        "body", "body", "body", "arg"]
-      stateBinder := 8
+        "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -94,6 +92,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Forced
+
+open _root_.Reg.Support.TypedSK.FuelDecision (fuelDecision)
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.UniverseSingleReadout.signature
@@ -122,7 +122,7 @@ private abbrev arena : Arena where
       {n : ℕ | ∃ S : Finset Word,
         TestSuite w A0 blank S ∧ R.readout () () S = n}
       (if ∀ n, A0 n = blank then 0 else
-         max (if 1 < q then 1 else 0)
+         max (@ite ℕ (1 < q) (fuelDecision 2 q) 1 0)
            (w.tail.length - SuffixCount.L w.tail))
 
 open Classical in
@@ -144,10 +144,23 @@ private theorem erased_fails : ¬ arena.Law erased := by
   change (1 : ℕ) = 0 at hcard
   exact Nat.one_ne_zero hcard
 
+-- The source uses the built-in comparison. Compute the same test by recursion
+-- in the arena, so the readout does not depend on an external primitive.
+private theorem source_bridge : (type_of% @minimum_tests) ↔ arena.Law actual := by
+  have dec (q : ℕ) : (fuelDecision 2 q : Decidable (1 < q)) =
+      (inferInstance : Decidable (1 < q)) := Subsingleton.elim _ _
+  dsimp only [arena, actual, realize]
+  constructor
+  · intro h Y q hq w A0 blank hp hl
+    simpa only [dec q] using (@h Y q hq w A0 blank hp hl)
+  · intro h Y q hq w A0 blank hp hl
+    have hv := @h Y q hq w A0 blank hp hl
+    simpa only [dec q] using hv
+
 def sourceRegistration : Registration arena (type_of% @minimum_tests) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@minimum_tests, erased, erased_fails⟩
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@minimum_tests), erased, erased_fails⟩
   sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
     arena.Law actual erased erased_fails
   dependence := dependence
