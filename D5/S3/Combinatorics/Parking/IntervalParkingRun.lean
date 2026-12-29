@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: The actual bounded parking process splits at the last car's vacancy. -/
-import D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
+import D5.S3.Combinatorics.Parking.StirlingLuckyCount
 import Mathlib.Order.Interval.Finset.Nat
 
 set_option autoImplicit false
@@ -13,7 +13,28 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Parking.IntervalParkingAdjacentCutoffs
 
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata (parkStep parkStep_spec le_parkStep)
+open D5.S3.Combinatorics.StirlingLuckyDisplacementSpectrum (firstFree parkAux spots)
+
+abbrev parkStep (occupied : List Nat) (p : Nat) : Nat := firstFree occupied p
+
+abbrev parkFrom (occupied prefs : List Nat) : List Nat := parkAux prefs occupied
+
+private theorem le_parkStep (occupied : List Nat) (p : Nat) : p ≤ parkStep occupied p :=
+  (D5.S3.Combinatorics.Parking.StirlingLuckyCount.ParkingPrefix.firstFree_spec occupied p).1
+
+private theorem parkStep_spec (occupied : List Nat) (p : Nat) :
+    parkStep occupied p ∉ occupied ∧
+      ∀ s, p ≤ s → s < parkStep occupied p → s ∈ occupied :=
+  (D5.S3.Combinatorics.Parking.StirlingLuckyCount.ParkingPrefix.firstFree_spec occupied p).2
+
+theorem parkStep_of_not_mem (occupied : List Nat) (p : Nat) (h : p ∉ occupied) :
+    parkStep occupied p = p := by
+  apply le_antisymm _ (le_parkStep occupied p)
+  by_contra! later
+  exact h ((parkStep_spec occupied p).2 p le_rfl later)
+
+theorem spots_length (prefs : List Nat) : (spots prefs).length = prefs.length :=
+  D5.S3.Combinatorics.Parking.StirlingLuckyCount.parkAux_length prefs []
 
 
 private theorem parkStep_eq_of_interval {occupied : List Nat} {p q : Nat}
@@ -66,10 +87,6 @@ private theorem park_shift (occupied : List Nat) (p offset : Nat) :
 
 
 
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkStep_spec le_parkStep parkFrom spots)
-
-
 /-- A vacancy never reached in the original run splits both the preferences and
 their assignments, with the original arrival order on each side. -/
 theorem split_run (cut : Nat) (occupied prefs : List Nat)
@@ -79,7 +96,7 @@ theorem split_run (cut : Nat) (occupied prefs : List Nat)
     (parkFrom occupied prefs).filter (cut < ·) =
       parkFrom (occupied.filter (cut < ·)) (prefs.filter (cut < ·)) := by
   induction prefs generalizing occupied with
-  | nil => simp [parkFrom]
+  | nil => simp [parkFrom, parkAux]
   | cons p ps ih =>
       let q := parkStep occupied p
       change cut ∉ q :: parkFrom (q :: occupied) ps at avoided
@@ -100,7 +117,7 @@ theorem split_run (cut : Nat) (occupied prefs : List Nat)
         have qr : ¬ cut < q := by omega
         have pr : ¬ cut < p := by omega
         simp only [List.filter_cons, decide_eq_true_eq, qleft, qr, left, pr,
-          ite_true, ite_false, parkFrom] at hl hr ⊢
+          ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
         rw [← hstep]
         exact ⟨congrArg (List.cons q) hl, hr⟩
       · have greater : cut < p := by
@@ -114,7 +131,7 @@ theorem split_run (cut : Nat) (occupied prefs : List Nat)
         have hstep : q = parkStep (occupied.filter (cut < ·)) p :=
           park_right_of_vacancy occupied p cut greater
         simp only [List.filter_cons, decide_eq_true_eq, nql, left, qgreater, greater,
-          ite_true, ite_false, parkFrom] at hl hr ⊢
+          ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
         rw [← hstep]
         exact ⟨hl, congrArg (List.cons q) hr⟩
 
@@ -124,29 +141,25 @@ theorem translate_run (occupied prefs : List Nat) (offset : Nat) :
   induction prefs generalizing occupied with
   | nil => rfl
   | cons p ps ih =>
-      simp only [List.map_cons, parkFrom, park_shift]
+      simp only [List.map_cons, parkFrom, parkAux, park_shift]
       exact congrArg (List.cons (parkStep occupied p + offset)) (ih (parkStep occupied p :: occupied))
 
-
-
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkStep_spec le_parkStep parkFrom spots)
 
 
 private theorem append_last (occupied prefs : List Nat) (p : Nat) :
     parkFrom occupied (prefs ++ [p]) =
       parkFrom occupied prefs ++ [parkStep ((parkFrom occupied prefs).reverse ++ occupied) p] := by
   induction prefs generalizing occupied with
-  | nil => simp [parkFrom]
+  | nil => simp [parkFrom, parkAux]
   | cons x xs ih =>
-      simp only [List.cons_append, parkFrom, ih, List.reverse_cons, List.append_assoc,
+      simp only [List.cons_append, parkFrom, parkAux, ih, List.reverse_cons, List.append_assoc,
         List.nil_append]
 
 theorem nodup_assignments (occupied prefs : List Nat) :
     (parkFrom occupied prefs).Nodup ∧
       ∀ s, s ∈ parkFrom occupied prefs → s ∉ occupied := by
   induction prefs generalizing occupied with
-  | nil => simp [parkFrom]
+  | nil => simp [parkFrom, parkAux]
   | cons p ps ih =>
       let q := parkStep occupied p
       have fresh : q ∉ occupied := (parkStep_spec occupied p).1
@@ -186,10 +199,6 @@ theorem last_car_vacancy (prefs : List Nat) (p : Nat) :
 
 
 
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkStep_spec le_parkStep parkFrom spots)
-
-
 theorem pairs_split_run (cut : Nat) (occupied prefs : List Nat)
     (fresh : cut ∉ occupied) (avoided : cut ∉ parkFrom occupied prefs) :
     (prefs.zip (parkFrom occupied prefs)).filter (fun pq => pq.1 < cut) =
@@ -199,7 +208,7 @@ theorem pairs_split_run (cut : Nat) (occupied prefs : List Nat)
       (prefs.filter (cut < ·)).zip
         (parkFrom (occupied.filter (cut < ·)) (prefs.filter (cut < ·))) := by
   induction prefs generalizing occupied with
-  | nil => simp [parkFrom]
+  | nil => simp [parkFrom, parkAux]
   | cons p ps ih =>
       let q := parkStep occupied p
       change cut ∉ q :: parkFrom (q :: occupied) ps at avoided
@@ -224,7 +233,7 @@ theorem pairs_split_run (cut : Nat) (occupied prefs : List Nat)
         have qr : ¬ cut < q := by omega
         have pr : ¬ cut < p := by omega
         simp only [List.zip_cons_cons, List.filter_cons, decide_eq_true_eq, qleft, qr,
-          left, pr, ite_true, ite_false, parkFrom] at hl hr ⊢
+          left, pr, ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
         rw [← hstep]
         exact ⟨congrArg (List.cons (p, q)) hl, hr⟩
       · have greater : cut < p := by
@@ -238,14 +247,10 @@ theorem pairs_split_run (cut : Nat) (occupied prefs : List Nat)
         have hstep : q = parkStep (occupied.filter (cut < ·)) p :=
           park_right_of_vacancy occupied p cut greater
         simp only [List.zip_cons_cons, List.filter_cons, decide_eq_true_eq, nql, left,
-          qgreater, greater, ite_true, ite_false, parkFrom] at hl hr ⊢
+          qgreater, greater, ite_true, ite_false, parkFrom, parkAux] at hl hr ⊢
         rw [← hstep]
         exact ⟨hl, congrArg (List.cons (p, q)) hr⟩
 
-
-
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkStep_spec le_parkStep parkFrom spots)
 
 
 /-- Interleaving that consumes each list in its own order. -/
@@ -269,7 +274,7 @@ theorem weave_run (cut : Nat) {l r w : List Nat} (h : Weave l r w) (occupied : L
       have pleft := leftPrefs p (by simp)
       have step : q = parkStep (occupied.filter (· < cut)) p :=
         (park_left_of_vacancy occupied p cut fresh pleft).1
-      have qleft : q < cut := leftSpots q (by simp [parkFrom, ← step])
+      have qleft : q < cut := leftSpots q (by simp [parkFrom, parkAux, ← step])
       have nright : ¬ cut < q := by omega
       have qfresh : cut ∉ q :: occupied := by simp [show cut ≠ q by omega, fresh]
       have ll : (q :: occupied).filter (· < cut) =
@@ -279,20 +284,20 @@ theorem weave_run (cut : Nat) {l r w : List Nat} (h : Weave l r w) (occupied : L
       have leftTail : ∀ s ∈ parkFrom ((q :: occupied).filter (· < cut)) l, s < cut := by
         intro s hs
         apply leftSpots s
-        simpa [parkFrom, ← step] using (Or.inr (show s ∈
+        simpa [parkFrom, parkAux, ← step] using (Or.inr (show s ∈
           parkFrom (q :: occupied.filter (· < cut)) l by rwa [ll] at hs) :
           s = q ∨ s ∈ parkFrom (q :: occupied.filter (· < cut)) l)
       have rightTail : ∀ s ∈ parkFrom ((q :: occupied).filter (cut < ·)) r, cut < s := by
         rwa [rr]
       have tail := ih (q :: occupied) qfresh
         (fun p hp => leftPrefs p (List.mem_cons_of_mem _ hp)) rightPrefs leftTail rightTail
-      simpa only [parkFrom, ← step, ll, rr] using Weave.left (a := q) tail
+      simpa only [parkFrom, parkAux, ← step, ll, rr] using Weave.left (a := q) tail
   | @right p l r w h ih =>
       let q := parkStep occupied p
       have pright := rightPrefs p (by simp)
       have step : q = parkStep (occupied.filter (cut < ·)) p :=
         park_right_of_vacancy occupied p cut pright
-      have qright : cut < q := rightSpots q (by simp [parkFrom, ← step])
+      have qright : cut < q := rightSpots q (by simp [parkFrom, parkAux, ← step])
       have nleft : ¬ q < cut := by omega
       have qfresh : cut ∉ q :: occupied := by simp [show cut ≠ q by omega, fresh]
       have ll : (q :: occupied).filter (· < cut) =
@@ -304,17 +309,18 @@ theorem weave_run (cut : Nat) {l r w : List Nat} (h : Weave l r w) (occupied : L
       have rightTail : ∀ s ∈ parkFrom ((q :: occupied).filter (cut < ·)) r, cut < s := by
         intro s hs
         apply rightSpots s
-        simpa [parkFrom, ← step] using (Or.inr (show s ∈
+        simpa [parkFrom, parkAux, ← step] using (Or.inr (show s ∈
           parkFrom (q :: occupied.filter (cut < ·)) r by rwa [rr] at hs) :
           s = q ∨ s ∈ parkFrom (q :: occupied.filter (cut < ·)) r)
       have tail := ih (q :: occupied) qfresh leftPrefs
         (fun p hp => rightPrefs p (List.mem_cons_of_mem _ hp)) leftTail rightTail
-      simpa only [parkFrom, ← step, ll, rr] using Weave.right (a := q) tail
+      simpa only [parkFrom, parkAux, ← step, ll, rr] using Weave.right (a := q) tail
 
 
 
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkFrom spots spots_length IsParkingFunction)
+def IsParkingFunction (prefs : List Nat) : Prop :=
+  (∀ p ∈ prefs, 1 ≤ p ∧ p ≤ prefs.length) ∧
+  (∀ q ∈ spots prefs, 1 ≤ q ∧ q ≤ prefs.length)
 
 
 /-- The admitted parking semantics with every displacement bounded by `limit`. -/
@@ -368,10 +374,6 @@ theorem translate_pairs (prefs : List Nat) (offset : Nat) :
 
 
 
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkStep_spec parkFrom spots spots_length)
-
-
 theorem last_car_preference_bound (limit : Nat) (prefs : List Nat) (p : Nat)
     (h : IntervalParking limit (prefs ++ [p])) :
     let occupied := spots prefs
@@ -386,11 +388,7 @@ theorem last_car_preference_bound (limit : Nat) (prefs : List Nat) (p : Nat)
   have hcut := h.2 (p, cut) (by
     rw [vacant, List.zip_append hpre]
     exact List.mem_append_right _ (by change _ ∈ [(p, cut)]; simp))
-  exact ⟨hp.1, D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata.le_parkStep _ _, hcut⟩
-
-
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (IsParkingFunction parkStep spots spots_length)
+  exact ⟨hp.1, le_parkStep _ _, hcut⟩
 
 
 /-- The original run fills the entire lot. Before the last car parks, the

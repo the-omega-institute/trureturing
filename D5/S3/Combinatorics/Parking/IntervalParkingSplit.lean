@@ -20,6 +20,7 @@ namespace D5.S3.Combinatorics.Parking.IntervalParkingAdjacentCutoffs
 
 open scoped BigOperators
 
+open D5.S3.Combinatorics.StirlingLuckyDisplacementSpectrum (parkAux spots)
 
 /-- A true bit takes the next left entry and a false bit takes the next right entry.
 An incompatible selection stops at the first missing entry. -/
@@ -197,10 +198,6 @@ private theorem card_fixedMask (a b : Nat) : Fintype.card (FixedMask a b) = (a +
 
 
 
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkFrom spots spots_length)
-
-
 private theorem left_word (limit : Nat) (prefs : List Nat) (p : Nat)
     (h : IntervalParking limit (prefs ++ [p])) :
     let cut := parkStep (spots prefs).reverse p
@@ -281,10 +278,6 @@ private theorem right_word (limit : Nat) (prefs : List Nat) (p : Nat)
     have hd := h.2 _ (List.mem_of_mem_dropLast (List.mem_filter.mp mapped).1)
     dsimp at hd
     omega
-
-
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkFrom spots spots_length)
 
 
 private theorem Weave.mem_iff {α : Type*} {l r w : List α} (h : Weave l r w) (x : α) :
@@ -408,10 +401,6 @@ private theorem join_words {a b limit : Nat} (left : IntervalWord a limit)
     · have e : pair = (p, cut) := List.mem_singleton.mp last
       subst pair
       exact hp.2.2
-
-
-open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
-  (parkStep parkStep_of_not_mem parkFrom spots)
 
 
 private def SplitData (n limit : Nat) :=
@@ -595,10 +584,7 @@ noncomputable def count (limit n : Nat) : Nat := Fintype.card (IntervalWord n li
 
 private def emptyWord (limit : Nat) : IntervalWord 0 limit :=
   ⟨[], by simp, by
-    simp [IntervalParking,
-      D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata.IsParkingFunction,
-      D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata.spots,
-      D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata.parkFrom]⟩
+    simp [IntervalParking, IsParkingFunction, spots, parkAux]⟩
 
 private theorem count_zero (limit : Nat) : count limit 0 = 1 := by
   classical
