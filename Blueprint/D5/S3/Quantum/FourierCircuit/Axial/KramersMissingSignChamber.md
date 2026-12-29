@@ -6,9 +6,9 @@ KramersMissingSignChamber
 
 **Theorem 1.1 (Literal physical constant axial sum forces two signed endpoint deficits).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/KramersMissingSignChamber.endpoint_signed_deficit`
+Lean statement: `D5/S3/Quantum/FourierCircuit/Axial/KramersMissingSignChamber.endpoint_signed_deficit`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/KramersMissingSignChamber.endpoint_signed_deficit` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/Axial/KramersMissingSignChamber.endpoint_signed_deficit` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,5 +18,5 @@ The protected axialProjection gives each literal real Hopf frame's actual physic
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/KramersMissingSignChamber.endpoint_signed_deficit`
-- Dependency: [D5/S3/Quantum/FourierCircuit/KramersPhysicalGramDefect](KramersPhysicalGramDefect.md)
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/Axial/KramersMissingSignChamber.endpoint_signed_deficit`
+- Dependency: [D5/S3/Quantum/FourierCircuit/KramersPhysicalGramDefect](../KramersPhysicalGramDefect.md)
