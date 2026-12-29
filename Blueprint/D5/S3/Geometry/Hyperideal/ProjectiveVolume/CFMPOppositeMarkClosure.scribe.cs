@@ -1,0 +1,52 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Hyperideal.ProjectiveVolume;
+internal sealed class CFMPOppositeMarkClosureDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "CFMPOppositeMarkClosure", H("Exact opposite-mark saturation and Gram obstruction"), Blocks(
+            Describe.Lean(DescribeId.Create("gram-factor"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.gram_factor"),
+                H("Exact symmetric opposite-pair Gram determinant"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The symmetric block decomposition gives the full determinant polynomial."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("numerator-plus-denominator"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.numerator_plus_denominator"),
+                H("Clipped cosine numerator threshold identity"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("With four equal transverse coshes the numerator plus its positive denominator factors into the opposite product comparison."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("negative-determinant-iff"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.negative_determinant_iff"),
+                H("Ordinary determinant sign"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Positive opposite coshes reduce determinant negativity to the strict opposite-product inequality."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("packet-threshold-iff"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.packet_threshold_iff"),
+                H("Algebraic pi-packet threshold"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The raw cosine numerator is at most the negative denominator exactly when the opposite product reaches its threshold."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("critical"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.critical"),
+                H("Critical marked cosh"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a regular unmarked baseline, the marked critical cosh is the scalar reciprocal threshold."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("critical-product"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.critical_product"),
+                H("Critical product identity"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The marked and unmarked shifted coshes multiply to four times the squared baseline."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("critical-gt"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.critical_gt"),
+                H("Strict increase at the critical cosh"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every baseline greater than one has a strictly larger critical marked cosh."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("single-mark-boundary"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.single_mark_boundary"),
+                H("Single-mark determinant boundary"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exactly one critical marked edge with the regular remaining coshes gives zero determinant."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("double-mark-positive"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.double_mark_positive"),
+                H("Double-mark determinant obstruction"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("When both opposite coshes reach their marked threshold, the determinant is strictly positive."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("single-mark-ordinary-below"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.single_mark_ordinary_below"),
+                H("Negative determinant below the critical threshold"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The singly-marked local panel has negative determinant below the critical marked cosh."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("literal-complete-row-column"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPOppositeMarkClosure.literal_complete_row_column"),
+                H("Actual complete opposite-owner incidence"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every one of the nine row-column combinations occurs among the literal protected cells."))), DescribeRole.Theorem)
+        )));
+}
