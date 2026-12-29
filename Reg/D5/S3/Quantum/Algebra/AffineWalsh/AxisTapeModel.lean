@@ -300,7 +300,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize reading (fun _ p a => sampleAtDriverTrue p.1 2 a) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

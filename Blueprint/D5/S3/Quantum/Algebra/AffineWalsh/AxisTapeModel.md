@@ -44,8 +44,21 @@ Lean statement: `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.shared_head_bre
 
 Both runs start with the same observing track and head position, with just the word one in the left list and an empty right list. The driver scans blank. The reference table sends state zero left and state one right. The one-step operation writes zero at the current cell of the observing track, moves its head in the driver's direction and scans the new cell. The scan reads one after moving left and implicit blank zero after moving right. This isolates one transfer through the shared head address.
 
+**Theorem 1.4 (Another axis's stop event can change a tape reading).**
+
+Lean statement: `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.other_axis_stop_breaks_sampling_locality`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.other_axis_stop_breaks_sampling_locality` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Both runs start with empty tapes and latches and the same axis-one lane. One fixed legal controller uses the local register for the stop and write signals, sets the next shifts to one, two and zero, and keeps every head in place. Only axis zero's initial shift changes, from one to zero. The driver first latches true at tick one in the first run and tick two in the second. Axis one writes zero and then two in both runs. The external observer searches positive ticks through its horizon and reads the axis-one scan at the first true latch on axis zero. It returns zero and two for these runs. The whole axis-one lane agrees at every common tick. The observation time carries the difference.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.other_axis_stop_breaks_sampling_locality`
 - Truth anchor: `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.run_axis_congr`
 - Truth anchor: `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.run_codec_requires_crossing`
 - Truth anchor: `D5/S3/Quantum/Algebra/AffineWalsh/AxisTapeModel.shared_head_breaks_locality`
