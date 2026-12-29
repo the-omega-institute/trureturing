@@ -254,5 +254,227 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Value
 
+namespace Visibility
+
+namespace Step
+
+private abbrev sig := signature (Type v) id id
+
+private def actual : Realization sig.{v} :=
+  realize sig (fun _ _ q => q) (fun e => nomatch e)
+
+private def erased : Realization sig.{v} :=
+  realize sig (fun _ _ q => Classical.choice ⟨q⟩) (fun e => nomatch e)
+
+attribute [local instance] Classical.propDecidable
+
+set_option linter.checkUnivs false in
+private abbrev arena : Arena where
+  signature := sig.{v}
+  Law R := ∀ {I : Type u} {A : Type v} [AddCommGroup A] (truth rows : I → A) (i : I)
+    (f : A × A) (q : A) (qs : List A),
+    step truth i ⟨rows, f, q :: qs⟩ =
+      ⟨Function.update rows i (truth i + (show A from R.readout () A q)), (f.2, f.1 + (truth i - rows i)),
+        qs ++ [q + (truth i - rows i)]⟩
+
+private theorem bad : ¬ arena.{u,v}.Law erased.{v} := by
+  intro h
+  let I := ULift.{u} Unit
+  let A := Value.{v}
+  let i : I := ⟨()⟩
+  have compare (a : A) : a = erased.{v}.readout () A a := by
+    have hm := (step_cons (0 : I → A) 0 i 0 a []).symm.trans
+      (h (0 : I → A) 0 i 0 a [])
+    have hr := congrArg (fun s : State I A => s.rows i) hm
+    simpa using hr
+  exact one_ne_zero_lifted.{v} ((compare 1).trans (compare 0).symm)
+
+def source : Registration arena.{u,v} (type_of% @step_cons.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@step_cons.{u,v}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := fun _ => ⟨Value.{v}, (1 : Value.{v}), (0 : Value.{v}), one_ne_zero_lifted⟩
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@step_cons.{u,v}) (Realization sig.{v}) Unit Unit where
+  unitName := .str ``step_cons "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨source.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ B => B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.ObserverMemory.Dynamics.HiddenQueue
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "fn", "arg", "arg", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Step
+
+set_option linter.checkUnivs false in
+private abbrev Params := Σ _I : Type u, Type v
+private abbrev Tables (P : Params.{u,v}) := P.1 → P.2
+
+set_option linter.checkUnivs false in
+private abbrev sig := signature Params.{u,v} Tables Tables
+
+private def actual : Realization sig.{u,v} :=
+  realize sig (fun _ _ x => x) (fun e => nomatch e)
+
+private def erased : Realization sig.{u,v} :=
+  realize sig (fun _ _ x => Classical.choice ⟨x⟩) (fun e => nomatch e)
+
+private theorem depends (r : Unit) :
+    ∃ (P : Params.{u,v}) (x y : Tables P), actual.readout r P x ≠ actual.readout r P y := by
+  let P : Params.{u,v} := ⟨ULift.{u} Unit, Value.{v}⟩
+  exact ⟨P, fun _ => 1, fun _ => 0, fun h => one_ne_zero_lifted (congrFun h ⟨()⟩)⟩
+
+namespace Parity
+
+set_option linter.checkUnivs false in
+private abbrev arena : Arena where
+  signature := sig.{u,v}
+  Law R := ∀ {I : Type u} {A : Type v} [AddCommGroup A] (l : List I) (x y : I → A),
+    paritySums (l.map fun i => x i - y i) =
+      paritySums (l.map x) - paritySums (l.map (R.readout () ⟨I,A⟩ y))
+
+private theorem bad : ¬ arena.{u,v}.Law erased.{u,v} := by
+  intro h
+  let I := ULift.{u} Unit
+  let A := Value.{v}
+  let i : I := ⟨()⟩
+  have compare (t : I → A) : t i = erased.{u,v}.readout () ⟨I,A⟩ t i := by
+    have hz := congrArg Prod.fst (h [i] t t)
+    simp only [List.map_cons, List.map_nil, paritySums, add_zero, Prod.fst_sub, sub_self] at hz
+    exact sub_eq_zero.mp hz.symm
+  have hOne := compare (fun _ => 1)
+  have hZero := compare (fun _ => 0)
+  exact one_ne_zero_lifted.{v} (hOne.trans hZero.symm)
+
+def source : Registration arena.{u,v} (type_of% @paritySums_sub_map.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@paritySums_sub_map.{u,v}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@paritySums_sub_map.{u,v}) (Realization sig.{u,v}) Unit Unit where
+  unitName := .str ``paritySums_sub_map "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨source.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ B => B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.ObserverMemory.Dynamics.HiddenQueue
+    definition := none
+    coordinates := #[0,1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Parity
+
+namespace Frames
+
+set_option linter.checkUnivs false in
+private abbrev arena : Arena where
+  signature := sig.{u,v}
+  Law R := ∀ {I : Type u} {A : Type v} [AddCommGroup A] (l : List I) (x y rows : I → A)
+    (f : A × A),
+    frameRun (l.map fun i => x i - rows i) f = frameRun (l.map fun i => y i - rows i) f ↔
+      paritySums (l.map x) = paritySums (l.map (R.readout () ⟨I,A⟩ y))
+
+private theorem bad : ¬ arena.{u,v}.Law erased.{u,v} := by
+  intro h
+  let I := ULift.{u} Unit
+  let A := Value.{v}
+  let i : I := ⟨()⟩
+  have compare (t : I → A) : t i = erased.{u,v}.readout () ⟨I,A⟩ t i := by
+    have hz := congrArg Prod.fst ((h [i] t t 0 0).mp rfl)
+    simpa only [List.map_cons, List.map_nil, paritySums, add_zero] using hz
+  have hOne := compare (fun _ => 1)
+  have hZero := compare (fun _ => 0)
+  exact one_ne_zero_lifted.{v} (hOne.trans hZero.symm)
+
+def source : Registration arena.{u,v} (type_of% @frameRun_eq_iff.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@frameRun_eq_iff.{u,v}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@frameRun_eq_iff.{u,v}) (Realization sig.{u,v}) Unit Unit where
+  unitName := .str ``frameRun_eq_iff "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨source.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ B => B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.ObserverMemory.Dynamics.HiddenQueue
+    definition := none
+    coordinates := #[0,1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Frames
+
+end Visibility
+
 end
 end Reg.D5.S3.ObserverMemory.Dynamics.HiddenQueue
