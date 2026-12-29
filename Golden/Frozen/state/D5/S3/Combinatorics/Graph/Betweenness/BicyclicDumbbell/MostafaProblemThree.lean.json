@@ -1,0 +1,1 @@
+{"statement_id":"sha256:6d6077c23f29fb4d486caea91ae42ff2704226a7f926f52d863e1c93c44b622e","declarations":[{"declaration_name_key":"ns(ns(n0,12:MostafaFinal),17:mostafa_problem_3)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

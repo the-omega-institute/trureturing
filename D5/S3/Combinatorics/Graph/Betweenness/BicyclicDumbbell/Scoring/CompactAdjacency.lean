@@ -86,7 +86,27 @@ private theorem vertexKey_injective {k m : Nat} (c : Code k m) :
           subst j'
           rfl
 
-/-- Compute the predecessor lists using injective natural-number vertex keys. -/
+private def neighborKeys (v : Nat) (edges : List (Nat × Nat)) : List Nat :=
+  edges.filterMap fun (a, b) =>
+    if a = v then some b else if b = v then some a else none
+
+private theorem mem_neighborKeys {u v : Nat} {edges : List (Nat × Nat)} :
+    u ∈ neighborKeys v edges ↔ (u, v) ∈ edges ∨ (v, u) ∈ edges := by
+  simp only [neighborKeys, List.mem_filterMap]
+  constructor
+  · rintro ⟨⟨a, b⟩, h, hab⟩
+    by_cases ha : a = v
+    · simp [ha] at hab
+      exact Or.inr (by simpa [ha, hab] using h)
+    · by_cases hb : b = v
+      · simp [ha, hb] at hab
+        exact Or.inl (by simpa [hb, hab] using h)
+      · simp [ha, hb] at hab
+  · rintro (h | h)
+    · exact ⟨(u, v), h, by by_cases huv : u = v <;> simp [huv]⟩
+    · exact ⟨(v, u), h, by simp⟩
+
+/-- Collect neighbor keys for each target and filter indices in their original order. -/
 def keyedPredecessors {k m : Nat} (c : Code k m)
     (vs : Vector c.Vertex (Fintype.card c.Vertex))
     (es : List (c.Vertex × c.Vertex)) :
@@ -96,9 +116,10 @@ def keyedPredecessors {k m : Nat} (c : Code k m)
   let js := List.finRange (Fintype.card c.Vertex)
   Vector.ofFn fun t =>
     let v := keys.get t
+    let neighbors := neighborKeys v edges
     js.filter fun s =>
       let u := keys.get s
-      u != v && (edges.contains (u, v) || edges.contains (v, u))
+      u != v && neighbors.contains u
 
 /-- The keyed computation yields the same ordered predecessor lists for every input. -/
 theorem keyedPredecessors_eq {k m : Nat} (c : Code k m)
@@ -121,7 +142,7 @@ theorem keyedPredecessors_eq {k m : Nat} (c : Code k m)
   apply List.filter_congr
   intro s _
   apply Bool.eq_iff_iff.mpr
-  simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, List.contains_iff_mem,
+  simp only [Bool.and_eq_true, bne_iff_ne, List.contains_iff_mem, mem_neighborKeys,
     decide_eq_true_eq, hi.ne_iff, he]
 
 theorem predecessors_check_of_keyed {k m : Nat} (c : Code k m)

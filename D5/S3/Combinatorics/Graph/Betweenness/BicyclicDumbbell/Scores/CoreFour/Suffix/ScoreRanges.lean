@@ -15,6 +15,9 @@ open MostafaLeaf MostafaSubdivision MostafaFinal
 
 namespace MostafaFourCore
 
+def ScoresOnRange (k : ℕ) (keys : List (List ℕ)) (start count : ℕ) : Prop :=
+  ScoresOn k ((keys.drop start).take count)
+
 theorem scoresOn_nil (k : ℕ) : ScoresOn k [] := by
   intro c hc
   simp at hc
@@ -28,6 +31,13 @@ theorem scoresOn_cons {k : ℕ} {key : List ℕ} {keys : List (List ℕ)} {c : C
   rcases List.mem_cons.mp hd with rfl | htailMem
   · exact hstrict
   · exact htail d htailMem hconnected
+
+theorem scoresOnRange_append {k : ℕ} {keys : List (List ℕ)} {start a b : ℕ}
+    (ha : ScoresOnRange k keys start a) (hb : ScoresOnRange k keys (start + a) b) :
+    ScoresOnRange k keys start (a + b) := by
+  unfold ScoresOnRange at *
+  rw [List.take_add, List.drop_drop]
+  exact scoresOn_append.mpr ⟨ha, hb⟩
 
 /-- Prepend a decoded key using the compact graph and score checks for its witness. -/
 theorem scoresOn_cons_of_compact {k : Nat} (c : Code k (k+1))
@@ -52,5 +62,13 @@ theorem scoresOn_cons_of_compact {k : Nat} (c : Code k (k+1))
       beq_iff_eq.mp hedges]
     exact Vector.toList_inj.mp (beq_iff_eq.mp hadj)
   exact scoresOn_cons hdecode (strict_of_compact c adj w b scale ha.symm hbfs hscores hmargin) tail
+
+/-- Transfer ordered-row scores to the corresponding slice of a key list. -/
+theorem scoresOnRange_of_ordered {k : Nat} {keys rows : List (List Nat)} {start count : Nat}
+    (h : (keys.drop start).take count = rows)
+    (hs : ScoresOn k rows) : ScoresOnRange k keys start count := by
+  unfold ScoresOnRange
+  rw [h]
+  exact hs
 
 end MostafaFourCore
