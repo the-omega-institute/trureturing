@@ -6,9 +6,9 @@ KramersUnequalAxialQuartics
 
 **Theorem 1.1 (Actual relative quaternion row autocorrelations force homogeneous quartic conditions).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/KramersUnequalAxialQuartics.actual_chirp_quartics`
+Lean statement: `D5/S3/Quantum/FourierCircuit/Axial/KramersUnequalAxialQuartics.actual_chirp_quartics`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/KramersUnequalAxialQuartics.actual_chirp_quartics` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/Axial/KramersUnequalAxialQuartics.actual_chirp_quartics` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,5 +18,5 @@ For two literal unit quaternion rotors and the minority-row complex-times-J rati
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/KramersUnequalAxialQuartics.actual_chirp_quartics`
-- Dependency: [D5/S3/Quantum/FourierCircuit/KramersCommonPhaseAutocorrelation](KramersCommonPhaseAutocorrelation.md)
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/Axial/KramersUnequalAxialQuartics.actual_chirp_quartics`
+- Dependency: [D5/S3/Quantum/FourierCircuit/KramersCommonPhaseAutocorrelation](../KramersCommonPhaseAutocorrelation.md)
