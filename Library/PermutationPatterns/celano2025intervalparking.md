@@ -2,7 +2,7 @@
 bibkey: celano2025intervalparking
 authors: Kyle Celano, Jennifer Elder, Kimberly P. Hadaway, Pamela E. Harris, Jeremy L. Martin, Amanda Priestley, and Gabe Udell
 year: 2025
-title: "Statistics on ℓ-interval parking functions"
+title: "ℓ-Interval Parking Functions: Foata invariance, statistic generating functions, and ciphers"
 doi: 10.48550/arXiv.2507.07243
 url: https://arxiv.org/abs/2507.07243v2
 claim: "Problem 6.4 asks for counts of interval parking functions in terms of those at adjacent displacement bounds. Conjecture 6.5 asks whether the distribution of maximum displacement is unimodal."
