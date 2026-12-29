@@ -7,7 +7,7 @@ internal sealed class HiddenQueueScheduleDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/ObserverMemory/Dynamics/HiddenQueueSchedule.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An arbitrary finite hidden-queue schedule determines a full final-state fiber. Binary recovery is governed by the two visit parities and, for sparse initial queues, the number of nonzero visits.",
+        "For a fixed finite hidden-queue schedule, classify which initial states and truth tables give the same complete final state. Binary recovery is governed by the two visit parities and, for sparse initial queues, the number of nonzero visits.",
         H("Hidden-queue fibers for arbitrary finite schedules"),
         Blocks(
             Describe.Lean(DescribeId.Create("finite-schedule-compatibility"),
@@ -25,7 +25,7 @@ internal sealed class HiddenQueueScheduleDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("binary-single-row-recovery"),
                 DeclarationHandle.Create(Owner + "recoverable_row_iff"), H("The row span for unrestricted binary queues"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a finite set of row labels and unrestricted binary initial queue contents, a single row is fixed throughout the full final-state fiber exactly when its coordinate unit vector belongs to the span of the two parity visit vectors. Each vector records, at every row, the parity of its number of occurrences in one class of visit positions.")),
+                Blocks(Paragraph(Text("For a finite set of row labels and unrestricted binary initial queues with at least one word per scheduled visit, a single row is fixed throughout the full final-state fiber exactly when its coordinate unit vector belongs to the span of the two parity visit vectors. Each vector records, at every row, the parity of its number of occurrences in one class of visit positions.")),
                     Paragraph(Text("Once the incoming words are allowed to compensate, the compatible truth tables are described by the two parity readouts. A coordinate is fixed when evaluation there annihilates the common kernel. The finite-dimensional span of the readouts is the dual annihilator of that kernel."))),
                 DescribeRole.Theorem)),
         []));
