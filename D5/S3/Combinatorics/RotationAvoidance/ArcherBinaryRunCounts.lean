@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts
    mirror-E: none(waiver:binary-run-counts)
-   anchors: [mathlib/module/Mathlib.Data.List.OfFn, mathlib/module/Mathlib.SetTheory.Cardinal.Finite]
+   anchors: [mathlib/module/Mathlib.SetTheory.Cardinal.Finite]
    utility: none
    digest: Run counts for the two binary encodings of circular 1432 avoiders. -/
 
@@ -11,6 +11,8 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.OfFn
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.SetTheory.Cardinal.Finite
+
+/-! Counts for the binary run grammars on the two sides of circular 1432 avoidance. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -150,7 +152,11 @@ private def tupleOfList {n : ℕ} (bits : List Bool) (h : bits.length = n) : Fin
 private theorem ofFn_tupleOfList {n : ℕ} (bits : List Bool) (h : bits.length = n) :
     List.ofFn (tupleOfList bits h) = bits := by
   subst n
-  simpa only [tupleOfList, Fin.cast_refl, id_eq] using List.ofFn_get bits
+  have hget : tupleOfList bits rfl = bits.get := by
+    funext i
+    change bits.get (Fin.cast rfl i) = bits.get i
+    simp only [Fin.cast_refl, id_eq]
+  rw [hget, List.ofFn_get]
 
 private theorem runIndices_ext {m : ℕ} {bound : Fin m → ℕ}
     {p q : Σ i : Fin m, Fin (bound i)} (hi : p.1.val = q.1.val) (hj : p.2.val = q.2.val) :
@@ -247,19 +253,22 @@ theorem endpoints_iff {n : ℕ} (hn : 0 < n) (w : Fin n → Bool) :
     List.head_ofFn hne, List.getLast_ofFn hne]
   simp only [Option.some.injEq]
 
+private def withEndpoints {m : ℕ} (middle : Fin m → Bool) : Fin (m + 2) → Bool :=
+  Fin.cons (α := fun _ : Fin (m + 2) => Bool) false
+    (Fin.snoc (α := fun _ : Fin (m + 1) => Bool) middle true)
+
 private def interiorEquiv (m : ℕ) : End01 (m + 2) ≃ (Fin m → Bool) where
   toFun w i := w.val i.castSucc.succ
-  invFun f := ⟨Fin.cons false (Fin.snoc f true), by
+  invFun f := ⟨withEndpoints f, by
     apply (endpoints_iff (n := m + 2) (by omega) _).2
-    change Fin.cons false (Fin.snoc f true) 0 = false ∧
-      Fin.cons false (Fin.snoc f true) (Fin.last (m + 1)) = true
-    rw [Fin.cons_zero, Fin.cons_last, Fin.snoc_last]
-    exact ⟨rfl, rfl⟩⟩
+    change withEndpoints f 0 = false ∧ withEndpoints f (Fin.last (m + 1)) = true
+    simp [withEndpoints]⟩
   left_inv w := by
     have h := (endpoints_iff (n := m + 2) (by omega) w.val).1 w.property
     apply Subtype.ext
     funext j
-    change Fin.cons false (Fin.snoc (fun i : Fin m => w.val i.castSucc.succ) true) j = w.val j
+    change withEndpoints (fun i : Fin m => w.val i.castSucc.succ) j = w.val j
+    unfold withEndpoints
     refine Fin.cases ?_ (fun j => ?_) j
     · rw [Fin.cons_zero]
       exact h.1.symm
@@ -270,8 +279,8 @@ private def interiorEquiv (m : ℕ) : End01 (m + 2) ≃ (Fin m → Bool) where
       · rw [Fin.snoc_castSucc]
   right_inv f := by
     funext i
-    change Fin.cons false (Fin.snoc f true) i.castSucc.succ = f i
-    rw [Fin.cons_succ, Fin.snoc_castSucc]
+    change withEndpoints f i.castSucc.succ = f i
+    simp [withEndpoints]
 
 private theorem card_end01 (n : ℕ) (hn : 2 ≤ n) :
     Nat.card (End01 n) = 2 ^ (n - 2) := by
@@ -295,8 +304,8 @@ theorem card_length_four_candidates_all (n : ℕ) :
     Nat.card {w : End01 n // ¬ IsLengthFourException (List.ofFn w.val)} =
       (if n < 2 then 0 else 2 ^ (n - 2) - n ^ 2 / 4) := by
   by_cases hn : 2 ≤ n
-  · simpa only [if_neg (Nat.not_lt_of_ge hn)] using card_length_four_candidates n hn
-  haveI : IsEmpty {w : End01 n // ¬ IsLengthFourException (List.ofFn w.val)} := ⟨by
+  · simpa only [ite_eq_right (Nat.not_lt_of_ge hn)] using card_length_four_candidates n hn
+  have hempty : IsEmpty {w : End01 n // ¬ IsLengthFourException (List.ofFn w.val)} := ⟨by
     intro w
     have hsize : n = 0 ∨ n = 1 := by omega
     rcases hsize with rfl | rfl
@@ -305,7 +314,7 @@ theorem card_length_four_candidates_all (n : ℕ) :
       cases hfirst
     · have h := (endpoints_iff (n := 1) (by decide) w.val.val).1 w.val.property
       exact Bool.false_ne_true (h.1.symm.trans h.2)⟩
-  rw [if_pos (Nat.lt_of_not_ge hn), Nat.card_of_isEmpty]
+  rw [ite_eq_left (Nat.lt_of_not_ge hn), @Nat.card_of_isEmpty _ hempty]
 
 private def decodePositionThree {n : ℕ} (bits : List Bool) (hlen : bits.length = n)
     (h : IsPositionLengthThree bits) : Runs₂ n := by
@@ -345,9 +354,8 @@ def positionThreeEquiv (n : ℕ) :
   left_inv w := by
     apply Subtype.ext
     apply List.ofFn_injective
-    change List.ofFn
-      (encodePositionThree (decodePositionThree (List.ofFn w.val) List.length_ofFn w.property)).val =
-        List.ofFn w.val
+    change List.ofFn (encodePositionThree
+      (decodePositionThree (List.ofFn w.val) List.length_ofFn w.property)).val = List.ofFn w.val
     obtain ⟨a, q, b, hw⟩ := w.property
     have hlen := congrArg List.length hw
     simp only [List.length_ofFn, length_positionThreeWord] at hlen
@@ -357,7 +365,8 @@ def positionThreeEquiv (n : ℕ) :
       (trueRunsFrom false (List.ofFn w.val) - 1)
       (n - 2 * ((trueRunsFrom false (List.ofFn w.val) - 1) + 1) -
         ((initialZeros (List.ofFn w.val) - 1) + 1)) = List.ofFn w.val
-    simp only [hw, initialZeros_positionThreeWord, trueRuns_positionThreeWord, Nat.add_sub_cancel, hb]
+    simp only [hw, initialZeros_positionThreeWord, trueRuns_positionThreeWord,
+      Nat.add_sub_cancel, hb]
   right_inv p := by
     apply runIndices_ext
     · change trueRunsFrom false (List.ofFn (encodePositionThree p).val) - 1 = p.1.val
@@ -388,25 +397,28 @@ private def valueThreePrefixEquiv (m : ℕ) :
     {w : Fin (m + 1) → Bool // IsValueLengthThree (List.ofFn w)} ≃
       {w : End01 m // IsLengthFourException (List.ofFn w.val)} where
   toFun w := by
-    let prefix : Fin m → Bool := fun i => w.val i.castSucc
-    have hprefix : IsLengthFourException (List.ofFn prefix) := by
+    let shortened : Fin m → Bool := fun i => w.val i.castSucc
+    have hshortened : IsLengthFourException (List.ofFn shortened) := by
       obtain ⟨a, q, d, hw⟩ := w.property
       rw [List.ofFn_succ' w.val, List.concat_eq_append, valueThree_last w.property] at hw
       exact ⟨a, q, d, List.append_cancel_right hw⟩
-    exact ⟨⟨prefix, exception_endpoints hprefix⟩, hprefix⟩
-  invFun w := ⟨Fin.snoc w.val.val false, by
+    exact ⟨⟨shortened, exception_endpoints hshortened⟩, hshortened⟩
+  invFun w := ⟨Fin.snoc (α := fun _ : Fin (m + 1) => Bool) w.val.val false, by
     obtain ⟨a, q, d, hw⟩ := w.property
     exact ⟨a, q, d, (ofFn_snoc w.val.val false).trans (congrArg (· ++ [false]) hw)⟩⟩
   left_inv w := by
     apply Subtype.ext
     apply List.ofFn_injective
-    change List.ofFn (Fin.snoc (fun i : Fin m => w.val i.castSucc) false) = List.ofFn w.val
+    change List.ofFn (Fin.snoc (α := fun _ : Fin (m + 1) => Bool)
+      (fun i : Fin m => w.val i.castSucc) false) = List.ofFn w.val
     rw [ofFn_snoc, List.ofFn_succ' w.val, List.concat_eq_append, valueThree_last w.property]
   right_inv w := by
     apply Subtype.ext
     apply Subtype.ext
     funext i
-    exact Fin.snoc_castSucc _ _ _
+    change Fin.snoc (α := fun _ : Fin (m + 1) => Bool) w.val.val false i.castSucc =
+      w.val.val i
+    rw [Fin.snoc_castSucc]
 
 /-- Appending a zero preserves both parameter indices. -/
 private def runsAfterZero (m : ℕ) : Runs₄ m ≃ Runs₂ (m + 1) := by
@@ -421,12 +433,13 @@ def valueThreeEquiv (n : ℕ) :
     {w : Fin n → Bool // IsValueLengthThree (List.ofFn w)} ≃ Runs₂ n := by
   cases n with
   | zero =>
-    haveI : IsEmpty {w : Fin 0 → Bool // IsValueLengthThree (List.ofFn w)} := ⟨by
+    letI : IsEmpty {w : Fin 0 → Bool // IsValueLengthThree (List.ofFn w)} := ⟨by
       intro w
       obtain ⟨a, q, d, hw⟩ := w.property
       have hlen := congrArg List.length hw
       simp only [List.length_ofFn, List.length_append, List.length_singleton] at hlen
       omega⟩
+    letI : IsEmpty (Runs₂ 0) := ⟨fun p => Fin.elim0 (show Fin 0 from p.1)⟩
     exact Equiv.equivOfIsEmpty _ _
   | succ m =>
     exact (valueThreePrefixEquiv m).trans

@@ -17,6 +17,8 @@ import Mathlib.Data.Fin.Pigeonhole
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Tauto
 
+/-! Assemble the exact circular 1432 count from the rooted side cardinalities. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -97,11 +99,13 @@ private theorem ncard_rootedAvoiders (n : ℕ) [NeZero n] (hn : 0 < n) :
   let e := rootedAvoiderEquiv n (fun _ => True)
   calc
     _ = Nat.card {w : RootedWord n // True ∧ w ∈ rootedAvoiders n} :=
-      Nat.card_congr (Equiv.subtypeEquivRight fun _ => (true_and _).symm)
+      Nat.card_congr (Equiv.subtypeEquivRight fun w =>
+        Iff.intro (fun h : w ∈ rootedAvoiders n => ⟨True.intro, h⟩) And.right)
     _ = Nat.card {π : Equiv.Perm (Fin n) // IsSingleCycle π ∧ True ∧ Avoids1432InEveryRotation π} :=
       Nat.card_congr e.symm
     _ = Nat.card {π : Equiv.Perm (Fin n) // IsSingleCycle π ∧ Avoids1432InEveryRotation π} :=
-      Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_congr Iff.rfl (true_and _))
+      Nat.card_congr (Equiv.subtypeEquivRight fun _ =>
+        and_congr Iff.rfl ⟨And.right, fun h => ⟨True.intro, h⟩⟩)
     _ = _ := card_singleCycle_avoids1432 n hn
 
 private theorem count_small (n k : ℕ) (hn : 0 < n) (hsmall : n ≤ 2) (hk : n < k) :
@@ -127,6 +131,8 @@ private theorem identity_avoidsDecreasing (n k : ℕ) (hk : 3 ≤ k) :
   | succ m =>
     rw [avoidsDecreasing_successorOfWord_iff]
     rintro ⟨i, hi, hd⟩
+    change StrictMono i at hi
+    change StrictAnti (fun j => finRotate (m + 1) (i j)) at hd
     let a : Fin k := ⟨0, by omega⟩
     let b : Fin k := ⟨1, by omega⟩
     let c : Fin k := ⟨2, by omega⟩
@@ -137,8 +143,7 @@ private theorem identity_avoidsDecreasing (n k : ℕ) (hk : 3 ≤ k) :
     have hinc : finRotate (m + 1) (i a) < finRotate (m + 1) (i b) := by
       rw [Fin.lt_def, coe_finRotate_of_ne_last haLast, coe_finRotate_of_ne_last hbLast]
       exact Nat.add_lt_add_right (Fin.lt_def.mp (hi hab)) 1
-    have hdec : finRotate (m + 1) (i b) < finRotate (m + 1) (i a) := hd hab
-    exact hinc.not_gt hdec
+    exact hinc.not_gt (hd hab)
 
 /-- The two side counts determine the circular count at the length-three cutoff. -/
 theorem count_eq_formula_three_of_side_counts (n : ℕ) [NeZero n]
@@ -158,8 +163,11 @@ theorem count_eq_formula_three_of_side_counts (n : ℕ) [NeZero n]
   let u := rootedSide TwoIncreasingPositionBlocks p ∪ rootedSide ShufflesIncreasingValueIntervals p
   let identity : RootedWord n := ⟨Equiv.refl (Fin n), rfl⟩
   have hid : identity ∈ good := by
-    have hblocks : TwoIncreasingPositionBlocks identity.val :=
-      ⟨n, le_rfl, fun _ _ h => h, fun _ _ h => h⟩
+    have hblocks : TwoIncreasingPositionBlocks identity.val := by
+      refine ⟨n, le_rfl, ?_, ?_⟩
+      all_goals
+        intro a ha b hb hab
+        exact hab
     exact ⟨identity_avoidsDecreasing n 3 (by decide), Or.inl hblocks⟩
   have hnot : identity ∉ u :=
     fun h => ((mem_side_union p identity).mp h).2.1 rfl

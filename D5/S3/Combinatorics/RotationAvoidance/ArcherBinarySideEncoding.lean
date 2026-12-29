@@ -239,8 +239,9 @@ private noncomputable def colorAtDescent (hroot : w 0 = 0)
   have hzero : (w.symm 0).val < i.val + 1 := by
     rw [hinv]
     exact Nat.zero_lt_succ i.val
-  exact ⟨color, by simp [color, positionColor, hzero],
-    (pOrder_ne_identity_iff_crosses horder).mp hne, horder⟩
+  have hcolorZero : color 0 = false := by
+    simpa only [color, positionColor, Bool.not_eq_false_eq_eq_true, decide_eq_true_eq] using hzero
+  exact ⟨color, hcolorZero, (pOrder_ne_identity_iff_crosses horder).mp hne, horder⟩
 
 /-- Crossing labelings starting at zero decode bijectively to rooted nonidentity words
 with two increasing position blocks. The inverse reads each value's block at the descent. -/
@@ -288,7 +289,7 @@ theorem pOrder_successor_cutoffs (hzero : color 0 = false) (h : POrder color w) 
   have hfalse (x : Fin (m + 1)) : positionColor w cut x = true ↔ color x = false := by
     rw [hc, Bool.not_eq_false_eq_eq_true]
   have hrun : HasLongInternalRun (positionColor w cut) ↔ HasLongInternalRun color := by
-    simp only [HasLongInternalRun, heq]
+    simp only [HasLongInternalRun, ne_eq, heq]
   have hcross : PositionColorCrosses (positionColor w cut) ↔ Crosses color := by
     simp only [PositionColorCrosses, Crosses, htrue, hfalse]
   simpa only [hrun, htrue, hcross] using
