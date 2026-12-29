@@ -372,13 +372,11 @@ open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata
   (parkStep parkStep_spec parkFrom spots spots_length)
 
 
-theorem split_fixed (limit : Nat) (prefs : List Nat) (p : Nat)
+theorem last_car_preference_bound (limit : Nat) (prefs : List Nat) (p : Nat)
     (h : IntervalParking limit (prefs ++ [p])) :
     let occupied := spots prefs
     let cut := parkStep occupied.reverse p
-    (1 ≤ p ∧ p ≤ cut ∧ cut ≤ p + limit) ∧
-    (∀ q ∈ occupied, 1 ≤ q ∧ q ≤ prefs.length + 1) ∧
-    (∀ s ∈ prefs, 1 ≤ s ∧ s ≤ prefs.length + 1) := by
+    1 ≤ p ∧ p ≤ cut ∧ cut ≤ p + limit := by
   intro occupied cut
   obtain ⟨_, vacant⟩ := last_car_vacancy prefs p
   have hp := h.1.1 p (by simp)
@@ -388,14 +386,7 @@ theorem split_fixed (limit : Nat) (prefs : List Nat) (p : Nat)
   have hcut := h.2 (p, cut) (by
     rw [vacant, List.zip_append hpre]
     exact List.mem_append_right _ (by change _ ∈ [(p, cut)]; simp))
-  refine ⟨⟨hp.1, ?_, hcut⟩, ?_, ?_⟩
-  · exact D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata.le_parkStep _ _
-  · intro q hq
-    have ht := h.1.2 q (by rw [vacant]; exact List.mem_append_left _ hq)
-    simpa using ht
-  · intro s hs
-    have ht := h.1.1 s (by simp [hs])
-    simpa using ht
+  exact ⟨hp.1, D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata.le_parkStep _ _, hcut⟩
 
 
 open D5.S0.Certificates.Combinatorics.UnitIntervalParkingFoata

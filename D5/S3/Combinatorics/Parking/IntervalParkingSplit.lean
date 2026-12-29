@@ -42,11 +42,6 @@ private theorem count_true_add_count_false (m : List Bool) :
   | nil => simp
   | cons bit m ih => cases bit <;> simp <;> omega
 
-private theorem FixedMask.count_false {a b : Nat} (m : FixedMask a b) : m.val.count false = b := by
-  have h := count_true_add_count_false m.val
-  rw [m.prop.1, m.prop.2] at h
-  omega
-
 private theorem Weave.length_eq {α : Type*} {l r w : List α} (h : Weave l r w) :
     w.length = l.length + r.length := by
   induction h <;> simp_all <;> omega
@@ -573,7 +568,7 @@ private theorem glue_surjective (n limit : Nat) : Function.Surjective (@glue n l
     · rw [List.length_map, len, Nat.add_sub_of_le (Nat.le_of_lt_succ a.isLt)]
     · exact (count_true_map (fun x => decide (x < cut)) pref).trans
         ((congrArg List.length leq.symm).trans left.property.1)
-  have lastBound := (split_fixed limit pref last good).1
+  have lastBound := last_car_preference_bound limit pref last good
   let selected : {p : Nat // 1 ≤ p ∧ p ≤ a.val + 1 ∧ a.val + 1 ≤ p + limit} :=
     ⟨last, by simpa only [cutEq] using lastBound⟩
   refine ⟨⟨a,left,right',mask,selected⟩, Subtype.ext ?_⟩
