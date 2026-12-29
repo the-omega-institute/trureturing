@@ -100,4 +100,76 @@ theorem actual_component_has_anchor {T : Type*} (q : Pairing T)
   obtain ⟨j',hm',_⟩ := hCt
   exact ht j' hm'
 
+
+open scoped BigOperators
+
+private theorem opposite_ne (j : Fin 6) : j ≠ opposite j := by
+  fin_cases j <;> decide
+
+/-- Exact joint-kernel injection on actual covered opposite-mark carriers.
+The vector vanishes on the unmarked owners, and its full six-slot row
+pairing vanishes on every marked cell. Nonzero coefficients at the marked
+slots propagate zero from the actual singly-marked anchors. -/
+theorem actual_marked_kernel_zero {T : Type*} (q : Pairing T)
+    (M : GlobalEdge q → Prop)
+    (hpattern : ∀ t : T, ∀ j k : Fin 6,
+      M (P q (t,j)) → M (P q (t,k)) → k = j ∨ k = opposite j)
+    (hcoverage : ∀ e : GlobalEdge q, ¬ M e →
+      ∃ t : T, (∀ j : Fin 6, ¬ M (P q (t,j))) ∧ ∃ j : Fin 6, P q (t,j) = e)
+    (z : GlobalEdge q → ℝ) (a : T → Fin 6 → ℝ)
+    (hfixed : ∀ e, ¬ M e → z e = 0)
+    (hnonzero : ∀ t j, M (P q (t,j)) → a t j ≠ 0)
+    (hrow : ∀ t, (∃ j : Fin 6, M (P q (t,j))) →
+      (∑ j : Fin 6, a t j * z (P q (t,j))) = 0) :
+    ∀ e, z e = 0 := by
+  classical
+  have pair_row (t : T) (j : Fin 6) (hj : M (P q (t,j))) :
+      a t j * z (P q (t,j)) + a t (opposite j) * z (P q (t,opposite j)) = 0 := by
+    have hsum : (∑ k : Fin 6, a t k * z (P q (t,k))) =
+        ∑ k ∈ ({j,opposite j} : Finset (Fin 6)), a t k * z (P q (t,k)) := by
+      symm
+      apply Finset.sum_subset (Finset.subset_univ _)
+      intro k _ hk
+      have hkm : ¬ M (P q (t,k)) := by
+        intro hm
+        rcases hpattern t j k hj hm with h | h
+        · exact hk (by simp [h])
+        · exact hk (by simp [h])
+      rw [hfixed _ hkm,mul_zero]
+    rw [Finset.sum_pair (opposite_ne j)] at hsum
+    exact hsum.symm.trans (hrow t ⟨j,hj⟩)
+  have pair_zero (e v : GlobalEdge q) (h : markedPair q M e v) :
+      z e = 0 ↔ z v = 0 := by
+    obtain ⟨t,j,he,hv,hm,hmv⟩ := h
+    subst e
+    subst v
+    have hsum := pair_row t j hm
+    constructor
+    · intro hz
+      rw [hz,mul_zero,zero_add] at hsum
+      exact (mul_eq_zero.mp hsum).resolve_left (hnonzero _ _ hmv)
+    · intro hz
+      rw [hz,mul_zero,add_zero] at hsum
+      exact (mul_eq_zero.mp hsum).resolve_left (hnonzero _ _ hm)
+  have path_zero {e v : GlobalEdge q}
+      (h : Relation.EqvGen (markedPair q M) e v) :
+      z e = 0 ↔ z v = 0 := by
+    induction h with
+    | rel e v h => exact pair_zero e v h
+    | refl e => rfl
+    | symm e v _ ih => exact ih.symm
+    | trans e v w _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  intro e
+  refine Quotient.inductionOn e ?_
+  rintro ⟨t,j⟩
+  change z (P q (t,j)) = 0
+  by_cases hm : M (P q (t,j))
+  · obtain ⟨t',j',hm',hp,hopp⟩ := actual_component_has_anchor q M hpattern hcoverage t j hm
+    have hs := pair_row t' j' hm'
+    rw [hfixed _ hopp,mul_zero,add_zero] at hs
+    have hz : z (P q (t',j')) = 0 :=
+      (mul_eq_zero.mp hs).resolve_left (hnonzero _ _ hm')
+    exact (path_zero hp).mpr hz
+  · exact hfixed _ hm
+
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPOppositeMarkAnchor
