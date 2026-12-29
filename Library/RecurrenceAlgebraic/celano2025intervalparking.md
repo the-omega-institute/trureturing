@@ -14,6 +14,19 @@ triage: anchor
 
 # Interval parking functions
 
+## Verified locator
+
+DOI: `10.48550/arXiv.2507.07243`.
+URL: https://arxiv.org/abs/2507.07243v2.
+The verified scope is arXiv:2507.07243v2, Definition 2.7, equation (8),
+and §6, Problem 6.4. The neighboring cutoff counts are the subject of
+[Problem 6.4](https://arxiv.org/html/2507.07243v2#S6.Thmtheorem4).
+Conjecture 6.5 concerns the separate unimodality question.
+[arXiv DOI](https://doi.org/10.48550/arXiv.2507.07243) ·
+[Version 2 record](https://arxiv.org/abs/2507.07243v2)
+
+## Parking conventions
+
 The fixed reference is [arXiv:2507.07243v2](https://arxiv.org/html/2507.07243v2),
 revised September 19, 2026. The introduction gives the ordinary one-way
 parking rule and defines the displacement of a car as its final spot minus
