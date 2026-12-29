@@ -840,15 +840,21 @@ if (args[2] === profile) {
     shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
 }
 `);
-  for (const command of ['mise', 'python3']) {
-    const path = join(root, command);
-    await writeFile(path, '#!/bin/sh\nexec "$FIXTURE_NODE" "$FIXTURE_WORKER" "' + command + '" "$@"\n');
-    await chmod(path, 0o755);
-  }
+  const mise = join(root, 'mise');
+  await writeFile(mise, '#!/bin/sh\nexec "$FIXTURE_NODE" "$FIXTURE_WORKER" mise "$@"\n');
+  await chmod(mise, 0o755);
   const runtime = 'trureturing-compiled-judge-runtime';
   const selection = join(root, 'PR selection.json');
   const targets = join(root, 'targets');
-  const py = ['python3', '-B', join(root, '.github/scripts/restore_report_progress.py'), '--targets-file', targets];
+  const name = 'D5.S0.Asymptotics.FiniteProgramLevelSet';
+  await writeFile(selection, JSON.stringify({roots: [name], members: [name]}));
+  await writeFile(targets, name + '\n');
+  const noIO = 'data:text/javascript,' + encodeURIComponent(`
+    import childProcess from 'node:child_process';
+    import {syncBuiltinESMExports} from 'node:module';
+    childProcess.spawn = childProcess.execFileSync = globalThis.fetch = () => process.exit(99);
+    syncBuiltinESMExports();
+  `);
   const pr = ['mise', '-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
     '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', selection];
   const compiler = ['mise', '-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
@@ -860,9 +866,8 @@ if (args[2] === profile) {
     ['restore-pr-reports', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
     ['restore-pr-reports', 'pull_request', '', targets, '', null, '0'],
     ['restore-pr-reports', 'push', selection, targets, '', null, '0'],
-    ['restore', 'pull_request', selection, targets, '', pr, '0'],
-    ['restore', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
-    ['restore', 'pull_request', '', targets, '', [...py, '--actions-only'], '0'],
+    ['restore', 'pull_request', selection, targets, '', null, '0'],
+    ['restore', 'pull_request', '', targets, '', null, '0'],
     ['restore', 'pull_request', '', '', '', null, '0'],
     ['restore', 'push', selection, targets, '', pushReports, '0'],
     ['restore', 'push', '', targets, '', pushReports, '0'],
@@ -875,7 +880,7 @@ if (args[2] === profile) {
     const log = join(root, 'history.log');
     await writeFile(log, '');
     const unavailable = profile === 'unavailable';
-    const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
+    const result = spawnSync(process.execPath, args ? [action] : ['--import', noIO, action], {encoding: 'utf8', env: {
       ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
       FIXTURE_ROOT: root, FIXTURE_LOG: log, FIXTURE_FAIL: unavailable ? 'yes' : '',
       TRURETURING_REPORT_COMPILER: 'ambient',
@@ -890,7 +895,8 @@ if (args[2] === profile) {
     else assert.doesNotMatch(result.stderr, /Published Report history unavailable/);
     if (!args) {
       assert.equal(result.stdout, '');
-      assert.match(result.stderr, /requires/);
+      assert.match(result.stderr, op === 'restore' && event === 'pull_request'
+        ? /Pull requests must use restore-pr-reports/ : /requires/);
       continue;
     }
     const observed = JSON.parse(result.stdout);
@@ -898,9 +904,9 @@ if (args[2] === profile) {
     assert.equal(observed.history, args === pushReports && !unavailable ? join(root, 'pin reader') : undefined);
     assert.equal(observed.bridge, action);
     assert.equal(observed.shardCache, shardCache);
-    if (args[0] === 'mise') assert.equal(observed.aggressive, '1');
+    assert.equal(observed.aggressive, '1');
   }
-  await rm(join(root, 'mise'));
+  await rm(mise);
   const unavailable = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
     ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
     INPUT_OPERATION: 'restore-pr-reports', GITHUB_EVENT_NAME: 'pull_request',
