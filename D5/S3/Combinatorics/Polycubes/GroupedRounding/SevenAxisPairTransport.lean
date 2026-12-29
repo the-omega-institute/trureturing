@@ -20,7 +20,6 @@ open GroupedRounding.SixAxisAbsolutePairOptima GroupedRounding.OneExceptionOptim
 open GroupedRounding.SixAxisEndpointArithmetic.Certificate
 open SevenPairSelection SevenPairFold SevenRegularPrice
 open SevenPackedGroup (decode)
-open GroupedRounding.SixAxisCutoffSix (ordinaryAxes)
 
 open SevenExactGap.OddAxisRowParityProbe
 set_option maxHeartbeats 300000
@@ -145,7 +144,7 @@ private theorem residue_as_rows (layer : Fin 3) (a b : Nat) :
 private theorem row_pair_cost_exact {m : Nat}
     (M : Finset (Finset (Fin 7))) (rows : Fin (m+1) → ↥M) (ex : ↥(groups M))
     (radius : Nat) (ordinary : Fin 128) (layer : Fin 3)
-    (axisIn : decode ordinary.val = ordinaryAxes M ex)
+    (axisIn : decode ordinary.val = regularAxes M ex)
     (a b : Fin 128) (i j : Fin (m+1)) (left : decode a.val = (rows i).val)
     (right : decode b.val = (rows j).val) :
     (if layer = 0 then regularPrice M rows radius ex i j else oddGridPrice M rows radius ex
@@ -165,7 +164,7 @@ private theorem row_pair_cost_exact {m : Nat}
 theorem pair_transport {m : Nat}
     (M : Finset (Finset (Fin 7))) (rows : Fin (m+1) → ↥M) (ex : ↥(groups M))
     (masks : List Nat) (ordinary : Fin 128) (axis : Fin 7)
-    (axisIn : decode ordinary.val = ordinaryAxes M ex)
+    (axisIn : decode ordinary.val = regularAxes M ex)
     (bounded : ∀ a ∈ masks, a < 128)
     (mapsTo : ∀ j, ∃ a ∈ masks, decode a = (rows j).val)
     (onto : ∀ a ∈ masks, ∃ j, decode a = (rows j).val)

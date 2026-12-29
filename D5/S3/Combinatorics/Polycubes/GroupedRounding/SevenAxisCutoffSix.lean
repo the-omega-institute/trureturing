@@ -28,19 +28,18 @@ open SevenInventoryCoverage (row_list_bounded exact_sorted_inventory)
 open SevenPackedInventory (inventory_bounded)
 open PackedGroupCover PhysicalPatternVarying SevenEligibilityPhysical SevenProfileLink
 open SevenEligibility (varying_implies_certificate)
-open SevenRegularPrice (mem_ordinaryAxes pop_eq_card)
+open SevenRegularPrice (regularAxes mem_regularAxes pop_eq_card)
 open SevenPackedGroup (decode)
-open GroupedRounding.SixAxisCutoffSix (ordinaryAxes)
 open SevenPairFold (cellKey cellKey_min price_entry_bounded)
 open SevenExactGap (odd_gap_from_prices)
 open SevenExactGap.OddAxisRowParityProbe (oddGridPrice)
 
 
 private theorem ordinary_bound (M : Finset (Finset (Fin 7))) (ex : ↥(groups M)) (ordinary : Fin 128)
-    (cover : decode ordinary.val = ordinaryAxes M ex) : popFast ordinary.val ≤ 6 := by
+    (cover : decode ordinary.val = regularAxes M ex) : popFast ordinary.val ≤ 6 := by
   obtain ⟨g, _, hg⟩ := mem_image.mp ex.property
-  have notIn : g ∉ ordinaryAxes M ex := by simp [mem_ordinaryAxes, hg]
-  have less : (ordinaryAxes M ex).card < (univ : Finset (Fin 7)).card :=
+  have notIn : g ∉ regularAxes M ex := by simp [mem_regularAxes, hg]
+  have less : (regularAxes M ex).card < (univ : Finset (Fin 7)).card :=
     card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨subset_univ _, fun e => notIn (e ▸ mem_univ g)⟩)
   rw [pop_eq_card, cover]
   simp only [card_univ, Fintype.card_fin] at less
@@ -76,7 +75,7 @@ private theorem one_family {m : Nat} (M : Finset (Finset (Fin 7))) (rows : Fin (
   let groupAsFin : Fin 128 := ⟨group, block_bounded packed axis⟩
   let ordinary : Fin 128 := ⟨127 ^^^ group, Nat.xor_lt_two_pow (n := 7) (by decide) groupAsFin.isLt⟩
   have groupsEq := ordinary_masks M packed packedBound full axis ex selected
-  have axisIn : decode ordinary.val = ordinaryAxes M ex := groupsEq.2
+  have axisIn : decode ordinary.val = regularAxes M ex := groupsEq.2
   have sizeEq : popFast group = (axesAt M ex.val).card :=
     (pop_eq_card groupAsFin).trans (congrArg Finset.card groupsEq.1)
   have small := ordinary_bound M ex ordinary axisIn

@@ -17,8 +17,7 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCutoffDetails
 open Finset D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open SevenPackedGroup
-open GroupedRounding.SixAxisCutoffSix (ordinaryAxes)
-open SevenRegularPrice (mem_ordinaryAxes)
+open SevenRegularPrice (regularAxes mem_regularAxes)
 set_option maxHeartbeats 900000
 
 namespace PackedGroupCover
@@ -72,7 +71,7 @@ theorem ordinary_masks (M : Finset (Finset (Fin 7))) (packed : Nat)
     (bound : packed < 2^128) (full : M = ((unpackRows 128 packed).map SevenPackedGroup.decode).toFinset)
     (axis : Fin 7) (exception : ↥(groups M)) (which : mask M axis = exception.val) :
     let block := packedGroup packed axis.val
-    decode block = axesAt M exception.val ∧ decode (127 ^^^ block) = ordinaryAxes M exception := by
+    decode block = axesAt M exception.val ∧ decode (127 ^^^ block) = regularAxes M exception := by
   intro block
   have bits (g : Fin 7) : block.testBit g.val = true ↔ mask M g = exception.val := by
     rw [show block = packedGroup packed axis.val from rfl, packed_pattern_eq M packed bound full, which, eq_comm]
@@ -82,7 +81,7 @@ theorem ordinary_masks (M : Finset (Finset (Fin 7))) (packed : Nat)
   · ext g
     simpa [decode, axesAt] using bits g
   · ext g
-    simp only [decode, mem_ordinaryAxes, mem_filter, mem_univ, true_and, Nat.testBit_xor, ones]
+    simp only [decode, mem_regularAxes, mem_filter, mem_univ, true_and, Nat.testBit_xor, ones]
     cases h : block.testBit g.val <;> simpa [h] using not_congr (bits g)
 
 end PackedGroupCover

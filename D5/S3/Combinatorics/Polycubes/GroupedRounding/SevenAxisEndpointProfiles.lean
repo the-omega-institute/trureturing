@@ -9,7 +9,6 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCertificateCore
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisProfileGap
 
-
 /-! The finite price catalogue yields equal gaps across every comparison in the seven-axis window. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCutoffDetails
@@ -17,6 +16,9 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisCutoffDetails
 namespace SevenCatalog
 
 open D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic.Certificate
+open D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisEndpointArithmetic
+  (finalCheck eq_terms between real_affine grid_affine real_min_from_endpoints
+    grid_max_from_endpoints add_radius)
 
 theorem exact_endpoint_difference
     (steps t real₀ real₁ value grid₀ slope : ℤ) (positive : 0 < steps)

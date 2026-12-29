@@ -69,7 +69,7 @@ theorem real_min_from_endpoints (cost : Fin 4 → ℤ) (lo hi : Fin 4 → ℤ)
   rw [← align, ← pickScale] at le
   exact le_of_mul_le_mul_left le positive
 
-private theorem grid_max_from_endpoints
+theorem grid_max_from_endpoints
     (bound lo hi : Fin 2 → Fin 4 → ℤ) (score₀ slope steps t : ℤ)
     (positive : 0 < steps) (h0 : 0 ≤ t) (h1 : t ≤ steps)
     (align : ∀ e i, steps * bound e i = between steps t (lo e i) (hi e i))

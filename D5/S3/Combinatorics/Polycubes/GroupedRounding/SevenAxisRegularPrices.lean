@@ -22,17 +22,20 @@ namespace SevenRegularPrice
 
 open SevenPackedGroup (decode)
 -- The original bridge is private in a frozen module. Reuse its checked proof without renaming it.
-export private ordinaryAxes from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
-open private value regular_groups_as_axis_sum from
+open private ordinaryAxes value regular_groups_as_axis_sum from
   D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
 
 open Finset D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalRowFiber IntervalGroupedScore MembershipParityFill
 open GroupedRounding.OneExceptionOptima GroupedRounding.SixAxisAbsolutePairOptima
 
-theorem mem_ordinaryAxes {k : ℕ} (M : Finset (Finset (Fin k))) (ex : ↥(groups M)) (i : Fin k) :
-    i ∈ ordinaryAxes M ex ↔ mask M i ≠ ex.val := by
+/-- The ordinary axes used by the dimension-independent frozen pair-price bridge. -/
+abbrev regularAxes {k : ℕ} (M : Finset (Finset (Fin k))) (ex : ↥(groups M)) : Finset (Fin k) :=
+  ordinaryAxes M ex
+
+
+theorem mem_regularAxes {k : ℕ} (M : Finset (Finset (Fin k))) (ex : ↥(groups M)) (i : Fin k) :
+    i ∈ regularAxes M ex ↔ mask M i ≠ ex.val := by
   change i ∈ univ.filter (fun a => mask M a ≠ ex.val) ↔ _
   simp
 
@@ -54,7 +57,7 @@ theorem complement_union_mask (a b : Fin 128) :
 theorem regular_axis_formula {m : ℕ}
     (M : Finset (Finset (Fin 7))) (rows : Fin (m + 1) → ↥M)
     (ex : ↥(groups M)) (r : ℕ) (regular a b : Fin 128) (i j : Fin (m + 1))
-    (axes_eq : decode regular = ordinaryAxes M ex)
+    (axes_eq : decode regular = regularAxes M ex)
     (ai : decode a = (rows i).val) (bj : decode b = (rows j).val) :
     (∑ g : {g : ↥(groups M) // g ≠ ex},
       ((axesAt M g.val.val).card : ℤ) * value r (groupMember rows i g.val)
@@ -68,15 +71,15 @@ theorem regular_axis_formula {m : ℕ}
   have b₄ : (127 ^^^ (a.val ||| b.val)) < 128 :=
     Nat.xor_lt_two_pow (n := 7) (by decide) (Nat.or_lt_two_pow a.isLt b.isLt)
   have card₁ : popFast (regular.val &&& a.val &&& b.val) =
-      ((ordinaryAxes M ex ∩ (rows i).val) ∩ (rows j).val).card := by
+      ((regularAxes M ex ∩ (rows i).val) ∩ (rows j).val).card := by
     rw [pop_eq_card ⟨_, b₁⟩, intersection_mask ⟨_, b₃⟩ b, intersection_mask regular a,
       axes_eq, ai, bj]
   have card₂ : popFast (regular.val &&& (127 ^^^ (a.val ||| b.val))) =
-      (ordinaryAxes M ex ∩ ((rows i).val ∪ (rows j).val)ᶜ).card := by
+      (regularAxes M ex ∩ ((rows i).val ∪ (rows j).val)ᶜ).card := by
     rw [pop_eq_card ⟨_, b₂⟩, intersection_mask regular ⟨_, b₄⟩, complement_union_mask a b,
       axes_eq, ai, bj]
   rw [regular_groups_as_axis_sum M rows r ex i j, card₁, card₂]
-  let reg := ordinaryAxes M ex
+  let reg := regularAxes M ex
   have part₁ : (reg ∩ (rows i).val) ∩ (rows j).val =
       reg.filter (fun axis => axis ∈ (rows i).val ∧ axis ∈ (rows j).val) := by
     ext axis
@@ -97,7 +100,7 @@ theorem regular_axis_formula {m : ℕ}
 theorem regular_price_exact {m : Nat}
     (M : Finset (Finset (Fin 7))) (rows : Fin (m+1) → ↥M)
     (ex : ↥(groups M)) (r : Nat) (regular a b : Fin 128) (i j : Fin (m+1))
-    (axesEq : decode regular.val = ordinaryAxes M ex)
+    (axesEq : decode regular.val = regularAxes M ex)
     (left : decode a.val = (rows i).val) (right : decode b.val = (rows j).val) :
     regularPrice M rows r ex i j = (popFast (regular.val &&& a.val &&& b.val) : ℤ) * r -
       (popFast (regular.val &&& (127 ^^^ (a.val ||| b.val))) : ℤ) := by
