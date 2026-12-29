@@ -9,6 +9,7 @@
 import D5.S0.Computability.PhysicalDivider.WordArithmetic
 import D5.S0.Rewriting.TypedSKProofAcceptance
 import Mathlib.Computability.PartrecCode
+import Mathlib.Data.Nat.Pairing
 
 /-! Length/value frames preserve arbitrary bitstrings, source fuel and complete readouts. -/
 
