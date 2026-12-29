@@ -2,12 +2,15 @@
    generality: G
    mirror-B: D5/B/S3/Quantum/Recovery/Projection/PositiveCircuitProjector
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [mathlib/module/Mathlib.Data.Finset.Max, mathlib/module/Mathlib.Data.Matrix.Basic]
+   anchors: [mathlib/module/Mathlib.Data.Finset.Max, mathlib/module/Mathlib.Data.Matrix.Basic, mathlib/module/Mathlib.Basic.Real.Basic, mathlib/module/Mathlib.Tactic.Linarith, mathlib/module/Mathlib.Tactic.Ring, mathlib/module/Mathlib.Tactic.Push]
    utility: none
    digest: Exact nonnegative finite idempotent support and rank-one block factorization. -/
-import D5.S3.Quantum.Recovery.Projection.IncidenceRecoveryCone
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Push
 
 set_option autoImplicit false
 

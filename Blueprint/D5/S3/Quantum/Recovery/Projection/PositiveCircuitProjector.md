@@ -175,4 +175,3 @@ A nonnegative symmetric idempotent Mathlib matrix has the exact rank-one factor 
 - Truth anchor: `D5/S3/Quantum/Recovery/Projection/PositiveCircuitProjector.support_columns_iff`
 - Truth anchor: `D5/S3/Quantum/Recovery/Projection/PositiveCircuitProjector.support_reflexive`
 - Truth anchor: `D5/S3/Quantum/Recovery/Projection/PositiveCircuitProjector.support_transitive`
-- Dependency: [D5/S3/Quantum/Recovery/Projection/IncidenceRecoveryCone](IncidenceRecoveryCone.md)
