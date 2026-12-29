@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Probability/ControlledMeetMarginalScale
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Probability/ControlledMeetMarginalScale
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Actual controlled full iid meet observations have exact numerical-semigroup integer realization scales for an arbitrary sparse cyclic family. -/
+   digest: Actual controlled full iid meet observations realize exact numerical-semigroup integer scales for the prescribed sparse cyclic instance family. -/
 import D5.S3.Combinatorics.Probability.MarginalScaleHoles
 import D5.S3.Combinatorics.Probability.ControlledMeetObservation
 import Mathlib.Tactic.FieldSimp
