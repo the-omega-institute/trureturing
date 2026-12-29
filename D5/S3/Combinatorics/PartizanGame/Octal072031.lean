@@ -654,4 +654,3 @@ theorem heap_even : heap 2 = -up ∧ heap 4 = 0 ∧
   rfl
 
 end LiangOctal
-
