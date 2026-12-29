@@ -214,21 +214,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.car
 
 For n at least two, the fixed endpoints leave n minus two free bits. Subtracting the exception count from two to that power gives the number of remaining words.
 
-**Theorem 1.16 (Count outside the grammar for all lengths).**
-
-Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_length_four_candidates_all`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_length_four_candidates_all` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Kassie Archer, Ethan Borsh, Jensen Bridges, Christina Graves, Millie Jeske (2024). *Pattern-restricted cyclic permutations with a pattern-restricted cycle form*. DOI: [10.48550/arXiv.2408.15000](https://doi.org/10.48550/arXiv.2408.15000). URL: <https://arxiv.org/abs/2408.15000v1>.
-
-*Commentary.*
-
-For n below two there are no words with the required endpoints. For all other n, the count is two raised to the power (n minus two), less the floor of n squared divided by four.
-
-**Theorem 1.17 (Count of positional length-three words).**
+**Theorem 1.16 (Count of positional length-three words).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_position_length_three`
 
@@ -242,7 +228,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.car
 
 For every n, the count is the square of the natural-number difference n minus one, divided by four and rounded down.
 
-**Theorem 1.18 (Count of value length-three words).**
+**Theorem 1.17 (Count of value length-three words).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_value_length_three`
 
@@ -266,7 +252,6 @@ The same run parameters give the same count on the value side for every n, namel
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.RunsTwo`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.alternatingPairs`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_length_four_candidates`
-- Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_length_four_candidates_all`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_length_four_exceptions`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_position_length_three`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinaryRunCounts.card_value_length_three`

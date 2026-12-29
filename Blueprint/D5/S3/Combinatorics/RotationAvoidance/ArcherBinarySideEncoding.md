@@ -88,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinarySideEncoding.
 
 Positional bit order holds exactly when a cut at or before the word length makes both blocks increasing and the bits mark the values of the first block by zero and those of the second by one.
 
-**Theorem 1.7 (The word determines the bits).**
+**Theorem 1.7 (Unique positional bits for nonidentity words in initial-zero decoding).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinarySideEncoding.pOrder_color_unique`
 
@@ -100,7 +100,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherBinarySideEncoding.
 
 *Commentary.*
 
-If two bit functions put the same nonidentity word in positional bit order, they agree on every label. Both must use the cut at the unique descent.
+If two bit functions put the same nonidentity word in positional bit order, they agree on every label. Both must use the cut at the unique descent. This includes the positional decoder's bit functions with initial zero.
 
 **Definition 1.8 (Positional decoding bijection).**
 

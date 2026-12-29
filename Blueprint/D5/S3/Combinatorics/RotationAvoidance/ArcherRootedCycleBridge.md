@@ -158,21 +158,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.c
 
 Applying the single-cycle permutation to the entry at any position yields the entry at the next cyclic position, including the step from the last position back to zero.
 
-**Theorem 1.12 (Modular form of one step).**
-
-Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_step_mod`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_step_mod` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Kassie Archer, Ethan Borsh, Jensen Bridges, Christina Graves, Millie Jeske (2024). *Pattern-restricted cyclic permutations with a pattern-restricted cycle form*. DOI: [10.48550/arXiv.2408.15000](https://doi.org/10.48550/arXiv.2408.15000). URL: <https://arxiv.org/abs/2408.15000v1>.
-
-*Commentary.*
-
-Applying the single-cycle permutation to the entry at position i gives the entry at the remainder of i plus one modulo n.
-
-**Theorem 1.13 (Rerooting as a position shift).**
+**Theorem 1.12 (Rerooting as a position shift).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_rotate`
 
@@ -186,7 +172,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.c
 
 In a single cycle, start at the entry in position r of the original word. The new entry at position i is the original entry at the remainder of r plus i modulo n.
 
-**Theorem 1.14 (Rerooting as a list rotation).**
+**Theorem 1.13 (Rerooting as a list rotation).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_ofFn_rotate`
 
@@ -200,7 +186,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.c
 
 Listing the entries of a single cycle from the label in position r gives the original list rotated to start at position r.
 
-**Definition 1.15 (The successor permutation of a word).**
+**Definition 1.14 (The successor permutation of a word).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.successorOfWord`
 
@@ -214,7 +200,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.s
 
 A word that lists each label once determines a permutation sending each label to the next label in the word, with the final label sent to the first.
 
-**Theorem 1.16 (The successor permutation is a single cycle).**
+**Theorem 1.15 (The successor permutation is a single cycle).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.successorOfWord_isSingleCycle`
 
@@ -228,7 +214,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.s
 
 Cyclic shifts of the positions connect any two labels in the word, so the successor permutation satisfies the single-cycle condition.
 
-**Theorem 1.17 (Reading back the original word).**
+**Theorem 1.16 (Reading back the original word).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_successorOfWord`
 
@@ -242,7 +228,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.c
 
 In a nonempty word that lists each label once, iterating its successor permutation from the first label recovers the original entry at every position.
 
-**Theorem 1.18 (Recovering the original permutation).**
+**Theorem 1.17 (Recovering the original permutation).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.successorOfWord_cycleWordEquiv`
 
@@ -256,7 +242,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.s
 
 Reading cyclic successors from the word of a single cycle recovers the original permutation for any choice of starting label.
 
-**Definition 1.19 (The minimum-rooted word equivalence).**
+**Definition 1.18 (The minimum-rooted word equivalence).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.singleCycleEquivRootedWord`
 
@@ -270,7 +256,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.s
 
 For positive n, single-cycle permutations correspond bijectively to words that list every label once and begin at zero. Reading from zero and taking cyclic successors give the two inverse maps.
 
-**Theorem 1.20 (Testing rotations of one chosen word).**
+**Theorem 1.19 (Testing rotations of one chosen word).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.avoids1432_iff_rooted_rotations`
 
@@ -284,7 +270,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.a
 
 For a single cycle and any chosen root, avoidance of 1432 from every starting label is equivalent to avoidance in every cyclic position shift of that root's word. Each starting label occurs at a position of the chosen word.
 
-**Theorem 1.21 (Decreasing patterns as ordered successor edges).**
+**Theorem 1.20 (Decreasing patterns as ordered successor edges).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.avoidsDecreasing_successorOfWord_iff`
 
@@ -298,7 +284,7 @@ Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.a
 
 The successor permutation avoids a decreasing pattern of length k exactly when no k word positions have strictly increasing source labels and strictly decreasing cyclic successor labels, in the same chosen order.
 
-**Theorem 1.22 (The 321 and 2143 tests after the root).**
+**Theorem 1.21 (The 321 and 2143 tests after the root).**
 
 Lean statement: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.avoids1432_iff_minimum_rooted_avoids321_2143`
 
@@ -327,7 +313,6 @@ For a single cycle on a nonempty label set, every rotation avoids 1432 exactly w
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_ofFn_rotate`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_rotate`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_step`
-- Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_step_mod`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_successorOfWord`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.cycleWord_zero`
 - Truth anchor: `D5/S3/Combinatorics/RotationAvoidance/ArcherRootedCycleBridge.enumerationStatement`
