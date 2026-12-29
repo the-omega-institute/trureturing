@@ -147,15 +147,19 @@ private theorem erased_fails : ¬ arena.Law erased := by
 -- The source uses the built-in comparison. Compute the same test by recursion
 -- in the arena, so the readout does not depend on an external primitive.
 private theorem source_bridge : (type_of% @minimum_tests) ↔ arena.Law actual := by
-  have dec (q : ℕ) : (fuelDecision 2 q : Decidable (1 < q)) =
-      (inferInstance : Decidable (1 < q)) := Subsingleton.elim _ _
+  have cmp (q : ℕ) : @ite ℕ (1 < q) (fuelDecision 2 q) 1 0 =
+      (if 1 < q then (1 : ℕ) else 0) := by
+    exact congrArg (fun h : Decidable (1 < q) => @ite ℕ (1 < q) h 1 0)
+      (Subsingleton.elim (fuelDecision 2 q) (Nat.decLt 1 q))
   dsimp only [arena, actual, realize]
   constructor
   · intro h Y q hq w A0 blank hp hl
-    simpa only [dec q] using (@h Y q hq w A0 blank hp hl)
+    rw [cmp q]
+    exact @h Y q hq w A0 blank hp hl
   · intro h Y q hq w A0 blank hp hl
     have hv := @h Y q hq w A0 blank hp hl
-    simpa only [dec q] using hv
+    rw [cmp q] at hv
+    exact hv
 
 def sourceRegistration : Registration arena (type_of% @minimum_tests) where
   actual := actual
