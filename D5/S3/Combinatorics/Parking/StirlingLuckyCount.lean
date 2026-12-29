@@ -374,7 +374,7 @@ end D5.S3.Combinatorics.Parking.StirlingLuckyCount.VisibleTrace
 namespace D5.S3.Combinatorics.Parking.StirlingLuckyCount
 
 /-- Clear the earliest true bit and preserve all other bits. -/
-def clearFirstOne : List Bool → List Bool
+private def clearFirstOne : List Bool → List Bool
   | [] => []
   | true :: bs => false :: bs
   | false :: bs => false :: clearFirstOne bs
@@ -428,7 +428,7 @@ private theorem parkAux_raise_cutoff {n : Nat} {w occ : List Nat}
           simp [hOcc, hOcc', hOverflow, hBelow, clearFirstOne]
 
 /-- In an initially empty lot, raising the cutoff clears the first overflow bit. -/
-theorem spots_raise_cutoff {n : Nat} {w : List Nat} (hw : ∀ p ∈ w, p ≤ n + 1) :
+private theorem spots_raise_cutoff {n : Nat} {w : List Nat} (hw : ∀ p ∈ w, p ≤ n + 1) :
     (spots w).map (fun s => decide (n + 1 < s)) =
       clearFirstOne ((spots w).map (fun s => decide (n < s))) := by
   simpa [spots] using (parkAux_raise_cutoff (occ := []) hw)
@@ -588,10 +588,12 @@ private def state (n : Nat) (w : List Nat) : List Bool × Nat :=
   (overflow n w, luckyFrom w [])
 
 /-- Insert the two overflow arrivals and turn the first overflow into an in-range arrival. -/
+def overflowStep (mask : List Bool) (cut : Nat) : List Bool :=
+  clearFirstOne (mask.take cut ++ [true, true] ++ mask.drop cut)
+
+/-- The pair contributes a lucky car exactly when no overflow arrived before it. -/
 private def step (old : List Bool × Nat) (cut : Nat) : List Bool × Nat :=
-  let initial := old.1.take cut
-  (clearFirstOne (initial ++ [true, true] ++ old.1.drop cut),
-    old.2 + if true ∈ initial then 0 else 1)
+  (overflowStep old.1 cut, old.2 + if true ∈ old.1.take cut then 0 else 1)
 
 private theorem visible_isNone (n s : Nat) :
     (visible n s).isNone = decide (n < s) := by
@@ -638,10 +640,11 @@ private theorem no_prior_overflow_iff (n : Nat) (u v : List Nat)
   rw [hPrefix, parked]
   simp [overflow, List.mem_map]
 
-/-- The verified update of the joint overflow and lucky state for every insertion cut. -/
-private theorem state_insert_pair (n : Nat) (u v : List Nat)
+/-- The overflow component of insertion with the cutoff raised to the new order. -/
+theorem overflow_insert_pair (n : Nat) (u v : List Nat)
     (bound : ∀ p ∈ u ++ v, p ≤ n) :
-    state (n + 1) (u ++ [n + 1, n + 1] ++ v) = step (state n (u ++ v)) u.length := by
+    overflow (n + 1) (u ++ [n + 1, n + 1] ++ v) =
+      overflowStep (overflow n (u ++ v)) u.length := by
   have hNew : ∀ p ∈ u ++ [n + 1, n + 1] ++ v, p ≤ n + 1 := by
     intro p hp
     rcases List.mem_append.mp hp with hp | hp
@@ -650,10 +653,15 @@ private theorem state_insert_pair (n : Nat) (u v : List Nat)
       · have he : p = n + 1 := by simpa using hp
         omega
     · exact (bound p (List.mem_append_right u hp)).trans (Nat.le_succ n)
+  exact (spots_raise_cutoff hNew).trans
+    (congrArg clearFirstOne (overflow_insert_old_cutoff n u v))
+
+/-- The verified update of the joint overflow and lucky state for every insertion cut. -/
+private theorem state_insert_pair (n : Nat) (u v : List Nat)
+    (bound : ∀ p ∈ u ++ v, p ≤ n) :
+    state (n + 1) (u ++ [n + 1, n + 1] ++ v) = step (state n (u ++ v)) u.length := by
   apply Prod.ext
-  · have raised : overflow (n + 1) (u ++ [n + 1, n + 1] ++ v) =
-        clearFirstOne (overflow n (u ++ [n + 1, n + 1] ++ v)) := spots_raise_cutoff hNew
-    exact raised.trans (congrArg clearFirstOne (overflow_insert_old_cutoff n u v))
+  · exact overflow_insert_pair n u v bound
   · change luckyFrom (u ++ [n + 1, n + 1] ++ v) [] = _
     rw [luckyFrom_insert_pair n u v [] (fun p hp => bound p (List.mem_append_right u hp))]
     dsimp only [state, step]

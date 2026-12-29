@@ -34,10 +34,11 @@ namespace D5.S3.Combinatorics.Parking.StirlingDisplacementDistribution
 open scoped BigOperators
 open D5.S3.Combinatorics.StirlingLuckyDisplacementSpectrum
 open StirlingLuckyCount (Word mem_le_order stirlingMaxPairEquiv stirlingMaxPairEquiv_symm_val
-  clearFirstOne spots_raise_cutoff parkAux_length zero_words)
+  parkAux_length zero_words)
 open StirlingLuckyCount.ParkingPrefix (firstFree_spec)
 open StirlingLuckyCount.VisibleTrace (visible parkAux_insert_max_pair_visible)
-open StirlingLuckyCount.CountBridge (overflow overflow_insert_old_cutoff)
+open StirlingLuckyCount.CountBridge (overflow overflowStep overflow_insert_old_cutoff
+  overflow_insert_pair)
 open StirlingLuckyCount.CountTransfer (stateCount count_next stirlingWordsFintype)
 
 attribute [local instance] stirlingWordsFintype
@@ -325,7 +326,7 @@ private def step (s : State) (cut : Nat) : State :=
   let before := s.1.take cut
   let after := s.1.drop cut
   let r := before.countP id
-  (clearFirstOne (before ++ [true, true] ++ after),
+  (overflowStep s.1 cut,
     s.2.take cut ++ [r, r + 1] ++
       List.zipWith (fun d high => if high then d + 2 else d) (s.2.drop cut) after)
 
@@ -370,15 +371,9 @@ private theorem wordState_insert_max_pair (n : Nat) (w : Word n) (j : Fin (2 * n
   have hBound : ∀ p ∈ u ++ v, p ≤ n := by
     rw [hOld]
     exact fun _ hp => mem_le_order w.property hp
-  have hNewBound : ∀ p ∈ u ++ [n + 1, n + 1] ++ v, p ≤ n + 1 := by
-    rw [hNew]
-    exact fun _ hp => mem_le_order ((stirlingMaxPairEquiv n).symm (w, j)).property hp
   apply Prod.ext
-  · have raised : overflow (n + 1) (u ++ [n + 1, n + 1] ++ v) =
-        clearFirstOne (overflow n (u ++ [n + 1, n + 1] ++ v)) :=
-      spots_raise_cutoff hNewBound
-    simpa only [hOld, hNew, hLen, wordState, step] using
-      raised.trans (congrArg clearFirstOne (overflow_insert_old_cutoff n u v))
+  · simpa only [hOld, hNew, hLen, wordState, step] using
+      (overflow_insert_pair n u v hBound)
   · simpa only [hOld, hNew, hLen, wordState, step] using
       (dis_insert_max_pair n u v hBound)
 

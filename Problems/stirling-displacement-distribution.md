@@ -96,10 +96,9 @@ The scratch Lean assembly proves the unconditional insertion update, the
 support equality and its cardinality consequence, and the equality for
 every fibre, for all natural orders. Its Lean 4.35.0 check exited zero and
 reported only `propext`, `Classical.choice` and `Quot.sound` for those
-theorems. The proposed promotion combines the support and fibre equalities
+theorems. The formalization combines the support and fibre equalities
 in `D5/S3/Combinatorics/Parking/StirlingDisplacementDistribution.result`.
-The cited check is scratch proof evidence. Canonical verification and
-acceptance on `dev` are pending for this declaration.
+The declaration has a [frozen-state entry](../Golden/Frozen/state/D5/S3/Combinatorics/Parking/StirlingDisplacementDistribution.lean.json).
 [All-order Lean proof in #47992](https://github.com/the-omega-institute/trureturing/issues/47992#issuecomment-8185404921)
 
 ## Triage
@@ -111,6 +110,4 @@ orbit question is outside the scope of this dossier.
 
 ## ASSUMED-UNVERIFIED
 
-Literature completeness, novelty and priority remain unverified. The local
-checks establish the reported scratch proof scope. Canonical verification
-and freezing of the proposed declaration are pending.
+Literature completeness, novelty and priority remain unverified.
