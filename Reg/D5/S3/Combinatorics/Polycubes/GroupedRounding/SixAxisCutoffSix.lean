@@ -37,7 +37,8 @@ def cutoffFamily : Registration arena (type_of% six_axis_cutoff_six) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨six_axis_cutoff_six, zeroEndpoint, reject_zero⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ reject_zero
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual zeroEndpoint
+    reject_zero
   dependence := by
     intro _
     exact ⟨(), 6, 0, fun eq => zero_fails (eq.mp six_axis_cutoff_six)⟩

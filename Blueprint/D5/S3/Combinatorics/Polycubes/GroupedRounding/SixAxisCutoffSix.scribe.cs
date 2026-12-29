@@ -22,7 +22,9 @@ internal sealed class SixAxisCutoffSixDocument : IScribeDocumentDefinition
                     Paragraph(Text("The conclusion uses an exact cover and one varying exceptional pattern, with at most two changes in every other occupied pattern."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "FiveAxisFirstOddComparison")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SixAxisAbsolutePairOptima")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SixAxisEndpointArithmetic")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SortedCoverCutoff"))
         ]));
 }
