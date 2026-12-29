@@ -6,7 +6,6 @@
    utility: none
    digest: Exact hidden-queue fibers for arbitrary finite schedules, including binary row recovery and a sparse initial-queue criterion. -/
 
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.Field.ZMod
 import D5.S3.ObserverMemory.Dynamics.HiddenQueue
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -18,8 +17,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.ObserverMemory.Dynamics.HiddenQueueSchedule
 
 open D5.S3.ObserverMemory.Dynamics.HiddenQueue
-open private step_cons paritySums_sub_map frameRun_eq orient_injective from
-  D5.S3.ObserverMemory.Dynamics.HiddenQueue
 
 variable {I A : Type*} [AddCommGroup A]
 
@@ -71,12 +68,6 @@ private theorem writeErrors_eq (truth rows : I → A) (p : List (I × A)) :
   induction p generalizing rows with
   | nil => rfl
   | cons a ps ih => rcases a with ⟨i,w⟩; simp [writeErrors, writeTrace, ih]
-
-private theorem parity_zip_sub (x y : List A) (h : x.length = y.length) :
-    paritySums (List.zipWith (· - ·) x y) = paritySums x - paritySums y := by
-  have hz := paritySums_sub_map (x.zip y) Prod.fst Prod.snd
-  rw [List.map_zip_eq_zipWith, List.map_fst_zip h.le, List.map_snd_zip h.ge] at hz
-  exact hz
 
 private theorem trace_before_length (rows : I → A) (p : List (I × A)) :
     (writeTrace rows p).before.length = p.length := by
@@ -134,11 +125,23 @@ private theorem frames_iff (truth other rows : I → A)
     (p : List (I × A)) (f : A × A) :
     frameRun (writeErrors truth rows p) f = frameRun (writeErrors other rows p) f ↔
       paritySums (p.map fun iw => truth iw.1) = paritySums (p.map fun iw => other iw.1) := by
-  rw [frameRun_eq, frameRun_eq, writeErrors_eq truth, writeErrors_eq other]
-  have ht (x : I → A) : (p.map fun iw => x iw.1).length = (writeTrace rows p).before.length := by
-    simp [trace_before_length]
-  simp only [List.length_zipWith, ht, min_self, (orient_injective _).eq_iff, add_right_inj,
-    parity_zip_sub _ _ (ht truth), parity_zip_sub _ _ (ht other), sub_left_inj]
+  let trace := (writeTrace rows p).before
+  have hlen : trace.length = p.length := trace_before_length rows p
+  let z := p.zip trace
+  have hkey : z.map Prod.fst = p := List.map_fst_zip hlen.ge
+  have hold : z.map Prod.snd = trace := List.map_snd_zip hlen.le
+  have herr (x : I → A) :
+      writeErrors x rows p = z.map (fun v => x v.1.1 - v.2) := by
+    rw [writeErrors_eq]
+    change List.zipWith (· - ·) (p.map fun iw => x iw.1) trace = _
+    rw [← hold]
+    conv in List.map _ p => rw [← hkey, List.map_map]
+    rw [List.zipWith_map, List.zipWith_self]
+    rfl
+  have htruth (x : I → A) : z.map (fun v => x v.1.1) = p.map (fun v => x v.1) := by
+    change z.map ((fun v : I × A => x v.1) ∘ Prod.fst) = _
+    rw [← List.map_map, hkey]
+  rw [herr truth, herr other, frameRun_eq_iff, htruth truth, htruth other]
 
 private theorem writes_length (l : List I) (truth : I → A) (q : List A)
     (hlen : l.length ≤ q.length) : (writesOf l truth q).length = l.length := by
