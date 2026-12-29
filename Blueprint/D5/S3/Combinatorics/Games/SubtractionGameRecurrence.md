@@ -19,4 +19,3 @@ The score at a terminal heap is zero. At a nonterminal heap it is the maximum ov
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Games/SubtractionGameRecurrence.actual_score`
-- Dependency: [D5/S0/Certificates/SelfInterestConventionDeviationGain](../../../S0/Certificates/SelfInterestConventionDeviationGain.md)
