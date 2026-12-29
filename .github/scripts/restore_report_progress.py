@@ -160,19 +160,12 @@ def report_candidates(remote, plan):
 
 
 def _report_addresses(candidates):
-    if candidates and (runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE")):
+    if not candidates:
+        return {}
+    if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
         return _archive_checks(runtime)("candidates", candidates)
-    rows, conflicts = {}, set()
-    for group, tag, state, size, digest in candidates:
-        if (state != "uploaded" or type(size) is not int or size < 75
-                or not isinstance(digest, str) or not digest.startswith("sha256:")
-                or not valid_digest(digest[7:])):
-            continue
-        previous = rows.setdefault(group, (tag, size, digest[7:]))
-        if previous[1:] != (size, digest[7:]):
-            conflicts.add(group)
+    rows, conflicts = _archive_checks(_standalone_facts_reader())("report-mirrors", candidates)
     for group in conflicts:
-        del rows[group]
         warn(group, ValueError("conflicting early report addresses"))
     return rows
 

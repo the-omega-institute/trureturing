@@ -70,7 +70,7 @@ class ReportProgressTests(unittest.TestCase):
         self.addCleanup(self.assertEqual, self.processes, [])
         self.tags = [self.version, self.base_version]
         self.downloads, self.requests = [], []
-        self.assets, self.payloads = {}, {}
+        self.assets, self.payloads, self.addresses = {}, {}, {}
         self.layout = dict(schema=reader.PROGRESS_SCHEMA, source=self.source, mathlib=self.mathlib, groups={})
         self.scoped_roots = []
         self.targets = {
@@ -260,9 +260,11 @@ class ReportProgressTests(unittest.TestCase):
         yield data[offset:] if length is None else data[offset:offset + length]
 
     def upload_fixture(self, tag, name, payload):
+        sha = digest(payload)
         self.assets.setdefault(tag, {})[name] = dict(name=name, state="uploaded",
-                                                      size=len(payload), digest="sha256:" + digest(payload))
+                                                      size=len(payload), digest="sha256:" + sha)
         self.payloads[tag, name] = payload
+        return [tag, len(payload), sha]
 
     def read_lake_hashes(self, root, request):
         hashes = [digest(Path(path).read_bytes())[:16] for path in request["files"]]
@@ -283,8 +285,23 @@ class ReportProgressTests(unittest.TestCase):
                 self.write_report(self.producer, name)
             path = self.root / asset
             pack_shard(self.producer, self.modules, names, path, fingerprint, kind="report")
-            self.upload_fixture(tag, asset, path.read_bytes())
+            self.addresses[group] = self.upload_fixture(tag, asset, path.read_bytes())
         return tag, asset
+
+    def expect_mirrors(self, *groups):
+        rows = {group: self.addresses[group] for group in groups}
+        expected = [(group, tag, "uploaded", size, "sha256:" + sha)
+                    for group, (tag, size, sha) in rows.items()]
+
+        def reply(operation, candidates):
+            self.assertEqual(operation, "report-mirrors")
+            self.assertCountEqual(candidates, expected)
+            return [rows, []]
+
+        check = Mock(side_effect=reply)
+        self.enterContext(patch.object(reader, "_standalone_facts_reader", return_value="facts"))
+        self.enterContext(patch.object(reader, "_archive_checks", {"facts": check}.__getitem__))
+        self.addCleanup(check.assert_called)
 
     def restore(self, *requested, with_published=False):
         self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
@@ -403,6 +420,42 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(command[command.index("-C") + 1], profile)
             self.assertEqual(command[-4:], ["which", tool, "--tool", f"http:{tool}@1.2.3"])
 
+    def test_empty_mirrors_need_no_reader(self):
+        with (patch.object(reader, "_standalone_facts_reader") as resolve,
+              patch.object(reader, "_archive_checks") as checks):
+            for runtime in ("", "/legacy"):
+                with patch.dict(os.environ, TRURETURING_REPORT_ARCHIVE=runtime):
+                    self.assertEqual(reader._report_addresses([]), {})
+            resolve.assert_not_called()
+            checks.assert_not_called()
+
+    def test_report_group_and_ordered_metadata_reach_both_address_readers(self):
+        asset = "physical.tar.gz"
+        part = self.version + "-part-2"
+        sha = "a" * 64
+        plan = dict(version=self.version, shards={"group": dict(asset=asset)})
+        remote = Mock()
+        remote.api.side_effect = self.api
+        remote.candidates.return_value = [
+            (self.version, {asset: dict(state="uploaded", size=2**64, digest="sha256:" + sha)}),
+            (part, {asset: dict(state="uploaded", size=75, digest="sha256:" + sha)}),
+        ]
+        selected = {"group": [part, 75, sha]}
+        for runtime, operation, reply in (("/legacy", "candidates", selected),
+                                          ("", "report-mirrors", [selected, []])):
+            with (self.subTest(operation=operation), patch.dict(os.environ, TRURETURING_REPORT_ARCHIVE=runtime),
+                  patch.object(reader, "_standalone_facts_reader", return_value="/facts") as resolve,
+                  patch.object(reader, "_archive_checks") as checks):
+                checks.return_value.return_value = reply
+                self.assertEqual(reader.report_candidates(remote, plan),
+                                 {"group": dict(asset=asset, version=part, bytes=75, sha256=sha)})
+                self.assertEqual(resolve.call_count, 0 if runtime else 1)
+                checks.assert_called_once_with(runtime or "/facts")
+                checks.return_value.assert_called_once_with(operation, [
+                    ("group", self.version, "uploaded", 2**64, "sha256:" + sha),
+                    ("group", part, "uploaded", 75, "sha256:" + sha),
+                ])
+
     def test_owner_mirrors_use_the_pinned_address_reader_before_downloading(self):
         name = "Demo.Root"
         current = {name: self.targets[name]["key"]}
@@ -438,7 +491,7 @@ class ReportProgressTests(unittest.TestCase):
         tag, old = self.stage_group("Demo", list(members), changed=changed, overflow=True)
         row = self.layout["groups"]["Demo"]
         groups = {"Demo": dict(members=row["members"])}
-        self.upload_fixture(tag, asset, self.payloads[tag, old])
+        address = self.upload_fixture(tag, asset, self.payloads[tag, old])
         self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
             schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
             mathlib=self.mathlib, mathlib_version="v1.2.3", groups=groups
@@ -449,7 +502,9 @@ class ReportProgressTests(unittest.TestCase):
         self.enterContext(patch("report_backlog.atexit")).register.side_effect = self.addCleanup
         request = ["report-owners", [self.mathlib, "v1.2.3", {"Demo": {"members": members}}, current]]
         reply = [members, [name], ["v1.2.3-Demo.tar.gz-report", asset]]
-        child = self.expect_reader([runtime, "report-archive-checks"], [request], [reply])
+        mirrors = ["report-mirrors", [[asset, tag, "uploaded", address[1], "sha256:" + address[2]]]]
+        child = self.expect_reader([runtime, "report-archive-checks"], [request, mirrors],
+                                   [reply, [{asset: address}, []]])
         self.addCleanup(child.wait.assert_called_once_with)
         self.addCleanup(child.stdin.close.assert_called_once_with)
         with (patch.object(subprocess, "check_output", return_value=runtime + "\n") as resolve,
@@ -493,6 +548,7 @@ class ReportProgressTests(unittest.TestCase):
         self.stage_group("pending", ["Demo.Root"], uploaded=False)
         self.stage_group("local", ["Demo.Local"])
         self.write_report(self.root, "Demo.Local")
+        self.expect_mirrors("mixed", "utility")
         self.assertEqual(self.restore("Demo.Root", "Demo.Local"),
                          dict(requested=5, already_present=1, restored=2, missed=2, versions=[self.version], actions_cache_restored=0, release_restored=2,
                               restored_module_names=["Demo.Dependency", "Demo.Utility"]))
@@ -735,6 +791,7 @@ class ReportProgressTests(unittest.TestCase):
 
     def test_cache_unavailable_falls_back_to_a_verified_release(self):
         self.stage_group("release", ["Demo.Dependency"])
+        self.expect_mirrors("release")
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
               patch("report_progress_units.discover_units", return_value=({}, set())),
               patch.object(reader, "restore_actions", side_effect=TimeoutError)):
@@ -748,6 +805,7 @@ class ReportProgressTests(unittest.TestCase):
         promoted = "Demo.Utility"
         current = "Demo.Root"
         self.stage_group("active", [current])
+        self.expect_mirrors("active")
         def published(root, mathlib, modules, targets, wanted, restored, *, report_candidates):
             self.assertTrue(report_candidates)
             self.assertEqual(wanted, {promoted, current, "Demo.Changed"})
@@ -805,6 +863,7 @@ class ReportProgressTests(unittest.TestCase):
         name = "Demo.Unrelated"
         proof = self.write_projection_receipt(name)
         self.stage_group("one", [name])
+        self.expect_mirrors("one")
         dest = self.destination / "lean-inspector/report-candidates" / (name + ".classification.json")
         for driver in ("lake", "direct"):
             with self.subTest(driver=driver), patch.dict(os.environ, STRATALINT_SCOPED_REPORT_DRIVER=driver):
@@ -866,6 +925,7 @@ class ReportProgressTests(unittest.TestCase):
     def test_one_bad_download_leaves_an_overflow_sibling_available_without_range_reads(self):
         failed = self.stage_group("failed", ["Demo.Root"])
         valid = self.stage_group("valid", ["Demo.Dependency"], overflow=True)
+        self.expect_mirrors("failed", "valid")
         for index in range(15000):
             self.stage_group(f"pending-{index}", [f"Other.Module{index}"], changed=[f"Other.Module{index}"],
                              uploaded=False)
@@ -879,12 +939,42 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.requests.count("git/matching-refs/tags/" + self.version + "-part-"), 1)
         self.assertEqual(self.requests.count("releases/tags/" + valid[0]), 1)
 
-    def test_conflicting_copies_of_one_group_do_not_hide_a_valid_sibling(self):
+    def test_reported_conflict_warns_without_hiding_a_sibling_or_blocking_a_later_read(self):
         tag, name = self.stage_group("conflict", ["Demo.Root"])
-        self.upload_fixture(tag + "-part-2", name, self.payloads[tag, name] + b"bad")
+        part = tag + "-part-2"
+        self.upload_fixture(part, name, self.payloads[tag, name] + b"bad")
         self.stage_group("valid", ["Demo.Dependency"])
-        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
-        self.assertFalse(any(asset == name for _, asset, _ in self.downloads))
+        check = Mock(side_effect=[
+            [{"valid": self.addresses["valid"]}, ["conflict"]],
+            [{"conflict": self.addresses["conflict"]}, []],
+        ])
+        with (patch.object(reader, "_standalone_facts_reader", return_value="facts"),
+              patch.object(reader, "_archive_checks", {"facts": check}.__getitem__),
+              patch.object(reader, "warn") as warn):
+            self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
+            self.assertFalse(any(asset == name for _, asset, _ in self.downloads))
+            del self.assets[part]
+            self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
+        self.assertEqual([call.args[0] for call in check.call_args_list], ["report-mirrors"] * 2)
+        warn.assert_called_once()
+        group, error = warn.call_args.args
+        self.assertEqual(group, "conflict")
+        self.assertIsInstance(error, ValueError)
+        self.assertEqual(str(error), "conflicting early report addresses")
+
+    def test_mirror_reader_failure_leaves_a_cold_miss_until_the_next_restore(self):
+        tag, asset = self.stage_group("matching", ["Demo.Root"])
+        failure = BrokenPipeError("reader unavailable")
+        with (patch.object(reader, "_standalone_facts_reader", return_value="facts"),
+              patch.object(reader, "_archive_checks") as checks, patch.object(reader, "warn") as warn):
+            checks.return_value.side_effect = failure
+            self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+            warn.assert_called_once_with(self.version, failure)
+            checks.return_value.assert_called_once()
+        self.assertNotIn((tag, asset, None), self.downloads)
+        self.assert_present(set())
+        self.expect_mirrors("matching")
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
 
     def test_wrong_source_binding_and_unprotected_sources_fail_closed(self):
         self.stage_group("matching", ["Demo.Root"])
@@ -926,6 +1016,7 @@ class ReportProgressTests(unittest.TestCase):
     def test_final_seed_at_the_tip_needs_no_history_reader(self):
         del os.environ["TRURETURING_REPORT_COMPILER"]
         self.stage_group("matching", ["Demo.Root"])
+        self.expect_mirrors("matching")
         self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
         remote = reader.Remote(self.root, kind="report")
         restored = set()
@@ -954,6 +1045,7 @@ class ReportProgressTests(unittest.TestCase):
 
     def test_failed_history_leaves_a_cold_miss_and_recovery_reuses_one_walk(self):
         self.stage_group("matching", ["Demo.Root"])
+        self.expect_mirrors("matching")
         self.history.side_effect = [subprocess.CompletedProcess([], 1, "", "history unavailable"),
                                     self.history.return_value]
         with patch.object(reader, "warn") as warn:
@@ -985,7 +1077,8 @@ class ReportProgressTests(unittest.TestCase):
     def test_asset_label_cannot_replace_the_embedded_gzip_fingerprint(self):
         tag, name = self.stage_group("labeled", ["Demo.Root"])
         data = self.payloads[tag, name]
-        self.upload_fixture(tag, name, data[:10] + b"0" * 64 + data[74:])
+        self.addresses["labeled"] = self.upload_fixture(tag, name, data[:10] + b"0" * 64 + data[74:])
+        self.expect_mirrors("labeled")
         self.assets[tag][name]["label"] = self.layout["groups"]["labeled"]["fingerprint"]
         self.assertEqual(self.restore("Demo.Root")["restored"], 0)
         self.assert_present(set())
@@ -994,6 +1087,7 @@ class ReportProgressTests(unittest.TestCase):
         tag, name = self.stage_group("overflow", ["Demo.Root"], overflow=True)
         self.overflow_source = self.base
         self.stage_group("valid", ["Demo.Dependency"])
+        self.expect_mirrors("valid")
         self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
         self.assertNotIn((tag, name, None), self.downloads)
         self.assert_present({"Demo.Dependency"})
@@ -1024,6 +1118,7 @@ class ReportProgressTests(unittest.TestCase):
         original = self.payloads[corrupt]
         self.payloads[corrupt] = original[:-1] + bytes([original[-1] ^ 1])
         self.stage_group("valid", ["Demo.Dependency"])
+        self.expect_mirrors("corrupt", "valid")
         self.assertEqual(self.restore("Demo.Root"),
                          dict(requested=4, already_present=0, restored=1, missed=3, versions=[self.version], actions_cache_restored=0, release_restored=1,
                               restored_module_names=["Demo.Dependency"]))
@@ -1031,6 +1126,7 @@ class ReportProgressTests(unittest.TestCase):
 
     def test_report_for_changed_source_fails_pinned_verification(self):
         self.stage_group("stale", ["Demo.Root"])
+        self.expect_mirrors("stale")
         (self.root / self.modules["Demo.Root"].source).write_text("def exampleValue := 1\n")
         self.assertEqual(self.restore("Demo.Root")["missed"], 4)
         self.assert_present(set())
@@ -1048,6 +1144,7 @@ class ReportProgressTests(unittest.TestCase):
     def test_older_unfinished_release_is_read_after_newer_report_finishes(self):
         self.tags.append(self.active)
         self.stage_group("matching", ["Demo.Root"])
+        self.expect_mirrors("matching")
         with patch.object(reader.Remote, "current", return_value=self.dev):
             self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
 
@@ -1055,6 +1152,7 @@ class ReportProgressTests(unittest.TestCase):
         old = [f"lean-modules-{n:040x}-report" for n in range(1, 8)]
         self.tags = [*old, self.base_version, self.version]
         self.stage_group("matching", ["Demo.Root"])
+        self.expect_mirrors("matching")
         self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
         self.assertFalse(any("releases/tags/" + tag in self.requests for tag in [*old, self.base_version]))
 
