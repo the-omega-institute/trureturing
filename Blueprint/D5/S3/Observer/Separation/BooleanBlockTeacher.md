@@ -34,8 +34,51 @@ For finite tables and any realizable target, choose a nearest representation and
 
 The potential reaches a minimum along the actual schedule and the state then stops changing. If any query were still wrong, its recurrence would force a further decrease. Thus persistent error recurrence suffices to reach the target. At a correct state the edit count equals the initial minimum distance, which is a lower bound on the total row changes along any path to a correct state.
 
+**Theorem 1.3 (Row allowance after a prescribed first flip).**
+
+Lean statement: `D5/S3/Observer/Separation/BooleanBlockTeacher.fits_allowance_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Separation/BooleanBlockTeacher.fits_allowance_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The cost is one flip at the old visited address followed by the whole-table distance to any realization of the target. Every first move costs at most two more than the nearest distance. Below two extra edits, the selected old row must differ in a realization whose original distance fits the budget. With zero allowance this is exactly a move toward a nearest realization.
+
+**Theorem 1.4 (A withheld point can separate the nearest first moves).**
+
+Lean statement: `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_allowance`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_allowance` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every nonempty finite hidden block family with at least two rows per block and a nonempty finite output family, two realizable targets can agree everywhere except one withheld point. They agree at a different erroneous first query. A move toward any nearest realization of one target cannot move toward any nearest realization of the other. A common first move exists with exactly one extra edit of allowance.
+
+The initial prediction is supported on the withheld point and the queried point. One nearest target removes both labels and the other removes only the queried label. After the hidden flip that removes the queried label, one further output edit can remove the remaining spike.
+
+**Theorem 1.5 (Two extra edits can be necessary).**
+
+Lean statement: `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_sharp_two`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_sharp_two` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For one hidden block of even size at least four and at least two output bits, there are two realizable completions of a single withheld label for which the smallest common first-move allowance at an erroneous visible query is two.
+
+Each completion has two possible bit orientations. The chosen nearest orientations are opposite, and the other orientation of either target costs two extra edits before any flip. The nearest realizations require different first moves. This two-completion example makes the universal allowance for all completions sharp.
+
 ## References
 
+- Truth anchor: `D5/S3/Observer/Separation/BooleanBlockTeacher.fits_allowance_iff`
 - Truth anchor: `D5/S3/Observer/Separation/BooleanBlockTeacher.hint_thresholds`
 - Truth anchor: `D5/S3/Observer/Separation/BooleanBlockTeacher.shortest_correction`
+- Truth anchor: `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_allowance`
+- Truth anchor: `D5/S3/Observer/Separation/BooleanBlockTeacher.withheld_pair_sharp_two`
 - Dependency: [D5/S3/Observer/Separation/BooleanBlockRowRadius](BooleanBlockRowRadius.md)
