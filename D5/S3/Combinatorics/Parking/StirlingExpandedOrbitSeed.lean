@@ -254,4 +254,3 @@ theorem shell_expandedMove_reflect (n : ℕ) (u v : List ℕ)
 #print axioms shell_expandedMove_reflect
 
 end D5.S3.Combinatorics.Parking.StirlingExpandedOrbitSeed
-

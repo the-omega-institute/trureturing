@@ -43,4 +43,3 @@ internal sealed class StirlingExpandedOrbitSeedDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text("All three natural moves and the unguarded local block substitution reflect between distinct shell endpoints."))), DescribeRole.Theorem)
         )));
 }
-
