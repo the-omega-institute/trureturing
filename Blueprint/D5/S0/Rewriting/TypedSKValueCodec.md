@@ -42,31 +42,9 @@ Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.unpackRun_exact`
 
 For every number and run result, decoding gives that result exactly when the number is its run code. Fuel exhaustion, state faults, symbol faults and unreadable tapes have separate tags. Both decisions retain every payload bit.
 
-**Theorem 1.4 (Bit frames are injective).**
+The decoder laws imply injectivity. Equal codes decode to equal bitstrings or equal complete run results, including their decision and every payload bit.
 
-Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.bitCode_injective`
-
-*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKValueCodec.bitCode_injective` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Distinct finite bitstrings have distinct length and value codes.
-
-**Theorem 1.5 (Run frames are injective).**
-
-Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packRun_injective`
-
-*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKValueCodec.packRun_injective` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Distinct read results have distinct codes, including decisions with distinct payloads.
-
-**Theorem 1.6 (Bound the two input pairings).**
+**Theorem 1.4 (Bound the two input pairings).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packInput_bound`
 
@@ -78,7 +56,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packInput_bound`
 
 The binary value is less than two to the power of the original width. Each pairing is smaller than the square of one plus its larger coordinate.
 
-**Theorem 1.7 (Pack and unpack inputs by primitive recursion).**
+**Theorem 1.5 (Pack and unpack inputs by primitive recursion).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.input_codec_primrec`
 
@@ -90,7 +68,7 @@ Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.input_codec_primrec`
 
 Encoding folds over the raw bits. Decoding reads one digit per step for the declared width, subject to the canonical value check.
 
-**Theorem 1.8 (Pack the numeric fields of a run result).**
+**Theorem 1.6 (Pack the numeric fields of a run result).**
 
 Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packRunFrame_primrec`
 
@@ -102,14 +80,25 @@ Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.packRunFrame_primrec`
 
 Pair the result tag with the length and value code of the returned word. The pairing and the fold over the bits are primitive recursive.
 
+**Theorem 1.7 (Pack and unpack complete run results by primitive recursion).**
+
+Lean statement: `D5/S0/Rewriting/TypedSKValueCodec.run_codec_primrec`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Rewriting/TypedSKValueCodec.run_codec_primrec` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The source result is equivalent to a choice between four errors and a decision with its full bitstring. Both directions use the same numeric frames. Decoding rejects unknown tags, nonempty error payloads and noncanonical bit frames.
+
 ## References
 
-- Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.bitCode_injective`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.bitDecode_exact`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.input_codec_primrec`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.packInput_bound`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.packRunFrame_primrec`
-- Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.packRun_injective`
+- Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.run_codec_primrec`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.unpackInput_exact`
 - Truth anchor: `D5/S0/Rewriting/TypedSKValueCodec.unpackRun_exact`
 - Dependency: [D5/S0/Rewriting/TypedSKProofAcceptance](TypedSKProofAcceptance.md)
