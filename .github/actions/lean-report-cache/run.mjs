@@ -487,7 +487,11 @@ function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
   const profile = resolve(helpers, '../../Meta', name);
   const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
     MISE_CEILING_PATHS: dirname(profile), MISE_TRUSTED_CONFIG_PATHS: profile}};
-  execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
+  try {
+    execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
+  } catch (error) {
+    throw Error(`Failed to install ${tool} from ${name} (exit ${error.status ?? error.code ?? 'unknown'})`, {cause: error});
+  }
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
   if (!command.startsWith('/')) throw Error('Missing publisher facts runtime for ' + name);
   return command;
@@ -546,7 +550,7 @@ function publisherFacts(helpers, env, op) {
   env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
     'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
   delete env.TRURETURING_REPORT_COMPILER;
-  if (op === 'coordinate' || op === 'backfill') {
+  if (op === 'coordinate' || (op === 'backfill' && env.REPORT_PUBLISHED_BACKFILL !== 'true')) {
     env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
   }
   delete env.TRURETURING_REPORT_SCRIBE;

@@ -671,7 +671,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
     if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
     for (const commands of versions) {
       await writeFile(calls, '');
-      const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+      const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner, REPORT_PUBLISHED_BACKFILL: 'false',
         GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
         TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
@@ -693,10 +693,14 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
         INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader};
       if (op === 'backfill' && commands === current) {
-        const missing = spawnSync(process.execPath, [script], {env: {...invocation, COMPILER: ''}});
+        const withoutCompiler = {...invocation, COMPILER: '', REPORT_PUBLISHED_BACKFILL: 'false'};
+        const missing = spawnSync(process.execPath, [script], {env: withoutCompiler});
         assert.equal(missing.status, 1);
         assert.match(missing.stderr.toString(), /compiler-pin/);
         assert.equal(await readFile(calls, 'utf8'), '');
+        execFileSync(process.execPath, [script], {env: {...withoutCompiler, REPORT_PUBLISHED_BACKFILL: 'true'}});
+        assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+        await writeFile(calls, '');
       }
       if (owner && commands === current) {
         const denied = spawnSync(process.execPath, [script], {env: {...invocation, OWNER_RUN: ''}});
