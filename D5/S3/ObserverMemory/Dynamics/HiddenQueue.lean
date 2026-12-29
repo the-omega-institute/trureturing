@@ -35,7 +35,8 @@ noncomputable def step (truth : I → A) (i : I) (s : State I A) : State I A := 
       ⟨fun j => truth j + after.1 j, (s.frames.2, s.frames.1 + (truth i - s.rows i)),
         List.ofFn after.2⟩
 
-private theorem step_cons (truth rows : I → A) (i : I)
+/-- The nonempty-queue update writes the selected row, advances the frames, and emits one word. -/
+theorem step_cons (truth rows : I → A) (i : I)
     (f : A × A) (q : A) (qs : List A) :
     step truth i ⟨rows,f,q :: qs⟩ =
       ⟨Function.update rows i (truth i + q), (f.2,f.1 + (truth i - rows i)),
@@ -102,7 +103,8 @@ private theorem frameRun_eq (l : List A) (f : A × A) :
     · change f.1 + a + (paritySums l).2 = f.1 + (a + (paritySums l).2)
       exact add_assoc _ _ _
 
-private theorem paritySums_sub_map (l : List I) (x y : I → A) :
+/-- The parity sums of visitwise differences are the differences of the parity sums. -/
+theorem paritySums_sub_map (l : List I) (x y : I → A) :
     paritySums (l.map fun i => x i - y i) =
       paritySums (l.map x) - paritySums (l.map y) := by
   induction l with
@@ -115,7 +117,8 @@ private theorem paritySums_sub_map (l : List I) (x y : I → A) :
       abel
     · rfl
 
-private theorem frameRun_eq_iff (l : List I) (x y rows : I → A) (f : A × A) :
+/-- From common initial rows and frames, equality of final frames is equality of the two truth parity sums. -/
+theorem frameRun_eq_iff (l : List I) (x y rows : I → A) (f : A × A) :
     frameRun (l.map fun i => x i - rows i) f = frameRun (l.map fun i => y i - rows i) f ↔
       paritySums (l.map x) = paritySums (l.map y) := by
   rw [frameRun_eq,frameRun_eq]
