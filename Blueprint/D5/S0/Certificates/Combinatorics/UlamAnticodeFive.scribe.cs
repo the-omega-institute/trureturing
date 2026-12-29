@@ -5,12 +5,10 @@ namespace StrataLint.Scribe.Blueprint.D5.S0.Certificates.Combinatorics;
 internal sealed class UlamAnticodeFiveDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S0/Certificates/Combinatorics/UlamAnticodeFive.";
-    private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/sun2026ulam");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An explicit eighteen-member admissible Ulam anticode and a cardinality-preserving relabelling to the identity.",
-        H("An eighteen-word anticode and the identity anchor"),
+        "Admissible five-letter Ulam word families can be relabelled to contain the identity with the same cardinality.",
+        H("Admissible Ulam word families and the identity anchor"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("ulam-five-anchor"),
@@ -61,30 +59,6 @@ internal sealed class UlamAnticodeFiveDocument : IScribeDocumentDefinition
                     + "ball. On five symbols, the Ulam distance "
                     + "is five minus the length of a longest common subsequence."))),
                 DescribeRole.Definition),
-            Describe.Lean(
-                DescribeId.Create("ulam-five-paper-family"),
-                DeclarationHandle.Create(Prefix + "paperFamily"),
-                H("The published eighteen-word construction"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text(
-                    "Take the permutations of a, b, c, x, y in which x precedes y and "
-                    + "at least two of a, b, c precede x. Choose the first two symbols "
-                    + "in six ordered ways from a, b, c. The remaining symbol can go "
-                    + "before x, between x and y, or after y. The finite set encodes "
-                    + "these eighteen words using 0, 1, 2, 3, 4 in place of a, b, c, x, y."))),
-                DescribeRole.Definition),
-            Describe.Lean(
-                DescribeId.Create("ulam-five-witness"),
-                DeclarationHandle.Create(Prefix + "result"),
-                H("The finite witness has eighteen members"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Kernel evaluation checks that the encoded family has eighteen distinct "
-                    + "members and satisfies word admissibility. The checks use all pairs of "
-                    + "members, all ordered triples of distinct symbols, and all permutation centers."))),
-                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ulam-five-relabel"),
                 DeclarationHandle.Create(Prefix + "relabel"),

@@ -1,8 +1,8 @@
-# An eighteen-word anticode and the identity anchor
+# Admissible Ulam word families and the identity anchor
 
 ## Abstract
 
-An explicit eighteen-member admissible Ulam anticode and a cardinality-preserving relabelling to the identity.
+Admissible five-letter Ulam word families can be relabelled to contain the identity with the same cardinality.
 
 **Definition 1.1 (The identity word).**
 
@@ -64,31 +64,7 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.Admissible`
 
 Every member of an admissible family rearranges the identity word, and every pair shares an ordered subsequence of length three. The family must escape every triple cylinder and every radius-one Ulam ball. On five symbols, the Ulam distance is five minus the length of a longest common subsequence.
 
-**Definition 1.6 (The published eighteen-word construction).**
-
-Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.paperFamily`
-
-*Formalization.* `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.paperFamily` (`✓ std3`).
-
-*Citation.* Yubo Sun, Xiaochen Zhao, Gennian Ge (2026). *The Ulam diametric problem for permutations: structure, exact bounds, and stability*. URL: <https://arxiv.org/abs/2612.40620v1>.
-
-*Commentary.*
-
-Take the permutations of a, b, c, x, y in which x precedes y and at least two of a, b, c precede x. Choose the first two symbols in six ordered ways from a, b, c. The remaining symbol can go before x, between x and y, or after y. The finite set encodes these eighteen words using 0, 1, 2, 3, 4 in place of a, b, c, x, y.
-
-**Theorem 1.7 (The finite witness has eighteen members).**
-
-Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.result`
-
-*Proof.* Machine-checked in Lean as `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.result` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Kernel evaluation checks that the encoded family has eighteen distinct members and satisfies word admissibility. The checks use all pairs of members, all ordered triples of distinct symbols, and all permutation centers.
-
-**Definition 1.8 (Relabelling symbols in a word).**
+**Definition 1.6 (Relabelling symbols in a word).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.relabel`
 
@@ -100,7 +76,7 @@ Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.relabel`
 
 A symbol permutation acts on a word by mapping each position's symbol. The resulting map on words is injective.
 
-**Theorem 1.9 (Relabelling an admissible family to contain the identity).**
+**Theorem 1.7 (Relabelling an admissible family to contain the identity).**
 
 Lean statement: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.exists_anchored_relabel`
 
@@ -122,6 +98,4 @@ The relabelling is injective on words and preserves ordered subsequences. Pullin
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.NoRadiusOneBall`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.anchor`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.exists_anchored_relabel`
-- Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.paperFamily`
 - Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.relabel`
-- Truth anchor: `D5/S0/Certificates/Combinatorics/UlamAnticodeFive.result`

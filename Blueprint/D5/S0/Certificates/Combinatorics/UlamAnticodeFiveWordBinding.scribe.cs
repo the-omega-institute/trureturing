@@ -31,15 +31,5 @@ internal sealed class UlamAnticodeFiveWordBindingDocument : IScribeDocumentDefin
                     + "a permutation whose word agrees with that row entry by entry. Distinct rows "
                     + "give distinct permutations. There are 120 ranks and 5! permutations, so "
                     + "the injection is surjective."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("word-binding-rank-zero"),
-                DeclarationHandle.Create(Prefix + "wordBinding_rank_zero"),
-                H("Rank zero is the identity permutation"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "D5.S0.Certificates.Combinatorics.UlamAnticodeFiveWordBinding.wordBinding_rank_zero "
-                    + "takes any equivalence e from Fin 120 to Equiv.Perm (Fin 5) satisfying "
-                    + "the word equality at every rank and concludes e 0 = Equiv.refl (Fin 5). "
-                    + "The zero row is List.finRange 5, so e 0 sends each position to itself."))),
                 DescribeRole.Theorem))));
 }

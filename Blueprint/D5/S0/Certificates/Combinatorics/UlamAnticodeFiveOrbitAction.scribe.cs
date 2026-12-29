@@ -54,16 +54,6 @@ internal sealed class UlamAnticodeFiveOrbitActionDocument : IScribeDocumentDefin
                     + "has type ∀ labels : UlamAnticodeFiveCertificate.Permutation, ∀ rev : Bool, "
                     + "∀ F : UlamAnticodeFiveCertificate.Family, image labels.symm rev (image labels rev F) = F."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("image-inverse-right"),
-                DeclarationHandle.Create(Prefix + "image_inverse_right"),
-                H("Right inverse action"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "D5.S0.Certificates.Combinatorics.UlamAnticodeFiveOrbitAction.image_inverse_right "
-                    + "applies to every label permutation, reversal flag and family. Applying the "
-                    + "inverse labels and then the original labels, with the same flag in each "
-                    + "action, also returns the original family."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("image-card"),
                 DeclarationHandle.Create(Prefix + "image_card"), H("Cardinality is preserved"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

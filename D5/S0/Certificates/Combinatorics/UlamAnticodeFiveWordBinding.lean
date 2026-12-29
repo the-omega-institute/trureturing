@@ -38,9 +38,6 @@ private theorem table_valid :
     words.toList.all (fun xs => xs.isPerm (List.finRange 5)) = true := by
   decide +kernel
 
-private theorem vertexWord_zero : vertexWord (0 : Vertex) = List.finRange 5 := by
-  decide +kernel
-
 private theorem rank_lt (v : Vertex) : v.val < words.toList.length := by
   rw [table_length]
   exact v.isLt
@@ -102,13 +99,5 @@ theorem wordBinding : UlamAnticodeFiveCertificate.WordBinding := by
     (Fintype.bijective_iff_injective_and_card vertexPermutation).2
       ⟨vertexPermutation_injective, hcard⟩
   exact ⟨Equiv.ofBijective vertexPermutation hbij, word_vertexPermutation⟩
-
-/-- Rank zero is the identity for every equivalence satisfying the word binding. -/
-theorem wordBinding_rank_zero {e : Vertex ≃ Permutation}
-    (he : ∀ v : Vertex, word (e v) = vertexWord v) :
-    e (0 : Vertex) = Equiv.refl Symbol := by
-  have hword : List.ofFn (fun i : Symbol => e 0 i) = List.ofFn (fun i : Symbol => i) :=
-    (he 0).trans vertexWord_zero
-  exact Equiv.ext (congrFun (List.ofFn_injective hword))
 
 end D5.S0.Certificates.Combinatorics.UlamAnticodeFiveWordBinding

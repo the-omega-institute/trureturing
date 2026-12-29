@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-numeric-experiment-declared)
    anchors: []
    utility: none
-   digest: An 18-member Ulam anticode outside every two-free-symbol cylinder and radius-one ball. -/
+   digest: Admissible five-letter Ulam word families and relabelling to the identity. -/
 
 module
 
@@ -16,8 +16,8 @@ import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.NodupEquivFin
 
 /-!
-The witness is the small example of Sun, Zhao and Ge (arXiv:2612.40620v1).
-The two exclusions specialize their lifted-ball condition to `|C| + 2r = 2`
+For the five-letter case of Sun, Zhao and Ge (arXiv:2612.40620v1), the two
+exclusions specialize their lifted-ball condition to `|C| + 2r = 2`
 (trureturing #47924).
 -/
 
@@ -77,23 +77,6 @@ def Admissible (F : Finset Word) : Prop :=
 instance (F : Finset Word) : Decidable (Admissible F) := by
   unfold Admissible
   infer_instance
-
-/-- The paper's family with `a,b,c,x,y` encoded as `0,1,2,3,4`.
-Each row fixes the first two symbols. The remaining symbol other than
-`x,y` goes just before `x`, between `x` and `y`, or after `y`. -/
-def paperFamily : Finset Word :=
-  ([
-    [0, 1, 2, 3, 4], [0, 1, 3, 2, 4], [0, 1, 3, 4, 2],
-    [0, 2, 1, 3, 4], [0, 2, 3, 1, 4], [0, 2, 3, 4, 1],
-    [1, 0, 2, 3, 4], [1, 0, 3, 2, 4], [1, 0, 3, 4, 2],
-    [1, 2, 0, 3, 4], [1, 2, 3, 0, 4], [1, 2, 3, 4, 0],
-    [2, 0, 1, 3, 4], [2, 0, 3, 1, 4], [2, 0, 3, 4, 1],
-    [2, 1, 0, 3, 4], [2, 1, 3, 0, 4], [2, 1, 3, 4, 0]
-  ] : List Word).toFinset
-
-/-- The explicit paper construction has eighteen distinct members and is admissible. -/
-theorem result : paperFamily.card = 18 ∧ Admissible paperFamily := by
-  exact ⟨by decide +kernel, by decide +kernel⟩
 
 /-- Common relabelling maps the symbols in each word without moving positions. -/
 def relabel (e : Equiv.Perm (Fin 5)) : Word ↪ Word :=

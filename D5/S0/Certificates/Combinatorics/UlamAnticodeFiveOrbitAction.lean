@@ -96,10 +96,6 @@ theorem image_inverse (labels : Permutation) (rev : Bool) (F : Family) :
     image labels.symm rev (image labels rev F) = F := by
   rw [image_comp, Equiv.self_trans_symm, Bool.xor_self, image_id]
 
-theorem image_inverse_right (labels : Permutation) (rev : Bool) (F : Family) :
-    image labels rev (image labels.symm rev F) = F := by
-  simpa only [Equiv.symm_symm] using image_inverse labels.symm rev F
-
 theorem image_card (labels : Permutation) (rev : Bool) (F : Family) :
     (image labels rev F).card = F.card := by
   have hForward : (image labels rev F).card ≤ F.card := by
