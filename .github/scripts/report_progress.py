@@ -5,7 +5,6 @@ import codecs
 from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
-from functools import cache
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -46,7 +45,8 @@ from report_progress_units import checkout_targets, select_units as compiler_rep
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
-from restore_report_progress import _archive_checks, report_fingerprint, restore_artifacts
+from report_backlog import _archive_checks, _standalone_facts_reader
+from restore_report_progress import report_fingerprint, restore_artifacts
 
 
 LAYOUT = "report-progress-v1.json"
@@ -368,7 +368,7 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
-        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_wave_reader()
+        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_facts_reader()
         action, entries = _archive_checks(runtime)("report-address-page", [units, since or None, list(map(_address_row, rows))])
         if action == "missing":
             raise KeyError(entries)
@@ -392,19 +392,8 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         page += 1
 
 
-@cache
-def _standalone_wave_reader():
-    # Direct prepare calls use the same protected profile as the coordinator.
-    profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
-    tool = "trureturing-compiled-judge-runtime"
-    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
-               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
-    return subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
-                                    "--", "/usr/bin/which", tool], env=env, text=True).strip()
-
-
 def _wave_decision(operation, request):
-    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_wave_reader()
+    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_facts_reader()
     result = _archive_checks(runtime)(operation, request)
     if not isinstance(result, list):
         raise ValueError("invalid report wave observations")

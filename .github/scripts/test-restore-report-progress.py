@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import DEFAULT, Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 import zipfile
 
 import restore_report_progress as reader
@@ -22,11 +22,6 @@ from lean_module_shards import inspector_publication, pack_shard, report_paths
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def native_packer(root):
-    resolve = getattr(shards, "_worker_publication", None)
-    return resolve is not None and resolve(root) is not None
 
 
 def write_module_report(root, name, source):
@@ -45,11 +40,7 @@ def write_module_report(root, name, source):
                             dict(schema="stratalint-judge-input-projection-v1", module=name, inputs=[]))
         public.zip_files(archive, [(public.RAW + suffix, public.member(report, suffix))
                                    for suffix in ("", ".materials.zip", ".provenance.json")])
-    if native_packer(root):
-        # The worker checks the archive with Lake in a separate process.
-        hash_value, = shards.read_artifact_hashes(root, dict(files=[str(archive)], traces=[], localTraces=[]))
-    else:
-        hash_value = digest(archive.read_bytes())[:16]
+    hash_value = digest(archive.read_bytes())[:16]
     sidecar.write_text(hash_value)
     trace.write_text(json.dumps(dict(schemaVersion="2025-09-10", synthetic=True, inputs=[], log=[],
                                      outputs=hash_value + ".zip", depHash="00000000000006bb")))
@@ -70,9 +61,13 @@ class ReportProgressTests(unittest.TestCase):
         self.overflow_source = self.source
         self.protected = True
         self.compiler = "/protected/compiler"
-        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_COMPILER=self.compiler))
-        self.history = self.enterContext(patch("report_backlog.subprocess", wraps=subprocess)).run
-        self.history.return_value = subprocess.CompletedProcess([], 0, json.dumps([self.dev, self.source]), "")
+        self.enterContext(patch.dict(os.environ, clear=True, TRURETURING_REPORT_COMPILER=self.compiler,
+                                     LEAN_MODULE_ACTIONS_CACHE="0"))
+        self.history = Mock(return_value=subprocess.CompletedProcess([], 0, json.dumps([self.dev, self.source]), ""))
+        self.enterContext(patch.object(subprocess, "run", side_effect=self.run_history))
+        self.processes = []
+        self.enterContext(patch.object(subprocess, "Popen", side_effect=self.launch))
+        self.addCleanup(self.assertEqual, self.processes, [])
         self.tags = [self.version, self.base_version]
         self.downloads, self.requests = [], []
         self.assets, self.payloads = {}, {}
@@ -98,9 +93,47 @@ class ReportProgressTests(unittest.TestCase):
         self.enterContext(patch.object(host, "gh", side_effect=self.gh))
         self.enterContext(patch.object(GitHubHTTP, "api", side_effect=self.api))
         self.enterContext(patch.object(GitHubHTTP, "asset", side_effect=self.asset))
-        if not native_packer(self.root):
-            self.enterContext(patch.object(shards, "read_artifact_hashes", side_effect=self.read_lake_hashes))
-        self.enterContext(patch.dict(os.environ, {"LEAN_MODULE_ACTIONS_CACHE": "0"}))
+        if hasattr(shards, "_worker_publication"):
+            self.enterContext(patch.object(shards, "_worker_publication", return_value=None))
+        self.enterContext(patch.object(shards, "read_artifact_hashes", side_effect=self.read_lake_hashes))
+
+    def run_history(self, command, **options):
+        self.assertEqual(command[:2], [self.compiler, "report-history"])
+        return self.history(command, **options)
+
+    def launch(self, command, **options):
+        self.assertTrue(self.processes, command)
+        expected, child = self.processes.pop(0)
+        self.assertEqual(command, expected)
+        self.assertEqual(options["stdin"], subprocess.PIPE)
+        self.assertEqual(options["stdout"], subprocess.PIPE)
+        self.assertTrue(options["text"])
+        self.assertEqual(options["encoding"], "utf-8")
+        return child
+
+    def expect_reader(self, command, requests, replies):
+        sent = io.StringIO()
+        child = MagicMock(stdin=Mock(write=sent.write),
+                          stdout=io.StringIO("".join(json.dumps(row) + "\n" for row in replies)))
+        child.__enter__.return_value = child
+        child.wait.return_value = 0
+        self.processes.append((command, child))
+
+        def check_input():
+            data = sent.getvalue()
+            if command[-1] != "report-fact-inputs":
+                self.assertTrue(data.endswith("\n"))
+                self.assertEqual(child.stdin.flush.call_count, len(requests))
+            self.assertEqual([json.loads(line) for line in data.splitlines()], requests)
+
+        self.addCleanup(check_input)
+        return child
+
+    def expect_pr_reader(self, operation, requests, replies):
+        tool = "trureturing-compiled-judge-runtime"
+        profile = Path(__file__).resolve().parents[2] / "Meta/pr-report-restore"
+        command = ["mise", "-C", profile, "exec", "http:" + tool, "--", tool, operation]
+        self.expect_reader(command, requests, replies)
 
     def checkout(self, root, *, kind, requested, restore_only, scope_roots):
         self.assertEqual(root, self.root)
@@ -120,7 +153,16 @@ class ReportProgressTests(unittest.TestCase):
         for n in names:
             self.targets[n]["report_inputs"] = [n]
         self.targets["Demo.Dependency"]["deps"] = ["Demo.Utility"]
-        keys, parents = policy.fact_inputs(self.targets, root=self.root)
+        parents = {"Demo.Root": ["Demo.Changed", "Demo.Dependency"], "Demo.Dependency": ["Demo.Utility"],
+                   "Demo.Changed": [], "Demo.Utility": []}
+        graph = {**parents, "Demo.Local": [], "Demo.Unrelated": []}
+        inputs = {name: [name] for name in names}
+        current = {name: self.targets[name]["key"] for name in names}
+        keys = {name: digest(name.encode()) for name in names}
+        self.expect_pr_reader("report-fact-inputs", [[None, graph, inputs, current]], [[keys, parents]])
+        self.expect_pr_reader("report-frontiers", [
+            [["Demo.Root"], sorted(names), parents], {"Demo.Root": sorted(names)},
+        ], [{"request": ["Demo.Root"]}, {"visited": ["Demo.Root"], "covered": sorted(names)}])
         unit = {"id": "f" * 64, "members": sorted(names), "facts": keys}
         digest_rows = {n: {"origin": {"report_sha256": self.targets[n]["key"]}} for n in names}
         facts = Mock()
@@ -144,6 +186,9 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(json.loads(manifest.read_text())["keys"], {"Demo.Root": keys["Demo.Root"]})
         changed = {n: dict(v) for n, v in self.targets.items()}
         changed["Demo.Utility"]["key"] = digest(b"changed utility")
+        updated = {**current, "Demo.Utility": digest(b"changed utility")}
+        revised = {**keys, "Demo.Root": digest(b"new root"), "Demo.Utility": digest(b"new leaf")}
+        self.expect_pr_reader("report-fact-inputs", [[None, graph, inputs, updated]], [[revised, parents]])
         new, _ = policy.fact_inputs(changed, root=self.root)
         self.assertNotEqual(keys["Demo.Root"], new["Demo.Root"])
         self.assertEqual(keys["Demo.Changed"], new["Demo.Changed"])
@@ -151,20 +196,30 @@ class ReportProgressTests(unittest.TestCase):
     def test_frontier_cold_shared_utility_and_mixed_hits(self):
         from report_cache_facts import restore_frontiers
         parents = {"A": {"B", "C"}, "B": {"X"}, "C": {"X"}, "X": set(), "U": set()}
-        for warm, expected in (({}, [{"A"}, {"B", "C"}, {"X"}, {"U"}]),
-                               ({"B": {"B", "X"}}, [{"A"}, {"B", "C"}, {"U"}])):
+        graph = [["A"], sorted(parents), {"A": ["B", "C"], "B": ["X"], "C": ["X"], "X": [], "U": []}]
+        for warm, expected, replies, hits in (
+            ({}, [{"A"}, {"B", "C"}, {"X"}, {"U"}], [{}, {}, {}, {}], []),
+            ({"B": {"B", "X"}}, [{"A"}, {"B", "C"}, {"U"}], [{}, {"B": ["B", "X"]}, {}], ["B", "X"]),
+        ):
+            steps = [{"request": sorted(layer)} for layer in expected]
+            steps.append({"visited": sorted(set.union(*expected)), "covered": hits})
+            self.expect_pr_reader("report-frontiers", [graph, *replies], steps)
             calls = []
             def lookup(layer):
                 calls.append(set(layer))
                 return {n: warm[n] for n in layer if n in warm}
             visited, covered = restore_frontiers({"A"}, set(parents), parents, lookup)
             self.assertEqual(calls, expected)
+            self.assertEqual(covered, set(hits))
             self.assertEqual(visited | covered, set(parents))
 
     def test_frontier_rejects_unrequested_or_incomplete_hits(self):
         from report_cache_facts import restore_frontiers
         parents = {"A": {"B"}, "B": set()}
         for reply in ({"B": {"B"}}, {"A": {"B"}}):
+            self.expect_pr_reader("report-frontiers", [
+                [["A"], ["A", "B"], {"A": ["B"], "B": []}], {k: sorted(v) for k, v in reply.items()},
+            ], [{"request": ["A"]}])
             with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "missing report frontier result"):
                 restore_frontiers({"A"}, set(parents), parents, lambda _: reply)
 
@@ -311,33 +366,65 @@ class ReportProgressTests(unittest.TestCase):
                       mathlib=self.mathlib, mathlib_version="v1", groups=groups)
         remote = Mock()
         with (patch.dict(os.environ, TRURETURING_REPORT_OWNERS="pin"),
+              patch.object(reader, "_standalone_facts_reader") as standalone,
               patch.object(reader, "_archive_checks") as checks):
             checks.return_value.return_value = None
             with self.assertRaisesRegex(ValueError, "invalid canonical report member inputs"):
                 reader.restore_owner_reports(self.root, remote, self.version, layout, self.source,
                                              self.mathlib, self.modules, self.targets, {name}, set())
             checks.assert_called_once_with("pin")
+            standalone.assert_not_called()
             checks.return_value.assert_called_once_with("report-owners", [self.mathlib, "v1", groups, current])
             self.assertFalse(remote.mock_calls)
 
+    def facts_profile(self):
+        helpers = self.root / "report-workflow"
+        profile = helpers / "Meta/report-publisher-facts"
+        profile.mkdir(parents=True)
+        tool = "trureturing-compiled-judge-runtime"
+        runtime = str(self.root / "facts" / tool)
+        reader._standalone_facts_reader.cache_clear()
+        self.addCleanup(reader._standalone_facts_reader.cache_clear)
+        self.enterContext(patch.dict(os.environ, GITHUB_WORKSPACE=str(self.root), PATH=str(self.root / "seed")))
+        self.enterContext(patch("report_backlog.__file__", str(helpers / ".github/scripts/report_backlog.py")))
+        return profile, tool, runtime
+
+    def test_standalone_facts_reader_requires_the_protected_profile(self):
+        profile, tool, runtime = self.facts_profile()
+        with patch.object(subprocess, "check_output", side_effect=[tool, runtime + "\n"]) as resolve:
+            with self.assertRaises(FileNotFoundError):
+                reader._standalone_facts_reader()
+            resolve.assert_not_called()
+            (profile / "mise.toml").write_text(f'[tools."http:{tool}"]\nversion = "1.2.3"\n')
+            with self.assertRaisesRegex(ValueError, "absolute"):
+                reader._standalone_facts_reader()
+            self.assertEqual(reader._standalone_facts_reader(), runtime)
+            command, = resolve.call_args.args
+            self.assertEqual(command[command.index("-C") + 1], profile)
+            self.assertEqual(command[-4:], ["which", tool, "--tool", f"http:{tool}@1.2.3"])
+
     def test_owner_mirrors_use_the_pinned_address_reader_before_downloading(self):
         name = "Demo.Root"
-        asset = "v1.2.3-Demo.tar.gz-report"
+        current = {name: self.targets[name]["key"]}
+        asset = "selected-by-reader.tar.gz-report"
         layout = dict(schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
                       mathlib=self.mathlib, mathlib_version="v1.2.3",
-                      groups={"Demo": dict(members={name: self.targets[name]["key"]})})
+                      groups={"Demo": dict(members=current)})
         part = self.version + "-part-2"
         row = dict(state="uploaded", size=100, digest="sha256:" + "a" * 64)
         remote = Mock()
         remote.candidates.return_value = [(self.version, {asset: row}), (part, {asset: dict(row, size=101)})]
         args = (self.root, remote, self.version, layout, self.source, self.mathlib,
                 self.modules, self.targets, {name}, set())
+        owners = Mock(return_value=[current, [name], [asset]])
+        addresses = Mock(return_value={})
         with (patch.dict(os.environ, TRURETURING_REPORT_ARCHIVE="pin", TRURETURING_REPORT_OWNERS=""),
-              patch.object(reader, "_archive_checks") as checks, patch.object(reader, "check_tag") as check):
-            checks.return_value.return_value = {}
+              patch.object(reader, "_standalone_facts_reader", return_value="facts"),
+              patch.object(reader, "_archive_checks", {"facts": owners, "pin": addresses}.__getitem__),
+              patch.object(reader, "check_tag") as check):
             reader.restore_owner_reports(*args)
-            checks.assert_called_once_with("pin")
-            checks.return_value.assert_called_once_with("candidates", [
+            owners.assert_called_once_with("report-owners", [self.mathlib, "v1.2.3", layout["groups"], current])
+            addresses.assert_called_once_with("candidates", [
                 (asset, self.version, "uploaded", 100, row["digest"]),
                 (asset, part, "uploaded", 101, row["digest"]),
             ])
@@ -347,35 +434,56 @@ class ReportProgressTests(unittest.TestCase):
                 reader.restore_owner_reports(*args)
             remote.download.assert_not_called()
 
-    def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
-        names = ["Demo.Root", "Demo.Changed"]
-        tag, old = self.stage_group("Demo", names, changed=["Demo.Changed"], overflow=True)
+    def check_owner_restore(self, name, asset, members, current, *, changed=()):
+        tag, old = self.stage_group("Demo", list(members), changed=changed, overflow=True)
         row = self.layout["groups"]["Demo"]
-        payload = self.payloads[tag, old]
-        self.assets[tag].pop(old)
-        self.upload_fixture(tag, "v1.2.3-Demo.Root.tar.gz-report", payload)
+        groups = {"Demo": dict(members=row["members"])}
+        self.upload_fixture(tag, asset, self.payloads[tag, old])
         self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
             schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
-            mathlib=self.mathlib, mathlib_version="v1.2.3", groups={"Demo": dict(members=row["members"])}
+            mathlib=self.mathlib, mathlib_version="v1.2.3", groups=groups
         )).encode())
-        with redirect_stderr(io.StringIO()):
-            result = reader.restore(self.root, ["Demo.Root"])
-        self.assertEqual(result["restored_module_names"], ["Demo.Root"])
+        profile, tool, runtime = self.facts_profile()
+        (profile / "mise.toml").write_text(f'[tools."http:{tool}"]\nversion = "1.2.3"\n')
+        self.addCleanup(reader._archive_checks.cache_clear)
+        self.enterContext(patch("report_backlog.atexit")).register.side_effect = self.addCleanup
+        request = ["report-owners", [self.mathlib, "v1.2.3", {"Demo": {"members": members}}, current]]
+        reply = [members, [name], ["v1.2.3-Demo.tar.gz-report", asset]]
+        child = self.expect_reader([runtime, "report-archive-checks"], [request], [reply])
+        self.addCleanup(child.wait.assert_called_once_with)
+        self.addCleanup(child.stdin.close.assert_called_once_with)
+        with (patch.object(subprocess, "check_output", return_value=runtime + "\n") as resolve,
+              patch.object(reader, "install_report_archive", side_effect=reader.install_report_archive) as install):
+            result = reader.restore(self.root, [name])
+        env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+                   MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
+        resolve.assert_called_once_with(["mise", "-q", "-C", profile, "exec", "http:" + tool, "--",
+                                         "mise", "-q", "which", tool, "--tool", f"http:{tool}@1.2.3"],
+                                        env=env, text=True)
+        self.assertIn((tag, asset, None), self.downloads)
+        self.assertNotIn((tag, old, None), self.downloads)
+        install.assert_called_once()
+        self.assertEqual(install.call_args.args[2]["members"], sorted(members))
+        self.assertEqual(install.call_args.args[6], row["fingerprint"])
+        self.assertEqual(result["restored_module_names"], [name])
         self.assertEqual(result["versions"], [self.version])
-        self.assert_present({"Demo.Root"})
+        self.assert_present({name})
+
+    def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
+        current = {n: self.targets[n]["key"] for n in ("Demo.Root", "Demo.Changed", "Demo.Dependency", "Demo.Utility")}
+        members = {"Demo.Root": current["Demo.Root"], "Demo.Changed": digest(b"Demo.Changed")}
+        self.check_owner_restore("Demo.Root", "v1.2.3-Demo.Root.tar.gz-report", members, current,
+                                 changed=["Demo.Changed"])
+
+    def test_commit_key_can_own_a_canonical_report_before_index(self):
+        name = "Demo.Unrelated"
+        current = {name: self.targets[name]["key"]}
+        self.check_owner_restore(name, self.mathlib + "-Demo.tar.gz-report", current, current)
 
     def test_legacy_compiler_key_can_own_a_canonical_report_before_index(self):
         name = "Demo.Unrelated"
-        tag, old = self.stage_group("group", [name], overflow=True)
-        self.assets[tag].pop(old)
-        self.upload_fixture(tag, self.mathlib + "-Demo-report", self.payloads[tag, old])
-        self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
-            schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
-            mathlib=self.mathlib, mathlib_version="v1.2.3", groups={"Demo": dict(members={name: self.targets[name]["key"]})}
-        )).encode())
-        result = reader.restore(self.root, [name])
-        self.assertEqual(result["restored_module_names"], [name])
-        self.assert_present({name})
+        current = {name: self.targets[name]["key"]}
+        self.check_owner_restore(name, self.mathlib + "-Demo-report", current, current)
 
     def test_mixed_scoped_hits_with_no_complete_report_release(self):
         self.base = None
@@ -415,8 +523,7 @@ class ReportProgressTests(unittest.TestCase):
         facet_key = self.targets[fallback]["key"]
         cache, operations = {facet_key: self.payloads[tag, asset]}, []
         def bridge(command, **options):
-            if command[0] != "node":
-                return DEFAULT
+            self.assertEqual(command[0], "node")
             self.assertIn(command[1], ("bridge", "bridge.mjs"))
             _, _, operation, request, output = command
             operations.append(operation)
@@ -440,7 +547,7 @@ class ReportProgressTests(unittest.TestCase):
                 (Path(output) / "unfinished").write_bytes(b"partial retry")
                 raise subprocess.CalledProcessError(-6, command)
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
-              patch.object(subprocess, "run", wraps=subprocess.run, side_effect=bridge)):
+              patch.object(subprocess, "run", side_effect=bridge)):
             self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan,
                                               {"Demo.Local"}), set())
             self.assertEqual(operations, [])
@@ -580,8 +687,7 @@ class ReportProgressTests(unittest.TestCase):
         payload = self.payloads[tag, asset]
 
         def run(command, **kwargs):
-            if command[:2] != ["node", "bridge.mjs"]:
-                return DEFAULT
+            self.assertEqual(command[:2], ["node", "bridge.mjs"])
             _, bridge, operation, request, destination = command
             if operation == "get-catalog":
                 (Path(destination) / "hits.json").write_text("{}")
@@ -594,7 +700,7 @@ class ReportProgressTests(unittest.TestCase):
             (directory / "hits.json").write_text(json.dumps(metadata))
 
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
-              patch.object(subprocess, "run", wraps=subprocess.run, side_effect=run)):
+              patch.object(subprocess, "run", side_effect=run)):
             result = self.restore(name, with_published=True)
         self.assertEqual(result["actions_cache_module_names"], [name])
         self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 0, 0))
@@ -897,13 +1003,21 @@ class ReportProgressTests(unittest.TestCase):
         self.write_report(self.producer, name)
         trace = self.producer / PROJECT_BUILD / report_paths(name)[2]
         trace.write_bytes(b"previous report")
-        with (patch.object(subprocess, "run", wraps=subprocess.run) as launch,
-              self.assertRaises(json.JSONDecodeError) as caught):
+
+        def pack():
             pack_shard(self.producer, self.modules, [name], self.root / "invalid.tar.gz", "a" * 64, kind="report")
+
+        with self.assertRaises(json.JSONDecodeError) as caught:
+            pack()
         self.assertEqual(caught.exception.doc, "previous report")
-        if runtime := os.environ.get("TRURETURING_REPORT_WORKER_RUNTIME"):
-            publisher = Path(runtime).resolve().with_name("trureturing-compiler-publication")
-            self.assertIn([publisher, "pack-report-shard"], [call.args[0] for call in launch.call_args_list])
+        if hasattr(shards, "_worker_publication"):
+            publisher = self.root / "trureturing-compiler-publication"
+            command = [publisher, "pack-report-shard"]
+            with (patch.object(shards, "_worker_publication", return_value=publisher),
+                  patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired(command, 1)) as launch,
+                  self.assertRaises(subprocess.TimeoutExpired)):
+                pack()
+            self.assertEqual(launch.call_args.args[0], command)
 
     def test_corrupt_archive_leaves_other_shards_available(self):
         corrupt = self.stage_group("corrupt", ["Demo.Root"])

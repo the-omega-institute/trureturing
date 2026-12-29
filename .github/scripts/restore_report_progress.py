@@ -33,9 +33,9 @@ from lean_module_cache import (
 )
 from lean_module_remote import TAG, Remote
 import lean_module_shards
-from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
+from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, report_paths, restore_shard
 from lean_release_index import valid_digest
-from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, first_parents
+from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, _standalone_facts_reader, first_parents
 if os.environ.get("TRURETURING_REPORT_TARGETS"):
     from report_progress_units import checkout_targets
 else:
@@ -376,34 +376,14 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
 
 
 def _owner_plan(layout, mathlib, targets, wanted):
-    if runtime := os.environ.get("TRURETURING_REPORT_OWNERS"):
-        current = {name: targets[name]["key"] for name in wanted if name in targets}
-        request = [mathlib, layout["mathlib_version"], layout["groups"], current]
-        plan = _archive_checks(runtime)("report-owners", request)
-        if plan is None:
-            raise ValueError("invalid canonical report member inputs")
-        keys, requested, expected = plan
-        return keys, set(requested), set(expected)
-    # The physical compiler can split a planned owner at a namespace boundary.
-    # Its canonical key identifies the owner; the archived manifest binds the
-    # exact subset. Recompute its fingerprint with every published member key.
-    keys, owners = {}, {}
-    for owner, group in layout["groups"].items():
-        if not NAME.fullmatch(owner):
-            raise ValueError("invalid report owner")
-        for n, key in group["members"].items():
-            if n in keys or not NAME.fullmatch(n) or not valid_digest(key):
-                raise ValueError("invalid canonical report member inputs")
-            keys[n] = key
-            owners[n] = owner
-    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
-    expected = set()
-    for n in requested:
-        for owner in (owners[n], *prefixes(n)):
-            # The pinned compiler accepts both historical commit keys and tag keys.
-            expected.update((f'{layout["mathlib_version"]}-{owner}.tar.gz-report',
-                             f"{mathlib}-{owner}.tar.gz-report", f"{mathlib}-{owner}-report"))
-    return keys, requested, expected
+    runtime = os.environ.get("TRURETURING_REPORT_OWNERS") or _standalone_facts_reader()
+    current = {name: targets[name]["key"] for name in wanted if name in targets}
+    request = [mathlib, layout["mathlib_version"], layout["groups"], current]
+    plan = _archive_checks(runtime)("report-owners", request)
+    if plan is None:
+        raise ValueError("invalid canonical report member inputs")
+    keys, requested, expected = plan
+    return keys, set(requested), set(expected)
 
 
 def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
