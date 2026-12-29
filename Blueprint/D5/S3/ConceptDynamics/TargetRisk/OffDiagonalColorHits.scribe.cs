@@ -11,7 +11,6 @@ internal sealed class OffDiagonalColorHitsDocument : IScribeDocumentDefinition
         H("Color prediction for ordered distinct pairs"),
         Blocks(
             Paragraph(Text("The legal pairs have their first and second colors in their respective allowed sets. Each pair counts equally. A decoder chooses a second color from the observed summary of the first color. The finite factorization optimum gives the sum of the best attainable counts over observed groups.")),
-            DependsOn.Lean("D5/S3/ConceptDynamics/TargetRisk/MaximumFactorCompatibleSubdomain.maximum_factor_compatible_subdomain"),
             Describe.Lean(DescribeId.Create("off-diagonal-color-hits-fixed"),
                 DeclarationHandle.Create(Owner + "hits_constant"), H("Fixed-guess count"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
