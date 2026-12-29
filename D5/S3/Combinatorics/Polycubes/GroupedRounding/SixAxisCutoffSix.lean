@@ -261,7 +261,7 @@ private theorem inventory_bounded (dom : ℕ → ℕ → Bool) (fuel : ℕ)
         · exact hI _ old
       · exact ih _ _ (fun b hb => boundedRest b (List.mem_filter.mp hb).1) hI family negative
 
-private theorem family_bounded {family : List ℕ} (membership : family ∈ families) :
+private theorem family_bounded {family : List ℕ} (membership : family ∈ certificateData) :
     ∀ a ∈ family, a < 64 :=
   inventory_bounded _ _ _ _ (fun _ h => List.mem_range.mp h) (by simp) family membership
 
@@ -272,7 +272,7 @@ private theorem sorted_cover_in_inventory (M : Finset (Finset (Fin 6)))
     (anti : IsAntichain (· ⊆ ·) (M : Set (Finset (Fin 6))))
     (ordered : Antitone w)
     (represents : ∀ S, (∃ U ∈ M, U ⊆ S) ↔ q ≤ ∑ i ∈ S, w i) :
-    ∃ family ∈ families, M = ((minimalRows family).map decode).toFinset := by
+    ∃ family ∈ certificateData, M = ((minimalRows family).map decode).toFinset := by
   let wins (a : ℕ) : Prop := a < 64 ∧ q ≤ ∑ i ∈ decode a, w i
   have closed (a b : ℕ) (ha : a < 64) (hb : b < 64) (h : dominates a b = true)
       (won : wins a) : wins b := by
@@ -307,7 +307,7 @@ private theorem sorted_cover_in_inventory (M : Finset (Finset (Fin 6)))
         simp only [upsets, left, remainLeft, remainRight]
         rw [ih _ _ (fun b hb => tail _ (List.mem_filter.mp hb).1),
           ih _ _ (fun b hb => tail _ (List.mem_filter.mp hb).1)]
-  have enumerated : family ∈ families := by
+  have enumerated : family ∈ certificateData := by
     rw [same _ _ _ (fun _ h => List.mem_range.mp h)] at member
     exact member
   exact ⟨family, enumerated, antichain_eq_minimal_masks M family anti (family_bounded enumerated)
@@ -1288,7 +1288,7 @@ private theorem eligible_cover_comparisons {m : ℕ} (M : Finset (Finset (Fin 6)
     have next : radius+4 = 9+4*(t+1) := by omega
     rw [next, atR, eq (t+1) (by omega), eq t (by omega)]
 
-private theorem cutoff_of_inventory (certificate : ∀ family ∈ families, valid family = true) :
+private theorem cutoff_of_inventory (certificate : ∀ family ∈ certificateData, valid family = true) :
     PhysicalCutoff 6 6 := by
   apply (cutoff_window_sorted_weights 6 6).mpr
   intro M m rows ex w q anti sorted represents _ _ bij regular varies r lower upper odd
