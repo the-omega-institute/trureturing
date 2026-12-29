@@ -28,7 +28,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/ConditionedPermutati
 
 *Commentary.*
 
-Also assume that each F fiber has size at most n−4 and each G fiber has size at most n−5. For a determinate p, fixing only pa and G(pt) gives exactly the three distinct possible labels F(pb), G(pc) and G(pb) among legal permutations.
+Along with the G two-color bound, assume the F fibers at the two labels F(pb) and G(pb) each have size at most n−4. For a determinate p, fixing only pa and G(pt) gives exactly the three distinct possible labels F(pb), G(pc) and G(pb) among legal permutations.
 
 **Theorem 1.3 (Answers among determinate permutations).**
 
