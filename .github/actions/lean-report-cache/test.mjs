@@ -675,7 +675,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
         TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
-        TARGETS: join(dir, 'compiler'), COMPILER: op === 'coordinate' ? join(dir, 'pin') : '',
+        TARGETS: join(dir, 'compiler'), COMPILER: ['coordinate', 'backfill'].includes(op) ? join(dir, 'pin') : '',
         TRURETURING_REPORT_SCRIBE: 'ambient',
         SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
@@ -692,6 +692,12 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
         PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
         INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader};
+      if (op === 'backfill' && commands === current) {
+        const missing = spawnSync(process.execPath, [script], {env: {...invocation, COMPILER: ''}});
+        assert.equal(missing.status, 1);
+        assert.match(missing.stderr.toString(), /compiler-pin/);
+        assert.equal(await readFile(calls, 'utf8'), '');
+      }
       if (owner && commands === current) {
         const denied = spawnSync(process.execPath, [script], {env: {...invocation, OWNER_RUN: ''}});
         assert.equal(denied.status, 1);
