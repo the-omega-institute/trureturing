@@ -73,5 +73,23 @@ internal sealed class AxisTapeModelDocument : IScribeDocumentDefinition
                     + "track, moves its head in the driver's direction and scans the new cell. "
                     + "The scan reads one after moving left and implicit blank zero after "
                     + "moving right. This isolates one transfer through the shared head address."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("other-axis-stop-breaks-sampling-locality"),
+                DeclarationHandle.Create($"{Module}.other_axis_stop_breaks_sampling_locality"),
+                H("Another axis's stop event can change a tape reading"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Both runs start with empty tapes and latches and the same axis-one lane. "
+                    + "One fixed legal controller uses the local register for the stop and write "
+                    + "signals, sets the next shifts to one, two and zero, and keeps every head "
+                    + "in place. Only axis zero's initial shift changes, from one to zero. "
+                    + "The driver first latches true at tick one in the first run and tick two "
+                    + "in the second. Axis one writes zero and then two in both runs. "
+                    + "The external observer searches positive ticks through its horizon and "
+                    + "reads the axis-one scan at the first true latch on axis zero. It returns "
+                    + "zero and two for these runs. The whole axis-one lane agrees at every common "
+                    + "tick. The observation time carries the difference."))),
                 DescribeRole.Theorem))));
 }

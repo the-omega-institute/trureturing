@@ -238,5 +238,89 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end SharedHead
 
+namespace StopClock
+
+private abbrev Parameters := Σ _ : Controller, State
+
+private abbrev reading : Signature :=
+  signature Parameters (fun _ => State) (fun _ => Option Word)
+
+private def actual : Realization reading :=
+  realize reading (fun _ p a => sampleAtDriverTrue p.1 2 a) (fun e => nomatch e)
+
+/-- Use the comparator run's sampling tick for both readings. -/
+private def replacement : Realization reading :=
+  realize reading
+    (fun _ p a => (firstDriverTrue p.1 2 p.2).map (fun tick => (run p.1 tick a 1).tape.scan))
+    (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := reading
+  Law O := ∃ p : Controller, Legal p ∧ ∃ a b : State,
+    a 1 = b 1 ∧
+    (∀ i, (a i).terminal = none ∧ (b i).terminal = none) ∧
+    (∀ i, (a i).tape.Valid ∧ (b i).tape.Valid) ∧
+    firstDriverTrue p 2 a = some 1 ∧ firstDriverTrue p 2 b = some 2 ∧
+    (∀ tick, run p tick a 1 = run p tick b 1) ∧
+    O.readout () ⟨p, b⟩ a ≠ sampleAtDriverTrue p 2 b
+
+private theorem replacement_fails : ¬ arena.Law replacement := by
+  rintro ⟨p, _, a, b, _, _, _, _, _, common, differs⟩
+  apply differs
+  change (firstDriverTrue p 2 b).map (fun tick => (run p tick a 1).tape.scan) =
+    (firstDriverTrue p 2 b).map (fun tick => (run p tick b 1).tape.scan)
+  have scans : (fun tick => (run p tick a 1).tape.scan) =
+      (fun tick => (run p tick b 1).tape.scan) :=
+    funext fun tick => congrArg (fun lane : Lane => lane.tape.scan) (common tick)
+  rw [scans]
+
+private theorem depends : ObservationalDependence reading actual := by
+  intro role
+  cases role
+  obtain ⟨p, _, a, b, _, _, _, _, _, _, differs⟩ := other_axis_stop_breaks_sampling_locality
+  exact ⟨⟨p, b⟩, a, b, differs⟩
+
+def family : Registration arena (type_of% @other_axis_stop_breaks_sampling_locality) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@other_axis_stop_breaks_sampling_locality, replacement, replacement_fails⟩
+  sensitivity := sensitivity arena.Law actual replacement replacement_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@other_axis_stop_breaks_sampling_locality) (Realization reading) Unit Unit where
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeModel.other_axis_stop_breaks_sampling_locality.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeModel.StopClock.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some actual
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeModel
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["arg", "body", "arg", "arg", "body", "arg", "body",
+        "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end StopClock
+
 end
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeModel

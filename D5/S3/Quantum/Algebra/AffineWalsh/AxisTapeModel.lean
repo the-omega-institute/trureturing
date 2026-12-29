@@ -6,6 +6,7 @@
    utility: none
    digest: Private heads preserve axis locality over time while shared addressing can transmit data. -/
 
+import Init.Data.List.Nat.Find
 import D5.S3.Quantum.Algebra.AffineWalsh.AxisRecoding
 import D5.S3.Quantum.Algebra.AffineWalsh.XorFromComposition
 
@@ -131,5 +132,98 @@ The observing track distinguishes them from the same initial tape and head. -/
 theorem shared_head_breaks_locality :
     ∃ track : Tape, sharedScan 0 track ≠ sharedScan 1 track :=
   ⟨⟨[1], []⟩, by decide⟩
+
+/-- Whether axis zero carries the true decision at the specified tick. -/
+private def driverTrueAt (p : Controller) (s : State) (tick : Nat) : Bool :=
+  match (run p tick s 0).terminal with
+  | some (.inr true) => true
+  | _ => false
+
+/-- Search positive ticks through the given horizon for the first true latch on axis zero. -/
+def firstDriverTrue (p : Controller) (horizon : Nat) (s : State) : Option Nat :=
+  (List.range' 1 horizon).find? (driverTrueAt p s)
+
+/-- An external observer samples axis one at the tick selected by axis zero. -/
+def sampleAtDriverTrue (p : Controller) (horizon : Nat) (s : State) : Option Word :=
+  (firstDriverTrue p horizon s).map (fun tick => (run p tick s 1).tape.scan)
+
+private theorem firstDriverTrue_eq_some (p : Controller) (horizon : Nat) (s : State)
+    (tick : Nat) :
+    firstDriverTrue p horizon s = some tick ↔
+      0 < tick ∧ tick ≤ horizon ∧ driverTrueAt p s tick = true ∧
+        ∀ j, 0 < j → j < tick → driverTrueAt p s j = false := by
+  unfold firstDriverTrue
+  rw [List.find?_eq_some_iff_getElem]
+  constructor
+  · rintro ⟨hit, i, hi, hvalue, earlier⟩
+    simp only [List.getElem_range', Nat.one_mul] at hvalue
+    have hi' : i < horizon := by simpa using hi
+    refine ⟨by omega, by omega, hit, ?_⟩
+    intro j hj hjtick
+    have hji : j - 1 < i := by omega
+    have hjrange : j - 1 < (List.range' 1 horizon).length := by
+      simpa using (Nat.lt_trans hji hi')
+    have hget : (List.range' 1 horizon)[j - 1]'hjrange = j := by
+      simp only [List.getElem_range', Nat.one_mul]
+      omega
+    have hmiss := earlier (j - 1) hji
+    rw [hget] at hmiss
+    cases htest : driverTrueAt p s j <;> simp [htest] at hmiss ⊢
+  · rintro ⟨hpos, hle, hit, earlier⟩
+    have hi : tick - 1 < (List.range' 1 horizon).length := by
+      simpa only [List.length_range'] using (show tick - 1 < horizon by omega)
+    refine ⟨hit, tick - 1, hi, ?_, ?_⟩
+    · simp only [List.getElem_range', Nat.one_mul]
+      omega
+    · intro j hj
+      simp only [List.getElem_range', Nat.one_mul]
+      have hmiss := earlier (1 + j) (by omega) (by omega)
+      simp [hmiss]
+
+private def stopClockController : Controller
+  | .stop | .write => .variable false
+  | .next => .constant (FiniteAffine.constant (1, 2, 0))
+  | .decision => .constant (FiniteAffine.constant (1, 1, 1))
+  | .left | .right | .fault => .constant (FiniteAffine.constant (0, 0, 0))
+
+private def stopClockInput (digit : Fin 4) : State := fun i =>
+  ⟨(0, if i = 0 then digit else 0), ⟨[], []⟩, none⟩
+
+/-- Another lane's first true latch can select distinguishable tape observations,
+even though every common positive or zero tick preserves the observed lane. -/
+theorem other_axis_stop_breaks_sampling_locality :
+    ∃ p : Controller, Legal p ∧ ∃ a b : State,
+      a 1 = b 1 ∧
+      (∀ i, (a i).terminal = none ∧ (b i).terminal = none) ∧
+      (∀ i, (a i).tape.Valid ∧ (b i).tape.Valid) ∧
+      firstDriverTrue p 2 a = some 1 ∧ firstDriverTrue p 2 b = some 2 ∧
+      (∀ tick, run p tick a 1 = run p tick b 1) ∧
+      sampleAtDriverTrue p 2 a ≠ sampleAtDriverTrue p 2 b := by
+  have same : stopClockInput 1 1 = stopClockInput 0 1 := rfl
+  have early : firstDriverTrue stopClockController 2 (stopClockInput 1) = some 1 := by
+    apply (firstDriverTrue_eq_some _ _ _ _).2
+    refine ⟨by decide, by decide, by decide, ?_⟩
+    intro j positive before
+    omega
+  have late : firstDriverTrue stopClockController 2 (stopClockInput 0) = some 2 := by
+    apply (firstDriverTrue_eq_some _ _ _ _).2
+    refine ⟨by decide, by decide, by decide, ?_⟩
+    intro j positive before
+    have : j = 1 := by omega
+    subst j
+    decide
+  refine ⟨stopClockController, ?_, stopClockInput 1, stopClockInput 0, same,
+    ?_, ?_, early, late, ?_, ?_⟩
+  · intro port
+    cases port <;> exact True.intro
+  · intro i
+    exact ⟨rfl, rfl⟩
+  · intro i
+    simp [stopClockInput, Tape.Valid]
+  · intro tick
+    exact run_axis_congr stopClockController tick _ _ 1 same
+  · simp only [sampleAtDriverTrue, early, late, Option.map_some]
+    change (some (0 : Word)) ≠ some 2
+    decide
 
 end D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeModel
