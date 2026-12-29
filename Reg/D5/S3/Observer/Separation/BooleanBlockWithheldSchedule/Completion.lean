@@ -71,7 +71,7 @@ def source : Registration arena.{u,v,w} (type_of% @target_nearest.{u,v,w}) where
   dependence := depends
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@target_nearest.{u,v,w}) (Realization sig) Unit Unit where
+    (@target_nearest.{u,v,w}) (Realization sig.{v}) Unit Unit where
   unitName := .str ``target_nearest "audit"
   realizationName := ``source
   realizationSource := none

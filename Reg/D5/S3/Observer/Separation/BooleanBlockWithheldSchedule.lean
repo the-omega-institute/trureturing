@@ -31,7 +31,15 @@ private abbrev arena : Arena where
     [Fintype I] [DecidableEq I] [Fintype J] [∀ i, Fintype (X i)] [Nonempty I] [Nonempty J]
     (_ : ∀ i, 4 ≤ Fintype.card (X i)) (_ : ∀ i, Even (Fintype.card (X i))),
     ∃ (s : Tables I X J) (u q : Query X) (j₀ : J),
-      SharpSchedule s u q j₀ (R.readout () () (Fintype.card J))
+      q ≠ u ∧ s.predict u = zeroOutput J ∧ s.predict q = zeroOutput J ∧
+      (∀ a, s.output a = zeroOutput J ∨ s.output a = unitOutput j₀) ∧
+      Achieves s u (unitOutput j₀) .withheld (List.replicate (Fintype.card J) q) ∧
+      Achieves s u (unitOutput j₀) .displayed (List.replicate (Fintype.card J + 1) q) ∧
+      ∀ k : ℕ,
+        (Feasible s u q (unitOutput j₀) .withheld (R.readout () () k) ↔ Fintype.card J ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .displayed k ↔ Fintype.card J + 1 ≤ k) ∧
+        (Feasible s u q (unitOutput j₀) .full k ↔
+          (∑ i, (Fintype.card (X i) / 2 - 1)) + Fintype.card J ≤ k)
 
 private theorem bad : ¬ arena.{u,v,w}.Law erased := by
   intro h
@@ -41,8 +49,8 @@ private theorem bad : ¬ arena.{u,v,w}.Law erased := by
   have hn (i : I) : 4 ≤ Fintype.card (X i) := by simp [X]
   have he (i : I) : Even (Fintype.card (X i)) := by simpa [X] using (show Even (4 : ℕ) from ⟨2, rfl⟩)
   obtain ⟨s, u, q, j, hs⟩ := h (X := X) (J := J) hn he
-  change SharpSchedule s u q j 0 at hs
-  have hf := ((hs.2.2.2.2.2.2 0).1).mpr (Nat.zero_le _)
+  have hf := ((hs.2.2.2.2.2.2 1).1).mpr (by simp [J])
+  change Feasible s u q (unitOutput j) .withheld 0 at hf
   obtain ⟨xs, hh, _, hl, _⟩ := hf
   cases xs with
   | nil => simp at hh
@@ -81,10 +89,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg"]
-      stateBinder := 1
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "body", "fn", "arg", "fn", "arg", "arg"]
+      stateBinder := 15
       functionOperand := false
-      stateOperand := some #[]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -136,7 +144,7 @@ def source : Registration arena.{u,v,w} (type_of% @restricted_labels.{u,v,w}) wh
   dependence := depends
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@restricted_labels.{u,v,w}) (Realization sig) Unit Unit where
+    (@restricted_labels.{u,v,w}) (Realization sig.{v}) Unit Unit where
   unitName := .str ``restricted_labels "audit"
   realizationName := ``source
   realizationSource := none
