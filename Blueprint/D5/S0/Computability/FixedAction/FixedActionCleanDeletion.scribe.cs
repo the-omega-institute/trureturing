@@ -1,0 +1,47 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S0.Computability.FixedAction;
+internal sealed class FixedActionCleanDeletionDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "FixedActionCleanDeletion", H("Actual fixed-receipt deletion and exact wheel marginal count rigidity"), Blocks(
+            Describe.Lean(DescribeId.Create("delete-valid"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.delete_valid"),
+                H("Actual fixed-receipt deletion"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every arbitrary-predicate valid fixed-action protocol remains valid on injectively selected labels after deleting an arbitrary coordinate whose fixed local receipts are jointly attainable on every cross; the original paired answer is retained exactly."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("clean-patterns"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.pattern"),
+                H("Nine exact maximal clean symbol patterns"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The canonical nine-symbol alphabet has one all-send pattern, four shared-bit patterns including double listen, and four ordinary wheel triangles."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("pattern-clean"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.pattern_clean"),
+                H("Every listed symbol pattern admits fixed receipts"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("All nine sets are clean, not only the traditional five standard patterns."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("clean-iff"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.clean_iff"),
+                H("Complete finite clean-deletion classification"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("An arbitrary subset of the nine-symbol alphabet is clean exactly when contained in one of the listed patterns. The finite enumeration is kernel checked."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("maximal-clean-iff"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.maximal_clean_iff"),
+                H("Exactly nine maximal clean patterns"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The clean inclusion-maximal sets are exactly the listed nine distinct patterns."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-clean-iff-pattern"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.actual_clean_iff_pattern"),
+                H("Actual action-table fixed-receipt classification"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For an arbitrary finite selected label type and coordinate, fixed receipts attainable on all ordered crosses exist precisely when the actual canonical diagonal symbols lie in one of the nine patterns, including diagonal double listens."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("pattern-delete"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.pattern_delete"),
+                H("Actual clean-pattern restriction and shortening"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A clean pattern fibre in an actual arbitrary-predicate valid protocol has a valid shortened protocol with the same cross answers. The reduction uses independent noise and does not replace arbitrary predicates by exact checks."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cycle-profile-iff"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.cycle_profile_iff"),
+                H("Exact wheel marginal arithmetic"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The five equal doubled star counts and four triangle upper counts are equivalent to an integer weight vector encoding the four wheel five-cycles. This is count rigidity under the stated arithmetic premises, not a claim of realizing every profile."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("absent-rim-profile"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.absent_rim_profile"),
+                H("Missing-rim rigidity"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If a rim count vanishes, every other rim and both incident spokes have the full cycle multiplicity, with the opposite spokes absent."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("marginal-cycle-profile"),
+                DeclarationHandle.Create("D5/S0/Computability/FixedAction/FixedActionCleanDeletion.marginal_cycle_profile"),
+                H("Actual symbol marginal cycle-count decomposition"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any finite symbol assignment with no double listen and the specified doubled star equalities and triangle bounds, its actual symbol counts admit the integer cycle profile. The arbitrary-predicate capacities and near-61/62 global stability remain written results."))), DescribeRole.Theorem))));
+}
