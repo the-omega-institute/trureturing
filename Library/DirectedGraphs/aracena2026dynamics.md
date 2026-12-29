@@ -24,3 +24,11 @@ Reading the same coordinate twice covers a gate with a single input.
 
 The relative subgroup and fixed-point statements are derived in the
 repository from the affine form.
+
+## Verified locator
+
+Section 5, Lemma 4 and Corollary 1, PDF page 10 of the linked preprint.
+
+DOI: 10.1007/s11047-026-10064-x
+
+Source: https://arxiv.org/pdf/2511.11174#page=10
