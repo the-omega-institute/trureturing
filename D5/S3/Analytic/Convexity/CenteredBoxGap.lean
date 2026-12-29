@@ -1,10 +1,11 @@
 /- GID: D5/S3/Analytic/Convexity/CenteredBoxGap
-   plane: F
+   generality: G
    mirror-B: D5/B/S3/Analytic/Convexity/CenteredBoxGap
-   root: false
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Exact attained centered gaps for two separated coordinate boxes. -/
+
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
