@@ -439,7 +439,8 @@ theorem search_iff_derives (Γ : List Ty) (a : Ty) : search Γ a = true ↔ Deri
   let u := formulas Γ a
   let w : World u := ⟨project u Γ, project_world u Γ⟩
   obtain ⟨sound, sealed⟩ := trace_correct Γ a
-  have hc := formulas_closed Γ a
+  have hc : ClosedUnderChildren u := by
+    simpa [u] using (formulas_closed Γ a)
   have ha : a ∈ u := input_mem List.mem_cons_self
   change marked (trace Γ a) (w.val, a) = true ↔ Derives Γ a
   rw [marked_iff]
