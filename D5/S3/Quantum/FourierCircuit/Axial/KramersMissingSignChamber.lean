@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/FourierCircuit/KramersMissingSignChamber
+/- GID: D5/S3/Quantum/FourierCircuit/Axial/KramersMissingSignChamber
    generality: I
-   mirror-B: D5/B/S3/Quantum/FourierCircuit/KramersMissingSignChamber
+   mirror-B: D5/B/S3/Quantum/FourierCircuit/Axial/KramersMissingSignChamber
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -15,7 +15,7 @@ set_option maxHeartbeats 1000000
 open Matrix
 open scoped Matrix BigOperators
 
-namespace D5.S3.Quantum.FourierCircuit.KramersMissingSignChamber
+namespace D5.S3.Quantum.FourierCircuit.Axial.KramersMissingSignChamber
 open KramersPhysicalGramDefect
 
 private theorem axial_energy (X : M3) (n b : V3) (S : ℝ)
@@ -83,4 +83,4 @@ theorem endpoint_signed_deficit (L M H : M3) (nl nm nh : V3)
   have hhh := mul_le_mul_of_nonneg_left hh ht
   nlinarith only [hm,hll,hhh]
 
-end D5.S3.Quantum.FourierCircuit.KramersMissingSignChamber
+end D5.S3.Quantum.FourierCircuit.Axial.KramersMissingSignChamber

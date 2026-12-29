@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/FourierCircuit/KramersUnequalAxialQuartics
+/- GID: D5/S3/Quantum/FourierCircuit/Axial/KramersUnequalAxialQuartics
    generality: I
-   mirror-B: D5/B/S3/Quantum/FourierCircuit/KramersUnequalAxialQuartics
+   mirror-B: D5/B/S3/Quantum/FourierCircuit/Axial/KramersUnequalAxialQuartics
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 2000000
 open scoped ComplexConjugate Quaternion
 
-namespace D5.S3.Quantum.FourierCircuit.KramersUnequalAxialQuartics
+namespace D5.S3.Quantum.FourierCircuit.Axial.KramersUnequalAxialQuartics
 open KramersCommonPhaseAutocorrelation
 
 private def alphaRows (A B pa qa P Q c s : ℝ) : Fin 3 → ℂ :=
@@ -183,4 +183,4 @@ theorem actual_chirp_quartics (c1 s1 c2 s2 u v P Q c s e : ℝ) (equal : Bool)
   rw [hβ] at hb
   exact unequal_rotor_quartics A B C D pa qa pb qb u v P Q c s hAD hBC huv hp ht hc hs ha hb
 
-end D5.S3.Quantum.FourierCircuit.KramersUnequalAxialQuartics
+end D5.S3.Quantum.FourierCircuit.Axial.KramersUnequalAxialQuartics
