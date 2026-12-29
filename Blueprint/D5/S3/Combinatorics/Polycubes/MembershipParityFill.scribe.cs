@@ -37,6 +37,17 @@ internal sealed class MembershipParityFillDocument : IScribeDocumentDefinition
                         + "Every admissible aggregate can be realized independently by distributing its step-two increments within that group. "
                         + "Reflecting the reconstructed coordinates back gives a probe on the original grid."))),
                 DescribeRole.Theorem),
+            Paragraph(Text(
+                "The same compression transfers the grid optimum between complete nonempty listings "
+                + "of an arbitrary finite cover and a subfamily contained in it, provided every original row "
+                + "contains a retained row. At each integer threshold and natural radius, apply "
+                + "compressed_feasible_scores to the original cover paired with itself and to the original "
+                + "cover paired with the subfamily. Both instances test the original rows on the same "
+                + "nonnegative parity labels, even when the occupied groups differ. "
+                + "GroupedFillTick.groupedBest_correct identifies the two grouped feasibility predicates, "
+                + "and CompactGroupedFillTick.option_eq_of_achieves identifies the optional optima. "
+                + "The score comparison allows repeated rows and does not require a particular order "
+                + "or a realization by rectangle margins.")),
             Describe.Lean(
                 DescribeId.Create("rectangle-signed-group-rounding"),
                 DeclarationHandle.Create(Module + "MembershipParityFill.rectangle_signed_group_rounding"),

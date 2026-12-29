@@ -20,6 +20,8 @@ Each occupied pattern W groups axes lying in exactly the same members of M. For 
 
 An ordered maximizer has nonnegative aligned coordinates, so restricting the sign tests to the covering family preserves its worst score. Summation over each occupied pattern gives the corresponding row coefficients. Every admissible aggregate can be realized independently by distributing its step-two increments within that group. Reflecting the reconstructed coordinates back gives a probe on the original grid.
 
+The same compression transfers the grid optimum between complete nonempty listings of an arbitrary finite cover and a subfamily contained in it, provided every original row contains a retained row. At each integer threshold and natural radius, apply compressed_feasible_scores to the original cover paired with itself and to the original cover paired with the subfamily. Both instances test the original rows on the same nonnegative parity labels, even when the occupied groups differ. GroupedFillTick.groupedBest_correct identifies the two grouped feasibility predicates, and CompactGroupedFillTick.option_eq_of_achieves identifies the optional optima. The score comparison allows repeated rows and does not require a particular order or a realization by rectangle margins.
+
 **Theorem 1.2 (Loss of the real-box relaxation).**
 
 $$\begin{aligned}\operatorname{Rectangle}\left(L, R, D, r, e\right) \land \operatorname{Cover}\left(M, F\right) \Rightarrow\\\exists x, t, \operatorname{Box}\left(x, t\right) \land (\forall y, s, \operatorname{Box}\left(y, s\right) \Rightarrow s \le t)\\\land \operatorname{P}\left(r\right) \le t \le \operatorname{P}\left(r\right)+E\end{aligned}$$
