@@ -842,15 +842,22 @@ class MigrationTests(unittest.TestCase):
         self.layout = job.progress.make_layout(self.plan, fixture.targets, 1)
         self.plan["compiler_dag"] = {"coherent": True}
         self.layout.update(compiler_plan_digest=job.progress.digest(self.plan), compiler_parent={"run": 123, "attempt": 2})
-        compiler = self.enterContext(patch.object(job.progress, "Remote")).return_value
-        self.compiler = compiler
-        compiler.confirmed.side_effect = dict
-        compiler.version.return_value = self.plan["version"]
-        compiler.publication_layout.return_value = self.plan
-        compiler.api.return_value = {"id": 123, "run_attempt": 2}
+        compiler = job.progress.Remote(fixture.root, deadline=job.progress.time.monotonic() + 60)
+        compiler.http.token = "test-token"
+        self.enterContext(patch.object(job.progress, "Remote", return_value=compiler))
+        self.confirmed = self.enterContext(patch.object(compiler, "confirmed", side_effect=dict))
+        self.enterContext(patch.object(compiler, "publication_layout", return_value=self.plan))
+        repo = {"full_name": job.progress.host.REPO}
+        self.row = dict(id=123, run_attempt=2, status="completed", conclusion="failure", event="schedule",
+                        path=".github/workflows/cache-release-publish.yml", head_branch="dev",
+                        repository=repo, head_repository=repo, extra=[None, True, "α"])
+        self.get = self.enterContext(patch.object(compiler.http.opener, "open"))
+        self.get.side_effect = lambda request, timeout: io.BytesIO(json.dumps(self.row).encode())
         self.enterContext(patch.object(job, "check_tag"))
-        self.enterContext(patch.object(job.report_backlog, "compiler_origin", return_value=True))
-        self.pin = self.enterContext(patch.object(job.report_backlog, "recorded_parent_source", return_value=fixture.source))
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_COMPILER="/protected/compiler"))
+        self.verify = self.enterContext(patch.object(job, "subprocess")).run
+        self.verify.return_value = subprocess.CompletedProcess([], 0, "null\n", "")
+
         def current(plan, remote, *, physical_rows):
             self.assertIs(remote, compiler)
             physical_rows.update({g: dict(row, sha256=job.progress.digest(g), version=self.plan["version"])
@@ -865,12 +872,15 @@ class MigrationTests(unittest.TestCase):
         f = self.f
         job.migrate_legacy_reports(f.root, f.remote, f.source, self.layout, f.modules, f.targets, set(names))
 
-    def test_complete_groups_are_verified_reused_and_partial_groups_are_never_extracted(self):
-        f = self.f
+    def write_group(self):
         for path in import_module("lean_module_shards").report_paths("D5.A"):
-            file = f.root / job.progress.PROJECT_BUILD / path
+            file = self.f.root / job.progress.PROJECT_BUILD / path
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(b"verified old report")
+
+    def test_complete_groups_are_verified_reused_and_partial_groups_are_never_extracted(self):
+        f = self.f
+        self.write_group()
         self.migrate(["D5.A"])
         uploads = f.service.uploads
         version = f.remote.version(f.source)
@@ -888,21 +898,74 @@ class MigrationTests(unittest.TestCase):
         self.layout["compiler_plan_digest"] = job.progress.digest(self.plan)
         self.observe.side_effect = None
         self.observe.return_value = {}
-        for path in import_module("lean_module_shards").report_paths(group):
-            file = self.f.root / job.progress.PROJECT_BUILD / path
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_bytes(b"exact legacy report")
+        self.write_group()
         self.migrate([group])
-        self.compiler.confirmed.assert_called_once_with({group: inherited})
+        self.confirmed.assert_called_once_with({group: inherited})
         self.assertIn((self.f.remote.version(self.f.source), "v1.2.3-D5.A.tar.gz-report"), self.f.service.files)
 
-    def test_wrong_attempt_source_and_mismatched_plan_do_not_write(self):
-        self.pin.return_value = "b" * 40
-        with self.assertRaisesRegex(ValueError, "recorded protected"):
+    def test_missing_pin_blocks_writes_until_the_same_recorded_attempt_recovers(self):
+        self.write_group()
+        missing = "compiler run 123 has no recorded source pin"
+        self.verify.side_effect = [subprocess.CompletedProcess([], 1, "", missing), self.verify.return_value]
+        with self.assertRaisesRegex(ValueError, "verify-report-parent.*attempt 2.*" + missing):
             self.migrate(["D5.A"])
-        self.pin.return_value = self.f.source
+        self.confirmed.assert_not_called()
+        self.observe.assert_not_called()
+        self.assertEqual(self.f.service.uploads, 0)
+        self.migrate(["D5.A"])
+        self.assertEqual(self.f.service.uploads, 2)
+        self.assertEqual(self.get.call_count, 2)
+        url = f"https://api.github.com/repos/{job.progress.host.REPO}/actions/runs/123/attempts/2"
+        for get, verify in zip(self.get.call_args_list, self.verify.call_args_list, strict=True):
+            request, = get.args
+            self.assertEqual(request.get_method(), "GET")
+            self.assertEqual(request.full_url, url)
+            self.assertEqual(verify.args[0], ["/protected/compiler", "verify-report-parent", self.f.source, "123", "2"])
+            self.assertEqual(json.loads(verify.kwargs["input"]), self.row)
+            self.assertTrue(0 < verify.kwargs["timeout"] <= get.kwargs["timeout"] <= 60)
+
+    def test_verifier_receives_the_recorded_attempt_and_unmodified_conflicting_row(self):
+        self.row["run_attempt"] = 3
+        self.verify.return_value = subprocess.CompletedProcess([], 1, "", "")
+        with self.assertRaisesRegex(ValueError, "verify-report-parent.*attempt 2.*exit 1"):
+            self.migrate(["D5.A"])
+        self.verify.assert_called_once()
+        self.assertEqual(self.verify.call_args.args[0][-2:], ["123", "2"])
+        self.assertEqual(json.loads(self.verify.call_args.kwargs["input"]), self.row)
+        self.confirmed.assert_not_called()
+        self.assertEqual(self.f.service.uploads, 0)
+
+    def test_wrong_attempt_source_does_not_fall_back(self):
+        self.verify.return_value = subprocess.CompletedProcess([], 1, "", "source pin differs from backfill source")
+        with self.assertRaisesRegex(ValueError, "source pin differs"):
+            self.migrate(["D5.A"])
+        self.verify.assert_called_once()
+        self.confirmed.assert_not_called()
+        self.assertEqual(self.f.service.uploads, 0)
+
+    def test_attempt_timeout_stops_before_verification(self):
+        self.get.side_effect = TimeoutError
+        with self.assertRaises(job.progress.host.GitHubCommandError):
+            self.migrate(["D5.A"])
+        self.get.assert_called_once()
+        self.verify.assert_not_called()
+        self.confirmed.assert_not_called()
+        self.assertEqual(self.f.service.uploads, 0)
+
+    def test_migration_requires_the_absolute_compiler_path(self):
+        for path in ("", "compiler"):
+            with self.subTest(path=path), patch.dict(os.environ, TRURETURING_REPORT_COMPILER=path):
+                with self.assertRaisesRegex(ValueError, "TRURETURING_REPORT_COMPILER"):
+                    self.migrate(["D5.A"])
+        self.get.assert_not_called()
+        self.verify.assert_not_called()
+        self.assertEqual(self.f.service.uploads, 0)
+
+    def test_mismatched_plan_skips_parent_reads_and_writes(self):
         self.layout["compiler_plan_digest"] = "0" * 64
         self.migrate(["D5.A"])
+        self.get.assert_not_called()
+        self.verify.assert_not_called()
         self.observe.assert_not_called()
         self.assertEqual(self.f.service.uploads, 0)
 

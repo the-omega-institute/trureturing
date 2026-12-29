@@ -403,7 +403,7 @@ dev 必需检查由绿转红，先核最后绿与首红的运行、第一父、�
 
 ### 8.3 worktree 与 Lean 缓存入口
 
-文档、指令、技能无需 Lean 构建或预热。需要时用 `make formalization-setup` 和 `make lean LEAN_TARGETS=…`，目标为非空点分模块列表，按需冷构建。报告先 `make lean-report-prepare LEAN_TARGETS=…` 再同目标 `make lean-report-scoped LEAN_TARGETS=…`。只有明确整库要求或定向无法覆盖的集成义务才可全量，先说明理由，每条入口显式传 `FULL_BUILD=1`，含主树 warm-donor 和关联树 lean-cache-ensure。不得因缓存失效自动扩大。
+文档、指令、技能无需 Lean 构建或预热。需要时用 `make formalization-setup` 和 `make lean LEAN_TARGETS=…`，目标为非空点分模块列表，按需冷构建。报告先 `make lean-report-prepare LEAN_TARGETS=…` 再同目标 `make lean-report-scoped LEAN_TARGETS=…`。只有明确整库要求或定向无法覆盖的集成义务才可全量，先说明理由，每条入口显式传 `FULL_BUILD=1`。Lake 按目标复用产物，缺失时在当前工作树编译。不得因缓存失效自动扩大。
 
 ### 8.4–8.6 宿主作业
 

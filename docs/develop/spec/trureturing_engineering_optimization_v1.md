@@ -19,7 +19,7 @@ SealCatalog 的逐成员结论允许 positive 或 zero；zero 携带平凡性与
 
 ### 0.2 一次编译的准确合同
 
-冷工作树仍从现有 `make lean` / cache-writer 入口进入，不能先裸跑 Lake 破坏 donor 初始化条件。一个顶层构建调用中，Lake 可以按 DAG 编译多个文件、复用已有产物，Reg 的 `Contract.Seal` 在编译期检查同一目录上非退化性、bundle 非空、逐成员降低逃逸或平凡性及闭包归属、kernel 碰撞与目录结论的数学义务，报告仅消费编译字段。禁止“先外部生成证明源码，再启动第二轮编译完成证明”的新链条。
+新工作树直接使用 `make lean LEAN_TARGETS=…`。一个顶层构建调用中，Lake 可以按 DAG 编译多个文件、复用已有产物，Reg 的 `Contract.Seal` 在编译期检查同一目录上非退化性、bundle 非空、逐成员降低逃逸或平凡性及闭包归属、kernel 碰撞与目录结论的数学义务，报告仅消费编译字段。禁止“先外部生成证明源码，再启动第二轮编译完成证明”的新链条。
 
 缓存依赖过往计算，不等于把历史版本引入信息增益的数学定义。性能对照版本与 Git 治理 protected-base 也不等于数学 baseline，三者必须分别命名。
 
@@ -39,7 +39,7 @@ SealCatalog 的逐成员结论允许 positive 或 zero；zero 携带平凡性与
 | `Contract/Catalog.lean` | SealRow 承载逐成员结论；SealCatalog 将数学证据绑定同一单位向量目录 | 数学证据在 Reg 编译期检查 |
 | `ExactRate.lean` | 已证明 `escapeNumerator_without_eq` 等式及正增益刻画 | 可直接复用，避免重新枚举每个留一族 |
 | `CompiledSeal.lean` | 消费编译期已检查的 Seal；报告期核对目录身份、arena、成员顺序与完整单位向量 | 同一编译契约绑定目录与数学义务 |
-| `README.md`、缓存归属文档 | 私有工作树、禁止 symlink 共享 `.lake`、已有 clonefile/donor | 不以移除互斥锁或共享可写目录换性能 |
+| `README.md`、缓存归属文档 | 工作树私有的 `.lake` | 由 Lake 按输入复用产物，保持可写目录隔离 |
 | `.github/workflows/ci-current.yml` | `detect` 作业按 `Meta/ci-units.json` 的登记决定主仓检查是否命中；current 构建一次报告并随项目 buildDir 缓存运输 | 单独处理可选缓存传输失败；真正检查失败仍阻断 |
 
 上述为源码审查，不是耗时排行。必须先测量各阶段 wall time、CPU、RSS、读写与锁等待，再决定并行度和批量大小。源码显示重复工作，不自动证明它是部署环境的最大耗时。
@@ -288,7 +288,7 @@ Reg 只依赖根数学包与 Interface。判官实现变化不重编 Reg，有�
 
 ### 12.1 原生报告工件
 
-`make lean-cache-prepare FULL_BUILD=1` 为项目缓存准备编译产物和逐模块报告。
+本地按模块调用 `make lean-report-prepare LEAN_TARGETS=…` 准备输入，再以相同目标运行 `make lean-report-scoped`。
 `.lake/build/lean-inspector/modules/<module>.zip` 保存该模块的声明、材料和来源。
 PR 与 push 按本次根目标及其依赖汇总所需的模块。Lake trace 决定模块工件复用。
 
@@ -308,7 +308,7 @@ PR 与 push 按本次根目标及其依赖汇总所需的模块。Lake trace 决
 
 ## 13. 工作树、磁盘与生命周期
 
-保持每棵工作树私有可写 `.lake`。已有 APFS clonefile 优先路径继续使用；其它文件系统的 copy-on-write/reflink 只能作为经过隔离验证的优化。禁止 symlink 共享可写缓存，禁止给可写构建文件建跨工作树 hardlink。
+保持每棵工作树私有可写 `.lake`。禁止 symlink 共享可写缓存，禁止给可写构建文件建跨工作树 hardlink。
 
 同一工具链下去重不消除多平台、多版本的真实成本。物理空间按平台/版本与保留策略核算，不使用文件表观大小冒充 APFS 物理占用。
 

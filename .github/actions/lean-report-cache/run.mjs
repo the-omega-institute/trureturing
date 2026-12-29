@@ -487,7 +487,11 @@ function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
   const profile = resolve(helpers, '../../Meta', name);
   const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
     MISE_CEILING_PATHS: dirname(profile), MISE_TRUSTED_CONFIG_PATHS: profile}};
-  execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
+  try {
+    execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
+  } catch (error) {
+    throw Error(`Failed to install ${tool} from ${name} (exit ${error.status ?? error.code ?? 'unknown'})`, {cause: error});
+  }
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
   if (!command.startsWith('/')) throw Error('Missing publisher facts runtime for ' + name);
   return command;
@@ -545,8 +549,7 @@ function publisherFacts(helpers, env, op) {
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
   env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
     'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
-  delete env.TRURETURING_REPORT_COMPILER;
-  if (op === 'coordinate') {
+  if (op === 'coordinate' || (op === 'backfill' && env.REPORT_PUBLISHED_BACKFILL !== 'true')) {
     env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
   }
   delete env.TRURETURING_REPORT_SCRIBE;
@@ -586,11 +589,18 @@ async function action() {
   const helpers = resolve(dirname(script), '../../scripts');
   const reportSelection = env['INPUT_REPORT-SELECTION'];
   const isPr = env.GITHUB_EVENT_NAME === 'pull_request';
+  delete env.TRURETURING_REPORT_COMPILER;
   if (op === 'restore' && !isPr) {
     const targets = env['INPUT_TARGETS-FILE'];
     if (!targets) throw Error('restore requires targets-file');
     const root = resolve(helpers, '../..');
     const runtime = 'trureturing-compiled-judge-runtime';
+    try {
+      env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
+    } catch (error) {
+      // Local and promoted Reports can still be restored without walking the release history.
+      console.warn('Published Report history unavailable: ' + error.message);
+    }
     return runWorker('mise', ['-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
       '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets],
       {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});

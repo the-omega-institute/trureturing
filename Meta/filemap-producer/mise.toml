@@ -1,19 +1,19 @@
-# CI adapter source 7d23aa49cfbfcda3b0bc1c75025fe7a8d39f4d23
+# CI adapter source 53a3db89c9a85f06ca16230399a496ce4b99286a
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.126.pr.965"
+version = "0.1.0-alpha.127.pr.1143"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.126.pr.965/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:f2bc863769c04255cc109d86895c194afd00c542700421fee1034763a706a1f2"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.127.pr.1143/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:9e3620c42eadcae56c2a8a2fc9675426872c81bd43b0269bc1fa1310b985512a"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.126.pr.965/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:fef22270cdb494373429f6fc1eb1bb19370e1fb1cb391b8322637ddfd206ccc3"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.127.pr.1143/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:f72bec14b073b1113a2fcbb8d626b5e5aae0bc8684b0cd4d91206a9564d31f7d"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.126.pr.965/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:16e717f81003e1ee105a5e8f5fd63240a09e4f6dc3c69ea5ed87ee9598ee9dd2"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.127.pr.1143/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:9fbc55683415a276734b1efaeb552d124932d20e138a17b7cea3b6878899764a"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
