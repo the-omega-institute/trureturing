@@ -44,6 +44,7 @@ jobs:
     # The always-running finalizer must never see an unsaved selection.
     outputs:
       source: ${{ (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false') && steps.pin.outputs.source || '' }}
+      deployment_attempt: ${{ steps.deployment.outputs.deployment_attempt }}
       source_index: ${{ (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false') && steps.pin.outputs.source_index || '' }}
       older: ${{ (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false') && steps.pin.outputs.older || '' }}
       older_index: ${{ (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false') && steps.pin.outputs.older_index || '' }}
@@ -56,7 +57,7 @@ jobs:
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
-            /.github/scripts/release-deployment.cjs
+            /Meta/release-deployment/mise.toml
           persist-credentials: false
       - name: Pin published Report generations in source order
         id: pin
@@ -72,13 +73,32 @@ jobs:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/pin
           if-no-files-found: error
-      - name: Start the release deployment
+      - name: Install the release deployment tool
+        id: deployment_tool
         if: steps.pin.outputs.source != '' && (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false')
-        uses: actions/github-script@v9
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
-          RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/release-deployment/mise.toml
         with:
-          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE)
+          version: 2026.11.12
+          working_directory: Meta/release-deployment
+          install_args: http:trureturing-release-deployment
+          cache: false
+          add_shims_to_path: false
+          github_token: ''
+          github_job_token: ''
+      - name: Start the release deployment
+        id: deployment
+        if: steps.deployment_tool.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
+        run: |
+          command -v trureturing-release-deployment >/dev/null
+          printf 'deployment_attempt=%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          exec trureturing-release-deployment start
 
   # Keep the two generations in order and the signing job in this workflow.
   # The repository YAML reader requires explicit steps instead of aliases.
