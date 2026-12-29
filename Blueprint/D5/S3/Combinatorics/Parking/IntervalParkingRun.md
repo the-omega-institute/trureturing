@@ -19,4 +19,4 @@ If one space stays vacant during the run, earlier cars on either side park as if
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Parking/IntervalParkingRun.split_run`
-- Dependency: [D5/S0/Certificates/Combinatorics/UnitIntervalParkingFoata](../../../S0/Certificates/Combinatorics/UnitIntervalParkingFoata.md)
+- Dependency: [D5/S3/Combinatorics/Parking/StirlingLuckyCount](StirlingLuckyCount.md)
