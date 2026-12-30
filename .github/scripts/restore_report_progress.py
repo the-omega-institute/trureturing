@@ -10,11 +10,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 import zlib
-import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,13 +27,13 @@ from lean_cache_release import remaining
 import lean_module_cache as transport
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, restore as restore_scoped,
-    shard_fingerprint, validate_report_pair,
+    validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
 import lean_module_shards
-from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
+from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
 from lean_release_index import valid_digest
-from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, first_parents
+from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, _standalone_facts_reader, first_parents
 if os.environ.get("TRURETURING_REPORT_TARGETS"):
     from report_progress_units import checkout_targets
 else:
@@ -97,44 +95,30 @@ def check_tag(remote, version, source):
 
 
 def matching_groups(layout, source, mathlib, wanted, targets):
-    if (not isinstance(layout, dict) or layout.get("schema") != PROGRESS_SCHEMA
-            or layout.get("source") != source or not isinstance(layout.get("groups"), dict)):
-        raise ValueError("invalid early report layout")
-    if layout.get("mathlib") != mathlib:
-        return {}, {}
-
-    shards, selections, selected = {}, {}, set()
-    for group, row in layout["groups"].items():
-        members = row["members"]
-        if not isinstance(members, dict) or not members:
-            raise ValueError("invalid early report members")
-        matches = {name for name in wanted & members.keys() if targets[name]["key"] == members[name]}
-        if not matches:
-            continue
-        if not all(NAME.fullmatch(name) and valid_digest(key) for name, key in members.items()):
-            raise ValueError("invalid early report input map")
-        member_targets = {name: {"key": key} for name, key in members.items()}
-        fingerprint = report_fingerprint(mathlib, member_targets, members)
-        asset = f"early-report-{fingerprint}.tar.gz"
-        if row["fingerprint"] != fingerprint or row["asset"] != asset:
-            raise ValueError("early report fingerprint or asset differs from its input map")
-        if matches & selected:
-            raise ValueError("a requested report belongs to multiple early shards")
-        shards[group] = dict(asset=asset, key=asset, artifact_kind="report",
-                             fingerprint=fingerprint, members=sorted(members))
-        selections[group] = matches
-        selected.update(matches)
+    if isinstance(layout, dict):
+        groups = layout.get("groups")
+        layout = {key: layout[key] for key in ("schema", "source", "mathlib") if key in layout}
+        # Only a group map may become an ordered list on the wire.
+        if isinstance(groups, dict):
+            layout["groups"] = list(groups.items())
+    keys = {name: targets[name]["key"] for name in wanted}
+    rows = _archive_checks(_standalone_facts_reader())("report-early-groups", [layout, source, mathlib, keys])
+    if isinstance(rows, dict):
+        raise ValueError(rows["error"])
+    shards, selections = {}, {}
+    for group, shard, hits in rows:
+        shards[group] = shard
+        selections[group] = set(hits)
     return shards, selections
 
 
 def report_fingerprint(mathlib, targets, members):
-    if runtime := os.environ.get("TRURETURING_REPORT_FINGERPRINT"):
-        request = [mathlib, [(name, targets[name]["key"]) for name in members]]
-        result = _archive_checks(runtime)("report-fingerprint", request)
-        if not isinstance(result, str) or not valid_digest(result):
-            raise ValueError("invalid report fingerprint inputs")
-        return result
-    return shard_fingerprint(mathlib, targets, members, kind="report")
+    runtime = os.environ.get("TRURETURING_REPORT_FINGERPRINT") or _standalone_facts_reader()
+    request = [mathlib, [(name, targets[name]["key"]) for name in members]]
+    result = _archive_checks(runtime)("report-fingerprint", request)
+    if not isinstance(result, str) or not valid_digest(result):
+        raise ValueError("invalid report fingerprint inputs")
+    return result
 
 
 def report_candidates(remote, plan):
@@ -160,45 +144,27 @@ def report_candidates(remote, plan):
 
 
 def _report_addresses(candidates):
-    if candidates and (runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE")):
+    if not candidates:
+        return {}
+    if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
         return _archive_checks(runtime)("candidates", candidates)
-    rows, conflicts = {}, set()
-    for group, tag, state, size, digest in candidates:
-        if (state != "uploaded" or type(size) is not int or size < 75
-                or not isinstance(digest, str) or not digest.startswith("sha256:")
-                or not valid_digest(digest[7:])):
-            continue
-        previous = rows.setdefault(group, (tag, size, digest[7:]))
-        if previous[1:] != (size, digest[7:]):
-            conflicts.add(group)
+    rows, conflicts = _archive_checks(_standalone_facts_reader())("report-mirrors", candidates)
     for group in conflicts:
-        del rows[group]
         warn(group, ValueError("conflicting early report addresses"))
     return rows
 
 
 def _verify_report_source(root, archive, name, module):
     """Retain the Inspector's source and provenance checks independently of Lake traces."""
-    if runtime := os.environ.get("TRURETURING_REPORT_SOURCE"):
-        request = [str(root.absolute()), str(archive.absolute()), name, module.source.as_posix(), module.report_utility]
-        if _archive_checks(runtime)("report-source", request) is not True:
-            raise ValueError("report differs from its current source, obligation or production origin")
-        return
-    public = lean_module_shards.inspector_publication()
-    source = root / module.source
-    if source.is_symlink() or has_unsafe_parent(root, module.source) or not source.is_file():
-        raise ValueError("unsafe report source")
-    try:
-        with tempfile.TemporaryDirectory() as directory:
-            report = public.unpack(archive, directory, ("", ".materials.zip", ".provenance.json"))
-            rows = public.validate_rows(report, public.member(report, ".materials.zip"))
-            if (len(rows) != 1 or rows[0]["module"] != name or rows[0]["source_path"] != module.source.as_posix()
-                    or rows[0]["source_sha256"] != "sha256:" + public.digest(source)):
-                raise ValueError("report differs from the current module or source")
-            lean_module_shards.check_report_utility(root, name, rows[0], module, public)
-            public.validate_origin(report, rows)
-    except zipfile.BadZipFile as error:
-        raise ValueError("invalid report ZIP") from error
+    runtime = os.environ.get("TRURETURING_REPORT_SOURCE")
+    if not runtime:
+        # The reader checks the path components below the supplied root.
+        if root.is_symlink():
+            raise ValueError("unsafe report source")
+        runtime = _standalone_facts_reader()
+    request = [str(root.absolute()), str(archive.absolute()), name, module.source.as_posix(), module.report_utility]
+    if _archive_checks(runtime)("report-source", request) is not True:
+        raise ValueError("report differs from its current source, obligation or production origin")
 
 
 def _report_traces(runtime, root, stage, selected, destination, trusted, hash_reader):
@@ -337,12 +303,8 @@ def install_report_archive(root, archive, row, members, modules, destination, fi
                 lean_module_shards.stage_report_candidates(stage, destination, set(), proofs)
             return restored
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
-    if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
-        matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
-    else:
-        with archive.open("rb") as payload:
-            header = payload.read(75)
-        matches = header[:4] == b"\x1f\x8b\x08\x08" and header[10:] == fingerprint.encode("ascii") + b"\x00"
+    runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_facts_reader()
+    matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
     if matches is not True:
         raise ValueError("embedded report fingerprint differs from its input map")
     options = {"projection_receipts": True} if projection_receipts and HAS_PROJECTION_RECEIPTS else {}
@@ -376,34 +338,14 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
 
 
 def _owner_plan(layout, mathlib, targets, wanted):
-    if runtime := os.environ.get("TRURETURING_REPORT_OWNERS"):
-        current = {name: targets[name]["key"] for name in wanted if name in targets}
-        request = [mathlib, layout["mathlib_version"], layout["groups"], current]
-        plan = _archive_checks(runtime)("report-owners", request)
-        if plan is None:
-            raise ValueError("invalid canonical report member inputs")
-        keys, requested, expected = plan
-        return keys, set(requested), set(expected)
-    # The physical compiler can split a planned owner at a namespace boundary.
-    # Its canonical key identifies the owner; the archived manifest binds the
-    # exact subset. Recompute its fingerprint with every published member key.
-    keys, owners = {}, {}
-    for owner, group in layout["groups"].items():
-        if not NAME.fullmatch(owner):
-            raise ValueError("invalid report owner")
-        for n, key in group["members"].items():
-            if n in keys or not NAME.fullmatch(n) or not valid_digest(key):
-                raise ValueError("invalid canonical report member inputs")
-            keys[n] = key
-            owners[n] = owner
-    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
-    expected = set()
-    for n in requested:
-        for owner in (owners[n], *prefixes(n)):
-            # The pinned compiler accepts both historical commit keys and tag keys.
-            expected.update((f'{layout["mathlib_version"]}-{owner}.tar.gz-report',
-                             f"{mathlib}-{owner}.tar.gz-report", f"{mathlib}-{owner}-report"))
-    return keys, requested, expected
+    runtime = os.environ.get("TRURETURING_REPORT_OWNERS") or _standalone_facts_reader()
+    current = {name: targets[name]["key"] for name in wanted if name in targets}
+    request = [mathlib, layout["mathlib_version"], layout["groups"], current]
+    plan = _archive_checks(runtime)("report-owners", request)
+    if plan is None:
+        raise ValueError("invalid canonical report member inputs")
+    keys, requested, expected = plan
+    return keys, set(requested), set(expected)
 
 
 def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
@@ -430,15 +372,8 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
                 archive = Path(directory) / "report.tar.gz"
                 row = dict(key=name, asset=name, artifact_kind="report", version=tag, sha256=digest, bytes=size)
                 remote.download(row, archive)
-                if runtime := os.environ.get("TRURETURING_REPORT_CONFLICTS"):
-                    members = _archive_checks(runtime)("report-members", str(archive.absolute()))
-                else:
-                    with tarfile.open(archive, "r|gz") as bundle:
-                        entry = bundle.next()
-                        if not entry or entry.name != MANIFEST or not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
-                            raise ValueError("invalid canonical report member manifest")
-                        manifest = json.load(bundle.extractfile(entry))
-                    members = sorted(manifest) if isinstance(manifest, dict) else None
+                runtime = os.environ.get("TRURETURING_REPORT_CONFLICTS") or _standalone_facts_reader()
+                members = _archive_checks(runtime)("report-members", str(archive.absolute()))
                 if not members or not set(members) <= keys.keys():
                     raise ValueError("canonical report members are outside the pinned layout")
                 selected = requested.intersection(members) - restored

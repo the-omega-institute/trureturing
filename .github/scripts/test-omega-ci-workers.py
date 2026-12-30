@@ -223,6 +223,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_product_and_checkpoint_changes_select_the_required_unit(self):
         paths = {
+            "Meta/compile-progress/mise.toml": True,
             "Meta/compiler-ready/mise.toml": True,
             "Meta/omega-product-restore/mise.toml": True,
             ".github/actions/lean-compile-checkpoint/action.yml": True,
