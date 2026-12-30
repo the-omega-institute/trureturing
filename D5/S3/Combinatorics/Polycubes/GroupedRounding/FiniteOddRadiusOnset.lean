@@ -372,11 +372,4 @@ theorem uniform_physical_cutoff_iff_finite_window (k cut : ℕ) :
       physicalGap_eq_floorGap L R D e reachable distanceBound M rows complete cover _ _ firstLeast]
     exact grouped M m rows exception threshold complete regular varies r lower odd
 
-/-! The exact-cover readout shared by the fixed-step and eventual period results. -/
-namespace ExactCoverReadout
-
-export FiniteOddRadiusOnset (physicalGap_eq_floorGap)
-
-end ExactCoverReadout
-
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset

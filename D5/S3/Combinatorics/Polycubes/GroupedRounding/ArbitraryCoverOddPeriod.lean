@@ -425,25 +425,4 @@ theorem floor_gap_eventual_odd_period {k m : ℕ}
 
 
 
-open CooperativeFillTime ConvexFillRate FillTimePeriodicity
-open OddBoundaryCapacity OrderedFillProbe
-open FiniteOddRadiusOnset.ExactCoverReadout
-
-
-theorem physical_gap_eventual_odd_period {d k m : ℕ} (L R : Fin d → ℕ) (D : ℕ)
-    (e : Fin k ≃ Axis L R) (M : Finset (Finset (Fin k))) (rows : Fin (m+1) → ↥M)
-    (reachable : (feasibleVectors L R D).Nonempty) (distance : k ≤ D)
-    (cover : ExactCover L R D e M) (complete : Function.Surjective rows) :
-    ∃ q : ℕ, 0 < q ∧ ∃ K : ℕ,
-      ∀ n ≥ K, ∀ first next,
-        IsLeast {t | AttainableBy L R (2*n+1+1) D t} first →
-        IsLeast {t | AttainableBy L R (2*(n+q)+1+1) D t} next →
-        physicalGap D M rows (2*(n+q)+1) next = physicalGap D M rows (2*n+1) first := by
-  obtain ⟨q, positive, K, repeats⟩ := floor_gap_eventual_odd_period M rows complete
-  refine ⟨q, positive, K, fun n hn first next hFirst hNext => ?_⟩
-  rw [physicalGap_eq_floorGap L R D e reachable distance M rows complete cover _ _ hNext,
-    physicalGap_eq_floorGap L R D e reachable distance M rows complete cover _ _ hFirst]
-  exact repeats n hn
-
-
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod

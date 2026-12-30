@@ -26,22 +26,18 @@ internal sealed class ArbitraryCoverOddPeriodDocument : IScribeDocumentDefinitio
                         + "problem bounds both scores from above. In each residue class, the nonnegative integer residual can "
                         + "only decrease, so both score increments are eventually exact. Their common increment cancels in the gap."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("fixed-cover-odd-tick-period"),
-                DeclarationHandle.Create(Module + ".physical_gap_eventual_odd_period"),
-                H("The physical least-tick discrepancy has the same period"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("For a reachable wall-free rectangle at distance at least the number of bilateral axes, "
-                        + "take a complete listing of an exact cover. At odd radii 2n + 1 and 2(n + q) + 1, compare the "
-                        + "floored relaxed timing estimate with the least attainable tick at the corresponding width, when "
-                        + "both ticks exist. The exact-cover readout identifies these errors with the grouped discrepancies.")),
-                    Paragraph(Text("The period and starting radius may depend on the cover. This result places no limit on "
-                        + "the number of varying membership patterns. The least period and a numerical starting radius remain "
-                        + "separate questions."))),
-                DescribeRole.Theorem)),
+            H("Application to least attainable ticks"),
+            Paragraph(Text("For a reachable wall-free rectangle at distance at least the number of bilateral axes, "
+                + "take a complete listing of an exact cover. At odd radii 2n + 1 and 2(n + q) + 1, compare the "
+                + "floored relaxed timing estimate with the least attainable tick at the corresponding width, when "
+                + "both ticks exist. Apply physical_gap_eq_grouped_gap at each radius. The grouped theorem gives equality "
+                + "of the two physical errors for all n at least K with the same q and K.")),
+            Paragraph(Text("The period and starting radius may depend on the cover. The result allows any number of "
+                + "varying membership patterns. The least period and a numerical starting radius remain separate questions."))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "FillTimePeriodicity")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "FiniteOddRadiusOnset")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "RealAxisScores"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "RealAxisScores")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "OddRadiusOneExceptionEventual"))
         ]));
 }
