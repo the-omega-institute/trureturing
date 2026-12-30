@@ -26,14 +26,6 @@ open D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelop
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff
 
-namespace SupportCounts
-
-private structure PairCounts where
-  both : ℤ
-  neither : ℤ
-  oddRows : ℤ
-end SupportCounts
-
 namespace OrdinaryPairRows
 
 open Finset D5.S3.Combinatorics.Polycubes
@@ -99,23 +91,15 @@ private def commonNeither {k : ℕ} (ordinary a b : Finset (Fin k)) : ℕ :=
 open Finset D5.S3.Combinatorics.Polycubes
 open IntervalRowFiber MembershipParityFill
 open GroupedRounding.SevenAxisCutoffDetails.SevenRegularPrice
-open GroupedRounding.OneExceptionOptima SupportCounts
+open GroupedRounding.OneExceptionOptima
 open private ordinaryAxes value regular_groups_as_axis_sum from
   D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
 
-private def rowCounts {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
-    (g : ↥(groups M)) (i j : Fin (m + 1)) : PairCounts where
-  both := commonBoth (regularAxes M g) (rows i).val (rows j).val
-  neither := commonNeither (regularAxes M g) (rows i).val (rows j).val
-  oddRows := ((rows i).val.card : ℤ) % 2 + ((rows j).val.card : ℤ) % 2
-
-private def pairPrice (p : PairCounts) (r correction : ℤ) : ℤ :=
-  p.both * r - p.neither - correction
-
-theorem regularPrice_eq_count {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
+private theorem regularPrice_eq_count {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (g : ↥(groups M)) (i j : Fin (m + 1)) (r : ℕ) :
     GroupedRounding.SixAxisAbsolutePairOptima.regularPrice M rows r g i j =
-      pairPrice (rowCounts M rows g i j) r 0 := by
+      (commonBoth (regularAxes M g) (rows i).val (rows j).val : ℤ) * r -
+        commonNeither (regularAxes M g) (rows i).val (rows j).val := by
   rw [show GroupedRounding.SixAxisAbsolutePairOptima.regularPrice M rows r g i j =
       ∑ h : {h : ↥(groups M) // h ≠ g},
         ((axesAt M h.val.val).card : ℤ) * value r (groupMember rows i h.val)
@@ -124,7 +108,7 @@ theorem regularPrice_eq_count {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : 
   let a := (rows i).val
   let b := (rows j).val
   change (∑ axis ∈ regular, value r (decide (axis ∈ a)) (decide (axis ∈ b))) =
-    (commonBoth regular a b : ℤ) * r - (commonNeither regular a b : ℤ) - 0
+    (commonBoth regular a b : ℤ) * r - (commonNeither regular a b : ℤ)
   have both : (regular ∩ a) ∩ b =
       regular.filter (fun axis => axis ∈ a ∧ axis ∈ b) := by
     ext axis
@@ -135,7 +119,7 @@ theorem regularPrice_eq_count {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : 
     simp
   unfold commonBoth commonNeither
   rw [both, neither]
-  simp only [sub_zero, Finset.card_eq_sum_ones, Nat.cast_sum, sum_mul, sum_filter, ← sum_sub_distrib]
+  simp only [Finset.card_eq_sum_ones, Nat.cast_sum, sum_mul, sum_filter, ← sum_sub_distrib]
   apply sum_congr rfl
   intro axis _
   by_cases ai : axis ∈ a <;> by_cases bj : axis ∈ b <;> simp [value, ai, bj]
@@ -256,10 +240,8 @@ private theorem price_for_rows (M : Finset (Finset (Fin k))) (rows : Fin (m + 1)
     simp only [ordinaryRow, mem_inter, mem_sdiff, mem_union]
     tauto
   have oldPrice := regularPrice_eq_count M rows ex i j r
-  unfold OrdinaryPairRows.rowCounts OrdinaryPairRows.pairPrice at oldPrice
-  dsimp only at oldPrice
   unfold OrdinaryPairRows.commonBoth OrdinaryPairRows.commonNeither at oldPrice
-  rw [both, neither, sub_zero] at oldPrice
+  rw [both, neither] at oldPrice
   have iCard := row_parts M rows ex i
   have jCard := row_parts M rows ex j
   rw [hi] at iCard

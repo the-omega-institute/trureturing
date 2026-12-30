@@ -53,7 +53,7 @@ def leastCutoffAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   realization := .source arena ⟨leastCutoffFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ _ k => 2 * k - 6) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
