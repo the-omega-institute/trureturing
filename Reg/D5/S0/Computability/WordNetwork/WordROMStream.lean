@@ -15,14 +15,14 @@ open LeanInformationAudit
 
 noncomputable section
 
-private abbrev Parameters := (states : Nat) × Program states
+private abbrev Parameters := Σ states : Nat, Σ _ : Program states, Nat
 private abbrev Output := Option (Fault ⊕ (Bool × Tape))
 
 private abbrev sig : Signature :=
-  signature Parameters (fun _ => Nat × Config) (fun _ => Output)
+  signature Parameters (fun _ => Config) (fun _ => Output)
 
 private def actual : Realization sig :=
-  realize sig (fun _ p (fuel, c) => execute p.2.fits (encode p.2) fuel c)
+  realize sig (fun _ p c => execute p.2.1.fits (encode p.2.1) p.2.2 c)
     (fun e => nomatch e)
 
 private def absent : Realization sig :=
@@ -31,7 +31,7 @@ private def absent : Realization sig :=
 private abbrev arena : Arena where
   signature := sig
   Law O := ∀ {states : Nat} (p : Program states) (fuel : Nat) (c : Config),
-    O.readout () ⟨states, p⟩ (fuel, c) = run p fuel c
+    O.readout () ⟨states, p, fuel⟩ c = run p fuel c
 
 private def exampleProgram : Program 1 where
   fits := by decide
@@ -48,9 +48,9 @@ private theorem actual_depends : ObservationalDependence sig actual := by
   intro role
   cases role
   let c := initial exampleProgram []
-  refine ⟨⟨1, exampleProgram⟩, (0, c), (1, c), ?_⟩
+  refine ⟨⟨1, exampleProgram, 1⟩, c, { c with state := 1 }, ?_⟩
   simp only [actual, realize, execute_eq]
-  change none ≠ some (Sum.inr (true, ⟨[], []⟩) : Fault ⊕ (Bool × Tape))
+  change some (Sum.inr (true, ⟨[], []⟩) : Fault ⊕ (Bool × Tape)) ≠ some (Sum.inl Fault.state)
   intro h
   cases h
 
@@ -82,7 +82,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.WordNetwork.WordROMStream
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg"]
       stateBinder := 3

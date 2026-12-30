@@ -21,10 +21,10 @@ private def explicitBlank : Tape := ⟨[], [0]⟩
 namespace Movement
 
 private abbrev sig : Signature :=
-  signature (Fin 4 × Direction) (fun _ => Tape) (fun _ => Side → List Bool)
+  signature (Σ _ : Tape, Fin 4) (fun _ => Direction) (fun _ => Side → List Bool)
 
 private def actual : Realization sig :=
-  realize sig (fun _ (w, d) tape => (TM2.stepAux (move d) (w, 0) (tapeRails tape)).stk)
+  realize sig (fun _ p d => (TM2.stepAux (move d) (p.2, 0) (tapeRails p.1)).stk)
     (fun e => nomatch e)
 
 private def erased : Realization sig :=
@@ -33,7 +33,7 @@ private def erased : Realization sig :=
 private abbrev arena : Arena where
   signature := sig
   Law O := ∀ (t : Tape) (w : Fin 4) (d : Direction),
-    O.readout () (w, d) t = tapeRails (t.update w d)
+    O.readout () ⟨t, w⟩ d = tapeRails (t.update w d)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
@@ -44,11 +44,11 @@ private theorem erased_fails : ¬ arena.Law erased := by
 private theorem actual_depends : ObservationalDependence sig actual := by
   intro role
   cases role
-  refine ⟨(0, .left), empty, ⟨[1], []⟩, ?_⟩
+  refine ⟨⟨empty, 0⟩, .stay, .right, ?_⟩
   simp only [actual, realize, source_move]
   intro same
   have bits := congrFun same Side.right
-  change [false, false, false, false] = [true, false, false, false] at bits
+  change [false, false] = [] at bits
   cases bits
 
 def family : Registration arena (type_of% @source_move) where
@@ -79,10 +79,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.WordNetwork.WordROMTapeKernel
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "fn", "arg"]
-      stateBinder := 0
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

@@ -15,14 +15,15 @@ open LeanInformationAudit
 
 noncomputable section
 
-private abbrev Input := Nat × Word × Word × Word × Word
+private abbrev Parameters := Σ _ : Nat, Σ _ : Word, Σ _ : Word, Word
 
 private abbrev sig : Signature :=
-  signature Unit (fun _ => Input) (fun _ => Part (List Nat))
+  signature Parameters (fun _ => Word) (fun _ => Part (List Nat))
 
 private def actual : Realization sig :=
-  realize sig (fun _ _ (states, state, scanned, next, tag) =>
-    dispatch.eval [states, state.val, scanned.val, next.val, tag.val]) (fun e => nomatch e)
+  realize sig (fun _ p tag =>
+    dispatch.eval [p.1, p.2.1.val, p.2.2.1.val, p.2.2.2.val, tag.val])
+    (fun e => nomatch e)
 
 private def absent : Realization sig :=
   realize sig (fun _ _ _ => Part.none) (fun e => nomatch e)
@@ -30,7 +31,7 @@ private def absent : Realization sig :=
 private abbrev arena : Arena where
   signature := sig
   Law O := ∀ (states : Nat) (state scanned next tag : Word),
-    O.readout () () (states, state, scanned, next, tag) =
+    O.readout () ⟨states, state, scanned, next⟩ tag =
       Part.some (if state.val < states then
         if scanned.val < 4 then actionWords (Instruction.ofWords (states := states) (next, tag))
         else [2]
@@ -45,11 +46,11 @@ private theorem absent_fails : ¬ arena.Law absent := by
 private theorem actual_depends : ObservationalDependence sig actual := by
   intro role
   cases role
-  refine ⟨(), (0, 0, 0, 0, 0), (1, 0, 0, 0, 13), ?_⟩
+  refine ⟨⟨1, 0, 0, 0⟩, 12, 13, ?_⟩
   simp only [actual, realize, dispatch_eval]
-  change Part.some [1] ≠ Part.some [5]
+  change Part.some [4] ≠ Part.some [5]
   intro h
-  have h' : [1] = [5] := Part.some_inj.mp h
+  have h' : [4] = [5] := Part.some_inj.mp h
   cases h'
 
 def family : Registration arena (type_of% @dispatch_eval) where
@@ -80,10 +81,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.WordNetwork.WordROMDispatch
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1, 2, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 0
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
