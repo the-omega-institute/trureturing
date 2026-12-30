@@ -517,9 +517,8 @@ function publisherFacts(helpers, env, op) {
   };
   const facts = op !== 'finalize-lane';
   bind('UNIT_ROW', true, 'report-unit-row');
-  // The preceding publisher can still use the original Python batching policy.
-  bind('UNIT_WRITES', ['publish', 'reuse', 'backfill'].includes(op) && commands.has('report-unit-writes'));
-  bind('BACKFILL_UNITS', op === 'backfill' && commands.has('report-backfill-units'));
+  bind('UNIT_WRITES', worker, 'report-unit-writes');
+  bind('BACKFILL_UNITS', op === 'backfill', 'report-backfill-units');
   bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op), 'report-lanes');
   bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op), 'report-owner-lanes');
   bind('PUBLICATION', true, 'report-publication');

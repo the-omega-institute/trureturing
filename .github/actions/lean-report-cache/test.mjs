@@ -815,12 +815,11 @@ test('report action requires and rechecks the owner of bounded work', async t =>
       'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads',
       'report-lanes', 'report-owner-lanes'],
     'finalize-lane': final,
-    backfill: [...compose, 'report-lanes', 'report-owner-lanes'],
-    publish: [...compose, 'report-worker-owner', 'report-wave', 'report-lanes'],
-    reuse: [...compose, 'report-worker-owner', 'report-assigned-facts'],
+    backfill: [...compose, 'report-backfill-units', 'report-lanes', 'report-owner-lanes'],
+    publish: [...compose, 'report-unit-writes', 'report-worker-owner', 'report-wave', 'report-lanes'],
+    reuse: [...compose, 'report-unit-writes', 'report-worker-owner', 'report-assigned-facts'],
   };
-  const current = [...new Set(Object.values(required).flat()), 'report-unit-writes',
-    'report-backfill-units', 'report-paired-shard',
+  const current = [...new Set(Object.values(required).flat()), 'report-paired-shard',
     'report-repair-missing', 'report-repair-members'];
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
@@ -831,7 +830,6 @@ test('report action requires and rechecks the owner of bounded work', async t =>
   ]) {
     const reader = op === 'finalize-lane' ? '' : runtime;
     const versions = [current, required[op]];
-    if (op === 'backfill') versions.push([...required[op], 'report-unit-writes']);
     if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
     for (const commands of versions) {
       const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner, REPORT_PUBLISHED_BACKFILL: 'false',
@@ -844,8 +842,8 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
         REPAIR: commands === current && op === 'finalize-lane' ? runtime : '',
-        UNIT_WRITES: commands.includes('report-unit-writes') && ['publish', 'reuse', 'backfill'].includes(op) ? runtime : '',
-        BACKFILL_UNITS: commands === current && op === 'backfill' ? runtime : '',
+        UNIT_WRITES: ['publish', 'reuse'].includes(op) ? runtime : '',
+        BACKFILL_UNITS: op === 'backfill' ? runtime : '',
         LANES: ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
         OWNER_LANES: ['coordinate', 'backfill'].includes(op) ? runtime : '',
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
@@ -869,6 +867,7 @@ test('report action requires and rechecks the owner of bounded work', async t =>
   }
   for (const [op, missing] of [
     ...required.coordinate.map(name => ['coordinate', name]),
+    ['publish', 'report-unit-writes'], ['reuse', 'report-unit-writes'], ['backfill', 'report-backfill-units'],
     ['publish', 'report-lanes'], ['backfill', 'report-lanes'], ['backfill', 'report-owner-lanes'],
     ['publish', 'report-worker-owner'], ['reuse', 'report-worker-owner'],
     ['publish', 'report-wave'], ['backfill', 'report-compose-facts'], ['reuse', 'report-assigned-facts'],
