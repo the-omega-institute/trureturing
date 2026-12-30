@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/UniformOddRadiusP
 
 *Commentary.*
 
-For each dimension d from zero up to the axis count k, bound the absolute determinant of a binary matrix by floor(sqrt((d + 1)^(d + 1)) / 2^d). Let N be the largest of these bounds and Q the least common multiple of the positive integers up to N. Set C = 8(k + 1)Q² and B = (2(2 + 2k + 2^k)C + 1)^(k + 2^k). Fix any finite family of subsets of the k axes and any surjective listing indexed by m + 1 rows. The floor gap is the floor of half the real optimum minus half the grid optimum. Its values at radii 2(n + Q) + 1 and 2n + 1 are equal for every natural n at least QB.
+For each dimension d from zero up to the axis count k, bound the absolute determinant of a binary matrix by floor(sqrt((d + 1)^(d + 1)) / 2^d). Let N be the largest of these bounds and Q the least common multiple of the positive integers up to N. Set C = 8(k + 1)Q² and B = (2(2 + 2k + 2^k)C + 1)^(k + 2^k). Fix any finite family of subsets of the k axes and any surjective listing indexed by m + 1 rows. To compute the floor gap, subtract the grid optimum from the real optimum, halve the difference, and take its floor. The gaps at radii 2(n + Q) + 1 and 2n + 1 are equal for every natural n at least QB.
 
-Choose an optimal vertex using the finite score polytope. The kernel of its tight row normals is zero. Fix the axes at integer box endpoints. Subtract a reference tight row from the other tight rows and divide by two. The fixed axes contribute right-hand sides of the same parity, and column sign changes turn the remaining system into a binary one. The bordered matrix and Hadamard's inequality give the denominator bound. The grid optimum and the floored real optimum then share an affine increment in each residue class. The fixed-cover score shift supplies the common increment, and bounded integer threshold witnesses give an explicit point from which both optima attain it.
+Choose an optimal vertex of the score polytope with the score coordinate strictly inside its auxiliary bounds. The active constraint normals have trivial common kernel. Pin the label coordinates already at an integer box endpoint. Subtract a reference tight score equation from the others and divide by two. The pinned labels contribute right-hand sides of the same parity, and column sign changes turn the system on the remaining free labels into a binary one. The bordered matrix and Hadamard's inequality give the denominator bound. The grid optimum and the floored real optimum then share an affine increment in each residue class. The fixed-cover score shift supplies the common increment, and bounded integer threshold witnesses give an explicit point from which both optima attain it.
 
 **Theorem 1.2 (The gap at the least attainable tick has the same period).**
 
@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/UniformOddRadiusP
 
 *Commentary.*
 
-For six bilateral axes the determinant bound gives N = 14 and Q = 360360. With reachability, distance at least six and a surjective exact-cover listing, the gaps evaluated at the respective least ticks at radii 2n + 1 and 2n + 1 + 720720 agree for n ≥ QB, using Q and B at six axes. The least positive common period and the least onset remain open.
+For six bilateral axes the determinant bound gives N = 14 and Q = 360360. With reachability, distance at least six and a surjective exact-cover listing, the gaps evaluated at the respective least ticks at radii 2n + 1 and 2n + 1 + 720720 agree for n ≥ QB, using Q and B at six axes. The sharp six-axis period is treated separately in https://github.com/the-omega-institute/trureturing/issues/48368.
 
 ## References
 
