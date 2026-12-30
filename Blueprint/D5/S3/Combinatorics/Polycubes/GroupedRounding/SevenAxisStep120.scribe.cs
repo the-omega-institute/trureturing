@@ -27,11 +27,12 @@ internal sealed class SevenAxisStep120Document : IScribeDocumentDefinition
                         + "2h − 1 and the floor gap is zero.")),
                     Paragraph(Text("Adding 120 to 14h + 7 gives 14(h + 9) + 1. This difference "
                         + "persists for arbitrarily large h. The sorted threshold window transfers "
-                        + "the discrepancy to the condition for a common eventual physical radius step."))),
+                        + "the discrepancy to reachable wall-free rectangles with seven indexed "
+                        + "bilateral axes, distance at least seven and complete listings of exact covers. "
+                        + "The physical errors use the least attainable ticks at widths r + 1 and r + 121."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "UniformOddRadiusPeriod")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "AxisScoreBounds")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "RealAxisScores"))
         ]));
 }
