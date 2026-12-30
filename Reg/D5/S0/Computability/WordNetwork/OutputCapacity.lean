@@ -88,7 +88,7 @@ private abbrev arena : Arena where
       Nat.card (Set.range terminal) = count ∧
         count ≤ Nat.card Label * R.readout () () capacity
 
-private def terminal (i : Fin 1) : Unit × BoundedTape 0 :=
+private def terminal (_ : Fin 1) : Unit × BoundedTape 0 :=
   ((), ⟨⟨[], []⟩, by simp [Tape.Valid, Tape.size]⟩)
 
 private theorem rejected : ¬ arena.Law countErased := by
@@ -131,7 +131,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "arg", "arg", "arg"]
-      stateBinder := 3
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
       booleanPredicate := false }] }
@@ -200,7 +200,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "fn", "arg", "body", "arg", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 3
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
       booleanPredicate := false }] }
