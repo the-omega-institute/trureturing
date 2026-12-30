@@ -10,6 +10,7 @@ import Batteries.Tactic.OpenPrivate
 import D5.S0.Rewriting.TypedSKExecutableAcceptance
 import D5.S0.Rewriting.TypedSKProofSearch
 import Init.Data.Option.Lemmas
+import Init.WFComputable
 
 /-! Replay the first-discovery table into an annotated proof, then run both
 word programs from their original loaders to obtain the replay submission. -/
@@ -27,7 +28,7 @@ open TypedSKProofAcceptance (Evidence readRun replay_iff)
 open TypedSKExecutableAcceptance (checkingTarget normalizingTarget accept accepted_iff_type)
 open D5.S0.Computability
 open private Marked marked_iff mem_project rule? introReady elimReady sift sift_mem
-  discard saturate from D5.S0.Rewriting.TypedSKProofSearch
+  discard saturate deduction from D5.S0.Rewriting.TypedSKProofSearch
 open private readOutcome run_retains_result from D5.S0.Rewriting.TypedSKProofAcceptance
 
 private def position (a : Ty) : List Ty → Option Nat
@@ -369,8 +370,8 @@ private theorem accessible {states : Nat} {p : Program states} (c : StoppingConf
     have moved : tick p c.val = .next next.val := step
     exact ih next (by simpa [run, moved] using stopped)
 
-local instance {states : Nat} {p : Program states} :
-    WellFoundedRelation (StoppingConfig p) := ⟨OneTransition p, ⟨accessible⟩⟩
+private theorem stopping_wf {states : Nat} (p : Program states) :
+    WellFounded (OneTransition p) := ⟨accessible⟩
 
 /-- Follow the selected transitions once with the elapsed count in the call.
 The invariant relates each remaining budget to the execution from the root. -/
@@ -393,7 +394,7 @@ private def firstStop {states : Nat} (p : Program states) (root c : Config)
     ⟨(elapsed + 1, .inr (b, tape)), by rw [fromRoot, run, step], early⟩
   | .invalid e =>
     ⟨(elapsed + 1, .inl e), by rw [fromRoot, run, step], early⟩
-termination_by (⟨c, stops⟩ : StoppingConfig p)
+termination_by (stopping_wf p).wrap ⟨c, stops⟩
 decreasing_by exact step
 
 private theorem first_outcome {states : Nat} {p : Program states} {c : Config}
@@ -506,7 +507,8 @@ theorem extract_valid (Γ : List Ty) (a : Ty) (t : Term) (e : Evidence)
     (h : extract Γ a = some (t, e)) :
     accept Γ t a e = .ok () ∧
       (∀ fuel < e.checkingFuel, readRun checkingTarget fuel (encodeInput Γ t) = .error .fuel) ∧
-      (∀ fuel < e.evaluationFuel, readRun normalizingTarget fuel (encodeInput Γ t) = .error .fuel) := by
+      (∀ fuel < e.evaluationFuel,
+        readRun normalizingTarget fuel (encodeInput Γ t) = .error .fuel) := by
   cases extracted : extractTerm Γ a with
   | none =>
     rw [extract, Option.pbind_none' extracted] at h
@@ -557,6 +559,16 @@ example : (extractTerm [] (arr (arr (arr A B) A) A)).isNone = true := by
 example : (extractTerm [arr A B, arr B A] A).isNone = true := by decide
 example : (extractTerm [A] (arr A A)).bind (infer [A]) = some (arr A A) := by decide
 
-#guard (extractTerm [] (arr (arr A B) (arr (arr B C) (arr A C)))).isSome
+example : (extractTerm [] (arr (arr A B) (arr (arr B C) (arr A C)))).isSome = true := by
+  let goal := arr (arr A B) (arr (arr B C) (arr A C))
+  have x : TypedSK.Derives [A, arr B C, arr A B] A := .hyp (by decide)
+  have f : TypedSK.Derives [A, arr B C, arr A B] (arr A B) := .hyp (by decide)
+  have g : TypedSK.Derives [A, arr B C, arr A B] (arr B C) := .hyp (by decide)
+  have derivation : TypedSK.Derives [] goal := deduction (deduction (deduction (.mp g (.mp f x))))
+  obtain ⟨t, found⟩ := (extractTerm_iff_search [] goal).mpr
+    ((TypedSKProofSearch.search_iff_derives [] goal).mpr derivation)
+  change (extractTerm [] goal).isSome = true
+  rw [found]
+  rfl
 
 end D5.S0.Rewriting.TypedSKProofEvidence
