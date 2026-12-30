@@ -34,10 +34,10 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
             /Meta/ci-unit-definition/mise.toml
+            /Meta/compiler-pin/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/source-tool-route/mise.toml
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/report_backlog.py
             /.github/scripts/report_cache_backfill.py
