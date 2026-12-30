@@ -1,13 +1,13 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalFareySmallTerminalArithmetic
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallTerminalArithmetic
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalFareySmallTerminalArithmetic
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallTerminalArithmetic
    mirror-E: none(waiver:small-farey-terminal-height-certificate)
    anchors: []
    utility: none
    digest: Exact finite normalized height arithmetic under actual small nonprimitive vertex caps. -/
 import D5.S3.Combinatorics.Probability.CategoricalFareySmallScale
 set_option autoImplicit false
-namespace D5.S3.Combinatorics.Probability.CategoricalFareySmallTerminalArithmetic
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFareySmallTerminalArithmetic
 open D5.S3.Combinatorics.Probability.CategoricalFareySmallScale
 
 /-- Finite exact normalized height inputs. The second variable is bounded
@@ -176,4 +176,4 @@ theorem small_terminal_arithmetic (B j h W m : ℕ) (hB : 8≤B) (hB' : B≤35)
   exact ⟨fun h1=>(H'.1 h1).trans hm,fun h2=>(H'.2.1 h2).trans hmZ,fun h3=>(H'.2.2 h3).trans hmZ⟩
 
 #print axioms small_terminal_arithmetic
-end D5.S3.Combinatorics.Probability.CategoricalFareySmallTerminalArithmetic
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFareySmallTerminalArithmetic

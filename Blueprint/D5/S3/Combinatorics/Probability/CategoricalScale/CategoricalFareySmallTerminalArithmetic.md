@@ -8,9 +8,9 @@ This finite arithmetic certificate completes the small terminal height estimates
 
 **Theorem 1.1 (Every actual small normalized height lies below its finite group threshold).**
 
-Lean statement: `D5/S3/Combinatorics/Probability/CategoricalFareySmallTerminalArithmetic.small_terminal_arithmetic`
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallTerminalArithmetic.small_terminal_arithmetic`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalFareySmallTerminalArithmetic.small_terminal_arithmetic` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallTerminalArithmetic.small_terminal_arithmetic` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,5 +20,5 @@ The finite certificates quantify only over actual allowed dimensions and product
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalFareySmallTerminalArithmetic.small_terminal_arithmetic`
-- Dependency: [D5/S3/Combinatorics/Probability/CategoricalFareySmallScale](CategoricalFareySmallScale.md)
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallTerminalArithmetic.small_terminal_arithmetic`
+- Dependency: [D5/S3/Combinatorics/Probability/CategoricalFareySmallScale](../CategoricalFareySmallScale.md)
