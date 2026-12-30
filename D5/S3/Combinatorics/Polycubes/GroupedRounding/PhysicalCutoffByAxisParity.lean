@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: One-sided affine envelopes give uniform cutoffs linear in the bilateral axis count. -/
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisOddOptima
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.AxisCountCutoff
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionResidueLoss
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionEventual
@@ -472,10 +472,9 @@ set_option autoImplicit false
 
 open Finset D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
-open GroupedRounding.FiniteOddRadiusOnset
+open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.AxisCountCutoff
 open GroupedRounding.OddRadiusOneExceptionEventual GroupedRounding.OneExceptionOptima
 open GroupedRounding.OneExceptionResidueLoss GroupedRounding.SixAxisAbsolutePairOptima
-open GroupedRounding.SevenAxisCutoffDetails.SevenExactGap.OddAxisRowParityProbe
 
 -- Floor division by four can be postponed until after choosing the active bound.
 private theorem gridClip_eq_div_four (l n h lo cap : ℤ) :
@@ -700,30 +699,6 @@ private theorem bounded_gap_affine_step (a b c d p r : ℤ)
   rw [stepR1, stepG1, eq]
   ring
 
-private theorem fixed_odd_grid_price {k m : ℕ} (M : Finset (Finset (Fin k)))
-    (rows : Fin (m + 1) → ↥M) (ex : ↥(groups M)) (e : ℤ)
-    (left right : Bool) (has_left : ∃ i, groupMember rows i ex = left)
-    (has_right : ∃ j, groupMember rows j ex = right) :
-    let g : ℤ := (k : ℤ) - (axesAt M ex.val).card
-    ∃ slope intercept : ℤ, 0 ≤ slope ∧ slope - (g + 3) ≤ intercept ∧ intercept ≤ 0 ∧
-      ∀ r : ℕ, g + 3 ≤ (r : ℤ) →
-        IsLeast (pairCostsWithBits (fun i j => (oddGridPrice M rows r ex e i j : ℝ))
-          (fun i => groupMember rows i ex) left right)
-          ((slope * (r : ℤ) + intercept : ℤ) : ℝ) := by
-  intro g
-  apply pair_class_fixed_price _ left right _ has_left has_right (g + 3)
-  intro i j
-  obtain ⟨a, b, ha, hb, htot, form⟩ := pair_price_coefficients M rows ex i j
-  let d : ℤ := (((rows i).val.card : ℤ) - e) % 2 +
-    (((rows j).val.card : ℤ) - e) % 2 + 1
-  have hd : 1 ≤ d ∧ d ≤ 3 := by dsimp [d]; omega
-  change a + b ≤ g at htot
-  refine ⟨a, -b - d, ha, by omega, by omega, fun r => ?_⟩
-  unfold oddGridPrice
-  rw [form r]
-  dsimp [d]
-  ring
-
 private theorem fixed_regular_price {k m : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m + 1) → ↥M) (ex : ↥(groups M))
     (left right : Bool) (has_left : ∃ i, groupMember rows i ex = left)
@@ -852,119 +827,6 @@ private theorem real_layer_tail
     · ring
     · congr 1
       ring
-private theorem odd_real_score_tail {k m : ℕ} (dim : k % 2 = 1)
-    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (ex : ↥(groups M))
-    (regular : ∀ g, g ≠ ex → (changes (groupMember rows) g).card ≤ 2)
-    (varies : ∃ i, groupMember rows i ex ≠ groupMember rows 0 ex) :
-    ∃ a b : ℤ, ∀ r : ℕ, 2 * k + 5 ≤ r → r % 2 = 1 →
-      sSup (realScores M r rows) = ((a * r + b : ℤ) : ℝ) / 2 := by
-  let s : ℤ := (axesAt M ex.val).card
-  have hs : 1 ≤ s := exception_size_pos M ex
-  obtain ⟨no, yes⟩ := true_and_false (fun i => groupMember rows i ex) varies
-  obtain ⟨al, bl, hal, hbl, bl₀, lo⟩ := fixed_regular_price M rows ex false false no no
-  obtain ⟨an, bn, han, hbn, bn₀, mid⟩ := fixed_regular_price M rows ex false true no yes
-  obtain ⟨ah, bh, hah, hbh, bh₀, hi⟩ := fixed_regular_price M rows ex true true yes yes
-  obtain ⟨a, b, envelope⟩ := real_layer_tail (k : ℤ) s al bl an bn ah bh
-    (Int.natCast_nonneg k) hs ⟨hal, hbl, bl₀⟩ ⟨han, hbn, bn₀⟩ ⟨hah, hbh, bh₀⟩
-  refine ⟨a, b, fun r hr odd => ?_⟩
-  have hr' : 2 * (k : ℤ) + 5 ≤ (r : ℤ) := by exact_mod_cast hr
-  have enough : (k : ℤ) - s ≤ (r : ℤ) := by omega
-  obtain ⟨l, n, h, low, middle, high, best⟩ :=
-    odd_axis_real_optimum dim M rows r odd ex regular varies
-  rw [best.csSup_eq, low.unique (lo r enough), middle.unique (mid r enough),
-    high.unique (hi r enough)]
-  simpa only [s, Int.cast_mul, Int.cast_natCast] using envelope r (by omega)
-
-private theorem odd_grid_score_tail {k m : ℕ} (dim : k % 2 = 1)
-    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (ex : ↥(groups M))
-    (complete : Function.Surjective rows)
-    (regular : ∀ g, g ≠ ex → (changes (groupMember rows) g).card ≤ 2)
-    (varies : ∃ i, groupMember rows i ex ≠ groupMember rows 0 ex) :
-    ∃ a b : ℤ, ∀ r : ℕ, 2 * k + 5 ≤ r → r % 2 = 1 →
-      groupedBest M r rows = some (2 * ((a * r + b) / 4) + 1) := by
-  let s : ℤ := (axesAt M ex.val).card
-  have hs : 1 ≤ s := exception_size_pos M ex
-  obtain ⟨no, yes⟩ := true_and_false (fun i => groupMember rows i ex) varies
-  choose al bl hal hbl bl₀ lo using fun e : Fin 2 =>
-    fixed_odd_grid_price M rows ex (e.val : ℤ) false false no no
-  choose an bn han hbn bn₀ mid using fun e : Fin 2 =>
-    fixed_odd_grid_price M rows ex (e.val : ℤ) false true no yes
-  choose ah bh hah hbh bh₀ hi using fun e : Fin 2 =>
-    fixed_odd_grid_price M rows ex (e.val : ℤ) true true yes yes
-  choose a b halayer hblayer₀ hblayer layer using fun e : Fin 2 =>
-    grid_layer_tail (k : ℤ) s 3 (al e) (bl e) (an e) (bn e) (ah e) (bh e)
-      hs ⟨hal e, hbl e, bl₀ e⟩ ⟨han e, hbn e, bn₀ e⟩
-      ⟨hah e, hbh e, bh₀ e⟩
-  obtain ⟨active, greatest⟩ := fixed_index_by_slope a b (2 * (k : ℤ) + 5) (by positivity)
-    (fun e => ⟨halayer e, hblayer₀ e, fun pos => by have h := hblayer e pos; omega⟩) true
-  refine ⟨a active, b active, fun r hr odd => ?_⟩
-  have hr' : 2 * (k : ℤ) + 5 ≤ (r : ℤ) := by exact_mod_cast hr
-  have enough : (k : ℤ) - s + 3 ≤ (r : ℤ) := by omega
-  obtain ⟨l, n, h, prices, score⟩ :=
-    odd_axis_integer_optimum dim M rows r odd complete ex regular varies
-  have l_eq (e) : l e = al e * (r : ℤ) + bl e := by
-    exact_mod_cast (prices e).1.unique (lo e r enough)
-  have n_eq (e) : n e = an e * (r : ℤ) + bn e := by
-    exact_mod_cast (prices e).2.1.unique (mid e r enough)
-  have h_eq (e) : h e = ah e * (r : ℤ) + bh e := by
-    exact_mod_cast (prices e).2.2.unique (hi e r enough)
-  have cap : groupCapacity r ex = s * ((r / 2 : ℕ) : ℤ) := by
-    simp [groupCapacity, s]
-  have layer_eq (e : Fin 2) :
-      intAbsolute (l e) (n e) (h e) s (groupCapacity r ex) =
-        (a e * r + b e) / 4 := by
-    rw [l_eq, n_eq, h_eq, cap]
-    exact layer e r (by omega) odd
-  change groupedBest M r rows =
-    some (2 * max (intAbsolute (l 0) (n 0) (h 0) s (groupCapacity r ex))
-      (intAbsolute (l 1) (n 1) (h 1) s (groupCapacity r ex)) + 1) at score
-  rw [score, layer_eq, layer_eq]
-  have le_active (e : Fin 2) : (a e * (r : ℤ) + b e) / 4 ≤
-      (a active * (r : ℤ) + b active) / 4 := by
-    have comparison : a e * (r : ℤ) + b e ≤ a active * (r : ℤ) + b active :=
-      greatest r hr' e
-    omega
-  have max_eq : max ((a 0 * r + b 0) / 4) ((a 1 * r + b 1) / 4) =
-      (a active * r + b active) / 4 := by
-    apply le_antisymm
-    · exact max_le (le_active 0) (le_active 1)
-    · fin_cases active
-      · exact le_max_left _ _
-      · exact le_max_right _ _
-  rw [max_eq]
-
-private theorem odd_axis_cutoff (k : ℕ) (dim : k % 2 = 1) :
-    PhysicalCutoff k (2 * k + 5) := by
-  apply (uniform_physical_cutoff_iff_finite_window k (2*k+5)).2
-  intro M m rows ex _ _ _ bij regular varies r lower _ odd
-  obtain ⟨a, b, real⟩ := odd_real_score_tail dim M rows ex regular varies
-  obtain ⟨c, d, grid⟩ := odd_grid_score_tail dim M rows ex bij.surjective regular varies
-  have bounded (t : ℕ) (ht : 2 * k + 5 ≤ t) (ot : t % 2 = 1) :
-      |((a * t + b : ℤ) : ℝ) / 2 - ((2 * ((c * t + d) / 4) + 1 : ℤ) : ℝ)| ≤ 3 := by
-    let score : ℤ := 2 * ((c * t + d) / 4) + 1
-    obtain ⟨_, _, _, _, _, _, best⟩ :=
-      grouped_real_optimum_one_exception (r := t) M rows ex regular varies
-    have grid_ok : achieves (groupedBest M t rows) score := ⟨score, grid t ht ot, le_rfl⟩
-    have bound := best.2 (grid_threshold_real M rows t bij.surjective score grid_ok)
-    obtain ⟨p, ⟨value, hvalue, hp⟩, hlower, _⟩ :=
-      single_exception_residue_loss M rows bij.surjective ex regular _ best.1
-    have hval : value = score := Option.some.inj (hvalue.symm.trans (grid t ht ot))
-    subst value
-    have hp' : (p : ℝ) ≤ (score : ℝ) := by exact_mod_cast hp
-    have real_eq := best.csSup_eq.symm.trans (real t ht ot)
-    rw [real_eq] at bound hlower
-    change |_ - (score : ℝ)| ≤ 3
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
-  have step := bounded_gap_affine_step a b c d 1 r (bounded r lower odd)
-    (by
-      have tail := bounded (r + 16) (by omega) (by omega)
-      simpa only [Nat.cast_add, Nat.cast_ofNat] using tail)
-  unfold floorGap
-  rw [real (r + 4) (by omega) (by omega), real r lower odd,
-    grid (r + 4) (by omega) (by omega), grid r lower odd]
-  simp only [Option.getD_some, Nat.cast_add, Nat.cast_ofNat]
-  rw [step]
-
 private theorem fixed_even_grid_price {k m : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m + 1) → ↥M) (ex : ↥(groups M)) (e : ℤ)
     (left right : Bool) (has_left : ∃ i, groupMember rows i ex = left)
@@ -1116,7 +978,10 @@ theorem physical_cutoff_by_axis_parity (k : ℕ) :
       r (by omega) odd t1 t2 first next
   by_cases odd : k % 2 = 1
   · rw [show 2 * k + 2 + 2 * (k % 2) = 2 * k + 4 by omega]
-    exact lower_even (by omega) (odd_axis_cutoff k odd)
+    apply physical_cutoff_of_succ
+    have even := lower_even (by omega : (2 * (k + 1) + 2) % 2 = 0)
+      (even_axis_cutoff (k + 1) (by omega))
+    simpa only [show 2 * (k + 1) + 2 = 2 * k + 4 by omega] using even
   · rw [show 2 * k + 2 + 2 * (k % 2) = 2 * k + 2 by omega]
     exact lower_even (by omega) (even_axis_cutoff k (by omega))
 
