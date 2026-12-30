@@ -1,8 +1,8 @@
-# Conditional spectral gap induction for random-matching averaging and block clipping
+# Conditional Loewner-order bound for random-matching averaging and block clipping
 
 ## Abstract
 
-Under conditional Alon-Puder Loewner bounds on commuting orthogonal projections, random-matching averaging obeys a uniform spectral gap strictly above one quarter for every positive even size.
+Under conditional Alon-Puder Loewner bounds on commuting orthogonal projections, random-matching averaging satisfies the Loewner bound N_S <= (3/4 - 1 / (d (d - 1)^2)) (1 - P_S) + P_S for every positive even size d = |S|.
 
 For any finite-dimensional complex matrix algebra and any finite ground set S equipped with orthogonal projections P_B (B subseteq S) commuting on disjoint subsets, the random-matching averaging operator N_S equals 1 when |S| < 2 and satisfies the recursion N_S = (1 / C(|S|, 2)) sum_{|e| = 2} P_e N_{S \ e} whenever |S| >= 2.
 
@@ -56,7 +56,7 @@ Lean statement: `D5/S3/Quantum/RandomCircuits/KacRandomMatchingGap.alonPuder_mat
 
 For every integer d >= 2, (3/4) alonPuderGap 2 d + (1/4) alonPuderGap (d - 2) d = 1/4 + 1 / (d (d - 1)^2).
 
-**Theorem 1.5 (Conditional uniform spectral gap of random-matching averaging).**
+**Theorem 1.5 (Conditional Loewner-order bound for random-matching averaging).**
 
 Lean statement: `D5/S3/Quantum/RandomCircuits/KacRandomMatchingGap.random_matching_uniform_spectral_gap`
 

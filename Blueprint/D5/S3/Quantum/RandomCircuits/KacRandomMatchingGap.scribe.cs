@@ -7,8 +7,8 @@ internal sealed class KacRandomMatchingGapDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/RandomCircuits/KacRandomMatchingGap.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Under conditional Alon-Puder Loewner bounds on commuting orthogonal projections, random-matching averaging obeys a uniform spectral gap strictly above one quarter for every positive even size.",
-        H("Conditional spectral gap induction for random-matching averaging and block clipping"),
+        "Under conditional Alon-Puder Loewner bounds on commuting orthogonal projections, random-matching averaging satisfies the Loewner bound N_S <= (3/4 - 1 / (d (d - 1)^2)) (1 - P_S) + P_S for every positive even size d = |S|.",
+        H("Conditional Loewner-order bound for random-matching averaging and block clipping"),
         Blocks(
             Paragraph(Text("For any finite-dimensional complex matrix algebra and any finite ground set S equipped with orthogonal projections P_B (B subseteq S) commuting on disjoint subsets, the random-matching averaging operator N_S equals 1 when |S| < 2 and satisfies the recursion N_S = (1 / C(|S|, 2)) sum_{|e| = 2} P_e N_{S \\ e} whenever |S| >= 2.")),
             Paragraph(Text("Assuming the Alon-Puder k-subset Loewner bounds with g_k(d) = (d + 1) k (k - 1) / ((k + 1) d (d - 1)) at k = 2 and k = |T| - 2 for every finite even set T with |T| >= 4, a Loewner-order induction establishes N_S <= (3/4 - 1 / (d (d - 1)^2)) (1 - P_S) + P_S for every even d = |S| >= 2.")),
@@ -20,7 +20,7 @@ internal sealed class KacRandomMatchingGapDocument : IScribeDocumentDefinition
                 "Defined recursively by matchingAvg P S = 1 when |S| < 2, and the uniform average of P e * matchingAvg P (S \\ e) over all 2-element subsets e of S when |S| >= 2."),
             ThmNode("alonPuder_matching_gap_identity", "Exact rational induction identity for the matching gap",
                 "For every integer d >= 2, (3/4) alonPuderGap 2 d + (1/4) alonPuderGap (d - 2) d = 1/4 + 1 / (d (d - 1)^2)."),
-            ThmNode("random_matching_uniform_spectral_gap", "Conditional uniform spectral gap of random-matching averaging",
+            ThmNode("random_matching_uniform_spectral_gap", "Conditional Loewner-order bound for random-matching averaging",
                 "Whenever orthogonal projections P_B commute on disjoint subsets and satisfy the Alon-Puder Loewner bound at k = 2 and k = |T| - 2 on all finite even sets T with |T| >= 4, matchingAvg P S is bounded in the Loewner order by (3/4 - 1 / (|S| (|S| - 1)^2)) (1 - P_S) + P_S for every even S with |S| >= 2."),
             DefNode("clipWeight", "Subnormalized block clipping weight",
                 "For real block trace p and threshold cap, clipWeight p cap equals 1 when p <= 0 and min(1, cap / p) when p > 0."),
