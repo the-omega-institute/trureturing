@@ -110,6 +110,14 @@ class ReportProgressTests(unittest.TestCase):
         return self.history(command, **options)
 
     def check_archive(self, operation, request):
+        if operation == "report-unit-row":
+            key, receipt, mathlib, pairs, facts = request
+            row = self.unit_rows[key]
+            self.assertEqual((receipt, mathlib, facts), (row["compiler_receipt"], self.mathlib, row.get("facts")))
+            self.assertEqual(pairs, [(n, self.targets[n]["key"]) for n in row["members"]])
+            return row
+        if operation == "report-unit-writes":
+            return self.unit_writes(request)
         if operation == "report-early-groups":
             return self.early(request)
         if operation == "report-mirrors":
@@ -665,14 +673,30 @@ class ReportProgressTests(unittest.TestCase):
         (judge / (name + ".json.classification.json")).write_text(json.dumps(proof))
         return proof
 
+    def test_standalone_catalog_preserves_receipts_above_the_reader_size_limit(self):
+        import report_progress_units as units
+        name, key = "Demo.Root", "1" * 64
+        row = dict(members=[name], compiler_receipt=["2" * 64, "3" * 64, 2**64], fingerprint="4" * 64,
+                   id="3ca0f0a851bd5e4eeb68684ad4dd58be039daf5ebafc304db3000c8d34068366")
+        with patch.object(reader, "report_fingerprint", return_value=row["fingerprint"]) as fingerprint:
+            units.validate_unit(key, row, self.mathlib, self.targets)
+            fingerprint.assert_called_once_with(self.mathlib, self.targets, [name])
+            enriched = dict(row, facts={name: "5" * 64},
+                            id="4107541666f70db8686de343a5fbaee948d70f25697f00cbe37587311a882ba1")
+            units.validate_unit(key, enriched, self.mathlib, self.targets)
+            with self.assertRaisesRegex(ValueError, "invalid compiler receipt"):
+                units.validate_unit(key, dict(enriched, id=row["id"]), self.mathlib, self.targets)
+
     def test_unit_write_catalog_and_standard_consumer_read_back(self):
         import report_progress_units as units
         names = {"Demo.Unrelated", "Demo.Local"}
         for name in names:
             self.write_report(self.producer, name)
         key = digest(b"compiler unit")
-        row = units.unit_row(key, [digest(b"compiler input"), digest(b"compiler archive"), 123],
-                             self.mathlib, self.targets, names)
+        row = dict(id=digest(b"unit"), members=sorted(names), fingerprint=digest(b"reports"),
+                   compiler_receipt=[digest(b"compiler input"), digest(b"compiler archive"), 123])
+        self.unit_rows = {key: row}
+        self.unit_writes = Mock(side_effect=[[], [[0]]])
         plan = {key: row}
         fallback = "Demo.Changed"
         tag, asset = self.stage_group("singleton", [fallback])
@@ -708,6 +732,11 @@ class ReportProgressTests(unittest.TestCase):
                                               {"Demo.Local"}), set())
             self.assertEqual(operations, [])
             self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan, names), {key})
+            for call, available in zip(self.unit_writes.call_args_list, ({"Demo.Local"}, names), strict=True):
+                rows, present, prepared = call.args[0]
+                self.assertEqual(rows, [[sorted(names), []]])
+                self.assertCountEqual(present, available)
+                self.assertEqual(prepared, [])
             self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
                                                   present={row["id"]}, fact_keys={}, planned=plan))
             self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
@@ -740,10 +769,15 @@ class ReportProgressTests(unittest.TestCase):
         root, local, utility, unrelated, dependency = names
         for n in names:
             self.targets[n]["report_inputs"] = [n]
+        self.unit_rows = {}
         def unit(label, members, facts=None):
             key = digest(label.encode())
-            return key, units.unit_row(key, [key, digest(b"compiler receipt"), 42],
-                                       self.mathlib, self.targets, members, facts=facts)
+            row = dict(id=digest(("unit " + label).encode()), members=sorted(members),
+                       compiler_receipt=[key, digest(b"compiler receipt"), 42], fingerprint=key)
+            if facts:
+                row["facts"] = facts
+            self.unit_rows[key] = row
+            return key, row
         fact = digest(b"facts")
         older = dict([unit("overlap", [root, local], {root: fact}), unit("absent", [utility]),
                       unit("changed sibling", [dependency, unrelated])])
@@ -820,7 +854,7 @@ class ReportProgressTests(unittest.TestCase):
     def test_producer_baseline_is_read_once_and_only_acknowledged_updates_are_reused(self):
         import report_progress_units as units
         key = digest(b"current")
-        row = units.unit_row(key, [key, key, 1], self.mathlib, self.targets, ["Demo.Root"])
+        row = dict(id=digest(b"unit"), members=["Demo.Root"], compiler_receipt=[key, key, 1], fingerprint=key)
         options = dict(present={row["id"]}, fact_keys={}, planned={key: row}, state={})
         args = self.root, "bridge", self.source, self.mathlib, {key: row}, self.targets
         with (patch.object(units, "read_catalog", side_effect=[OSError("unreadable"), None]) as read,

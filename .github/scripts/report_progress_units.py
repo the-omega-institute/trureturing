@@ -53,14 +53,16 @@ def checkout_targets(root, *, kind="compiler", requested=None, restore_only=Fals
 
 
 def unit_row(key, origin, mathlib, targets, members, *, facts=None):
-    if runtime := os.environ.get("TRURETURING_REPORT_UNIT_ROW"):
-        from restore_report_progress import _archive_checks
+    from restore_report_progress import _archive_checks, _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_ROW")
+    # Standalone catalog validation accepts positive sizes wider than the reader's u64.
+    wide = isinstance(origin, list) and len(origin) == 3 and type(origin[2]) is int and origin[2] >= 2**64
+    if runtime or not wide:
         request = [key, origin, mathlib, [(n, targets[n]["key"]) for n in members], facts]
-        row = _archive_checks(runtime)("report-unit-row", request)
+        row = _archive_checks(runtime or _standalone_facts_reader())("report-unit-row", request)
         if not isinstance(row, dict):
             raise ValueError("invalid report unit inputs")
         return row
-    # Previous publisher releases only implement the fingerprint operation.
     members = sorted(members)
     from restore_report_progress import report_fingerprint
     fingerprint = report_fingerprint(mathlib, targets, members)
@@ -229,27 +231,24 @@ def _unit_request(runtime, operation, units, available, prepared_facts):
 
 
 def backfill_plan(units, available, prepared_facts):
-    if runtime := os.environ.get("TRURETURING_REPORT_BACKFILL_UNITS"):
-        result = _unit_request(runtime, "report-backfill-units", units, available, prepared_facts)
-        if not isinstance(result, dict):
-            raise ValueError("invalid report unit write plan")
-        return result
-    return None
+    from restore_report_progress import _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_BACKFILL_UNITS") or _standalone_facts_reader()
+    result = _unit_request(runtime, "report-backfill-units", units, available, prepared_facts)
+    if not isinstance(result, dict):
+        raise ValueError("invalid report unit write plan")
+    return result
 
 
 def _write_batches(units, available, prepared_facts, backfill=None):
-    def legacy(keys):
-        complete = (key for key in keys if set(units[key]["members"]) <= available
-                    and units[key].get("facts", {}).keys() <= prepared_facts)
-        return batched(complete, 16)
-
     if backfill is not None:
         result = backfill["plan"]
-    elif runtime := os.environ.get("TRURETURING_REPORT_UNIT_WRITES"):
-        result = _unit_request(runtime, "report-unit-writes", units, available, prepared_facts)
     else:
-        yield from legacy(units)
-        return
+        runtime = os.environ.get("TRURETURING_REPORT_UNIT_WRITES")
+        if not units and not runtime:
+            return
+        from restore_report_progress import _standalone_facts_reader
+        result = _unit_request(runtime or _standalone_facts_reader(), "report-unit-writes",
+                               units, available, prepared_facts)
     keys = list(units)
     batches = result["batches"] if isinstance(result, dict) else result
     if not isinstance(batches, list):
@@ -262,7 +261,9 @@ def _write_batches(units, available, prepared_facts, backfill=None):
         start = batches[-1][-1] + 1 if batches else 0
         if not start <= result["error_at"] < len(keys):
             raise ValueError("invalid report unit write plan")
-        yield from legacy(keys[start:])
+        complete = (key for key in keys[start:] if set(units[key]["members"]) <= available
+                    and units[key].get("facts", {}).keys() <= prepared_facts)
+        yield from batched(complete, 16)
 
 
 def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset(), backfill=None):

@@ -1,6 +1,5 @@
 """Exercise protected report cache backfill after compiler interruption."""
 
-from functools import partial
 from importlib import import_module
 import hashlib
 from http.client import RemoteDisconnected
@@ -18,7 +17,6 @@ from urllib.error import HTTPError
 
 import report_cache_backfill as job
 import restore_report_progress as restore
-from lean_module_cache import shard_fingerprint
 
 
 class ReportCheckoutTests(unittest.TestCase):
@@ -126,7 +124,6 @@ class BackfillTests(unittest.TestCase):
         self.migrate = self.enterContext(patch.object(job, "migrate_legacy_reports"))
 
     def test_older_source_recovery_preserves_the_newer_shared_catalog_and_is_idempotent(self):
-        self.enterContext(patch("restore_report_progress.report_fingerprint", partial(shard_fingerprint, kind="report")))
         units = job.progress.report_units
         older, newer = self.source, "d" * 40
         mathlib = "c" * 40
@@ -146,7 +143,7 @@ class BackfillTests(unittest.TestCase):
             return {identity: dict(source=origin, sha256=hashlib.sha256(data).hexdigest())}
         def publish(source, name, state):
             key = job.progress.digest(name)
-            row = units.unit_row(key, [key, key, 3], mathlib, targets, [name])
+            row = dict(id=key, members=[name], compiler_receipt=[key, key, 3], fingerprint="e" * 64)
             return units.publish_catalog(self.root, "bridge", source, mathlib, {key: row}, targets,
                                          present={row["id"]}, fact_keys={}, planned={key: {"members": [name]}}, state=state)
         self.enterContext(patch.object(units, "read_entries", side_effect=get))
@@ -255,6 +252,7 @@ class UnitBackfillTests(unittest.TestCase):
                 self.check_unpublished_receipts(runtime)
 
     def check_unpublished_receipts(self, runtime):
+        reader = import_module("test-report-progress").archive_reader(self, restore, pinned=runtime)
         source = "a" * 40
         reports = MagicMock()
         reports.published.return_value = None
@@ -262,45 +260,58 @@ class UnitBackfillTests(unittest.TestCase):
         units = {n: dict(id=n, members=[n], facts={n: "key"}, fingerprint=n) for n in "ABC"}
         plan = dict(mathlib="f" * 40, compiler_dag=dict(units={}))
         cases = [
-            ([], set(), True),
-            ([[0, 1, 2]], {"A", "B", "C"}, True),
-            ([[0, 1]], {"A"}, True),
-            ([[0, 1]], {"A", "B"}, False),
-            ([[0, 1, 2]], {"A", "B"}, False),
+            ("", [], [], set(), False),
+            ("AB", [], [0, 1], set(), True),
+            ("AB", [[0, 1, 2]], [0, 1], {"A", "B", "C"}, True),
+            ("AB", [[0, 1]], [0, 1], {"A"}, True),
+            ("AB", [[0, 1]], [0, 1], {"A", "B"}, False),
+            ("AB", [[0, 1, 2]], [0, 1], {"A", "B"}, False),
+            ("AB", dict(batches=[], error_at=2), None, {"A", "B"}, False),
         ]
-        if runtime:
-            cases.append((dict(batches=[], error_at=2), {"A", "B"}, False))
-        for selected, receipts, error in cases:
-            with (self.subTest(selected=selected, receipts=receipts),
+        for facts, selected, expected, receipts, error in cases:
+            with (self.subTest(selected=selected, expected=expected, receipts=receipts),
                   patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="false",
                              TRURETURING_REPORT_BACKFILL_UNITS=runtime,
-                             TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
+                             TRURETURING_REPORT_UNIT_WRITES="/wrong/worker"),
                   patch.object(job.progress, "check_inputs"),
                   patch.object(job.progress, "ReportCompilerInputs"),
                   patch.object(job.progress, "compiler_report_units", return_value=units),
                   patch.object(job.progress, "cached_report_addresses", return_value={}),
                   patch.object(job, "restore_actions", return_value=set("ABC")),
                   patch.object(job.progress.report_units, "producer_fact_graph", return_value=({}, {})),
-                  patch.object(job.progress.report_units, "compose_unit_facts", return_value={"A", "B"}),
-                  patch("restore_report_progress._archive_checks") as reader,
-                  patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
-                  patch.object(job.progress.report_units, "write_entries", return_value=receipts),
+                  patch.object(job.progress.report_units, "compose_unit_facts", return_value=set(facts)),
+                  patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)) as pack,
+                  patch.object(job.progress.report_units, "write_entries", return_value=receipts) as write,
                   patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
-                expected = None if isinstance(selected, dict) else [0, 1]
-                reader.return_value.return_value = dict(plan=selected, expected=expected) if runtime else selected
+                reader.reset_mock()
+                reader.return_value = dict(plan=selected, expected=expected)
                 args = (Path("/checkout"), source, reports, MagicMock(), plan, {}, {}, None, None)
                 if error:
                     with self.assertRaisesRegex(RuntimeError, "unconfirmed units"):
                         job.backfill_units(*args)
                 else:
-                    self.assertEqual(job.backfill_units(*args), 2)
-                reader.return_value.assert_called_once()
-                self.assertEqual(reader.return_value.call_args.args[0],
-                                 "report-backfill-units" if runtime else "report-unit-writes")
-                if receipts:
+                    self.assertEqual(job.backfill_units(*args), len(receipts))
+                reader.assert_called_once()
+                operation, (rows, available, prepared) = reader.call_args.args
+                self.assertEqual(operation, "report-backfill-units")
+                self.assertEqual(rows, [[[n], [n]] for n in "ABC"])
+                self.assertCountEqual(available, "ABC")
+                self.assertCountEqual(prepared, facts)
+                if not selected:
+                    pack.assert_not_called()
+                    write.assert_not_called()
+                if receipts or not error:
                     self.assertEqual(publish.call_args.kwargs["present"], receipts)
                 else:
                     publish.assert_not_called()
+
+    def test_backfill_rejects_an_invalid_reader_reply_without_replanning(self):
+        reader = import_module("test-report-progress").archive_reader(self, restore)
+        reader.return_value = None
+        with (patch.dict(os.environ, TRURETURING_REPORT_BACKFILL_UNITS=""),
+              self.assertRaisesRegex(ValueError, "invalid report unit write plan")):
+            job.progress.report_units.backfill_plan({"a": {"members": ["A"]}}, {"A"}, set())
+        reader.assert_called_once_with("report-backfill-units", [[[["A"], []]], ["A"], []])
 
     def test_inventory_page_retry_budget_and_deadline(self):
         source, key, identity = "a" * 40, "b" * 64, "c" * 64
@@ -312,6 +323,7 @@ class UnitBackfillTests(unittest.TestCase):
         url = (f"https://api.github.com/repos/{job.progress.host.REPO}/actions/caches?"
                "ref=refs%2Fheads%2Fdev&key=lean-report-unit-v1-&sort=created_at&direction=desc&per_page=100&page=")
         reader = import_module("test-report-progress").archive_reader(self, job.progress)
+        planner = import_module("test-report-progress").archive_reader(self, restore, pinned="/backfill")
         first = call("report-address-page", [True, None, [dict(row, size_in_bytes="123")] * 100])
         last = call("report-address-page", [True, None, []])
         for outcome, sleeps in (("recovered", [1]), ("exhausted", [1, 2, 4]), ("expired", []), ("forbidden", [])):
@@ -340,7 +352,9 @@ class UnitBackfillTests(unittest.TestCase):
                         now += timeout
                     raise disconnect
 
-                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="true"),
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="true",
+                                 TRURETURING_REPORT_BACKFILL_UNITS="/backfill",
+                                 TRURETURING_REPORT_UNIT_WRITES="/wrong/worker"),
                       patch.object(job.progress, "check_inputs"),
                       patch.object(remote, "published", return_value={"source": source}),
                       patch.object(job, "recovery_catalog", return_value={}),
@@ -356,6 +370,7 @@ class UnitBackfillTests(unittest.TestCase):
                         self.assertEqual(job.backfill_units(*args), 0)
                         self.assertEqual(remote._report_unit_listing[2], {identity: address})
                         self.assertEqual(publish.call_args.kwargs["present"], {identity})
+                        planner.assert_not_called()
                     else:
                         with self.assertRaises(job.progress.host.GitHubCommandError) as raised:
                             job.backfill_units(*args)
@@ -393,7 +408,7 @@ class UnitBackfillTests(unittest.TestCase):
         self.assertEqual(remote.download.call_count, 2)
 
     def test_backfill_assembles_one_complete_unit_from_two_final_shards(self):
-        self.enterContext(patch("restore_report_progress.report_fingerprint", partial(shard_fingerprint, kind="report")))
+        reader = import_module("test-report-progress").archive_reader(self, restore)
         from pathlib import Path
         from unittest.mock import Mock
         source = "a" * 40
@@ -413,13 +428,18 @@ class UnitBackfillTests(unittest.TestCase):
         targets["Reg"] = {"key": "c" * 64}
         root = Path("/root-fixture")
         receipt = dict(cache_id="5" * 64, sha256="6" * 64, bytes=123)
+        first = dict(id="a" * 64, members=["D.A", "D.B"], fingerprint="c" * 64)
+        second = dict(id="b" * 64, members=["D.C"], fingerprint="d" * 64)
+        complete = dict(plan=[[0]], expected=[0])
+        reader.side_effect = [first, second, complete] * 2
         def current(_, remote, *, unit_receipts):
             unit_receipts.update({key: receipt, present: receipt})
         def read(root_, modules, local, index, wanted, remote, destination, kind, *, restored):
             self.assertEqual(wanted, {"D.A", "D.B"})
             self.assertIs(index, official)
             restored.update(wanted)
-        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", TRURETURING_REPORT_UNIT_ROW="",
+                         TRURETURING_REPORT_BACKFILL_UNITS="", TRURETURING_REPORT_COMPOSER=""),
               patch.object(job.progress, "check_inputs"),
               patch.object(job.progress, "ReportCompilerInputs"),
               patch.object(job.progress, "current_compilers", side_effect=current),
@@ -445,6 +465,8 @@ class UnitBackfillTests(unittest.TestCase):
             targets["D.Leaf"] = dict(key=job.progress.digest("D.Leaf"), report_inputs=["D.Leaf"])
             deps = {"D.A": {"D.C"}, "D.B": {"D.Leaf"}, "D.Leaf": set(), "D.C": set()}
             keys = {n: job.progress.digest(["fact", n]) for n in deps}
+            reader.side_effect = [dict(first, facts={n: keys[n] for n in first["members"]}),
+                                  dict(second, facts={"D.C": keys["D.C"]}), complete]
             ready = set()
             def restore_parent(*args, addresses, trusted_report_cache, downloads):
                 self.assertTrue(trusted_report_cache)
@@ -466,11 +488,13 @@ class UnitBackfillTests(unittest.TestCase):
             upload.side_effect = lambda *args: {row["id"] for row in args[3]}
             with (patch.object(job.progress.report_units, "producer_fact_graph", return_value=(keys, deps)),
                   patch.object(job.progress.report_units, "inspector_publication", return_value=inspector),
-                  patch.object(job.progress.report_units, "restore_units", side_effect=restore_parent) as restore):
+                  patch.object(job.progress.report_units, "restore_units", side_effect=restore_parent) as parent_read):
                 self.assertEqual(job.backfill_units(root, source, reports, compiler, plan, {}, targets, None, None), 2)
             self.assertEqual([call.args[4] for call in artifacts.call_args_list], [{"D.A", "D.B"}, {"D.Leaf"}])
-            restore.assert_called_once()
+            parent_read.assert_called_once()
             self.assertEqual(save.call_args.kwargs["prepared_facts"], set(deps))
+            self.assertEqual([c.args[0] for c in reader.call_args_list],
+                             ["report-unit-row", "report-unit-row", "report-backfill-units"] * 3)
 
 
 class HistoricalCatalogBridgeTests(unittest.TestCase):
@@ -580,7 +604,6 @@ class HistoricalCatalogBridgeTests(unittest.TestCase):
 
 class InheritedUnitTests(unittest.TestCase):
     def setUp(self):
-        self.enterContext(patch("restore_report_progress.report_fingerprint", partial(shard_fingerprint, kind="report")))
         self.source, self.origin, self.mathlib = ("a" * 40, "b" * 40, "c" * 40)
         self.tag = "lean-modules-" + self.origin
         self.key, self.other = ("1" * 64, "2" * 64)
@@ -597,10 +620,16 @@ class InheritedUnitTests(unittest.TestCase):
         self.plan = dict(source=self.source, mathlib=self.mathlib,
                          targets={n: dict(row) for n, row in old_targets.items()},
                          compiler_dag=dict(units={}, seeds=self.seeds))
-        self.old = {k: job.progress.report_units.unit_row(k, self.receipt, self.mathlib, self.modules, [n])
+        self.old = {k: dict(id=k, members=[n], compiler_receipt=self.receipt, fingerprint="a" * 64)
                     for k, n in [(self.key, "D.A"), (self.other, "D.B")]}
         self.catalog = dict(units=self.old, keys={n: row["key"] for n, row in self.modules.items()})
         self.facts = {"D.A": "6" * 64, "D.B": "7" * 64}
+        self.upgraded = {k: dict(self.old[k], id=self.facts[n], facts={n: self.facts[n]})
+                         for k, n in [(self.key, "D.A"), (self.other, "D.B")]}
+        self.batch_sizes = []
+        self.addCleanup(self.assertEqual, self.batch_sizes, [])
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_UNIT_ROW="", TRURETURING_REPORT_BACKFILL_UNITS=""))
+        import_module("test-report-progress").archive_reader(self, restore).side_effect = self.read_unit
         self.compiler = MagicMock()
         self.compiler.version.return_value = self.tag
         self.compiler.api.return_value = {"ref": "refs/tags/" + self.tag, "object": {"type": "commit", "sha": self.origin}}
@@ -609,6 +638,23 @@ class InheritedUnitTests(unittest.TestCase):
                                                        return_value=[(self.origin, self.catalog)]))
         self.read = self.enterContext(patch.object(job.progress.report_units, "read_catalog", return_value=self.catalog))
         self.origins = self.enterContext(patch.object(job.history, "seed_origins", return_value=dict.fromkeys(self.units, self.receipt)))
+
+    def read_unit(self, operation, request):
+        if operation == "report-backfill-units":
+            rows, available, prepared = request
+            self.assertTrue(self.batch_sizes, "unexpected backfill plan")
+            size = self.batch_sizes.pop(0)
+            self.assertEqual(len(rows), size)
+            self.assertCountEqual(available, prepared)
+            self.assertCountEqual(rows, [[[n], [n]] for n in available])
+            indices = list(range(size))
+            return dict(plan=[indices], expected=indices)
+        self.assertEqual(operation, "report-unit-row")
+        key, receipt, mathlib, pairs, facts = request
+        row = (self.old if facts is None else self.upgraded)[key]
+        self.assertEqual((receipt, mathlib, facts), (self.receipt, self.mathlib, row.get("facts")))
+        self.assertEqual([n for n, _ in pairs], row["members"])
+        return row
 
     def candidates(self):
         return job.inherited_unit_upgrades(Path("/checkout"), "bridge", self.compiler, self.plan, self.modules, self.facts)
@@ -664,6 +710,8 @@ class InheritedUnitTests(unittest.TestCase):
         reader = job.history.OriginReader(self.compiler, current)
         reader.plans.update({middle: middle_plan, self.origin: direct_plan})
         self.origins.side_effect = lambda _, owner, seed: {} if seed["asset"] == "outer" else {self.key: self.receipt}
+        self.upgraded[self.key] = dict(self.old[self.key], id="e" * 64, members=["D.A", "D.B"],
+                                       facts={"D.B": self.facts["D.B"]})
         groups = job.history.demanded_units(reader, {"D.A", "D.B"}, self.modules,
                                             {"D.B": self.facts["D.B"]}, set())
         self.assertEqual(groups[self.origin][self.key]["members"], ["D.A", "D.B"])
@@ -678,6 +726,7 @@ class InheritedUnitTests(unittest.TestCase):
         self.assertEqual(job.history.demanded_units(reader, {"D.B"}, self.modules, self.facts, set()), {})
 
     def test_evicted_raw_unit_uses_same_source_reports_and_partial_write_remains_discoverable(self):
+        self.batch_sizes.append(2)
         groups, raw = self.candidates()
         upgraded = groups[self.origin]
         self.compiler.published.return_value = {"source": self.source}
@@ -707,12 +756,14 @@ class InheritedUnitTests(unittest.TestCase):
         self.assertEqual(publish.call_args.kwargs["present"], {raw_id, upgraded[self.key]["id"]})
 
     def test_demand_is_checkpointed_before_bulk_and_retry_only_restores_the_missing_units(self):
+        self.batch_sizes.extend([1, 1, 16, 16])
         names = [f"D.Bulk{i:02}" for i in range(35)] + ["D.Direct", "D.Discovered"]
         keys = {n: job.progress.digest(["unit", n]) for n in names}
         targets = {n: dict(key=job.progress.digest(n), report_inputs=[n]) for n in names}
         facts = {n: job.progress.digest(["fact", n]) for n in names}
-        units = {n: job.progress.report_units.unit_row(keys[n], self.receipt, self.mathlib, targets, [n],
-                                                       facts={n: facts[n]}) for n in names}
+        units = {n: dict(id=facts[n], members=[n], compiler_receipt=self.receipt, fingerprint="f" * 64,
+                         facts={n: facts[n]}) for n in names}
+        self.upgraded.update({keys[n]: units[n] for n in names})
         inherited = {self.origin: {keys[n]: units[n] for n in names[:-1]}}
         live = {}
         catalogs = []
@@ -765,6 +816,7 @@ class InheritedUnitTests(unittest.TestCase):
             del live[units[first]["id"]]
             writes.clear()
             fail_after = None
+            self.batch_sizes.extend([16, 4])
             self.assertEqual(run(), 20)
             self.assertEqual({n for batch in writes for n in batch}, (set(names[:-2]) - set(catalogs[2]["keys"])) | {first})
             self.assertEqual(set(catalogs[-1]["keys"]), set(names))

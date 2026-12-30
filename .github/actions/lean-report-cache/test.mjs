@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {chmod, copyFile, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {basename, join} from 'node:path';
 import {test} from 'node:test';
 import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
-import {execFileSync, spawnSync} from 'node:child_process';
+import childProcess, {execFileSync, spawnSync} from 'node:child_process';
+import {EventEmitter} from 'node:events';
+import {syncBuiltinESMExports} from 'node:module';
+import {Readable} from 'node:stream';
 import {fileURLToPath} from 'node:url';
 import {format} from 'node:util';
 import {zstdCompressSync} from 'node:zlib';
@@ -697,80 +700,96 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
 
 test('report action requires and rechecks the owner of bounded work', async t => {
   environment(t, () => { throw Error('unexpected network access'); });
-  const dir = await directory(t);
-  const python = join(dir, 'python3');
-  const calls = join(dir, 'calls');
+  const dir = '/workspace';
   const runtime = join(dir, 'runtime');
   const finalWorker = join(dir, 'final-worker');
-  const mise = join(dir, 'mise');
-  await writeFile(mise, '#!/bin/sh\n' +
-    'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" || exit 1\n' +
-    'if test "$2" = "$MISE_CEILING_PATHS/ci-unit-definition"; then\n' +
-    '  test -n "$SCRIBE" || exit 1\n' +
-    '  case "$3 $4" in "install http:trureturing-scribe-lean-inputs") exit 0;; "which trureturing-scribe") echo "$SCRIBE"; exit 0;; *) exit 1;; esac\n' +
-    'fi\n' +
-    'if test "$2" = "$MISE_CEILING_PATHS/compiler-pin"; then\n' +
-    '  test -n "$COMPILER" || exit 1\n' +
-    '  case "$3 $4" in "install http:trureturing-compiler-publication") exit 0;; "which trureturing-compiler-publication") echo "$COMPILER"; exit 0;; *) exit 1;; esac\n' +
-    'fi\n' +
-    'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
-    '  test "$TARGETS" != "" || exit 1\n' +
-    '  case "$3 $4" in "install http:trureturing-compiler-cache") exit 0;; "which trureturing-compiler-publication") echo "$TARGETS"; exit 0;; *) exit 1;; esac\n' +
-    'fi\n' +
-    'test "$2" = "$MISE_CEILING_PATHS/report-publisher-facts" || exit 1\n' +
-    'case "$3" in install) exit 0;; which) echo "$RUNTIME";; *) exit 1;; esac\n');
-  await writeFile(runtime, '#!/bin/sh\ntest "$1" = --help || exit 1\necho "$COMMANDS"\n');
-  await chmod(mise, 0o755);
-  await chmod(runtime, 0o755);
-  await writeFile(python, '#!/bin/sh\n' +
-    'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$FACT_INPUTS" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
-    'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
-    'test "$TRURETURING_REPORT_CONFLICTS" = "$CONFLICTS" || exit 1\n' +
-    'test "$TRURETURING_REPORT_TRACE" = "$TRACE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_FINGERPRINT" = "$FINGERPRINT" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
-    'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PAIRED_SHARD" = "$PAIRED_SHARD" || exit 1\n' +
-    'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
-    'test "$TRURETURING_REPORT_UNIT_WRITES" = "$UNIT_WRITES" || exit 1\n' +
-    'test "$TRURETURING_REPORT_BACKFILL_UNITS" = "$BACKFILL_UNITS" || exit 1\n' +
-    'test "$TRURETURING_REPORT_LANES" = "$LANES" || exit 1\n' +
-    'test "$TRURETURING_REPORT_OWNER_LANES" = "$OWNER_LANES" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
-    'test "$TRURETURING_REPORT_REPAIR" = "$REPAIR" || exit 1\n' +
-    'test "$TRURETURING_REPORT_COMPILER" = "$COMPILER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
-    'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PHASE" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_WORKER_OWNER" = "$WORKER_OWNER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
-    'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PROJECTIONS" = "$PROJECTIONS" || exit 1\n' +
-    'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
-  await chmod(python, 0o755);
-  await writeFile(finalWorker, '#!/bin/sh\n' +
-    'test "$#" = 10 && test "$1" = --host-root && test "$2" = "$GITHUB_WORKSPACE" || exit 1\n' +
-    'test "$3 $4" = "report-worker run" && test "$6" = cache-final-lane || exit 1\n' +
-    'test "$7" = --plan && test "$8" = "$RUNNER_TEMP/module-plan.json" || exit 1\n' +
-    'test "$9" = --lane && test "${10}" = "$MODULE_LANE" || exit 1\n' +
-    'shift 4\n' +
-    'echo "pinned report worker" >> "$LOG"\n' +
-    'exec python3 -B "$@"\n');
-  await chmod(finalWorker, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
-  const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
+  const profiles = fileURLToPath(new URL('../../../Meta', import.meta.url));
+  const tools = {
+    'report-publisher-facts': ['trureturing-compiled-judge-runtime', 'RUNTIME'],
+    'module-report-plan': ['trureturing-compiler-publication', 'TARGETS', 'trureturing-compiler-cache'],
+    'compiler-pin': ['trureturing-compiler-publication', 'COMPILER'],
+    'ci-unit-definition': ['trureturing-scribe', 'SCRIBE', 'trureturing-scribe-lean-inputs'],
+  };
+  t.mock.method(childProcess, 'execFileSync', (command, args, {env}) => {
+    if (command === runtime) {
+      assert.deepEqual(args, ['--help']);
+      return env.COMMANDS;
+    }
+    assert.equal(command, 'mise');
+    const profile = args[1];
+    assert.equal(env.MISE_CEILING_PATHS, profiles);
+    assert.equal(env.MISE_TRUSTED_CONFIG_PATHS, profile);
+    const [name, key, tool = name] = tools[basename(profile)];
+    const id = 'http:' + tool;
+    const request = args[2] === 'install' ? ['install', id] : ['which', name, '--tool', id];
+    assert.deepEqual(args, ['-C', join(profiles, basename(profile)), ...request]);
+    if (key !== 'RUNTIME' && !env[key]) throw Error('missing tool');
+    return args[2] === 'install' ? '' : env[key] + '\n';
+  });
+
+  const calls = [];
+  t.mock.method(childProcess, 'spawn', (command, args, {env, stdio}) => {
+    assert.deepEqual(stdio, ['inherit', 'pipe', 'inherit']);
+    assert.equal(env.ACTIONS_RUNTIME_TOKEN, 'test-runtime');
+    assert.equal(env.LEAN_REPORT_CACHE_BRIDGE, script);
+    const aliases = {SOURCE: 'SOURCE_READER', INDEX: 'INDEX_READER', OWNERS: 'OWNERS_READER',
+      READY_WAVE: 'PLAN', PHASE: 'PLAN', SESSION: 'PLAN', ASSIGNED_FACTS: 'ASSIGNED'};
+    for (const key of ['FACT_INPUTS', 'ASSIGNED_FACTS', 'COMPOSER', 'ARCHIVE', 'SHARD', 'CONFLICTS', 'TRACE',
+      'FINGERPRINT', 'SOURCE', 'INSTALL', 'ROW', 'PAIRED_SHARD', 'UNIT_ROW', 'UNIT_WRITES', 'BACKFILL_UNITS',
+      'LANES', 'OWNER_LANES', 'PUBLICATION', 'REPAIR', 'COMPILER', 'TARGETS', 'SCRIBE', 'DISPATCH', 'WAVE',
+      'READY_WAVE', 'PHASE', 'PLAN', 'SESSION', 'WORKER_OWNER', 'HASH_STREAM', 'INDEX', 'OWNERS', 'PROJECTIONS']) {
+      assert.equal(env['TRURETURING_REPORT_' + key] ?? '', env[aliases[key] ?? key], key);
+    }
+    if (command === finalWorker) {
+      assert.deepEqual(args, ['--host-root', dir, 'report-worker', 'run',
+        fileURLToPath(new URL('../../scripts/report_progress.py', import.meta.url)),
+        'cache-final-lane', '--plan', join(dir, 'module-plan.json'), '--lane', '2']);
+      calls.push('pinned report worker');
+      args = args.slice(4);
+    } else {
+      assert.equal(command, 'python3');
+      assert.equal(args[0], '-B');
+      args = args.slice(1);
+    }
+    calls.push([basename(args[0]), ...args.slice(1, 2)].join(' '));
+    const child = new EventEmitter();
+    child.stdout = Readable.from([]);
+    queueMicrotask(() => child.emit('close', 0));
+    return child;
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+
+  let sequence = 0;
+  const error = t.mock.method(console, 'error', () => {});
+  async function invoke(environment, failure) {
+    const {argv, env, exitCode} = process;
+    calls.length = 0;
+    error.mock.resetCalls();
+    try {
+      process.argv = [process.execPath, script];
+      process.env = environment;
+      process.exitCode = 0;
+      await import('./run.mjs?publisher=' + ++sequence);
+      const message = error.mock.calls[0]?.arguments[0] ?? '';
+      assert.equal(process.exitCode, failure ? 1 : 0, message);
+      if (failure) {
+        assert.match(message, failure);
+        assert.deepEqual(calls, []);
+      }
+      return calls.join('\n');
+    } finally {
+      Object.assign(process, {argv, env, exitCode});
+    }
+  }
+
+  const env = {...process.env, RUNNER_TEMP: dir, PARENT_RUN: '57',
     GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient', TRURETURING_REPORT_COMPILER: 'ambient',
-    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
+    PARENT_ATTEMPT: '2', LANE: '0', RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
     TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
@@ -793,14 +812,14 @@ test('report action requires and rechecks the owner of bounded work', async t =>
   const compose = [...facts, 'report-compose-facts'];
   const required = {
     coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-phase', 'report-plan-job', 'report-plan-source',
-      'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
+      'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads',
+      'report-lanes', 'report-owner-lanes'],
     'finalize-lane': final,
-    backfill: compose,
-    publish: [...compose, 'report-worker-owner', 'report-wave'],
-    reuse: [...compose, 'report-worker-owner', 'report-assigned-facts'],
+    backfill: [...compose, 'report-backfill-units', 'report-lanes', 'report-owner-lanes'],
+    publish: [...compose, 'report-unit-writes', 'report-worker-owner', 'report-wave', 'report-lanes'],
+    reuse: [...compose, 'report-unit-writes', 'report-worker-owner', 'report-assigned-facts'],
   };
-  const current = [...new Set(Object.values(required).flat()), 'report-unit-writes',
-    'report-backfill-units', 'report-lanes', 'report-owner-lanes', 'report-paired-shard',
+  const current = [...new Set(Object.values(required).flat()), 'report-paired-shard',
     'report-repair-missing', 'report-repair-members'];
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
@@ -811,10 +830,8 @@ test('report action requires and rechecks the owner of bounded work', async t =>
   ]) {
     const reader = op === 'finalize-lane' ? '' : runtime;
     const versions = [current, required[op]];
-    if (op === 'backfill') versions.push([...required[op], 'report-unit-writes']);
     if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
     for (const commands of versions) {
-      await writeFile(calls, '');
       const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner, REPORT_PUBLISHED_BACKFILL: 'false',
         GITHUB_WORKSPACE: dir,
         MODULE_LANE: '2',
@@ -825,10 +842,10 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
         REPAIR: commands === current && op === 'finalize-lane' ? runtime : '',
-        UNIT_WRITES: commands.includes('report-unit-writes') && ['publish', 'reuse', 'backfill'].includes(op) ? runtime : '',
-        BACKFILL_UNITS: commands === current && op === 'backfill' ? runtime : '',
-        LANES: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
-        OWNER_LANES: commands === current && ['coordinate', 'backfill'].includes(op) ? runtime : '',
+        UNIT_WRITES: ['publish', 'reuse'].includes(op) ? runtime : '',
+        BACKFILL_UNITS: op === 'backfill' ? runtime : '',
+        LANES: ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
+        OWNER_LANES: ['coordinate', 'backfill'].includes(op) ? runtime : '',
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
         WORKER_OWNER: owner ? runtime : '',
         WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
@@ -838,42 +855,30 @@ test('report action requires and rechecks the owner of bounded work', async t =>
         INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader};
       if (op === 'backfill' && commands === current) {
         const withoutCompiler = {...invocation, COMPILER: '', REPORT_PUBLISHED_BACKFILL: 'false'};
-        const missing = spawnSync(process.execPath, [script], {env: withoutCompiler});
-        assert.equal(missing.status, 1);
-        assert.match(missing.stderr.toString(), /compiler-pin/);
-        assert.equal(await readFile(calls, 'utf8'), '');
-        execFileSync(process.execPath, [script], {env: {...withoutCompiler, REPORT_PUBLISHED_BACKFILL: 'true'}});
-        assert.equal((await readFile(calls, 'utf8')).trim(), expected);
-        await writeFile(calls, '');
+        await invoke(withoutCompiler, /compiler-pin/);
+        assert.equal(await invoke({...withoutCompiler, REPORT_PUBLISHED_BACKFILL: 'true'}), expected);
       }
       if (owner && commands === current) {
-        const denied = spawnSync(process.execPath, [script], {env: {...invocation, OWNER_RUN: ''}});
-        assert.equal(denied.status, 1);
-        assert.equal(await readFile(calls, 'utf8'), '');
+        await invoke({...invocation, OWNER_RUN: ''}, /requires an owner run/);
       }
-      execFileSync(process.execPath, [script], {env: invocation});
       const hostedFinal = op === 'finalize-lane' && commands === current;
-      assert.equal((await readFile(calls, 'utf8')).trim(), hostedFinal ? 'pinned report worker\n' + expected : expected);
+      assert.equal(await invoke(invocation), hostedFinal ? 'pinned report worker\n' + expected : expected);
     }
   }
-  await writeFile(calls, '');
   for (const [op, missing] of [
     ...required.coordinate.map(name => ['coordinate', name]),
+    ['publish', 'report-unit-writes'], ['reuse', 'report-unit-writes'], ['backfill', 'report-backfill-units'],
+    ['publish', 'report-lanes'], ['backfill', 'report-lanes'], ['backfill', 'report-owner-lanes'],
     ['publish', 'report-worker-owner'], ['reuse', 'report-worker-owner'],
     ['publish', 'report-wave'], ['backfill', 'report-compose-facts'], ['reuse', 'report-assigned-facts'],
     ['finalize-lane', 'report-publication'], ['finalize-lane', 'report-unit-row'],
   ]) {
     const commands = current.filter(name => name !== missing);
-    const result = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op,
+    await invoke({...env, INPUT_OPERATION: op,
       OWNER_RUN: op === 'publish' || op === 'reuse' ? '41' : '',
-      COMMANDS: [...commands, missing + '-old'].join(' ')}});
-    assert.equal(result.status, 1);
-    assert.ok(result.stderr.toString().includes(`Report publisher ${op} requires ${missing}`));
+      COMMANDS: [...commands, missing + '-old'].join(' ')}, new RegExp(`Report publisher ${op} requires ${missing}$`));
   }
-  assert.equal(await readFile(calls, 'utf8'), '');
-  const failed = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}});
-  assert.equal(failed.status, 1);
-  assert.match(failed.stderr.toString(), /Missing publisher facts runtime/);
+  await invoke({...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}, /Missing publisher facts runtime/);
 });
 
 test('report restore streams complete worker output through a backpressured runner pipe', async t => {
