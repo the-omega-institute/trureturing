@@ -159,7 +159,9 @@ def physicalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := Array.replicate 15 "body" ++ #["arg", "body", "arg", "body", "arg", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "body", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #[]
@@ -292,8 +294,8 @@ def sortedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "arg"] }
     coordinates := #[]
     readouts := #[{
-      path := Array.replicate 7 "body" ++ #["arg", "body", "arg", "body", "arg"] ++
-        #["body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "body", "arg", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #[]
@@ -328,7 +330,8 @@ def sixAxisAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #[] }
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body"] ++ Array.replicate 18 "body" ++ #["arg"]
+      path := #["arg", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #[]
