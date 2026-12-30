@@ -201,7 +201,7 @@ def _verify_report_source(root, archive, name, module):
         raise ValueError("invalid report ZIP") from error
 
 
-def _report_traces(runtime, root, stage, selected, destination, trusted, hash_reader):
+def _report_traces(runtime, root, stage, selected, destination, trusted):
     check = _archive_checks(runtime)
     plan = check("report-traces", [str(stage.absolute()), str(destination.absolute()), sorted(selected), trusted])
     if plan is None:
@@ -217,19 +217,7 @@ def _report_traces(runtime, root, stage, selected, destination, trusted, hash_re
         if not isinstance(bad, list):
             raise ValueError("artifact differs from its Lake trace")
         return bad
-    request = dict(files=[], traces=[], localTraces=[str((destination / report_paths(n)[2]).absolute()) for n in local])
-    for name in sorted(hashes):
-        archive, _, trace = report_paths(name)
-        _verify_report_source(root, stage / archive, name, selected[name])
-        request["files"].append(str((stage / archive).absolute()))
-        request["traces"].append(str((stage / trace).absolute()))
-    readings = []
-    if hashes or local:
-        readings = hash_reader(request) if hash_reader else lean_module_shards.read_artifact_hashes(root, request)
-    bad = check("report-readings", [hashes, local, invalid, readings])
-    if bad is None:
-        raise ValueError("artifact differs from its Lake trace")
-    return bad
+    raise ValueError("Lake report trace and hash stream require the same reader")
 
 
 def _install_staged_reports(root, stage, selected, grouped, destination, trusted, hash_reader):
@@ -237,7 +225,7 @@ def _install_staged_reports(root, stage, selected, grouped, destination, trusted
     shards = lean_module_shards
     native = os.environ.get("TRURETURING_REPORT_TRACE")
     if native:
-        bad_traces = _report_traces(native, root, stage, selected, destination, trusted, hash_reader)
+        bad_traces = _report_traces(native, root, stage, selected, destination, trusted)
     elif not trusted:
         invalid = shards.verify_backend_hashes(root, stage, selected, grouped, destination=destination,
                                                reports_only=True, hash_reader=hash_reader)
