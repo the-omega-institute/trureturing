@@ -206,7 +206,7 @@ private theorem checker_answers (n : Nat) :
 
 /-- Each input of this equal-length family needs at least input length minus
 eight physical ticks, counting the terminal scan. The first differing cell
-is nine cells before the end when measured from raw index zero. -/
+starts the final nine-cell suffix. -/
 theorem checker_tail_latency (n : Nat) :
     (acceptedInput n).length = n + 43 ∧ (rejectedInput n).length = n + 43 ∧
     (acceptedInput n)[n + 34]? = some false ∧ (rejectedInput n)[n + 34]? = some true ∧

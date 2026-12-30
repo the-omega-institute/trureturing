@@ -2,6 +2,8 @@ import D5.S0.Computability.WordNetwork.HeadReadLatency
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Bind the original neighborhood and checker proofs to their actual termination observations. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S0.Computability.WordNetwork.HeadReadLatency
@@ -40,7 +42,7 @@ private theorem exhausted_fails : ¬ arena.Law exhausted := by
   intro law
   let c := initial decider [true]
   have h := law decider 1 c c ⟨rfl, fun _ _ => rfl, fun _ _ => rfl⟩
-  change none = some (.inr true) at h
+  change none = some (Sum.inr (α := Fault) true) at h
   cases h
 
 private theorem depends : ObservationalDependence port actual := by
@@ -48,7 +50,7 @@ private theorem depends : ObservationalDependence port actual := by
   cases role
   refine ⟨⟨1, decider, 1⟩, initial decider [false], initial decider [true], ?_⟩
   intro h
-  change some (.inr false) = some (.inr true) at h
+  change some (Sum.inr (α := Fault) false) = some (Sum.inr (α := Fault) true) at h
   cases h
 
 def family : Registration arena (type_of% @observation_eq) where
@@ -119,7 +121,7 @@ private abbrev arena : Arena where
 private theorem exhausted_fails : ¬ arena.Law exhausted := by
   intro law
   obtain ⟨_, _, _, _, _, ⟨_, h⟩, _, _⟩ := law 0
-  change none = some (.inr true) at h
+  change none = some (Sum.inr (α := Fault) true) at h
   cases h
 
 private theorem depends : ObservationalDependence port actual := by
@@ -153,7 +155,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize port
-    (fun _ n fuel => observation network fuel (initial network (acceptedInput n))) (fun e => nomatch e))
+    (fun _ n fuel => observation network fuel (initial network (acceptedInput n)))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
