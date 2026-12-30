@@ -88,7 +88,7 @@ def lowerAudit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
       path := #["body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -121,7 +121,7 @@ def sharpAudit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
       path := #["body", "body", "body", "arg", "body", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
