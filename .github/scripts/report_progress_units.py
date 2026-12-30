@@ -2,7 +2,7 @@
 
 from graphlib import TopologicalSorter
 from inspect import signature
-from itertools import batched, chain
+from itertools import batched
 import json
 import os
 from pathlib import Path
@@ -431,46 +431,32 @@ def validate_unit(key, unit, mathlib, bound):
 
 
 def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys, planned, *, upgrades=None):
-    """Retain a whole live unit only while it adds raw or current fact coverage."""
-    native = dict(units)
-    keys = {n: targets[n]["key"] for row in units.values() for n in row["members"]}
-    catalog = dict(schema=CATALOG_SCHEMA, source=source, mathlib=mathlib, units=native, keys=keys)
-    if not previous and not upgrades:
-        return catalog
-    live = [row for row in units.values() if row["id"] in present]
-    covered = {n for row in live for n in row["members"]}
-    covered_facts = {n for row in live for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
-    inherited = []
-    previous_keys = previous["keys"] if previous else {}
-    old = {n: {"key": val} for n, val in previous_keys.items()}
-    carried = ((origin, rows, old) for origin, rows in catalog_groups(previous)) if previous else ()
-    confirmed = ((origin, rows, targets) for origin, rows in (upgrades or {}).items())
-    for origin, rows, bound in chain(confirmed, carried):
-        retained = {}
-        for key, row in rows.items():
-            names = row["members"]
-            if row["id"] not in present or any(n not in targets or targets[n].get("key") != bound[n]["key"] for n in names):
-                continue
-            facts = {n for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
-            if covered.issuperset(names) and facts <= covered_facts:
-                continue
-            validate_unit(key, row, mathlib, bound)
-            covered.update(names)
-            covered_facts.update(facts)
-            keys.update((n, bound[n]["key"]) for n in names)
-            # A partial receipt view can omit a current planned unit. Reconstitute
-            # its official row only when the pinned plan still owns these members.
-            plan = planned.get(key)
-            if (origin == source and key not in native and plan is not None
-                    and set(names) == {n for n in plan["members"] if "report_inputs" in targets[n]}):
-                native[key] = row
-            elif native.get(key) != row or origin != source:
-                retained[key] = row
-        if retained:
-            inherited.append([origin, retained])
-    if inherited:
-        catalog["inherited"] = inherited
-    return catalog
+    """Pass ordered rows and their complete compiler plans to the pinned publisher."""
+    from restore_report_progress import _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_ROW") or _standalone_facts_reader()
+    prior = [(origin, list(rows.items())) for origin, rows in catalog_groups(previous)] if previous else []
+    confirmed = [(origin, list(rows.items())) for origin, rows in (upgrades or {}).items()]
+
+    # Include every sibling of a referenced plan, even if the catalog omits it.
+    # The publisher alone decides which rows are live and who owns them.
+    names = {n for row in units.values() for n in row["members"]}
+    plans = {}
+    for _, rows in confirmed + prior:
+        for key, row in rows:
+            names.update(row["members"])
+            # Forward even a fact outside the recorded members. Dropping it
+            # could hide a malformed identity from the publisher.
+            if isinstance(row.get("facts"), dict):
+                names.update(row["facts"])
+            if key in planned:
+                plans[key] = planned[key]["members"]
+                names.update(plans[key])
+    inputs = {n: [targets[n].get("key"), "report_inputs" in targets[n]] for n in names if n in targets}
+    facts = {n: fact_keys[n] for n in names if n in fact_keys}
+    request = [source, mathlib, list(units.items()), inputs, [previous["keys"], prior] if previous else None,
+               list(present), facts, plans, confirmed]
+    return json.loads(subprocess.check_output([runtime, "report-merge-catalog"],
+                                              input=json.dumps(request, separators=(",", ":")).encode()))
 
 
 def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, planned, state=None, upgrades=None):
@@ -497,27 +483,33 @@ def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, f
 
 
 def discover_units(root, bridge, mathlib, wanted, targets, *, source=None):
+    """Validate every touched receipt, including stale rows excluded from restoration."""
     catalog = read_catalog(root, bridge, mathlib, source=source)
     if catalog is None:
         return {}, set()
+    from restore_report_progress import _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_ROW") or _standalone_facts_reader()
     keys = catalog["keys"]
+    groups = [list(group.items()) for _, group in catalog_groups(catalog, source=source)]
+    rows = [[[key, unit.get("id"), unit["members"]] for key, unit in group] for group in groups]
+    local = {n: targets[n].get("key") for n in keys if n in targets}
+
+    def discover(supplement):
+        request = [source is not None, sorted(wanted), keys, local, rows, supplement]
+        return json.loads(subprocess.check_output([runtime, "report-discover-units"],
+                                                  input=json.dumps(request, separators=(",", ":")).encode()))
+
+    selection = discover(None)
+    if "missing" in selection:
+        missing = selection["missing"]
+        _, more = checkout_targets(root, kind="report", requested=missing, restore_only=True,
+                                   scope_roots=set(missing))
+        selection = discover({n: row.get("key") for n, row in more.items() if n in keys})
     bound = {n: {"key": key} for n, key in keys.items()}
-    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
-    rows = [(key, row) for _, group in catalog_groups(catalog, source=source) for key, row in group.items()
-            if requested.intersection(row["members"])]
-    full = {n for _, row in rows for n in row["members"]}
-    matches = requested & full
-    missing = {n for n in full if n not in targets or not targets[n].get("key")}
-    local = targets
-    if missing:
-        _, more = checkout_targets(root, kind="report", requested=sorted(missing), restore_only=True,
-                                   scope_roots=missing)
-        local = {**targets, **more}
     selected = {}
-    for key, unit in rows:
+    for group, index, slot in selection["rows"]:
+        key, unit = groups[group][index]
         validate_unit(key, unit, mathlib, bound)
-        if all(local.get(n, {}).get("key") == keys[n] for n in unit["members"]):
-            # A regrouping or an upgraded facts format can leave two eligible archives
-            # for one compiler key. Both retain their immutable unit ID.
-            selected[key if key not in selected else unit["id"]] = unit
-    return selected, matches
+        if slot is not None:
+            selected[slot] = unit
+    return selected, set(selection["matches"])
