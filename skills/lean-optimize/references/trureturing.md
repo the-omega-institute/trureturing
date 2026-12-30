@@ -25,7 +25,7 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 
 清理局部 `set_option maxHeartbeats … in` 的告警时，先移除该覆盖，用同一钉版工具链和显式目标运行 `make lean`。默认限额通过后，用相同的 `LEAN_TARGETS` 运行 `make lean-report-prepare` 和 `make lean-report-scoped`，对比声明、公理闭包、冻结指纹和适用的 Reg 结果。默认限额失败时，定位失败声明并记录诊断，恢复原有的局部限额，用相同目标确认原设置仍可通过。要报告提速，另做可比较的真实重编测量。
 
-`make lean` 不带目标会构建全项目及后续包。测量单个证明时指定 `LEAN_TARGETS`，依据 Lake trace 区分恢复和编译，记录本次目标和缺失依赖。
+`make lean` 未指定目标时，需要显式传入 `FULL_BUILD=1` 才会构建全项目及后续包。测量单个证明时指定 `LEAN_TARGETS`，依据 Lake trace 区分恢复和编译，记录本次目标和缺失依赖。
 
 缺少 Mathlib 产物时，保持原有的 `LEAN_TARGETS`，由 Lake 在当前工作树按需编译依赖。若编译失败，记录首个缺失模块和诊断，保留原目标范围。
 
