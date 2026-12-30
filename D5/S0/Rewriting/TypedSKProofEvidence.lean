@@ -25,7 +25,7 @@ open TypedSKExecutableAcceptance (checkingTarget normalizingTarget accept accept
 open D5.S0.Computability
 open private Marked marked_iff mem_project rule? introReady elimReady sift sift_mem
   discard saturate from D5.S0.Rewriting.TypedSKProofSearch
-open private readOutcome from D5.S0.Rewriting.TypedSKProofAcceptance
+open private readOutcome run_retains_result from D5.S0.Rewriting.TypedSKProofAcceptance
 
 private def position (a : Ty) : List Ty → Option Nat
   | [] => none
@@ -358,52 +358,39 @@ private theorem next_measure {states : Nat} {p : Program states} {c next : Confi
     have hn : (run p fuel next).isSome = true := by simpa [fuel, run, step] using hit
     exact Nat.lt_succ_of_le (Nat.find_min' nextStops hn)
 
-/-- Follow the selected transitions once. The decrease proof only uses the
-existence of a stopping budget. It does not compute a bound before the run. -/
-private def firstStop {states : Nat} (p : Program states) (c : Config)
-    (stops : Stops p c) : FirstStop p c :=
+/-- Follow the selected transitions once with the elapsed count in the call.
+The invariant relates each remaining budget to the execution from the root. -/
+private def firstStop {states : Nat} (p : Program states) (root c : Config)
+    (elapsed : Nat) (fromRoot : ∀ fuel, run p (elapsed + fuel) root = run p fuel c)
+    (before : ∀ fuel < elapsed, run p fuel root = none)
+    (stops : Stops p c) : FirstStop p root :=
+  have early : ∀ fuel < elapsed + 1, run p fuel root = none := by
+    intro fuel small
+    rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ small) with less | equal
+    · exact before fuel less
+    · subst fuel
+      simpa [run] using fromRoot 0
   match step : tick p c with
   | .next next =>
-    let recResult := firstStop p next (next_stops step stops)
-    ⟨(recResult.val.1 + 1, recResult.val.2),
-      by simpa [run, step] using recResult.property.1,
-      by
-        intro fuel small
-        cases fuel with
-        | zero => rfl
-        | succ n =>
-          exact (show run p (n + 1) c = none by
-            simpa [run, step] using recResult.property.2 n (Nat.lt_of_succ_lt_succ small))⟩
+    firstStop p root next (elapsed + 1)
+      (fun fuel => by rw [Nat.add_assoc, Nat.one_add, fromRoot, run, step])
+      early (next_stops step stops)
   | .halt b tape =>
-    ⟨(1, .inr (b, tape)), by simp [run, step],
-      by intro fuel small; have eq : fuel = 0 := by omega; subst fuel; rfl⟩
+    ⟨(elapsed + 1, .inr (b, tape)), by rw [fromRoot, run, step], early⟩
   | .invalid e =>
-    ⟨(1, .inl e), by simp [run, step],
-      by intro fuel small; have eq : fuel = 0 := by omega; subst fuel; rfl⟩
+    ⟨(elapsed + 1, .inl e), by rw [fromRoot, run, step], early⟩
 termination_by Nat.find stops
 decreasing_by exact next_measure step stops _
-
-private theorem run_preserves_stop {states : Nat} (p : Program states)
-    {fuel extra : Nat} {c : Config} {out : MachineResult}
-    (done : run p fuel c = some out) : run p (fuel + extra) c = some out := by
-  induction fuel generalizing c with
-  | zero => simp [run] at done
-  | succ n ih =>
-    rw [Nat.succ_add, run]
-    cases step : tick p c with
-    | next next => exact ih (by simpa [run, step] using done)
-    | halt b tape => simpa [run, step] using done
-    | invalid fault => simpa [run, step] using done
 
 private theorem first_outcome {states : Nat} {p : Program states} {c : Config}
     (first : FirstStop p c) {fuel : Nat} {out : MachineResult}
     (done : run p fuel c = some out) : first.val.2 = out := by
   have le : first.val.1 ≤ fuel := by
     by_contra notLe
-    have none := first.property.2 fuel (Nat.lt_of_not_ge notLe)
-    rw [none] at done
+    have exhausted := first.property.2 fuel (Nat.lt_of_not_ge notLe)
+    rw [exhausted] at done
     cases done
-  have agree := run_preserves_stop p (extra := fuel - first.val.1) first.property.1
+  have agree := run_retains_result p first.val.1 (fuel - first.val.1) c _ first.property.1
   rw [Nat.add_sub_of_le le, done] at agree
   exact (Option.some.inj agree).symm
 
@@ -420,24 +407,26 @@ private theorem both_stop {Γ : List Ty} {t : Term} {a : Ty}
     cases h : run checkingTarget.program e.checkingFuel
         (checkingTarget.initial (encodeInput Γ t)) with
     | none => simp [h, readOutcome] at observed
-    | some r => rfl
+    | some _ => rfl
   · refine ⟨e.evaluationFuel, ?_⟩
     have observed := read.2
     unfold readRun at observed
     cases h : run normalizingTarget.program e.evaluationFuel
         (normalizingTarget.initial (encodeInput Γ t)) with
     | none => simp [h, readOutcome] at observed
-    | some r => rfl
+    | some _ => rfl
 
 private def checkStop {Γ : List Ty} {t : Term} {a : Ty} (typed : HasType Γ t a) :=
-  firstStop checkingTarget.program (checkingTarget.initial (encodeInput Γ t)) (both_stop typed).1
+  let initial := checkingTarget.initial (encodeInput Γ t)
+  firstStop checkingTarget.program initial initial 0 (by simp) (by simp) (both_stop typed).1
 
 private def evalStop {Γ : List Ty} {t : Term} {a : Ty} (typed : HasType Γ t a) :=
-  firstStop normalizingTarget.program (normalizingTarget.initial (encodeInput Γ t)) (both_stop typed).2
+  let initial := normalizingTarget.initial (encodeInput Γ t)
+  firstStop normalizingTarget.program initial initial 0 (by simp) (by simp) (both_stop typed).2
 
 /-- Extract both original budgets and the returned normal frame from the two
 actual L3 machines. The type proof witnesses termination of each machine. -/
-def buildEvidence (Γ : List Ty) (t : Term) (a : Ty) (typed : HasType Γ t a) :
+private def buildEvidence (Γ : List Ty) (t : Term) (a : Ty) (typed : HasType Γ t a) :
     Option Evidence := do
   let checked := (checkStop typed).val
   match readOutcome (some checked.2) with
@@ -540,6 +529,9 @@ example : (extractTerm [B, A, A] A).map
     (fun t => match t with | .var i => i | _ => 0) = some 1 := by decide
 example : (extractTerm [arr A B, A] B).bind (infer [arr A B, A]) = some B := by decide
 example : (extractTerm [] A).isNone = true := by decide
+example : (extractTerm [] (arr (arr (arr A B) A) A)).isNone = true := by decide
+example : (extractTerm [arr A B, arr B A] A).isNone = true := by decide
+example : (extractTerm [A] (arr A A)).bind (infer [A]) = some (arr A A) := by decide
 
 #guard (extractTerm [] (arr (arr A B) (arr (arr B C) (arr A C)))).isSome
 
