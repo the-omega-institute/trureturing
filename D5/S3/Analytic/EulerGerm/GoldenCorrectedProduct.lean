@@ -4,11 +4,13 @@
    mirror-E: none(waiver:symbolic-uniform-estimate)
    anchors: []
    utility: none
-   digest: Uniform tails and analytic prime products for arbitrary finite corrections of the golden germ. -/
+   digest: Uniform golden tails and analytic corrected prime products of every order. -/
 
 import D5.S3.Analytic.EulerGerm.FiniteIntegerEulerCancellation
 import D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
 import D5.S3.Analytic.EulerGerm.LocalFactorZeroDivisor
+
+/-! Geometric bounds for the actual golden series and its finite Euler corrections. -/
 
 noncomputable section
 
@@ -66,7 +68,6 @@ private theorem geometric_tail (M : ℕ) (p : Nat.Primes) (ε : ℝ) (he : 0 < �
       _ = A * ((p : ℝ) ^ (-ε * Real.sqrt 5)) ^ k := by
         rw [Real.rpow_add hp0, ← Real.rpow_natCast ((p : ℝ) ^ (-ε * Real.sqrt 5)) k,
           ← Real.rpow_mul hp0.le]
-        rfl
       _ ≤ A * q ^ k := by
         apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hp0.le _)
         exact pow_le_pow_left₀ (Real.rpow_nonneg hp0.le _)

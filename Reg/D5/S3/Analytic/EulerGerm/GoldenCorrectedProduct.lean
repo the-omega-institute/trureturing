@@ -1,6 +1,8 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Analytic.EulerGerm.GoldenCorrectedProduct
 import Reg.Support.SingleDependentReadout
+/-! Source observations of the evaluation point and the uniform bound. -/
+
 
 open _root_.D5.S3.Analytic.GoldenEulerBeta
 open _root_.D5.S3.Analytic.EulerGerm.GoldenLocalFactor
@@ -129,7 +131,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     norm_num
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
   obtain ⟨C, hC, _⟩ := hc 2 hcut (by norm_num; nlinarith)
-  norm_num [rejected, realize] at hC
+  change (0 : ℝ) ≤ -1 at hC
+  exact (by norm_num : ¬ (0 : ℝ) ≤ -1) hC
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
