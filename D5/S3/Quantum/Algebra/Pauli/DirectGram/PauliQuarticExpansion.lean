@@ -583,9 +583,9 @@ theorem normCoefficient_eval (D : Quartic.DirectQuarticRaw)
         · subst q
           by_cases hp : p.val.1 = p.val.2
           · norm_num [Quartic.DirectQuarticRaw.normCoefficient,
-              Quartic.pairMultiplicity, hpq, hp]
+              Quartic.pairMultiplicity, hp]
           · norm_num [Quartic.DirectQuarticRaw.normCoefficient,
-              Quartic.pairMultiplicity, hpq, hp]
+              Quartic.pairMultiplicity, hp]
         · simp [Quartic.DirectQuarticRaw.normCoefficient, hpq]
       simp only [coefficientEval, hentry, ite_mul, zero_mul,
         Fintype.sum_ite_eq, Finset.mul_sum, mul_assoc]
