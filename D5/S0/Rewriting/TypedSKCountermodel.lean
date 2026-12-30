@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Rewriting/TypedSKCountermodel
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Rewriting/TypedSKCountermodel.check_sound; instance=D5/S0/Rewriting/TypedSKCountermodel.check
    digest: Finite rooted countermodels independently refute implicational TypedSK goals. -/
 
 import Batteries.Tactic.OpenPrivate
