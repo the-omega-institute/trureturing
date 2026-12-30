@@ -18,7 +18,7 @@ Let the axis count and cutoff be natural numbers. If the cutoff works uniformly 
 
 In the finite-window test, add a zero-weight axis absent from every cover row. The old quota, the row count, and all old membership patterns are preserved. The new axis belongs to the constant absent pattern. That pattern may already occur among the old axes.
 
-The real score and the parity-grid score can both be tested with labels on individual axes. The new axis contributes its label with a minus sign in every row. At its smallest admissible label, the radius modulo two, it decreases both optima by the same amount. Dropping its label from any larger-dimensional assignment gives the reverse bound. The floor gaps agree at every radius. The finite-window criterion then transfers the comparison to the smaller axis count.
+The new axis contributes its label with a minus sign in every row. For real scores, assigning it the smallest admissible label, the radius modulo two, attains the optimum of the lifted cover. For grid scores, add that same label to the aggregate of the always-absent pattern. To go back, subtract that label and clip the aggregate at its old upper bound, which has the required parity. If the pattern was absent before the lift, its old aggregate is zero. Thus the real and grid optima decrease by the same amount, and the floor gaps agree at every radius. The finite-window criterion transfers the comparison to the smaller axis count.
 
 This lets a failed cutoff in any dimension give a lower bound in every larger dimension. The larger dimensions still require their own upper bounds.
 
