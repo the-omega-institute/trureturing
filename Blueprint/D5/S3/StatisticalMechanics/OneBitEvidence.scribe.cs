@@ -33,7 +33,7 @@ internal sealed class OneBitEvidenceDocument : IScribeDocumentDefinition
                 + "denotes ∑ᵢ H(read,1,fun _ => input i). K(read,a,J,input) denotes the "
                 + "label sum above. The functions div, mul and sub denote real division, "
                 + "multiplication and subtraction, with natural numbers converted to reals.")),
-            Describe.Lean(DescribeId.Create("empirical_slack"),
+            Describe.Lean(DescribeId.Create("entropy"),
                 DeclarationHandle.Create(Prefix + "empirical_slack"),
                 H("The entropy gain forced by the minority class"),
                 StatementSource.FromAuthor(Statement()),
