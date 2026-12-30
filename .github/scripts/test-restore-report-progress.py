@@ -687,6 +687,21 @@ class ReportProgressTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid compiler receipt"):
                 units.validate_unit(key, dict(enriched, id=row["id"]), self.mathlib, self.targets)
 
+    def expect_discovery(self, *exchanges, runtime="facts"):
+        pending = list(exchanges)
+
+        def discover(command, *, input):
+            self.assertEqual(command, [runtime, "report-discover-units"])
+            self.assertTrue(pending, command)
+            request, reply = pending.pop(0)
+            data = json.loads(input)
+            self.assertEqual(data, request)
+            self.assertEqual(input, json.dumps(data, separators=(",", ":")).encode())
+            return json.dumps(reply).encode()
+
+        self.enterContext(patch.object(subprocess, "check_output", side_effect=discover))
+        self.addCleanup(self.assertFalse, pending)
+
     def test_unit_write_catalog_and_standard_consumer_read_back(self):
         import report_progress_units as units
         names = {"Demo.Unrelated", "Demo.Local"}
@@ -751,6 +766,13 @@ class ReportProgressTests(unittest.TestCase):
                 self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
                                                       present={row["id"]}, fact_keys={}, planned=plan))
             self.assertEqual(operations, ["put-unit", "get-catalog-base", "report-merge-catalog", "put-catalog"])
+            groups = [[[key, row["id"], sorted(names)]]]
+            self.expect_discovery(
+                ([False, sorted(names | {fallback}), keys, keys, groups, None],
+                 dict(matches=sorted(names), rows=[[0, 0, key]])),
+                ([False, ["Demo.Unrelated"], keys, {**keys, "Demo.Local": digest(b"changed")}, groups, None],
+                 dict(matches=["Demo.Unrelated"], rows=[[0, 0, None]])),
+            )
             with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
                 result = reader.restore(self.root, sorted(names | {fallback}), actions_only=True)
             self.assertEqual(set(result["actions_cache_module_names"]), names | {fallback})
@@ -770,10 +792,40 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(self.requests, [])
             self.assert_present(names | {fallback})
             changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
-            selected, _ = units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed)
-            self.assertEqual(selected, {})
+            self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed),
+                             ({}, {"Demo.Unrelated"}))
             del cache[row["id"]]
             self.assertEqual(units.restore_units(self.root, "bridge", plan, self.modules, names), set())
+
+    def test_discovery_validates_a_stale_unit_after_sibling_checkout(self):
+        import report_progress_units as units
+        name, sibling = "Demo.Root", "Demo.Local"
+        key = digest(b"compiler")
+        row = dict(id=digest(b"unit"), members=[sibling, name], fingerprint=digest(b"reports"),
+                   compiler_receipt=[key, digest(b"archive"), 42])
+        self.unit_rows = {key: row}
+        keys = {n: self.targets[n]["key"] for n in row["members"]}
+        catalog = dict(source=self.source, keys=keys, units={key: dict(row, fingerprint=digest(b"bad"))})
+        request = [False, [name], keys, {name: keys[name]}, [[[key, row["id"], [sibling, name]]]]]
+        changed = digest(b"changed")
+        runtime = "/protected/publisher"
+        self.expect_discovery(
+            ([*request, None], dict(missing=[sibling])),
+            ([*request, {sibling: changed}], dict(matches=[name], rows=[[0, 0, None]])),
+            runtime=runtime,
+        )
+        more = {sibling: {"key": changed}, "Demo.Utility": self.targets["Demo.Utility"]}
+        check = Mock(wraps=self.check_archive)
+        with (patch.dict(os.environ, TRURETURING_REPORT_UNIT_ROW=runtime),
+              patch.object(reader, "_standalone_facts_reader", side_effect=AssertionError),
+              patch.object(reader, "_archive_checks", {runtime: check}.__getitem__),
+              patch.object(units, "read_catalog", return_value=catalog),
+              patch.object(units, "checkout_targets", return_value=({}, more)) as checkout,
+              self.assertRaisesRegex(ValueError, "invalid compiler receipt")):
+            units.discover_units(self.root, "bridge", self.mathlib, {name}, {name: self.targets[name]})
+        checkout.assert_called_once_with(self.root, kind="report", requested=[sibling], restore_only=True,
+                                         scope_roots={sibling})
+        check.assert_called_once()
 
     def test_sparse_catalog_projects_whole_plans_and_keeps_source_pinned_reads_native(self):
         import report_progress_units as units
@@ -833,6 +885,16 @@ class ReportProgressTests(unittest.TestCase):
                                 [self.dev, [[old_key, old_row]]]]],
             request[5], {root: fact, "Demo.Extra": fact}, {overlap_key: [root, "Internal", local]}, [],
         ])
+        recorded = reply["keys"]
+        native = [[extra_key, extra_row["id"], ["Demo.New"]], [fresh_key, fresh_row["id"], [root]]]
+        inherited = [[overlap_key, overlap_row["id"], [local, root]]]
+        pinned_reply = dict(matches=[root], rows=[[0, 1, fresh_key]])
+        self.expect_discovery(
+            ([False, sorted(names), recorded, recorded, [native, inherited], None],
+             dict(matches=[local, root], rows=[[0, 1, fresh_key], [1, 0, overlap_key]])),
+            ([True, sorted(names), recorded, recorded, [native], None], pinned_reply),
+            ([True, [local, root], recorded, recorded, [native], None], pinned_reply),
+        )
         with patch.object(units, "read_catalog", return_value=carried) as read:
             all_rows, matched = units.discover_units(self.root, "bridge", self.mathlib, set(names), changed)
             self.assertEqual(all_rows, {fresh_key: fresh_row, **overlap})
@@ -840,6 +902,7 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, set(names), changed,
                                                   source=self.source), ({fresh_key: fresh_row}, {root}))
             self.assertEqual(read.call_count, 2)
+            read.assert_called_with(self.root, "bridge", self.mathlib, source=self.source)
             # A pinned plan can still restore its exact native unit from older protected bytes.
             pinned, matched = units.discover_units(self.root, "bridge", self.mathlib, {root, local}, changed,
                                                    source=self.source)
