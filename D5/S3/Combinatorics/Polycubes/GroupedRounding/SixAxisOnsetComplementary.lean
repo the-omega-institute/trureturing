@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetComplementary.masks
-   digest: Complementary rows of different parity certify a constant gap of one. -/
+   digest: Two complementary pairs whose representatives have different cardinality parities certify a constant gap of one. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetDisjointGrid
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetComplementary
 
@@ -89,14 +89,7 @@ theorem gap_one_for_all_certificates (c : Certificate) (member : c ∈ certifica
     exact ⟨by exact_mod_cast lo, by exact_mod_cast hi⟩
   · intro U hU
     have h := realRows U hU
-    have casted : ((signedAxisScore U c.realLabels : ℤ) : ℝ) =
-        signedAxisScore U (fun i => (c.realLabels i : ℝ)) := by
-      unfold signedAxisScore
-      push_cast
-      apply sum_congr rfl
-      intro i _
-      by_cases member : i ∈ U <;> simp [member]
-    rw [← casted]
+    rw [← ArbitraryCoverOddPeriod.Score.signed_cast U c.realLabels]
     exact_mod_cast h
 
 

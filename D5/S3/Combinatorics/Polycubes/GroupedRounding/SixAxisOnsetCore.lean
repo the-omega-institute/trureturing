@@ -7,6 +7,7 @@
    digest: Integral translations and stationary bounds certify the odd-radius gap on a residue. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
 import Batteries.Tactic.OpenPrivate
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisStationaryGap
@@ -14,6 +15,7 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisStationaryGap
 open Finset GroupedFillTick IntervalGroupedScore IntervalRowFiber
 open FourAxisOddRadiusOnset RealAxisScores FiniteOddRadiusOnset OddRadiusOneExceptionEventual
 open MembershipParityFill ParityScoreRounding
+open ArbitraryCoverOddPeriod.Score (signed_cast)
 open private compressed_feasible_scores label from D5.S3.Combinatorics.Polycubes.MembershipParityFill
 
 abbrev Row := Finset (Fin 6)
@@ -28,12 +30,6 @@ private theorem affine_score {R : Type*} [CommRing R] (S : Row) (x y : Fin 6 →
   rw [mul_sum, add_assoc, ← sum_add_distrib]
   congr 1
   exact sum_congr rfl (fun _ _ => by ring)
-
-private theorem signed_cast (S : Row) (x : Fin 6 → ℤ) :
-    ((signedAxisScore S x : ℤ) : ℝ) = signedAxisScore S (fun i => (x i : ℝ)) := by
-  unfold signedAxisScore
-  push_cast
-  rfl
 
 private theorem raw_score {R : Type*} [CommRing R] (S : Row) (x : Fin 6 → R) :
     signedAxisScore S (fun i => 1 + 2 * x i) = 2 * normalizedRow S x - 6 := by

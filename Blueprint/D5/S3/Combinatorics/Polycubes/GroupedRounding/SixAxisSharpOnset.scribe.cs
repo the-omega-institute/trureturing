@@ -21,13 +21,14 @@ internal sealed class SixAxisSharpOnsetDocument : IScribeDocumentDefinition
                         "exact cover. At each odd radius r, the physical error is the rounded-down " +
                         "relaxed time minus the least attainable tick. The errors at radii r and " +
                         "r + 120 agree for every such rectangle and every odd r at least c " +
-                        "exactly when the natural cutoff c is at least six. The first odd radius " +
-                        "in this range is seven.")),
+                        "exactly when the natural cutoff c is at least six. The smallest such " +
+                        "cutoff is six, so the least uniform odd starting radius is seven.")),
                     Paragraph(Text("Remove redundant rows and put the threshold weights in " +
                         "nonincreasing order. Their minimal winning masks lie in the finite " +
-                        "inventory of upsets for prefix dominance. Disjoint rows, complementary " +
-                        "rows of different parity, and binary translation directions handle three " +
-                        "classes of covers. For the other covers, an integral translation on " +
+                        "inventory of upsets for prefix dominance. The proof uses disjoint rows, " +
+                        "two complementary pairs whose representatives have different cardinality " +
+                        "parities, and binary translation directions. For the remaining covers, " +
+                        "an integral translation on " +
                         "the half-radius index preserves the real and grid score brackets on " +
                         "each residue. The translation length divides 60, so the brackets give " +
                         "step 120 in the radius. Each nonempty minimal cover in the inventory " +
@@ -38,7 +39,6 @@ internal sealed class SixAxisSharpOnsetDocument : IScribeDocumentDefinition
                         "a failing comparison."))),
                 DescribeRole.Theorem)),
         [
-            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SixAxisExactPeriod")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SixAxisCutoffSix")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SixAxisCutoffFiveRefutation")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "FiniteOddRadiusOnset"))

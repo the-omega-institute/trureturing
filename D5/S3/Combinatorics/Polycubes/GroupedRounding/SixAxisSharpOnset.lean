@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.coveredMasks; result=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff
    digest: For six bilateral axes, radius seven is the first uniform odd starting radius for step 120. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetDisjointPairs
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetComplementary
@@ -253,7 +253,7 @@ private theorem all_batches (i : Fin 25) : Batch i.val := by
 private theorem inventory_eq : inventoryMasks = routedMasks :=
   equal_chunks 48 25 _ _ inventory_tail routed_tail (fun i hi => all_batches ⟨i, hi⟩)
 
-theorem mask_covered (family : List ℕ) (member : family ∈ certificateData)
+private theorem mask_covered (family : List ℕ) (member : family ∈ certificateData)
     (notEmpty : minimalRows family ≠ []) : minimalRows family ∈ coveredMasks := by
   have original : minimalRows family ∈ inventoryMasks := by
     apply List.mem_filter.mpr
@@ -293,7 +293,7 @@ private theorem covered : CertifiedMasks coveredMasks :=
       SixAxisOnsetBinary.certifiedMasks)
     SixAxisResidueCertificate.certifiedMasks
 
-theorem authoritative_inventory (family : List ℕ) (member : family ∈ certificateData)
+private theorem authoritative_inventory (family : List ℕ) (member : family ∈ certificateData)
     (inhabited : ((minimalRows family).map decode).toFinset.Nonempty) :
     HasStep120 ((minimalRows family).map decode).toFinset := by
   have notEmpty : minimalRows family ≠ [] := by
@@ -319,7 +319,7 @@ open OddRadiusOneExceptionCutoffLowerBound ConvexFillRate CooperativeFillTime
 open private cover order listed complete threshold gap_five score_real_upper
   from D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffFiveRefutation
 
-theorem gap_at_125 : floorGap cover order 125 = 0 := by
+private theorem gap_at_125 : floorGap cover order 125 = 0 := by
   let labels : Fin 6 → ℤ := ![7, 3, 3, 3, 1, 1]
   have attainable : achieves (groupedBest cover 125 order) 0 := by
     apply grouped_grid_score_of_axis_labels cover 125 order complete.surjective 0 labels
@@ -339,7 +339,7 @@ theorem gap_at_125 : floorGap cover order 125 = 0 := by
     exact ⟨by simpa only [zero, Int.cast_zero] using real_feasible, fun z hz => score_real_upper 125 z hz⟩
   simp [floorGap, optimum.csSup_eq, read, zero]
 
-theorem reachable_counterexample_at_radius_five :
+private theorem reachable_counterexample_at_radius_five :
     ∃ (d : ℕ) (L R : Fin d → ℕ) (D : ℕ) (e : Fin 6 ≃ Axis L R) (first next : ℕ),
       (feasibleVectors L R D).Nonempty ∧ 6 ≤ D ∧ ExactCover L R D e cover ∧
       Function.Surjective order ∧
