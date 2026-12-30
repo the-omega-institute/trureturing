@@ -8,8 +8,8 @@
 import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.AxisScoreBounds
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
 
 /-! Eventual odd-radius periods obtained from a rational optimal direction. -/
 
@@ -278,13 +278,16 @@ private theorem real_score_upper {k m : ℕ} (M : Finset (Finset (Fin k)))
 
 
 
-theorem floor_gap_eventual_odd_period {k m : ℕ}
+private theorem floor_gap_eventual_odd_period_of_witness {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
-    (complete : Function.Surjective rows) :
-    ∃ q : ℕ, 0 < q ∧ ∃ K : ℕ, ∀ n ≥ K,
-      floorGap M rows (2*(n+q)+1) = floorGap M rows (2*n+1) := by
-  obtain ⟨q, qPos, s, u, _, box, rowBound, upper⟩ :=
-    row_cone_witness M ⟨(rows 0).val, (rows 0).property⟩
+    (complete : Function.Surjective rows)
+    (q : ℕ) (qPos : 0 < q) (s : ℤ) (u : Fin k → ℤ)
+    (box : ∀ i, 0 ≤ u i ∧ u i ≤ (q : ℤ))
+    (rowBound : ∀ S ∈ M, s ≤ signedAxisScore S u)
+    (upper : ∀ (n : ℕ) (y : Fin k → ℝ) (z : ℝ),
+      (∀ i, 0 ≤ y i ∧ y i ≤ (n : ℝ)) → (∀ S ∈ M, z ≤ signedAxisScore S y) →
+      (q : ℝ) * z ≤ n * (s : ℝ)) :
+    ∃ K : ℕ, ∀ n ≥ K, floorGap M rows (2 * (n + q) + 1) = floorGap M rows (2 * n + 1) := by
   let realValue (n : ℕ) := sSup (realScores M (2*n+1) rows)
   let gridValue (n : ℕ) := (groupedBest M (2*n+1) rows).getD 0
   let realShifted (n : ℕ) := ⌊realValue n⌋ - (k : ℤ)
@@ -321,7 +324,7 @@ theorem floor_gap_eventual_odd_period {k m : ℕ}
     omega
   obtain ⟨Kr, nextR⟩ := eventual_integer_increment realShifted q (2*s) qPos realUpper realAdvance
   obtain ⟨Kg, nextG⟩ := eventual_integer_increment gridShifted q (2*s) qPos gridUpper gridAdvance
-  refine ⟨q, qPos, max Kr Kg, fun n hn => ?_⟩
+  refine ⟨max Kr Kg, fun n hn => ?_⟩
   have score (p : ℕ) : floorGap M rows (2*p+1) = (realShifted p - gridShifted p)/2 := by
     change ⌊(realValue p - (gridValue p : ℝ)) / (2 : ℝ)⌋ = _
     rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Int.floor_div_natCast,
@@ -335,10 +338,22 @@ theorem floor_gap_eventual_odd_period {k m : ℕ}
 
 
 
+theorem floor_gap_eventual_odd_period {k m : ℕ}
+    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
+    (complete : Function.Surjective rows) :
+    ∃ q : ℕ, 0 < q ∧ ∃ K : ℕ, ∀ n ≥ K,
+      floorGap M rows (2*(n+q)+1) = floorGap M rows (2*n+1) := by
+  obtain ⟨q, qPos, s, u, _, box, rowBound, upper⟩ :=
+    row_cone_witness M ⟨(rows 0).val, (rows 0).property⟩
+  exact ⟨q, qPos, floor_gap_eventual_odd_period_of_witness
+    M rows complete q qPos s u box rowBound upper⟩
+
+
 namespace Score
 
 export ArbitraryCoverOddPeriod (rowCoefficients signed_add signed_smul signed_cast
-  real_score_upper real_score_shift grid_score_exists real_interval_scores grid_score_shift)
+  real_score_upper real_score_shift grid_score_exists real_interval_scores grid_score_shift
+  floor_gap_eventual_odd_period_of_witness)
 
 end Score
 
