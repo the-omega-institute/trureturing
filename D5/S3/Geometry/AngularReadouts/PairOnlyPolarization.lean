@@ -144,43 +144,42 @@ private theorem magnitude_sum {n : ℕ} {x : Fin n → ℝ} (hx : UnitVector x) 
     ∑ i, |x i| ^ 2 = 1 := by simpa only [sq_abs] using (show ∑ i, x i ^ 2 = 1 from hx)
 
 private theorem anchor_sum_bound {n : ℕ} {t : ℝ} {a : Fin n → ℝ}
-    (hn : 2 ≤ n) (ht : ((n : ℝ)-1) * cutoff t ^ 2 ≤ 1)
-    (ha : ∀ k, 0 ≤ a k) (hunit : ∑ k, a k^2 = 1)
+    (hn : 2 ≤ n) (ht : 2*((n : ℝ)-1)*t ≤ 1)
+    (ha : ∀ k, 0 ≤ a k) (hunit : UnitVector a)
     {i : Fin n} (hmax : ∀ k, a k ≤ a i) (j : Fin n) :
     cutoff t ≤ a i + a j ∧ (0 < a j → cutoff t < a i + a j) := by
-  have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn1 : ((n-1 : ℕ) : ℝ) = (n : ℝ)-1 := by rw [Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_one]
-  have hbound : ∑ k ∈ Finset.univ.erase j, a k^2 ≤ ((n : ℝ)-1) * a i^2 := by
-    calc
-      _ ≤ ∑ _k ∈ Finset.univ.erase j, a i^2 :=
-        Finset.sum_le_sum (fun k _ => (sq_le_sq₀ (ha k) (ha i)).2 (hmax k))
-      _ = _ := by simp [nsmul_eq_mul, hn1]
-  have he := Finset.sum_erase_add (s := Finset.univ) (f := fun k => a k^2)
-    (Finset.mem_univ j)
-  rw [hunit] at he
   have hAi : 0 < a i := by
     by_contra! hh
     have hn0 : ∀ k, a k = 0 := fun k => le_antisymm ((hmax k).trans hh) (ha k)
-    simp [hn0] at hunit
-  have hsum : 1 ≤ ((n : ℝ)-1) * a i^2 + a j^2 := by linarith
-  have hmore : ((n : ℝ)-1) * a i^2 + a j^2 ≤
-      ((n : ℝ)-1) * (a i + a j)^2 := by
-    have hh := mul_nonneg (show 0 ≤ (n : ℝ)-2 by linarith) (sq_nonneg (a j))
-    have hcross := mul_nonneg (show 0 ≤ (n : ℝ)-1 by linarith)
-      (mul_nonneg (ha i) (ha j))
-    nlinarith only [hh, hcross]
-  have hK : 0 < (n : ℝ)-1 := by linarith
-  refine ⟨(sq_le_sq₀ (cutoff_nonneg t) (add_nonneg (ha i) (ha j))).1
-    (le_of_mul_le_mul_left (ht.trans (hsum.trans hmore)) hK), fun hj => ?_⟩
-  have hh := mul_nonneg (show 0 ≤ (n : ℝ)-2 by linarith) (sq_nonneg (a j))
-  have hcross := mul_pos hK (mul_pos hAi hj)
-  have hmore' : ((n : ℝ)-1) * a i^2 + a j^2 <
-      ((n : ℝ)-1) * (a i + a j)^2 := by nlinarith only [hh, hcross]
-  exact (sq_lt_sq₀ (cutoff_nonneg t) (add_nonneg (ha i) (ha j))).1
-    (lt_of_mul_lt_mul_left (ht.trans_lt (hsum.trans_lt hmore')) hK.le)
+    simp [UnitVector, hn0] at hunit
+  have strict (hj : 0 < a j) : cutoff t < a i + a j := by
+    have hvis := anchor_visible hn ht hunit hAi
+      (fun k => (sq_le_sq₀ (ha k) (ha i)).2 (hmax k)) (ne_of_gt hj)
+    rw [abs_of_nonneg (ha j)] at hvis
+    apply (sq_lt_sq₀ (cutoff_nonneg t) (add_nonneg (ha i) (ha j))).1
+    rw [cutoff_sq, max_lt_iff]
+    exact ⟨by positivity, hvis⟩
+  refine ⟨?_, strict⟩
+  by_cases hj : 0 < a j
+  · exact (strict hj).le
+  have hj0 := le_antisymm (le_of_not_gt hj) (ha j)
+  rw [hj0, add_zero]
+  have hjmem := Finset.mem_univ j
+  have he := Finset.sum_erase_add (s := Finset.univ) (f := fun k => a k^2) hjmem
+  change ∑ k, a k^2 = 1 at hunit
+  rw [hunit, hj0, zero_pow (by decide : (2:ℕ) ≠ 0), add_zero] at he
+  have hbound : 1 ≤ ((n : ℝ)-1) * a i^2 := by
+    calc
+      1 = ∑ k ∈ Finset.univ.erase j, a k^2 := he.symm
+      _ ≤ ∑ _k ∈ Finset.univ.erase j, a i^2 :=
+        Finset.sum_le_sum (fun k _ => (sq_le_sq₀ (ha k) (ha i)).2 (hmax k))
+      _ = _ := by simp [nsmul_eq_mul, Nat.cast_sub (show 1 ≤ n by omega)]
+  have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  exact (sq_le_sq₀ (cutoff_nonneg t) (ha i)).1
+    (le_of_mul_le_mul_left ((cutoff_budget ht).trans hbound) (by linarith))
 
 private theorem shared_maximum {n : ℕ} {t : ℝ} {a b : Fin n → ℝ}
-    (hn : 3 ≤ n) (ht : ((n : ℝ)-1) * cutoff t ^ 2 ≤ 1)
+    (hn : 3 ≤ n) (ht : 2*((n : ℝ)-1)*t ≤ 1)
     (hb : ∀ k, 0 ≤ b k) (hunit : ∑ k, b k^2 = 1)
     (hp : ∀ i j, i ≠ j → max (cutoff t) (a i+a j) = max (cutoff t) (b i+b j))
     {i : Fin n} (hmx : ∀ k, a k ≤ a i) : ∀ k, b k ≤ b i := by
@@ -212,7 +211,7 @@ private theorem shared_maximum {n : ℕ} {t : ℝ} {a b : Fin n → ℝ}
     have hI := (sq_lt_sq₀ (hb i) (hb j)).2 hji
     have hN : (3 : ℝ) ≤ n := by exact_mod_cast hn
     have hL := mul_nonneg (show 0 ≤ (n : ℝ)-3 by linarith) (sq_nonneg (cutoff t))
-    nlinarith only [hall, hI, hJ, ht, hL]
+    nlinarith only [hall, hI, hJ, cutoff_budget ht, hL]
   obtain ⟨l, hli, hlj, hl⟩ := hthird
   have hlt : max (cutoff t) (b i+b l) < max (cutoff t) (b j+b l) := by
     rw [max_eq_right hl.le, max_lt_iff]
@@ -339,12 +338,12 @@ private theorem pair_magnitudes {n : ℕ} {t : ℝ} {x y : Fin n → ℝ} (hn : 
   have hb := cutoff_budget ht
   have hp (j k : Fin n) (h : j ≠ k) :
       max (cutoff t) (a j+a k) = max (cutoff t) (b j+b k) := (pair_profile (hr j k h).1 (hr j k h).2).1
-  have hmy := shared_maximum hn hb (fun j => abs_nonneg (y j))
+  have hmy := shared_maximum hn ht (fun j => abs_nonneg (y j))
     (magnitude_sum hy) hp hmx
   have hs (j : Fin n) (hj : j ≠ i) : a i+a j = b i+b j :=
-    max_cancel ((anchor_sum_bound (by omega) hb (fun k => abs_nonneg (x k))
+    max_cancel ((anchor_sum_bound (by omega) ht (fun k => abs_nonneg (x k))
       (magnitude_sum hx) hmx j).1)
-      ((anchor_sum_bound (by omega) hb (fun k => abs_nonneg (y k))
+      ((anchor_sum_bound (by omega) ht (fun k => abs_nonneg (y k))
         (magnitude_sum hy) hmy j).1) (hp i j hj.symm)
   have hd (j : Fin n) (hj : j ≠ i) :
       max (cutoff t) (a i-a j) = max (cutoff t) (b i-b j) := by
@@ -406,67 +405,6 @@ private theorem sq_of_abs_eq {a b : ℝ} (h : |a| = |b|) : a^2 = b^2 := by
   have hs : |a|^2 = |b|^2 := congrArg (fun w : ℝ => w^2) h
   rwa [sq_abs, sq_abs] at hs
 
-private theorem axis_maximum {n : ℕ} {t : ℝ} {x y : Fin n → ℝ}
-    (hn : 2 ≤ n) (hb : 2*((n : ℝ)-1)*t ≤ 1)
-    (hx : UnitVector x) (hy : UnitVector y)
-    (hra : ∀ i, clip t (x i^2) = clip t (y i^2)) :
-    ∃ i, (∀ j, |x j| ≤ |x i|) ∧ (∀ j, |y j| ≤ |y i|) ∧ |x i| = |y i| := by
-  let z : Fin n := ⟨0, by omega⟩
-  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun j => |x j|)
-    ⟨z, Finset.mem_univ _⟩
-  simp only [Finset.mem_univ, true_implies] at hi
-  have he (j : Fin n) : max t (x j^2) = max t (y j^2) := by
-    rw [← clip_add t (x j^2), ← clip_add t (y j^2), hra j]
-  refine ⟨i, hi, ?_⟩
-  by_cases hv : t < x i^2
-  · have hvi : x i^2 = y i^2 := by
-      have h := he i
-      rw [max_eq_right hv.le] at h
-      have hty : t < y i^2 := by
-        by_contra! hn
-        rw [max_eq_left hn] at h
-        linarith
-      rwa [max_eq_right hty.le] at h
-    have hyi : ∀ j, (y j)^2 ≤ (y i)^2 := by
-      intro j
-      have hxj : x j^2 ≤ x i^2 := by
-        simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg (x j)) (abs_nonneg (x i))).2 (hi j)
-      calc
-        y j^2 ≤ max t (y j^2) := le_max_right _ _
-        _ = max t (x j^2) := (he j).symm
-        _ ≤ x i^2 := max_le hv.le hxj
-        _ = y i^2 := hvi
-    exact ⟨fun j => (sq_le_sq₀ (abs_nonneg (y j)) (abs_nonneg (y i))).1
-        (by simpa only [sq_abs] using hyi j),
-      (sq_eq_sq₀ (abs_nonneg (x i)) (abs_nonneg (y i))).1
-        (by simpa only [sq_abs] using hvi)⟩
-  · have htx (j : Fin n) : x j^2 ≤ t := by
-      have hh := (sq_le_sq₀ (abs_nonneg (x j)) (abs_nonneg (x i))).2 (hi j)
-      rw [sq_abs, sq_abs] at hh
-      exact hh.trans (le_of_not_gt hv)
-    have hty (j : Fin n) : y j^2 ≤ t := by
-      have e := he j
-      rw [max_eq_left (htx j)] at e
-      exact (le_max_right t (y j^2)).trans e.symm.le
-    have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    have ht₀ : 0 ≤ t := (sq_nonneg _).trans (htx i)
-    have cap : (n : ℝ)*t ≤ 1 := by
-      have hh := mul_nonneg (show 0 ≤ (n : ℝ)-2 by linarith) ht₀
-      nlinarith only [hb, hh]
-    have tight (u : Fin n → ℝ) (hu : UnitVector u) (h : ∀ j, u j^2 ≤ t)
-        (j : Fin n) : u j^2 = t := by
-      apply le_antisymm (h j)
-      by_contra! hlt
-      have hsum : ∑ k, u k^2 < ∑ _k : Fin n, t :=
-        Finset.sum_lt_sum (fun k _ => h k) ⟨j, Finset.mem_univ j, hlt⟩
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-      change ∑ k, u k^2 = 1 at hu
-      linarith
-    exact ⟨fun j => (sq_le_sq₀ (abs_nonneg (y j)) (abs_nonneg (y i))).1
-        (by simp only [sq_abs, tight y hy hty, le_rfl]),
-      (sq_eq_sq₀ (abs_nonneg (x i)) (abs_nonneg (y i))).1
-        (by simp only [sq_abs, tight x hx htx, tight y hy hty])⟩
-
 private theorem except_product {t a b c d : ℝ} (label : Bool)
     (ha : |a| = |c|) (hb : |b| = |d|) (hv : cutoff t < |a|+|b|)
     (hre : (if label then clip t ((a+b)^2/2) else clip t ((a-b)^2/2)) =
@@ -523,12 +461,17 @@ private theorem fill_missing {n : ℕ} {t : ℝ} {p q : Fin n} {label : Bool}
     {x y : Fin n → ℝ} (hn : 2 ≤ n) (ht : 2*((n : ℝ)-1)*t ≤ 1)
     (hx : UnitVector x) (hy : UnitVector y) (hr : SameExcept t p q label x y) :
     SameReadout t x y := by
-  obtain ⟨i, himx, himy, hie⟩ := axis_maximum hn ht hx hy hr.1
+  obtain ⟨i, hip, hie, hmx, hmy⟩ := axis_center hn ht hx hy hr.1
+  have himx (j : Fin n) : |x j| ≤ |x i| :=
+    (sq_le_sq₀ (abs_nonneg (x j)) (abs_nonneg (x i))).1 (by simpa only [sq_abs] using hmx j)
+  have himy (j : Fin n) : |y j| ≤ |y i| :=
+    (sq_le_sq₀ (abs_nonneg (y j)) (abs_nonneg (y i))).1 (by simpa only [sq_abs] using hmy j)
+  have haie : |x i| = |y i| :=
+    (sq_eq_sq₀ (abs_nonneg (x i)) (abs_nonneg (y i))).1 (by simpa only [sq_abs] using hie)
   have hunitx := magnitude_sum hx
   have hunity := magnitude_sum hy
-  have hb := cutoff_budget ht
   have hvis (j : Fin n) :=
-    anchor_sum_bound hn hb (fun k => abs_nonneg (x k)) hunitx himx j
+    anchor_sum_bound hn ht (fun k => abs_nonneg (x k)) hunitx himx j
   have hnorm (j : Fin n) (hij : i ≠ j) (hpair : ¬ onPair p q i j) : |x j| = |y j| := by
     have hrp := hr.2 i j hij true (fun h => hpair h.1)
     have hrm := hr.2 i j hij false (fun h => hpair h.1)
@@ -537,11 +480,11 @@ private theorem fill_missing {n : ℕ} {t : ℝ} {p q : Fin n} {label : Bool}
       have hrm' : clip t ((x i-x j)^2/2) = clip t ((y i-y j)^2/2) := hrm
       exact (pair_profile hrp' hrm').1
     have he := max_cancel (hvis j).1
-      (anchor_sum_bound hn hb (fun k => abs_nonneg (y k)) hunity himy j).1 hp
+      (anchor_sum_bound hn ht (fun k => abs_nonneg (y k)) hunity himy j).1 hp
     linarith
   have hall (j : Fin n) : |x j| = |y j| := by
     by_cases hj : j = i
-    · simpa [hj] using hie
+    · simpa [hj] using haie
     by_cases hpair : onPair p q i j
     · have heq : ∑ k ∈ Finset.univ.erase j, |x k|^2 =
           ∑ k ∈ Finset.univ.erase j, |y k|^2 := by
@@ -550,7 +493,7 @@ private theorem fill_missing {n : ℕ} {t : ℝ} {p q : Fin n} {label : Bool}
         have hkj := (Finset.mem_erase.mp hk).1
         congr 1
         by_cases hki : k = i
-        · simpa [hki] using hie
+        · simpa [hki] using haie
         apply hnorm k (Ne.symm hki)
         unfold onPair at hpair ⊢
         rintro (⟨h₁,h₂⟩ | ⟨h₁,h₂⟩) <;> rcases hpair with ⟨h₃,h₄⟩ | ⟨h₃,h₄⟩
@@ -566,27 +509,22 @@ private theorem fill_missing {n : ℕ} {t : ℝ} {p q : Fin n} {label : Bool}
       rw [hunity] at he₂
       exact (sq_eq_sq₀ (abs_nonneg _) (abs_nonneg _)).1 (by linarith)
     · exact hnorm j (Ne.symm hj) hpair
-  have hai : x i^2 = y i^2 := sq_of_abs_eq hie
-  have hnz : x i ≠ 0 := by
-    intro h
-    have hx0 (j : Fin n) : |x j| = 0 :=
-      le_antisymm (by simpa [h] using himx j) (abs_nonneg _)
-    simp [hx0] at hunitx
+  have hnz : x i ≠ 0 := fun h => by simp [h] at hip
   have hprod (j : Fin n) : x i*x j = y i*y j := by
     by_cases hji : j = i
     · subst j
-      nlinarith only [hai]
+      nlinarith only [hie]
     by_cases hxj : x j = 0
     · have hyj : y j = 0 := abs_eq_zero.mp (by simpa [hxj] using (hall j).symm)
       simp [hxj, hyj]
-    exact except_product (!label) hie (hall j)
+    exact except_product (!label) haie (hall j)
       ((hvis j).2 (abs_pos.mpr hxj))
       (hr.2 i j (Ne.symm hji) (!label) (fun h => Bool.not_ne_self label h.2))
   refine ⟨hr.1, fun j k _ => ?_⟩
   have hJK : x j*x k = y j*y k := by
     have e := congrArg₂ (· * ·) (hprod j) (hprod k)
     have he : x i^2 * (x j*x k) = y i^2 * (y j*y k) := by nlinarith only [e]
-    rw [← hai] at he
+    rw [← hie] at he
     exact mul_left_cancel₀ (pow_ne_zero _ hnz) he
   have hs (j : Fin n) : x j^2 = y j^2 := sq_of_abs_eq (hall j)
   exact ⟨congrArg (clip t) (by nlinarith only [hs j, hs k, hJK]),
