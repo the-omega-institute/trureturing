@@ -4,6 +4,8 @@ import D5.S3.Quantum.Algebra.Pauli.DirectGram.IntegerResidualGenerated.H4
 
 namespace PauliDirectGramDraft.FiniteResidualCertificates
 
+local instance : NeZero IntegerResidualGenerated.H4.dimension := ⟨by decide⟩
+
 /- Actual row indices 0 through 2; all j are quantified. -/
 
 theorem H4_entry_i000 :
