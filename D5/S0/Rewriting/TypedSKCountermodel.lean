@@ -298,13 +298,15 @@ private theorem numberedAtoms_iff (u : List Ty) (table : List Entry) (ws : List 
     cases t with
     | arr a b => cases entry
     | atom k =>
-      split at entry
-      next marked =>
+      change (if marked table (ws.get i, atom k) then some (i.val, k) else none) = _ at entry
+      by_cases found : marked table (ws.get i, atom k) = true
+      · rw [if_pos found] at entry
         obtain ⟨iw, kn⟩ := Prod.mk.inj (Option.some.inj entry)
         subst w
         subst n
-        exact ⟨i.isLt, mem, marked_iff.mp marked⟩
-      next => cases entry
+        exact ⟨i.isLt, mem, marked_iff.mp found⟩
+      · rw [if_neg found] at entry
+        cases entry
   · rintro ⟨hw, mem, found⟩
     exact ⟨⟨w, hw⟩, atom n, mem, by simp [marked_iff.mpr found]⟩
 
@@ -323,15 +325,17 @@ private theorem edge_iff {u r : List Ty} {table : List Entry} {w v : Nat} :
     (canonical u r table).edge w v = true ↔
       ∃ (hw : w < (cone u r).length) (hv : v < (cone u r).length),
         (coneWorld u r w hw).val ⊆ (coneWorld u r v hv).val := by
-  simp only [Model.edge, canonical, decide_eq_true_eq]
-  exact numberedEdges_iff _ _ _
+  have membership : (canonical u r table).edge w v = true ↔
+      (w, v) ∈ numberedEdges (cone u r) := ⟨of_decide_eq_true, decide_eq_true⟩
+  exact membership.trans (numberedEdges_iff _ _ _)
 
 private theorem atom_iff {u r : List Ty} {table : List Entry} {w n : Nat} :
     (canonical u r table).value w n = true ↔
       ∃ hw : w < (cone u r).length, atom n ∈ u ∧
         Marked table ((coneWorld u r w hw).val, atom n) := by
-  simp only [Model.value, canonical, decide_eq_true_eq]
-  exact numberedAtoms_iff _ _ _ _ _
+  have membership : (canonical u r table).value w n = true ↔
+      (w, n) ∈ numberedAtoms u table (cone u r) := ⟨of_decide_eq_true, decide_eq_true⟩
+  exact membership.trans (numberedAtoms_iff _ _ _ _ _)
 
 private theorem canonical_frame {u r : List Ty} {table : List Entry}
     (unique : u.Nodup) (hr : r ∈ contexts u) (hc : ClosedUnderChildren u)
@@ -348,6 +352,7 @@ private theorem canonical_frame {u r : List Ty} {table : List Entry}
   · intro w hw
     apply edge_iff.mpr
     refine ⟨rlt, hw, ?_⟩
+    change (coneWorld u r ((cone u r).idxOf r) rlt).val ⊆ (coneWorld u r w hw).val
     rw [rvalue]
     exact (mem_cone.mp (List.getElem_mem hw)).2
   · intro w hw
@@ -411,7 +416,7 @@ private theorem canonical_ok (Γ : List Ty) (a : Ty) (no : search Γ a = false) 
   have rlt := root_inside ru
   have eq : coneWorld u r ((cone u r).idxOf r) rlt = (⟨r, ru⟩ : World u) :=
     Subtype.ext (List.getElem_idxOf rlt)
-  have hc := formulas_closed Γ a
+  have hc : ClosedUnderChildren u := fun {_ _} h => formulas_closed Γ a h
   obtain ⟨sound, closed⟩ := trace_correct Γ a
   have unique : u.Nodup := eraseDups_nodup _
   apply (check_ok Γ a (canonical u r table)).mpr
@@ -457,7 +462,7 @@ private def two : Model := ⟨2, 0, [(0, 0), (0, 1), (1, 1)], [(1, 0)]⟩
 
 example : check [] A one = .ok () := rfl
 example : check [] peirce two = .ok () := rfl
-example : check [] peirce {two with edges := [(0, 1), (1, 1)]} = .error .reflexivity := rfl
+example : check [] peirce {two with edges := [(0, 0), (0, 1)]} = .error .reflexivity := rfl
 example : check [] peirce {two with edges := [(0, 0), (1, 1)]} = .error .rootReach := rfl
 example : check [] peirce {two with trueAtoms := [(0, 0)]} = .error .persistence := rfl
 example : check [A] peirce two = .error .assumption := rfl
