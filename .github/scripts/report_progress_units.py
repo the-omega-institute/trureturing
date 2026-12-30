@@ -2,7 +2,7 @@
 
 from graphlib import TopologicalSorter
 from inspect import signature
-from itertools import batched, chain
+from itertools import batched
 import json
 import os
 from pathlib import Path
@@ -431,46 +431,32 @@ def validate_unit(key, unit, mathlib, bound):
 
 
 def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys, planned, *, upgrades=None):
-    """Retain a whole live unit only while it adds raw or current fact coverage."""
-    native = dict(units)
-    keys = {n: targets[n]["key"] for row in units.values() for n in row["members"]}
-    catalog = dict(schema=CATALOG_SCHEMA, source=source, mathlib=mathlib, units=native, keys=keys)
-    if not previous and not upgrades:
-        return catalog
-    live = [row for row in units.values() if row["id"] in present]
-    covered = {n for row in live for n in row["members"]}
-    covered_facts = {n for row in live for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
-    inherited = []
-    previous_keys = previous["keys"] if previous else {}
-    old = {n: {"key": val} for n, val in previous_keys.items()}
-    carried = ((origin, rows, old) for origin, rows in catalog_groups(previous)) if previous else ()
-    confirmed = ((origin, rows, targets) for origin, rows in (upgrades or {}).items())
-    for origin, rows, bound in chain(confirmed, carried):
-        retained = {}
-        for key, row in rows.items():
-            names = row["members"]
-            if row["id"] not in present or any(n not in targets or targets[n].get("key") != bound[n]["key"] for n in names):
-                continue
-            facts = {n for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
-            if covered.issuperset(names) and facts <= covered_facts:
-                continue
-            validate_unit(key, row, mathlib, bound)
-            covered.update(names)
-            covered_facts.update(facts)
-            keys.update((n, bound[n]["key"]) for n in names)
-            # A partial receipt view can omit a current planned unit. Reconstitute
-            # its official row only when the pinned plan still owns these members.
-            plan = planned.get(key)
-            if (origin == source and key not in native and plan is not None
-                    and set(names) == {n for n in plan["members"] if "report_inputs" in targets[n]}):
-                native[key] = row
-            elif native.get(key) != row or origin != source:
-                retained[key] = row
-        if retained:
-            inherited.append([origin, retained])
-    if inherited:
-        catalog["inherited"] = inherited
-    return catalog
+    """Pass ordered rows and their complete compiler plans to the pinned publisher."""
+    from restore_report_progress import _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_ROW") or _standalone_facts_reader()
+    prior = [(origin, list(rows.items())) for origin, rows in catalog_groups(previous)] if previous else []
+    confirmed = [(origin, list(rows.items())) for origin, rows in (upgrades or {}).items()]
+
+    # Include every sibling of a referenced plan, even if the catalog omits it.
+    # The publisher alone decides which rows are live and who owns them.
+    names = {n for row in units.values() for n in row["members"]}
+    plans = {}
+    for _, rows in confirmed + prior:
+        for key, row in rows:
+            names.update(row["members"])
+            # Forward even a fact outside the recorded members. Dropping it
+            # could hide a malformed identity from the publisher.
+            if isinstance(row.get("facts"), dict):
+                names.update(row["facts"])
+            if key in planned:
+                plans[key] = planned[key]["members"]
+                names.update(plans[key])
+    inputs = {n: [targets[n].get("key"), "report_inputs" in targets[n]] for n in names if n in targets}
+    facts = {n: fact_keys[n] for n in names if n in fact_keys}
+    request = [source, mathlib, list(units.items()), inputs, [previous["keys"], prior] if previous else None,
+               list(present), facts, plans, confirmed]
+    return json.loads(subprocess.check_output([runtime, "report-merge-catalog"],
+                                              input=json.dumps(request, separators=(",", ":")).encode()))
 
 
 def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, planned, state=None, upgrades=None):
