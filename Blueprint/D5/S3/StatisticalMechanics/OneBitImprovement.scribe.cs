@@ -69,7 +69,7 @@ internal sealed class OneBitImprovementDocument : IScribeDocumentDefinition
         var q = F.Id("q");
         var goal = new Formula.Apply(F.Id("singletonImprovement"), [d, p, q]);
         var body = Implies(Le(D(2), d),
-            Implies(Lt(D(0), p), Implies(Lt(D(0), q), new Formula.Not(Parenthesized(goal)))));
+            Implies(Lt(D(0), p), Implies(Lt(D(0), q), new Formula.Not(goal))));
         return Disp(All("d", All("p", All("q", body))));
     }
 
