@@ -4,6 +4,34 @@ import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.Common
 have not run for this overlay. -/
 
 namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.First066Data
+
+/-- Reconstruct an optional signed location from its two scalar queries.
+No equality decision procedure on SignedLocation is required. -/
+theorem row_location_query_of_projections (q : Option SignedLocation)
+    (i : Nat) (sg : Int)
+    (hi : q.map SignedLocation.localIndex = some i)
+    (hs : q.map SignedLocation.sign = some sg) : q = some ⟨i,sg⟩ := by
+  cases q with
+  | none => cases hi
+  | some v =>
+    cases v with
+    | mk j t =>
+      have hj : j = i := Option.some.inj hi
+      have ht : t = sg := Option.some.inj hs
+      cases hj
+      cases ht
+      rfl
+
+/-- Keep the exact optional list lookup and total array default semantics;
+decide only its Nat and Int projections at concrete applications. -/
+theorem row_location_entry_of_projection_queries
+    (xs : Array SignedLocation) (n i : Nat) (sg : Int)
+    (hi : (xs.toList[n]?).map SignedLocation.localIndex = some i)
+    (hs : (xs.toList[n]?).map SignedLocation.sign = some sg) :
+    xs[n]! = ⟨i,sg⟩ := by
+  apply row_array_entry_of_list_query
+  exact row_location_query_of_projections _ i sg hi hs
+
 def first066Pair (a : CoeffIndex) : Pair := ⟨(a,a), le_rfl⟩
 
 def first066Columns : Array Nat :=
@@ -371,7 +399,8 @@ theorem first066_hxor066 :
 
 theorem first066_hloc066 :
     directData.holoLocations[pairNumber (first066Pair 66)]! = ⟨66,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.First066Data

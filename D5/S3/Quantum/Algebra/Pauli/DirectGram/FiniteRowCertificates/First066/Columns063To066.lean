@@ -16,8 +16,9 @@ private theorem first066_hxor063 :
 
 private theorem first066_hloc063 :
     directData.holoLocations[pairNumber (first066Pair 63)]! = ⟨63,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry063 :
     IntegerQuarticData.holo0[4485]! = (-10867230747734739837421549860) := by
@@ -38,13 +39,15 @@ private theorem first066_mxor_right063 :
 
 private theorem first066_mloc_left063 :
     directData.mixedLocations[orderedPairNumber 66 63]! = ⟨16,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right063 :
     directData.mixedLocations[orderedPairNumber 63 66]! = ⟨7,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry063 :
     IntegerQuarticData.mixed2[455]! = (-12998221637389009562578450140) := by
@@ -107,8 +110,9 @@ private theorem first066_hxor064 :
 
 private theorem first066_hloc064 :
     directData.holoLocations[pairNumber (first066Pair 64)]! = ⟨64,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry064 :
     IntegerQuarticData.holo0[4486]! = 82559150183102409725700246840 := by
@@ -129,13 +133,15 @@ private theorem first066_mxor_right064 :
 
 private theorem first066_mloc_left064 :
     directData.mixedLocations[orderedPairNumber 66 64]! = ⟨39,(-1)⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right064 :
     directData.mixedLocations[orderedPairNumber 64 66]! = ⟨29,(-1)⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry064 :
     IntegerQuarticData.mixed1[1589]! = (-58693697797978660325700246840) := by
@@ -198,8 +204,9 @@ private theorem first066_hxor065 :
 
 private theorem first066_hloc065 :
     directData.holoLocations[pairNumber (first066Pair 65)]! = ⟨65,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry065 :
     IntegerQuarticData.holo0[4487]! = 82559150183102409725700246840 := by
@@ -220,13 +227,15 @@ private theorem first066_mxor_right065 :
 
 private theorem first066_mloc_left065 :
     directData.mixedLocations[orderedPairNumber 66 65]! = ⟨39,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right065 :
     directData.mixedLocations[orderedPairNumber 65 66]! = ⟨29,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry065 :
     IntegerQuarticData.mixed1[1589]! = (-58693697797978660325700246840) := by
@@ -302,13 +311,15 @@ private theorem first066_mxor_right066 :
 
 private theorem first066_mloc_left066 :
     directData.mixedLocations[orderedPairNumber 66 66]! = ⟨66,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right066 :
     directData.mixedLocations[orderedPairNumber 66 66]! = ⟨66,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry066 :
     IntegerQuarticData.mixed0[4488]! = 38362529847845864109895476030 := by

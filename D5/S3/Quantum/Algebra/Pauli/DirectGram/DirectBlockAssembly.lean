@@ -15,18 +15,18 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
-Persistent source draft for issue 48369; NOT COMPILED.
+Source assembly for issue 48369; a successful kernel build is still pending.
 
 The mathematical assembly below proves the full coefficient evaluation from
 finite signed-block-map and integer-residual certificates. No proposition
 about arbitrary complex coefficients is used as a certificate hypothesis.
 The literal instances of the finite Boolean checks remain kernel obligations.
-No worktree, compiler, solver or native decision procedure was run here.
+The generic assembly and literal checks still require authorized kernel acceptance.
 -/
 
 noncomputable section
 
-open scoped BigOperators ComplexConjugate
+open scoped BigOperators ComplexConjugate Matrix
 
 namespace PauliDirectGramDraft.DirectBlockAssembly
 
@@ -270,9 +270,7 @@ theorem checkHoloCover_sound (D : Quartic.DirectQuarticRaw) (p : Quartic.Pair)
   unfold checkHoloCover at h
   dsimp only at h
   split_ifs at h with hk hi
-  · exact ⟨⟨_,hk⟩,⟨_,hi⟩,(of_decide_eq_true h).2.2⟩
-  · cases h
-  · cases h
+  exact ⟨⟨_,hk⟩,⟨_,hi⟩,(of_decide_eq_true h).2.2⟩
 
 theorem checkMixedCover_sound (D : Quartic.DirectQuarticRaw)
     (p : Quartic.CoeffIndex × Quartic.CoeffIndex) (h : checkMixedCover D p = true) :
@@ -280,9 +278,7 @@ theorem checkMixedCover_sound (D : Quartic.DirectQuarticRaw)
   unfold checkMixedCover at h
   dsimp only at h
   split_ifs at h with hk hi
-  · exact ⟨⟨_,hk⟩,⟨_,hi⟩,(of_decide_eq_true h).2⟩
-  · cases h
-  · cases h
+  exact ⟨⟨_,hk⟩,⟨_,hi⟩,(of_decide_eq_true h).2⟩
 
 structure SoundBlockMaps (D : Quartic.DirectQuarticRaw) : Prop where
   shape : RawShape D
@@ -463,13 +459,14 @@ def mixedVector (c : Quartic.CoeffIndex → ℂ) (p : Quartic.CoeffIndex × Quar
 theorem holo_coefficientEval (D : Quartic.DirectQuarticRaw) (c : Quartic.CoeffIndex → ℂ) :
     (PauliQuarticExpansion.coefficientEval (fun p q => (D.H p q : ℂ)) (fun a => conj (c a)) c).re =
       complexQuadratic (holoCoordinates D).fullEntry (holoVector c) := by
-  unfold PauliQuarticExpansion.coefficientEval PauliQuarticExpansion.pairProduct complexQuadratic holoVector
-  simp only [holo_fullEntry,map_mul]
-  congr 1
+  unfold PauliQuarticExpansion.coefficientEval PauliQuarticExpansion.pairProduct
+    complexQuadratic holoVector
+  simp only [holo_fullEntry,map_mul,Complex.re_sum]
   apply Finset.sum_congr rfl
   intro p _
   apply Finset.sum_congr rfl
   intro q _
+  apply congrArg Complex.re
   ring
 
 /-- The mixed form uses ordered pairs (a,b),(d,e), exactly matching K a b d e.
@@ -605,7 +602,7 @@ theorem literal_gramCoefficient_lower_bound (h : LiteralKernelObligations)
    EntryIdentity, Symmetric and RowDominates, using integer entry/row shards;
    these assemble checkRepresentatives, never a claimed numerical PSD oracle.
 4. Elaborate this entire assembly and its imported drafts through the authorized
-   scoped make lean entry. This file has not been compiled or kernel accepted.
+   scoped make lean entry. A successful kernel build of this assembly is still pending.
 5. Quality's word-validity, native degree-two enumeration and off-XOR coefficient
    obligations remain outside this writer's ownership and are not altered here.
 -/

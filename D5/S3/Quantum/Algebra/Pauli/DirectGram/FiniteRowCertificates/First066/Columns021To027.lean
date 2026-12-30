@@ -16,8 +16,9 @@ private theorem first066_hxor021 :
 
 private theorem first066_hloc021 :
     directData.holoLocations[pairNumber (first066Pair 21)]! = ⟨21,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry021 :
     IntegerQuarticData.holo0[4443]! = 234991000459037721666828060 := by
@@ -38,13 +39,15 @@ private theorem first066_mxor_right021 :
 
 private theorem first066_mloc_left021 :
     directData.mixedLocations[orderedPairNumber 66 21]! = ⟨13,(-1)⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right021 :
     directData.mixedLocations[orderedPairNumber 21 66]! = ⟨5,(-1)⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry021 :
     IntegerQuarticData.mixed3[239]! = 23630461384664711678333171940 := by
@@ -107,8 +110,9 @@ private theorem first066_hxor022 :
 
 private theorem first066_hloc022 :
     directData.holoLocations[pairNumber (first066Pair 22)]! = ⟨22,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry022 :
     IntegerQuarticData.holo0[4444]! = 234991000459037721666828060 := by
@@ -129,13 +133,15 @@ private theorem first066_mxor_right022 :
 
 private theorem first066_mloc_left022 :
     directData.mixedLocations[orderedPairNumber 66 22]! = ⟨13,(-1)⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right022 :
     directData.mixedLocations[orderedPairNumber 22 66]! = ⟨5,(-1)⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry022 :
     IntegerQuarticData.mixed3[239]! = 23630461384664711678333171940 := by
@@ -198,8 +204,9 @@ private theorem first066_hxor023 :
 
 private theorem first066_hloc023 :
     directData.holoLocations[pairNumber (first066Pair 23)]! = ⟨23,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry023 :
     IntegerQuarticData.holo0[4445]! = 4303256926187669454648550998 := by
@@ -220,13 +227,15 @@ private theorem first066_mxor_right023 :
 
 private theorem first066_mloc_left023 :
     directData.mixedLocations[orderedPairNumber 66 23]! = ⟨19,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right023 :
     directData.mixedLocations[orderedPairNumber 23 66]! = ⟨8,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry023 :
     IntegerQuarticData.mixed2[540]! = 19562195458936079945351449002 := by
@@ -289,8 +298,9 @@ private theorem first066_hxor024 :
 
 private theorem first066_hloc024 :
     directData.holoLocations[pairNumber (first066Pair 24)]! = ⟨24,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry024 :
     IntegerQuarticData.holo0[4446]! = 234991000459037721666828060 := by
@@ -311,13 +321,15 @@ private theorem first066_mxor_right024 :
 
 private theorem first066_mloc_left024 :
     directData.mixedLocations[orderedPairNumber 66 24]! = ⟨13,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right024 :
     directData.mixedLocations[orderedPairNumber 24 66]! = ⟨5,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry024 :
     IntegerQuarticData.mixed3[239]! = 23630461384664711678333171940 := by
@@ -380,8 +392,9 @@ private theorem first066_hxor025 :
 
 private theorem first066_hloc025 :
     directData.holoLocations[pairNumber (first066Pair 25)]! = ⟨25,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry025 :
     IntegerQuarticData.holo0[4447]! = 234991000459037721666828060 := by
@@ -402,13 +415,15 @@ private theorem first066_mxor_right025 :
 
 private theorem first066_mloc_left025 :
     directData.mixedLocations[orderedPairNumber 66 25]! = ⟨13,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right025 :
     directData.mixedLocations[orderedPairNumber 25 66]! = ⟨5,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry025 :
     IntegerQuarticData.mixed3[239]! = 23630461384664711678333171940 := by
@@ -471,8 +486,9 @@ private theorem first066_hxor026 :
 
 private theorem first066_hloc026 :
     directData.holoLocations[pairNumber (first066Pair 26)]! = ⟨26,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry026 :
     IntegerQuarticData.holo0[4448]! = 234991000459037721666828060 := by
@@ -493,13 +509,15 @@ private theorem first066_mxor_right026 :
 
 private theorem first066_mloc_left026 :
     directData.mixedLocations[orderedPairNumber 66 26]! = ⟨13,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right026 :
     directData.mixedLocations[orderedPairNumber 26 66]! = ⟨5,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry026 :
     IntegerQuarticData.mixed3[239]! = 23630461384664711678333171940 := by
@@ -562,8 +580,9 @@ private theorem first066_hxor027 :
 
 private theorem first066_hloc027 :
     directData.holoLocations[pairNumber (first066Pair 27)]! = ⟨27,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_hentry027 :
     IntegerQuarticData.holo0[4449]! = 234991000459037721666828060 := by
@@ -584,13 +603,15 @@ private theorem first066_mxor_right027 :
 
 private theorem first066_mloc_left027 :
     directData.mixedLocations[orderedPairNumber 66 27]! = ⟨13,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mloc_right027 :
     directData.mixedLocations[orderedPairNumber 27 66]! = ⟨5,1⟩ := by
-  apply row_array_entry_of_list_query
-  decide +kernel
+  apply row_location_entry_of_projection_queries
+  · decide +kernel
+  · decide +kernel
 
 private theorem first066_mentry027 :
     IntegerQuarticData.mixed3[239]! = 23630461384664711678333171940 := by
