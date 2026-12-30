@@ -239,9 +239,7 @@ private theorem first066_mloc_right058 :
 
 private theorem first066_mentry058 :
     IntegerQuarticData.mixed2[455]! = (-12998221637389009562578450140) := by
-  apply row_array_entry_of_query
-  unfold IntegerQuarticData.mixed2
-  simp only [Array.getElem?_append, Array.size_append]
+  apply row_array_entry_of_list_query
   decide +kernel
 
 private theorem first066_knum058 :
@@ -333,9 +331,7 @@ private theorem first066_mloc_right059 :
 
 private theorem first066_mentry059 :
     IntegerQuarticData.mixed2[455]! = (-12998221637389009562578450140) := by
-  apply row_array_entry_of_query
-  unfold IntegerQuarticData.mixed2
-  simp only [Array.getElem?_append, Array.size_append]
+  apply row_array_entry_of_list_query
   decide +kernel
 
 private theorem first066_knum059 :
@@ -427,9 +423,7 @@ private theorem first066_mloc_right060 :
 
 private theorem first066_mentry060 :
     IntegerQuarticData.mixed2[455]! = (-12998221637389009562578450140) := by
-  apply row_array_entry_of_query
-  unfold IntegerQuarticData.mixed2
-  simp only [Array.getElem?_append, Array.size_append]
+  apply row_array_entry_of_list_query
   decide +kernel
 
 private theorem first066_knum060 :
@@ -521,9 +515,7 @@ private theorem first066_mloc_right061 :
 
 private theorem first066_mentry061 :
     IntegerQuarticData.mixed2[455]! = (-12998221637389009562578450140) := by
-  apply row_array_entry_of_query
-  unfold IntegerQuarticData.mixed2
-  simp only [Array.getElem?_append, Array.size_append]
+  apply row_array_entry_of_list_query
   decide +kernel
 
 private theorem first066_knum061 :
@@ -615,9 +607,7 @@ private theorem first066_mloc_right062 :
 
 private theorem first066_mentry062 :
     IntegerQuarticData.mixed2[455]! = (-12998221637389009562578450140) := by
-  apply row_array_entry_of_query
-  unfold IntegerQuarticData.mixed2
-  simp only [Array.getElem?_append, Array.size_append]
+  apply row_array_entry_of_list_query
   decide +kernel
 
 private theorem first066_knum062 :

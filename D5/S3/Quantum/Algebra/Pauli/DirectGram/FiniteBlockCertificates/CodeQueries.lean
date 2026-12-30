@@ -123,8 +123,9 @@ theorem holo_natural_row_of_queries (D : DirectQuarticRaw) (k : Fin 256)
       ((holoCoordinates D).sign k j = 1 ∨ (holoCoordinates D).sign k j = -1) :=
     ⟨hdecode, hnumber, by simpa only [hnumber] using hbound,
       hcode, hposition, hlocationSign, hsignUnit⟩
+  have hj : j.val = i := rfl
   change HoloRowSound D k j
-  simpa only [HoloRowSound, hrow, hpair] using hbody
+  simpa only [HoloRowSound, hrow, hj, hpair] using hbody
 
 theorem mixed_natural_row_of_queries (D : DirectQuarticRaw) (k : Fin 256)
     (i num : Nat) (p : CoeffIndex × CoeffIndex) (sg : Int)
@@ -162,8 +163,9 @@ theorem mixed_natural_row_of_queries (D : DirectQuarticRaw) (k : Fin 256)
       ((mixedCoordinates D).sign k j = 1 ∨ (mixedCoordinates D).sign k j = -1) :=
     ⟨hnumber, by simpa only [hnumber] using hbound,
       hcode, hposition, hlocationSign, hsignUnit⟩
+  have hj : j.val = i := rfl
   change MixedRowSound D k j
-  simpa only [MixedRowSound, hrow, hpair] using hbody
+  simpa only [MixedRowSound, hrow, hj, hpair] using hbody
 
 theorem holo_rows_of_natural (D : DirectQuarticRaw) (k : Fin 256) (dim : Nat)
     (hd : ((holoCoordinates D).gram k.val).dimension = dim)
