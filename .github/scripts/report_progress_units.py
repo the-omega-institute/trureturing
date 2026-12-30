@@ -483,27 +483,33 @@ def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, f
 
 
 def discover_units(root, bridge, mathlib, wanted, targets, *, source=None):
+    """Validate every touched receipt, including stale rows excluded from restoration."""
     catalog = read_catalog(root, bridge, mathlib, source=source)
     if catalog is None:
         return {}, set()
+    from restore_report_progress import _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_ROW") or _standalone_facts_reader()
     keys = catalog["keys"]
+    groups = [list(group.items()) for _, group in catalog_groups(catalog, source=source)]
+    rows = [[[key, unit.get("id"), unit["members"]] for key, unit in group] for group in groups]
+    local = {n: targets[n].get("key") for n in keys if n in targets}
+
+    def discover(supplement):
+        request = [source is not None, sorted(wanted), keys, local, rows, supplement]
+        return json.loads(subprocess.check_output([runtime, "report-discover-units"],
+                                                  input=json.dumps(request, separators=(",", ":")).encode()))
+
+    selection = discover(None)
+    if "missing" in selection:
+        missing = selection["missing"]
+        _, more = checkout_targets(root, kind="report", requested=missing, restore_only=True,
+                                   scope_roots=set(missing))
+        selection = discover({n: row.get("key") for n, row in more.items() if n in keys})
     bound = {n: {"key": key} for n, key in keys.items()}
-    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
-    rows = [(key, row) for _, group in catalog_groups(catalog, source=source) for key, row in group.items()
-            if requested.intersection(row["members"])]
-    full = {n for _, row in rows for n in row["members"]}
-    matches = requested & full
-    missing = {n for n in full if n not in targets or not targets[n].get("key")}
-    local = targets
-    if missing:
-        _, more = checkout_targets(root, kind="report", requested=sorted(missing), restore_only=True,
-                                   scope_roots=missing)
-        local = {**targets, **more}
     selected = {}
-    for key, unit in rows:
+    for group, index, slot in selection["rows"]:
+        key, unit = groups[group][index]
         validate_unit(key, unit, mathlib, bound)
-        if all(local.get(n, {}).get("key") == keys[n] for n in unit["members"]):
-            # A regrouping or an upgraded facts format can leave two eligible archives
-            # for one compiler key. Both retain their immutable unit ID.
-            selected[key if key not in selected else unit["id"]] = unit
-    return selected, matches
+        if slot is not None:
+            selected[slot] = unit
+    return selected, set(selection["matches"])
