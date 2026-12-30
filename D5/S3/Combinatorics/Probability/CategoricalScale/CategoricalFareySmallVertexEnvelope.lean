@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalFareySmallVertexEnvelope
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallVertexEnvelope
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalFareySmallVertexEnvelope
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareySmallVertexEnvelope
    mirror-E: none(waiver:nonprimitive-farey-vertex-envelope)
    anchors: []
    utility: none
@@ -9,7 +9,7 @@ import D5.S3.Combinatorics.Probability.CategoricalFareyTerminalConductor
 import Mathlib.Algebra.GCDMonoid.Finset
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalFareySmallVertexEnvelope
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFareySmallVertexEnvelope
 open scoped BigOperators
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalVertexDenominator
@@ -366,4 +366,4 @@ theorem retained_nonprimitive_vertex_envelope {I : Type*} [Fintype I]
 #print axioms row_content_lcm_shared_divisor
 #print axioms divided_panel_vertex_denominator
 #print axioms row_content_lcm
-end D5.S3.Combinatorics.Probability.CategoricalFareySmallVertexEnvelope
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFareySmallVertexEnvelope
