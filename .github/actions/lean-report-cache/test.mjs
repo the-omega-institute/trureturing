@@ -7,6 +7,7 @@ import {test} from 'node:test';
 import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {format} from 'node:util';
 import {zstdCompressSync} from 'node:zlib';
 import {mkdir} from 'node:fs/promises';
 
@@ -117,6 +118,149 @@ test('one catalog lookup pins the protected source when requested and fails clos
   entries.length = 0;
   await get([id], output, 'get-catalog-base', catalogCache);
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
+});
+
+test('one historical catalog walk preserves the exact protected keys and keeps publication fresh', async t => {
+  const output = await directory(t);
+  const common = hash('legacy');
+  const [early, late, modern, absent] = ['a', 'b', 'c', 'd'].map(c => c.repeat(40));
+  const specific = hash(modern);
+  const catalogPrefix = 'lean-report-catalog-v1-';
+  const catalogVersion = hash('lean-report-catalog-v1/raw-json');
+  assert.equal(catalogCache.prefix, catalogPrefix);
+  assert.equal(catalogCache.version, catalogVersion);
+  const entry = (id, ref, bytes) => metadata(id, {version: catalogVersion, size_in_bytes: bytes.length,
+    key: catalogPrefix + [id, hash(bytes), bytes.length, ref].join('-')});
+  const first = entry(common, early, 'early'), last = entry(common, late, 'late');
+  const selected = entry(specific, modern, 'modern');
+  const filler = entry(common, 'f'.repeat(40), 'not requested');
+  const rows = [{...last, ref: 'refs/pull/1/merge'}, {...last, version: 'old'}, {...last, size_in_bytes: 0},
+    selected, first, entry(common, early, 'older'), ...Array(1816).fill(filler), last];
+  const blobs = new Map([[first.key, 'early'], [last.key, 'late'], [selected.key, 'modern']]);
+  const pages = [], lookups = [], downloads = [];
+  let fault;
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const {key, page, ...params} = Object.fromEntries(url.searchParams);
+      assert.deepEqual(params, {ref: protectedRef, per_page: '100', sort: 'created_at', direction: 'desc'});
+      const id = key.slice(catalogPrefix.length, -1);
+      assert.equal(key, catalogPrefix + id + '-');
+      pages.push([id, Number(page)]);
+      if (id === common && page === '2' && fault instanceof Response) return fault;
+      const list = id === common ? rows : id === specific ? [selected] : [];
+      return json({total_count: list.length, actions_caches: list.slice((page - 1) * 100, page * 100)});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+      assert.deepEqual(request, {key: request.key, version: catalogVersion});
+      assert.ok(blobs.has(request.key));
+      lookups.push(request.key);
+      if (fault === 'evicted') return json({ok: false});
+      return json({ok: true, matched_key: request.key, signed_download_url: 'https://blob.test/' + request.key});
+    }
+    assert.equal(url.host, 'blob.test');
+    const key = url.pathname.slice(1);
+    downloads.push(key);
+    return new Response(fault === 'corrupt' ? 'wrong' : blobs.get(key));
+  });
+
+  let invocation = 0;
+  async function read(id, ref, key, failure) {
+    const file = join(output, 'read.json');
+    const dir = await mkdtemp(join(output, 'read-'));
+    await writeFile(file, JSON.stringify(key ? {[id]: key} : [id]));
+    await invoke(['get-catalog-base', file, dir, ...(ref ? [ref] : [])], failure);
+    const artifact = join(dir, id + '.tar.gz');
+    if (failure) {
+      await assert.rejects(readFile(artifact), {code: 'ENOENT'});
+      return;
+    }
+    const hit = JSON.parse(await readFile(join(dir, 'hits.json')))[id];
+    if (hit) {
+      const bytes = await readFile(artifact);
+      assert.deepEqual(hit, {sha256: hash(bytes), bytes: bytes.length, source: ref ?? modern});
+      assert.equal(bytes.toString(), blobs.get(key ?? downloads.at(-1)));
+    } else await assert.rejects(readFile(artifact), {code: 'ENOENT'});
+    return hit;
+  }
+  const refs = [early, late, modern, absent];
+  const legacyPages = () => pages.filter(([id]) => id === common).map(([, page]) => page);
+  const walk = Array.from({length: 19}, (_, i) => i + 1);
+  const single = [];
+  for (const ref of refs) single.push(await read(hash(ref), ref) ?? await read(common, ref));
+  assert.deepEqual(legacyPages(), [1, ...walk, ...walk]);
+  assert.equal(pages.length, 43);
+  pages.length = lookups.length = downloads.length = 0;
+
+  const shared = [];
+  for (const ref of refs) shared.push(await read(hash(ref), ref));
+  assert.deepEqual(lookups, [selected.key]);
+  const request = join(output, 'requested.json'), result = join(output, 'keys.json');
+  await writeFile(request, JSON.stringify({id: common, sources: [early, late, absent]}));
+  const list = failure => invoke(['list-catalog-sources', request, result], failure);
+  async function invoke(args, failure) {
+    const argv = process.argv, status = process.exitCode, log = console.error;
+    const errors = [];
+    try {
+      const action = new URL('./run.mjs', import.meta.url);
+      process.argv = [argv[0], fileURLToPath(action), ...args];
+      process.exitCode = 0;
+      console.error = (...parts) => errors.push(format(...parts));
+      action.searchParams.set('invocation', ++invocation);
+      await import(action.href);
+      assert.equal(process.exitCode, failure ? 1 : 0);
+    } finally {
+      process.argv = argv;
+      process.exitCode = status;
+      console.error = log;
+    }
+    if (failure) {
+      assert.equal(errors.length, 1);
+      assert.ok(errors[0].includes(failure), errors[0]);
+      assert.doesNotMatch(errors[0], /private fixture body|test-read|test-runtime/);
+    } else assert.deepEqual(errors, []);
+  }
+  await list();
+  const keys = JSON.parse(await readFile(result));
+  assert.deepEqual(keys, {[early]: first.key, [late]: last.key});
+  for (const [i, ref] of refs.entries()) {
+    if (keys[ref]) shared[i] = await read(common, ref, keys[ref]);
+  }
+  assert.deepEqual(shared, single);
+  assert.deepEqual(legacyPages(), walk);
+  assert.equal(pages.length, 23);
+  assert.deepEqual(lookups, [selected.key, first.key, last.key]);
+  assert.deepEqual(downloads, lookups);
+
+  const fresh = entry(common, modern, 'fresh');
+  blobs.set(fresh.key, 'fresh');
+  rows.unshift(fresh);
+  pages.length = 0;
+  assert.equal((await read(common)).sha256, hash('fresh'));
+  assert.deepEqual(legacyPages(), [1]);
+  for (const [page, diagnostic] of [
+    [new Response('private fixture body', {status: 403}), 'HTTP 403 (protected inventory page 2)'],
+    [new Response('private fixture body', {status: 403, headers: {'x-ratelimit-remaining': '0'}}),
+      'HTTP 403 (protected inventory page 2, x-ratelimit-remaining=0)'],
+    [new Response('private fixture body', {status: 429, headers: {'retry-after': '60'}}),
+      'HTTP 429 (protected inventory page 2, retry-after present)'],
+    [json({actions_caches: ''}), 'Invalid protected inventory page 2'],
+  ]) {
+    fault = page;
+    pages.length = 0;
+    const before = lookups.length;
+    await rm(result, {force: true});
+    await list(diagnostic);
+    await assert.rejects(readFile(result), {code: 'ENOENT'});
+    assert.equal(lookups.length, before);
+    assert.deepEqual(legacyPages(), [1, 2]);
+  }
+  await read(common, late, first.key, 'Invalid assigned report address');
+  fault = 'evicted';
+  await read(common, early, first.key, 'Listed protected catalog unavailable');
+  fault = 'corrupt';
+  await read(common, early, first.key, 'differs from its protected digest or size');
 });
 
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
