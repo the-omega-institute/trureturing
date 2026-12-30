@@ -9,6 +9,7 @@ namespace Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeri
 open Finset LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Combinatorics.Polycubes
+open _root_.D5.S3.Combinatorics.Polycubes.GroupedRounding
 open GroupedRounding.UniformOddRadiusPeriod GroupedRounding.FiniteOddRadiusOnset
 open GroupedRounding.OddPeriodVertexBound (halfPeriod)
 open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.OddRadiusOneExceptionCutoffLowerBound
@@ -267,7 +268,8 @@ def sixAxisFamily : Registration sixAxisArena (type_of% six_axis_physical_period
 
 def sortedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@physical_common_period_iff_sorted_threshold_window) (Realization signature) Unit Unit where
-  unitName := Lean.Name.str ``physical_common_period_iff_sorted_threshold_window "__information_unit"
+  unitName :=
+    Lean.Name.str ``physical_common_period_iff_sorted_threshold_window "__information_unit"
   realizationName := ``sortedFamily
   realizationSource := none
   generated := false
