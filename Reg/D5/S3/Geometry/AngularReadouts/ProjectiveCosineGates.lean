@@ -102,6 +102,69 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Independence
 
+namespace Scaling
+
+open _root_.D5.S3.Geometry.AngularReadouts.SignedCosineRigidity (squaredCosine)
+
+private def zeroScalar : Realization sig := realize sig (fun _ _ _ => 0) (fun e => nomatch e)
+
+set_option linter.checkUnivs false in
+private abbrev arena : Arena where
+  signature := sig
+  Law out := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
+    ∀ (q k : E) (s : ℝ), s ≠ 0 →
+      squaredCosine q ((out.readout () () s) • k) = squaredCosine q k
+
+private theorem bad : ¬ arena.{u}.Law zeroScalar := by
+  intro h
+  have hi := h axis.{u} axis.{u} 1 one_ne_zero
+  change squaredCosine axis.{u} ((0 : ℝ) • axis.{u}) = squaredCosine axis.{u} axis.{u} at hi
+  rw [zero_smul, squaredCosine, inner_zero_right, norm_zero, zero_pow (by decide), zero_div,
+    squaredCosine, real_inner_self_eq_norm_sq, ← pow_add] at hi
+  have hp : 0 < ‖axis.{u}‖ := norm_pos_iff.mpr axis_ne
+  exact (ne_of_gt (div_pos (pow_pos (pow_pos hp _) _) (pow_pos hp _))) hi.symm
+
+def source : Registration arena.{u} (type_of% @cosine_smul_right.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@cosine_smul_right.{u}, zeroScalar, bad⟩
+  sensitivity := sensitivity arena.Law actual zeroScalar bad
+  dependence := fun _ => ⟨(), 0, 1, zero_ne_one⟩
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@cosine_smul_right.{u}) (Realization sig) Unit Unit where
+  unitName := .str ``cosine_smul_right "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ s => s) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Scaling
+
 end
 
 end Reg.D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates
