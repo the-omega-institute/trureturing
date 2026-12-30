@@ -8,7 +8,6 @@
 module
 
 public import D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
-import all D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
 
 /-! At the first possible odd radius, taking the physical quotient removes
 the remaining reversal between the real bounds. A grid reversal that crosses

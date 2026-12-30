@@ -8,7 +8,6 @@
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPriceEnvelope
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.AxisCountCutoff
-import Batteries.Tactic.OpenPrivate
 
 /-! Read the real and grid price profiles in the same physical quotient.
 A common minimum slope across the three envelopes preserves the floor gap. -/
@@ -23,12 +22,7 @@ open GroupedRounding.SevenAxisCutoffDetails.SevenCatalog
 open GroupedRounding.SevenAxisCutoffDetails.SevenExactGap
 open GroupedRounding.SixAxisEndpointArithmetic.Certificate
 open GroupedRounding.SharpOneExceptionPriceEnvelope
-open private part_sizes exceptional_positive rowClass class_inside class_antichain cross_not_subset
-  classes_nonempty rowLoss rowLoss_le residueDebit picked_pair_cost layer_parity NatPrices
-  NatPrices.toInt NatPrices.lines NatPrices.a NatPrices.b NatPrices.c
-  NatPrices.da NatPrices.db NatPrices.dc ProfileFit ProfileFit.low ProfileFit.mid ProfileFit.high
-  profile_exists common_slopes real_affine_readout from
-    D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff
+open GroupedRounding.SharpEvenPhysicalCutoff.PriceProfiles
 
 variable {k m : ℕ}
 
