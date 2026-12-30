@@ -8,7 +8,7 @@ on:
       mode:
         description: Project seed for Release verification
         type: choice
-        options: [complete, partial, none, auto, release, parallel, compile-only]
+        options: [auto, release, parallel, compile-only]
         required: true
       volume_test_id:
         description: Shared identifier for two verification snapshots using reusable physical volumes
@@ -20,13 +20,6 @@ on:
       retire_volume_tag:
         description: Optional previous snapshot from this verification pair to retire before recovery
         type: string
-      checkpoint_run:
-        description: Optional earlier checkpoint run for the same commit and cold mode
-        type: string
-      checkpoint_seconds:
-        description: Cold build interval before saving a checkpoint (0 runs the normal build)
-        type: string
-        default: '0'
 
 permissions: {}
 
@@ -58,17 +51,15 @@ jobs:
       strategy: ${{ inputs.mode }}
       publication-mode: verification
       sparse-volume: ${{ inputs.sparse_release && inputs.volume_test_id || '' }}
-      indexed: ${{ vars.LEAN_CACHE_SHARDS_REF == github.ref_name }}
 
   cache:
     needs: parallel-compile
     name: verify cache publication and restore
     if: >-
       !cancelled() && github.event_name == 'workflow_dispatch' &&
-      (github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests') &&
-       ((contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
-         (inputs.mode == 'auto' || needs.parallel-compile.outputs.seed == inputs.mode)) ||
-        (contains(fromJSON('["complete","partial","none"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
+      github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests') &&
+      contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
+      (inputs.mode == 'auto' || needs.parallel-compile.outputs.seed == inputs.mode)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     outputs:
@@ -88,8 +79,7 @@ jobs:
       LEAN_CACHE_RELEASE_VOLUMES: ${{ inputs.volume_test_id != '' && '1' || '0' }}
       LEAN_CACHE_VOLUME_TEST_ID: ${{ inputs.volume_test_id }}
       LEAN_CACHE_RELEASE_SPARSE: ${{ needs.parallel-compile.outputs.sparse == 'true' && '1' || '0' }}
-      SHARD_HANDOFF: ${{ needs.parallel-compile.outputs.seed || inputs.mode }}
-      CHECKPOINT_SECONDS: ${{ inputs.checkpoint_seconds }}
+      RELEASE_SEED: ${{ needs.parallel-compile.outputs.seed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -141,14 +131,6 @@ jobs:
             git fetch --no-tags --depth="$((10#$ahead + 1))" origin "$GITHUB_SHA"
           fi
           git merge-base --is-ancestor "$BASE" "$GITHUB_SHA"
-      - name: Fetch the fixed dev history for cold build checkpoints
-        if: contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && env.CHECKPOINT_SECONDS != '0' && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != ''
-        env:
-          ANCHOR: ${{ vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR }}
-        run: |
-          [[ "$ANCHOR" =~ ^[0-9a-f]{40}$ ]]
-          git fetch --no-tags --depth=2002 origin "$ANCHOR"
-          [[ "$(git rev-parse FETCH_HEAD)" == "$ANCHOR" ]]
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
@@ -178,12 +160,9 @@ jobs:
             Meta/source-tool-route/mise.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
-            Meta/release-checkpoint/mise.toml
-            Meta/checkpoint-workspace/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
-            .github/actions/lean-report-compile-checkpoint/progress.py
             Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
@@ -194,7 +173,6 @@ jobs:
             .github/actions/lean-release-base/*
             .github/workflows/ci-lean-release-compile.yml
             Meta/cold-compiler-support/mise.toml
-            .github/actions/lean-cache-shards/*
             .gitignore
             D5/*.lean
             Directory.Build.*
@@ -231,17 +209,12 @@ jobs:
       - name: Bind the protected dispatch checkout
         if: github.event_name == 'workflow_dispatch'
         env:
-          CHECKPOINT_RUN: ${{ inputs.checkpoint_run }}
           VOLUME_TEST_ID: ${{ inputs.volume_test_id }}
           RETIRE_VOLUME_TAG: ${{ inputs.retire_volume_tag }}
         run: |
           [[ -z "$RETIRE_VOLUME_TAG" || -n "$VOLUME_TEST_ID" ]]
-          case "$SHARD_HANDOFF" in
-            release|parallel|auto|complete) [[ -z "$CHECKPOINT_RUN" && "$CHECKPOINT_SECONDS" == 0 ]] ;;
-            none|partial)
-              [[ "$CHECKPOINT_SECONDS" =~ ^(0|[1-9][0-9]{0,4})$ && "$CHECKPOINT_SECONDS" -lt 21600 ]]
-              [[ -z "$CHECKPOINT_RUN" || ( "$CHECKPOINT_RUN" =~ ^[1-9][0-9]*$ && "$CHECKPOINT_RUN" != "$GITHUB_RUN_ID" ) ]]
-              ;;
+          case "$RELEASE_SEED" in
+            release|parallel) ;;
             *) exit 2 ;;
           esac
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
@@ -295,13 +268,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          mode: ${{ env.SHARD_HANDOFF }}
+          mode: ${{ env.RELEASE_SEED }}
           previous-base: ${{ needs.parallel-compile.outputs.base }}
           publication-mode: verification
           cache-keys: ${{ toJSON(steps.keys.outputs) }}
-          verification-history-anchor: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR || '' }}
-          checkpoint-run: ${{ inputs.checkpoint_run || '' }}
-          checkpoint-seconds: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' && env.CHECKPOINT_SECONDS || '0' }}
       - name: Compile missing Release artifacts
         if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
         env:

@@ -7,7 +7,7 @@ on:
       - .github/scripts/test-final-report-seed-entry.py
       - .github/scripts/restore_report_progress.py
       - .github/scripts/report_backlog.py
-      - .github/actions/lean-cache-shards/pin-source.py
+      - Meta/compiler-pin/mise.toml
       - Meta/final-report-seed/mise.toml
   push:
     branches: [dev]
@@ -17,7 +17,7 @@ on:
       - .github/scripts/test-final-report-seed-entry.py
       - .github/scripts/restore_report_progress.py
       - .github/scripts/report_backlog.py
-      - .github/actions/lean-cache-shards/pin-source.py
+      - Meta/compiler-pin/mise.toml
       - Meta/final-report-seed/mise.toml
 permissions:
   contents: read
