@@ -131,10 +131,10 @@ private theorem terminal_unique {states : Nat} (p : Program states) (f g : Nat)
         simp only [observation, run, step, Option.map_some, Option.some.injEq] at first second
         exact first.symm.trans second
 
-open TypedSK (Ty Term)
-open TypedSKCodec (Bits Token putToken putTokens tyTokens termTokens contextTokens encodeInput
+open _root_.D5.S0.Rewriting.TypedSK (Ty Term)
+open _root_.D5.S0.Rewriting.TypedSKCodec (Bits Token putToken putTokens tyTokens termTokens contextTokens encodeInput
   checkInput checkInput_encodeInput)
-open TypedSKCheckNetwork (network checker_network_total)
+open _root_.D5.S0.Rewriting.TypedSKCheckNetwork (network checker_network_total)
 
 private def sampleContext (n : Nat) : List Ty :=
   [.arr (.atom 0) (.atom 0), .atom 0, .atom n]
@@ -152,8 +152,7 @@ private def commonPrefix (n : Nat) : Bits :=
    true, true, true, false, true, false]
 
 private theorem prefix_length (n : Nat) : (commonPrefix n).length = n + 34 := by
-  simp [commonPrefix]
-  omega
+  simp [commonPrefix] <;> omega
 
 private theorem atom_code (n : Nat) (tail : Bits) :
     putToken (.atom n) tail =
