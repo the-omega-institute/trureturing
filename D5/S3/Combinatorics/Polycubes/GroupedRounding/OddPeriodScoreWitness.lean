@@ -22,10 +22,12 @@ open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.RationalShift
 open D5.S3.Combinatorics.Polycubes.GroupedRounding
 
-private theorem bounded_box_witness {I : Type*} [Fintype I]
+private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     (A : Finset (I → ℤ)) (inhabited : A.Nonempty)
     (coeff : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1) (N : ℕ)
-    (cap : dimensionDenominatorBound (Fintype.card I) = N) :
+    (clear : ∀ (B : ℤ) (x : Option I → ℝ),
+      x ∈ (halfspaces (scoreMatrix A) (integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B)).extremePoints ℝ →
+      |x none| < (B : ℝ) → ∃ v : Option I → ℤ, ∀ j, (divisorLcm N : ℝ) * x j = v j) :
     ∃ s : ℤ, 0 ≤ s ∧ ∃ u : I → ℤ,
       (∀ i, 0 ≤ u i ∧ u i ≤ ((divisorLcm N : ℕ) : ℤ)) ∧
       (∀ σ ∈ A, s ≤ ∑ i, σ i * u i) ∧
@@ -64,9 +66,7 @@ private theorem bounded_box_witness {I : Type*} [Fintype I]
     rw [abs_of_nonneg s0]
     push_cast [B]
     linarith
-  obtain ⟨v, integer⟩ := interior_score_vertex_lcm_clears A coeff _ _ B x hx
-    (by exact_mod_cast interior)
-  rw [cap] at integer
+  obtain ⟨v, integer⟩ := clear B x hx (by exact_mod_cast interior)
   have hB : Fintype.card I ≤ B := Nat.le_succ _
   obtain ⟨nonnegative, box, scores, upper⟩ :=
     scaled_unit_box_witness A B _ C hB (divisor_lcm_pos N) constraints x mem optimum v integer
@@ -79,6 +79,32 @@ open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.RealAxisScores
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.OddRadiusOneExceptionEventual
 
 
+private theorem axis_shift_witness {k : ℕ}
+    (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) (N : ℕ)
+    (clear : ∀ (A : Finset (Fin k → ℤ)), (∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1) →
+      ∀ (B : ℤ) (x : Option (Fin k) → ℝ),
+        x ∈ (halfspaces (scoreMatrix A) (integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B)).extremePoints ℝ →
+        |x none| < (B : ℝ) → ∃ v : Option (Fin k) → ℤ, ∀ j, (divisorLcm N : ℝ) * x j = v j) :
+    ∃ s : ℤ, ∃ u : Fin k → ℤ,
+      0 ≤ s ∧ (∀ i, 0 ≤ u i ∧ u i ≤ (divisorLcm N : ℤ)) ∧
+      (∀ σ ∈ M, s ≤ signedAxisScore σ u) ∧
+      (∀ (n : ℕ) (y : Fin k → ℝ) (z : ℝ),
+        (∀ i, 0 ≤ y i ∧ y i ≤ (n : ℝ)) →
+        (∀ σ ∈ M, z ≤ signedAxisScore σ y) →
+        (divisorLcm N : ℝ) * z ≤ n * (s : ℝ)) := by
+  let A := M.image ArbitraryCoverOddPeriod.Score.rowCoefficients
+  have coeff : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1 := by
+    intro σ hσ i
+    obtain ⟨S, _, rfl⟩ := mem_image.mp hσ
+    by_cases hi : i ∈ S <;> norm_num [ArbitraryCoverOddPeriod.Score.rowCoefficients, hi]
+  obtain ⟨s, sPos, u, box, lower, upper⟩ := bounded_box_witness A (inhabited.image _) coeff N (clear A coeff)
+  refine ⟨s, u, sPos, box, (signed_row_image_iff M u s).mp lower, ?_⟩
+  intro n y z allowed bound
+  refine upper n y z allowed ((signed_row_image_iff M y z).mpr bound) ?_
+  obtain ⟨S, hS⟩ := inhabited
+  refine (bound S hS).trans ((le_abs_self _).trans ?_)
+  simpa [mul_comm] using abs_signed_axis_score_le y n allowed S
+
 theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) :
     ∃ s : ℤ, ∃ u : Fin k → ℤ,
       0 ≤ s ∧ (∀ i, 0 ≤ u i ∧ u i ≤ (halfPeriod k : ℤ)) ∧
@@ -87,20 +113,26 @@ theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited :
         (∀ i, 0 ≤ y i ∧ y i ≤ (n : ℝ)) →
         (∀ σ ∈ M, z ≤ signedAxisScore σ y) →
         (halfPeriod k : ℝ) * z ≤ n * (s : ℝ)) := by
-  let A := M.image ArbitraryCoverOddPeriod.Score.rowCoefficients
-  have coeff : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1 := by
-    intro σ hσ i
-    obtain ⟨S, _, rfl⟩ := mem_image.mp hσ
-    by_cases hi : i ∈ S <;> norm_num [ArbitraryCoverOddPeriod.Score.rowCoefficients, hi]
-  have cap : dimensionDenominatorBound (Fintype.card (Fin k)) = dimensionDenominatorBound k := by
-    rw [Fintype.card_fin]
-  obtain ⟨s, sPos, u, box, lower, upper⟩ := bounded_box_witness A (inhabited.image _) coeff _ cap
-  refine ⟨s, u, sPos, box, (signed_row_image_iff M u s).mp lower, ?_⟩
-  intro n y z allowed bound
-  refine upper n y z allowed ((signed_row_image_iff M y z).mpr bound) ?_
-  obtain ⟨S, hS⟩ := inhabited
-  refine (bound S hS).trans ((le_abs_self _).trans ?_)
-  simpa [mul_comm] using abs_signed_axis_score_le y n allowed S
+  refine axis_shift_witness M inhabited (dimensionDenominatorBound k) ?_
+  intro A signs B x extreme interior
+  simpa only [Fintype.card_fin] using
+    interior_score_vertex_lcm_clears A signs (fun _ => 0) (fun _ => 1) B x extreme interior
+
+/-- A homogeneous score optimizer needs one fewer free label to clear its denominators. -/
+theorem homogeneous_shift_witness {k : ℕ} (positive : 0 < k)
+    (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) :
+    ∃ s : ℤ, ∃ u : Fin k → ℤ,
+      0 ≤ s ∧ (∀ i, 0 ≤ u i ∧ u i ≤ (halfPeriod (k - 1) : ℤ)) ∧
+      (∀ σ ∈ M, s ≤ signedAxisScore σ u) ∧
+      (∀ (n : ℕ) (y : Fin k → ℝ) (z : ℝ),
+        (∀ i, 0 ≤ y i ∧ y i ≤ (n : ℝ)) →
+        (∀ σ ∈ M, z ≤ signedAxisScore σ y) →
+        (halfPeriod (k - 1) : ℝ) * z ≤ n * (s : ℝ)) := by
+  let : Nonempty (Fin k) := ⟨⟨0, positive⟩⟩
+  refine axis_shift_witness M inhabited (dimensionDenominatorBound (k - 1)) ?_
+  intro A signs B x extreme interior
+  simpa only [Fintype.card_fin, halfPeriod] using
+    unit_box_vertex_lcm_clears A signs B x extreme interior
 
 private theorem rational_axis_optimum {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)

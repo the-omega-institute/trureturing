@@ -95,13 +95,14 @@ private theorem exists_tight_score_row_at_interior_objective_vertex {I : Type*}
   exact one_ne_zero impossible.2
 
 
-theorem interior_score_vertex_lcm_clears {I : Type*}
+private theorem vertex_lcm_clears_with_free_bound {I : Type*}
     [Fintype I] [DecidableEq I] (A : Finset (I → ℤ))
     (sign : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1)
     (L U : I → ℤ) (B : ℤ) (x : Option I → ℝ)
     (extreme : x ∈ (halfspaces (scoreMatrix A) (integerBoxScoreRhs A L U B)).extremePoints ℝ)
-    (interior : |x none| < (B : ℝ)) :
-    ∃ z : Option I → ℤ, ∀ j, (divisorLcm (dimensionDenominatorBound (Fintype.card I)) : ℝ) * x j = z j := by
+    (interior : |x none| < (B : ℝ)) (d : ℕ)
+    (free_bound : Fintype.card {i // ¬(x (some i) = (L i : ℝ) ∨ x (some i) = (U i : ℝ))} ≤ d) :
+    ∃ z : Option I → ℤ, ∀ j, (divisorLcm (dimensionDenominatorBound d) : ℝ) * x j = z j := by
   classical
   let free (i : I) := ¬(x (some i) = (L i : ℝ) ∨ x (some i) = (U i : ℝ))
   let Free := {i // free i}
@@ -181,14 +182,12 @@ theorem interior_score_vertex_lcm_clears {I : Type*}
     signed_score_rows_lcm_clears coefficients ref
       (fun σ i => sign _ σ.val.property i.val) rhs parity freeLabels (x none) rows kernel
   let q := divisorLcm (binaryMinorBound (Fintype.card Free))
-  let Q := divisorLcm (dimensionDenominatorBound (Fintype.card I))
-  have sizes : Fintype.card Free ≤ Fintype.card I :=
-    Fintype.card_le_of_injective Subtype.val Subtype.val_injective
+  let Q := divisorLcm (dimensionDenominatorBound d)
   have scale : q ∣ Q := by
-    have bound : binaryMinorBound (Fintype.card Free) ≤ dimensionDenominatorBound (Fintype.card I) :=
-      Finset.le_sup (f := binaryMinorBound) (Finset.mem_range.mpr (Nat.lt_succ_of_le sizes))
+    have bound : binaryMinorBound (Fintype.card Free) ≤ dimensionDenominatorBound d :=
+      Finset.le_sup (f := binaryMinorBound) (Finset.mem_range.mpr (Nat.lt_succ_of_le free_bound))
     have ranges : Finset.range (binaryMinorBound (Fintype.card Free)) ⊆
-        Finset.range (dimensionDenominatorBound (Fintype.card I)) :=
+        Finset.range (dimensionDenominatorBound d) :=
       Finset.range_subset_range.mpr bound
     obtain ⟨a, ha⟩ := Finset.lcm_mono (f := fun i : ℕ => i + 1) ranges
     exact ⟨a, ha⟩
@@ -208,6 +207,49 @@ theorem interior_score_vertex_lcm_clears {I : Type*}
     · rw [dite_eq_left hi, scaleReal, mul_right_comm, labelIntegral ⟨i, hi⟩,
         Int.cast_mul, Int.cast_natCast]
     · rw [dite_eq_right hi, label_eq i hi, Int.cast_mul, Int.cast_natCast]
+
+
+
+theorem interior_score_vertex_lcm_clears {I : Type*}
+    [Fintype I] [DecidableEq I] (A : Finset (I → ℤ))
+    (sign : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1)
+    (L U : I → ℤ) (B : ℤ) (x : Option I → ℝ)
+    (extreme : x ∈ (halfspaces (scoreMatrix A) (integerBoxScoreRhs A L U B)).extremePoints ℝ)
+    (interior : |x none| < (B : ℝ)) :
+    ∃ z : Option I → ℤ,
+      ∀ j, (divisorLcm (dimensionDenominatorBound (Fintype.card I)) : ℝ) * x j = z j := by
+  classical
+  exact vertex_lcm_clears_with_free_bound A sign L U B x extreme interior _
+    (Fintype.card_le_of_injective Subtype.val Subtype.val_injective)
+
+theorem unit_box_vertex_lcm_clears {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    (A : Finset (I → ℤ)) (sign : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1)
+    (B : ℤ) (x : Option I → ℝ)
+    (extreme : x ∈ (halfspaces (scoreMatrix A)
+      (integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B)).extremePoints ℝ)
+    (interior : |x none| < (B : ℝ)) :
+    ∃ z : Option I → ℤ,
+      ∀ j, (halfPeriod (Fintype.card I - 1) : ℝ) * x j = z j := by
+  classical
+  have fixed : ∃ i : I, x (some i) = (0 : ℤ) ∨ x (some i) = (1 : ℤ) := by
+    by_contra absent
+    have endpoints (i : I) (endpt : x (some i) = ((0 : ℤ) : ℝ) ∨
+        x (some i) = ((1 : ℤ) : ℝ)) : x (some i) = 0 :=
+      (absent ⟨i, endpt⟩).elim
+    have zero := free_labels_and_score_determined_by_tight_rows A (fun _ => 0) (fun _ => 1)
+      B x extreme interior (fun i => x (some i)) (x none) endpoints (fun _ _ eq => eq)
+    let i : I := Classical.choice inferInstance
+    exact absent ⟨i, Or.inl (by simpa using congrFun zero.1 i)⟩
+  let Free := {i : I // ¬(x (some i) = ((0 : ℤ) : ℝ) ∨ x (some i) = ((1 : ℤ) : ℝ))}
+  have fewer : Fintype.card Free < Fintype.card I := by
+    apply Fintype.card_lt_of_injective_not_surjective Subtype.val Subtype.val_injective
+    intro onto
+    obtain ⟨i, hi⟩ := fixed
+    obtain ⟨j, equal⟩ := onto i
+    have interiorLabel := j.property
+    rw [equal] at interiorLabel
+    exact interiorLabel hi
+  exact vertex_lcm_clears_with_free_bound A sign _ _ B x extreme interior _ (by change Fintype.card Free ≤ _; omega)
 
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodVertexBound
