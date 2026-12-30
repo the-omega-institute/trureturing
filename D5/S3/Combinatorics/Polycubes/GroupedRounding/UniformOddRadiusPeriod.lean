@@ -22,6 +22,7 @@ open OddPeriodThresholdWitness (real_threshold_small_parameter)
 open OddPeriodThresholdWitness.SmallIntegerSolutionExact (grid_threshold_small_parameter)
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.RealAxisScores
+open GroupedRounding.FiniteOddRadiusOnset.Gap (physicalGap_eq_floorGap)
 open GroupedRounding.FourAxisOddRadiusOnset
 
 private theorem affine_threshold_stable (f : ℕ → ℤ) (S lo hi : ℤ) (B : ℕ)
@@ -146,13 +147,15 @@ theorem explicit_common_odd_onset (k : ℕ) :
   let G (h : ℕ) : ℤ := (groupedBest M (2 * (a + q * h) + 1) rows).getD 0
   have advance_arg (h : ℕ) : a + q * (h + 1) = a + q * h + q := by ring
   have advanceR (h : ℕ) : F h + 2 * s ≤ F (h + 1) := by
-    have shift := ArbitraryCoverOddPeriod.Score.real_score_shift M rows complete (a + q * h) q u s ubox good
+    have shift :=
+      ArbitraryCoverOddPeriod.Score.real_score_shift M rows complete (a + q * h) q u s ubox good
     change ⌊R h⌋ + 2 * s ≤ ⌊R (h + 1)⌋
     rw [← Int.floor_add_intCast]
     apply Int.floor_mono
     simpa only [R, advance_arg, Int.cast_mul, Int.cast_ofNat] using shift
   have advanceG (h : ℕ) : G h + 2 * s ≤ G (h + 1) := by
-    have shift := ArbitraryCoverOddPeriod.Score.grid_score_shift M rows complete (a + q * h) q u s ubox good
+    have shift :=
+      ArbitraryCoverOddPeriod.Score.grid_score_shift M rows complete (a + q * h) q u s ubox good
     simpa only [G, advance_arg] using shift
   have grid_iff (h : ℕ) (t : ℤ) :
       t ≤ G h ↔ achieves (groupedBest M (2 * (a + q * h) + 1) rows) t := by
@@ -185,7 +188,8 @@ theorem explicit_common_odd_onset (k : ℕ) :
   have slopeR : (s : ℝ) ≤ (k : ℝ) * (q : ℝ) := by exact_mod_cast supS
   have aR : (a : ℝ) ≤ (q : ℝ) := by exact_mod_cast aLt.le
   have floor_upper (h : ℕ) : F h - (2 * s) * (h : ℤ) ≤ (k : ℤ) + 2 * (k : ℤ) * (q : ℤ) := by
-    have bound := ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete q qpos s optimal (a + q * h)
+    have bound :=
+      ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete q qpos s optimal (a + q * h)
     change (q : ℝ) * (R h - k) ≤ 2 * ((a + q * h : ℕ) : ℝ) * (s : ℝ) at bound
     have aTerm : (a : ℝ) * (2 * (s : ℝ)) ≤ (a : ℝ) * (2 * (k : ℝ) * q) := by
       apply mul_le_mul_of_nonneg_left _ (by positivity)
@@ -219,7 +223,7 @@ theorem explicit_common_odd_onset (k : ℕ) :
       obtain ⟨nonzero, bq, ba, bs, bb, _, _, _, _⟩ :=
         coefficients_bounded k a s b aLt spos supS lo bHi
       obtain ⟨h, ht⟩ := existsWitness
-      obtain ⟨t, small, proof⟩ := SmallIntegerSolutionExact.grid_threshold_small_parameter
+      obtain ⟨t, small, proof⟩ := grid_threshold_small_parameter
         M rows complete a q s b (magnitude k) nonzero bq ba bs bb ⟨h, (grid_iff h _).mp ht⟩
       exact ⟨t, small, (grid_iff t _).mpr proof⟩
   have eq (h : ℕ) : floorGap M rows (2 * (a + q * h) + 1) = (F h - G h)/2 := by
@@ -253,8 +257,8 @@ theorem explicit_common_physical_onset
   have f : IsLeast {t | AttainableBy L R (2 * n + 1 + 1) D t} _ := ⟨first.1, first.2.1⟩
   have g : IsLeast {t | AttainableBy L R (2 * (n + halfPeriod k) + 1 + 1) D t} _ := ⟨next.1, next.2.1⟩
   refine ⟨_, _, f, g, ?_⟩
-  rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M rows complete cover _ _ g,
-    FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M rows complete cover _ _ f]
+  rw [physicalGap_eq_floorGap L R D e reachable enough M rows complete cover _ _ g,
+    physicalGap_eq_floorGap L R D e reachable enough M rows complete cover _ _ f]
   exact explicit_common_odd_onset k M m rows complete n hn
 
 
@@ -320,9 +324,9 @@ private theorem physical_common_period_iff_minimal_threshold_window (k p : ℕ) 
       ⟨next.1, next.2.1⟩
     have eq := period d L R D e M m order reachable enough cover order.surjective
       far enoughFar _ _ firstLeast nextLeast
-    rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M order
+    rw [physicalGap_eq_floorGap L R D e reachable enough M order
       order.surjective cover _ _ nextLeast,
-      FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M order
+      physicalGap_eq_floorGap L R D e reachable enough M order
         order.surjective cover _ _ firstLeast] at eq
     change floorGap M order (2 * ((n + q * onset) + p) + 1) =
       floorGap M order (2 * (n + q * onset) + 1) at eq
@@ -344,7 +348,8 @@ private theorem physical_common_period_iff_minimal_threshold_window (k p : ℕ) 
     obtain ⟨T, hT, _⟩ := generates _ (rows 0).property
     obtain ⟨t, order, bij, check⟩ := window N ⟨T, hT⟩ thresholdN antichain
     have transport (r : ℕ) : floorGap M rows r = floorGap N order r :=
-      MinimalCoverCutoff.Gap.score_transport M N r rows order full bij.surjective subset generates threshold
+      MinimalCoverCutoff.Gap.score_transport M N r rows order full bij.surjective
+        subset generates threshold
     let b := K + (n - K) % q
     let a := (n - K)/q
     have lo : K ≤ b := Nat.le_add_right _ _
@@ -357,9 +362,9 @@ private theorem physical_common_period_iff_minimal_threshold_window (k p : ℕ) 
     have after := advance N t order bij.surjective (b + p) (by omega) a
     rw [show b + p + q * a = n + p by omega] at after
     rw [recover] at before
-    rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M rows
+    rw [physicalGap_eq_floorGap L R D e reachable enough M rows
       full cover _ _ nextLeast,
-      FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M rows
+      physicalGap_eq_floorGap L R D e reachable enough M rows
         full cover _ _ firstLeast,
       transport, transport]
     exact after.trans (compare.trans before.symm)
@@ -422,9 +427,9 @@ theorem six_axis_physical_period : PhysicalCommonPeriod 6 360360 := by
   rw [← six_axis_half_period]
   refine ⟨halfPeriod 6 * smallBound 6, ?_⟩
   intro d L R D e M m rows reachable enough cover complete n hn first next firstLeast nextLeast
-  rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M rows
+  rw [physicalGap_eq_floorGap L R D e reachable enough M rows
     complete cover _ _ nextLeast,
-    FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M rows
+    physicalGap_eq_floorGap L R D e reachable enough M rows
       complete cover _ _ firstLeast]
   exact explicit_common_odd_onset 6 M m rows complete n hn
 
