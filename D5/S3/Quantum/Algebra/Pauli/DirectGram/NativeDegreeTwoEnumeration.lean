@@ -316,7 +316,7 @@ theorem phaseTrace4_offXor (D : DirectQuarticRaw)
     · exact hout.2.2.1
     · exact hout.2.2.2
   have hnot' := hnot
-  dsimp only [localFourOutput] at hnot'
+  norm_num only [localFourOutput, Fin.val_zero, Fin.val_one, Fin.val_natCast] at hnot'
   dsimp only [DirectQuarticRaw.phaseTrace4]
   rw [if_neg hnot']
 
@@ -371,6 +371,7 @@ theorem quarticCoefficient_offXor (D : DirectQuarticRaw)
   unfold DirectQuarticRaw.quarticCoefficient
   by_cases hp : p.val.1 = p.val.2 <;> by_cases hq : q.val.1 = q.val.2
   all_goals
+    simp only [hp, hq] at h00 h01 h10 h11
     simp only [Quartic.pairPerms, hp, hq, ite_true, ite_false, List.flatMap_cons,
       List.flatMap_nil, List.map_cons, List.map_nil, List.append_nil,
       List.cons_append, List.nil_append, List.foldl_cons, List.foldl_nil]
@@ -402,6 +403,7 @@ theorem gramCoefficient_offXor (D : DirectQuarticRaw)
   rw [hH, zero_add]
   by_cases hp : p.val.1 = p.val.2 <;> by_cases hq : q.val.1 = q.val.2
   all_goals
+    simp only [hp, hq] at h00 h01 h10 h11
     simp only [Quartic.pairPerms, hp, hq, ite_true, ite_false, List.flatMap_cons,
       List.flatMap_nil, List.map_cons, List.map_nil, List.append_nil,
       List.cons_append, List.nil_append, List.sum_cons, List.sum_nil]
