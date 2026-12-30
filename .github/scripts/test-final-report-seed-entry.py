@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/ci-lean-generation-compile.yml"
 PROFILE = "Meta/final-report-seed/mise.toml"
 HELPERS = (
+    "Meta/compiler-pin/mise.toml",
     "Meta/module-report-plan/mise.toml",
     ".github/scripts/report_progress_units.py",
     ".github/scripts/restore_report_progress.py",
     ".github/scripts/report_backlog.py",
-    ".github/actions/lean-cache-shards/pin-source.py",
 )
 
 

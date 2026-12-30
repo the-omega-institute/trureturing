@@ -641,4 +641,17 @@ theorem sharp_even_least_cutoff (k : ℕ) (even : k % 2 = 0) (large : 6 ≤ k) :
   change 2 * k - 6 ≤ c
   omega
 
+/-! The row classes, price profiles and readouts shared by the two axis parities. -/
+namespace PriceProfiles
+
+export OrdinaryPairRows (part_sizes exceptional_positive)
+export SharpEvenPhysicalCutoff
+  (rowClass class_inside class_antichain cross_not_subset classes_nonempty
+    rowLoss rowLoss_le residueDebit picked_pair_cost layer_parity
+    NatPrices NatPrices.toInt NatPrices.lines NatPrices.a NatPrices.b NatPrices.c
+    NatPrices.da NatPrices.db NatPrices.dc ProfileFit ProfileFit.low ProfileFit.mid ProfileFit.high
+    profile_exists common_slopes real_affine_readout)
+
+end PriceProfiles
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff

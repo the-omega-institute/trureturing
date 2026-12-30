@@ -372,4 +372,10 @@ theorem uniform_physical_cutoff_iff_finite_window (k cut : ℕ) :
       physicalGap_eq_floorGap L R D e reachable distanceBound M rows complete cover _ _ firstLeast]
     exact grouped M m rows exception threshold complete regular varies r lower odd
 
+namespace Gap
+
+export FiniteOddRadiusOnset (physicalGap_eq_floorGap)
+
+end Gap
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset

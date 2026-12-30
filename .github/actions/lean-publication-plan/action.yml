@@ -112,8 +112,29 @@ runs:
       with:
         global-json-file: global.json
         cache: false
-    - name: Install the controller's pinned compiler planner
-      if: inputs.kind == 'compiler'
+    - name: Select the planner interface used by the source action
+      id: planner
+      shell: bash
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+        WORKFLOW_SHA: ${{ github.workflow_sha }}
+      run: |
+        mise -C release-workflow/Meta/source-tool-route exec http:chrono-ci -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+          Meta/publication-planner/mise.toml --controller "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
+    - name: Install the controller's compiler and Report planner
+      if: steps.planner.outputs.route == 'pinned'
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      env:
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/Meta/publication-planner
+        install_args: http:trureturing-compiler-publication
+        env: false
+        cache: false
+    - name: Install the compiler planner for a historical source action
+      if: steps.planner.outputs.route == 'historical' && inputs.kind == 'compiler'
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
@@ -123,8 +144,8 @@ runs:
         install_args: http:trureturing-compiler-cache
         env: false
         cache: false
-    - name: Install the controller's pinned report plan writer
-      if: inputs.kind == 'report'
+    - name: Install the Report planner for a historical source action
+      if: steps.planner.outputs.route == 'historical' && inputs.kind == 'report'
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
@@ -141,6 +162,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         SHARD_MIB: ${{ inputs.shard-mib }}
         LEAN_REPORT_PLAN_CHECKOUT: ${{ inputs.kind == 'report' }}
+        LEAN_PUBLICATION_PLANNER: ${{ steps.planner.outputs.route }}
       uses: ./.github/actions/lean-cache-shards
       with:
         kind: ${{ inputs.kind }}

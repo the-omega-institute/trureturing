@@ -151,20 +151,12 @@ theorem cutoff_window_sorted_weights (k cut : ℕ) :
     let sort := (Fin.revPerm : Equiv.Perm (Fin k)).trans (Tuple.sort w)
     let e := sort.symm
     have sorted : Antitone (w ∘ e.symm) := (Tuple.monotone_sort w).comp_antitone Fin.rev_anti
-    have anti' : IsAntichain (· ⊆ ·) (↑(relabel e M) : Set (Row k)) := by
-      intro A hA B hB different included
-      obtain ⟨S, hS, rfl⟩ := mem_map.mp hA
-      obtain ⟨T, hT, rfl⟩ := mem_map.mp hB
-      exact anti hS hT (fun h => different (congrArg _ h)) (map_subset_map.mp included)
+    have anti' : IsAntichain (· ⊆ ·) (↑(relabel e M) : Set (Row k)) :=
+      ThresholdCoverReductions.relabel_antichain e M anti
     have represents' (S : Row k) : (∃ U ∈ relabel e M, U ⊆ S) ↔ winning (w ∘ e.symm) q S := by
       obtain ⟨T, rfl⟩ := e.finsetCongr.surjective S
       rw [winning_relabel, ← represents]
-      constructor
-      · rintro ⟨U, hU, sub⟩
-        obtain ⟨V, hv, rfl⟩ := mem_map.mp hU
-        exact ⟨V, hv, map_subset_map.mp sub⟩
-      · rintro ⟨U, hU, sub⟩
-        exact ⟨e.finsetCongr U, mem_map_of_mem _ hU, map_subset_map.mpr sub⟩
+      exact ThresholdCoverReductions.relabel_generated_iff e M T
     have count : (relabel e M).card = M.card := card_map _
     have regular' (g) (hg : g ≠ groupEquiv e M exception) :
         (changes (groupMember (rowEquiv e M ∘ rows)) g).card ≤ 2 := by
@@ -180,5 +172,11 @@ theorem cutoff_window_sorted_weights (k cut : ℕ) :
       (w ∘ e.symm) q anti' sorted represents' (count.symm ▸ len) (count.symm ▸ size)
       ((rowEquiv e M).bijective.comp bij) regular' varies' r lower upper odd
     rwa [same, same] at compared
+
+namespace AxisRelabeling
+
+export SortedCoverCutoff (relabel rowEquiv winning_relabel real_relabel grid_relabel)
+
+end AxisRelabeling
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SortedCoverCutoff

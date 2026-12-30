@@ -37,11 +37,21 @@ jobs:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/scripts/report-deployment.py
-            /.github/scripts/report_coordinator.py
-            /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_progress_stats.py
+            /Meta/report-publisher-facts/mise.toml
           persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/report-publisher-facts
+          install_args: http:trureturing-compiled-judge-runtime
+          env: false
+          cache: false
+          github_token: ''
+          github_job_token: ''
       - name: Restore previously observed physical report members
         if: github.event_name == 'schedule'
         continue-on-error: true
@@ -53,15 +63,16 @@ jobs:
       - name: Record the current state of this publisher attempt
         env:
           GH_TOKEN: ${{ github.token }}
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml
           REPORT_OBSERVER_CACHE: ${{ runner.temp }}/report-observer
           REPORT_RUN: ${{ github.event.workflow_run.id }}
           REPORT_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            python3 -B .github/scripts/report-deployment.py --active
-          else
-            python3 -B .github/scripts/report-deployment.py --run "$REPORT_RUN" --attempt "$REPORT_ATTEMPT"
-          fi
+          runtime=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)
+          test -x "$runtime"
+          "$runtime" report-deployment
       - name: Save newly observed physical report members
         if: github.event_name == 'schedule' && env.REPORT_OBSERVER_UPDATED == 'true'
         continue-on-error: true

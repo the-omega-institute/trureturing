@@ -94,7 +94,7 @@ theorem pair_sum (whole a b : Finset ι) (ha : a ⊆ whole) (hb : b ⊆ whole) :
   have wholeEq := card_sdiff_add_card_eq_card (union_subset ha hb)
   omega
 
-private theorem saturated_pair_sizes (whole a b : Finset ι) (ha : a ⊆ whole) (hb : b ⊆ whole)
+theorem saturated_pair_sizes (whole a b : Finset ι) (ha : a ⊆ whole) (hb : b ⊆ whole)
     (aDiff : ¬ a ⊆ b) (bDiff : ¬ b ⊆ a) (lossA lossB : ℕ)
     (boundA : lossA ≤ 1) (boundB : lossB ≤ 1)
     (saturated : (whole \ (a ∪ b)).card + lossA + lossB + (a ∩ b).card = whole.card) :
@@ -170,7 +170,7 @@ private theorem exists_other {α : Type*} [DecidableEq α] (rows : Finset α)
   obtain ⟨b, hb⟩ := card_pos.mp (show 0 < (rows.erase a).card by omega)
   exact ⟨b, (mem_erase.mp hb).2, (mem_erase.mp hb).1⟩
 
-private theorem same_witness_distinct (whole : Finset ι) (rows : Finset (Finset ι))
+theorem same_witness_distinct (whole : Finset ι) (rows : Finset (Finset ι))
     (loss : Finset ι → ℕ) (anti : IsAntichain (· ⊆ ·) (rows : Set (Finset ι)))
     (multiple : 2 ≤ rows.card) (n d : ℕ) (head : PairMinimum whole rows rows loss loss n d)
     (a b : Finset ι) (aMem : a ∈ rows) (bMem : b ∈ rows) (smallest : overlap a b = n) :
@@ -187,7 +187,7 @@ private theorem same_witness_distinct (whole : Finset ι) (rows : Finset (Finset
   simp [overlap] at smallest
   exact (not_lt_of_ge (smallest.symm ▸ bound)) less
 
-private theorem exclude_first_excess (whole : Finset ι) (low high : Finset (Finset ι))
+theorem exclude_first_excess (whole : Finset ι) (low high : Finset (Finset ι))
     (insideLow : ∀ a ∈ low, a ⊆ whole) (insideHigh : ∀ a ∈ high, a ⊆ whole)
     (lowAnti : IsAntichain (· ⊆ ·) (low : Set (Finset ι)))
     (highAnti : IsAntichain (· ⊆ ·) (high : Set (Finset ι)))
@@ -232,7 +232,7 @@ private theorem exclude_first_excess (whole : Finset ι) (low high : Finset (Fin
     unfold deficit at bound
     omega
 
-private theorem exclude_second_excess (whole : Finset ι) (low high : Finset (Finset ι))
+theorem exclude_second_excess (whole : Finset ι) (low high : Finset (Finset ι))
     (insideLow : ∀ a ∈ low, a ⊆ whole) (insideHigh : ∀ a ∈ high, a ⊆ whole)
     (lowAnti : IsAntichain (· ⊆ ·) (low : Set (Finset ι)))
     (noCrossContainment : ∀ a ∈ low, ∀ b ∈ high, ¬ a ⊆ b)
@@ -326,7 +326,7 @@ private theorem min_bounds {whole : Finset ι} {left right : Finset (Finset ι)}
   unfold deficit at hd
   omega
 
-private theorem same_bounds {whole : Finset ι} {rows : Finset (Finset ι)}
+theorem same_bounds {whole : Finset ι} {rows : Finset (Finset ι)}
     {loss : Finset ι → ℕ} {n d : ℕ} (minimum : PairMinimum whole rows rows loss loss n d)
     (inside : ∀ a ∈ rows, a ⊆ whole)
     (anti : IsAntichain (· ⊆ ·) (rows : Set (Finset ι))) (multiple : 2 ≤ rows.card)
@@ -339,7 +339,7 @@ private theorem same_bounds {whole : Finset ι} {rows : Finset (Finset ι)}
   have right := difference_pos b a (anti hb ha ne.symm)
   omega
 
-private theorem mixed_bounds {whole : Finset ι} {low high : Finset (Finset ι)}
+theorem mixed_bounds {whole : Finset ι} {low high : Finset (Finset ι)}
     {lossL lossH : Finset ι → ℕ} {n d : ℕ}
     (minimum : PairMinimum whole low high lossL lossH n d)
     (insideL : ∀ a ∈ low, a ⊆ whole) (insideH : ∀ a ∈ high, a ⊆ whole)
@@ -406,7 +406,7 @@ def deficits (p : ClassPrices) (s : ℤ) : Fin 4 → ℤ :=
 def value (p : ClassPrices) (s radius : ℤ) (i : Fin 4) : ℤ :=
   slopes p s i * radius - deficits p s i
 
-private theorem adjacent_exceptions (p : ClassPrices) (k s : ℤ) (large : 5 ≤ k) (pos : 1 ≤ s)
+theorem adjacent_exceptions (p : ClassPrices) (k s : ℤ) (large : 5 ≤ k) (pos : 1 ≤ s)
     (low : 0 ≤ p.lowSlope ∧ p.lowSlope + 2 ≤ k - s ∧
       0 ≤ p.lowDeficit ∧ p.lowDeficit ≤ k - s - p.lowSlope)
     (mixed : 0 ≤ p.mixedSlope ∧ p.mixedSlope + 1 ≤ k - s ∧
@@ -748,7 +748,7 @@ variable {ι : Type*} [DecidableEq ι]
 def active (low high : Finset (Finset ι)) : Fin 4 → Prop :=
   ![True, 2 ≤ low.card, 2 ≤ high.card, 2 ≤ low.card ∧ 2 ≤ high.card]
 
-private theorem active_deficit {whole : Finset ι} {low high : Finset (Finset ι)}
+theorem active_deficit {whole : Finset ι} {low high : Finset (Finset ι)}
     (insideL : ∀ a ∈ low, a ⊆ whole) (insideH : ∀ a ∈ high, a ⊆ whole)
     (antiL : IsAntichain (· ⊆ ·) (low : Set (Finset ι)))
     (antiH : IsAntichain (· ⊆ ·) (high : Set (Finset ι)))
@@ -890,6 +890,7 @@ theorem active_affine_minimum (p : ClassPrices) (s cut : ℤ) (keep : Fin 4 → 
   by_cases hj : keep j
   · exact smaller j hj
   · exact (smaller 0 zero).trans (dominated r hr odd j hj)
+
 
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope

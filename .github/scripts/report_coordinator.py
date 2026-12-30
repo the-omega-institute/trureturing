@@ -89,42 +89,69 @@ def verify_worker(api, env):
     return helpers[0]
 
 
-def retry_observation(operation, *args, rate_limits_only=False, **options):
+def _observation(request):
+    reader = os.environ["TRURETURING_REPORT_SESSION"]
+    if not os.path.isabs(reader):
+        return None
+    result = subprocess.run([reader, "report-observation-retry"], input=json.dumps(request),
+                            text=True, capture_output=True, check=True)
+    return json.loads(result.stdout)
+
+
+def _quota_observation(delay):
+    def signed(value):
+        if isinstance(value, (int, float)) and -(1 << 63) <= value < 1 << 63 and int(value) == value:
+            return int(value)
+        return None
+
+    # Paginated gh responses omit headers. Read the reset time with the same installation token.
+    remaining = reset = None
+    try:
+        quota = json.loads(subprocess.check_output(["gh", "api", "rate_limit", "--jq", ".resources.core"],
+                                                   timeout=30))
+        if isinstance(quota, dict):
+            remaining = signed(quota.get("remaining"))
+            value = quota.get("reset")
+            if isinstance(value, (int, float, str)):
+                reset = signed(int(value))
+    except (OSError, subprocess.SubprocessError, TypeError, ValueError, OverflowError, RecursionError):
+        pass
+    now = int(time.time())
+    if not 0 <= now < 1 << 64:
+        return None
+    match _observation(["quota", delay, remaining, reset, now]):
+        case [wait, following] if (type(wait) is int and 0 < wait <= 1 << 63
+                                   and type(following) is int and following in (120, 240, 480, 900)):
+            return wait, following
+    return None
+
+
+def retry_observation(operation, *args, **options):
     delay = 60
     transient_attempt = 0
     while True:
         try:
             return operation(*args, **options)
         except (RuntimeError, subprocess.CalledProcessError) as error:
-            diagnostic = f"{error} {getattr(error, 'stderr', '')}".lower()
-            if rate_limits_only:
-                response = (getattr(error, "stderr", "") or "").strip().lower()
-                if not (response.endswith("(http 429)") or
-                        (response.endswith("(http 403)") and "rate limit" in response)):
-                    raise
-            elif ("http 429" not in diagnostic and "api rate limit exceeded" not in diagnostic
-                  and "secondary rate limit" not in diagnostic):
-                if (transient_attempt >= 5 or not (
-                        re.search(r"\bhttp (408|500|502|503|504|618)\b", diagnostic)
-                        or "github connection interrupted" in diagnostic)):
-                    raise
-                wait = 5 * 2 ** transient_attempt
-                transient_attempt += 1
-                print(f"GitHub read interrupted during {operation.__name__}. Retrying in {wait}s.", flush=True)
-                time.sleep(wait)
-                continue
-        # Paginated gh responses omit headers. Read the reset time with the same installation token.
-        wait = delay
-        try:
-            quota = json.loads(subprocess.check_output(["gh", "api", "rate_limit", "--jq", ".resources.core"],
-                                                       timeout=30))
-            if quota["remaining"] == 0:
-                wait = max(1, int(quota["reset"]) - int(time.time()) + 1)
-        except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError):
-            pass
-        print(f"GitHub rate limit during {operation.__name__}. Resuming in {wait}s.", flush=True)
-        time.sleep(wait)
-        delay = min(delay * 2, 900)
+            try:
+                stderr = getattr(error, "stderr", "")
+                match _observation(["read", str(error), str(stderr), transient_attempt]):
+                    case "quota":
+                        if timing := _quota_observation(delay):
+                            wait, delay = timing
+                            print(f"GitHub rate limit during {operation.__name__}. Resuming in {wait}s.", flush=True)
+                            time.sleep(wait)
+                            continue
+                    case ["transient", wait] if (transient_attempt < 5
+                                                 and type(wait) is int and wait in (5, 10, 20, 40, 80)):
+                        transient_attempt += 1
+                        print(f"GitHub read interrupted during {operation.__name__}. Retrying in {wait}s.", flush=True)
+                        time.sleep(wait)
+                        continue
+            except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, OverflowError, RuntimeError):
+                pass
+            # A failed reader or an unexpected reply cannot authorize another operation.
+            raise
 
 
 class Dispatch(common.GitHubAPI):

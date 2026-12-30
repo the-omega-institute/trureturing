@@ -9,6 +9,7 @@ import D5.S3.Combinatorics.Polycubes.CompactGroupedFillTick
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SmallOddRadiusOnset
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealGeneratingSubcover
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionSubcoverOrder
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.ThresholdCoverReductions
 
 open Finset
 open D5.S3.Combinatorics.Polycubes
@@ -125,24 +126,9 @@ theorem cutoff_window_minimal_rows (k cut : ℕ) :
     exact test M m rows exception threshold len size bij regular varies r lower upper odd
   · intro test M m rows exception threshold len size bij regular varies r lower upper odd
     let N := essentialRows M
-    have subset : N ⊆ M :=
-      fun S hS => ((mem_essentialRows M S).mp hS).prop
+    obtain ⟨subset, antichain, thresholdN⟩ :=
+      ThresholdCoverReductions.essential_rows_threshold M threshold
     have generates : ∀ S ∈ M, ∃ T ∈ N, T ⊆ S := fun _ hS => essentialRows_cover M hS
-    have antichain : IsAntichain (· ⊆ ·) (↑N : Set (Finset (Fin k))) := by
-      intro A hA B hB different incl
-      have a := ((mem_essentialRows M A).mp hA).prop
-      have b := (mem_essentialRows M B).mp hB
-      exact different (b.eq_of_le a incl)
-    have thresholdN : NaturalThreshold N := by
-      obtain ⟨w, q, h⟩ := threshold
-      refine ⟨w, q, fun S => ?_⟩
-      rw [← h S]
-      constructor
-      · rintro ⟨U, hu, incl⟩
-        exact ⟨U, subset hu, incl⟩
-      · rintro ⟨U, hu, incl⟩
-        obtain ⟨V, hv, hVU⟩ := generates U hu
-        exact ⟨V, hv, hVU.trans incl⟩
     let positions := univ.filter (fun i : Fin (m + 1) => (rows i).val ∈ N)
     obtain ⟨T, hT, _⟩ := generates _ (rows 0).property
     obtain ⟨j, hj⟩ := bij.surjective ⟨T, subset hT⟩
@@ -186,5 +172,11 @@ theorem cutoff_window_minimal_rows (k cut : ℕ) :
     · push Not at distinct
       rw [constant_row_floorGap retained surjective distinct (r+4),
         constant_row_floorGap retained surjective distinct r]
+
+namespace Gap
+
+export MinimalCoverCutoff (score_transport constant_row_floorGap)
+
+end Gap
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.MinimalCoverCutoff
