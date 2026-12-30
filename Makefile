@@ -276,6 +276,16 @@ else
 	$(error $(component_required))
 endif
 
+# Enable local caching with normal build paths only when the caller leaves restoration unspecified.
+ifeq ($(origin LAKE_RESTORE_ARTIFACTS):$(strip $(value CI) $(value GITHUB_ACTIONS)),undefined:)
+override local_lake_targets := lean lean-report-prepare test gate deposit deposit-uncovered frozen-refresh
+ifeq ($(if $(filter command line,$(origin CI_UNIT)),$(value CI_UNIT),$(value UNIT)),omega-consumer)
+override local_lake_targets += ci-unit
+endif
+$(local_lake_targets): export LAKE_ARTIFACT_CACHE ?= true
+$(local_lake_targets): export LAKE_RESTORE_ARTIFACTS ?= true
+endif
+
 lean: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-build-workspace
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
