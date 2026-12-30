@@ -126,7 +126,31 @@ Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.local
 
 Constructs the signed matching count t on one side and the complementary count m minus t on the other.
 
-**Definition 1.11 (Literal two-cycle count table).**
+**Theorem 1.11 (Exact uniform vertex margins of the alternating count).**
+
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.table_uniform`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.table_uniform` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The two literal vertex margin families of a constant alternating count both equal the prescribed local total. This existing result is exposed for reuse on arbitrary dependent sums of cycles.
+
+**Theorem 1.12 (Uniform vertex margins force a unique alternating parameter).**
+
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.local_uniform_repr`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.local_uniform_repr` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The actual protected cyclic-constant theorem determines the entire local table from its signed anchor count. This existing proof is exposed unchanged for literal multicycle reuse.
+
+**Definition 1.13 (Literal two-cycle count table).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.table`
 
@@ -138,7 +162,7 @@ Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.table
 
 Places the two independently bounded matching counts into the actual dependent cell carrier.
 
-**Theorem 1.12 (The shared default margin is determined).**
+**Theorem 1.14 (The shared default margin is determined).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actual_default_margin`
 
@@ -150,7 +174,7 @@ Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actua
 
 Total mass from first-side margins minus the prescribed named margin gives the remaining actual binary default margin exactly.
 
-**Theorem 1.13 (Actual marginal feasibility equals bounded coin feasibility).**
+**Theorem 1.15 (Actual marginal feasibility equals bounded coin feasibility).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actual_coin_iff`
 
@@ -162,7 +186,7 @@ Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actua
 
 The protected cycle equation forces constant matching counts within each cycle. A nonnegative integral table exists exactly when a bounded integer representation of the named marginal by the two cycle half-lengths exists.
 
-**Theorem 1.14 (Sharp uniform upper conductor on actual cycle margins).**
+**Theorem 1.16 (Sharp uniform upper conductor on actual cycle margins).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actual_conductor_upper`
 
@@ -174,7 +198,7 @@ Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actua
 
 For coprime cycle half-lengths at least two, positive integral vertex margins and any integral strictly interior named target, every scale at least the product of the half-lengths minus one each admits a nonnegative integer table on the actual hidden carrier. The proof consumes the bounded rectangle theorem, not an unbounded coin representation.
 
-**Theorem 1.15 (Actual marginal obstruction at the last Frobenius gap).**
+**Theorem 1.17 (Actual marginal obstruction at the last Frobenius gap).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actual_conductor_last_gap`
 
@@ -197,10 +221,12 @@ At the indicated classical Frobenius scale, the unit target with unit cycle vert
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.actual_default_margin`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.bounded_coin_middle`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.localTable`
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.local_uniform_repr`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.ownerBinary`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.ownerFirst`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.ownerSecond`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.sizes`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.table`
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.table_uniform`
 - Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalCycleConductor.target`
 - Dependency: [D5/S3/Combinatorics/Probability/FixedAlphabetMarkov](FixedAlphabetMarkov.md)

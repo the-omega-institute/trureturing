@@ -783,4 +783,11 @@ theorem eventual_optimal_fill_period (left right : Fin d → ℕ) (D : ℕ)
 
 #print axioms eventual_optimal_fill_period
 
+/-! The rational optimum and residue stabilization used by both fill-time comparisons. -/
+namespace RationalShift
+
+export FillTimePeriodicity (rational_max_coordinate eventual_integer_increment)
+
+end RationalShift
+
 end D5.S3.Combinatorics.Polycubes.FillTimePeriodicity

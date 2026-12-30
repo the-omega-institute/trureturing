@@ -117,10 +117,7 @@ runs:
       name: Verify the recovered shared imports
       shell: bash
       run: |
-        read -ra targets <<< "${LEAN_LAYER_TARGETS:-}"
-        args=()
-        if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
-        bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+        bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       with:

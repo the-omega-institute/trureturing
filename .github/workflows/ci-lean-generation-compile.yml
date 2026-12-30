@@ -357,12 +357,12 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/final-report-seed/mise.toml
+            /Meta/compiler-pin/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/source-tool-route/mise.toml
             /Meta/omegamath-verifier/mise.toml
             /.github/actions/lean-report-cache/
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_progress.py
             /.github/scripts/report_progress_units.py
             /.github/scripts/report_compiler_units.py
@@ -404,6 +404,11 @@ jobs:
           mise -C "$plan" install http:trureturing-compiler-cache
           TRURETURING_REPORT_TARGETS="$(mise -C "$plan" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
           export TRURETURING_REPORT_TARGETS
+          history="$GITHUB_WORKSPACE/report-workflow/Meta/compiler-pin"
+          mise trust "$history/mise.toml"
+          mise -C "$history" install http:trureturing-compiler-publication
+          TRURETURING_REPORT_COMPILER="$(mise -C "$history" which trureturing-compiler-publication --tool http:trureturing-compiler-publication)"
+          export TRURETURING_REPORT_COMPILER
           mise -C "$profile" exec http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-final-report-seed \
             --reader-root "$reader_root" \
