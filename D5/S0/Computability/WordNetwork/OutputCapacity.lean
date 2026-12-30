@@ -64,8 +64,10 @@ private theorem legal_encoding (cells : List Word) (legal : ∀ w ∈ cells, w.v
     obtain ⟨source, hsource⟩ := ih (fun x hx => legal x (List.mem_cons_of_mem w hx))
     let digit : Fin 4 := ⟨w.val, hw⟩
     have roundtrip := symbolEquiv.apply_symm_apply digit
-    have encoded : encodeCell (symbolOfCode digit) = w :=
-      Fin.ext (congrArg Fin.val roundtrip)
+    have encoded : encodeCell (symbolOfCode digit) = w := by
+      apply Fin.ext
+      change (symbolEquiv (symbolEquiv.symm digit)).val = digit.val
+      exact congrArg (fun v : Fin 4 => v.val) roundtrip
     exact ⟨symbolOfCode digit :: source, by simp only [List.map_cons, encoded, hsource]⟩
 
 private noncomputable def wordEquiv (capacity : Nat) :
@@ -170,7 +172,7 @@ theorem faithful_capacity {Label Output : Type} [Finite Label]
     intro i j same
     apply distinct
     exact Option.some.inj ((correct i).symm.trans ((congrArg read same).trans (correct j)))
-  letI : Finite (BoundedTape capacity) := Finite.of_equiv _ (tapeIndex capacity).symm
+  let finiteTapes : Finite (BoundedTape capacity) := Finite.of_equiv _ (tapeIndex capacity).symm
   have bound := Nat.card_le_card_of_injective terminal separated
   rw [Nat.card_prod, bounded_tape_card, Nat.card_fin] at bound
   refine ⟨?_, bound⟩
