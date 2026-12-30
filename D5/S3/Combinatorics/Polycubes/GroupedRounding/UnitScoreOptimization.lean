@@ -1,12 +1,11 @@
 /- GID: D5/S3/Combinatorics/Polycubes/GroupedRounding/UnitScoreOptimization
-   generality: I
+   generality: G
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Shared score-polytope geometry and normalization of scaled optima. -/
 import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.FourAxisOddRadiusOnset
 
 /-! Compact score polytopes and integer witnesses from an optimal unit-box point. -/
 
@@ -15,7 +14,6 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
 open Matrix Finset Set
 open scoped Matrix Nat
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
-open FourAxisOddRadiusOnset
 
 def integerBoxScoreRhs {I : Type*} (A : Finset (I → ℤ))
     (L U : I → ℤ) (B : ℤ) : ScoreConstraint A → ℤ
@@ -146,28 +144,5 @@ theorem scaled_unit_box_witness {I : Type*} [Fintype I]
       calc
         (q : ℝ) * z ≤ (q : ℝ) * (x none * n) := mul_le_mul_of_nonneg_left opt qpos.le
         _ = (n : ℝ) * v none := by rw [← mul_assoc, integer, mul_comm]
-
-theorem signed_row_image_iff {k : ℕ} {R : Type*} [Ring R] [LE R]
-    (M : Finset (Finset (Fin k))) (x : Fin k → R) (z : R) :
-    (∀ σ ∈ M.image (fun S i => if i ∈ S then (1 : ℤ) else -1),
-      z ≤ ∑ i, (σ i : R) * x i) ↔ ∀ S ∈ M, z ≤ signedAxisScore S x := by
-  constructor
-  · intro score S hS
-    simpa [signedAxisScore, apply_ite] using score _ (mem_image_of_mem _ hS)
-  · intro score σ hσ
-    obtain ⟨S, hS, rfl⟩ := mem_image.mp hσ
-    simpa [signedAxisScore, apply_ite] using score S hS
-
-theorem abs_signed_axis_score_le {k : ℕ} (x : Fin k → ℝ) (r : ℝ)
-    (box : ∀ i, 0 ≤ x i ∧ x i ≤ r) (S : Finset (Fin k)) :
-    |signedAxisScore S x| ≤ (k : ℝ) * r := by
-  unfold signedAxisScore
-  calc
-    _ ≤ ∑ i : Fin k, |(if i ∈ S then 1 else -1) * x i| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _ : Fin k, r := by
-      apply sum_le_sum
-      intro i _
-      by_cases member : i ∈ S <;> simpa [member, abs_of_nonneg (box i).1] using (box i).2
-    _ = _ := by simp
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization

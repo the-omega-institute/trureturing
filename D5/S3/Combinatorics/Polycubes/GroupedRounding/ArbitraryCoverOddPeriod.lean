@@ -9,6 +9,7 @@ import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.AxisScoreBounds
 
 /-! Eventual odd-radius periods obtained from a rational optimal direction. -/
 
@@ -93,12 +94,12 @@ private theorem row_cone_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabi
   let A := M.image rowCoefficients
   obtain ⟨q, positive, s, sPos, u, box, lower, upper⟩ := rational_box_witness A
   refine ⟨q, positive, s, u, sPos, box,
-    (UnitScoreOptimization.signed_row_image_iff M u s).mp lower, ?_⟩
+    (AxisScoreBounds.signed_row_image_iff M u s).mp lower, ?_⟩
   intro n y z allowed bound
-  refine upper n y z allowed ((UnitScoreOptimization.signed_row_image_iff M y z).mpr bound) ?_
+  refine upper n y z allowed ((AxisScoreBounds.signed_row_image_iff M y z).mpr bound) ?_
   obtain ⟨S, hS⟩ := inhabited
   refine (bound S hS).trans ((le_abs_self _).trans ?_)
-  simpa [mul_comm] using UnitScoreOptimization.abs_signed_axis_score_le y n allowed S
+  simpa [mul_comm] using AxisScoreBounds.abs_signed_axis_score_le y n allowed S
 
 private theorem signed_add {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k)) (x y : Fin k → R) :
     signedAxisScore S (x + y) = signedAxisScore S x + signedAxisScore S y := by

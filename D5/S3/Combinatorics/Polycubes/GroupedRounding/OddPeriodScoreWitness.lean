@@ -15,7 +15,7 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness
 open Matrix Finset Set
 open scoped Matrix Nat
 
-open OddPeriodVertexBound UnitScoreOptimization
+open OddPeriodVertexBound UnitScoreOptimization AxisScoreBounds
 open D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
