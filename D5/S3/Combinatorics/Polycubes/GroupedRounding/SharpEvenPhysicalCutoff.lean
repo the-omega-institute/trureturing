@@ -1,11 +1,16 @@
 /- GID: D5/S3/Combinatorics/Polycubes/GroupedRounding/SharpEvenPhysicalCutoff
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedRounding/SharpEvenPhysicalCutoff.scribe.cs
+   mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedRounding/SharpEvenPhysicalCutoff
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The least physical cutoff on every even number of axes at least six is twice that number minus six. -/
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
+module
+
+public import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
+public import Mathlib.Order.Bounds.Defs
+import all D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
+import Mathlib.Tactic
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.PhysicalCutoffByAxisParity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisOddOptima
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisRegularPrices
@@ -661,7 +666,7 @@ open GroupedRounding.EvenAxisCutoffLowerBound
 
 /-- On every even axis count of at least six, twice the axis count minus six is
 the least cutoff for the physical four-radius comparison. -/
-theorem sharp_even_least_cutoff (k : ℕ) (even : k % 2 = 0) (large : 6 ≤ k) :
+public theorem sharp_even_least_cutoff (k : ℕ) (even : k % 2 = 0) (large : 6 ≤ k) :
     IsLeast {c : ℕ | PhysicalCutoff k c} (2 * k - 6) := by
   refine ⟨sharp_even_physical_cutoff k even large, ?_⟩
   intro c hc

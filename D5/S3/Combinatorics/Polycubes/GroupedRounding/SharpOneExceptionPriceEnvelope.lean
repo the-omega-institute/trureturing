@@ -5,6 +5,8 @@
    anchors: []
    utility: none
    digest: Inclusion antichains give sharp order bounds for the four one-exception price lines. -/
+module
+
 import Mathlib.Tactic
 
 /-! Choose pair prices on the ordinary supports. For two non-singleton classes, the
