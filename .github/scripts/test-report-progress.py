@@ -869,6 +869,8 @@ class ProgressTest(unittest.TestCase):
         self.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_UNIT_ROW="",
                                      TRURETURING_REPORT_ARCHIVE="/source/archive",
                                      TRURETURING_REPORT_SHARD="/source/shard"))
+        select = self.enterContext(patch.object(progress.subprocess, "check_output",
+                                                return_value=json.dumps([[unit, ["D5.B", "D5.A"], None]]).encode()))
         for inputs, selected, member_key, sha, identity in (
             (targets, receipt, "1", "3", "0ea0ea1cb7fdc49cf7db547e3d4018adfc473a8168b32fec5a48f484be25908f"),
             (changed, receipt, "7", "3", "46a709471ba9309ec4b64ed268c19471854c69ac58575e7329818c3b062a7f66"),
@@ -877,13 +879,78 @@ class ProgressTest(unittest.TestCase):
         ):
             reader.reset_mock()
             reader.return_value = dict(id=identity, members=["D5.A", "D5.B"])
-            units = progress.compiler_report_units(plan, inputs, {unit: selected, empty: receipt})
+            units = progress.compiler_report_units(plan, inputs, {unit: selected, empty: {}})
+            request = [False, self.mathlib, [
+                [unit, [["D5.B", True, "2" * 64, None], ["D5.A", True, member_key * 64, None],
+                        ["Reg.Claim", False, "6" * 64, None]], None],
+                [empty, [["Reg.Other", False, "f" * 64, None]], None],
+            ]]
+            select.assert_called_once_with(["/publisher/reader", "report-select-units"],
+                                           input=json.dumps(request, separators=(",", ":")).encode())
+            select.reset_mock()
             reader.assert_called_once_with("report-unit-row", [
                 unit, ["8" * 64, sha * 64, 30], self.mathlib, [["D5.B", "2" * 64], ["D5.A", member_key * 64]], None])
             self.assertEqual(units, {unit: reader.return_value})
         reader.reset_mock()
         self.assertEqual(progress.compiler_report_units(plan, targets, {}), {})
+        select.assert_not_called()
         reader.assert_not_called()
+
+    def test_bound_unit_selection_projects_only_planned_inputs_in_receipt_order(self):
+        a, b, skip, fact = (c * 64 for c in "abcd")
+        plan = dict(self.compiler, compiler_dag={"units": {
+            a: {"members": ["D5.A"]}, b: {"members": ["D5.B"]}, skip: {"members": ["Reg.Claim"]}}})
+        targets = {**self.targets, "D5.B": dict(key="2" * 64, report_inputs=[]), "Reg.Claim": {"key": False}}
+        receipt = dict(sha256="3" * 64, bytes=17)
+        receipts = {b: dict(receipt, physical=object()), skip: {"bytes": object()}, a: dict(receipt, cache_id="4" * 64)}
+        facts = {"D5.B": fact, "Reg.Claim": None, "Outside": object()}
+        rows = [[b, [["D5.B", True, "2" * 64, fact]], receipt],
+                [skip, [["Reg.Claim", False, None, ""]], {"bytes": None}],
+                [a, [["D5.A", True, "1" * 64, None]], receipts[a]]]
+        reply = [[b, {"members": ["D5.B"], "facts": {"D5.B": fact}}], [a, {"members": ["D5.A"]}]]
+        command = ["/protected/publisher", "report-select-units"]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_UNIT_ROW=command[0]),
+              patch("restore_report_progress._standalone_facts_reader", side_effect=AssertionError),
+              patch("restore_report_progress._archive_checks", side_effect=AssertionError),
+              patch.object(progress.subprocess, "check_output", return_value=json.dumps(reply).encode()) as select):
+            self.assertEqual(list(progress.compiler_report_units(plan, targets, receipts, fact_keys=facts).items()),
+                             [(b, reply[0][1]), (a, reply[1][1])])
+            select.assert_called_once_with(command, input=ANY)
+            self.assertEqual(json.loads(select.call_args.kwargs["input"]), [True, self.mathlib, rows])
+            select.reset_mock()
+            facts["D5.A"] = None
+            rows[2][1][0][3] = ""
+            select.side_effect = progress.subprocess.CalledProcessError(1, command)
+            with self.assertRaises(progress.subprocess.CalledProcessError):
+                progress.compiler_report_units(plan, targets, receipts, fact_keys=facts)
+            select.assert_called_once_with(command, input=ANY)
+            self.assertEqual(json.loads(select.call_args.kwargs["input"]), [True, self.mathlib, rows])
+
+    def test_standalone_selection_preserves_wide_receipts_and_the_first_failure(self):
+        key, later = "c" * 64, "d" * 64
+        plan = dict(self.compiler, compiler_dag={"units": {
+            key: {"members": ["D5.A"]}, later: {"members": ["Missing"]}}})
+        receipt = dict(sha256="3" * 64, bytes=2**64 + 7)
+        fact = {"D5.A": "5" * 64}
+        reader = archive_reader(self, import_module("restore_report_progress"))
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_UNIT_ROW=""),
+              patch.object(progress.subprocess, "check_output",
+                           return_value=json.dumps([[key, ["D5.A"], fact]]).encode()) as select):
+            row = progress.compiler_report_units(plan, self.targets, {key: receipt}, fact_keys=fact)[key]
+            self.assertEqual(row["compiler_receipt"], [key, receipt["sha256"], receipt["bytes"]])
+            self.assertEqual(row["facts"], fact)
+            request = [False, self.mathlib, [[key, [["D5.A", True, "1" * 64, fact["D5.A"]]], None]]]
+            select.assert_called_once_with(["/publisher/reader", "report-select-units"],
+                                           input=json.dumps(request, separators=(",", ":")).encode())
+            with self.assertRaisesRegex(KeyError, "sha256"):
+                progress.compiler_report_units(plan, self.targets, {key: {}, later: {}}, fact_keys=fact)
+            with self.assertRaisesRegex(KeyError, "Missing"):
+                progress.compiler_report_units(plan, self.targets, {key: receipt, later: {}}, fact_keys=fact)
+            select.return_value = json.dumps([[key, ["D5.A"], {"D5.A": ""}]]).encode()
+            with self.assertRaisesRegex(ValueError, "Report fact inputs"):
+                progress.compiler_report_units(plan, self.targets, {key: receipt}, fact_keys={"D5.A": None})
+            self.assertEqual(json.loads(select.call_args.kwargs["input"])[2][0][1], [["D5.A", True, "1" * 64, ""]])
+            reader.assert_not_called()
 
     def test_unit_facts_resolve_protected_parents_and_compose_cold_ancestors_once(self):
         helpers = progress.report_units

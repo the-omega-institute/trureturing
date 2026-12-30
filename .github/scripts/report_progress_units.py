@@ -84,14 +84,51 @@ def producer_fact_graph(root, targets):
 
 
 def select_units(compiler, targets, receipts, *, fact_keys=None):
-    units = {}
-    for key, receipt in receipts.items():
-        planned = compiler["compiler_dag"]["units"][key]["members"]
-        members = [n for n in planned if "report_inputs" in targets[n]]
-        if members:
+    if not receipts:
+        return {}
+    from restore_report_progress import _standalone_facts_reader
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_ROW")
+    fact_keys = fact_keys or {}
+
+    def member(name):
+        target = targets[name]
+        key = target.get("key")
+        # Wire null means absent. A present non-string must still fail if selected.
+        fact = fact_keys.get(name)
+        if not isinstance(fact, str):
+            fact = "" if name in fact_keys else None
+        return [name, "report_inputs" in target, key if isinstance(key, str) else None, fact]
+
+    rows = []
+    pending = None
+    try:
+        for key, receipt in receipts.items():
+            planned = compiler["compiler_dag"]["units"][key]["members"]
+            fields = None
+            if runtime and isinstance(receipt, dict):
+                # Leave malformed values for the publisher to reject only on selected rows.
+                fields = {k: receipt[k] if isinstance(receipt[k], (str, int)) else None
+                          for k in ("cache_id", "sha256", "bytes") if k in receipt}
+            rows.append([key, [member(n) for n in planned], fields])
+    except KeyError as error:
+        if not rows:
+            raise
+        # An earlier selected receipt can fail before a later missing target.
+        pending = error
+    request = [bool(runtime), compiler["mathlib"], rows]
+    selected = json.loads(subprocess.check_output([runtime or _standalone_facts_reader(), "report-select-units"],
+                                                  input=json.dumps(request, separators=(",", ":")).encode()))
+    if runtime:
+        units = dict(selected)
+    else:
+        units = {}
+        for key, members, subset in selected:
+            receipt = receipts[key]
             origin = [receipt.get("cache_id", key), receipt["sha256"], receipt["bytes"]]
-            facts = {n: fact_keys[n] for n in members if n in fact_keys} if fact_keys else {}
-            units[key] = unit_row(key, origin, compiler["mathlib"], targets, members, facts=facts or None)
+            facts = {n: fact_keys[n] for n in subset} if subset is not None else None
+            units[key] = unit_row(key, origin, compiler["mathlib"], targets, members, facts=facts)
+    if pending is not None:
+        raise pending
     return units
 
 
