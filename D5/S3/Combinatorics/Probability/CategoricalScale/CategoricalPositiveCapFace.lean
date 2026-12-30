@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalPositiveCapFace
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalPositiveCapFace
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalPositiveCapFace
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalPositiveCapFace
    mirror-E: none(waiver:actual-positive-cap-free-span)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 import D5.S3.Combinatorics.Probability.CategoricalFaceDefectPeriod
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalPositiveCapFace
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalPositiveCapFace
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryMinimalFace
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryComplement
@@ -220,4 +220,4 @@ theorem actual_positive_cap_zero_codimension_zero_forced
 #print axioms actual_full_integral_free_span_real_surj
 #print axioms actual_positive_cap_full_rank_iff_all_free
 #print axioms actual_positive_cap_zero_codimension_zero_forced
-end D5.S3.Combinatorics.Probability.CategoricalPositiveCapFace
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalPositiveCapFace
