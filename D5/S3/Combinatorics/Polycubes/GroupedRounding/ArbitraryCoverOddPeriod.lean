@@ -203,7 +203,7 @@ private theorem signed_smul {k : ℕ} {R : Type*} [CommRing R]
     (S : Finset (Fin k)) (a : R) (x : Fin k → R) :
     signedAxisScore S (fun i => a * x i) = a * signedAxisScore S x := by
   simp only [signedAxisScore, Finset.mul_sum, mul_left_comm]
-  
+
 private theorem signed_cast {k : ℕ} (S : Finset (Fin k)) (x : Fin k → ℤ) :
     ((signedAxisScore S x : ℤ) : ℝ) = signedAxisScore S (fun i => (x i : ℝ)) := by
   simp [signedAxisScore, Int.cast_sum, apply_ite]
