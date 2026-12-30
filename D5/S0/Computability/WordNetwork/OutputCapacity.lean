@@ -4,13 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Bounded word tapes have an exact configuration count and a tight canonical bit-output bound. -/
+   digest: Bounded word tapes have an exact configuration count that bounds faithful output. -/
 
 module
 
 public import D5.S0.Computability.WordNetwork.Simulation
 public import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Data.List.OfFn
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fin.Basic
 import Lean.Elab.Tactic.Omega
@@ -177,25 +176,5 @@ theorem faithful_capacity {Label Output : Type} [Finite Label]
   rw [Nat.card_prod, bounded_tape_card, Nat.card_fin] at bound
   refine ⟨?_, bound⟩
   simpa only [Nat.card_fin] using Nat.card_range_of_injective separated
-
-private theorem bitPrefix (xs : List Bool) : Complexity.Tape.bits (xs.map Complexity.Symbol.bit) = xs := by
-  induction xs with
-  | nil => rfl
-  | cons b xs ih => exact congrArg (List.cons b) ih
-
-/-- A canonical bit-prefix family of length n fits a capacity limit exactly
-when that limit permits n explicit cells. The input layout attains the bound. -/
-theorem canonical_bit_capacity (length capacity : Nat) :
-    (∀ bits : Fin length → Bool, ∃ tape : Complexity.Tape,
-      tape.output = List.ofFn bits ∧ tape.size ≤ capacity) ↔ length ≤ capacity := by
-  constructor
-  · intro correct
-    obtain ⟨tape, displayed, fits⟩ := correct (fun _ => false)
-    have width := tape.output_length_le
-    rw [displayed, List.length_ofFn] at width
-    exact width.trans fits
-  · intro fits bits
-    refine ⟨Complexity.Tape.ofInput (List.ofFn bits), bitPrefix (List.ofFn bits), ?_⟩
-    simpa only [Complexity.Tape.size_ofInput, List.length_ofFn] using fits
 
 end D5.S0.Computability.WordNetwork.OutputCapacity

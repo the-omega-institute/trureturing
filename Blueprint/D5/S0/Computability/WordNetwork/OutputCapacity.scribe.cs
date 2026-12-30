@@ -26,14 +26,14 @@ internal sealed class OutputCapacityDocument : IScribeDocumentDefinition
                 + "state number, absolute head address or clock in that observation. A fixed decoder "
                 + "may use shared read-only data. Per-run additional data belongs in the observation "
                 + "or must be held fixed for the family being counted."),
-            Theorem("canonical_bit_capacity", "One represented cell per output bit",
+            Paragraph(Text(
                 "The canonical bit-prefix decoder reads consecutive bits beginning at the head. "
-                + "Every bit in the output needs a stored cell on the right. The original input "
-                + "layout already realizes each length n word with exactly n cells. Hence a capacity "
+                + "The existing `Complexity.Tape.output_length_le` bound charges each output bit to a stored cell. "
+                + "The input layout realizes each length n word in n cells by the existing input size and output laws. A capacity "
                 + "below n cannot return those words and peak size must also reach n. This "
                 + "conclusion allows input to remain in place. Extra work cells and host memory "
                 + "require their own measurements. The empty tape and tapes whose only stored "
-                + "cell is a blank all return the same empty bit prefix."),
+                + "cell is a blank all return the same empty bit prefix.")),
             Paragraph(Text(
                 "For the annotated SK checker, the raw input starts at one cell per bit. "
                 + "For the evaluator, the five-register home layout adds a left blank and six "
