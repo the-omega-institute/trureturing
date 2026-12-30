@@ -34,14 +34,14 @@ private theorem basisCount_loopyOn {α : Type u} (E : Set α) :
     basisCount (Matroid.loopyOn E) = 1 := by
   have bases : {B : Set α | (Matroid.loopyOn E).IsBase B} = {∅} := by
     ext B
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff, Matroid.loopyOn_isBase_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Matroid.loopyOn_isBase_iff]
   rw [basisCount, bases, Set.ncard_singleton]
 
 private theorem containingCount_loopyOn_empty {α : Type u} (E : Set α) :
     containingCount (Matroid.loopyOn E) ∅ = 1 := by
   have bases : {B : Set α | (Matroid.loopyOn E).IsBase B ∧ ∅ ⊆ B} = {∅} := by
     ext B
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff, Matroid.loopyOn_isBase_iff,
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Matroid.loopyOn_isBase_iff,
       Set.empty_subset, and_true]
   rw [containingCount, bases, Set.ncard_singleton]
 
@@ -54,7 +54,7 @@ private theorem containingCount_loopyOn_of_nonempty {α : Type u}
     intro B hB
     have member := hB.2 hx
     have empty : B = ∅ := Matroid.loopyOn_isBase_iff.mp hB.1
-    simpa only [empty, Set.mem_empty_iff_false] using member
+    simp only [empty, Set.mem_empty_iff_false] at member
   rw [containingCount, bases, Set.ncard_empty]
 
 private theorem containingCount_freeOn_ground {α : Type u} (E : Set α) :
@@ -173,8 +173,8 @@ private theorem rejected_law : ¬ law.{u} rejectedOne := by
     have : (false : Bool) = true := congrArg ULift.down equal
     exact Bool.false_ne_true this
   have atLoops := h (Matroid.loopyOn E) (balanced_loopyOn E)
-    e (by simp only [Matroid.loopyOn_ground, Set.mem_univ])
-    f (by simp only [Matroid.loopyOn_ground, Set.mem_univ]) different
+    e (by simp [E])
+    f (by simp [E]) different
   change (1 : ℕ) * containingCount (Matroid.loopyOn E) ∅ ≤
     containingCount (Matroid.loopyOn E) {e} *
       containingCount (Matroid.loopyOn E) {f} at atLoops
