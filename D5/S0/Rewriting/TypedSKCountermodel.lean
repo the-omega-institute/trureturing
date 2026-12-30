@@ -21,7 +21,7 @@ set_option relaxedAutoImplicit false
 namespace D5.S0.Rewriting.TypedSKCountermodel
 
 open TypedSK (Ty Derives)
-open Ty
+open TypedSK.Ty
 
 /-- World labels range from zero to `size - 1`. An edge is an ordered pair
 of worlds. An atom entry gives its world and atomic label. The lists are
@@ -121,18 +121,20 @@ private theorem frame_ok (m : Model) : firstFailure (frameTests m) = .ok () ↔ 
     and_true, indexCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
     implies_iff, and_imp]
   constructor
-  · rintro ⟨⟨root, edges, atoms⟩, reach, refl, anti, trans, mono⟩
+  · rintro ⟨⟨⟨root, edges⟩, atoms⟩, reach, refl, anti, trans, mono⟩
     exact ⟨root, edges, atoms, reach, refl, anti, trans, mono⟩
   · intro h
-    exact ⟨⟨h.rootInside, h.edgesInside, h.atomsInside⟩, h.rooted, h.reflexive,
+    exact ⟨⟨⟨h.rootInside, h.edgesInside⟩, h.atomsInside⟩, h.rooted, h.reflexive,
       h.antisymmetric, h.transitive, h.persistent⟩
 
 /-- Check the supplied model and report the first rejected condition. -/
-def check (Γ : List Ty) (a : Ty) (m : Model) : Except Failure Unit := do
-  firstFailure (frameTests m)
-  if Γ.all (m.force m.root) then
-    if m.force m.root a then .error .goal else .ok ()
-  else .error .assumption
+def check (Γ : List Ty) (a : Ty) (m : Model) : Except Failure Unit :=
+  match firstFailure (frameTests m) with
+  | .error why => .error why
+  | .ok () =>
+    if Γ.all (m.force m.root) then
+      if m.force m.root a then .error .goal else .ok ()
+    else .error .assumption
 
 private theorem check_ok (Γ : List Ty) (a : Ty) (m : Model) :
     check Γ a m = .ok () ↔
@@ -192,7 +194,6 @@ private def subsetB (Γ Δ : List Ty) : Bool :=
 
 private theorem subsetB_iff {Γ Δ : List Ty} : subsetB Γ Δ = true ↔ Γ ⊆ Δ := by
   simp only [subsetB, List.all_eq_true, decide_eq_true_eq, List.subset_def]
-  exact ⟨fun h {_} mem => h _ mem, fun h _ mem => h mem⟩
 
 private def cone (u r : List Ty) : List (List Ty) :=
   (contexts u).filter (subsetB r)
@@ -208,7 +209,7 @@ private theorem eraseDups_nodup (u : List Ty) : u.eraseDups.Nodup := by
     refine ⟨?_, eraseDups_nodup (u.filter (fun b => !b == a))⟩
     intro mem
     have kept := (List.mem_filter.mp (List.mem_eraseDups.mp mem)).2
-    simpa using kept
+    simp at kept
 termination_by u.length
 decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le _ _)
 
@@ -222,7 +223,7 @@ private theorem contexts_nodup {u : List Ty} (unique : u.Nodup) : (contexts u).N
     refine ⟨ih tail, (ih tail).map _ (fun _ _ ne eq => ne (List.cons.inj eq).2), ?_⟩
     intro w hw _ hv eq
     obtain ⟨v, _, rfl⟩ := List.mem_map.mp hv
-    have member : a ∈ w := eq ▸ List.mem_cons_self
+    have member : a ∈ w := eq.symm ▸ List.mem_cons_self
     exact absent (world_subset hw member)
 
 private theorem project_fixed {u w : List Ty} (unique : u.Nodup)
@@ -244,9 +245,10 @@ private theorem project_fixed {u w : List Ty} (unique : u.Nodup)
         intro t mt
         have different : t ≠ a := fun eq => absent (eq ▸ mt)
         simp [different]
+      have here : decide (a ∈ a :: v) = true := decide_eq_true List.mem_cons_self
       change ((a :: u).filter fun t => decide (t ∈ a :: v)) = a :: v
-      rw [List.filter_cons]
-      simp [show project u (a :: v) = v from rest.trans (ih tail hv), project]
+      rw [List.filter_cons, here]
+      exact congrArg (a :: ·) (rest.trans (ih tail hv))
 
 private theorem eq_of_inclusion {u w v : List Ty} (unique : u.Nodup)
     (hw : w ∈ contexts u) (hv : v ∈ contexts u) (forward : w ⊆ v) (back : v ⊆ w) :
@@ -254,7 +256,10 @@ private theorem eq_of_inclusion {u w v : List Ty} (unique : u.Nodup)
   rw [← project_fixed unique hw, ← project_fixed unique hv]
   apply List.filter_congr
   intro t _
-  exact decide_congr ⟨(fun h => forward h), (fun h => back h)⟩
+  by_cases member : t ∈ w
+  · simp [member, forward member]
+  · have absent : t ∉ v := fun h => member (back h)
+    simp [member, absent]
 
 private def numberedEdges (ws : List (List Ty)) : List (Nat × Nat) :=
   (List.finRange ws.length).flatMap fun i => (List.finRange ws.length).filterMap fun j =>
@@ -318,19 +323,21 @@ private theorem edge_iff {u r : List Ty} {table : List Entry} {w v : Nat} :
     (canonical u r table).edge w v = true ↔
       ∃ (hw : w < (cone u r).length) (hv : v < (cone u r).length),
         (coneWorld u r w hw).val ⊆ (coneWorld u r v hv).val := by
-  exact decide_eq_true_eq.trans (numberedEdges_iff _ _ _)
+  simp only [Model.edge, canonical, decide_eq_true_eq]
+  exact numberedEdges_iff _ _ _
 
 private theorem atom_iff {u r : List Ty} {table : List Entry} {w n : Nat} :
     (canonical u r table).value w n = true ↔
       ∃ hw : w < (cone u r).length, atom n ∈ u ∧
         Marked table ((coneWorld u r w hw).val, atom n) := by
-  exact decide_eq_true_eq.trans (numberedAtoms_iff _ _ _ _ _)
+  simp only [Model.value, canonical, decide_eq_true_eq]
+  exact numberedAtoms_iff _ _ _ _ _
 
 private theorem canonical_frame {u r : List Ty} {table : List Entry}
     (unique : u.Nodup) (hr : r ∈ contexts u) (hc : ClosedUnderChildren u)
     (sound : Sound u table) (closed : Sealed u table) : Frame (canonical u r table) := by
   have rlt := root_inside hr
-  have rvalue : (coneWorld u r (cone u r).idxOf r rlt).val = r :=
+  have rvalue : (coneWorld u r ((cone u r).idxOf r) rlt).val = r :=
     List.getElem_idxOf rlt
   refine ⟨rlt, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨x, y⟩ member
@@ -348,7 +355,8 @@ private theorem canonical_frame {u r : List Ty} {table : List Entry}
   · intro w hw v hv f b
     obtain ⟨_, _, h⟩ := edge_iff.mp f
     obtain ⟨_, _, k⟩ := edge_iff.mp b
-    exact ((contexts_nodup unique).filter _).eq_of_getElem_eq hw hv
+    have nodup : (cone u r).Nodup := (contexts_nodup unique).filter _
+    exact nodup.eq_of_getElem_eq hw hv
       (eq_of_inclusion unique (coneWorld u r w hw).property (coneWorld u r v hv).property h k)
   · intro w hw v _ z hz f b
     obtain ⟨_, _, h⟩ := edge_iff.mp f
@@ -401,7 +409,7 @@ private theorem canonical_ok (Γ : List Ty) (a : Ty) (no : search Γ a = false) 
   let table := trace Γ a
   have ru : r ∈ contexts u := project_world u Γ
   have rlt := root_inside ru
-  have eq : coneWorld u r (cone u r).idxOf r rlt = (⟨r, ru⟩ : World u) :=
+  have eq : coneWorld u r ((cone u r).idxOf r) rlt = (⟨r, ru⟩ : World u) :=
     Subtype.ext (List.getElem_idxOf rlt)
   have hc := formulas_closed Γ a
   obtain ⟨sound, closed⟩ := trace_correct Γ a
@@ -434,7 +442,7 @@ theorem extract_valid (Γ : List Ty) (a : Ty) (m : Model) (h : extract Γ a = so
       by simpa [extract, eq] using h
     subst m
     refine ⟨canonical_ok Γ a eq, ?_⟩
-    exact (List.length_filter_le _ _).trans (Nat.le_of_eq (contexts_length _))
+    exact Nat.le_trans (List.length_filter_le _ _) (Nat.le_of_eq (contexts_length _))
 
 /-- The negative certificate exists exactly on a failed finite proof search. -/
 theorem extract_iff_search (Γ : List Ty) (a : Ty) :
@@ -447,13 +455,19 @@ private def peirce : Ty := arr (arr (arr A B) A) A
 private def one : Model := ⟨1, 0, [(0, 0)], []⟩
 private def two : Model := ⟨2, 0, [(0, 0), (0, 1), (1, 1)], [(1, 0)]⟩
 
-example : check [] A one = .ok () := by decide
-example : check [] peirce two = .ok () := by decide
-example : check [] peirce {two with edges := [(0, 1), (1, 1)]} = .error .reflexivity := by decide
-example : check [] peirce {two with edges := [(0, 0), (1, 1)]} = .error .rootReach := by decide
-example : check [] peirce {two with trueAtoms := [(0, 0)]} = .error .persistence := by decide
-example : check [A] peirce two = .error .assumption := by decide
-example : check [] (arr A A) two = .error .goal := by decide
-example : check [] peirce {two with trueAtoms := [(2, 0)]} = .error .index := by decide
+example : check [] A one = .ok () := rfl
+example : check [] peirce two = .ok () := rfl
+example : check [] peirce {two with edges := [(0, 1), (1, 1)]} = .error .reflexivity := rfl
+example : check [] peirce {two with edges := [(0, 0), (1, 1)]} = .error .rootReach := rfl
+example : check [] peirce {two with trueAtoms := [(0, 0)]} = .error .persistence := rfl
+example : check [A] peirce two = .error .assumption := rfl
+example : check [] (arr A A) two = .error .goal := rfl
+example : check [] peirce {two with trueAtoms := [(2, 0)]} = .error .index := rfl
+example : check [] peirce {two with edges := [(0, 0), (0, 1), (1, 0), (1, 1)]} =
+    .error .antisymmetry := rfl
+
+example : check [] A
+    ⟨4, 0, [(0, 0), (0, 1), (0, 2), (0, 3), (1, 1), (1, 2), (2, 2), (2, 3), (3, 3)], []⟩ =
+    .error .transitivity := rfl
 
 end D5.S0.Rewriting.TypedSKCountermodel
