@@ -1,0 +1,107 @@
+import D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.UniverseSingleReadout
+import Mathlib.Analysis.InnerProductSpace.PiL2
+
+/-! Exact source readouts of the threshold in the independence statement. -/
+
+namespace Reg.D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates
+
+open _root_.D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.UniverseSingleReadout (signature sensitivity)
+open LeanInformationAudit
+open scoped LinearAlgebra.Projectivization RealInnerProductSpace
+
+set_option autoImplicit false
+universe u
+noncomputable section
+
+private abbrev ToySpace := EuclideanSpace ℝ (ULift.{u} (Fin 3))
+private def axis : ToySpace.{u} := EuclideanSpace.basisFun (ULift.{u} (Fin 3)) ℝ ⟨0⟩
+private theorem axis_ne : axis.{u} ≠ 0 :=
+  (EuclideanSpace.basisFun (ULift.{u} (Fin 3)) ℝ).toBasis.ne_zero ⟨0⟩
+private abbrev ray : ℙ ℝ ToySpace.{u} := Projectivization.mk ℝ axis axis_ne
+
+private theorem space_rank : 3 ≤ Module.rank ℝ ToySpace.{u} := by
+  rw [← Module.finrank_eq_rank]
+  simp [ToySpace]
+
+private theorem erasedGate_zero (k : ℙ ℝ ToySpace.{u}) : gate (1 : ℝ) k = 0 := by
+  ext q
+  change max 0 (D5.S3.Geometry.AngularReadouts.SignedCosineRigidity.squaredCosine
+    (q : ToySpace.{u}) k.rep - 1) = 0
+  apply max_eq_left
+  rw [sub_nonpos, _root_.D5.S3.Geometry.AngularReadouts.SignedCosineRigidity.squaredCosine]
+  have hq : 0 < ‖(q : ToySpace.{u})‖ := norm_pos_iff.mpr q.property
+  have hk : 0 < ‖k.rep‖ := norm_pos_iff.mpr k.rep_nonzero
+  apply (div_le_one (mul_pos (pow_pos hq _) (pow_pos hk _))).2
+  have h := norm_inner_le_norm (𝕜 := ℝ) (q : ToySpace.{u}) k.rep
+  rw [Real.norm_eq_abs] at h
+  rw [← mul_pow, ← sq_abs ⟪(q : ToySpace.{u}),k.rep⟫]
+  exact pow_le_pow_left₀ (abs_nonneg _) h 2
+
+private abbrev sig := signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+private def actual : Realization sig := realize sig (fun _ _ t => t) (fun e => nomatch e)
+private def erased : Realization sig := realize sig (fun _ _ _ => 1) (fun e => nomatch e)
+
+namespace Independence
+
+set_option linter.checkUnivs false in
+private abbrev arena : Arena where
+  signature := sig
+  Law out := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
+    3 ≤ Module.rank ℝ E → ∀ (t : ℝ), 0 < t → t < 1 →
+      LinearIndependent ℝ (gate (E := E) (out.readout () () t))
+
+private theorem bad : ¬ arena.{u}.Law erased := by
+  intro h
+  have hi := h (E := ToySpace.{u}) space_rank (1/2) (by norm_num) (by norm_num)
+  have hn := hi.ne_zero ray.{u}
+  exact hn (erasedGate_zero ray.{u})
+
+def source : Registration arena.{u} (type_of% @linearIndependent_gate.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@linearIndependent_gate.{u}, erased, bad⟩
+  sensitivity := sensitivity arena.Law actual erased bad
+  dependence := fun _ => ⟨(), 0, 1, zero_ne_one⟩
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@linearIndependent_gate.{u}) (Realization sig) Unit Unit where
+  unitName := .str ``linearIndependent_gate "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ t => t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "fn", "fn", "arg", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Independence
+
+end
+
+end Reg.D5.S3.Geometry.AngularReadouts.ProjectiveCosineGates

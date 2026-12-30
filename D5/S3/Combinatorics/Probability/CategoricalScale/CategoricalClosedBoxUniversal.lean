@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalClosedBoxUniversal
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalClosedBoxUniversal
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalClosedBoxUniversal
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalClosedBoxUniversal
    mirror-E: none(waiver:closed-box-universal-lcm-spectrum)
    anchors: []
    utility: none
@@ -10,7 +10,7 @@ import D5.S3.Combinatorics.Probability.CategoricalBoundarySharpConductor
 import Mathlib.Algebra.GCDMonoid.Finset
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalClosedBoxUniversal
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalClosedBoxUniversal
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryComplement
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryMinimalFace
@@ -126,4 +126,4 @@ theorem universal_closed_box_divisor_spectrum (B m : ℕ) (hB : 0<B) (hm : 0<m) 
 #print axioms universal_closed_box_of_divisors
 #print axioms universal_closed_box_divisors
 #print axioms universal_closed_box_divisor_spectrum
-end D5.S3.Combinatorics.Probability.CategoricalClosedBoxUniversal
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalClosedBoxUniversal
