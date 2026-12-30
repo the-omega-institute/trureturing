@@ -127,8 +127,9 @@ private theorem gate_formula {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
     (t : ℝ) (k : E) (hk : k ≠ 0) (q : {x : E // x ≠ 0}) :
     gate t (Projectivization.mk ℝ k hk) q = max 0 (squaredCosine (q : E) k - t) := by
   obtain ⟨s, hs⟩ := Projectivization.exists_smul_eq_mk_rep ℝ k hk
-  rw [gate, ← hs, cosine_smul_right _ _ _ s.ne_zero]
-
+  rw [gate, ← hs]
+  exact congrArg (fun a => max (0 : ℝ) (a - t))
+    (cosine_smul_right (q : E) k (s : ℝ) s.ne_zero)
 
 /-- Nonzero integer vectors in four dimensions, used both as keys and as queries. -/
 abbrev LatticePoint := {q : Fin 4 → ℤ // q ≠ 0}
