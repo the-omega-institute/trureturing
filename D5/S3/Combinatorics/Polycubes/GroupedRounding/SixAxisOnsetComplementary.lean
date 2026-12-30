@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-six-axis-sharp-onset-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetComplementary.masks
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetComplementary.certificates
    digest: Two complementary pairs whose representatives have different cardinality parities certify a constant gap of one. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetDisjointGrid
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetComplementary

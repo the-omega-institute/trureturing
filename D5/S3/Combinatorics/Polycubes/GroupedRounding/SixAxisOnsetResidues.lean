@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-six-axis-sharp-onset-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetResidues.masks
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetResidues.groups
    digest: The checked short residues give step 120 for the listed covers. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetIntegerA
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetIntegerB

@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-six-axis-sharp-onset-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetDisjointPairs.masks
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetDisjointPairs.certified
    digest: Two small disjoint rows certify a zero six-axis gap. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetDisjointGrid
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetDisjointPairs

@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-six-axis-sharp-onset-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetBinary.masks
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisSharpOnset.physical_step120_from_iff; instance=D5/S3/Combinatorics/Polycubes/GroupedRounding/SixAxisOnsetBinary.certified
    digest: Endpoint directions and weighted row scores certify zero six-axis gaps. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisOnsetCore
 
