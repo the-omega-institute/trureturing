@@ -10,7 +10,6 @@ open Finset LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Combinatorics.Polycubes
 open GroupedRounding.UniformOddRadiusPeriod GroupedRounding.FiniteOddRadiusOnset
-open GroupedRounding.FiniteOddRadiusOnset.Gap (physicalGap_eq_floorGap)
 open GroupedRounding.OddPeriodVertexBound (halfPeriod)
 open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.OddRadiusOneExceptionCutoffLowerBound
 open CooperativeFillTime ConvexFillRate
@@ -119,9 +118,9 @@ private theorem physical_rejects_raised : ¬ physicalArena.Law raised := by
     law L R D e cover rows reachable distanceBound exactCover complete _ le_rfl
   change physicalGap D cover rows _ next =
     physicalGap D cover rows _ first + 1 at bad
-  rw [physicalGap_eq_floorGap L R D e reachable distanceBound cover
+  rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable distanceBound cover
       rows complete exactCover _ _ nextLeast,
-    physicalGap_eq_floorGap L R D e reachable distanceBound cover
+    FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable distanceBound cover
       rows complete exactCover _ _ firstLeast,
     four_axis_floorGap_eq_zero cover _ rows complete,
     four_axis_floorGap_eq_zero cover _ rows complete] at bad
@@ -253,9 +252,9 @@ private theorem six_axis_rejects_raised : ¬ sixAxisArena.Law raised := by
   have bad := law d L R D e M 0 listing reachable enough exactCover full K le_rfl
     _ _ firstLeast nextLeast
   change physicalGap D M listing _ _ = physicalGap D M listing _ _ + 1 at bad
-  rw [physicalGap_eq_floorGap L R D e reachable enough M listing
+  rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M listing
       full exactCover _ _ nextLeast,
-    physicalGap_eq_floorGap L R D e reachable enough M listing
+    FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M listing
       full exactCover _ _ firstLeast, zero, zero] at bad
   exact (by decide : (0 : ℤ) ≠ 1) bad
 
