@@ -33,7 +33,21 @@ internal sealed class OutputCapacityDocument : IScribeDocumentDefinition
                 + "below n cannot return those words and peak size must also reach n. This "
                 + "conclusion allows input to remain in place. Extra work cells and host memory "
                 + "require their own measurements. The empty tape and tapes whose only stored "
-                + "cell is a blank all return the same empty bit prefix."))));
+                + "cell is a blank all return the same empty bit prefix."),
+            Paragraph(Text(
+                "For the annotated SK checker, the raw input starts at one cell per bit. "
+                + "For the evaluator, the five-register home layout adds a left blank and six "
+                + "separators. Its control quotient preserves the complete physical terminal tape. "
+                + "The same two-cell-per-tick growth bound therefore gives respective upper bounds "
+                + "of input length plus twice the fuel, and that quantity plus seven. In the "
+                + "typed family whose context consists of atom n and whose term is variable zero, "
+                + "the checker's result frame has n plus five bits. The evaluator returns the "
+                + "same term with the context in an n plus fourteen bit frame. These are lower "
+                + "bounds on each machine's explicit terminal tape and peak size. The unconditional "
+                + "two-cell growth allowance is conservative. For a valid initial configuration, "
+                + "the head-local transition bound counts at most fuel minus one successful "
+                + "moves before halt, allowing one additional cell for positive movement from "
+                + "an initially empty tape.")))));
 
     private static DocumentBlock Theorem(string name, string title, string prose) =>
         Describe.Lean(
