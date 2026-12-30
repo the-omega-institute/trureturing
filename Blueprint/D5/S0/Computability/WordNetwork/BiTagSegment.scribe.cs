@@ -36,7 +36,7 @@ internal sealed class BiTagSegmentDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Theorem(string name, string title, string prose) =>
         Describe.Lean(
-            DescribeId.Create(name.Replace('_', '-')),
+            DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
 }
