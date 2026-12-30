@@ -13,7 +13,9 @@ theorem location_index_of_list_query (xs : Array SignedLocation) (n i : Nat)
   have hq : (xs[n]?).map SignedLocation.localIndex = some i := by
     rwa [← Array.getElem?_toList]
   cases he : xs[n]? with
-  | none => simp only [he, Option.map_none] at hq
+  | none =>
+    simp only [he, Option.map_none] at hq
+    cases hq
   | some v =>
     simpa only [getElem!_def, he, Option.map_some, Option.some.injEq] using hq
 

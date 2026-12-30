@@ -316,7 +316,11 @@ theorem phaseTrace4_offXor (D : DirectQuarticRaw)
     · exact hout.2.2.1
     · exact hout.2.2.2
   have hnot' := hnot
-  norm_num only [localFourOutput, Fin.val_zero, Fin.val_one, Fin.val_natCast] at hnot'
+  have hv0 : (0 : Fin 4).val = 0 := rfl
+  have hv1 : (1 : Fin 4).val = 1 := rfl
+  have hv2 : (2 : Fin 4).val = 2 := rfl
+  have hv3 : (3 : Fin 4).val = 3 := rfl
+  simp only [localFourOutput, hv0, hv1, hv2, hv3] at hnot'
   dsimp only [DirectQuarticRaw.phaseTrace4]
   rw [if_neg hnot']
 
