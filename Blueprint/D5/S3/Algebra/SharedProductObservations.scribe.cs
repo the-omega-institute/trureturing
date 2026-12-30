@@ -23,7 +23,7 @@ internal sealed class SharedProductObservationsDocument : IScribeDocumentDefinit
                 H("Comparison after changing one tail"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("In a group, for two evaluations with aligned splits outside the shared prefix blocks, seal each maximal subtree lying wholly in the shared prefix. Its observed value must agree between the two evaluations. The shortened input words have the same prefix of sealed values and retain their respective exact suffix inputs.")),
+                    Paragraph(Text("In a group, for two evaluations with equal leaf counts and aligned splits outside the shared prefix blocks, seal each maximal subtree lying wholly in the shared prefix. Its observed value must agree between the two evaluations. The shortened input words have the same prefix of sealed values and retain their respective exact suffix inputs.")),
                     Paragraph(Text("Multiply the first endpoint on the right by the inverse of the first exact suffix product and then by the second exact suffix product. The distance to the second endpoint is bounded by the sum of the shortened tree budgets. The result includes an empty prefix or an empty tail."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("signed-shared-product-recovery"),
