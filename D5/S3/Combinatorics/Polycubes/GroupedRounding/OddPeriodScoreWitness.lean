@@ -7,6 +7,7 @@
    digest: The grouped real scores have integer witnesses at a common scale. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodVertexBound
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.ScoreGapPeriodicity
 
 /-! Scaled optima in the unit box and in the grouped parity box. -/
 
@@ -16,6 +17,7 @@ open Matrix Finset Set
 open scoped Matrix Nat
 
 open OddPeriodVertexBound UnitScoreOptimization AxisScoreBounds
+open GroupedFillTick IntervalGroupedScore IntervalRowFiber
 open D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
@@ -79,7 +81,7 @@ open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.RealAxisScores
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.OddRadiusOneExceptionEventual
 
 
-private theorem axis_shift_witness {k : ℕ}
+theorem axis_shift_witness {k : ℕ}
     (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) (N : ℕ)
     (clear : ∀ (A : Finset (Fin k → ℤ)), (∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1) →
       ∀ (B : ℤ) (x : Option (Fin k) → ℝ),
@@ -104,6 +106,37 @@ private theorem axis_shift_witness {k : ℕ}
   obtain ⟨S, hS⟩ := inhabited
   refine (bound S hS).trans ((le_abs_self _).trans ?_)
   simpa [mul_comm] using abs_signed_axis_score_le y n allowed S
+
+/-- A common scaled score direction supplies an eventual period for the grouped floor gap. -/
+theorem floor_gap_eventual_period_of_shift {k m : ℕ}
+    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
+    (complete : Function.Surjective rows) (q : ℕ) (positive : 0 < q)
+    (s : ℤ) (u : Fin k → ℤ) (box : ∀ i, 0 ≤ u i ∧ u i ≤ (q : ℤ))
+    (lower : ∀ S ∈ M, s ≤ signedAxisScore S u)
+    (upper : ∀ (n : ℕ) (y : Fin k → ℝ) (z : ℝ),
+      (∀ i, 0 ≤ y i ∧ y i ≤ (n : ℝ)) →
+      (∀ S ∈ M, z ≤ signedAxisScore S y) →
+      (q : ℝ) * z ≤ n * (s : ℝ)) :
+    ∃ K : ℕ, ∀ n ≥ K,
+      floorGap M rows (2 * (n + q) + 1) = floorGap M rows (2 * n + 1) := by
+  refine ScoreGapPeriodicity.eventual_floor_gap_period
+    (fun n => sSup (realScores M (2 * n + 1) rows))
+    (fun n => (groupedBest M (2 * n + 1) rows).getD 0) q positive (2 * s) k ?_ ?_ ?_ ?_
+  · intro n
+    obtain ⟨g, hg⟩ := ArbitraryCoverOddPeriod.Score.grid_score_exists M rows complete n
+    have feasible := OddRadiusOneExceptionEventual.grid_threshold_real M rows (2 * n + 1)
+      complete g ⟨g, hg, le_rfl⟩
+    have bounded := (ArbitraryCoverOddPeriod.Score.real_interval_scores M rows complete (2 * n + 1)).2
+    simpa only [hg, Option.getD] using le_csSup bounded feasible
+  · intro n
+    have estimate := ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete q
+      positive s upper n
+    rw [mul_comm (2 : ℝ) n, mul_assoc] at estimate
+    simpa only [Int.cast_mul, Int.cast_ofNat, Int.cast_natCast, Nat.cast_ofNat] using estimate
+  · intro n
+    simpa only [Int.cast_mul, Int.cast_ofNat] using
+      ArbitraryCoverOddPeriod.Score.real_score_shift M rows complete n q u s box lower
+  · exact fun n => ArbitraryCoverOddPeriod.Score.grid_score_shift M rows complete n q u s box lower
 
 theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) :
     ∃ s : ℤ, ∃ u : Fin k → ℤ,
@@ -286,7 +319,6 @@ theorem floored_real_threshold_iff_scaled {k m : ℕ}
     rw [y_eq, ArbitraryCoverOddPeriod.Score.signed_add, ArbitraryCoverOddPeriod.Score.signed_smul]
     simpa only [Int.cast_one, Int.cast_natCast, div_eq_mul_inv, mul_comm, add_comm] using
       (sub_le_iff_le_add.mp compare)
-
 
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness
