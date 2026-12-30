@@ -6,7 +6,7 @@
    utility: none
    digest: The sharp rank lower bound for complex operators of bounded Pauli degree. -/
 
-/-!
+/-
 For an n-qubit complex operator of Pauli degree at most d, nonzero implies rank
 at least 2^(n-d), where subtraction is natural subtraction. No Hermitian or
 trace condition is required. For every d<=n the bound is attained.
