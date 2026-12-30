@@ -31,9 +31,13 @@ private theorem unit_constraints {I : Type*} [Fintype I] [DecidableEq I]
   have rhs : unitRhs A B =
       UnitScoreOptimization.integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B := by
     funext row
-    rcases row with ⟨s, i⟩ | row
-    · cases s <;> cases i <;> rfl
+    unfold unitRhs
+    split
     · rfl
+    · rename_i neq
+      rcases row with ⟨s, i⟩ | row
+      · cases s <;> cases i <;> first | rfl | exact (neq _ rfl).elim
+      · rfl
   rw [rhs]
   simpa using UnitScoreOptimization.boxed_score_constraints A (fun _ => 0) (fun _ => 1) B x
 
