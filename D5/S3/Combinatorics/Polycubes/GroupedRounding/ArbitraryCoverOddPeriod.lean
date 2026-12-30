@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Polycubes/GroupedRounding/ArbitraryCoverOddPeriod
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Polycubes/GroupedRounding/ArbitraryCoverOddPeriod
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
