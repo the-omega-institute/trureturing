@@ -895,17 +895,48 @@ class ReportProgressTests(unittest.TestCase):
             ([True, sorted(names), recorded, recorded, [native], None], pinned_reply),
             ([True, [local, root], recorded, recorded, [native], None], pinned_reply),
         )
-        with patch.object(units, "read_catalog", return_value=carried) as read:
+        general = units.digest([units.CATALOG_SCHEMA, self.mathlib])
+        fixed = units.digest([units.CATALOG_SCHEMA, self.mathlib, self.source])
+        reads = [(general, None, carried)]
+
+        def bridge(command, *, cwd, timeout, check):
+            self.assertTrue(reads, command)
+            identity, source, catalog = reads.pop(0)
+            directory = Path(command[4])
+            request = directory / "requested.json"
+            expected = ["node", "bridge", "get-catalog", str(request), str(directory)]
+            self.assertEqual(command, expected if source is None else [*expected, source])
+            self.assertEqual((cwd, timeout, check), (self.root, 120, True))
+            self.assertEqual(json.loads(request.read_bytes()), [identity])
+            hits = {}
+            if catalog is not None:
+                data = json.dumps(catalog).encode()
+                (directory / (identity + ".tar.gz")).write_bytes(data)
+                hits[identity] = dict(source=catalog["source"], bytes=len(data), sha256=digest(data))
+            (directory / "hits.json").write_text(json.dumps(hits))
+
+        with patch.object(subprocess, "run", side_effect=bridge), redirect_stdout(io.StringIO()):
             all_rows, matched = units.discover_units(self.root, "bridge", self.mathlib, set(names), changed)
             self.assertEqual(all_rows, {fresh_key: fresh_row, **overlap})
             self.assertEqual(matched, {root, local})
+            self.assertFalse(reads)
+            miss = (fixed, self.source, None)
+            for rejected in ([(fixed, self.source, dict(carried, mathlib=self.base))],
+                             [miss, (general, self.source, dict(carried, source=self.dev))]):
+                reads.extend(rejected)
+                with (patch.object(subprocess, "check_output", side_effect=AssertionError),
+                      self.assertRaisesRegex(ValueError, "differs from its protected source")):
+                    units.discover_units(self.root, "bridge", self.mathlib, set(names), changed, source=self.source)
+                self.assertFalse(reads)
+            reads.extend([miss, (general, self.source, carried)])
             self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, set(names), changed,
                                                   source=self.source), ({fresh_key: fresh_row}, {root}))
-            self.assertEqual(read.call_count, 2)
-            read.assert_called_with(self.root, "bridge", self.mathlib, source=self.source)
+            self.assertFalse(reads)
             # A pinned plan can still restore its exact native unit from older protected bytes.
+            reads.append((fixed, self.source, carried))
             pinned, matched = units.discover_units(self.root, "bridge", self.mathlib, {root, local}, changed,
                                                    source=self.source)
+            self.assertFalse(reads)
             latest = fresh_row["id"]
             old_blob = dict(source=self.base, sha256=digest(b"archive"), bytes=42)
             with (patch.object(units, "read_entries", return_value={latest: old_blob}) as blobs,
