@@ -60,7 +60,7 @@ private def erased : Realization extSig.{u} :=
 set_option linter.checkUnivs false in
 private abbrev arena : Arena where
   signature := extSig.{u}
-  Law R := ∀ {G : Type u} [Group G] [PseudoMetricSpace G]
+  Law R := ∀ {G : Type u} [Monoid G] [PseudoMetricSpace G]
     [IsIsometricSMul G G] [IsIsometricSMul Gᵐᵒᵖ G]
     (h : Extension G), h.Valid →
     dist (h.before.value * h.suffix.inputs.prod) h.after.value ≤
@@ -202,7 +202,7 @@ private def erased : Realization extSig.{u} :=
 set_option linter.checkUnivs false in
 private abbrev arena : Arena where
   signature := extSig.{u}
-  Law R := ∀ {G : Type u} [Group G] [PseudoMetricSpace G]
+  Law R := ∀ {G : Type u} [Monoid G] [PseudoMetricSpace G]
     [IsIsometricSMul G G] [IsIsometricSMul Gᵐᵒᵖ G] {I : Type v}
     (z : Sign G) (word : I → List G) (i j : I)
     (a b : Extension G), a.Valid → b.Valid →

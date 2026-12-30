@@ -104,7 +104,7 @@ end Extension
 
 section ErrorBounds
 
-variable {G : Type*} [Group G] [PseudoMetricSpace G]
+variable {G : Type*} [Monoid G] [PseudoMetricSpace G]
     [IsIsometricSMul G G] [IsIsometricSMul Gᵐᵒᵖ G]
 
 /-- Extending a shared evaluated prefix charges only the two upper trees and
@@ -279,13 +279,13 @@ end Comparison
 
 /-- A central involution modulo which the output is read. Only its involutive
 action is needed to form the quotient, so the identity is allowed. -/
-structure Sign (G : Type*) [Group G] where
+structure Sign (G : Type*) [Monoid G] where
   elem : G
   square : elem * elem = 1
   central : ∀ g : G, Commute elem g
 
 /-- Quotient relation that retains only the orbit under the sign multiplier. -/
-def Sign.readout {G : Type*} [Group G] (z : Sign G) : Setoid G where
+def Sign.readout {G : Type*} [Monoid G] (z : Sign G) : Setoid G where
   r x y := x = y ∨ x = z.elem * y
   iseqv := by
     constructor
@@ -300,13 +300,13 @@ def Sign.readout {G : Type*} [Group G] (z : Sign G) : Setoid G where
       · exact Or.inl (by rw [h, k, ← mul_assoc, z.square, one_mul])
 
 /-- Both possible signs of the second word product are separated. -/
-def Sign.separates {G : Type*} [Group G] [PseudoMetricSpace G]
+def Sign.separates {G : Type*} [Monoid G] [PseudoMetricSpace G]
     (z : Sign G) (a b : G) (r : ℝ) : Prop :=
   r < dist a b ∧ r < dist a (z.elem*b)
 
 section Recovery
 
-variable {G : Type*} [Group G] [PseudoMetricSpace G]
+variable {G : Type*} [Monoid G] [PseudoMetricSpace G]
     [IsIsometricSMul G G] [IsIsometricSMul Gᵐᵒᵖ G]
 
 /-- Sharing is required within each extension, with no common evaluated blocks
