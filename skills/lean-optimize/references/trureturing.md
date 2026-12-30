@@ -25,22 +25,9 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 
 清理局部 `set_option maxHeartbeats … in` 的告警时，先移除该覆盖，用同一钉版工具链和显式目标运行 `make lean`。默认限额通过后，用相同的 `LEAN_TARGETS` 运行 `make lean-report-prepare` 和 `make lean-report-scoped`，对比声明、公理闭包、冻结指纹和适用的 Reg 结果。默认限额失败时，定位失败声明并记录诊断，恢复原有的局部限额，用相同目标确认原设置仍可通过。要报告提速，另做可比较的真实重编测量。
 
-`make lean` 不带目标会构建全项目及后续包。测量单个证明时指定 `LEAN_TARGETS`，依据 Lake trace 区分恢复和编译，记录本次目标和缺失依赖。
+`make lean` 未指定目标时，需要显式传入 `FULL_BUILD=1` 才会构建全项目及后续包。测量单个证明时指定 `LEAN_TARGETS`，依据 Lake trace 区分恢复和编译，记录本次目标和缺失依赖。
 
-冷构建缺少 Mathlib 产物时，沿显式目标的传递导入链确定依赖缓存范围。若闭包含 `import Mathlib`，在 linked worktree 使用仓库的缓存入口。
-
-```sh
-MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$PWD" trureturing-compiled-judge-runtime --host-root "$PWD" fetch-mathlib-roots Mathlib
-```
-
-导入闭包只包含分立的 `Mathlib.*` 根时，把沿项目模块传递导入得到的 Mathlib 根交给同一个缓存入口。例如，目标依赖 `Mathlib.Tactic` 和 `Mathlib.Analysis.Fourier.Inversion` 时可运行下面命令。所选根包含各自的上游依赖。
-
-```sh
-MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$PWD" trureturing-compiled-judge-runtime --host-root "$PWD" fetch-mathlib-roots \
-  Mathlib.Tactic Mathlib.Analysis.Fourier.Inversion
-```
-
-核对下载和解包读数，再以相同的显式 `LEAN_TARGETS` 构建。
+缺少 Mathlib 产物时，保持原有的 `LEAN_TARGETS`，由 Lake 在当前工作树按需编译依赖。若编译失败，记录首个缺失模块和诊断，保留原目标范围。
 
 ## 托管 Lean 检查超时
 
