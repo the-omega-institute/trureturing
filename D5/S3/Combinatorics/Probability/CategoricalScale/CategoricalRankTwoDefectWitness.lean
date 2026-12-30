@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalRankTwoDefectWitness
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalRankTwoDefectWitness
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalRankTwoDefectWitness
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalRankTwoDefectWitness
    mirror-E: none(waiver:actual-rank-two-defect-compatibility)
    anchors: []
    utility: none
@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalRankTwoDefectWitness
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalRankTwoDefectWitness
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryMinimalFace
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryPeriodConductor
@@ -320,4 +320,4 @@ theorem actual_rank_two_one_excess_witness (B d : ℕ) (hd : 0<d) (hdB : d≤B) 
 #print axioms witness_actual_forced_count_two
 #print axioms witness_bounded_scale_iff
 #print axioms actual_rank_two_one_excess_witness
-end D5.S3.Combinatorics.Probability.CategoricalRankTwoDefectWitness
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalRankTwoDefectWitness
