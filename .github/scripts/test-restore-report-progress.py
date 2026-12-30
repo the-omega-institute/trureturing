@@ -69,6 +69,7 @@ class ReportProgressTests(unittest.TestCase):
         self.processes = []
         self.enterContext(patch.object(subprocess, "Popen", side_effect=self.launch))
         self.addCleanup(self.assertEqual, self.processes, [])
+        self.early = Mock(return_value=[])
         self.mirrors = Mock(side_effect=AssertionError("unexpected report mirror lookup"))
         self.fingerprint = Mock(return_value=True)
         self.facts_stub = patch.multiple(reader, _standalone_facts_reader=lambda: "facts",
@@ -109,6 +110,8 @@ class ReportProgressTests(unittest.TestCase):
         return self.history(command, **options)
 
     def check_archive(self, operation, request):
+        if operation == "report-early-groups":
+            return self.early(request)
         if operation == "report-mirrors":
             return self.mirrors(request)
         if operation == "report-fingerprint":
@@ -292,12 +295,15 @@ class ReportProgressTests(unittest.TestCase):
     def write_report(self, root, name):
         write_module_report(root, name, self.modules[name].source)
 
-    def stage_group(self, group, names, *, changed=(), overflow=False, uploaded=True):
+    def stage_group(self, group, names, *, changed=(), overflow=False, uploaded=True, hits=None):
         members = {name: digest(name.encode()) if name in changed else self.targets[name]["key"] for name in names}
         inputs = {name: {"key": key} for name, key in members.items()}
         fingerprint = shard_fingerprint(self.mathlib, inputs, members, kind="report")
         asset = f"early-report-{fingerprint}.tar.gz"
         self.layout["groups"][group] = dict(members=members, fingerprint=fingerprint, asset=asset)
+        if hits is None or hits:
+            shard = dict(self.layout["groups"][group], members=sorted(names), key=asset, artifact_kind="report")
+            self.early.return_value.append([group, shard, hits if hits is not None else shard["members"]])
         tag = self.version + "-part-2" if overflow else self.version
         if uploaded:
             for name in names:
@@ -637,10 +643,10 @@ class ReportProgressTests(unittest.TestCase):
     def test_mixed_scoped_hits_with_no_complete_report_release(self):
         self.base = None
         mixed = self.stage_group("mixed", ["Demo.Dependency", "Demo.Changed", "Demo.Unrelated"],
-                                 changed=["Demo.Changed"], overflow=True)
+                                 changed=["Demo.Changed"], overflow=True, hits=["Demo.Dependency"])
         utilities = self.stage_group("utility", ["Demo.Utility"])
         self.stage_group("pending", ["Demo.Root"], uploaded=False)
-        self.stage_group("local", ["Demo.Local"])
+        self.stage_group("local", ["Demo.Local"], hits=[])
         self.write_report(self.root, "Demo.Local")
         self.expect_mirrors("mixed", "utility")
         self.assertEqual(self.restore("Demo.Root", "Demo.Local"),
@@ -1022,7 +1028,7 @@ class ReportProgressTests(unittest.TestCase):
         self.expect_mirrors("failed", "valid")
         for index in range(15000):
             self.stage_group(f"pending-{index}", [f"Other.Module{index}"], changed=[f"Other.Module{index}"],
-                             uploaded=False)
+                             uploaded=False, hits=[])
         def read(asset, tag, offset=0, length=None):
             if length is not None or (tag, asset["name"]) == failed:
                 raise reader.HTTPException("unavailable")
@@ -1038,6 +1044,7 @@ class ReportProgressTests(unittest.TestCase):
         part = tag + "-part-2"
         self.upload_fixture(part, name, self.payloads[tag, name] + b"bad")
         self.stage_group("valid", ["Demo.Dependency"])
+        self.early.side_effect = [self.early.return_value, self.early.return_value[:1]]
         self.mirrors.side_effect = [
             [{"valid": self.addresses["valid"]}, ["conflict"]],
             [{"conflict": self.addresses["conflict"]}, []],
@@ -1069,6 +1076,7 @@ class ReportProgressTests(unittest.TestCase):
 
     def test_wrong_source_binding_and_unprotected_sources_fail_closed(self):
         self.stage_group("matching", ["Demo.Root"])
+        self.early.side_effect = [{"error": "invalid early report layout"}, self.early.return_value]
         for layout_source, tag_source, ancestry, protected in (
                 (self.base, self.source, True, True),
                 (self.source, self.base, True, True),
@@ -1081,6 +1089,7 @@ class ReportProgressTests(unittest.TestCase):
                 self.assertEqual(self.restore("Demo.Root")["restored"], 0)
                 self.assertFalse(any(name != reader.LAYOUT for _, name, _ in self.downloads))
                 self.assert_present(set())
+        self.assertEqual(self.early.call_args_list[0].args[0][0]["source"], self.base)
 
     def test_merged_side_parent_is_rejected_before_shard_lookup(self):
         # Both parents share the merge tip, and GitHub's compare returns
@@ -1158,27 +1167,61 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(json.loads(invocation.kwargs["input"]),
                              dict(status="ahead", ahead_by=2, merge_base_commit={"sha": self.base}))
 
-    def test_invalid_input_fingerprint_stops_before_asset_lookup_and_recovers(self):
-        tag, asset = self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])
-        row = self.layout["groups"]["matching"]
-        check = Mock(side_effect=[None, "A" * 64, BrokenPipeError("reader unavailable")])
-        with patch.object(reader, "_archive_checks", return_value=check), patch.object(reader, "warn") as warn:
-            for _ in range(3):
+    def test_explicit_fingerprint_reader_rejects_invalid_replies_and_recovers(self):
+        names = ["Demo.Root", "Demo.Unrelated"]
+        check = Mock(side_effect=[None, "A" * 64, BrokenPipeError("reader unavailable"), "b" * 64])
+        with (patch.dict(os.environ, TRURETURING_REPORT_FINGERPRINT="/legacy"),
+              patch.object(reader, "_archive_checks", {"/legacy": check}.__getitem__)):
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, "invalid report fingerprint inputs"):
+                    reader.report_fingerprint(self.mathlib, self.targets, names)
+            with self.assertRaises(BrokenPipeError):
+                reader.report_fingerprint(self.mathlib, self.targets, names)
+            self.assertEqual(reader.report_fingerprint(self.mathlib, self.targets, names), "b" * 64)
+        check.assert_called_with("report-fingerprint", [self.mathlib, [(n, self.targets[n]["key"]) for n in names]])
+
+    def test_early_groups_send_one_ordered_layout_and_only_requested_keys_to_the_protected_reader(self):
+        self.stage_group("Z", ["Demo.Root", "Demo.Unrelated"], uploaded=False, hits=["Demo.Root"])
+        self.stage_group("A", ["Demo.Utility"], uploaded=False)
+        layout = dict(self.layout, lanes=[["A", "Z"]])
+        wanted = {"Demo.Root", "Demo.Utility"}
+        targets = dict(self.targets, unused={})
+        with patch.dict(os.environ, TRURETURING_REPORT_ARCHIVE="/legacy", TRURETURING_REPORT_FINGERPRINT="/legacy"):
+            shards, hits = reader.matching_groups(layout, self.source, self.mathlib, wanted, targets)
+        wire = dict(self.layout, groups=list(self.layout["groups"].items()))
+        self.early.assert_called_once_with([wire, self.source, self.mathlib, {n: targets[n]["key"] for n in wanted}])
+        self.assertEqual(list(shards.items()), [(group, row) for group, row, _ in self.early.return_value])
+        self.assertEqual(list(hits.items()), [("Z", {"Demo.Root"}), ("A", {"Demo.Utility"})])
+
+    def test_early_group_reader_decides_incomplete_and_malformed_layouts(self):
+        header = dict(schema=reader.PROGRESS_SCHEMA, source=self.source, mathlib=self.base)
+        self.early.return_value = {"error": "invalid early report layout"}
+        for layout, expected in ((None, None), ({"groups": {}}, {"groups": []}),
+                                 (dict(header, groups=[]), header), (header, header)):
+            with self.subTest(layout=layout), self.assertRaisesRegex(ValueError, "invalid early report layout"):
+                reader.matching_groups(layout, self.source, self.mathlib, set(), self.targets)
+            self.early.assert_called_once_with([expected, self.source, self.mathlib, {}])
+            self.early.reset_mock()
+
+    def test_early_group_error_stops_before_asset_lookup_and_recovers(self):
+        self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"], hits=["Demo.Root"])
+        members = self.layout["groups"]["matching"]["members"]
+        old = members["Demo.Unrelated"]
+        members["Demo.Unrelated"] = digest(b"changed sibling")
+        error = "early report fingerprint or asset differs from its input map"
+        self.early.side_effect = [{"error": error}, BrokenPipeError("reader unavailable"), self.early.return_value]
+        with patch.object(reader, "warn") as warn:
+            for _ in range(2):
                 self.assertEqual(self.restore("Demo.Root")["restored"], 0)
-                check.assert_called_with("report-fingerprint", [self.mathlib, list(row["members"].items())])
-            self.assertEqual([str(call.args[1]) for call in warn.call_args_list],
-                             ["invalid report fingerprint inputs"] * 2 + ["reader unavailable"])
-        self.assertNotIn((tag, asset, None), self.downloads)
-        self.assertEqual(check.call_count, 3)
+            self.assertEqual([str(call.args[1]) for call in warn.call_args_list], [error, "reader unavailable"])
+        self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)] * 2)
+        layout, _, _, requested = self.early.call_args.args[0]
+        self.assertEqual(layout["groups"], list(self.layout["groups"].items()))
+        self.assertNotIn("Demo.Unrelated", requested)
+        self.assert_present(set())
+        members["Demo.Unrelated"] = old
         self.expect_mirrors("matching")
         self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
-
-    def test_fingerprint_covers_even_the_unrequested_member(self):
-        self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])
-        self.layout["groups"]["matching"]["members"]["Demo.Unrelated"] = digest(b"changed sibling")
-        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
-        self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
-        self.assert_present(set())
 
     def test_asset_label_cannot_replace_the_embedded_gzip_fingerprint(self):
         tag, name = self.stage_group("labeled", ["Demo.Root"])
@@ -1245,9 +1288,10 @@ class ReportProgressTests(unittest.TestCase):
         self.assert_present(set())
 
     def test_wrong_mathlib_and_ineligible_keys_do_not_download(self):
-        self.stage_group("matching", ["Demo.Root"])
+        self.stage_group("matching", ["Demo.Root"], hits=[])
         self.layout["mathlib"] = "f" * 40
         self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+        self.assertEqual(self.early.call_args.args[0][0]["mathlib"], "f" * 40)
         self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
         self.targets["Demo.Unrelated"]["key"] = None
         self.requests.clear()

@@ -95,33 +95,20 @@ def check_tag(remote, version, source):
 
 
 def matching_groups(layout, source, mathlib, wanted, targets):
-    if (not isinstance(layout, dict) or layout.get("schema") != PROGRESS_SCHEMA
-            or layout.get("source") != source or not isinstance(layout.get("groups"), dict)):
-        raise ValueError("invalid early report layout")
-    if layout.get("mathlib") != mathlib:
-        return {}, {}
-
-    shards, selections, selected = {}, {}, set()
-    for group, row in layout["groups"].items():
-        members = row["members"]
-        if not isinstance(members, dict) or not members:
-            raise ValueError("invalid early report members")
-        matches = {name for name in wanted & members.keys() if targets[name]["key"] == members[name]}
-        if not matches:
-            continue
-        if not all(NAME.fullmatch(name) and valid_digest(key) for name, key in members.items()):
-            raise ValueError("invalid early report input map")
-        member_targets = {name: {"key": key} for name, key in members.items()}
-        fingerprint = report_fingerprint(mathlib, member_targets, members)
-        asset = f"early-report-{fingerprint}.tar.gz"
-        if row["fingerprint"] != fingerprint or row["asset"] != asset:
-            raise ValueError("early report fingerprint or asset differs from its input map")
-        if matches & selected:
-            raise ValueError("a requested report belongs to multiple early shards")
-        shards[group] = dict(asset=asset, key=asset, artifact_kind="report",
-                             fingerprint=fingerprint, members=sorted(members))
-        selections[group] = matches
-        selected.update(matches)
+    if isinstance(layout, dict):
+        groups = layout.get("groups")
+        layout = {key: layout[key] for key in ("schema", "source", "mathlib") if key in layout}
+        # Only a group map may become an ordered list on the wire.
+        if isinstance(groups, dict):
+            layout["groups"] = list(groups.items())
+    keys = {name: targets[name]["key"] for name in wanted}
+    rows = _archive_checks(_standalone_facts_reader())("report-early-groups", [layout, source, mathlib, keys])
+    if isinstance(rows, dict):
+        raise ValueError(rows["error"])
+    shards, selections = {}, {}
+    for group, shard, hits in rows:
+        shards[group] = shard
+        selections[group] = set(hits)
     return shards, selections
 
 
