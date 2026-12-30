@@ -24,10 +24,7 @@ open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.OneExceptionOptima
 open ThresholdRelaxedTick.PairBounds
 open GroupedRounding.SixAxisAbsolutePairOptima
-open private start oriented_offset_as_label_sum groupSize regularValue doubled_oriented_pair
-  axisPoint orientedOffset_eq_axis_score signedAxisScore_all_one real_clip_transport orientedClip
-  intOriented grid_clip_transport opposite pair_minimum_transport pair_minimum_reverse from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
+open GroupedRounding.SixAxisAbsolutePairOptima.PairTransport
 
 private theorem even_axis_height_mod_two {k m : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m+1) → ↥M) (r : ℕ) (odd : r % 2 = 1) (dimension : k % 2 = 0) :
