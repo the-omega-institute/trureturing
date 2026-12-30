@@ -160,7 +160,7 @@ private theorem anchored {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
   · exact recover_nonzero ha hzero (anchor_visible hn ht hx ha hmx hzero) hp hm
 
 private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
-    (ht : 2 * ((n : ℝ) - 1) * t ≤ 1) (ht₀ : 0 ≤ t) {x y : Fin n → ℝ}
+    (ht : 2 * ((n : ℝ) - 1) * t ≤ 1) {x y : Fin n → ℝ}
     (hx : UnitVector x) (hy : UnitVector y) (h : SameReadout t x y) :
     ∃ i, 0 < x i^2 ∧ x i^2 = y i^2 ∧
       (∀ j, x j^2 ≤ x i^2) ∧ (∀ j, y j^2 ≤ y i^2) := by
@@ -186,6 +186,7 @@ private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
   · have hxt : ∀ j, x j^2 ≤ t := fun j => (hm j).trans (not_lt.mp hv)
     have hyt : ∀ j, y j^2 ≤ t := fun j =>
       clip_eq_zero_iff.mp ((h.1 j).symm.trans (clip_eq_zero_iff.mpr (hxt j)))
+    have ht₀ : 0 ≤ t := (sq_nonneg _).trans (hxt i)
     have hcap : (n : ℝ) * t ≤ 1 := by
       have := mul_nonneg (show 0 ≤ (n : ℝ) - 2 by linarith) ht₀
       nlinarith
@@ -200,10 +201,10 @@ private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
     refine ⟨i, hpos, (hall _ hx hxt i).trans (hall _ hy hyt i).symm, hm, fun j => ?_⟩
     rw [hall _ hy hyt j, hall _ hy hyt i]
 
-private theorem recover_below {n : ℕ} {t : ℝ} (hn : 2 ≤ n) (ht₀ : 0 ≤ t)
+private theorem recover_below {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
     (ht : 2 * ((n : ℝ) - 1) * t ≤ 1) : Recovers n t := by
   intro x y hx hy h
-  obtain ⟨i, hpos, he, hmx, hmy⟩ := center hn ht ht₀ hx hy h
+  obtain ⟨i, hpos, he, hmx, hmy⟩ := center hn ht hx hy h
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with hi | hi
   · rcases lt_or_gt_of_ne (by intro hz; simp [hz] at hpos : x i ≠ 0) with hneg | hpos'
     · have e := anchored hn ht (unit_neg hx) (unit_neg hy)
@@ -223,8 +224,13 @@ private theorem recover_below {n : ℕ} {t : ℝ} (hn : 2 ≤ n) (ht₀ : 0 ≤ 
     · exact Or.inr (anchored hn ht hx (unit_neg hy) (readout_flip (readout_neg (readout_flip h)))
         hpos' hi hmx (by simpa only [Pi.neg_apply, neg_sq] using hmy))
 
-private theorem collision_above {n : ℕ} {t : ℝ} (hn : 2 ≤ n) (ht₀ : 0 ≤ t)
+private theorem collision_above {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
     (ht : 1 < 2 * ((n : ℝ) - 1) * t) : ¬ Recovers n t := by
+  have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have ht₀ : 0 ≤ t := by
+    by_contra! hneg
+    have := mul_nonpos_of_nonneg_of_nonpos (by linarith : 0 ≤ 2 * ((n : ℝ) - 1)) hneg.le
+    linarith
   let δ := 2 * ((n : ℝ) - 1) * t - 1
   let e := min (1 / 2 : ℝ) (δ / 4)
   have hδ : 0 < δ := sub_pos.mpr ht
@@ -236,7 +242,6 @@ private theorem collision_above {n : ℕ} {t : ℝ} (hn : 2 ≤ n) (ht₀ : 0 �
     dsimp [δ] at he₂
     nlinarith
   let D := (n : ℝ) - 1 + e^2
-  have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hD : 0 < D := by dsimp [D]; nlinarith [sq_nonneg e]
   let d := Real.sqrt D
   have hd : 0 < d := Real.sqrt_pos.2 hD
@@ -302,10 +307,10 @@ private theorem collision_above {n : ℕ} {t : ℝ} (hn : 2 ≤ n) (ht₀ : 0 �
     simp [x, y, ho] at h
     linarith
 
-/-- The exact nonnegative threshold for labeled clipped coordinate and signed-pair intensities
+/-- The exact threshold for labeled clipped coordinate and signed-pair intensities
 on the real unit sphere. Equality in the bound still permits recovery. -/
-theorem sharp_threshold (n : ℕ) (hn : 2 ≤ n) (t : ℝ) (ht : 0 ≤ t) :
+theorem sharp_threshold (n : ℕ) (hn : 2 ≤ n) (t : ℝ) :
     Recovers n t ↔ 2 * ((n : ℝ) - 1) * t ≤ 1 :=
-  ⟨fun h => le_of_not_gt fun hlt => collision_above hn ht hlt h, recover_below hn ht⟩
+  ⟨fun h => le_of_not_gt fun hlt => collision_above hn hlt h, recover_below hn⟩
 
 end D5.S3.Geometry.AngularReadouts.ThresholdedPolarization
