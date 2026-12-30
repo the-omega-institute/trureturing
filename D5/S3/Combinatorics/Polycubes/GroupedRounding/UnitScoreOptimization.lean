@@ -63,7 +63,7 @@ theorem boxed_score_constraints {I : Type*} [Fintype I] [DecidableEq I]
         | some i => simpa [integerBoxScoreRhs] using (enter i).2
     · simpa [row, integerBoxScoreRhs, sub_nonpos] using below σ.val σ.property
 
-theorem halfspaces_compact_of_box {m n : Type*} [Fintype m] [Fintype n]
+theorem halfspaces_compact_of_box {m n : Type*} [Fintype n]
     (A : Matrix m n ℤ) (b : m → ℤ) (lo hi : n → ℝ)
     (inside : halfspaces A b ⊆ Set.Icc lo hi) : IsCompact (halfspaces A b) := by
   let normals (i : m) := (LinearMap.proj i).comp (A.map (Int.castRingHom ℝ)).mulVecLin
@@ -134,6 +134,7 @@ theorem scaled_unit_box_witness {I : Type*} [Fintype I]
         refine ⟨?_, fun i => ?_, fun σ hσ => ?_⟩
         · change |z / (n : ℝ)| ≤ (B : ℝ)
           rw [abs_of_nonneg (div_nonneg (le_of_not_ge hz) hn.le), div_le_iff₀ hn]
+          rw [mul_comm (B : ℝ)]
           exact upper.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hB) hn.le)
         · refine ⟨div_nonneg (box i).1 hn.le, ?_⟩
           change y i / (n : ℝ) ≤ 1

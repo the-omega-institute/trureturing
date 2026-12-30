@@ -4,11 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The odd-radius physical floor discrepancy is eventually periodic for every fixed exact cover. -/
+   digest: The odd-radius physical floor gap eventually repeats for each fixed exact cover. -/
 import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
+
+/-! Eventual odd-radius periods obtained from a rational optimal direction. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
 
@@ -91,8 +93,8 @@ private theorem row_cone_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabi
   intro n y z allowed bound
   refine upper n y z allowed ((UnitScoreOptimization.signed_row_image_iff M y z).mpr bound) ?_
   obtain ⟨S, hS⟩ := inhabited
-  exact (bound S hS).trans ((le_abs_self _).trans
-    (UnitScoreOptimization.abs_signed_axis_score_le y n allowed S))
+  refine (bound S hS).trans ((le_abs_self _).trans ?_)
+  simpa [mul_comm] using UnitScoreOptimization.abs_signed_axis_score_le y n allowed S
 
 private theorem signed_add {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k)) (x y : Fin k → R) :
     signedAxisScore S (x + y) = signedAxisScore S x + signedAxisScore S y := by

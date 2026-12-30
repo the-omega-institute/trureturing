@@ -22,7 +22,7 @@ open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.RationalShift
 open D5.S3.Combinatorics.Polycubes.GroupedRounding
 
-private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
+private theorem bounded_box_witness {I : Type*} [Fintype I]
     (A : Finset (I → ℤ)) (inhabited : A.Nonempty)
     (coeff : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1) (N : ℕ)
     (cap : dimensionDenominatorBound (Fintype.card I) = N) :
@@ -34,10 +34,14 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
         (∀ σ ∈ A, z ≤ ∑ i, (σ i : ℝ) * y i) →
         z ≤ n * Fintype.card I →
         ((divisorLcm N : ℕ) : ℝ) * z ≤ n * (s : ℝ)) := by
+  classical
   let B := Fintype.card I + 1
   let b := integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B
   let C := halfspaces (scoreMatrix A) b
-  have constraints (x : Option I → ℝ) := boxed_score_constraints A (fun _ => 0) (fun _ => 1) B x
+  have constraints (x : Option I → ℝ) : x ∈ C ↔
+      |x none| ≤ (B : ℝ) ∧ (∀ i, 0 ≤ x (some i) ∧ x (some i) ≤ 1) ∧
+      ∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ) * x (some i) := by
+    simpa using boxed_score_constraints A (fun _ => 0) (fun _ => 1) B x
   have compact : IsCompact C := boxed_score_polytope_compact A (fun _ => 0) (fun _ => 1) B
   have origin : (0 : Option I → ℝ) ∈ C := (constraints 0).mpr (by simp)
   obtain ⟨x, hx, optimum⟩ := max_coordinate_extremePoint _ _ none compact ⟨0, origin⟩
@@ -64,12 +68,8 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     (by exact_mod_cast interior)
   rw [cap] at integer
   have hB : Fintype.card I ≤ B := Nat.le_succ _
-  have fits (x : Option I → ℝ) : x ∈ C ↔
-      |x none| ≤ (B : ℝ) ∧ (∀ i, 0 ≤ x (some i) ∧ x (some i) ≤ 1) ∧
-      ∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ) * x (some i) := by
-    simpa using constraints x
   obtain ⟨nonnegative, box, scores, upper⟩ :=
-    scaled_unit_box_witness A B _ C hB (divisor_lcm_pos N) fits x mem optimum v integer
+    scaled_unit_box_witness A B _ C hB (divisor_lcm_pos N) constraints x mem optimum v integer
   exact ⟨v none, nonnegative, fun i => v (some i), box, scores, upper⟩
 
 
@@ -99,8 +99,8 @@ theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited :
   intro n y z allowed bound
   refine upper n y z allowed ((signed_row_image_iff M y z).mpr bound) ?_
   obtain ⟨S, hS⟩ := inhabited
-  exact (bound S hS).trans ((le_abs_self _).trans
-    (abs_signed_axis_score_le y n allowed S))
+  refine (bound S hS).trans ((le_abs_self _).trans ?_)
+  simpa [mul_comm] using abs_signed_axis_score_le y n allowed S
 
 private theorem rational_axis_optimum {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
@@ -114,17 +114,21 @@ private theorem rational_axis_optimum {k m : ℕ}
   let A := M.image ArbitraryCoverOddPeriod.Score.rowCoefficients
   let H := k * r
   let B := H + 1
-  let b := integerBoxScoreRhs A (fun _ => (r % 2 : ℕ)) (fun _ => (r : ℤ)) B
+  let b := integerBoxScoreRhs A (fun _ => Int.ofNat (r % 2)) (fun _ => (r : ℤ)) B
   let space := halfspaces (scoreMatrix A) b
   have convert (x : Option (Fin k) → ℝ) : x ∈ space ↔
       |x none| ≤ (B : ℝ) ∧
       (∀ i, ((r % 2 : ℕ) : ℝ) ≤ x (some i) ∧ x (some i) ≤ (r : ℝ)) ∧
       ∀ S ∈ M, x none ≤ signedAxisScore S (fun i => x (some i)) := by
-    change x ∈ halfspaces (scoreMatrix A) b ↔ _
-    dsimp [b]
-    rw [boxed_score_constraints]
-    simp only [Int.cast_natCast, signed_row_image_iff]
-    rfl
+    have box := boxed_score_constraints A (fun _ => Int.ofNat (r % 2))
+      (fun _ => (r : ℤ)) B x
+    have score : (∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ) * x (some i)) ↔
+        ∀ S ∈ M, x none ≤ signedAxisScore S (fun i => x (some i)) :=
+      signed_row_image_iff M (fun i => x (some i)) (x none)
+    rw [score] at box
+    have cast_lower : ((Int.ofNat (r % 2) : ℤ) : ℝ) = ((r % 2 : ℕ) : ℝ) :=
+      Int.cast_natCast _
+    simpa only [cast_lower, Int.cast_natCast] using box
   have score_bound (x : Fin k → ℝ) (box : ∀ i, 0 ≤ x i ∧ x i ≤ (r : ℝ))
       (S : Finset (Fin k)) : |signedAxisScore S x| ≤ (H : ℝ) := by
     simpa [H] using abs_signed_axis_score_le x r box S
@@ -136,7 +140,7 @@ private theorem rational_axis_optimum {k m : ℕ}
       fun S _ => (abs_le.mp (score_bound _ (fun _ => ⟨by positivity, rlo⟩) S)).1⟩
   obtain ⟨x, extreme, optimal⟩ :=
     max_coordinate_extremePoint (scoreMatrix A) b none
-      (boxed_score_polytope_compact A (fun _ => (r % 2 : ℕ)) (fun _ => (r : ℤ)) B)
+      (boxed_score_polytope_compact A (fun _ => Int.ofNat (r % 2)) (fun _ => (r : ℤ)) B)
       ⟨baseline, minimal⟩
   have opt := (convert x).mp (extremePoints_subset extreme)
   have low : -(H : ℝ) ≤ x none := optimal baseline minimal
