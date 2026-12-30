@@ -134,6 +134,7 @@ private theorem terminal_unique {states : Nat} (p : Program states) (f g : Nat)
 open _root_.D5.S0.Rewriting.TypedSK (Ty Term)
 open _root_.D5.S0.Rewriting.TypedSKCodec (Bits Token putToken putTokens tyTokens termTokens contextTokens encodeInput
   checkInput checkInput_encodeInput)
+open _root_.D5.S0.Rewriting.TypedSKCheckMachine (unary_atom_packet)
 open _root_.D5.S0.Rewriting.TypedSKCheckNetwork (network checker_network_total)
 
 private def sampleContext (n : Nat) : List Ty :=
@@ -154,28 +155,18 @@ private def commonPrefix (n : Nat) : Bits :=
 private theorem prefix_length (n : Nat) : (commonPrefix n).length = n + 34 := by
   simp [commonPrefix] <;> omega
 
-private theorem atom_code (n : Nat) (tail : Bits) :
-    putToken (.atom n) tail =
-      false :: false :: false :: (List.replicate n true ++ false :: tail) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change false :: false :: false :: true :: (putToken (.atom n) tail).drop 3 = _
-    rw [ih]
-    rfl
-
 private theorem accepted_prefix (n : Nat) :
     acceptedInput n = commonPrefix n ++ [false, false, true, false, true, false, true, false, true] := by
   simp only [acceptedInput, encodeInput, sampleContext, contextTokens, termTokens, tyTokens,
     List.nil_append, List.cons_append, List.append_assoc, putTokens]
-  rw [atom_code n]
+  rw [unary_atom_packet n]
   simp only [putToken, commonPrefix, List.nil_append, List.cons_append, List.append_assoc] <;> rfl
 
 private theorem rejected_prefix (n : Nat) :
     rejectedInput n = commonPrefix n ++ [true, false, false, true, false, false, true, false, true] := by
   simp only [rejectedInput, encodeInput, sampleContext, contextTokens, termTokens, tyTokens,
     List.nil_append, List.cons_append, List.append_assoc, putTokens]
-  rw [atom_code n]
+  rw [unary_atom_packet n]
   simp only [putToken, commonPrefix, List.nil_append, List.cons_append, List.append_assoc] <;> rfl
 
 private theorem cell_prefix (common first second : List Word) (i : Nat) (h : i < common.length) :
