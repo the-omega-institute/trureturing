@@ -687,4 +687,15 @@ theorem root_free_integer_optimum {m : ℕ}
       rw [clip 1,clip 0,max_comm]
       simpa only [Fin.val_zero, Fin.val_one, Nat.cast_zero, Nat.cast_one, add_zero] using hbest
 
+-- The dimension-independent changes of coordinates and pair minima.
+namespace PairTransport
+
+export _root_.D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
+  (start groupSize doubled_oriented_pair axisPoint orientedOffset_eq_axis_score
+    signedAxisScore_all_one real_clip_transport orientedClip intOriented grid_clip_transport
+    opposite pair_minimum_transport pair_minimum_reverse)
+
+end PairTransport
+
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
