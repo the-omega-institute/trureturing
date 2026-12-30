@@ -7,11 +7,13 @@
    digest: Inclusion antichains give sharp order bounds for the four one-exception price lines. -/
 module
 
-import Mathlib.Tactic
+public import Mathlib.Tactic
 
 /-! Choose pair prices on the ordinary supports. For two non-singleton classes, the
 only potentially unordered adjacent slopes would force saturated pair cardinalities.
 Singleton classes instead have two redundant bounds. -/
+
+@[expose] public section
 
 open Finset
 

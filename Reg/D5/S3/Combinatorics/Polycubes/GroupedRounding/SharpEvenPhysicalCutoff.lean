@@ -3,6 +3,8 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffFiveRefutation
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Source-bound registration of the least even-axis physical cutoff. -/
+
 namespace Reg.D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff
 
 open _root_.D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff
@@ -66,6 +68,7 @@ def leastCutoffAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
       path := #["body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

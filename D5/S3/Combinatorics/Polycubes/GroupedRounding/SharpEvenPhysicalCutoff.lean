@@ -4,13 +4,10 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The least physical cutoff on every even number of axes at least six is twice that number minus six. -/
-module
+   digest: For even axis counts at least six, the least physical cutoff is twice the count minus six. -/
 
-public import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
-public import Mathlib.Order.Bounds.Defs
-import all D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
-import Mathlib.Tactic
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.PhysicalCutoffByAxisParity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisOddOptima
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SevenAxisRegularPrices
@@ -22,7 +19,6 @@ fix a common least slope for the real and the two grid envelopes, so a shift of 
 changes both optima by the same amount after rounding. -/
 
 open Finset
-open D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpOneExceptionPriceEnvelope
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SharpEvenPhysicalCutoff
 
@@ -30,17 +26,16 @@ namespace OrdinaryPairRows
 
 open Finset D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
-open GroupedRounding.SevenAxisCutoffDetails.SevenRegularPrice
 
 set_option autoImplicit false
 
 private theorem ordinary_eq_complement {k : ℕ} (M : Finset (Finset (Fin k))) (g : ↥(groups M)) :
-    regularAxes M g = (axesAt M g.val)ᶜ := by
+    SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g = (axesAt M g.val)ᶜ := by
   ext i
-  simp [mem_regularAxes, axesAt]
+  simp [SevenAxisCutoffDetails.SevenRegularPrice.mem_regularAxes, axesAt]
 
 theorem part_sizes {k : ℕ} (M : Finset (Finset (Fin k))) (g : ↥(groups M)) :
-    (regularAxes M g).card + (axesAt M g.val).card = k := by
+    (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g).card + (axesAt M g.val).card = k := by
   rw [ordinary_eq_complement, card_compl, Fintype.card_fin, Nat.sub_add_cancel]
   simpa only [Fintype.card_fin] using card_le_univ (axesAt M g.val)
 
@@ -74,7 +69,7 @@ private theorem row_exception_card {k m : ℕ} (M : Finset (Finset (Fin k)))
 
 theorem row_parts {k m : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m + 1) → ↥M) (g : ↥(groups M)) (i : Fin (m + 1)) :
-    (rows i).val.card = ((rows i).val ∩ regularAxes M g).card +
+    (rows i).val.card = ((rows i).val ∩ SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g).card +
       (if groupMember rows i g then (axesAt M g.val).card else 0) := by
   rw [← row_exception_card, ordinary_eq_complement]
   rw [show (rows i).val ∩ (axesAt M g.val)ᶜ = (rows i).val \ axesAt M g.val by
@@ -90,7 +85,6 @@ private def commonNeither {k : ℕ} (ordinary a b : Finset (Fin k)) : ℕ :=
 
 open Finset D5.S3.Combinatorics.Polycubes
 open IntervalRowFiber MembershipParityFill
-open GroupedRounding.SevenAxisCutoffDetails.SevenRegularPrice
 open GroupedRounding.OneExceptionOptima
 open private ordinaryAxes value regular_groups_as_axis_sum from
   D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisCutoffSix
@@ -98,13 +92,13 @@ open private ordinaryAxes value regular_groups_as_axis_sum from
 private theorem regularPrice_eq_count {k m : ℕ} (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (g : ↥(groups M)) (i j : Fin (m + 1)) (r : ℕ) :
     GroupedRounding.SixAxisAbsolutePairOptima.regularPrice M rows r g i j =
-      (commonBoth (regularAxes M g) (rows i).val (rows j).val : ℤ) * r -
-        commonNeither (regularAxes M g) (rows i).val (rows j).val := by
+      (commonBoth (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g) (rows i).val (rows j).val : ℤ) * r -
+        commonNeither (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g) (rows i).val (rows j).val := by
   rw [show GroupedRounding.SixAxisAbsolutePairOptima.regularPrice M rows r g i j =
       ∑ h : {h : ↥(groups M) // h ≠ g},
         ((axesAt M h.val.val).card : ℤ) * value r (groupMember rows i h.val)
           (groupMember rows j h.val) by rfl, regular_groups_as_axis_sum]
-  let regular := regularAxes M g
+  let regular := SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g
   let a := (rows i).val
   let b := (rows j).val
   change (∑ axis ∈ regular, value r (decide (axis ∈ a)) (decide (axis ∈ b))) =
@@ -126,17 +120,18 @@ private theorem regularPrice_eq_count {k m : ℕ} (M : Finset (Finset (Fin k))) 
 
 end OrdinaryPairRows
 
+open SharpOneExceptionPriceEnvelope
+
 open D5.S3.Combinatorics.Polycubes
 open IntervalRowFiber MembershipParityFill
 open GroupedRounding.OneExceptionOptima
-open GroupedRounding.SevenAxisCutoffDetails.SevenRegularPrice (regularAxes mem_regularAxes)
 open OrdinaryPairRows (row_parts part_sizes exceptional_positive regularPrice_eq_count)
 
 variable {k m : ℕ}
 
 private def ordinaryRow (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (ex : ↥(groups M)) (i : Fin (m + 1)) : Finset (Fin k) :=
-  (rows i).val ∩ regularAxes M ex
+  (rows i).val ∩ SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex
 
 private def rowClass (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (ex : ↥(groups M)) (b : Bool) : Finset (Finset (Fin k)) :=
@@ -150,7 +145,7 @@ private theorem mem_rowClass {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) �
 
 private theorem class_inside {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) → ↥M}
     {ex : ↥(groups M)} {b : Bool} {a : Finset (Fin k)} (ha : a ∈ rowClass M rows ex b) :
-    a ⊆ regularAxes M ex := by
+    a ⊆ SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex := by
   obtain ⟨i, _, rfl⟩ := mem_rowClass.mp ha
   exact inter_subset_right
 
@@ -167,7 +162,7 @@ private theorem full_subset {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) �
       rw [← same]
       simp [mask, (rows t).property]
     exact (membership j).mpr (bits ((membership i).mp hi))
-  · have hax := (mem_regularAxes M ex axis).mpr same
+  · have hax := (SevenAxisCutoffDetails.SevenRegularPrice.mem_regularAxes M ex axis).mpr same
     exact (mem_inter.mp (sub (mem_inter.mpr ⟨hi, hax⟩))).1
 
 private theorem class_antichain {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) → ↥M}
@@ -178,7 +173,7 @@ private theorem class_antichain {M : Finset (Finset (Fin k))} {rows : Fin (m + 1
   obtain ⟨j, hj, rfl⟩ := mem_rowClass.mp hc
   have orig : (rows i).val ≠ (rows j).val := by
     intro eq
-    exact ne (congrArg (fun A => A ∩ regularAxes M ex) eq)
+    exact ne (congrArg (fun A => A ∩ SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) eq)
   exact anti (rows i).property (rows j).property orig (full_subset (by rw [hi, hj]; exact id) sub)
 
 private theorem cross_not_subset {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) → ↥M}
@@ -221,21 +216,21 @@ private theorem price_for_rows (M : Finset (Finset (Fin k))) (rows : Fin (m + 1)
     (a b : Bool) (hi : groupMember rows i ex = a) (hj : groupMember rows j ex = b) :
     let old := GroupedRounding.SixAxisAbsolutePairOptima.regularPrice M rows r ex i j
     let size := (axesAt M ex.val).card
-    pairPrice (regularAxes M ex) (rowLoss size layer a) (rowLoss size layer b)
+    pairPrice (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) (rowLoss size layer a) (rowLoss size layer b)
       r (ordinaryRow M rows ex i) (ordinaryRow M rows ex j) =
       old - (match layer with
         | none => 0
         | some e => (((rows i).val.card : ℤ) - e) % 2 + (((rows j).val.card : ℤ) - e) % 2) := by
   intro old size
   have both :
-      ((regularAxes M ex ∩ (rows i).val) ∩ (rows j).val) =
+      ((SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex ∩ (rows i).val) ∩ (rows j).val) =
       ordinaryRow M rows ex i ∩ ordinaryRow M rows ex j := by
     ext axis
     simp only [ordinaryRow, mem_inter]
     tauto
   have neither :
-      regularAxes M ex \ ((rows i).val ∪ (rows j).val) =
-      regularAxes M ex \ (ordinaryRow M rows ex i ∪ ordinaryRow M rows ex j) := by
+      SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex \ ((rows i).val ∪ (rows j).val) =
+      SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex \ (ordinaryRow M rows ex i ∪ ordinaryRow M rows ex j) := by
     ext axis
     simp only [ordinaryRow, mem_inter, mem_sdiff, mem_union]
     tauto
@@ -265,11 +260,6 @@ private theorem price_for_rows (M : Finset (Finset (Fin k))) (rows : Fin (m + 1)
 
 
 
-open D5.S3.Combinatorics.Polycubes
-open IntervalRowFiber MembershipParityFill
-open GroupedRounding.OneExceptionOptima
-open GroupedRounding.SevenAxisCutoffDetails.SevenRegularPrice (regularAxes)
-open OrdinaryPairRows (row_parts part_sizes exceptional_positive)
 
 variable {k m : ℕ}
 
@@ -280,7 +270,7 @@ private def residueDebit (layer : Option ℤ) (a b : ℕ) : ℤ :=
 
 private theorem picked_pair_cost {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) → ↥M}
     {ex : ↥(groups M)} {a b : Bool} (layer : Option ℤ) (n d : ℕ)
-    (minimum : PairMinimum (regularAxes M ex) (rowClass M rows ex a) (rowClass M rows ex b)
+    (minimum : PairMinimum (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) (rowClass M rows ex a) (rowClass M rows ex b)
       (rowLoss (axesAt M ex.val).card layer a) (rowLoss (axesAt M ex.val).card layer b) n d)
     (r : ℕ) (large : k ≤ r) :
     IsLeast (pairCostsWithBits (fun i j =>
@@ -317,16 +307,16 @@ private theorem pair_parity {ι : Type*} [DecidableEq ι] (whole : Finset ι)
 
 private theorem layer_parity {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) → ↥M}
     {ex : ↥(groups M)} {a b : Bool} (e : ℤ) (n d : ℕ)
-    (minimum : PairMinimum (regularAxes M ex) (rowClass M rows ex a) (rowClass M rows ex b)
+    (minimum : PairMinimum (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) (rowClass M rows ex a) (rowClass M rows ex b)
       (rowLoss (axesAt M ex.val).card (some e) a) (rowLoss (axesAt M ex.val).card (some e) b) n d)
     (r : ℤ) (odd : r % 2 = 1) :
     let size := ((axesAt M ex.val).card : ℤ)
     ((n : ℤ) * r - d) % 2 =
-      ((regularAxes M ex).card + (if a then size else 0) + (if b then size else 0) : ℤ) % 2 := by
+      ((SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex).card + (if a then size else 0) + (if b then size else 0) : ℤ) % 2 := by
   intro size
   obtain ⟨x, hx, y, hy, hn, hd⟩ := minimum.witness
   subst n d
-  have parity := pair_parity (regularAxes M ex) x y (class_inside hx) (class_inside hy)
+  have parity := pair_parity (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) x y (class_inside hx) (class_inside hy)
     (if a then size else 0) (if b then size else 0) e r odd
   dsimp only [deficit, rowLoss, size] at parity ⊢
   push_cast
@@ -336,11 +326,6 @@ private theorem layer_parity {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) �
 
 
 
-open D5.S3.Combinatorics.Polycubes
-open IntervalRowFiber MembershipParityFill
-open GroupedRounding.OneExceptionOptima
-open GroupedRounding.SevenAxisCutoffDetails.SevenRegularPrice (regularAxes)
-open OrdinaryPairRows (part_sizes exceptional_positive)
 
 variable {k m : ℕ}
 
@@ -360,11 +345,11 @@ private def NatPrices.lines (p : NatPrices) : Fin 3 → ℤ × ℤ :=
 
 private structure ProfileFit (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (ex : ↥(groups M)) (layer : Option ℤ) (p : NatPrices) : Prop where
-  low : PairMinimum (regularAxes M ex) (rowClass M rows ex false) (rowClass M rows ex false)
+  low : PairMinimum (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) (rowClass M rows ex false) (rowClass M rows ex false)
     (rowLoss (axesAt M ex.val).card layer false) (rowLoss (axesAt M ex.val).card layer false) p.a p.da
-  mid : PairMinimum (regularAxes M ex) (rowClass M rows ex false) (rowClass M rows ex true)
+  mid : PairMinimum (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) (rowClass M rows ex false) (rowClass M rows ex true)
     (rowLoss (axesAt M ex.val).card layer false) (rowLoss (axesAt M ex.val).card layer true) p.b p.db
-  high : PairMinimum (regularAxes M ex) (rowClass M rows ex true) (rowClass M rows ex true)
+  high : PairMinimum (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) (rowClass M rows ex true) (rowClass M rows ex true)
     (rowLoss (axesAt M ex.val).card layer true) (rowLoss (axesAt M ex.val).card layer true) p.c p.dc
 
 private theorem profile_exists {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) → ↥M}
@@ -377,9 +362,9 @@ private theorem profile_exists {M : Finset (Finset (Fin k))} {rows : Fin (m + 1)
   let H : Finset (Fin k) → ℕ := rowLoss s layer true
   have h₁ := classes_nonempty varies false
   have h₂ := classes_nonempty varies true
-  obtain ⟨a, da, l⟩ := pairMinimum_exists (regularAxes M ex) lo lo L L h₁ h₁
-  obtain ⟨b, db, n⟩ := pairMinimum_exists (regularAxes M ex) lo hi L H h₁ h₂
-  obtain ⟨c, dc, h⟩ := pairMinimum_exists (regularAxes M ex) hi hi H H h₂ h₂
+  obtain ⟨a, da, l⟩ := pairMinimum_exists (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) lo lo L L h₁ h₁
+  obtain ⟨b, db, n⟩ := pairMinimum_exists (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) lo hi L H h₁ h₂
+  obtain ⟨c, dc, h⟩ := pairMinimum_exists (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M ex) hi hi H H h₂ h₂
   exact ⟨⟨a,b,c,da,db,dc⟩, ⟨l,n,h⟩⟩
 
 private theorem same_overlap {ι : Type*} [DecidableEq ι]
@@ -459,13 +444,11 @@ private theorem profile_tail {M : Finset (Finset (Fin k))} {rows : Fin (m + 1) �
 
 
 
-open D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open GroupedRounding.OneExceptionOptima GroupedRounding.FiniteOddRadiusOnset
 open GroupedRounding.SevenAxisCutoffDetails.SevenCatalog
 open GroupedRounding.SevenAxisCutoffDetails.SevenExactGap
 open GroupedRounding.SixAxisEndpointArithmetic.Certificate
-open GroupedRounding.SixAxisAbsolutePairOptima (regularPrice absoluteClip)
 open GroupedRounding.PhysicalCutoffByAxisParity.EvenAxisAbsolutePrice.AbsoluteOptima
 
 private def evenProfileGap (size : ℤ) (real : Fin 3 → ℤ × ℤ)
@@ -480,7 +463,7 @@ private theorem even_gap_from_prices {k m : ℕ} (dimension : k % 2 = 0)
     (size : ℤ) (sizeEq : size = (axesAt M ex.val).card)
     (real : Fin 3 → ℤ × ℤ) (grid : Fin 2 → Fin 3 → ℤ × ℤ)
     (realFits : ∀ side : Fin 3,
-      IsLeast (pairCostsWithBits (fun i j => (regularPrice M rows r ex i j : ℝ))
+      IsLeast (pairCostsWithBits (fun i j => (SixAxisAbsolutePairOptima.regularPrice M rows r ex i j : ℝ))
         (fun i => groupMember rows i ex) (sides side).1 (sides side).2) (priceAt r (real side) : ℝ))
     (gridFits : ∀ (layer : Fin 2) (side : Fin 3),
       IsLeast (pairCostsWithBits (fun i j => (gridPrice M rows r ex (layer.val : ℤ) i j : ℝ))
@@ -499,7 +482,7 @@ private theorem even_gap_from_prices {k m : ℕ} (dimension : k % 2 = 0)
   have realOpt : sSup (realScores M r rows) = (least : ℝ) / 2 := by
     rw [realMax.csSup_eq, lr, nr, hr]
     have solution := real_score size r (re 0) (re 1) (re 2) least (leastBound_spec _)
-    simpa only [absoluteClip, sizeEq, Int.cast_natCast] using solution
+    simpa only [SixAxisAbsolutePairOptima.absoluteClip, sizeEq, Int.cast_natCast] using solution
   obtain ⟨lg, ng, hg, gprices, gridOpt⟩ :=
     root_free_integer_optimum dimension M rows r odd complete ex regular varies
   have lg' (e : Fin 2) : lg e = gr e 0 := by exact_mod_cast (gprices e).1.unique (gridFits e 0)
@@ -648,7 +631,7 @@ open GroupedRounding.EvenAxisCutoffLowerBound
 
 /-- On every even axis count of at least six, twice the axis count minus six is
 the least cutoff for the physical four-radius comparison. -/
-public theorem sharp_even_least_cutoff (k : ℕ) (even : k % 2 = 0) (large : 6 ≤ k) :
+theorem sharp_even_least_cutoff (k : ℕ) (even : k % 2 = 0) (large : 6 ≤ k) :
     IsLeast {c : ℕ | PhysicalCutoff k c} (2 * k - 6) := by
   refine ⟨sharp_even_physical_cutoff k even large, ?_⟩
   intro c hc
