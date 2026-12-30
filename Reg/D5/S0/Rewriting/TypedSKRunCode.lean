@@ -18,19 +18,19 @@ open LeanInformationAudit
 noncomputable section
 
 private abbrev readoutSignature : Signature :=
-  signature (Σ n : Nat, Σ _ : Target n, Bits) (fun _ => Nat) (fun _ => Part Nat)
+  signature (Σ n : Nat, Σ _ : Target n, Bits) (fun _ => Nat) (fun _ => Nat)
 
 private def actual : Realization readoutSignature :=
   realize readoutSignature
-    (fun _ p b => (compile p.2.1).eval (packInput (p.2.2, b))) (fun e => nomatch e)
+    (fun _ p b => packRun (readRun p.2.1 b p.2.2)) (fun e => nomatch e)
 
 private def exhausted : Realization readoutSignature :=
-  realize readoutSignature (fun _ _ _ => Part.some 0) (fun e => nomatch e)
+  realize readoutSignature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ {n : Nat} (target : Target n) (w : Bits) (b : Nat),
-    O.readout () ⟨n, target, w⟩ b = Part.some (packRun (readRun target b w))
+    (compile target).eval (packInput (w, b)) = Part.some (O.readout () ⟨n, target, w⟩ b)
 
 private def firstCell : Target 1 :=
   ⟨⟨by decide, 0, Vector.ofFn fun _ => Vector.ofFn fun s => .halt (s.val != 3)⟩, .bits⟩
@@ -40,8 +40,8 @@ private theorem emptyInputHalt : readRun firstCell 1 [] = .ok (true, []) := rfl
 private theorem exhausted_fails : ¬ arena.Law exhausted := by
   intro law
   have bad := law firstCell [] 1
-  rw [emptyInputHalt] at bad
-  have impossible : (0 : Nat) = 30 := Part.some_injective bad
+  rw [compile_eval firstCell [] 1, emptyInputHalt] at bad
+  have impossible : (30 : Nat) = 0 := Part.some_injective bad
   omega
 
 private theorem actual_depends : ObservationalDependence readoutSignature actual := by
@@ -50,8 +50,8 @@ private theorem actual_depends : ObservationalDependence readoutSignature actual
   refine ⟨⟨1, firstCell, []⟩, 0, 1, ?_⟩
   intro same
   dsimp only [actual, realize] at same
-  rw [compile_eval firstCell [] 0, compile_eval firstCell [] 1, emptyInputHalt] at same
-  have impossible : (0 : Nat) = 30 := Part.some_injective same
+  rw [emptyInputHalt] at same
+  have impossible : (0 : Nat) = 30 := same
   omega
 
 def family : Registration arena (type_of% @compile_eval) where
@@ -75,7 +75,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize readoutSignature
-    (fun _ p b => (compile p.2.1).eval (packInput (p.2.2, b))) (fun e => nomatch e))
+    (fun _ p b => packRun (readRun p.2.1 b p.2.2)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -85,7 +85,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "arg", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
