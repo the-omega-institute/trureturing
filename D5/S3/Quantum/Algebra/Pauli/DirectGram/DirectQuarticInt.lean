@@ -1,7 +1,7 @@
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticCheck
 import Mathlib.Tactic
 
-/- Common-denominator integer checks. The rational route is unchanged.
+/-! Common-denominator integer checks. The rational route is unchanged.
 No concrete finite equality is accepted from the Python generator. -/
 
 namespace PauliDirectGramDraft.Quartic
@@ -21,7 +21,8 @@ def CommonGramNumerators.Hnum (S : CommonGramNumerators) (D : DirectQuarticRaw)
     let l := D.holoLocations[pairNumber p]!
     let r := D.holoLocations[pairNumber q]!
     l.sign * r.sign *
-      S.holoNumerators[m.representative]![l.localIndex * D.holoGrams[m.representative]!.dimension + r.localIndex]!
+      (S.holoNumerators[m.representative]!)[
+        l.localIndex * D.holoGrams[m.representative]!.dimension + r.localIndex]!
   else 0
 
 def CommonGramNumerators.Knum (S : CommonGramNumerators) (D : DirectQuarticRaw)
@@ -31,7 +32,8 @@ def CommonGramNumerators.Knum (S : CommonGramNumerators) (D : DirectQuarticRaw)
     let l := D.mixedLocations[orderedPairNumber a c]!
     let r := D.mixedLocations[orderedPairNumber b d]!
     l.sign * r.sign *
-      S.mixedNumerators[m.representative]![l.localIndex * D.mixedGrams[m.representative]!.dimension + r.localIndex]!
+      (S.mixedNumerators[m.representative]!)[
+        l.localIndex * D.mixedGrams[m.representative]!.dimension + r.localIndex]!
   else 0
 
 def normNumerator (p q : Pair) : Int :=
@@ -71,7 +73,7 @@ theorem denominator_mul_entry
   have hgn : (g.denominator : ℚ) ≠ 0 := by exact_mod_cast (ne_of_gt hg)
   rw [hnum, mapped_int_array_get]
   simp only [ExactGram.entry, hden, Nat.cast_mul, Int.cast_mul, Int.cast_natCast]
-  field_simp [hgn] <;> ring
+  field_simp [hgn]
 
 /-- All compatibility checks are integer array multiplication/equality,
 performed once for the ten representative Grams, not once per coefficient. -/
@@ -96,53 +98,89 @@ instance (S : CommonGramNumerators) (D : DirectQuarticRaw) :
   unfold CommonGramNumerators.Compatible
   infer_instance
 
+/-- Array scaling holds at every representative index, including default-zero
+lookups beyond both compatible outer arrays. -/
+theorem denominator_mul_array_entry
+    (grams : Array ExactGram) (nums : Array (Array Int))
+    (den : Nat) (multipliers : Array Nat)
+    (hsize : nums.size = grams.size)
+    (hscale : ∀ r : Fin grams.size,
+      0 < grams[r.val]!.denominator ∧
+      den = grams[r.val]!.denominator * multipliers[r.val]! ∧
+      nums[r.val]! = grams[r.val]!.numerators.map
+        (fun x => x * (multipliers[r.val]! : Int)))
+    (r i j : Nat) :
+    (den : ℚ) * grams[r]!.entry i j =
+      ((nums[r]!)[i * grams[r]!.dimension + j]! : ℚ) := by
+  by_cases hr : r < grams.size
+  · have hc := hscale ⟨r,hr⟩
+    exact denominator_mul_entry (grams[r]!) den (multipliers[r]!) (nums[r]!)
+      hc.1 hc.2.1 hc.2.2 i j
+  · have hn : ¬ r < nums.size := by
+      rw [hsize]
+      exact hr
+    have hg : grams[r]! = (default : ExactGram) := getElem!_neg grams r hr
+    have hnums : nums[r]! = (default : Array Int) := getElem!_neg nums r hn
+    have hentry : (default : ExactGram).entry i j = 0 := by
+      change ((#[] : Array Int)[i * 0 + j]! : ℚ) / (0 : ℚ) = 0
+      exact div_zero _
+    have hzero (k : Nat) : (default : Array Int)[k]! = (0 : Int) :=
+      getElem!_neg (default : Array Int) k (Nat.not_lt_zero k)
+    simp only [hg, hnums, hentry, hzero, Int.cast_zero, mul_zero]
+
+/-- Signed entries consume array scaling without unfolding any concrete map. -/
+theorem signed_denominator_mul_array_entry
+    (grams : Array ExactGram) (nums : Array (Array Int))
+    (den : Nat) (multipliers : Array Nat)
+    (hsize : nums.size = grams.size)
+    (hscale : ∀ r : Fin grams.size,
+      0 < grams[r.val]!.denominator ∧
+      den = grams[r.val]!.denominator * multipliers[r.val]! ∧
+      nums[r.val]! = grams[r.val]!.numerators.map
+        (fun x => x * (multipliers[r.val]! : Int)))
+    (r i j : Nat) (sign : Int) :
+    (den : ℚ) * ((sign : ℚ) * grams[r]!.entry i j) =
+      ((sign * (nums[r]!)[i * grams[r]!.dimension + j]! : Int) : ℚ) := by
+  calc
+    (den : ℚ) * ((sign : ℚ) * grams[r]!.entry i j) =
+        (sign : ℚ) * ((den : ℚ) * grams[r]!.entry i j) :=
+      mul_left_comm _ _ _
+    _ = (sign : ℚ) *
+        ((nums[r]!)[i * grams[r]!.dimension + j]! : ℚ) :=
+      congrArg (fun z : ℚ => (sign : ℚ) * z)
+        (denominator_mul_array_entry grams nums den multipliers hsize hscale r i j)
+    _ = ((sign * (nums[r]!)[i * grams[r]!.dimension + j]! : Int) : ℚ) :=
+      (Int.cast_mul _ _).symm
+
 theorem CommonGramNumerators.H_scaled
     (S : CommonGramNumerators) (D : DirectQuarticRaw) (h : S.Compatible D)
     (p q : Pair) : (S.denominator : ℚ) * D.H p q = (S.Hnum D p q : ℚ) := by
-  unfold DirectQuarticRaw.H CommonGramNumerators.Hnum
   by_cases hx : D.pairXor p = D.pairXor q
-  · simp only [hx, if_true]
-    dsimp only
-    let r := (D.holoMaps[D.pairXor p]!).representative
-    by_cases hr : r < D.holoGrams.size
-    · have hc := h.2.2.2.1 ⟨r,hr⟩
-      have he := denominator_mul_entry D.holoGrams[r]!
-        S.denominator S.holoMultipliers[r]! S.holoNumerators[r]!
-        hc.1 hc.2.1 hc.2.2
-        D.holoLocations[pairNumber p]!.localIndex D.holoLocations[pairNumber q]!.localIndex
-      change (S.denominator : ℚ) * (_ * D.holoGrams[r]!.entry _ _) = _
-      simpa only [Int.cast_mul, mul_assoc, mul_left_comm, mul_comm] using
-        congrArg (fun z : ℚ =>
-          ((D.holoLocations[pairNumber p]!.sign *
-            D.holoLocations[pairNumber q]!.sign : Int) : ℚ) * z) he
-    · have hs : ¬ r < S.holoNumerators.size := by simpa [h.2.1] using hr
-      simp [r, hr, hs, ExactGram.entry, getElem!_neg]
-  · simp [hx]
+  · have he := signed_denominator_mul_array_entry
+      D.holoGrams S.holoNumerators S.denominator S.holoMultipliers
+      h.2.1 h.2.2.2.1 (D.holoMaps[D.pairXor p]!).representative
+      D.holoLocations[pairNumber p]!.localIndex
+      D.holoLocations[pairNumber q]!.localIndex
+      (D.holoLocations[pairNumber p]!.sign * D.holoLocations[pairNumber q]!.sign)
+    simpa only [DirectQuarticRaw.H, CommonGramNumerators.Hnum, if_pos hx] using he
+  · simp only [DirectQuarticRaw.H, CommonGramNumerators.Hnum, if_neg hx,
+      mul_zero, Int.cast_zero]
 
 theorem CommonGramNumerators.K_scaled
     (S : CommonGramNumerators) (D : DirectQuarticRaw) (h : S.Compatible D)
     (a c b d : CoeffIndex) :
     (S.denominator : ℚ) * D.K a c b d = (S.Knum D a c b d : ℚ) := by
-  unfold DirectQuarticRaw.K CommonGramNumerators.Knum
   by_cases hx : D.orderedXor a c = D.orderedXor b d
-  · simp only [hx, if_true]
-    dsimp only
-    let r := (D.mixedMaps[D.orderedXor a c]!).representative
-    by_cases hr : r < D.mixedGrams.size
-    · have hc := h.2.2.2.2 ⟨r,hr⟩
-      have he := denominator_mul_entry D.mixedGrams[r]!
-        S.denominator S.mixedMultipliers[r]! S.mixedNumerators[r]!
-        hc.1 hc.2.1 hc.2.2
-        D.mixedLocations[orderedPairNumber a c]!.localIndex
-        D.mixedLocations[orderedPairNumber b d]!.localIndex
-      change (S.denominator : ℚ) * (_ * D.mixedGrams[r]!.entry _ _) = _
-      simpa only [Int.cast_mul, mul_assoc, mul_left_comm, mul_comm] using
-        congrArg (fun z : ℚ =>
-          ((D.mixedLocations[orderedPairNumber a c]!.sign *
-            D.mixedLocations[orderedPairNumber b d]!.sign : Int) : ℚ) * z) he
-    · have hs : ¬ r < S.mixedNumerators.size := by simpa [h.2.2.1] using hr
-      simp [r, hr, hs, ExactGram.entry, getElem!_neg]
-  · simp [hx]
+  · have he := signed_denominator_mul_array_entry
+      D.mixedGrams S.mixedNumerators S.denominator S.mixedMultipliers
+      h.2.2.1 h.2.2.2.2 (D.mixedMaps[D.orderedXor a c]!).representative
+      D.mixedLocations[orderedPairNumber a c]!.localIndex
+      D.mixedLocations[orderedPairNumber b d]!.localIndex
+      (D.mixedLocations[orderedPairNumber a c]!.sign *
+        D.mixedLocations[orderedPairNumber b d]!.sign)
+    simpa only [DirectQuarticRaw.K, CommonGramNumerators.Knum, if_pos hx] using he
+  · simp only [DirectQuarticRaw.K, CommonGramNumerators.Knum, if_neg hx,
+      mul_zero, Int.cast_zero]
 
 theorem scale_list_sum {α : Type*} (den : ℚ) (xs : List α)
     (f : α → ℚ) (g : α → Int)
@@ -176,7 +214,7 @@ theorem CommonGramNumerators.gram_scaled
     (S.denominator : ℚ) * D.gramCoefficient p q = (S.gramNumerator D p q : ℚ) := by
   unfold DirectQuarticRaw.gramCoefficient CommonGramNumerators.gramNumerator
   rw [mul_add, S.H_scaled D h p q]
-  push_cast
+  rw [Int.cast_add]
   congr 1
   apply scale_double_list_sum
   intro ac _ bd _
@@ -216,7 +254,7 @@ theorem checkIntRowColumns_sound
     (k : Fin columns.size) (q : Pair) (hq : D.decodePair columns[k.val]! = some q) :
     D.CoefficientIdentity p q := by
   have hk := allFin_sound columns.size _ h k
-  have hchecked : decide (S.CoefficientIdentity D p q) = true := by simpa [hq] using hk
+  have hchecked : decide (S.CoefficientIdentity D p q) = true := by simpa only [hq] using hk
   exact S.coefficient_sound D hc p q (of_decide_eq_true hchecked)
 
 end PauliDirectGramDraft.Quartic

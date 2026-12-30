@@ -13,7 +13,7 @@ abbrev CoeffIndex := Fin 67
 abbrev Pair := {p : CoeffIndex × CoeffIndex // p.1 ≤ p.2}
 
 def sortPair (a b : CoeffIndex) : Pair :=
-  if h : a ≤ b then ⟨(a,b),h⟩ else ⟨(b,a),le_of_lt (lt_of_not_ge h)⟩
+  if h : a ≤ b then ⟨(a,b),h⟩ else ⟨(b,a),Nat.le_of_lt (Nat.lt_of_not_ge h)⟩
 
 def pairPerms (p : Pair) : List (CoeffIndex × CoeffIndex) :=
   if p.val.1 = p.val.2 then [p.val] else [p.val,(p.val.2,p.val.1)]

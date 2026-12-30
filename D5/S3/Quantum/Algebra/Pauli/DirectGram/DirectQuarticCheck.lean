@@ -1,5 +1,6 @@
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticData
 import Mathlib.Data.List.FinRange
+import Mathlib.Data.Bool.Basic
 
 /- A list/Bool finite reflection layer. Its soundness is proved in Lean;
 concrete literal checks remain kernel decisions in generated smoke modules. -/
@@ -24,7 +25,9 @@ theorem anyFin_sound : ∀ n (f : Fin n → Bool),
     cases h
   | succ n ih =>
     intro f h
-    cases Bool.or_eq_true.mp h with
+    have h' : f 0 = true ∨ anyFin n (fun i => f i.succ) = true := by
+      simpa only [anyFin, Bool.or_eq_true_eq_eq_true_or_eq_true] using h
+    cases h' with
     | inl hzero => exact ⟨0,hzero⟩
     | inr hrest =>
       obtain ⟨i,hi⟩ := ih (fun i => f i.succ) hrest
@@ -39,7 +42,8 @@ theorem allFin_sound : ∀ n (f : Fin n → Bool),
     exact Fin.elim0 i
   | succ n ih =>
     intro f h i
-    have h' := Bool.and_eq_true.mp h
+    have h' : f 0 = true ∧ allFin n (fun j => f j.succ) = true := by
+      simpa only [allFin, Bool.and_eq_true_eq_eq_true_and_eq_true] using h
     refine Fin.cases h'.1 (fun j => ?_) i
     exact ih (fun j => f j.succ) h'.2 j
 
@@ -52,7 +56,8 @@ theorem allFin_complete : ∀ n (f : Fin n → Bool),
     rfl
   | succ n ih =>
     intro f h
-    exact Bool.and_eq_true.mpr ⟨h 0,ih (fun i => f i.succ) (fun i => h i.succ)⟩
+    simpa only [allFin, Bool.and_eq_true_eq_eq_true_and_eq_true] using
+      And.intro (h 0) (ih (fun i => f i.succ) (fun i => h i.succ))
 
 theorem allFin_iff (n : Nat) (f : Fin n → Bool) :
     allFin n f = true ↔ ∀ i, f i = true :=
@@ -69,7 +74,9 @@ def checkWords (D : DirectQuarticRaw) : Bool :=
 
 theorem checkWords_sound (D : DirectQuarticRaw) (h : checkWords D = true) :
     D.words.size = 67 ∧ ∀ a : CoeffIndex, (D.word a).Valid := by
-  have h' := Bool.and_eq_true.mp h
+  have h' : decide (D.words.size = 67) = true ∧
+      allFin 67 (fun a => decide ((D.word a).Valid)) = true := by
+    simpa only [checkWords, Bool.and_eq_true_eq_eq_true_and_eq_true] using h
   exact ⟨of_decide_eq_true h'.1,allFin_decide_sound _ h'.2⟩
 
 /-- Basic array extents and representative shape; each concrete check is
@@ -178,7 +185,7 @@ theorem checkRowColumns_sound (D : DirectQuarticRaw) (p : Pair) (columns : Array
     D.CoefficientIdentity p q := by
   have hk := allFin_sound columns.size _ h k
   have hk' : decide (D.CoefficientIdentity p q) = true := by
-    simpa [hq] using hk
+    simpa only [hq] using hk
   exact of_decide_eq_true hk'
 
 /-- Use the actual same-XOR column list; no thousands-term Gram expansion

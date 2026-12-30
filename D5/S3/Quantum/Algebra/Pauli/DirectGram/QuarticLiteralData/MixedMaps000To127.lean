@@ -4,7 +4,7 @@ import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticData
 
 namespace PauliDirectGramDraft.Quartic.Generated.LiteralData
 
-def mixedMaps000To127 : Array BlockMap :=
+private def mixedMaps000To127Chunk000 : Array BlockMap :=
   #[
     { representative := 0, pairNumbers := #[
       0, 68, 136, 204, 272, 340, 408, 476, 544, 612, 680, 748, 816, 884, 952, 1020,
@@ -73,7 +73,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk001 : Array BlockMap :=
+  #[
     { representative := 1, pairNumbers := #[
       1, 273, 545, 817, 1089, 1565, 2041, 2517, 3197, 3877, 67, 339, 611, 883, 1155, 1631,
       2107, 2583, 3263, 3943, 137, 409, 681, 953, 1225, 1701, 2177, 2653, 3333, 4013, 203, 475,
@@ -129,7 +133,11 @@ def mixedMaps000To127 : Array BlockMap :=
       379, 1180, 1378, 2566, 2764, 2953
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk002 : Array BlockMap :=
+  #[
     { representative := 1, pairNumbers := #[
       57, 125, 193, 261, 329, 598, 867, 1136, 1606, 2076, 3819, 3887, 3955, 4023, 4091, 4162,
       4233, 4304, 4378, 4452, 3186, 3254, 3322, 3390, 3458, 3526, 3594, 3662, 3730, 3798, 2526, 2594,
@@ -189,7 +197,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, (-1), (-1),
       (-1), (-1)
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk003 : Array BlockMap :=
+  #[
     { representative := 2, pairNumbers := #[
       58, 124, 396, 665, 934, 1203, 1673, 2143, 194, 260, 3820, 4092, 4163, 4234, 4305, 4379,
       4453, 3886, 3956, 4022, 3187, 3253, 3323, 3389, 2527, 2593, 2663, 2729
@@ -241,7 +253,11 @@ def mixedMaps000To127 : Array BlockMap :=
       389, 1190, 1388, 3236, 3434, 3623
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk004 : Array BlockMap :=
+  #[
     { representative := 1, pairNumbers := #[
       30, 98, 166, 234, 302, 571, 840, 2525, 3205, 3885, 2010, 2078, 2146, 2214, 2282, 2353,
       2424, 3119, 3799, 4479, 1557, 1625, 1693, 1761, 1829, 1897, 1965, 3059, 3739, 4419, 1095, 1163,
@@ -301,7 +317,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, 1, 1, (-1), (-1), 1, 1, 1, 1, 1, (-1), (-1), 1, 1,
       1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk005 : Array BlockMap :=
+  #[
     { representative := 2, pairNumbers := #[
       31, 97, 369, 638, 907, 2592, 3272, 3952, 167, 233, 2011, 2283, 2354, 2425, 3120, 3800,
       4480, 2077, 2147, 2213, 1558, 1624, 1694, 1760, 1096, 1162, 1232, 1298
@@ -353,7 +373,11 @@ def mixedMaps000To127 : Array BlockMap :=
       380, 1649, 1847, 2573, 2771, 3020
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk006 : Array BlockMap :=
+  #[
     { representative := 2, pairNumbers := #[
       66, 2067, 2135, 2203, 2271, 2339, 2407, 2475, 1605, 1137, 3849, 3917, 3985, 4053, 4121, 4189,
       4257, 4422, 4371, 4311, 3195, 3789, 3729, 3663, 2535, 3129, 3069, 3003
@@ -409,7 +433,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, 1, 1, (-1), (-1), 1, 1, 1, 1, 1, (-1), (-1), (-1), (-1),
       (-1), (-1)
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk007 : Array BlockMap :=
+  #[
     { representative := 3, pairNumbers := #[
       133, 2068, 2134, 2204, 2270, 1672, 1204, 3850, 3916, 3986, 4052, 4423, 4372, 4312, 3262, 3790,
       2602, 3130
@@ -457,7 +485,11 @@ def mixedMaps000To127 : Array BlockMap :=
       390, 1659, 1857, 3243, 3441, 3690
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk008 : Array BlockMap :=
+  #[
     { representative := 1, pairNumbers := #[
       12, 80, 148, 216, 1094, 1570, 2046, 2522, 3202, 3882, 804, 872, 940, 1008, 1490, 1966,
       2442, 2918, 3598, 4278, 540, 608, 676, 744, 1427, 1903, 2379, 2855, 3535, 4215, 276, 344,
@@ -517,7 +549,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, (-1), (-1), 1, 1, 1, 1, (-1), (-1), 1, 1, 1, 1, 1,
       1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk009 : Array BlockMap :=
+  #[
     { representative := 2, pairNumbers := #[
       13, 79, 1161, 1637, 2113, 2589, 3269, 3949, 149, 215, 805, 1491, 1967, 2443, 2919, 3599,
       4279, 871, 941, 1007, 541, 607, 677, 743, 277, 343, 413, 479
@@ -569,7 +605,11 @@ def mixedMaps000To127 : Array BlockMap :=
       647, 1181, 1445, 2567, 2831, 2957
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk010 : Array BlockMap :=
+  #[
     { representative := 2, pairNumbers := #[
       63, 861, 929, 997, 1065, 1538, 2008, 2478, 597, 330, 3831, 3899, 3967, 4035, 4310, 4384,
       4458, 4221, 4158, 4095, 3192, 3588, 3525, 3459, 2532, 2928, 2865, 2799
@@ -625,7 +665,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, (-1), (-1), 1, 1, 1, 1, (-1), (-1), 1, 1, 1, (-1), (-1),
       (-1), (-1)
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk011 : Array BlockMap :=
+  #[
     { representative := 3, pairNumbers := #[
       130, 862, 928, 998, 1064, 664, 397, 3832, 3898, 3968, 4034, 4222, 4159, 4096, 3259, 3589,
       2599, 2929
@@ -673,7 +717,11 @@ def mixedMaps000To127 : Array BlockMap :=
       657, 1191, 1455, 3237, 3501, 3627
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk012 : Array BlockMap :=
+  #[
     { representative := 2, pairNumbers := #[
       36, 834, 902, 970, 1038, 2927, 3607, 4287, 570, 303, 2022, 2090, 2158, 2226, 3125, 3805,
       4485, 2412, 2349, 2286, 1563, 1959, 1896, 1830, 1101, 1497, 1434, 1368
@@ -729,7 +777,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, (-1), (-1), (-1), (-1), 1, 1, (-1), (-1), 1, (-1), (-1), 1, 1,
       1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk013 : Array BlockMap :=
+  #[
     { representative := 3, pairNumbers := #[
       103, 835, 901, 971, 1037, 637, 370, 2023, 2089, 2159, 2225, 2413, 2350, 2287, 1630, 1960,
       1168, 1498
@@ -777,7 +829,11 @@ def mixedMaps000To127 : Array BlockMap :=
       648, 1650, 1914, 2574, 2838, 3024
     ], signs := #[
       1, 1, 1, 1, 1, 1
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk014 : Array BlockMap :=
+  #[
     { representative := 3, pairNumbers := #[
       870, 2073, 2469, 2406, 2340, 2007, 1539, 3855, 4251, 4188, 4122, 4434, 4377, 4317, 3597, 3795,
       2937, 3135
@@ -833,7 +889,11 @@ def mixedMaps000To127 : Array BlockMap :=
     ], signs := #[
       1, 1, 1, (-1), (-1), (-1), (-1), 1, 1, (-1), (-1), 1, (-1), (-1), (-1), (-1),
       (-1), (-1)
-    ] },
+    ] }
+  ]
+
+private def mixedMaps000To127Chunk015 : Array BlockMap :=
+  #[
     { representative := 4, pairNumbers := #[
       937, 2140, 2470, 3922, 4252, 4435
     ], signs := #[
@@ -875,5 +935,13 @@ def mixedMaps000To127 : Array BlockMap :=
       1, 1, 1, 1, 1, 1
     ] }
   ]
+
+def mixedMaps000To127 : Array BlockMap :=
+  ((((mixedMaps000To127Chunk000 ++ mixedMaps000To127Chunk001) ++ (mixedMaps000To127Chunk002 ++
+  mixedMaps000To127Chunk003)) ++ ((mixedMaps000To127Chunk004 ++ mixedMaps000To127Chunk005) ++
+  (mixedMaps000To127Chunk006 ++ mixedMaps000To127Chunk007))) ++ (((mixedMaps000To127Chunk008 ++
+  mixedMaps000To127Chunk009) ++ (mixedMaps000To127Chunk010 ++ mixedMaps000To127Chunk011)) ++
+  ((mixedMaps000To127Chunk012 ++ mixedMaps000To127Chunk013) ++ (mixedMaps000To127Chunk014 ++
+  mixedMaps000To127Chunk015))))
 
 end PauliDirectGramDraft.Quartic.Generated.LiteralData
