@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A two-coordinate cubic slice and quadratic cross moments determine an unordered weighted pair of real coordinate families.
+One cubic slice and quadratic cross moments determine the unordered weighted pair when the slice is nonsingular and both source weights are nonzero.
 
 **Theorem 1.1 (Recovery from a single cubic slice).**
 
