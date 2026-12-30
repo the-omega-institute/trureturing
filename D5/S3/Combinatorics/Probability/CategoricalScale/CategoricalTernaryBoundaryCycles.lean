@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalTernaryBoundaryCycles
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalTernaryBoundaryCycles
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalTernaryBoundaryCycles
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalTernaryBoundaryCycles
    mirror-E: none(waiver:literal-ternary-cycle-boundary)
    anchors: []
    utility: none
@@ -9,7 +9,7 @@ import D5.S3.Combinatorics.Probability.CategoricalBoundarySharpConductor
 
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalTernaryBoundaryCycles
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalTernaryBoundaryCycles
 open scoped BigOperators
 open Matrix
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
@@ -374,4 +374,4 @@ theorem ternary_boundary_owner_positive (Δ t : ℕ) (z : TernaryCells (boundary
 #print axioms ternary_boundary_period
 #print axioms ternary_boundary_tail
 #print axioms ternary_boundary_last_gap
-end D5.S3.Combinatorics.Probability.CategoricalTernaryBoundaryCycles
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalTernaryBoundaryCycles

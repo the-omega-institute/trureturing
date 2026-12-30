@@ -6,9 +6,9 @@ CategoricalSequentialInterval
 
 **Theorem 1.1 (All feasible prefixes have interval-valued next-cell counts).**
 
-Lean statement: `D5/S3/Combinatorics/Probability/CategoricalSequentialInterval.actual_running_sequential_interval`
+Lean statement: `D5/S3/Combinatorics/Probability/GraphicalModels/CategoricalSequentialInterval.actual_running_sequential_interval`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalSequentialInterval.actual_running_sequential_interval` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/GraphicalModels/CategoricalSequentialInterval.actual_running_sequential_interval` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,5 +18,5 @@ Every finite categorical model obtained from one full facet by successively adjo
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalSequentialInterval.actual_running_sequential_interval`
-- Dependency: [D5/S3/Combinatorics/Probability/FixedAlphabetMarkov](FixedAlphabetMarkov.md)
+- Truth anchor: `D5/S3/Combinatorics/Probability/GraphicalModels/CategoricalSequentialInterval.actual_running_sequential_interval`
+- Dependency: [D5/S3/Combinatorics/Probability/FixedAlphabetMarkov](../FixedAlphabetMarkov.md)

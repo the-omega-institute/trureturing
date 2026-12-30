@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalSequentialInterval
+/- GID: D5/S3/Combinatorics/Probability/GraphicalModels/CategoricalSequentialInterval
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalSequentialInterval
+   mirror-B: D5/B/S3/Combinatorics/Probability/GraphicalModels/CategoricalSequentialInterval
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -19,7 +19,7 @@ facet readouts; old separators are factor maps through earlier facets. -/
 set_option autoImplicit false
 
 open scoped BigOperators
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
 variable {I K T : Type*} [Fintype I] [DecidableEq T] [LinearOrder I]
 
@@ -142,9 +142,9 @@ private theorem actual_sequential_interval_of_unique_terminal
     simp [p,hi,hzp i hi]
   · simp [p,hzm]
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open scoped BigOperators
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 variable {I J S : Type*} [Fintype I] [Fintype J] [LinearOrder I] [LinearOrder J]
   [DecidableEq S]
 
@@ -247,9 +247,9 @@ private theorem separator_transport_terminal_unique
       (fun i hi' => (hi i hi').symm) (fun j hj' => (hj j hj').symm) h hy
   · exact inversion_from_first_difference sep x y hr hc i j hi hj h hx
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open scoped BigOperators
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
 variable {I T : Type*} [Fintype I] [DecidableEq I] [DecidableEq T]
 private def ind (a i : I) : ℤ := if i = a then 1 else 0
@@ -344,8 +344,8 @@ private theorem separator_match (f : I → T) (x y : I → ℕ) (a b c d : I)
     simp [Ne.symm hbc] at ht
     omega
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 variable {I : Type*} [LinearOrder I]
 
 private theorem quad_down_of_first {x y : I → ℕ} {a b c d : I} (hd : distinct4 a b c d)
@@ -395,9 +395,9 @@ private theorem quad_earliest {x y : I → ℕ} {a b c d : I} (hd : distinct4 a 
   · exact Or.inr ⟨lt_of_le_of_ne (hge a hchangeA) hab.symm,lt_of_le_of_ne (hge c hchangeC) hbc,
       lt_of_le_of_ne (hge d hchangeD) hbd⟩
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open scoped BigOperators
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
 variable {I J S K T : Type*} [Fintype I] [Fintype J] [LinearOrder I] [LinearOrder J]
  [DecidableEq S] [DecidableEq T]
@@ -626,9 +626,9 @@ private theorem actual_leaf_glue_unique (lab : K → I → T) (sep : I → S)
   have H := congrFun (congrFun hcurr (ofLex p).1) (ofLex p).2
   exact H
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open scoped BigOperators
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
 variable {I K T S : Type*} [Fintype I] [Fintype T] [DecidableEq T] [DecidableEq S]
 
@@ -659,9 +659,9 @@ private theorem factor_separator_preserved (lab : K → I → T) (k : K) (g : T 
   unfold margins at H
   rw [H]
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 
-namespace D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
+namespace D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
 
 /-- A finite categorical table model. Its carrier order is the declared cell
@@ -753,5 +753,5 @@ theorem actual_running_sequential_interval {M : Model} (h : Running M) :
     (fun x y h => h.2.2) (fun x y h => h.2.1) (fun x y h => quad_unit h.1)
     (running_unique h)
 
-end D5.S3.Combinatorics.Probability.CategoricalSequentialInterval
-#print axioms D5.S3.Combinatorics.Probability.CategoricalSequentialInterval.actual_running_sequential_interval
+end D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval
+#print axioms D5.S3.Combinatorics.Probability.GraphicalModels.CategoricalSequentialInterval.actual_running_sequential_interval

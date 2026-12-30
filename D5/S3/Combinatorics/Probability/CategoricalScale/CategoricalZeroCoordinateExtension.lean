@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalZeroCoordinateExtension
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalZeroCoordinateExtension
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalZeroCoordinateExtension
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalZeroCoordinateExtension
    mirror-E: none(waiver:zero-kernel-coordinate-extension)
    anchors: []
    utility: none
@@ -9,7 +9,7 @@ import D5.S3.Combinatorics.Probability.CategoricalBoundarySharpConductor
 
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalZeroCoordinateExtension
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalZeroCoordinateExtension
 open scoped BigOperators
 open Matrix
 variable {I : Type*} [Fintype I] {r : ℕ}
@@ -216,4 +216,4 @@ theorem zero_pad_kernel_iff (D : Matrix (Fin r) I ℤ) (p : ℕ) (z : ZeroColumn
 #print axioms zero_pad_full_minor_cap
 #print axioms zero_pad_full_minor_attainment
 #print axioms zero_pad_kernel_iff
-end D5.S3.Combinatorics.Probability.CategoricalZeroCoordinateExtension
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalZeroCoordinateExtension

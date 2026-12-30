@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness
    mirror-E: none(waiver:strict-integer-scale-witness)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 import D5.S3.Combinatorics.Probability.CategoricalFareyExactCapWitness
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalFareyStrictScaleWitness
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFareyStrictScaleWitness
 open scoped BigOperators
 open Matrix Set
 open D5.S3.Combinatorics.Probability.CategoricalFareyExactCapWitness
@@ -109,4 +109,4 @@ theorem fareyWitness_strict_integer_scale (q e B : ℕ) (u v : ℤ)
 
 #print axioms fareyWitness_real_kernel
 #print axioms fareyWitness_strict_integer_scale
-end D5.S3.Combinatorics.Probability.CategoricalFareyStrictScaleWitness
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFareyStrictScaleWitness
