@@ -69,8 +69,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     owner := `D5.S0.Computability.WordNetwork.OutputCapacity
     definition := none
     coordinates := #[]
-    readouts := #[{ path := #["body", "arg"], stateBinder := 0, functionOperand := false,
-      stateOperand := some #["arg"], booleanPredicate := false }] }
+    readouts := #[{
+      path := #["body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -97,7 +101,7 @@ private theorem rejected : ¬ arena.Law countErased := by
     (fun i j _ => Subsingleton.elim i j) (fun _ => rfl)
   have lower := impossible.2
   change 1 ≤ Nat.card Unit * 0 at lower
-  simpa using lower
+  simp at lower
 
 def family : Registration arena (type_of% @faithful_capacity) where
   actual := countActual
