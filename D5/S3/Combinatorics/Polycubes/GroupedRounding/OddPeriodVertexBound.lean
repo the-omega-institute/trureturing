@@ -6,7 +6,7 @@
    utility: none
    digest: Signed score vertices admit dimension-only denominators. -/
 import D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
-import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
 import D5.S3.Observer.Separation.FixedSkeletonWeightedInclusion.RowCertificates
 
 /-! Denominator bounds for signed score polytopes. -/
@@ -35,12 +35,7 @@ private theorem tight_rows_kernel {m n : Type*} [Fintype m] [Fintype n]
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.RationalShift
 
-def integerBoxScoreRhs {I : Type*} (A : Finset (I → ℤ))
-    (L U : I → ℤ) (B : ℤ) : ScoreConstraint A → ℤ
-  | .inl (_, none) => B
-  | .inl (true, some j) => U j
-  | .inl (false, some j) => -L j
-  | .inr _ => 0
+open UnitScoreOptimization (integerBoxScoreRhs)
 
 private theorem free_labels_and_score_determined_by_tight_rows {I : Type*}
     [Fintype I] [DecidableEq I] (A : Finset (I → ℤ)) (L U : I → ℤ) (B : ℤ)

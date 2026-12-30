@@ -15,7 +15,7 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness
 open Matrix Finset Set
 open scoped Matrix Nat
 
-open OddPeriodVertexBound
+open OddPeriodVertexBound UnitScoreOptimization
 open D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
@@ -35,33 +35,15 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
         z ≤ n * Fintype.card I →
         ((divisorLcm N : ℕ) : ℝ) * z ≤ n * (s : ℝ)) := by
   let B := Fintype.card I + 1
-  let C := halfspaces (scoreMatrix A) (ArbitraryCoverOddPeriod.Score.unitRhs A B)
-  have contained : C ⊆ halfspaces (scoreMatrix A) (scoreRhs A B) := by
-    intro x hx
-    obtain ⟨hobj, hbox, rows⟩ := (ArbitraryCoverOddPeriod.Score.unit_constraints A B x).mp hx
-    apply (score_constraints A B x).mpr
-    refine ⟨fun i => ?_, rows⟩
-    cases i with
-    | none => exact hobj
-    | some i => simpa [scoreBound, abs_of_nonneg (hbox i).1] using (hbox i).2
-  have closed : IsClosed C := by
-    let bounds (j : ScoreConstraint A) :=
-      (LinearMap.proj j).comp (((scoreMatrix A).map (Int.castRingHom ℝ)).mulVecLin)
-    have eq : C = ⋂ j : ScoreConstraint A,
-        {x | bounds j x ≤ (ArbitraryCoverOddPeriod.Score.unitRhs A B j : ℝ)} := by
-      ext x
-      simp [C, halfspaces, bounds]
-    rw [eq]
-    exact isClosed_iInter fun j =>
-      isClosed_le (LinearMap.continuous_of_finiteDimensional _) continuous_const
-  have compact : IsCompact C := (score_polytope A B).1.of_isClosed_subset closed contained
-  have nonempty : C.Nonempty := by
-    refine ⟨0, (ArbitraryCoverOddPeriod.Score.unit_constraints A B 0).mpr ?_⟩
-    simp
-  obtain ⟨x, hx, optimum⟩ :=
-    max_coordinate_extremePoint _ _ none compact nonempty
-  have h := (ArbitraryCoverOddPeriod.Score.unit_constraints A B x).mp (extremePoints_subset hx)
-  have s0 : 0 ≤ x none := optimum 0 ((ArbitraryCoverOddPeriod.Score.unit_constraints A B 0).mpr (by simp))
+  let b := integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B
+  let C := halfspaces (scoreMatrix A) b
+  have constraints (x : Option I → ℝ) := boxed_score_constraints A (fun _ => 0) (fun _ => 1) B x
+  have compact : IsCompact C := boxed_score_polytope_compact A (fun _ => 0) (fun _ => 1) B
+  have origin : (0 : Option I → ℝ) ∈ C := (constraints 0).mpr (by simp)
+  obtain ⟨x, hx, optimum⟩ := max_coordinate_extremePoint _ _ none compact ⟨0, origin⟩
+  have mem := extremePoints_subset hx
+  have h := (constraints x).mp mem
+  have s0 : 0 ≤ x none := optimum 0 origin
   have upper : x none ≤ (Fintype.card I : ℝ) := by
     obtain ⟨σ, member⟩ := inhabited
     refine (h.2.2 σ member).trans ?_
@@ -78,62 +60,17 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     rw [abs_of_nonneg s0]
     push_cast [B]
     linarith
-  have rhs_eq : ArbitraryCoverOddPeriod.Score.unitRhs A B =
-      integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B := by
-    funext row
-    rcases row with ⟨b, c⟩ | s
-    · cases b <;> cases c <;> rfl
-    · rfl
-  have hx' := hx
-  change x ∈ (halfspaces (scoreMatrix A) (ArbitraryCoverOddPeriod.Score.unitRhs A B)).extremePoints ℝ at hx'
-  rw [rhs_eq] at hx'
-  obtain ⟨v, integer⟩ := interior_score_vertex_lcm_clears A coeff _ _ B x hx' (by exact_mod_cast interior)
+  obtain ⟨v, integer⟩ := interior_score_vertex_lcm_clears A coeff _ _ B x hx
+    (by exact_mod_cast interior)
   rw [cap] at integer
-  have positive : 0 < ((divisorLcm N : ℕ) : ℝ) := by exact_mod_cast divisor_lcm_pos N
-  have scaledNonnegative : 0 ≤ (v none : ℝ) := by rw [← integer]; positivity
-  refine ⟨v none, by exact_mod_cast scaledNonnegative, fun i => v (some i), ?_, ?_, ?_⟩
-  · intro i
-    constructor
-    · have lower := mul_nonneg positive.le (h.2.1 i).1
-      rw [integer] at lower
-      exact_mod_cast lower
-    · have upper := mul_le_mul_of_nonneg_left (h.2.1 i).2 positive.le
-      rw [integer, mul_one] at upper
-      exact_mod_cast upper
-  · intro σ hσ
-    have le := mul_le_mul_of_nonneg_left (h.2.2 σ hσ) positive.le
-    rw [integer, Finset.mul_sum] at le
-    have coeff (i : I) : ((divisorLcm N : ℕ) : ℝ) * ((σ i : ℝ) * x (some i)) = (σ i : ℝ) * v (some i) := by
-      rw [mul_left_comm, integer]
-    simp only [coeff] at le
-    exact_mod_cast le
-  · intro n y z box rows upper
-    by_cases hz : z ≤ 0
-    · exact (mul_nonpos_of_nonneg_of_nonpos positive.le hz).trans
-        (mul_nonneg (by positivity) scaledNonnegative)
-    · have hn : 0 < (n : ℝ) := by
-        by_contra! hzero
-        have : n = 0 := by exact_mod_cast (le_antisymm hzero (by positivity) : (n : ℝ) = 0)
-        simp_all
-      let Y : Option I → ℝ := fun i => i.elim (z / n) (fun a => y a / n)
-      have admissible : Y ∈ C := by
-        apply (ArbitraryCoverOddPeriod.Score.unit_constraints A B Y).mpr
-        refine ⟨?_, fun i => ?_, fun σ hσ => ?_⟩
-        · change |z / (n : ℝ)| ≤ (B : ℝ)
-          rw [abs_of_nonneg (div_nonneg (le_of_not_ge hz) hn.le), div_le_iff₀ hn]
-          have capB : (Fintype.card I : ℝ) ≤ (B : ℝ) := by simp [B]
-          exact upper.trans (by nlinarith only [mul_le_mul_of_nonneg_left capB hn.le])
-        · refine ⟨div_nonneg (box i).1 hn.le, ?_⟩
-          change y i / (n : ℝ) ≤ 1
-          rw [div_le_iff₀ hn, one_mul]
-          exact (box i).2
-        · change z / (n : ℝ) ≤ ∑ i, (σ i : ℝ) * (y i / (n : ℝ))
-          simpa [Finset.sum_div, mul_div_assoc] using div_le_div_of_nonneg_right (rows σ hσ) hn.le
-      have opt : z ≤ x none * n := (div_le_iff₀ hn).mp (optimum Y admissible)
-      calc
-        ((divisorLcm N : ℕ) : ℝ) * z ≤ ((divisorLcm N : ℕ) : ℝ) * (x none * n) := mul_le_mul_of_nonneg_left opt positive.le
-        _ = (n : ℝ) * v none := by rw [← mul_assoc, integer, mul_comm]
-
+  have hB : Fintype.card I ≤ B := Nat.le_succ _
+  have fits (x : Option I → ℝ) : x ∈ C ↔
+      |x none| ≤ (B : ℝ) ∧ (∀ i, 0 ≤ x (some i) ∧ x (some i) ≤ 1) ∧
+      ∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ) * x (some i) := by
+    simpa using constraints x
+  obtain ⟨nonnegative, box, scores, upper⟩ :=
+    scaled_unit_box_witness A B _ C hB (divisor_lcm_pos N) fits x mem optimum v integer
+  exact ⟨v none, nonnegative, fun i => v (some i), box, scores, upper⟩
 
 
 open D5.S3.Combinatorics.Polycubes
@@ -158,113 +95,12 @@ theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited :
   have cap : dimensionDenominatorBound (Fintype.card (Fin k)) = dimensionDenominatorBound k := by
     rw [Fintype.card_fin]
   obtain ⟨s, sPos, u, box, lower, upper⟩ := bounded_box_witness A (inhabited.image _) coeff _ cap
-  refine ⟨s, u, sPos, box, ?_, ?_⟩
-  · intro S hS
-    simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore] using
-      lower _ (mem_image_of_mem _ hS)
-  · intro n y z allowed bound
-    apply upper n y z allowed
-    · rintro _ hy
-      obtain ⟨S, hS, rfl⟩ := mem_image.mp hy
-      simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore, apply_ite] using bound S hS
-    obtain ⟨S, hS⟩ := inhabited
-    refine (bound S hS).trans ?_
-    unfold signedAxisScore
-    calc
-      _ ≤ ∑ _ : Fin k, (n : ℝ) := by
-        apply sum_le_sum
-        intro i _
-        by_cases inRow : i ∈ S
-        · simpa [inRow] using (allowed i).2
-        · simp [inRow]
-          linarith [(allowed i).1]
-      _ = (n : ℝ) * Fintype.card (Fin k) := by simp [mul_comm]
-
-private def axisRhs {I : Type*} (A : Finset (I → ℤ)) (B r : ℕ) : ScoreConstraint A → ℤ
-  | .inl (false, none) => B
-  | .inl (true, none) => B
-  | .inl (false, some _) => -((r % 2 : ℕ) : ℤ)
-  | .inl (true, some _) => r
-  | .inr _ => 0
-
-private theorem axis_constraints {I : Type*} [Fintype I] [DecidableEq I]
-    (A : Finset (I → ℤ)) (B r : ℕ) (x : Option I → ℝ) :
-    x ∈ halfspaces (scoreMatrix A) (axisRhs A B r) ↔
-      |x none| ≤ B ∧ (∀ i, ((r % 2 : ℕ) : ℝ) ≤ x (some i) ∧ x (some i) ≤ (r : ℝ)) ∧
-      ∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ) * x (some i) := by
-  let M := (scoreMatrix A).map (Int.castRingHom ℝ)
-  have box (s : Bool) (i : Option I) :
-      (M *ᵥ x) (.inl (s,i)) = if s then x i else -x i := by
-    simp [M, scoreMatrix, Matrix.mulVec, dotProduct]
-  have row (σ : ↥A) : (M *ᵥ x) (.inr σ) = x none - ∑ i, (σ.val i : ℝ) * x (some i) := by
-    simp [M, scoreMatrix, Matrix.mulVec, dotProduct, Fintype.sum_option,
-      Finset.sum_neg_distrib, sub_eq_add_neg, neg_mul]
-  change (∀ j, (M *ᵥ x) j ≤ (axisRhs A B r j : ℝ)) ↔ _
-  constructor
-  · intro h
-    refine ⟨abs_le.mpr ⟨?_, ?_⟩, fun i => ⟨?_, ?_⟩, fun σ hσ => ?_⟩
-    · have lower := h (.inl (false, none))
-      rw [box] at lower
-      simpa [axisRhs] using neg_le_neg lower
-    · have upper := h (.inl (true, none))
-      simpa [box, axisRhs] using upper
-    · have lower := h (.inl (false, some i))
-      rw [box] at lower
-      simp only [Bool.false_eq_true, ite_false, axisRhs, Int.cast_neg, Int.cast_natCast] at lower
-      simpa only [neg_neg] using neg_le_neg lower
-    · have upper := h (.inl (true, some i))
-      simpa [box, axisRhs] using upper
-    · have bound := h (.inr ⟨σ, hσ⟩)
-      simpa [row, axisRhs, sub_nonpos] using bound
-  · rintro ⟨obj, enter, below⟩ (⟨s, i⟩ | σ)
-    · rw [box]
-      cases s with
-      | false =>
-        obtain ⟨lo, _⟩ := abs_le.mp obj
-        cases i with
-        | none => simpa [axisRhs] using neg_le_neg lo
-        | some i =>
-          simp only [Bool.false_eq_true, ite_false, axisRhs, Int.cast_neg, Int.cast_natCast]
-          exact neg_le_neg (enter i).1
-      | true =>
-        obtain ⟨_, hi⟩ := abs_le.mp obj
-        cases i with
-        | none => simpa [axisRhs] using hi
-        | some i => simpa [axisRhs] using (enter i).2
-    · rw [row]
-      simpa [axisRhs, sub_nonpos] using below σ.val σ.property
-
-private theorem axis_polytope_compact {I : Type*} [Fintype I] [DecidableEq I]
-    (A : Finset (I → ℤ)) (B r : ℕ) :
-    IsCompact (halfspaces (scoreMatrix A) (axisRhs A B r)) := by
-  let C := halfspaces (scoreMatrix A) (axisRhs A B r)
-  have closed : IsClosed C := by
-    let bounds (j : ScoreConstraint A) :=
-      (LinearMap.proj j).comp (((scoreMatrix A).map (Int.castRingHom ℝ)).mulVecLin)
-    have eq : C = ⋂ j : ScoreConstraint A,
-        {x | bounds j x ≤ (axisRhs A B r j : ℝ)} := by
-      ext x
-      simp [C, halfspaces, bounds]
-    rw [eq]
-    exact isClosed_iInter fun j =>
-      isClosed_le (LinearMap.continuous_of_finiteDimensional _) continuous_const
-  have inside : C ⊆ Set.Icc (fun _ => -((max B r : ℕ) : ℝ)) (fun _ => ((max B r : ℕ) : ℝ)) := by
-    intro x hx
-    obtain ⟨hx0, labels, _⟩ := (axis_constraints A B r x).mp hx
-    have obj : (B : ℝ) ≤ (max B r : ℕ) := by exact_mod_cast le_max_left B r
-    have lab : (r : ℝ) ≤ (max B r : ℕ) := by exact_mod_cast le_max_right B r
-    refine ⟨?_, ?_⟩
-    · rintro (_ | i)
-      · exact (neg_le_neg obj).trans (abs_le.mp hx0).1
-      · have lower : -((max B r : ℕ) : ℝ) ≤ ((r % 2 : ℕ) : ℝ) :=
-          (neg_nonpos.mpr (by positivity)).trans (by positivity)
-        exact lower.trans (labels i).1
-    · rintro (_ | i)
-      · exact (abs_le.mp hx0).2.trans obj
-      · exact (labels i).2.trans lab
-  exact isCompact_Icc.of_isClosed_subset closed inside
-
-
+  refine ⟨s, u, sPos, box, (signed_row_image_iff M u s).mp lower, ?_⟩
+  intro n y z allowed bound
+  refine upper n y z allowed ((signed_row_image_iff M y z).mpr bound) ?_
+  obtain ⟨S, hS⟩ := inhabited
+  exact (bound S hS).trans ((le_abs_self _).trans
+    (abs_signed_axis_score_le y n allowed S))
 
 private theorem rational_axis_optimum {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
@@ -278,33 +114,20 @@ private theorem rational_axis_optimum {k m : ℕ}
   let A := M.image ArbitraryCoverOddPeriod.Score.rowCoefficients
   let H := k * r
   let B := H + 1
-  let space := halfspaces (scoreMatrix A) (axisRhs A B r)
+  let b := integerBoxScoreRhs A (fun _ => (r % 2 : ℕ)) (fun _ => (r : ℤ)) B
+  let space := halfspaces (scoreMatrix A) b
   have convert (x : Option (Fin k) → ℝ) : x ∈ space ↔
       |x none| ≤ (B : ℝ) ∧
       (∀ i, ((r % 2 : ℕ) : ℝ) ≤ x (some i) ∧ x (some i) ≤ (r : ℝ)) ∧
       ∀ S ∈ M, x none ≤ signedAxisScore S (fun i => x (some i)) := by
-    rw [show space = halfspaces (scoreMatrix A) (axisRhs A B r) by rfl, axis_constraints]
-    constructor
-    · rintro ⟨hb, hbox, score⟩
-      exact ⟨hb, hbox, fun S hS => by
-        simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore, apply_ite] using
-          score _ (mem_image_of_mem _ hS)⟩
-    · rintro ⟨hb, hbox, score⟩
-      refine ⟨hb, hbox, fun σ hσ => ?_⟩
-      obtain ⟨S, hS, rfl⟩ := mem_image.mp hσ
-      simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore, apply_ite] using score S hS
-  have score_bound (x : Fin k → ℝ) (box : ∀ i, 0 ≤ x i ∧ x i ≤ (r : ℝ)) (S : Finset (Fin k)) :
-      |signedAxisScore S x| ≤ (H : ℝ) := by
-    unfold signedAxisScore
-    calc
-      _ ≤ ∑ i : Fin k, |(if i ∈ S then 1 else -1) * x i| := abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _ : Fin k, (r : ℝ) := by
-        apply sum_le_sum
-        intro i _
-        by_cases member : i ∈ S
-        · simpa [member, abs_of_nonneg (box i).1] using (box i).2
-        · simpa [member, abs_of_nonneg (box i).1] using (box i).2
-      _ = _ := by simp [H]
+    change x ∈ halfspaces (scoreMatrix A) b ↔ _
+    dsimp [b]
+    rw [boxed_score_constraints]
+    simp only [Int.cast_natCast, signed_row_image_iff]
+    rfl
+  have score_bound (x : Fin k → ℝ) (box : ∀ i, 0 ≤ x i ∧ x i ≤ (r : ℝ))
+      (S : Finset (Fin k)) : |signedAxisScore S x| ≤ (H : ℝ) := by
+    simpa [H] using abs_signed_axis_score_le x r box S
   let baseline (p : Option (Fin k)) : ℝ := p.elim (-(H : ℝ)) (fun _ => (r % 2 : ℕ))
   have rlo : ((r % 2 : ℕ) : ℝ) ≤ (r : ℝ) := by exact_mod_cast Nat.mod_le r 2
   have Hlt : (H : ℝ) < (B : ℝ) := by simp [B]
@@ -312,8 +135,9 @@ private theorem rational_axis_optimum {k m : ℕ}
     (convert baseline).mpr ⟨by simpa [baseline] using Hlt.le, fun _ => ⟨le_rfl, rlo⟩,
       fun S _ => (abs_le.mp (score_bound _ (fun _ => ⟨by positivity, rlo⟩) S)).1⟩
   obtain ⟨x, extreme, optimal⟩ :=
-    max_coordinate_extremePoint (scoreMatrix A) (axisRhs A B r) none
-      (axis_polytope_compact A B r) ⟨baseline, minimal⟩
+    max_coordinate_extremePoint (scoreMatrix A) b none
+      (boxed_score_polytope_compact A (fun _ => (r % 2 : ℕ)) (fun _ => (r : ℤ)) B)
+      ⟨baseline, minimal⟩
   have opt := (convert x).mp (extremePoints_subset extreme)
   have low : -(H : ℝ) ≤ x none := optimal baseline minimal
   have high : x none ≤ (H : ℝ) :=
@@ -325,13 +149,6 @@ private theorem rational_axis_optimum {k m : ℕ}
     intro σ member i
     obtain ⟨S, _, rfl⟩ := mem_image.mp member
     by_cases hi : i ∈ S <;> simp [ArbitraryCoverOddPeriod.Score.rowCoefficients, hi]
-  have rhs_eq : axisRhs A B r = integerBoxScoreRhs A (fun _ => (r % 2 : ℕ))
-      (fun _ => (r : ℤ)) B := by
-    funext row
-    rcases row with ⟨b, c⟩ | s
-    · cases b <;> cases c <;> rfl
-    · rfl
-  rw [rhs_eq] at extreme
   obtain ⟨v, scaled⟩ := interior_score_vertex_lcm_clears A signs _ _ B x extreme (by exact_mod_cast strict)
   refine ⟨fun i => x (some i), x none, fun i => v (some i), opt.2.1, opt.2.2, ?_,
     fun i => by simpa [halfPeriod, dimensionDenominatorBound] using scaled (some i)⟩
