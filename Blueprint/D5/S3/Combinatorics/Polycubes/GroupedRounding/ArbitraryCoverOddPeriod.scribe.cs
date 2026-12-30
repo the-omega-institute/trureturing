@@ -26,7 +26,6 @@ internal sealed class ArbitraryCoverOddPeriodDocument : IScribeDocumentDefinitio
                         + "problem bounds both scores from above. In each residue class, the nonnegative integer residual can "
                         + "only decrease, so both score increments are eventually exact. Their common increment cancels in the gap."))),
                 DescribeRole.Theorem),
-            H("Application to least attainable ticks"),
             Paragraph(Text("For a reachable wall-free rectangle at distance at least the number of bilateral axes, "
                 + "take a complete listing of an exact cover. At odd radii 2n + 1 and 2(n + q) + 1, compare the "
                 + "floored relaxed timing estimate with the least attainable tick at the corresponding width, when "
