@@ -12,6 +12,7 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisPeriodWitnesses
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisExactPeriod
 
 open Finset CooperativeFillTime ConvexFillRate
+open GroupedFillTick IntervalGroupedScore IntervalRowFiber
 open FiniteOddRadiusOnset UniformOddRadiusPeriod OddPeriodVertexBound
 
 private theorem six_axis_grouped_eventual_period {m : ℕ}
@@ -22,8 +23,22 @@ private theorem six_axis_grouped_eventual_period {m : ℕ}
     OddPeriodScoreWitness.homogeneous_shift_witness (by decide) M ⟨_, (rows 0).property⟩
   have scale : halfPeriod (6 - 1) = 60 := by decide +kernel
   rw [scale] at box upper
-  exact ArbitraryCoverOddPeriod.Score.floor_gap_eventual_odd_period_of_witness
-    M rows complete 60 (by decide) s u box lower upper
+  have positive : 0 < (60 : ℕ) := by decide
+  refine ScoreGapPeriodicity.eventual_floor_gap_period
+    (fun n => sSup (realScores M (2 * n + 1) rows))
+    (fun n => (groupedBest M (2 * n + 1) rows).getD 0) 60 positive (2 * s) 6 ?_ ?_ ?_ ?_
+  · intro n
+    obtain ⟨G, hG⟩ := ArbitraryCoverOddPeriod.Score.grid_score_exists M rows complete n
+    have feasible := grid_threshold_real M rows (2 * n + 1) complete G ⟨G, hG, le_rfl⟩
+    have upperR := (ArbitraryCoverOddPeriod.Score.real_interval_scores M rows complete (2 * n + 1)).2
+    simpa only [hG, Option.getD] using le_csSup upperR feasible
+  · intro n
+    simpa only [Int.cast_mul, Int.cast_ofNat, Nat.cast_ofNat] using
+      ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete 60 positive s upper n
+  · intro n
+    simpa only [Int.cast_mul, Int.cast_ofNat] using
+      ArbitraryCoverOddPeriod.Score.real_score_shift M rows complete n 60 u s box lower
+  · exact fun n => ArbitraryCoverOddPeriod.Score.grid_score_shift M rows complete n 60 u s box lower
 
 private theorem period_at_fixed_onset {α : Type*} (f : ℕ → α) {p q K : ℕ}
     (positive : 0 < q) (period : ∀ n ≥ K, f (n + q) = f n)
