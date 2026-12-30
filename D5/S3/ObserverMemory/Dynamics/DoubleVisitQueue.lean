@@ -304,11 +304,6 @@ private def zeros (err : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | n + 1 => zeros err n + (!err n).toNat
 
-private theorem zeros_le_length (err : ℕ → Bool) (n : ℕ) : zeros err n ≤ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => cases h : err n <;> simp only [zeros, h] <;> simp <;> omega
-
 private theorem zeros_add (err : ℕ → Bool) (n k : ℕ) :
     zeros err (n + k) = zeros err n + zeros (fun i => err (n + i)) k := by
   induction k with
