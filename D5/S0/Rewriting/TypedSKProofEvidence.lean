@@ -73,26 +73,64 @@ private theorem reindex_complete {source target : List Ty}
     obtain ⟨x, ex, tx⟩ := hx
     exact ⟨.app f x, by simp [reindex, ef, ex], .app tf tx⟩
 
+private def dropHead : Term → Option Term
+  | .var 0 => none
+  | .var (i + 1) => some (.var i)
+  | .k a b => some (.k a b)
+  | .s a b c => some (.s a b c)
+  | .app f x => do
+    return .app (← dropHead f) (← dropHead x)
+
+private def compactTerm (abstractedType boundType : Ty) (t : Term) : Option Term :=
+  match t with
+  | .app f (.var 0) => dropHead f
+  | _ => (dropHead t).map (Term.app (.k abstractedType boundType))
+
+private def compactAbstract (Γ : List Ty) (a : Ty) (t : Term) : Option (Ty × Term) := do
+  let result ← infer (a :: Γ) t
+  let term ← compactTerm result a t
+  if infer Γ term = some (arr a result) then some (result, term) else none
+
 /-- Remove slot zero from the context. In the application case, the recursive
 results retain the types needed to instantiate S. -/
-private def abstractHead (Γ : List Ty) (a : Ty) : Term → Option (Ty × Term)
-  | .var 0 => some (a, TypedSK.identity a)
-  | .var (i + 1) => do
-    let b ← Γ[i]?
-    return (b, .app (.k b a) (.var i))
-  | .k b c => some (arr b (arr c b), .app (.k (arr b (arr c b)) a) (.k b c))
-  | .s b c d =>
-    let sType := arr (arr b (arr c d)) (arr (arr b c) (arr b d))
-    some (sType, .app (.k sType a) (.s b c d))
-  | .app f x => do
-    let (functionType, f') ← abstractHead Γ a f
-    let (argumentType, x') ← abstractHead Γ a x
-    match functionType with
-    | .atom _ => none
-    | .arr domain result =>
-      if domain = argumentType then
-        some (result, .app (.app (.s a domain result) f') x')
-      else none
+private def abstractHead (Γ : List Ty) (a : Ty) (t : Term) : Option (Ty × Term) :=
+  match compactAbstract Γ a t with
+  | some answer => some answer
+  | none =>
+    match t with
+      | .var 0 => some (a, TypedSK.identity a)
+      | .var (i + 1) => do
+        let b ← Γ[i]?
+        return (b, .app (.k b a) (.var i))
+      | .k b c => some (arr b (arr c b), .app (.k (arr b (arr c b)) a) (.k b c))
+      | .s b c d =>
+        let sType := arr (arr b (arr c d)) (arr (arr b c) (arr b d))
+        some (sType, .app (.k sType a) (.s b c d))
+      | .app f x => do
+        let (functionType, f') ← abstractHead Γ a f
+        let (argumentType, x') ← abstractHead Γ a x
+        match functionType with
+        | .atom _ => none
+        | .arr domain result =>
+          if domain = argumentType then
+            some (result, .app (.app (.s a domain result) f') x')
+          else none
+termination_by structural t
+
+private theorem compact_sound (Γ : List Ty) (a : Ty) (t : Term) (b resultType : Ty)
+    (u : Term) (typed : infer (a :: Γ) t = some b)
+    (candidate : compactAbstract Γ a t = some (resultType, u)) :
+    resultType = b ∧ infer Γ u = some (arr a b) := by
+  cases key : compactTerm b a t with
+  | none => simp [compactAbstract, typed, key] at candidate
+  | some proposed =>
+    by_cases h : infer Γ proposed = some (arr a b)
+    · have good : compactAbstract Γ a t = some (b, proposed) := by
+        simp [compactAbstract, typed, key, h]
+      have eq := Option.some.inj (good.symm.trans candidate)
+      cases eq
+      exact ⟨rfl, h⟩
+    · simp [compactAbstract, typed, key, h] at candidate
 
 private theorem abstractHead_complete (Γ : List Ty) (a : Ty) (t : Term) :
     ∀ b, infer (a :: Γ) t = some b →
@@ -100,46 +138,70 @@ private theorem abstractHead_complete (Γ : List Ty) (a : Ty) (t : Term) :
   induction t with
   | var i =>
     intro b h
-    cases i with
-    | zero =>
-      have eq : a = b := by simpa [infer] using h
-      subst b
-      refine ⟨TypedSK.identity a, rfl, (TypedSK.infer_iff _ _ _).mp ?_⟩
-      simp [TypedSK.identity, infer]
-    | succ i =>
-      have h' : Γ[i]? = some b := by simpa [infer] using h
-      exact ⟨_, by simp [abstractHead, h'], .app (.k b a) (.var h')⟩
+    cases hc : compactAbstract Γ a (.var i) with
+    | some pair =>
+      obtain ⟨r,u⟩ := pair
+      obtain ⟨rfl, checked⟩ := compact_sound Γ a (.var i) b r u h hc
+      exact ⟨u, by cases i <;> simp [abstractHead, hc], (TypedSK.infer_iff _ _ _).mp checked⟩
+    | none =>
+      cases i with
+      | zero =>
+        have eq : a = b := by simpa [infer] using h
+        subst b
+        refine ⟨TypedSK.identity a, by simp [abstractHead, hc], (TypedSK.infer_iff _ _ _).mp ?_⟩
+        simp [TypedSK.identity, infer]
+      | succ i =>
+        have h' : Γ[i]? = some b := by simpa [infer] using h
+        exact ⟨_, by simp [abstractHead, hc, h'], .app (.k b a) (.var h')⟩
   | k x y =>
     intro b h
-    have eq : arr x (arr y x) = b := by simpa [infer] using h
-    subst b
-    exact ⟨_, rfl, .app (.k _ a) (.k x y)⟩
+    cases hc : compactAbstract Γ a (.k x y) with
+    | some pair =>
+      obtain ⟨r,u⟩ := pair
+      obtain ⟨rfl, checked⟩ := compact_sound Γ a (.k x y) b r u h hc
+      exact ⟨u, by simp [abstractHead, hc], (TypedSK.infer_iff _ _ _).mp checked⟩
+    | none =>
+      have eq : arr x (arr y x) = b := by simpa [infer] using h
+      subst b
+      exact ⟨_, by simp [abstractHead, hc], .app (.k _ a) (.k x y)⟩
   | s x y z =>
     intro b h
-    have eq : arr (arr x (arr y z)) (arr (arr x y) (arr x z)) = b := by
-      simpa [infer] using h
-    subst b
-    exact ⟨_, rfl, .app (.k _ a) (.s x y z)⟩
+    cases hc : compactAbstract Γ a (.s x y z) with
+    | some pair =>
+      obtain ⟨r,u⟩ := pair
+      obtain ⟨rfl, checked⟩ := compact_sound Γ a (.s x y z) b r u h hc
+      exact ⟨u, by simp [abstractHead, hc], (TypedSK.infer_iff _ _ _).mp checked⟩
+    | none =>
+      have eq : arr (arr x (arr y z)) (arr (arr x y) (arr x z)) = b := by
+        simpa [infer] using h
+      subst b
+      exact ⟨_, by simp [abstractHead, hc], .app (.k _ a) (.s x y z)⟩
   | app f x ihf ihx =>
     intro b h
-    cases hf : infer (a :: Γ) f with
-    | none => simp [infer, hf] at h
-    | some functionType =>
-      cases functionType with
-      | atom n => simp [infer, hf] at h
-      | arr domain result =>
-        cases hx : infer (a :: Γ) x with
-        | none => simp [infer, hf, hx] at h
-        | some actual =>
-          by_cases same : domain = actual
-          · subst actual
-            have eq : result = b := by simpa [infer, hf, hx] using h
-            subst b
-            obtain ⟨f', ef, uf⟩ := ihf (arr domain result) hf
-            obtain ⟨x', ex, ux⟩ := ihx domain hx
-            exact ⟨_, by simp [abstractHead, ef, ex],
-              .app (.app (.s a domain result) uf) ux⟩
-          · simp [infer, hf, hx, same] at h
+    cases hc : compactAbstract Γ a (.app f x) with
+    | some pair =>
+      obtain ⟨r,u⟩ := pair
+      obtain ⟨rfl, checked⟩ := compact_sound Γ a (.app f x) b r u h hc
+      exact ⟨u, by simp [abstractHead, hc], (TypedSK.infer_iff _ _ _).mp checked⟩
+    | none =>
+      cases hf : infer (a :: Γ) f with
+      | none => simp [infer, hf] at h
+      | some functionType =>
+        cases functionType with
+        | atom n => simp [infer, hf] at h
+        | arr domain result =>
+          cases hx : infer (a :: Γ) x with
+          | none => simp [infer, hf, hx] at h
+          | some actual =>
+            by_cases same : domain = actual
+            · subst actual
+              have eq : result = b := by simpa [infer, hf, hx] using h
+              subst b
+              obtain ⟨f', ef, uf⟩ := ihf (arr domain result) hf
+              obtain ⟨x', ex, ux⟩ := ihx domain hx
+              exact ⟨_, by simp [abstractHead, hc, ef, ex],
+                .app (.app (.s a domain result) uf) ux⟩
+            · simp [infer, hf, hx, same] at h
 
 private abbrev TermTable := List (State × Term)
 

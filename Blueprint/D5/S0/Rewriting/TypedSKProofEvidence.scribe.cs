@@ -22,10 +22,11 @@ internal sealed class TypedSKProofEvidenceDocument : IScribeDocumentDefinition
                 + "For introduction, locate each premise variable in the extended context by type, "
                 + "then remove the first slot by typed abstraction.")),
             Result("term-typing", "extractTerm_typed", "The reconstructed term has the goal type",
-                "Abstraction replaces the first slot with the typed identity. Another variable "
-                + "moves down one slot and is lifted with K. The two instantiated combinators "
-                + "are lifted with K as well. An application uses S at the argument and result types. "
-                + "At the root, variable positions are interpreted in the original assumption list."),
+                "Prefer a direct function when the body applies it to the dropped variable, or use K "
+                + "when the body uses no dropped variable. Confirm the derived type before choosing "
+                + "that term. The recursive fallback uses the typed identity for the first slot, K for "
+                + "the remaining leaves, and typed S for applications. At the root, variable positions "
+                + "are interpreted in the original assumption list."),
             Result("term-search", "extractTerm_iff_search", "A term is extracted exactly on success",
                 "The rules recorded in a fresh round refer to prior marks. The table of terms "
                 + "therefore contains all the premises when it reconstructs a state. "
