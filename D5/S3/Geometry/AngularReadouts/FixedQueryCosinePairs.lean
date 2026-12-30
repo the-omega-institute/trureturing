@@ -263,19 +263,8 @@ private theorem eq_or_neg_of_inner_sq {a b : V} (ha : ‖a‖ = 1) (hb : ‖b‖
     (h : ⟪a,b⟫^2 = 1) : a = b ∨ a = -b := by
   have h' : ⟪a,b⟫ = 1 ∨ ⟪a,b⟫ = -1 :=
     sq_eq_sq_iff_eq_or_eq_neg.mp (h.trans (one_pow _).symm)
-  rcases h' with h' | h'
-  · left
-    apply sub_eq_zero.mp
-    apply norm_eq_zero.mp
-    have hs := norm_sub_sq_real a b
-    rw [ha, hb, h'] at hs
-    nlinarith only [hs, norm_nonneg (a-b)]
-  · right
-    apply eq_neg_of_add_eq_zero_left
-    apply norm_eq_zero.mp
-    have hs := norm_add_sq_real a b
-    rw [ha, hb, h'] at hs
-    nlinarith only [hs, norm_nonneg (a+b)]
+  exact h'.imp (inner_eq_one_iff_of_norm_eq_one ha hb).1
+    (inner_eq_neg_one_iff_of_norm_eq_one ha hb).1
 
 private theorem pair_sum {a b c d : V} (he : quadratic a + quadratic b = quadratic c + quadratic d)
     (x : V) : ⟪a,x⟫^2+⟪b,x⟫^2 = ⟪c,x⟫^2+⟪d,x⟫^2 := by
