@@ -279,4 +279,3 @@ theorem no_high_nondegenerate_autocorrelation (a b : Fin 3 → ℂ)
 
 end D5.S3.Quantum.FourierCircuit.Axial.KramersOrderThreeCubicObstruction
 #print axioms D5.S3.Quantum.FourierCircuit.Axial.KramersOrderThreeCubicObstruction.no_high_nondegenerate_autocorrelation
-
