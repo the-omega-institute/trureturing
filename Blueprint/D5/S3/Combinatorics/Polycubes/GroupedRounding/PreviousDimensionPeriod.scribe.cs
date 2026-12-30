@@ -22,14 +22,14 @@ internal sealed class PreviousDimensionPeriodDocument : IScribeDocumentDefinitio
                         "errors at that radius and after the radius step twice the half-period " +
                         "bound for k minus one axes. If n is at least the existing product of " +
                         "the half-period and small bounds for k axes, the two errors agree.")),
-                    Paragraph(Text("An endpoint label in the unit-box optimum leaves at most " +
-                        "k minus one free labels. The resulting integral direction gives both " +
-                        "optimal scores the same eventual increment after taking the real floor. " +
+                    Paragraph(Text("OddPeriodScoreWitness supplies an integral direction by " +
+                        "choosing a unit-box optimum with at least one endpoint label. " +
+                        "ScoreGapPeriodicity uses this direction to give both optimal scores " +
+                        "the same eventual increment after taking the real floor. " +
                         "Advance both radii by the established common period until that equality " +
                         "applies, then use the established period to transport it back."))),
                 DescribeRole.Theorem)),
         [
-            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SixAxisExactPeriod")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "UniformOddRadiusPeriod"))
         ]));
 }

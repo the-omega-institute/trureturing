@@ -4,9 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: One fewer free coordinate suffices for the common physical radius step at the explicit onset. -/
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisExactPeriod
-import Batteries.Tactic.OpenPrivate
+   digest: One fewer free coordinate bounds the common radius step at the explicit onset. -/
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.ScoreGapPeriodicity
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+import Mathlib.Algebra.Ring.Periodic
+
+/-! A dimension bound for the eventual radius step, valid from the explicit uniform onset. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.PreviousDimensionPeriod
 
@@ -15,14 +18,12 @@ open GroupedFillTick IntervalGroupedScore IntervalRowFiber
 open FiniteOddRadiusOnset UniformOddRadiusPeriod OddPeriodVertexBound
 open OddRadiusOneExceptionEventual (grid_threshold_real)
 open D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators (divisor_lcm_pos)
-open private period_at_fixed_onset
-  from D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisExactPeriod
 
 private theorem grouped_eventual_smaller_period {k m : ℕ} (positive : 0 < k)
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (complete : Function.Surjective rows) :
     ∃ K : ℕ, ∀ n ≥ K,
-      floorGap M rows (2 * (n + halfPeriod (k-1)) + 1) = floorGap M rows (2*n+1) := by
+      floorGap M rows (2 * (n + halfPeriod (k - 1)) + 1) = floorGap M rows (2 * n + 1) := by
   obtain ⟨s, u, _, box, lower, upper⟩ :=
     OddPeriodScoreWitness.homogeneous_shift_witness positive M ⟨_, (rows 0).property⟩
   let p := halfPeriod (k-1)
@@ -45,18 +46,34 @@ private theorem grouped_eventual_smaller_period {k m : ℕ} (positive : 0 < k)
   · exact fun n => ArbitraryCoverOddPeriod.Score.grid_score_shift M rows complete n p u s box lower
 
 private theorem grouped_smaller_period_at_onset {k m : ℕ} (positive : 0 < k)
-    (M : Finset (Finset (Fin k))) (rows : Fin (m+1) → ↥M)
+    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (complete : Function.Surjective rows) :
     ∀ n ≥ halfPeriod k * smallBound k,
-      floorGap M rows (2 * (n + halfPeriod (k-1)) + 1) = floorGap M rows (2*n+1) :=
-  period_at_fixed_onset (fun n => floorGap M rows (2*n+1)) (divisor_lcm_pos _)
-    (explicit_common_odd_onset k M m rows complete)
-    (grouped_eventual_smaller_period positive M rows complete)
+      floorGap M rows (2 * (n + halfPeriod (k - 1)) + 1) = floorGap M rows (2 * n + 1) := by
+  intro n large
+  let q := halfPeriod k
+  let p := halfPeriod (k - 1)
+  let gap (j : ℕ) := floorGap M rows (2 * (n + j) + 1)
+  have period : Function.Periodic gap q := fun j => by
+    simpa only [gap, q, Nat.add_assoc] using
+      explicit_common_odd_onset k M m rows complete (n + j) (by omega)
+  obtain ⟨J, eventual⟩ := grouped_eventual_smaller_period positive M rows complete
+  have far : J ≤ n + J * q := by
+    have size := Nat.mul_le_mul_left J (show 1 ≤ q from divisor_lcm_pos _)
+    simpa only [Nat.mul_one] using size.trans (Nat.le_add_left (J * q) n)
+  have advance : Function.Periodic gap (J * q) := period.nat_mul J
+  change gap p = gap 0
+  calc
+    gap p = gap (p + J * q) := (advance p).symm
+    _ = gap (J * q) := by
+      rw [Nat.add_comm p (J * q)]
+      simpa only [gap, p, Nat.add_assoc] using eventual (n + J * q) far
+    _ = gap 0 := by simpa only [zero_add] using advance 0
 
 /-- The shorter radius step works from the existing explicit uniform starting index. -/
 theorem physical_period_at_explicit_onset {d k m : ℕ} (positive : 0 < k)
     (L R : Fin d → ℕ) (D : ℕ) (e : Fin k ≃ Axis L R)
-    (M : Finset (Finset (Fin k))) (rows : Fin (m+1) → ↥M)
+    (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M)
     (reachable : (feasibleVectors L R D).Nonempty) (enough : k ≤ D)
     (cover : ExactCover L R D e M) (complete : Function.Surjective rows)
     (n : ℕ) (large : halfPeriod k * smallBound k ≤ n) (first next : ℕ)
@@ -67,13 +84,5 @@ theorem physical_period_at_explicit_onset {d k m : ℕ} (positive : 0 < k)
   rw [Gap.physicalGap_eq_floorGap L R D e reachable enough M rows complete cover _ _ nextLeast,
     Gap.physicalGap_eq_floorGap L R D e reachable enough M rows complete cover _ _ firstLeast]
   exact grouped_smaller_period_at_onset positive M rows complete n large
-
-/-- The least common multiple from dimension k−1 supplies a common half-index shift. -/
-theorem physical_common_period (k : ℕ) (positive : 0 < k) :
-    PhysicalCommonPeriod k (halfPeriod (k-1)) :=
-  ⟨halfPeriod k * smallBound k,
-    fun _ L R D e M _ rows reachable enough cover complete n large first next firstLeast nextLeast =>
-      physical_period_at_explicit_onset positive L R D e M rows reachable enough cover complete
-        n large first next firstLeast nextLeast⟩
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.PreviousDimensionPeriod
