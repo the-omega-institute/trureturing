@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalFacePrimeDefect
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFacePrimeDefect
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalFacePrimeDefect
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalFacePrimeDefect
    mirror-E: none(waiver:actual-prime-face-defect)
    anchors: []
    utility: none
@@ -9,7 +9,7 @@ import D5.S3.Combinatorics.Probability.CategoricalFaceDefectPeriod
 import Mathlib.Algebra.Field.ZMod
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalFacePrimeDefect
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFacePrimeDefect
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryMinimalFace
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryComplement
@@ -211,4 +211,4 @@ theorem actual_prime_small_forced_minor_dvd
 #print axioms actual_prime_unit_minor_forced_count
 #print axioms actual_prime_unit_minor_exists
 #print axioms actual_prime_small_forced_minor_dvd
-end D5.S3.Combinatorics.Probability.CategoricalFacePrimeDefect
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFacePrimeDefect
