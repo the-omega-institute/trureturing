@@ -20,14 +20,16 @@ internal sealed class SixAxisExactPeriodDocument : IScribeDocumentDefinition
                     Paragraph(Text("For every natural p, the physical errors at odd radii 2n + 1 "
                         + "and 2(n + p) + 1 agree from some common index onward exactly when 60 divides p. "
                         + "The family comprises reachable wall-free rectangles with six indexed bilateral "
-                        + "axes, distance at least six and a surjective listing of an exact cover. The "
-                        + "comparison uses the respective least attainable ticks at the two widths.")),
+                        + "axes, distance at least six and a surjective listing of an exact cover. At "
+                        + "each width the error is the rounded-down relaxed time minus the least "
+                        + "attainable tick.")),
                     Paragraph(Text("An optimal vertex of the homogeneous unit box has at least one label "
                         + "at an endpoint. Otherwise the vector of labels and the score would satisfy "
                         + "the homogeneous equations for the active rows and hence would vanish. "
                         + "The remaining at most five free labels give a denominator bound of six, "
                         + "so the least common multiple 60 produces an integral optimal direction. "
-                        + "The real and grid optima eventually share the increment from that direction. "
+                        + "The floor of the real optimum and the grid optimum eventually share the "
+                        + "increment from that direction. "
                         + "The converse uses three reachable threshold covers. Their errors require factors "
                         + "6, 8 and 10 in the radius shift. Together these factors require 120."))),
                 DescribeRole.Theorem),
