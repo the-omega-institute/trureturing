@@ -8,9 +8,9 @@ A rank-one free image and its exact signed residual period impose additional con
 
 **Theorem 1.1 (The rank-one period divides each free entry).**
 
-Lean statement: `D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne.rank_one_period_divides_free_entries`
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne.rank_one_period_divides_free_entries`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne.rank_one_period_divides_free_entries` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne.rank_one_period_divides_free_entries` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ For an actual free-coordinate matrix of integral image rank one, its exact posit
 
 **Theorem 1.2 (One-excess rank-one period compatibility).**
 
-Lean statement: `D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne.rank_one_exact_cap_period_compatibility`
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne.rank_one_exact_cap_period_compatibility`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne.rank_one_exact_cap_period_compatibility` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne.rank_one_exact_cap_period_compatibility` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,6 +32,6 @@ If the actual free image has rank one, the forced-coordinate count equals the or
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne.rank_one_exact_cap_period_compatibility`
-- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne.rank_one_period_divides_free_entries`
-- Dependency: [D5/S3/Combinatorics/Probability/CategoricalFaceDefectPeriod](CategoricalFaceDefectPeriod.md)
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne.rank_one_exact_cap_period_compatibility`
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne.rank_one_period_divides_free_entries`
+- Dependency: [D5/S3/Combinatorics/Probability/CategoricalFaceDefectPeriod](../CategoricalFaceDefectPeriod.md)

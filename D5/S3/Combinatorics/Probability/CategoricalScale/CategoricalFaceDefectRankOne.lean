@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalFaceDefectRankOne
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalFaceDefectRankOne
    mirror-E: none(waiver:actual-minor-period-compatibility)
    anchors: []
    utility: none
@@ -10,7 +10,7 @@ import Mathlib.Data.ZMod.Basic
 
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalFaceDefectRankOne
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFaceDefectRankOne
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryMinimalFace
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryPeriodConductor
@@ -163,4 +163,4 @@ theorem rank_one_exact_cap_period_compatibility
         exact hu'.neg
     rw [hC] at huAbs
     exact ((ZMod.isUnit_iff_coprime B d).mp huAbs).symm
-end D5.S3.Combinatorics.Probability.CategoricalFaceDefectRankOne
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalFaceDefectRankOne
