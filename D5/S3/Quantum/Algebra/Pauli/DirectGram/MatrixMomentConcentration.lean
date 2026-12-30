@@ -61,9 +61,6 @@ theorem trace_power (G : Matrix ι ι ℂ) (hG : G.IsHermitian) (k : ℕ) :
     congr 1
     simp only [Matrix.diagonal_pow]
     congr 1
-    funext i
-    change ((hG.eigenvalues i ^ k : ℝ) : ℂ) = (hG.eigenvalues i : ℂ) ^ k
-    exact Complex.ofReal_pow _ _
   rw [hpow]
   rw [Unitary.conjStarAlgAut_apply, Matrix.trace_mul_cycle,
     Unitary.coe_star_mul_self, one_mul, Matrix.trace_diagonal, Complex.re_sum]
