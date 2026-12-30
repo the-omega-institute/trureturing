@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {chmod, copyFile, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {basename, join} from 'node:path';
 import {test} from 'node:test';
 import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
-import {execFileSync, spawnSync} from 'node:child_process';
+import childProcess from 'node:child_process';
+import {EventEmitter} from 'node:events';
+import {syncBuiltinESMExports} from 'node:module';
+import {PassThrough, Readable, Writable} from 'node:stream';
 import {fileURLToPath} from 'node:url';
+import {format} from 'node:util';
 import {zstdCompressSync} from 'node:zlib';
-import {mkdir} from 'node:fs/promises';
+import {Worker} from 'node:worker_threads';
 
 const repo = 'the-omega-institute/trureturing';
 const protectedRef = 'refs/heads/dev';
@@ -117,6 +121,149 @@ test('one catalog lookup pins the protected source when requested and fails clos
   entries.length = 0;
   await get([id], output, 'get-catalog-base', catalogCache);
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
+});
+
+test('one historical catalog walk preserves the exact protected keys and keeps publication fresh', async t => {
+  const output = await directory(t);
+  const common = hash('legacy');
+  const [early, late, modern, absent] = ['a', 'b', 'c', 'd'].map(c => c.repeat(40));
+  const specific = hash(modern);
+  const catalogPrefix = 'lean-report-catalog-v1-';
+  const catalogVersion = hash('lean-report-catalog-v1/raw-json');
+  assert.equal(catalogCache.prefix, catalogPrefix);
+  assert.equal(catalogCache.version, catalogVersion);
+  const entry = (id, ref, bytes) => metadata(id, {version: catalogVersion, size_in_bytes: bytes.length,
+    key: catalogPrefix + [id, hash(bytes), bytes.length, ref].join('-')});
+  const first = entry(common, early, 'early'), last = entry(common, late, 'late');
+  const selected = entry(specific, modern, 'modern');
+  const filler = entry(common, 'f'.repeat(40), 'not requested');
+  const rows = [{...last, ref: 'refs/pull/1/merge'}, {...last, version: 'old'}, {...last, size_in_bytes: 0},
+    selected, first, entry(common, early, 'older'), ...Array(1816).fill(filler), last];
+  const blobs = new Map([[first.key, 'early'], [last.key, 'late'], [selected.key, 'modern']]);
+  const pages = [], lookups = [], downloads = [];
+  let fault;
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const {key, page, ...params} = Object.fromEntries(url.searchParams);
+      assert.deepEqual(params, {ref: protectedRef, per_page: '100', sort: 'created_at', direction: 'desc'});
+      const id = key.slice(catalogPrefix.length, -1);
+      assert.equal(key, catalogPrefix + id + '-');
+      pages.push([id, Number(page)]);
+      if (id === common && page === '2' && fault instanceof Response) return fault;
+      const list = id === common ? rows : id === specific ? [selected] : [];
+      return json({total_count: list.length, actions_caches: list.slice((page - 1) * 100, page * 100)});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+      assert.deepEqual(request, {key: request.key, version: catalogVersion});
+      assert.ok(blobs.has(request.key));
+      lookups.push(request.key);
+      if (fault === 'evicted') return json({ok: false});
+      return json({ok: true, matched_key: request.key, signed_download_url: 'https://blob.test/' + request.key});
+    }
+    assert.equal(url.host, 'blob.test');
+    const key = url.pathname.slice(1);
+    downloads.push(key);
+    return new Response(fault === 'corrupt' ? 'wrong' : blobs.get(key));
+  });
+
+  let invocation = 0;
+  async function read(id, ref, key, failure) {
+    const file = join(output, 'read.json');
+    const dir = await mkdtemp(join(output, 'read-'));
+    await writeFile(file, JSON.stringify(key ? {[id]: key} : [id]));
+    await invoke(['get-catalog-base', file, dir, ...(ref ? [ref] : [])], failure);
+    const artifact = join(dir, id + '.tar.gz');
+    if (failure) {
+      await assert.rejects(readFile(artifact), {code: 'ENOENT'});
+      return;
+    }
+    const hit = JSON.parse(await readFile(join(dir, 'hits.json')))[id];
+    if (hit) {
+      const bytes = await readFile(artifact);
+      assert.deepEqual(hit, {sha256: hash(bytes), bytes: bytes.length, source: ref ?? modern});
+      assert.equal(bytes.toString(), blobs.get(key ?? downloads.at(-1)));
+    } else await assert.rejects(readFile(artifact), {code: 'ENOENT'});
+    return hit;
+  }
+  const refs = [early, late, modern, absent];
+  const legacyPages = () => pages.filter(([id]) => id === common).map(([, page]) => page);
+  const walk = Array.from({length: 19}, (_, i) => i + 1);
+  const single = [];
+  for (const ref of refs) single.push(await read(hash(ref), ref) ?? await read(common, ref));
+  assert.deepEqual(legacyPages(), [1, ...walk, ...walk]);
+  assert.equal(pages.length, 43);
+  pages.length = lookups.length = downloads.length = 0;
+
+  const shared = [];
+  for (const ref of refs) shared.push(await read(hash(ref), ref));
+  assert.deepEqual(lookups, [selected.key]);
+  const request = join(output, 'requested.json'), result = join(output, 'keys.json');
+  await writeFile(request, JSON.stringify({id: common, sources: [early, late, absent]}));
+  const list = failure => invoke(['list-catalog-sources', request, result], failure);
+  async function invoke(args, failure) {
+    const argv = process.argv, status = process.exitCode, log = console.error;
+    const errors = [];
+    try {
+      const action = new URL('./run.mjs', import.meta.url);
+      process.argv = [argv[0], fileURLToPath(action), ...args];
+      process.exitCode = 0;
+      console.error = (...parts) => errors.push(format(...parts));
+      action.searchParams.set('invocation', ++invocation);
+      await import(action.href);
+      assert.equal(process.exitCode, failure ? 1 : 0);
+    } finally {
+      process.argv = argv;
+      process.exitCode = status;
+      console.error = log;
+    }
+    if (failure) {
+      assert.equal(errors.length, 1);
+      assert.ok(errors[0].includes(failure), errors[0]);
+      assert.doesNotMatch(errors[0], /private fixture body|test-read|test-runtime/);
+    } else assert.deepEqual(errors, []);
+  }
+  await list();
+  const keys = JSON.parse(await readFile(result));
+  assert.deepEqual(keys, {[early]: first.key, [late]: last.key});
+  for (const [i, ref] of refs.entries()) {
+    if (keys[ref]) shared[i] = await read(common, ref, keys[ref]);
+  }
+  assert.deepEqual(shared, single);
+  assert.deepEqual(legacyPages(), walk);
+  assert.equal(pages.length, 23);
+  assert.deepEqual(lookups, [selected.key, first.key, last.key]);
+  assert.deepEqual(downloads, lookups);
+
+  const fresh = entry(common, modern, 'fresh');
+  blobs.set(fresh.key, 'fresh');
+  rows.unshift(fresh);
+  pages.length = 0;
+  assert.equal((await read(common)).sha256, hash('fresh'));
+  assert.deepEqual(legacyPages(), [1]);
+  for (const [page, diagnostic] of [
+    [new Response('private fixture body', {status: 403}), 'HTTP 403 (protected inventory page 2)'],
+    [new Response('private fixture body', {status: 403, headers: {'x-ratelimit-remaining': '0'}}),
+      'HTTP 403 (protected inventory page 2, x-ratelimit-remaining=0)'],
+    [new Response('private fixture body', {status: 429, headers: {'retry-after': '60'}}),
+      'HTTP 429 (protected inventory page 2, retry-after present)'],
+    [json({actions_caches: ''}), 'Invalid protected inventory page 2'],
+  ]) {
+    fault = page;
+    pages.length = 0;
+    const before = lookups.length;
+    await rm(result, {force: true});
+    await list(diagnostic);
+    await assert.rejects(readFile(result), {code: 'ENOENT'});
+    assert.equal(lookups.length, before);
+    assert.deepEqual(legacyPages(), [1, 2]);
+  }
+  await read(common, late, first.key, 'Invalid assigned report address');
+  fault = 'evicted';
+  await read(common, early, first.key, 'Listed protected catalog unavailable');
+  fault = 'corrupt';
+  await read(common, early, first.key, 'differs from its protected digest or size');
 });
 
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
@@ -374,6 +521,7 @@ test('only the protected report workflow can reserve, upload and finalize report
   let finalizeAttempts = 0;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
+      if (url.pathname === '/existing') return new Response(payload);
       assert.equal(options.method, 'PUT');
       assert.equal(options.headers['x-ms-blob-type'], 'BlockBlob');
       assert.equal(options.headers['Content-Length'], String(payload.length));
@@ -391,8 +539,11 @@ test('only the protected report workflow can reserve, upload and finalize report
     assert.equal(options.headers.Authorization, 'Bearer test-runtime');
     switch (rpcMethod(url)) {
       case 'GetCacheEntryDownloadURL':
-        return request.key === unitKey(existing) ? json({ok: true, matched_key: unitKey(existing)}) : json({ok: false});
+        return request.key === unitKey(existing)
+          ? json({ok: true, matched_key: request.key, signed_download_url: 'https://blob.test/existing'})
+          : json({ok: false});
       case 'CreateCacheEntry':
+        assert.deepEqual(JSON.parse(await readFile(receipt)), [existing]);
         reservations++;
         return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
       case 'FinalizeCacheEntryUpload':
@@ -409,8 +560,9 @@ test('only the protected report workflow can reserve, upload and finalize report
   const output = await directory(t);
   const path = join(output, 'test.tar.gz');
   await writeFile(path, payload);
-  const row = {id, sha256: hash(payload), source, bytes: payload.length, path};
+  const row = {id, sha256: hash(payload), source, bytes: payload.length, path, verify_existing: true};
   const receipt = join(output, 'confirmed.json');
+  await assert.rejects(put([row]), TypeError);
   await put([{...row, id: hash('bad'), path: join(output, 'absent')}, {...row, id: existing}, row], receipt);
   assert.equal(throttledUpload, true);
   assert.equal(reservations, 1);
@@ -476,10 +628,50 @@ test('interrupted blob transfer reuses the reservation; contenders confirm only 
   corrupt = true;
   await put([{...row, verify_existing: true}], second);
   assert.deepEqual(JSON.parse(await readFile(second)), []);
+  await put([row], first);
+  assert.deepEqual(JSON.parse(await readFile(first)), []);
   const lines = logged.mock.calls.map(call => call.arguments[0]);
   assert.ok(lines.includes('Report Actions Cache reserve HTTP 409 for input ' + row.id));
   assert.ok(lines.includes('Report Actions Cache finalize HTTP 409 for input ' + row.id));
 });
+
+let reportInvocation = 0;
+const reportScript = fileURLToPath(new URL('./run.mjs', import.meta.url));
+const reportRoot = join(fileURLToPath(new URL('.', import.meta.url)), '../../..');
+
+function mockCommands(t, spawn, exec = () => assert.fail('unexpected tool lookup')) {
+  t.mock.method(childProcess, 'spawn', spawn);
+  t.mock.method(childProcess, 'execFileSync', exec);
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+}
+
+async function runReport(env, args = [], runner) {
+  const {argv, env: previous, exitCode} = process;
+  const stdout = Object.getOwnPropertyDescriptor(process, 'stdout');
+  const {log, error, warn} = console;
+  const chunks = [], errors = [];
+  const sink = runner ?? new Writable({
+    write(chunk, encoding, done) { chunks.push(chunk); done(); }
+  });
+  try {
+    process.argv = [process.execPath, reportScript, ...args];
+    process.env = {...env};
+    process.exitCode = 0;
+    Object.defineProperty(process, 'stdout', {value: sink, configurable: true});
+    console.log = (...args) => sink.write(format(...args) + '\n');
+    console.error = console.warn = (...args) => errors.push(format(...args) + '\n');
+    await import('./run.mjs?report-test=' + ++reportInvocation);
+    return {status: process.exitCode, stdout: Buffer.concat(chunks), stderr: errors.join('')};
+  } finally {
+    Object.defineProperty(process, 'stdout', stdout);
+    Object.assign(process, {argv, env: previous, exitCode});
+    Object.assign(console, {log, error, warn});
+  }
+}
 
 test('read the compiler SDK envelope without a compiler write or filesystem extraction', async t => {
   const root = await directory(t);
@@ -487,11 +679,53 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   const id = hash('unit-id'), sha = hash(payload), size = String(payload.length);
   const key = ['lean-compiler-unit-v1', id, sha, size].join('-');
   const destination = join(root, 'verified');
-  await mkdir(join(root, 'build/lean-cache/shards/compiler-checkpoints'), {recursive: true});
-  await writeFile(join(root, member), payload);
-  let archive = zstdCompressSync(Buffer.concat([
-    execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
-  ]));
+  // Each fixture entry fits in one header and one data block.
+  function entry(name, type, data) {
+    const block = Buffer.alloc(1024);
+    block.write(name);
+    block.write(['0000644', '0000000', '0000000', ''].join('\0'), 100);
+    block.write(data.length.toString(8).padStart(11, '0') + '\0', 124);
+    block.write('00000000000\0        ' + type, 136);
+    block.write('ustar\0' + '00', 257);
+    const sum = block.reduce((total, byte) => total + byte, 0);
+    block.write(sum.toString(8).padStart(6, '0') + '\0 ', 148);
+    data.copy(block, 512);
+    return block;
+  }
+  function envelope(bytes) {
+    return Buffer.concat([
+      entry('PaxHeaders/long', 'x', Buffer.from('138 path=' + 'x'.repeat(128) + '\n')),
+      entry('long', '0', Buffer.from('decoy')),
+      entry('PaxHeaders/unit', 'x', Buffer.from((member.length + 9) + ' path=' + member + '\n')),
+      entry(member, '0', bytes), Buffer.alloc(1024 * 1024)
+    ]);
+  }
+  const good = envelope(payload), broken = Buffer.from('broken'), bad = envelope(broken);
+  let archive = zstdCompressSync(good);
+  let extracted = payload, tarExit = 0, killed = 0;
+  const received = [];
+  mockCommands(t, (command, args, options) => {
+    assert.equal(command, 'tar');
+    assert.deepEqual(args, ['--ignore-zeros', '-xOf', '-', '--', member]);
+    assert.deepEqual(options, {stdio: ['pipe', 'pipe', 'ignore']});
+    const child = new EventEmitter(), chunks = [];
+    child.stdout = new PassThrough();
+    child.stdin = new Writable({
+      write(chunk, encoding, done) { chunks.push(chunk); done(); },
+      final(done) {
+        received.push(Buffer.concat(chunks));
+        child.stdout.end(extracted);
+        done();
+        child.emit('close', tarExit);
+      }
+    });
+    child.kill = () => {
+      killed++;
+      child.stdout.destroy();
+      child.emit('close', null);
+    };
+    return child;
+  });
   let lookups = 0, downloads = 0;
   let matchedKey = key;
   let present = true;
@@ -517,6 +751,8 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   assert.equal(await compilerUnit(id, sha, size, destination), true);
   assert.equal(lookups, 2);
   assert.equal(downloads, 3);
+  assert.equal(killed, 1);
+  assert.deepEqual(received, [good]);
   assert.deepEqual(await readFile(destination), payload);
   matchedKey = key + '-retry-0123456789abcdef';
   assert.equal(await compilerUnit(id, sha, size, destination), true);
@@ -524,8 +760,8 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   matchedKey = key + '-retry-invalid';
   assert.equal(await compilerUnit(id, sha, size, destination), false);
   matchedKey = key;
-  await writeFile(join(root, member), Buffer.from('broken'));
-  archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
+  archive = zstdCompressSync(bad);
+  extracted = broken;
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
   assert.equal(downloads, 5);
   assert.deepEqual(await readFile(destination), payload);
@@ -533,291 +769,364 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   assert.equal(await compilerUnit(id, sha, size, destination), false);
   assert.equal(lookups, 6);
   assert.equal(downloads, 5);
-  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
-  const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
-  const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
-    Response.json(${hit})`;
-  for (const [fetch, status] of [
-    [corrupt, 65], ['() => Response.json({ok: false})', 4],
-    ["() => new Response(null, {status: 429, headers: {'retry-after': '121'}})", 2],
-    ["() => { process.nextTick(() => { throw Error('interrupted runtime'); }); return new Promise(() => {}); }", 1]
+  assert.deepEqual(received, [good, good, bad]);
+  const args = ['compiler-unit', id, sha, size, destination];
+  const hit = url => url.host === 'blob.test' ? new Response(archive) :
+    json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  for (const [fetch, status, diagnostic] of [
+    [hit, 65, /digest or size/],
+    [() => json({ok: false}), 4, /^$/],
+    [() => new Response(null, {status: 429, headers: {'retry-after': '121'}}), 2, /HTTP 429/]
   ]) {
-    const fixture = 'data:text/javascript,' + encodeURIComponent('globalThis.fetch = ' + fetch);
-    const read = spawnSync(process.execPath, ['--import', fixture, cli, 'compiler-unit', id, sha, size, destination]);
-    assert.equal(read.status, status, read.stderr?.toString());
+    globalThis.fetch.mock.mockImplementation(fetch);
+    const read = await runReport(process.env, args);
+    assert.equal(read.status, status, read.stderr);
+    assert.match(read.stderr, diagnostic);
     assert.deepEqual(await readFile(destination), payload);
   }
+
+  // An exception outside the action promise must terminate only the isolated JS thread.
+  const fault = `
+    import childProcess from 'node:child_process';
+    import {syncBuiltinESMExports} from 'node:module';
+    import {pathToFileURL} from 'node:url';
+    childProcess.spawn = childProcess.execFileSync = () => { throw Error('unexpected command'); };
+    syncBuiltinESMExports();
+    globalThis.fetch = () => {
+      process.nextTick(() => { throw Error('interrupted runtime'); });
+      return new Promise(() => {});
+    };
+    await import(pathToFileURL(process.argv[1]));
+  `;
+  const thread = new Worker(new URL('data:text/javascript,' + encodeURIComponent(fault)), {
+    argv: [reportScript, ...args], execArgv: []
+  });
+  let interruption;
+  thread.once('error', error => { interruption = error; });
+  assert.equal(await new Promise(resolve => thread.once('exit', resolve)), 1);
+  assert.equal(interruption?.message, 'interrupted runtime');
+  assert.deepEqual(await readFile(destination), payload);
+
+  archive = zstdCompressSync(good);
+  extracted = payload;
+  globalThis.fetch.mock.mockImplementation(hit);
+  tarExit = 2;
+  const rejected = await runReport(process.env, args);
+  assert.equal(rejected.status, 65);
+  assert.match(rejected.stderr, /Invalid compiler SDK archive/);
+  assert.deepEqual(await readFile(destination), payload);
+  tarExit = 0;
+  assert.equal((await runReport(process.env, args)).status, 0);
+  assert.deepEqual(received, [good, good, bad, bad, good, good]);
+  assert.deepEqual(await readdir(root), ['verified']);
+  assert.deepEqual(await readFile(destination), payload);
+  const calls = globalThis.fetch.mock.callCount();
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
+  assert.equal(globalThis.fetch.mock.callCount(), calls);
+  assert.equal(childProcess.spawn.mock.callCount(), 7);
+  assert.equal(childProcess.execFileSync.mock.callCount(), 0);
 });
 
 test('report action requires and rechecks the owner of bounded work', async t => {
   environment(t, () => { throw Error('unexpected network access'); });
-  const dir = await directory(t);
-  const python = join(dir, 'python3');
-  const calls = join(dir, 'calls');
+  const dir = '/workspace';
   const runtime = join(dir, 'runtime');
-  const finalWorker = join(dir, 'final-worker');
-  const mise = join(dir, 'mise');
-  await writeFile(mise, '#!/bin/sh\n' +
-    'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" || exit 1\n' +
-    'if test "$2" = "$MISE_CEILING_PATHS/ci-unit-definition"; then\n' +
-    '  test -n "$SCRIBE" || exit 1\n' +
-    '  case "$3 $4" in "install http:trureturing-scribe-lean-inputs") exit 0;; "which trureturing-scribe") echo "$SCRIBE"; exit 0;; *) exit 1;; esac\n' +
-    'fi\n' +
-    'if test "$2" = "$MISE_CEILING_PATHS/compiler-pin"; then\n' +
-    '  test -n "$COMPILER" || exit 1\n' +
-    '  case "$3 $4" in "install http:trureturing-compiler-publication") exit 0;; "which trureturing-compiler-publication") echo "$COMPILER"; exit 0;; *) exit 1;; esac\n' +
-    'fi\n' +
-    'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
-    '  test "$TARGETS" != "" || exit 1\n' +
-    '  case "$3 $4" in "install http:trureturing-compiler-cache") exit 0;; "which trureturing-compiler-publication") echo "$TARGETS"; exit 0;; *) exit 1;; esac\n' +
-    'fi\n' +
-    'test "$2" = "$MISE_CEILING_PATHS/report-publisher-facts" || exit 1\n' +
-    'case "$3" in install) exit 0;; which) echo "$RUNTIME";; *) exit 1;; esac\n');
-  await writeFile(runtime, '#!/bin/sh\ntest "$1" = --help || exit 1\necho "$COMMANDS"\n');
-  await chmod(mise, 0o755);
-  await chmod(runtime, 0o755);
-  await writeFile(python, '#!/bin/sh\n' +
-    'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$FACT_INPUTS" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
-    'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
-    'test "$TRURETURING_REPORT_CONFLICTS" = "$CONFLICTS" || exit 1\n' +
-    'test "$TRURETURING_REPORT_TRACE" = "$TRACE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_FINGERPRINT" = "$FINGERPRINT" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
-    'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PAIRED_SHARD" = "$PAIRED_SHARD" || exit 1\n' +
-    'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
-    'test "$TRURETURING_REPORT_UNIT_WRITES" = "$UNIT_WRITES" || exit 1\n' +
-    'test "$TRURETURING_REPORT_BACKFILL_UNITS" = "$BACKFILL_UNITS" || exit 1\n' +
-    'test "$TRURETURING_REPORT_LANES" = "$LANES" || exit 1\n' +
-    'test "$TRURETURING_REPORT_OWNER_LANES" = "$OWNER_LANES" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
-    'test "$TRURETURING_REPORT_REPAIR" = "$REPAIR" || exit 1\n' +
-    'test "$TRURETURING_REPORT_COMPILER" = "$COMPILER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
-    'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PHASE" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
-    'test "$TRURETURING_REPORT_WORKER_OWNER" = "$WORKER_OWNER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
-    'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_PROJECTIONS" = "$PROJECTIONS" || exit 1\n' +
-    'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
-  await chmod(python, 0o755);
-  await writeFile(finalWorker, '#!/bin/sh\n' +
-    'test "$#" = 10 && test "$1" = --host-root && test "$2" = "$GITHUB_WORKSPACE" || exit 1\n' +
-    'test "$3 $4" = "report-worker run" && test "$6" = cache-final-lane || exit 1\n' +
-    'test "$7" = --plan && test "$8" = "$RUNNER_TEMP/module-plan.json" || exit 1\n' +
-    'test "$9" = --lane && test "${10}" = "$MODULE_LANE" || exit 1\n' +
-    'shift 4\n' +
-    'echo "pinned report worker" >> "$LOG"\n' +
-    'exec python3 -B "$@"\n');
-  await chmod(finalWorker, 0o755);
+  const worker = join(dir, 'report-worker');
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
-  const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
-    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient', TRURETURING_REPORT_COMPILER: 'ambient',
-    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
-    TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
-    TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
-    TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
-    TRURETURING_REPORT_UNIT_WRITES: 'ambient',
-    TRURETURING_REPORT_BACKFILL_UNITS: 'ambient',
-    TRURETURING_REPORT_LANES: 'ambient',
-    TRURETURING_REPORT_OWNER_LANES: 'ambient',
-    TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
-    TRURETURING_REPORT_REPAIR: 'ambient',
-    TRURETURING_REPORT_PHASE: 'ambient', TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
-    TRURETURING_REPORT_WORKER_OWNER: 'ambient',
-    TRURETURING_REPORT_READY_WAVE: 'ambient',
-    TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
-    TRURETURING_REPORT_PAIRED_SHARD: 'ambient',
-    TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
-  const final = ['report-unit-row', 'report-publication'];
-  const facts = [...final, 'report-fact-inputs', 'report-archive-checks', 'report-shard', 'report-conflicts',
-    'report-traces', 'report-fingerprint', 'report-source', 'report-install', 'report-row', 'report-hash-stream',
-    'report-index', 'report-owners', 'report-projections'];
-  const compose = [...facts, 'report-compose-facts'];
-  const required = {
-    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-phase', 'report-plan-job', 'report-plan-source',
-      'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
-    'finalize-lane': final,
-    backfill: compose,
-    publish: [...compose, 'report-worker-owner', 'report-wave'],
-    reuse: [...compose, 'report-worker-owner', 'report-assigned-facts'],
+  const profiles = fileURLToPath(new URL('../../../Meta', import.meta.url));
+  const tools = {
+    'report-publisher-facts': ['trureturing-compiled-judge-runtime', 'RUNTIME'],
+    'module-report-plan': ['trureturing-compiler-publication', 'TARGETS', 'trureturing-compiler-cache'],
+    'compiler-pin': ['trureturing-compiler-publication', 'COMPILER'],
+    'ci-unit-definition': ['trureturing-scribe', 'SCRIBE', 'trureturing-scribe-lean-inputs'],
   };
-  const current = [...new Set(Object.values(required).flat()), 'report-unit-writes',
-    'report-backfill-units', 'report-lanes', 'report-owner-lanes', 'report-paired-shard',
-    'report-repair-missing', 'report-repair-members'];
-  for (const [op, owner, expected] of [
-    ['coordinate', '', 'report_coordinator.py coordinate'],
-    ['finalize-lane', '', 'report_progress.py cache-final-lane'],
-    ['backfill', '', 'report_cache_backfill.py --source'],
-    ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
-    ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
-  ]) {
-    const reader = op === 'finalize-lane' ? '' : runtime;
-    const versions = [current, required[op]];
-    if (op === 'backfill') versions.push([...required[op], 'report-unit-writes']);
-    if (op === 'finalize-lane') versions.push([...required[op], 'report-repair-missing']);
-    for (const commands of versions) {
-      await writeFile(calls, '');
-      const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
-        GITHUB_WORKSPACE: dir,
-        MODULE_LANE: '2',
-        TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
-        TARGETS: join(dir, 'compiler'), COMPILER: op === 'coordinate' ? join(dir, 'pin') : '',
-        TRURETURING_REPORT_SCRIBE: 'ambient',
-        SCRIBE: op === 'backfill' ? join(dir, 'scribe') : '',
-        COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
-        FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
-        REPAIR: commands === current && op === 'finalize-lane' ? runtime : '',
-        UNIT_WRITES: commands.includes('report-unit-writes') && ['publish', 'reuse', 'backfill'].includes(op) ? runtime : '',
-        BACKFILL_UNITS: commands === current && op === 'backfill' ? runtime : '',
-        LANES: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
-        OWNER_LANES: commands === current && ['coordinate', 'backfill'].includes(op) ? runtime : '',
-        DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
-        WORKER_OWNER: owner ? runtime : '',
-        WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
-        ARCHIVE: reader, SHARD: reader, CONFLICTS: reader, TRACE: reader, FINGERPRINT: reader,
-        SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
-        PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
-        INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader};
-      if (owner && commands === current) {
-        const denied = spawnSync(process.execPath, [script], {env: {...invocation, OWNER_RUN: ''}});
-        assert.equal(denied.status, 1);
-        assert.equal(await readFile(calls, 'utf8'), '');
+  const installed = `Usage: trureturing-compiled-judge-runtime REPORT_COMMAND
+    JSON commands: report-publisher-bindings report-fact-inputs report-assigned-facts report-frontiers
+    report-compose-facts report-archive-checks report-shard report-conflicts report-traces report-early-groups
+    report-fingerprint report-source report-install report-row report-unit-row report-unit-writes
+    report-backfill-units report-publication report-dispatch report-workers report-worker-owner report-wave
+    report-lanes report-owner-lanes report-paired-shard report-prebuilt-misses report-repair-missing
+    report-repair-members report-ready-wave report-address-page report-group-reads report-plan-job
+    report-plan-source report-session report-phase report-writer report-plan-artifact report-hash-stream
+    report-index report-owners report-projections`.split(/\s+/);
+  const without = name => [...installed.filter(word => word !== name), name + '-old'];
+  let words, reply;
+  const execute = t.mock.method(childProcess, 'execFileSync', (command, args, {env, encoding, input}) => {
+    if (command === runtime) {
+      assert.equal(encoding, 'utf8');
+      if (args[0] === '--help') {
+        assert.deepEqual(args, ['--help']);
+        assert.equal(input, undefined);
+        return '  ' + words.join('\n\t') + '\n';
       }
-      execFileSync(process.execPath, [script], {env: invocation});
-      const hostedFinal = op === 'finalize-lane' && commands === current;
-      assert.equal((await readFile(calls, 'utf8')).trim(), hostedFinal ? 'pinned report worker\n' + expected : expected);
+      assert.deepEqual(args, ['report-publisher-bindings']);
+      assert.deepEqual(JSON.parse(input), [env.INPUT_OPERATION, words, env.REPORT_PUBLISHED_BACKFILL === 'true']);
+      if (reply instanceof Error) throw reply;
+      return typeof reply === 'string' ? reply : JSON.stringify(reply);
+    }
+    assert.equal(command, 'mise');
+    const profile = args[1];
+    assert.equal(env.MISE_CEILING_PATHS, profiles);
+    assert.equal(env.MISE_TRUSTED_CONFIG_PATHS, profile);
+    const [name, key, tool = name] = tools[basename(profile)];
+    const id = 'http:' + tool;
+    const request = args[2] === 'install' ? ['install', id] : ['which', name, '--tool', id];
+    assert.deepEqual(args, ['-C', join(profiles, basename(profile)), ...request]);
+    if (key !== 'RUNTIME' && !env[key]) throw Error('missing tool');
+    return args[2] === 'install' ? '' : env[key] + '\n';
+  });
+
+  const calls = [];
+  t.mock.method(childProcess, 'spawn', (command, args, {env, stdio}) => {
+    assert.deepEqual(stdio, ['inherit', 'pipe', 'inherit']);
+    assert.equal(env.ACTIONS_RUNTIME_TOKEN, 'test-runtime');
+    assert.equal(env.LEAN_REPORT_CACHE_BRIDGE, script);
+    for (const key of reply.set) assert.equal(env['TRURETURING_REPORT_' + key], runtime, key);
+    for (const key of reply.clear) assert.equal(env['TRURETURING_REPORT_' + key], undefined, key);
+    assert.equal(env.TRURETURING_REPORT_TARGETS, join(dir, 'compiler'));
+    assert.equal(env.TRURETURING_REPORT_COMPILER, reply.compiler ? join(dir, 'pin') : undefined);
+    assert.equal(env.TRURETURING_REPORT_SCRIBE, reply.scribe ? join(dir, 'scribe') : undefined);
+    if (command === worker) {
+      const plans = join(dir, 'report-progress');
+      const task = env.INPUT_OPERATION === 'publish'
+        ? ['work', '--plan', join(plans, 'report-plan.json'), '--compiler-plan', join(plans, 'module-plan.json'),
+          '--lane', '0', '--parent-run', '57', '--parent-attempt', '2']
+        : ['cache-final-lane', '--plan', join(dir, 'module-plan.json'), '--lane', '2'];
+      assert.deepEqual(args, ['--host-root', dir, 'report-worker', 'run',
+        fileURLToPath(new URL('../../scripts/report_progress.py', import.meta.url)), ...task]);
+      calls.push('pinned report worker');
+      args = args.slice(4);
+    } else {
+      assert.equal(command, 'python3');
+      assert.equal(args[0], '-B');
+      args = args.slice(1);
+    }
+    calls.push([basename(args[0]), ...args.slice(1, 2)].join(' '));
+    const child = new EventEmitter();
+    child.stdout = Readable.from([]);
+    queueMicrotask(() => child.emit('close', 0));
+    return child;
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+
+  let sequence = 0;
+  const error = t.mock.method(console, 'error', () => {});
+  async function invoke(environment, response, failure, help = installed) {
+    words = help;
+    reply = response;
+    execute.mock.resetCalls();
+    childProcess.spawn.mock.resetCalls();
+    const {argv, env, exitCode} = process;
+    calls.length = 0;
+    error.mock.resetCalls();
+    try {
+      process.argv = [process.execPath, script];
+      process.env = environment;
+      process.exitCode = 0;
+      await import('./run.mjs?publisher=' + ++sequence);
+      const message = error.mock.calls[0]?.arguments[0] ?? '';
+      assert.equal(process.exitCode, failure ? 1 : 0, message);
+      if (failure) {
+        assert.match(message, failure);
+        assert.equal(childProcess.spawn.mock.callCount(), 0);
+      }
+      const probes = execute.mock.calls.filter(call => call.arguments[0] === runtime);
+      assert.deepEqual(probes.map(call => call.arguments[1]), response === undefined
+        ? [] : [['--help'], ['report-publisher-bindings']]);
+      return calls.join('\n');
+    } finally {
+      Object.assign(process, {argv, env, exitCode});
     }
   }
-  await writeFile(calls, '');
-  for (const [op, missing] of [
-    ...required.coordinate.map(name => ['coordinate', name]),
-    ['publish', 'report-worker-owner'], ['reuse', 'report-worker-owner'],
-    ['publish', 'report-wave'], ['backfill', 'report-compose-facts'], ['reuse', 'report-assigned-facts'],
-    ['finalize-lane', 'report-publication'], ['finalize-lane', 'report-unit-row'],
-  ]) {
-    const commands = current.filter(name => name !== missing);
-    const result = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op,
-      OWNER_RUN: op === 'publish' || op === 'reuse' ? '41' : '',
-      COMMANDS: [...commands, missing + '-old'].join(' ')}});
-    assert.equal(result.status, 1);
-    assert.ok(result.stderr.toString().includes(`Report publisher ${op} requires ${missing}`));
+
+  const env = {...process.env, RUNNER_TEMP: dir, GITHUB_WORKSPACE: dir, PARENT_RUN: '57', PARENT_ATTEMPT: '2',
+    LANE: '0', MODULE_LANE: '2', RUNTIME: runtime, TRURETURING_REPORT_WORKER_RUNTIME: worker,
+    TARGETS: join(dir, 'compiler'), COMPILER: join(dir, 'pin'), SCRIBE: join(dir, 'scribe')};
+  const roles = ['UNIT_ROW', 'UNIT_WRITES', 'BACKFILL_UNITS', 'LANES', 'OWNER_LANES', 'PUBLICATION', 'REPAIR',
+    'FACT_INPUTS', 'ARCHIVE', 'SHARD', 'CONFLICTS', 'TRACE', 'FINGERPRINT', 'SOURCE', 'INSTALL', 'ROW',
+    'PAIRED_SHARD', 'HASH_STREAM', 'INDEX', 'OWNERS', 'PROJECTIONS', 'DISPATCH', 'PHASE', 'PLAN', 'SESSION',
+    'WORKER_OWNER', 'WAVE', 'READY_WAVE', 'ASSIGNED_FACTS', 'COMPOSER'];
+  for (const key of [...roles, 'TARGETS', 'COMPILER', 'SCRIBE']) env['TRURETURING_REPORT_' + key] = 'ambient';
+
+  function fixture(keys, compiler = false, scribe = false) {
+    const set = keys.split(' ');
+    return {set, clear: roles.filter(key => !set.includes(key)), compiler, scribe};
   }
-  assert.equal(await readFile(calls, 'utf8'), '');
-  const failed = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}});
-  assert.equal(failed.status, 1);
-  assert.match(failed.stderr.toString(), /Missing publisher facts runtime/);
+  const facts = 'PUBLICATION FACT_INPUTS ARCHIVE SHARD CONFLICTS TRACE FINGERPRINT SOURCE INSTALL ROW';
+  const index = 'HASH_STREAM INDEX OWNERS PROJECTIONS';
+  const paired = `${facts} PAIRED_SHARD ${index}`;
+  const backfill = fixture(`UNIT_ROW BACKFILL_UNITS LANES OWNER_LANES ${paired} COMPOSER`, true, true);
+  const publish = fixture(`UNIT_ROW UNIT_WRITES LANES ${paired} WORKER_OWNER WAVE COMPOSER`);
+  const final = fixture('UNIT_ROW PUBLICATION REPAIR');
+  for (const [op, owner, response, expected] of [
+    ['coordinate', '', fixture(`UNIT_ROW LANES OWNER_LANES ${paired} DISPATCH PHASE PLAN SESSION READY_WAVE`, true),
+      'report_coordinator.py coordinate'],
+    ['finalize-lane', '', final, 'pinned report worker\nreport_progress.py cache-final-lane'],
+    ['backfill', '', backfill, 'report_cache_backfill.py --source'],
+    ['reuse', '41', fixture(`UNIT_ROW UNIT_WRITES ${facts} ${index} WORKER_OWNER ASSIGNED_FACTS COMPOSER`),
+      'report_coordinator.py verify\nreport_progress_reuse.py'],
+    ['publish', '41', publish, 'report_coordinator.py verify\npinned report worker\nreport_progress.py work'],
+  ]) {
+    const invocation = {...env, INPUT_OPERATION: op, OWNER_RUN: owner, REPORT_PUBLISHED_BACKFILL: 'false'};
+    assert.equal(await invoke(invocation, response), expected);
+    if (owner) {
+      await invoke({...invocation, OWNER_RUN: ''}, undefined, /requires an owner run/);
+      assert.equal(execute.mock.callCount(), 0);
+    }
+    if (op === 'publish' || op === 'finalize-lane') {
+      await invoke({...invocation, TRURETURING_REPORT_WORKER_RUNTIME: ''}, undefined,
+        /requires TRURETURING_REPORT_WORKER_RUNTIME/);
+      assert.equal(execute.mock.callCount(), 0);
+    }
+  }
+  const unpaired = fixture(`UNIT_ROW LANES OWNER_LANES ${facts} ${index} DISPATCH PHASE PLAN SESSION READY_WAVE`, true);
+  assert.equal(await invoke({...env, INPUT_OPERATION: 'coordinate'}, unpaired, undefined,
+    [...without('report-paired-shard'), 'report-unit-row']), 'report_coordinator.py coordinate');
+  const withoutCompiler = {...env, INPUT_OPERATION: 'backfill', REPORT_PUBLISHED_BACKFILL: 'false', COMPILER: ''};
+  await invoke(withoutCompiler, backfill, /compiler-pin/);
+  assert.equal(await invoke({...withoutCompiler, REPORT_PUBLISHED_BACKFILL: 'true'}, {...backfill, compiler: false}),
+    'report_cache_backfill.py --source');
+  await invoke({...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}, undefined, /Missing publisher facts runtime/);
+  const workerEnv = {...env, INPUT_OPERATION: 'publish', OWNER_RUN: '41'};
+  await invoke({...workerEnv, GITHUB_REF_PROTECTED: 'false'}, undefined, /protected report publisher/);
+  assert.equal(execute.mock.callCount(), 0);
+  await invoke({...env, INPUT_OPERATION: 'coordinate'}, {missing: 'report-plan-job'},
+    /Report publisher coordinate requires report-plan-job$/, without('report-plan-job'));
+  await invoke(workerEnv, {missing: 'report-worker-owner'},
+    /Report publisher publish requires report-worker-owner$/, without('report-worker-owner'));
+  await invoke(workerEnv, new Error('binding command failed'), /binding command failed/);
+  for (const bad of ['{', null, {}, {...publish, missing: 'report-unit-row'}, {...publish, compiler: 1},
+    {...publish, scribe: 'false'}, {...publish, set: [], clear: roles},
+    {...publish, set: 'UNIT_ROW'}, {...publish, clear: publish.clear.slice(1)},
+    {...publish, clear: [...publish.clear, 'UNIT_ROW']}, {...publish, set: ['WORKER_RUNTIME', ...publish.set.slice(1)]}]) {
+    await invoke(workerEnv, bad, /Invalid Report publisher bindings/);
+  }
 });
 
-test('report restore streams complete worker output through a backpressured runner pipe', async t => {
-  const root = await realpath(await directory(t));
-  const actionDir = join(root, '.github/actions/lean-report-cache');
-  const scripts = join(root, '.github/scripts');
-  await mkdir(actionDir, {recursive: true});
-  await mkdir(scripts, {recursive: true});
-  const action = join(actionDir, 'run.mjs');
-  await copyFile(new URL('./run.mjs', import.meta.url), action);
-  await writeFile(join(scripts, 'restore_report_progress.py'), `
-import json
-import os
-import sys
-
-root = sys.argv[1]
-runtime = "trureturing-compiled-judge-runtime"
-assert sys.argv[2:] == ["-C", root + "/Meta/pr-report-restore", "exec", "http:" + runtime,
-                      "--", "/usr/bin/env", "-C", root, runtime, "--host-root", root,
-                      "restore-pr-reports", "fixture"]
-assert os.environ["LEAN_MODULE_ACTIONS_CACHE"] == "0"
-assert os.environ["MISE_ACTIVATE_AGGRESSIVE"] == "1"
-result = {"restored_module_names": [f"D5.Module{i:05d}" for i in range(65_536)]}
-print("worker started", flush=True)
-print("worker writing", file=sys.stderr, flush=True)
-sys.stdin.buffer.read(1)
-print(json.dumps(result, separators=(",", ":")), flush=True)
-print("worker finished", flush=True)
-sys.exit(int(os.environ["FIXTURE_WORKER_EXIT"]))
-`);
-  const mise = join(root, 'mise');
-  await writeFile(mise, '#!/bin/sh\n' +
-    'exec python3 -B "$FIXTURE_WORKER" "$FIXTURE_ROOT" "$@"\n');
-  await chmod(mise, 0o755);
-  const runner = `
-import os
-import shutil
-import subprocess
-import sys
-
-read_fd, write_fd = os.pipe()
-action = subprocess.Popen(sys.argv[1:], stdin=subprocess.PIPE, stdout=write_fd, stderr=subprocess.PIPE)
-sys.stderr.buffer.write(action.stderr.readline())
-# Set the runner descriptor after the worker has inherited its stdio.
-os.set_blocking(write_fd, False)
-os.close(write_fd)
-action.stdin.write(b"1")
-action.stdin.close()
-# Begin reading only after the worker has tried to write its large result.
-try:
-    action.wait(timeout=0.5)
-except subprocess.TimeoutExpired:
-    pass
-with os.fdopen(read_fd, "rb") as reader:
-    shutil.copyfileobj(reader, sys.stdout.buffer)
-sys.stderr.buffer.write(action.stderr.read())
-sys.exit(action.wait())
-`;
+test('report restore streams complete worker output through a backpressured runner pipe', {timeout: 10_000}, async t => {
+  const root = reportRoot, runtime = 'trureturing-compiled-judge-runtime';
   const names = Array.from({length: 65_536}, (_, i) => 'D5.Module' + String(i).padStart(5, '0'));
-  const expected = Buffer.from('worker started\n' + JSON.stringify({restored_module_names: names}) + '\nworker finished\n');
+  const output = Buffer.from(JSON.stringify({restored_module_names: names}) + '\n');
+  const expected = Buffer.concat([Buffer.from('worker started\n'), output, Buffer.from('worker finished\n')]);
+  const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('unexpected network access'));
+  let worker;
+  mockCommands(t, (command, args, {env, stdio}) => {
+    assert.equal(command, 'mise');
+    assert.deepEqual(args, ['-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', 'fixture']);
+    assert.deepEqual(stdio, ['inherit', 'pipe', 'inherit']);
+    assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '0');
+    assert.equal(env.MISE_ACTIVATE_AGGRESSIVE, '1');
+    return worker;
+  });
+
   for (const [workerExit, actionExit] of [[0, 0], [7, 1]]) {
-    const restore = spawnSync('python3', ['-c', runner, process.execPath, action], {
-      env: {...process.env, PATH: root + ':' + process.env.PATH, INPUT_OPERATION: 'restore-pr-reports',
-        GITHUB_EVENT_NAME: 'pull_request', 'INPUT_REPORT-SELECTION': 'fixture',
-        FIXTURE_ROOT: root, FIXTURE_WORKER: join(scripts, 'restore_report_progress.py'),
-        FIXTURE_WORKER_EXIT: String(workerExit)},
-      timeout: 10_000,
-      maxBuffer: 2 * 1024 * 1024,
+    const resume = Promise.withResolvers();
+    const chunks = [], checkpoints = [];
+    let produced = 0, closed = false;
+    worker = new EventEmitter();
+    worker.stdout = Readable.from((async function* () {
+      yield Buffer.from('worker started\n');
+      console.error('worker writing');
+      // Wait for the runner to consume the greeting before writing the large result.
+      await resume.promise;
+      for (let i = 0; i < output.length; i += 32768) {
+        const chunk = output.subarray(i, i + 32768);
+        produced += chunk.length;
+        yield chunk;
+      }
+      yield Buffer.from('worker finished\n');
+    })(), {objectMode: false, highWaterMark: 16384});
+    worker.stdout.once('end', () => {
+      closed = true;
+      worker.emit('close', workerExit);
     });
-    assert.ifError(restore.error);
-    assert.equal(restore.status, actionExit, `${restore.stdout.length} stdout bytes\n${restore.stderr}`);
-    assert.equal(restore.stderr.toString(), 'worker writing\n' +
+    const runner = new Writable({
+      highWaterMark: 1,
+      write(chunk, encoding, done) {
+        chunks.push(chunk);
+        if (chunks.length === 1) resume.resolve();
+        if (chunks.length !== 2 && !chunk.toString().endsWith('worker finished\n')) return done();
+        // Hold the write callback across an event loop turn, including after worker exit.
+        setImmediate(() => {
+          checkpoints.push({draining: runner.writableNeedDrain, paused: worker.stdout.isPaused(), produced, closed});
+          done();
+        });
+      }
+    });
+    const restore = await runReport({...process.env, INPUT_OPERATION: 'restore-pr-reports',
+      GITHUB_EVENT_NAME: 'pull_request', 'INPUT_REPORT-SELECTION': 'fixture'}, [], runner);
+    assert.deepEqual(chunks[0], Buffer.from('worker started\n'));
+    assert.equal(checkpoints.length, 2, 'action must wait for both blocked writes');
+    const [body, tail] = checkpoints;
+    assert.ok(body.draining && body.paused && !body.closed);
+    assert.ok(body.produced > 0 && body.produced < output.length);
+    assert.ok(tail.draining && tail.closed);
+    assert.equal(tail.produced, output.length);
+    const stdout = Buffer.concat(chunks);
+    assert.equal(restore.status, actionExit, `${stdout.length} stdout bytes\n${restore.stderr}`);
+    assert.equal(restore.stderr, 'worker writing\n' +
       (workerExit ? `Report cache operation failed: Report worker exited with ${workerExit}\n` : ''));
-    assert.equal(restore.stdout.length, expected.length);
-    assert.ok(restore.stdout.equals(expected), 'worker stdout bytes differ');
+    assert.equal(stdout.length, expected.length);
+    assert.ok(stdout.equals(expected), 'worker stdout bytes differ');
+    assert.equal(runner.listenerCount('error'), 0);
   }
+  assert.equal(childProcess.spawn.mock.callCount(), 2);
+  assert.equal(childProcess.execFileSync.mock.callCount(), 0);
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('report restore uses explicit business inputs and the fixed PR runtime', async t => {
-  const root = await realpath(await directory(t));
-  const actionDir = join(root, '.github/actions/lean-report-cache');
-  await mkdir(actionDir, {recursive: true});
-  const action = join(actionDir, 'run.mjs');
-  await copyFile(new URL('./run.mjs', import.meta.url), action);
-  const fixture = join(root, 'worker.mjs');
-  await writeFile(fixture, `
-console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
-  shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
-`);
-  for (const command of ['mise', 'python3']) {
-    const path = join(root, command);
-    await writeFile(path, '#!/bin/sh\nexec "$FIXTURE_NODE" "$FIXTURE_WORKER" "' + command + '" "$@"\n');
-    await chmod(path, 0o755);
-  }
+  const root = reportRoot;
   const runtime = 'trureturing-compiled-judge-runtime';
-  const selection = join(root, 'PR selection.json');
-  const targets = join(root, 'targets');
-  const py = ['python3', '-B', join(root, '.github/scripts/restore_report_progress.py'), '--targets-file', targets];
+  const inputs = await directory(t);
+  const selection = join(inputs, 'PR selection.json');
+  const targets = join(inputs, 'targets');
+  const name = 'D5.S0.Asymptotics.FiniteProgramLevelSet';
+  await writeFile(selection, JSON.stringify({roots: [name], members: [name]}));
+  await writeFile(targets, name + '\n');
+  const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('unexpected network access'));
+  const calls = [];
+  let unavailable = false, missing = false, killed = 0;
+  mockCommands(t, (command, args, {env, stdio}) => {
+    calls.push('worker');
+    assert.deepEqual(stdio, ['inherit', 'pipe', 'inherit']);
+    assert.equal(env.GITHUB_REPOSITORY, 'fork/trureturing');
+    assert.equal(env.STRATALINT_CACHE_WRITES, 'false');
+    const child = new EventEmitter();
+    child.kill = () => { killed++; };
+    const message = {args: [command, ...args], bridge: env.LEAN_REPORT_CACHE_BRIDGE,
+      history: env.TRURETURING_REPORT_COMPILER, shardCache: env.LEAN_MODULE_ACTIONS_CACHE,
+      aggressive: env.MISE_ACTIVATE_AGGRESSIVE};
+    child.stdout = Readable.from(missing ? [] : [Buffer.from(JSON.stringify(message) + '\n')]);
+    if (missing) queueMicrotask(() => child.emit('error', Object.assign(Error('spawn mise ENOENT'), {code: 'ENOENT'})));
+    else queueMicrotask(() => child.emit('close', 0));
+    return child;
+  }, (command, args, {env, encoding, stdio}) => {
+    calls.push(args[2]);
+    const profile = join(root, 'Meta/compiler-pin');
+    const publisher = 'trureturing-compiler-publication';
+    assert.equal(command, 'mise');
+    assert.equal(encoding, 'utf8');
+    assert.equal(env.MISE_CEILING_PATHS, join(root, 'Meta'));
+    assert.equal(env.MISE_TRUSTED_CONFIG_PATHS, profile);
+    assert.equal(env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+    assert.equal(env.TRURETURING_REPORT_COMPILER, undefined);
+    if (args[2] === 'install') {
+      assert.deepEqual(args, ['-C', profile, 'install', 'http:' + publisher]);
+      assert.deepEqual(stdio, ['ignore', 'inherit', 'inherit']);
+      if (unavailable) throw Object.assign(Error('install failed'), {status: 23});
+      return '';
+    }
+    assert.deepEqual(args, ['-C', profile, 'which', publisher, '--tool', 'http:' + publisher]);
+    assert.equal(stdio, undefined);
+    return join(root, 'pin reader') + '\n';
+  });
   const pr = ['mise', '-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
     '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', selection];
   const compiler = ['mise', '-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
@@ -829,44 +1138,58 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
     ['restore-pr-reports', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
     ['restore-pr-reports', 'pull_request', '', targets, '', null, '0'],
     ['restore-pr-reports', 'push', selection, targets, '', null, '0'],
-    ['restore', 'pull_request', selection, targets, '', pr, '0'],
-    ['restore', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
-    ['restore', 'pull_request', '', targets, '', [...py, '--actions-only'], '0'],
+    ['restore', 'pull_request', selection, targets, '', null, '0'],
+    ['restore', 'pull_request', '', targets, '', null, '0'],
     ['restore', 'pull_request', '', '', '', null, '0'],
     ['restore', 'push', selection, targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, 'unavailable', pushReports, '0'],
     ['restore', 'push', '', targets, '', pushReports, '0'],
     ['restore', 'push', '', '', '', null, '0'],
     ['restore-compilers', 'pull_request', selection, targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
     ['restore-compilers', 'push', '', targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
   ];
   for (const [op, event, report, target, profile, args, shardCache] of cases) {
-    const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
-      ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+    calls.length = 0;
+    unavailable = profile === 'unavailable';
+    const result = await runReport({
+      ...process.env, TRURETURING_REPORT_COMPILER: 'ambient',
       INPUT_OPERATION: op, GITHUB_EVENT_NAME: event, GITHUB_JOB: 'current',
       GITHUB_REPOSITORY: 'fork/trureturing', STRATALINT_CACHE_WRITES: 'false',
       'INPUT_REPORT-SELECTION': report, 'INPUT_TARGETS-FILE': target, 'INPUT_REPORT-RUNTIME-PROFILE': profile,
-    }});
-    assert.ifError(result.error);
+    });
     assert.equal(result.status, args ? 0 : 1, result.stderr);
+    const history = unavailable ? ['install'] : ['install', 'which'];
+    assert.deepEqual(calls, !args ? [] : args === pushReports ? [...history, 'worker'] : ['worker']);
+    if (unavailable) assert.match(result.stderr, /Published Report history unavailable: .*compiler-pin .*exit 23/);
+    else assert.doesNotMatch(result.stderr, /Published Report history unavailable/);
     if (!args) {
-      assert.equal(result.stdout, '');
-      assert.match(result.stderr, /requires/);
+      assert.equal(result.stdout.length, 0);
+      assert.match(result.stderr, op === 'restore' && event === 'pull_request'
+        ? /Pull requests must use restore-pr-reports/ : /requires/);
       continue;
     }
     const observed = JSON.parse(result.stdout);
     assert.deepEqual(observed.args, args);
-    assert.equal(observed.bridge, action);
+    assert.equal(observed.history, args === pushReports && !unavailable ? join(root, 'pin reader') : undefined);
+    assert.equal(observed.bridge, reportScript);
     assert.equal(observed.shardCache, shardCache);
-    if (args[0] === 'mise') assert.equal(observed.aggressive, '1');
+    assert.equal(observed.aggressive, '1');
   }
-  await rm(join(root, 'mise'));
-  const unavailable = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
-    ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
-    INPUT_OPERATION: 'restore-pr-reports', GITHUB_EVENT_NAME: 'pull_request',
-    'INPUT_REPORT-SELECTION': selection, 'INPUT_TARGETS-FILE': targets,
-  }});
-  assert.ifError(unavailable.error);
-  assert.equal(unavailable.status, 1);
-  assert.equal(unavailable.stdout, '');
-  assert.match(unavailable.stderr, /ENOENT/);
+  calls.length = 0;
+  const env = {...process.env, INPUT_OPERATION: 'restore-pr-reports', GITHUB_EVENT_NAME: 'pull_request',
+    GITHUB_REPOSITORY: 'fork/trureturing', STRATALINT_CACHE_WRITES: 'false',
+    'INPUT_REPORT-SELECTION': selection, 'INPUT_TARGETS-FILE': targets};
+  missing = true;
+  const failure = await runReport(env);
+  assert.equal(failure.status, 1);
+  assert.equal(failure.stdout.length, 0);
+  assert.match(failure.stderr, /ENOENT/);
+  assert.equal(killed, 1);
+  missing = false;
+  const recovered = await runReport(env);
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.deepEqual(JSON.parse(recovered.stdout).args, pr);
+  assert.deepEqual(calls, ['worker', 'worker']);
+  assert.equal(fetch.mock.callCount(), 0);
 });
