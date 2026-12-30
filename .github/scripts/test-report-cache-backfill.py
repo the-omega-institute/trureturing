@@ -455,6 +455,8 @@ class UnitBackfillTests(unittest.TestCase):
         second = dict(id="b" * 64, members=["D.C"], fingerprint="d" * 64)
         complete = dict(plan=[[0]], expected=[0])
         reader.side_effect = [first, second, complete] * 2
+        selection = [[key, ["D.A", "D.B"], None], [present, ["D.C"], None]]
+        select = self.enterContext(patch.object(subprocess, "check_output", return_value=json.dumps(selection).encode()))
         def current(_, remote, *, unit_receipts):
             unit_receipts.update({key: receipt, present: receipt})
         def read(root_, modules, local, index, wanted, remote, destination, kind, *, restored):
@@ -490,6 +492,8 @@ class UnitBackfillTests(unittest.TestCase):
             keys = {n: job.progress.digest(["fact", n]) for n in deps}
             reader.side_effect = [dict(first, facts={n: keys[n] for n in first["members"]}),
                                   dict(second, facts={"D.C": keys["D.C"]}), complete]
+            select.return_value = json.dumps([[key, ["D.A", "D.B"], {"D.A": keys["D.A"], "D.B": keys["D.B"]}],
+                                              [present, ["D.C"], {"D.C": keys["D.C"]}]]).encode()
             ready = set()
             def restore_parent(*args, addresses, trusted_report_cache, downloads):
                 self.assertTrue(trusted_report_cache)
@@ -516,6 +520,15 @@ class UnitBackfillTests(unittest.TestCase):
             self.assertEqual([call.args[4] for call in artifacts.call_args_list], [{"D.A", "D.B"}, {"D.Leaf"}])
             parent_read.assert_called_once()
             self.assertEqual(save.call_args.kwargs["prepared_facts"], set(deps))
+            self.assertEqual(select.call_count, 3)
+            for call, facts in zip(select.call_args_list, ({}, {}, keys), strict=True):
+                self.assertEqual(call.args, (["/publisher/reader", "report-select-units"],))
+                self.assertEqual(json.loads(call.kwargs["input"]), [False, plan["mathlib"], [
+                    [key, [["D.A", True, targets["D.A"]["key"], facts.get("D.A")],
+                           ["D.B", True, targets["D.B"]["key"], facts.get("D.B")],
+                           ["Reg", False, "c" * 64, None]], None],
+                    [present, [["D.C", True, targets["D.C"]["key"], facts.get("D.C")]], None],
+                ]])
             self.assertEqual([c.args[0] for c in reader.call_args_list],
                              ["report-unit-row", "report-unit-row", "report-backfill-units"] * 3)
 
