@@ -134,62 +134,52 @@ private theorem metadata_mixed_numerators4 :
   decide +kernel
 
 private theorem metadata_representative0 :
-    decide (0 < directData.holoGrams[0]!.denominator ∧
+    0 < directData.holoGrams[0]!.denominator ∧
       directData.holoGrams[0]!.numerators.size =
         directData.holoGrams[0]!.dimension * directData.holoGrams[0]!.dimension ∧
       0 < directData.mixedGrams[0]!.denominator ∧
       directData.mixedGrams[0]!.numerators.size =
-        directData.mixedGrams[0]!.dimension * directData.mixedGrams[0]!.dimension) =
-      true := by
-  apply decide_eq_true
+        directData.mixedGrams[0]!.dimension * directData.mixedGrams[0]!.dimension := by
   exact ⟨by decide +kernel, metadata_holo_numerators0,
     by decide +kernel, metadata_mixed_numerators0⟩
 
 private theorem metadata_representative1 :
-    decide (0 < directData.holoGrams[1]!.denominator ∧
+    0 < directData.holoGrams[1]!.denominator ∧
       directData.holoGrams[1]!.numerators.size =
         directData.holoGrams[1]!.dimension * directData.holoGrams[1]!.dimension ∧
       0 < directData.mixedGrams[1]!.denominator ∧
       directData.mixedGrams[1]!.numerators.size =
-        directData.mixedGrams[1]!.dimension * directData.mixedGrams[1]!.dimension) =
-      true := by
-  apply decide_eq_true
+        directData.mixedGrams[1]!.dimension * directData.mixedGrams[1]!.dimension := by
   exact ⟨by decide +kernel, metadata_holo_numerators1,
     by decide +kernel, metadata_mixed_numerators1⟩
 
 private theorem metadata_representative2 :
-    decide (0 < directData.holoGrams[2]!.denominator ∧
+    0 < directData.holoGrams[2]!.denominator ∧
       directData.holoGrams[2]!.numerators.size =
         directData.holoGrams[2]!.dimension * directData.holoGrams[2]!.dimension ∧
       0 < directData.mixedGrams[2]!.denominator ∧
       directData.mixedGrams[2]!.numerators.size =
-        directData.mixedGrams[2]!.dimension * directData.mixedGrams[2]!.dimension) =
-      true := by
-  apply decide_eq_true
+        directData.mixedGrams[2]!.dimension * directData.mixedGrams[2]!.dimension := by
   exact ⟨by decide +kernel, metadata_holo_numerators2,
     by decide +kernel, metadata_mixed_numerators2⟩
 
 private theorem metadata_representative3 :
-    decide (0 < directData.holoGrams[3]!.denominator ∧
+    0 < directData.holoGrams[3]!.denominator ∧
       directData.holoGrams[3]!.numerators.size =
         directData.holoGrams[3]!.dimension * directData.holoGrams[3]!.dimension ∧
       0 < directData.mixedGrams[3]!.denominator ∧
       directData.mixedGrams[3]!.numerators.size =
-        directData.mixedGrams[3]!.dimension * directData.mixedGrams[3]!.dimension) =
-      true := by
-  apply decide_eq_true
+        directData.mixedGrams[3]!.dimension * directData.mixedGrams[3]!.dimension := by
   exact ⟨by decide +kernel, metadata_holo_numerators3,
     by decide +kernel, metadata_mixed_numerators3⟩
 
 private theorem metadata_representative4 :
-    decide (0 < directData.holoGrams[4]!.denominator ∧
+    0 < directData.holoGrams[4]!.denominator ∧
       directData.holoGrams[4]!.numerators.size =
         directData.holoGrams[4]!.dimension * directData.holoGrams[4]!.dimension ∧
       0 < directData.mixedGrams[4]!.denominator ∧
       directData.mixedGrams[4]!.numerators.size =
-        directData.mixedGrams[4]!.dimension * directData.mixedGrams[4]!.dimension) =
-      true := by
-  apply decide_eq_true
+        directData.mixedGrams[4]!.dimension * directData.mixedGrams[4]!.dimension := by
   exact ⟨by decide +kernel, metadata_holo_numerators4,
     by decide +kernel, metadata_mixed_numerators4⟩
 
@@ -197,10 +187,14 @@ theorem literal_array_shapes : checkArrayShape directData = true := by
   unfold checkArrayShape
   simp only [Bool.and_eq_true_eq_eq_true_and_eq_true]
   refine ⟨decide_eq_true metadata_extents, ?_⟩
-  simp only [allFin, Fin.val_zero, Fin.val_succ, Nat.reduceAdd,
-    Bool.and_eq_true_eq_eq_true_and_eq_true]
-  exact ⟨metadata_representative0, metadata_representative1,
-    metadata_representative2, metadata_representative3, metadata_representative4, rfl⟩
+  apply allFin_complete
+  intro k
+  apply decide_eq_true
+  exact Fin.cases metadata_representative0
+    (Fin.cases metadata_representative1
+      (Fin.cases metadata_representative2
+        (Fin.cases metadata_representative3
+          (Fin.cases metadata_representative4 (fun i => Fin.elim0 i))))) k
 
 theorem literal_words_native_metadata :
     directData.words.size = 67 ∧ ∀ a : CoeffIndex, (directData.word a).Valid :=
