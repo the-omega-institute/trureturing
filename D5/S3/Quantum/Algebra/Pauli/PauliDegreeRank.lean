@@ -191,7 +191,7 @@ private theorem cutoff_slice {n d : ℕ} {c : PauliLabel (n+1) → ℂ}
   rw [weight_cons]
   split_ifs <;> omega
 
-private private theorem cutoff_slice_nonzero {n d : ℕ} {c : PauliLabel (n+1) → ℂ}
+private theorem cutoff_slice_nonzero {n d : ℕ} {c : PauliLabel (n+1) → ℂ}
     (hc : cutoff (d+1) c) (k : Fin 4) (hk : k ≠ 0) :
     cutoff d (fun p : PauliLabel n => c (Fin.cons k p)) := by
   intro p hp
@@ -204,7 +204,7 @@ private theorem hasDegree_slice {n d : ℕ} {c : PauliLabel (n+1) → ℂ}
     HasDegree d (wordSum (fun p : PauliLabel n => c (Fin.cons k p))) :=
   ⟨_, cutoff_slice hc k, rfl⟩
 
-private private theorem hasDegree_slice_nonzero {n d : ℕ} {c : PauliLabel (n+1) → ℂ}
+private theorem hasDegree_slice_nonzero {n d : ℕ} {c : PauliLabel (n+1) → ℂ}
     (hc : cutoff (d+1) c) (k : Fin 4) (hk : k ≠ 0) :
     HasDegree d (wordSum (fun p : PauliLabel n => c (Fin.cons k p))) :=
   ⟨_, cutoff_slice_nonzero hc k hk, rfl⟩
@@ -270,7 +270,7 @@ private theorem wordSum_blocks {n : ℕ} (c : PauliLabel (n+1) → ℂ) :
     norm_num [Fin.sum_univ_succ, singlePauli, pauliMatrix, qubitX, qubitZ, Matrix.mul_apply, Fin.sum_univ_two, slice,
       Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, sub_eq_add_neg]
 
-private private theorem wordSum_blocks_rank {n : ℕ} (c : PauliLabel (n+1) → ℂ) :
+private theorem wordSum_blocks_rank {n : ℕ} (c : PauliLabel (n+1) → ℂ) :
     (wordSum c).rank =
       (Matrix.fromBlocks (slice c 0 + slice c 3)
         (slice c 1 + (-Complex.I) • slice c 2)
