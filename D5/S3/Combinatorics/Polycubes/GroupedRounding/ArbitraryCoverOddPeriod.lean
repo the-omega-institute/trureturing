@@ -4,10 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The odd-radius physical floor discrepancy is eventually periodic for every fixed exact cover. -/
+   digest: The odd-radius physical floor gap eventually repeats for each fixed exact cover. -/
 import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.UnitScoreOptimization
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.AxisScoreBounds
+
+/-! Eventual odd-radius periods obtained from a rational optimal direction. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
 
@@ -25,40 +29,18 @@ private theorem unit_constraints {I : Type*} [Fintype I] [DecidableEq I]
     x ∈ halfspaces (scoreMatrix A) (unitRhs A B) ↔
       |x none| ≤ B ∧ (∀ i, 0 ≤ x (some i) ∧ x (some i) ≤ 1) ∧
       ∀ σ ∈ A, x none ≤ ∑ i, (σ i : ℝ) * x (some i) := by
-  let M := (scoreMatrix A).map (Int.castRingHom ℝ)
-  have box (s : Bool) (i : Option I) :
-      (M *ᵥ x) (.inl (s,i)) = if s then x i else -x i := by
-    cases s <;> simp [M, scoreMatrix, Matrix.mulVec, dotProduct, Matrix.map_apply, apply_ite]
-  have row (σ : ↥A) : (M *ᵥ x) (.inr σ) = x none - ∑ i, (σ.val i : ℝ) * x (some i) := by
-    simp [M, scoreMatrix, Matrix.mulVec, dotProduct, Matrix.map_apply, Fintype.sum_option,
-      Finset.sum_neg_distrib, sub_eq_add_neg]
-  change (∀ j, (M *ᵥ x) j ≤ (unitRhs A B j : ℝ)) ↔ _
-  constructor
-  · intro h
-    refine ⟨abs_le.mpr ⟨?_, ?_⟩, fun i => ⟨?_, ?_⟩, fun σ hσ => ?_⟩
-    · have lower := h (.inl (false, none))
-      rw [box] at lower
-      simpa [unitRhs, scoreRhs, scoreBound] using neg_le_neg lower
-    · have upper := h (.inl (true, none))
-      simpa [box, unitRhs, scoreRhs, scoreBound] using upper
-    · have lower := h (.inl (false, some i))
-      simpa [box, unitRhs] using lower
-    · have upper := h (.inl (true, some i))
-      simpa [box, unitRhs, scoreRhs, scoreBound] using upper
-    · have bound := h (.inr ⟨σ, hσ⟩)
-      simpa [row, unitRhs, scoreRhs, sub_nonpos] using bound
-  · rintro ⟨obj, enter, below⟩ (⟨s, i⟩ | σ)
-    · rw [box]
-      cases i with
-      | none =>
-        obtain ⟨lo, hi⟩ := abs_le.mp obj
-        cases s
-        · simpa [unitRhs, scoreRhs, scoreBound] using neg_le_neg lo
-        · simpa [unitRhs, scoreRhs, scoreBound] using hi
-      | some i =>
-        cases s <;> simp_all [unitRhs, scoreRhs, scoreBound, (enter i).1, (enter i).2]
-    · rw [row]
-      simpa [unitRhs, scoreRhs, sub_nonpos] using below σ.val σ.property
+  have rhs : unitRhs A B =
+      UnitScoreOptimization.integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B := by
+    funext row
+    unfold unitRhs
+    split
+    · rfl
+    · rename_i neq
+      rcases row with ⟨s, i⟩ | row
+      · cases s <;> cases i <;> first | rfl | exact (neq _ rfl).elim
+      · rfl
+  rw [rhs]
+  simpa using UnitScoreOptimization.boxed_score_constraints A (fun _ => 0) (fun _ => 1) B x
 
 private theorem rational_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     (A : Finset (I → ℤ)) :
@@ -73,83 +55,24 @@ private theorem rational_box_witness {I : Type*} [Fintype I] [DecidableEq I]
   classical
   let B := Fintype.card I
   let C := halfspaces (scoreMatrix A) (unitRhs A B)
-  have contained : C ⊆ halfspaces (scoreMatrix A) (scoreRhs A B) := by
-    intro x hx
-    obtain ⟨hobj, hbox, rows⟩ := (unit_constraints A B x).mp hx
-    apply (score_constraints A B x).mpr
-    refine ⟨fun i => ?_, rows⟩
-    cases i with
-    | none => exact hobj
-    | some i => simpa [scoreBound, abs_of_nonneg (hbox i).1] using (hbox i).2
-  have closed : IsClosed C := by
-    let bounds (j : ScoreConstraint A) :=
-      (LinearMap.proj j).comp (((scoreMatrix A).map (Int.castRingHom ℝ)).mulVecLin)
-    have eq : C = ⋂ j : ScoreConstraint A,
-        {x | bounds j x ≤ (unitRhs A B j : ℝ)} := by
-      ext x
-      simp [C, halfspaces, bounds]
-    rw [eq]
-    exact isClosed_iInter fun j =>
-      isClosed_le (LinearMap.continuous_of_finiteDimensional _) continuous_const
-  have compact : IsCompact C := (score_polytope A B).1.of_isClosed_subset closed contained
+  have compact : IsCompact C := UnitScoreOptimization.halfspaces_compact_of_box _ _
+    (fun i => i.elim (-(B : ℝ)) fun _ => 0) (fun i => i.elim (B : ℝ) fun _ => 1) (by
+      intro x hx
+      obtain ⟨hobj, hbox, _⟩ := (unit_constraints A B x).mp hx
+      exact ⟨fun i => i.casesOn (abs_le.mp hobj).1 fun a => (hbox a).1,
+        fun i => i.casesOn (abs_le.mp hobj).2 fun a => (hbox a).2⟩)
   have nonempty : C.Nonempty := by
     refine ⟨0, (unit_constraints A B 0).mpr ?_⟩
     simp
   obtain ⟨x, hx, optimum, d, hd, v, integer⟩ :=
     rational_max_coordinate _ _ none compact nonempty
-  have h := (unit_constraints A B x).mp hx
-  have positive : 0 < (d : ℝ) := by exact_mod_cast hd
-  have hdcast : (d.toNat : ℤ) = d := Int.toNat_of_nonneg hd.le
-  have hreal : (d.toNat : ℝ) = (d : ℝ) := by exact_mod_cast hdcast
-  have s0 : 0 ≤ x none := optimum 0 ((unit_constraints A B 0).mpr (by simp))
-  have scaledNonnegative : 0 ≤ (v none : ℝ) := by rw [← integer]; positivity
-  refine ⟨d.toNat, by omega, v none, by exact_mod_cast scaledNonnegative,
-    fun i => v (some i), ?_, ?_, ?_⟩
-  · intro i
-    constructor
-    · have lower := mul_nonneg positive.le (h.2.1 i).1
-      rw [integer] at lower
-      exact_mod_cast lower
-    · have upper := mul_le_mul_of_nonneg_left (h.2.1 i).2 positive.le
-      rw [integer, mul_one, ← hreal] at upper
-      exact_mod_cast upper
-  · intro σ hσ
-    have le := mul_le_mul_of_nonneg_left (h.2.2 σ hσ) positive.le
-    rw [integer, Finset.mul_sum] at le
-    have coeff (i : I) : (d : ℝ) * ((σ i : ℝ) * x (some i)) = (σ i : ℝ) * v (some i) := by
-      rw [mul_left_comm, integer]
-    simp only [coeff] at le
-    exact_mod_cast le
-  · intro n y z box rows upper
-    by_cases hz : z ≤ 0
-    · have s0 : 0 ≤ x none := optimum 0 ((unit_constraints A B 0).mpr (by simp))
-      have v0 : (0 : ℝ) ≤ (v none : ℝ) := by
-        rw [← integer]
-        positivity
-      exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) hz).trans (by positivity)
-    · have hn : 0 < (n : ℝ) := by
-        by_contra! hzero
-        have : n = 0 := by exact_mod_cast (le_antisymm hzero (by positivity) : (n : ℝ) = 0)
-        simp_all
-      let Y : Option I → ℝ := fun i => i.elim (z / n) (fun a => y a / n)
-      have admissible : Y ∈ C := by
-        apply (unit_constraints A B Y).mpr
-        refine ⟨?_, fun i => ?_, fun σ hσ => ?_⟩
-        · change |z / (n : ℝ)| ≤ (B : ℝ)
-          rw [abs_of_nonneg (div_nonneg (le_of_not_ge hz) hn.le), div_le_iff₀ hn]
-          simpa [B, mul_comm] using upper
-        · refine ⟨div_nonneg (box i).1 hn.le, ?_⟩
-          change y i / (n : ℝ) ≤ 1
-          rw [div_le_iff₀ hn, one_mul]
-          exact (box i).2
-        · change z / (n : ℝ) ≤ ∑ i, (σ i : ℝ) * (y i / (n : ℝ))
-          simpa [Finset.sum_div, mul_div_assoc] using div_le_div_of_nonneg_right (rows σ hσ) hn.le
-      have opt : z ≤ x none * n := (div_le_iff₀ hn).mp (optimum Y admissible)
-      rw [hreal]
-      calc
-        (d : ℝ) * z ≤ (d : ℝ) * (x none * n) := mul_le_mul_of_nonneg_left opt positive.le
-        _ = (n : ℝ) * v none := by rw [← mul_assoc, integer, mul_comm]
-
+  have qpos : 0 < d.toNat := by omega
+  have hreal : (d.toNat : ℝ) = (d : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg hd.le
+  obtain ⟨nonnegative, box, scores, upper⟩ :=
+    UnitScoreOptimization.scaled_unit_box_witness A B d.toNat C (by rfl) qpos
+      (unit_constraints A B) x hx optimum v (fun i => by rw [hreal, integer])
+  exact ⟨d.toNat, qpos, v none, nonnegative, fun i => v (some i), box, scores, upper⟩
 
 
 open D5.S3.Combinatorics.Polycubes
@@ -170,26 +93,13 @@ private theorem row_cone_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabi
         (q : ℝ) * z ≤ n * (s : ℝ)) := by
   let A := M.image rowCoefficients
   obtain ⟨q, positive, s, sPos, u, box, lower, upper⟩ := rational_box_witness A
-  refine ⟨q, positive, s, u, sPos, box, ?_, ?_⟩
-  · intro S hS
-    simpa [rowCoefficients, signedAxisScore] using lower _ (mem_image_of_mem _ hS)
-  · intro n y z allowed bound
-    apply upper n y z allowed
-    · rintro _ hy
-      obtain ⟨S, hS, rfl⟩ := mem_image.mp hy
-      simpa [rowCoefficients, signedAxisScore, apply_ite] using bound S hS
-    obtain ⟨S, hS⟩ := inhabited
-    refine (bound S hS).trans ?_
-    unfold signedAxisScore
-    calc
-      _ ≤ ∑ _ : Fin k, (n : ℝ) := by
-        apply sum_le_sum
-        intro i _
-        by_cases inRow : i ∈ S
-        · simpa [inRow] using (allowed i).2
-        · simp [inRow]
-          linarith [(allowed i).1]
-      _ = (n : ℝ) * Fintype.card (Fin k) := by simp [mul_comm]
+  refine ⟨q, positive, s, u, sPos, box,
+    (AxisScoreBounds.signed_row_image_iff M u s).mp lower, ?_⟩
+  intro n y z allowed bound
+  refine upper n y z allowed ((AxisScoreBounds.signed_row_image_iff M y z).mpr bound) ?_
+  obtain ⟨S, hS⟩ := inhabited
+  refine (bound S hS).trans ((le_abs_self _).trans ?_)
+  simpa [mul_comm] using AxisScoreBounds.abs_signed_axis_score_le y n allowed S
 
 private theorem signed_add {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k)) (x y : Fin k → R) :
     signedAxisScore S (x + y) = signedAxisScore S x + signedAxisScore S y := by
@@ -424,5 +334,12 @@ theorem floor_gap_eventual_odd_period {k m : ℕ}
   ring
 
 
+
+namespace Score
+
+export ArbitraryCoverOddPeriod (rowCoefficients signed_add signed_smul signed_cast
+  real_score_upper real_score_shift grid_score_exists real_interval_scores grid_score_shift)
+
+end Score
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
