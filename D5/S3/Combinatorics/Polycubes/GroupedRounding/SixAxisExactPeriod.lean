@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: The common eventual six-axis odd-radius shifts are exactly the multiples of 120. -/
+import D5.S3.Combinatorics.Polycubes.GroupedRounding.ScoreGapPeriodicity
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisPeriodWitnesses
 
 /-! The exact common period on reachable six-axis rectangles. -/
