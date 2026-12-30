@@ -119,9 +119,12 @@ runs:
       if: inputs.mode == 'parallel' || inputs.mode == 'release'
       shell: bash
       env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
         STRATALINT_ACCEPT_COLD_BUILD: '1'
       run: |
-        bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+        MISE_AUTO_INSTALL=1 MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          mise -C Meta/lean-dependencies exec http:trureturing-report-worker -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-report-worker --host-root "$GITHUB_WORKSPACE" prepare-dependencies FULL_BUILD=1
     - name: Measure disk before sparse Release installation
       if: inputs.mode == 'release' && env.LEAN_CACHE_RELEASE_SPARSE == '1'
       shell: bash
