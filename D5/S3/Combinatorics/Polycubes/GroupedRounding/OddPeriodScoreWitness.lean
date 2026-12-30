@@ -79,7 +79,7 @@ open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.RealAxisScores
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.OddRadiusOneExceptionEventual
 
 
-private theorem axis_shift_witness {k : ℕ}
+theorem axis_shift_witness {k : ℕ}
     (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) (N : ℕ)
     (clear : ∀ (A : Finset (Fin k → ℤ)), (∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1) →
       ∀ (B : ℤ) (x : Option (Fin k) → ℝ),

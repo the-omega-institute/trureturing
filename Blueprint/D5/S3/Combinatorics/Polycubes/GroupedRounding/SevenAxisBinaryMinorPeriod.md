@@ -1,0 +1,27 @@
+# A common radius step of 5040 on seven axes
+
+## Abstract
+
+A small-order binary determinant bound gives a shorter common radius step on seven axes.
+
+**Theorem 1.1 (Step 5040 at the uniform onset).**
+
+Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/SevenAxisBinaryMinorPeriod.physical_step5040_at_explicit_onset`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/GroupedRounding/SevenAxisBinaryMinorPeriod.physical_step5040_at_explicit_onset` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take a reachable wall-free rectangle with seven indexed bilateral axes, distance at least seven and a complete listing of an exact cover. Write the odd radius as r = 2n + 1. Take n at least the product of the existing half-period and small bounds for seven axes. When widths r + 1 and r + 5041 both have a least attainable tick, the corresponding errors at radii r and r + 5040 agree.
+
+Choose an optimal vertex of the unit-box score polytope with the score inside its auxiliary bounds. At least one label is at an endpoint, leaving at most six free labels. The tight score equations reduce to binary minors after subtraction of one reference row. Lean checks the upper bound of nine on their determinant magnitudes using sign-row normalization, the Fischer inequality and 64 consecutive block patterns. Thus the least common multiple 2520 clears the denominators of a direction suitable for both the real and odd-grid scores. Their floor gap eventually repeats by step 5040. The established uniform period transports the gap equality back to the existing onset.
+
+The binary determinant bound is classical. For the order-seven sign-matrix problem and its history, see https://arxiv.org/html/2104.06756v2#S6. The use of that bound here is the step from the determinant estimate to the score-gap period. The dimension-descent theorem requires a common radius step to be a multiple of 120. The least common step on seven axes is open.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/SevenAxisBinaryMinorPeriod.physical_step5040_at_explicit_onset`
+- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedRounding/CommonPeriodAxisLift](CommonPeriodAxisLift.md)
+- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedRounding/UniformOddRadiusPeriod](UniformOddRadiusPeriod.md)
