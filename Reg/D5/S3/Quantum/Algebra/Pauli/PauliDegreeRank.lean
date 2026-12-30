@@ -2,6 +2,8 @@ import D5.S3.Quantum.Algebra.Pauli.PauliDegreeRank
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
+/-! Dependent readout registrations for the sharp Pauli degree-rank statements. -/
+
 namespace Reg.D5.S3.Quantum.Algebra.Pauli.PauliDegreeRank
 open _root_.D5.S3.Quantum.Algebra.Pauli.PauliDegreeRank
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -20,7 +22,7 @@ private theorem depends : ObservationalDependence signature actual := by
   intro role
   refine ⟨0,0,1,?_⟩
   change (2 : ℕ)^(0-0) ≠ 2^(1-0)
-  decide
+  norm_num
 
 private abbrev lowerArena : Arena where
   signature := signature
@@ -94,7 +96,8 @@ def lowerAudit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
 
 def sharpAudit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
     (@exists_sharp_degree_rank) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Algebra.Pauli.PauliDegreeRank.exists_sharp_degree_rank.__information_unit
+  unitName :=
+    `D5.S3.Quantum.Algebra.Pauli.PauliDegreeRank.exists_sharp_degree_rank.__information_unit
   realizationName := `Reg.D5.S3.Quantum.Algebra.Pauli.PauliDegreeRank.sharpFamily
   realizationSource := none
   generated := false
