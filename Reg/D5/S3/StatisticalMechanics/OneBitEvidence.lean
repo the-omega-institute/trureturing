@@ -272,16 +272,14 @@ private def actual : Realization signature :=
   realize signature (fun _ _ q => q) (fun e => nomatch e)
 
 private def erased : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
   Law R :=
-    ∀ {d p q : ℕ} (hd : 2 ≤ d) (_hp : 0 < p) (_hq : 0 < q),
-      @Function.Surjective
-        (Fin (R.readout () () q * p) → Fin d)
-        Bool
-        (alignedLabel hd p (R.readout () () q))
+    ∀ {d p q : ℕ} (hd : 2 ≤ d) (_hp : 0 < p)
+      (_hq : 0 < R.readout () () q),
+      Function.Surjective (alignedLabel hd p q)
 
 private theorem zero_label {d p : ℕ} (hd : 2 ≤ d)
     (b : Fin (0 * p) → Fin d) :
@@ -295,7 +293,7 @@ private theorem zero_label {d p : ℕ} (hd : 2 ≤ d)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have hs := @h 2 1 1 (by decide) (by decide) (by decide)
+  have hs := @h 2 1 0 (by decide) (by decide) (show 0 < 1 by decide)
   change @Function.Surjective
     (Fin (0 * 1) → Fin 2) Bool
     (alignedLabel (d := 2) (by decide) 1 0) at hs
@@ -342,25 +340,12 @@ def registration :
     owner := `D5.S3.StatisticalMechanics.OneBitEvidence
     definition := none
     coordinates := #[]
-    readouts := #[
-      {
-        path := #[
-          "body", "body", "body", "body", "body", "body",
-          "fn", "fn", "arg", "domain", "arg", "fn", "arg"]
-        stateBinder := 2
-        functionOperand := false
-        stateOperand := none
-        booleanPredicate := false
-      },
-      {
-        path := #[
-          "body", "body", "body", "body", "body", "body",
-          "arg", "arg"]
-        stateBinder := 2
-        functionOperand := false
-        stateOperand := none
-        booleanPredicate := false
-      }] }
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -377,55 +362,52 @@ open scoped BigOperators
 
 universe u
 
+private abbrev Params := Σ B : Type u, B → ℝ
+
 private abbrev signature : Signature :=
   _root_.Reg.Support.UniverseSingleReadout.signature
-    Unit (fun _ => ℝ) (fun _ => ℝ)
+    Params.{u} (fun p => p.1) (fun _ => ℝ)
 
-private def actual : Realization signature :=
-  realize signature (fun _ _ r => r) (fun e => nomatch e)
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ p b => p.2 b) (fun e => nomatch e)
 
-private def erased : Realization signature :=
-  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
+private def erased : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
-  signature := signature
+  signature := signature.{u}
   Law R :=
     ∀ {B : Type u} [Fintype B] (π : B → ℝ) (label : B → Bool)
-      (hπ : ∀ b, 0 < π b)
-      (hs : ∑ b, π b = 1)
-      (hl : Function.Surjective label),
-      let r := min
-        (_root_.D5.S3.StatisticalMechanics.OneBitGain.oppositeMass π label false)
-        (_root_.D5.S3.StatisticalMechanics.OneBitGain.oppositeMass π label true)
-      0 < R.readout () () r ∧
-        r ≤ 1 / 2 ∧
-        ∀ i : Bool,
-          r ≤ _root_.D5.S3.StatisticalMechanics.OneBitGain.oppositeMass π label i
+      (hπ : ∀ b : B, 0 < R.readout () ⟨B, π⟩ b)
+      (hs : ∑ b, π b = 1) (hl : Function.Surjective label),
+      let r := min (oppositeMass π label false) (oppositeMass π label true)
+      0 < r ∧ r ≤ 1 / 2 ∧ ∀ i : Bool, r ≤ oppositeMass π label i
 
 private theorem erased_fails : ¬ arena.{u}.Law erased := by
   intro h
-  let π : ULift.{u} Bool → ℝ := fun _ => 1 / 2
+  let zero : ULift.{u} Bool := ⟨false⟩
+  let π : ULift.{u} Bool → ℝ := fun b => if b = zero then 1 else 0
   let label : ULift.{u} Bool → Bool := fun b => b.down
-  have hπ : ∀ b, 0 < π b := by
-    intro b
-    norm_num [π]
-  have hs : ∑ b, π b = 1 := by
-    simp only [π, Finset.sum_const, Finset.card_univ,
-      Fintype.card_ulift, Fintype.card_bool, nsmul_eq_mul]
-    norm_num
-  have hl : Function.Surjective label := by
-    intro i
-    exact ⟨⟨i⟩, rfl⟩
-  have he := @h (ULift.{u} Bool) _ π label hπ hs hl
-  have hz : (0 : ℝ) < 0 := he.1
-  exact (lt_irrefl (0 : ℝ)) hz
+  have hs : ∑ b, π b = 1 := by simp [π]
+  have hl : Function.Surjective label := fun i => ⟨⟨i⟩, rfl⟩
+  have he := @h (ULift.{u} Bool) _ π label
+    (fun _ => show (0 : ℝ) < 1 from zero_lt_one) hs hl
+  have hz : oppositeMass π label false = 0 := by
+    unfold oppositeMass
+    apply Finset.sum_eq_zero
+    intro b _
+    by_cases hb : b = zero
+    · subst b
+      simp [label, zero]
+    · simp [π, hb]
+  exact (not_lt_of_ge ((min_le_left _ _).trans (le_of_eq hz))) he.1
 
 private theorem dependence :
-    ObservationalDependence signature actual := by
+    ObservationalDependence signature.{u} actual := by
   intro _
-  refine ⟨(), (1 / 4 : ℝ), (1 / 2 : ℝ), ?_⟩
-  change (1 / 4 : ℝ) ≠ 1 / 2
-  norm_num
+  let π : ULift.{u} Bool → ℝ := fun b => if b.down then 1 else 0
+  refine ⟨⟨ULift.{u} Bool, π⟩, ⟨false⟩, ⟨true⟩, ?_⟩
+  exact (show (0 : ℝ) ≠ 1 from zero_ne_one)
 
 def sourceRegistration :
     Registration arena.{u}
@@ -443,7 +425,7 @@ def sourceRegistration :
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@_root_.D5.S3.StatisticalMechanics.OneBitEvidence.min_oppositeMass_bounds.{u})
-      (Realization signature) Unit Unit where
+      (Realization signature.{u}) Unit Unit where
   unitName := .str ``min_oppositeMass_bounds "__information_unit"
   realizationName := ``sourceRegistration
   realizationSource := none
@@ -455,8 +437,8 @@ def registration :
   realization := .source arena.{u} ⟨sourceRegistration.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ r => r) (fun e => nomatch e))
+  readout := some (realize signature.{u}
+    (fun _ p b => p.2 b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -464,13 +446,10 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.StatisticalMechanics.OneBitEvidence
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 2]
     readouts := #[{
-      path := #[
-        "body", "body", "body", "body",
-        "body", "body", "body", "body",
-        "fn", "arg", "arg"]
-      stateBinder := 7
+      path := #["body", "body", "body", "body", "domain", "body", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
