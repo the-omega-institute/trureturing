@@ -9,7 +9,6 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.RealAxisScores
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OneExceptionOptima
 import D5.S3.Combinatorics.Polycubes.MembershipParityFill
-import Batteries.Tactic.OpenPrivate
 
 /-! A zero-weight axis that is absent from every cover row preserves the grouped floor gap. -/
 
@@ -22,9 +21,6 @@ open GroupedFillTick IntervalGroupedScore IntervalRowFiber IntervalThresholdObst
 open MembershipParityFill
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.RealAxisScores
 open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.OneExceptionOptima
-
-open private compressed_feasible_scores label from
-  D5.S3.Combinatorics.Polycubes.MembershipParityFill
 
 private def rowLift (k : ℕ) : Finset (Fin k) ↪ Finset (Fin (k+1)) :=
   ⟨Finset.map (Fin.succEmb k), Finset.map_injective _⟩
@@ -163,13 +159,6 @@ private theorem row_score {k : ℕ} {R : Type*} [Ring R] (S : Finset (Fin k))
   simp [lift_zero, lift_succ]
   abel
 
-private theorem grid_axes {k m : ℕ} (M : Finset (Finset (Fin k))) (r : ℕ)
-    (rows : Fin (m+1) → ↥M) (complete : Function.Surjective rows) (z : ℤ) :
-    achieves (groupedBest M r rows) z ↔
-      ∃ t : Fin k → Fin (r/2+1), ∀ S ∈ M, z ≤ signedAxisScore S (fun a => label (t a)) := by
-  rw [groupedBest_correct M r rows complete z]
-  exact (compressed_feasible_scores M M Subset.rfl (fun S hS => ⟨S,hS,Subset.rfl⟩) r z).symm
-
 private theorem real_translation {k m : ℕ} {M : Finset (Finset (Fin k))}
     (rows : Fin (m+1) → ↥M) (bij : Function.Bijective rows) (r : ℕ) (z : ℝ) :
     z ∈ realScores (coverLift k M) r (liftedRows rows) ↔
@@ -193,29 +182,214 @@ private theorem real_translation {k m : ℕ} {M : Finset (Finset (Fin k))}
       change z ≤ signedAxisScore A x - (r % 2 : ℕ)
       linarith [score A hA]
 
+private theorem axesAt_lift_card {k : ℕ} (M W : Finset (Finset (Fin k))) :
+    (axesAt (coverLift k M) (coverLift k W)).card =
+      (axesAt M W).card + if W = ∅ then 1 else 0 := by
+  classical
+  let S := (axesAt M W).map (Fin.succEmb k)
+  have not_zero : 0 ∉ S := by
+    simp [S, Fin.succEmb, Fin.succ_ne_zero]
+  have fiber : axesAt (coverLift k M) (coverLift k W) =
+      if W = ∅ then insert 0 S else S := by
+    ext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · have empty_iff : (∅ : Finset (Finset (Fin (k+1)))) = coverLift k W ↔ W = ∅ := by
+        constructor
+        · intro h
+          apply (coverLift k).injective
+          simpa [coverLift] using h.symm
+        · rintro rfl
+          simp [coverLift]
+      simp only [axesAt, mem_filter, mem_univ, true_and, mask_zero, empty_iff]
+      by_cases hW : W = ∅ <;> simp [hW, not_zero]
+    · have same : j.succ ∈ S ↔ mask M j = W := by
+        change (Fin.succEmb k) j ∈ S ↔ _
+        simp only [S, mem_map', axesAt, mem_filter, mem_univ, true_and]
+      by_cases hW : W = ∅ <;>
+        simp [axesAt, mask_succ, (coverLift k).injective.eq_iff, hW, Fin.succ_ne_zero, same]
+  rw [fiber]
+  by_cases hW : W = ∅
+  · rw [ite_eq_left hW, card_insert_of_notMem not_zero, ite_eq_left hW]
+    simp [S]
+  · simp [hW, S]
+
+private theorem axesAt_empty_of_unoccupied {k : ℕ} (M : Finset (Finset (Fin k)))
+    (missing : ∅ ∉ groups M) : axesAt M ∅ = ∅ := by
+  apply eq_empty_iff_forall_notMem.mpr
+  intro i hi
+  exact missing (mem_image.mpr ⟨i, mem_univ _, (mem_filter.mp hi).2⟩)
+
+private theorem lifted_grid_row {k : ℕ} (M : Finset (Finset (Fin k))) (A : Finset (Fin k))
+    (x : Finset (Finset (Fin (k+1))) → ℤ) :
+    (∑ W ∈ groups (coverLift k M), (if rowLift k A ∈ W then 1 else -1) * x W) =
+      (∑ W ∈ (groups M).erase ∅, (if A ∈ W then 1 else -1) * x (coverLift k W)) - x ∅ := by
+  classical
+  have lift_empty : coverLift k (∅ : Finset (Finset (Fin k))) = ∅ := rfl
+  have groups_eq :
+      groups (coverLift k M) = insert ∅ (((groups M).erase ∅).map (coverLift k)) := by
+    rw [liftedGroups]
+    ext W
+    simp only [mem_insert, mem_map, mem_erase]
+    constructor
+    · rintro (rfl | ⟨V, hV, rfl⟩)
+      · exact Or.inl rfl
+      · by_cases h : V = ∅
+        · exact Or.inl (h ▸ lift_empty)
+        · exact Or.inr ⟨V, ⟨h, hV⟩, rfl⟩
+    · rintro (rfl | ⟨V, hV, rfl⟩)
+      · exact Or.inl rfl
+      · exact Or.inr ⟨V, hV.2, rfl⟩
+  have empty_missing : ∅ ∉ ((groups M).erase ∅).map (coverLift k) := by
+    rw [← lift_empty, mem_map']
+    simp
+  rw [groups_eq, sum_insert empty_missing, sum_map]
+  simp only [notMem_empty, ite_false, neg_one_mul]
+  rw [sub_eq_add_neg, add_comm]
+  congr 1
+  apply sum_congr rfl
+  intro W _
+  change (if rowLift k A ∈ W.map (rowLift k) then 1 else -1) * _ = _
+  simp only [mem_map']
+
+private theorem grid_row_erase_empty {k : ℕ} (M : Finset (Finset (Fin k))) (A : Finset (Fin k))
+    (x : Finset (Finset (Fin k)) → ℤ) :
+    (∑ W ∈ groups M, (if A ∈ W then 1 else -1) * x W) =
+      (∑ W ∈ (groups M).erase ∅, (if A ∈ W then 1 else -1) * x W) -
+        (if ∅ ∈ groups M then x ∅ else 0) := by
+  classical
+  by_cases h : ∅ ∈ groups M
+  · rw [← sum_erase_add _ _ h]
+    simp [h, sub_eq_add_neg]
+  · simp [h, erase_eq_of_notMem h]
+
 private theorem grid_translation {k m : ℕ} {M : Finset (Finset (Fin k))}
     (rows : Fin (m+1) → ↥M) (bij : Function.Bijective rows) (r : ℕ) (z : ℤ) :
     achieves (groupedBest (coverLift k M) r (liftedRows rows)) z ↔
       achieves (groupedBest M r rows) (z + (r % 2 : ℕ)) := by
-  rw [grid_axes _ _ _ (liftedRows_bij rows bij).surjective, grid_axes _ _ _ bij.surjective]
+  classical
+  rw [groupedBest_correct _ _ _ (liftedRows_bij rows bij).surjective,
+    groupedBest_correct _ _ _ bij.surjective]
+  let p : ℤ := r % 2
+  let bottom := low M r ∅
+  let top := high M r ∅
+  have empty_mem : ∅ ∈ groups (coverLift k M) := by rw [liftedGroups]; exact mem_insert_self _ _
+  have lift_empty : coverLift k (∅ : Finset (Finset (Fin k))) = ∅ := rfl
+  have empty_bottom : low (coverLift k M) r ∅ = bottom + p := by
+    rw [← lift_empty]
+    change ((axesAt (coverLift k M) (coverLift k ∅)).card : ℤ) * p = bottom + p
+    simp [axesAt_lift_card, Nat.cast_add, add_mul, bottom, low, p]
+  have empty_top : high (coverLift k M) r ∅ = top + r := by
+    rw [← lift_empty]
+    change ((axesAt (coverLift k M) (coverLift k ∅)).card : ℤ) * r = top + r
+    simp [axesAt_lift_card, Nat.cast_add, add_mul, top, high]
+  have bottom_le_top : bottom ≤ top := by
+    exact mul_le_mul_of_nonneg_left (by dsimp [p]; omega :
+      ((r % 2 : ℕ) : ℤ) ≤ (r : ℤ)) (by positivity)
+  have top_parity : (top - bottom) % 2 = 0 := by
+    change (((axesAt M ∅).card : ℤ) * (r : ℤ) -
+      (axesAt M ∅).card * (r % 2 : ℕ)) % 2 = 0
+    rw [span (axesAt M ∅).card r, add_sub_cancel_left]
+    omega
+  have empty_of_absent (missing : ∅ ∉ groups M) : bottom = 0 ∧ top = 0 := by
+    simp [bottom, top, low, high, axesAt_empty_of_unoccupied M missing]
+  have same_low (W : Finset (Finset (Fin k))) (hW : W ≠ ∅) :
+      low (coverLift k M) r (coverLift k W) = low M r W := by
+    simp [low, axesAt_lift_card, hW]
+  have same_high (W : Finset (Finset (Fin k))) (hW : W ≠ ∅) :
+      high (coverLift k M) r (coverLift k W) = high M r W := by
+    simp [high, axesAt_lift_card, hW]
   constructor
-  · rintro ⟨x,score⟩
-    refine ⟨fun a => x a.succ, fun S hS => ?_⟩
-    have h := score (rowLift k S) (mem_map.mpr ⟨S,hS,rfl⟩)
-    rw [row_score] at h
-    have bound : ((r % 2 : ℕ) : ℤ) ≤ label (x 0) := by unfold label; omega
-    change z + (r % 2 : ℕ) ≤ signedAxisScore S (fun a => label (x a.succ))
-    omega
-  · rintro ⟨x,score⟩
-    let lifted : Fin (k+1) → Fin (r/2+1) := Fin.cases 0 x
-    refine ⟨lifted, fun S hS => ?_⟩
-    obtain ⟨A,hA,rfl⟩ := mem_map.mp hS
-    rw [row_score]
-    change z ≤ signedAxisScore A (fun a => label (x a)) - label 0
-    have h := score A hA
-    unfold label at h ⊢
-    simp only [Fin.val_zero, Nat.cast_zero, mul_zero, add_zero]
-    omega
+  · rintro ⟨x, box, score⟩
+    have hEmpty := box ∅ empty_mem
+    rw [empty_bottom, empty_top] at hEmpty
+    -- The absent pattern enters each row negatively. Clipping keeps its old
+    -- parity and can only increase the old score after removing the new axis.
+    let y (W : Finset (Finset (Fin k))) :=
+      if W = ∅ then min (x ∅ - p) top else x (coverLift k W)
+    have yEmpty : y ∅ = min (x ∅ - p) top := by simp [y]
+    have yBound : bottom ≤ y ∅ ∧ y ∅ ≤ top ∧ (y ∅ - bottom) % 2 = 0 := by
+      rw [yEmpty]
+      rcases min_choice (x ∅ - p) top with h | h
+      · rw [h]
+        omega
+      · rw [h]
+        exact ⟨bottom_le_top, le_rfl, top_parity⟩
+    refine ⟨y, ?_, ?_⟩
+    · intro W hW
+      by_cases h : W = ∅
+      · subst W
+        exact yBound
+      · have hLift : coverLift k W ∈ groups (coverLift k M) :=
+          (groupLift M ⟨W, hW⟩).property
+        simpa [y, h, same_low W h, same_high W h] using box (coverLift k W) hLift
+    · intro S hS
+      have h := score (rowLift k S) (mem_map.mpr ⟨S, hS, rfl⟩)
+      rw [lifted_grid_row] at h
+      rw [grid_row_erase_empty M S y]
+      have absentReadout : (if ∅ ∈ groups M then y ∅ else 0) = y ∅ := by
+        by_cases occupied : ∅ ∈ groups M
+        · simp [occupied]
+        · have eq := empty_of_absent occupied
+          simp [occupied]
+          omega
+      rw [absentReadout]
+      have sums :
+          (∑ W ∈ (groups M).erase ∅, (if S ∈ W then 1 else -1) * y W) =
+            ∑ W ∈ (groups M).erase ∅, (if S ∈ W then 1 else -1) * x (coverLift k W) := by
+        apply sum_congr rfl
+        intro W hW
+        simp [y, (mem_erase.mp hW).1]
+      rw [sums]
+      have hy := (min_le_left (x ∅ - p) top)
+      rw [← yEmpty] at hy
+      change z + p ≤ _
+      omega
+  · rintro ⟨x, box, score⟩
+    let oldEmpty := if ∅ ∈ groups M then x ∅ else 0
+    let y (W : Finset (Finset (Fin (k+1)))) :=
+      if W = ∅ then oldEmpty + p else x (Function.invFun (coverLift k) W)
+    have yEmpty : y ∅ = oldEmpty + p := by simp [y]
+    have yLift (W : Finset (Finset (Fin k))) (hW : W ≠ ∅) :
+        y (coverLift k W) = x W := by
+      have h : coverLift k W ≠ ∅ := fun eq =>
+        hW ((coverLift k).injective (eq.trans lift_empty.symm))
+      simp [y, h, Function.leftInverse_invFun (coverLift k).injective W]
+    have yBoxEmpty :
+        low (coverLift k M) r ∅ ≤ y ∅ ∧ y ∅ ≤ high (coverLift k M) r ∅ ∧
+          (y ∅ - low (coverLift k M) r ∅) % 2 = 0 := by
+      have small_step : p ≤ (r : ℤ) := by dsimp [p]; omega
+      rw [empty_bottom, empty_top, yEmpty]
+      by_cases h : ∅ ∈ groups M
+      · have hx := box ∅ h
+        change bottom ≤ x ∅ ∧ x ∅ ≤ top ∧ (x ∅ - bottom) % 2 = 0 at hx
+        simp only [oldEmpty, ite_eq_left h]
+        omega
+      · obtain ⟨hb, ht⟩ := empty_of_absent h
+        simp [oldEmpty, h, hb, ht, small_step]
+    refine ⟨y, ?_, ?_⟩
+    · intro W hW
+      rw [liftedGroups] at hW
+      rcases mem_insert.mp hW with rfl | mapped
+      · exact yBoxEmpty
+      · obtain ⟨A, hA, rfl⟩ := mem_map.mp mapped
+        by_cases h : A = ∅
+        · simpa only [h, lift_empty] using yBoxEmpty
+        · rw [same_low A h, same_high A h, yLift A h]
+          exact box A hA
+    · intro S hS
+      obtain ⟨A, hA, rfl⟩ := mem_map.mp hS
+      have h := score A hA
+      rw [grid_row_erase_empty] at h
+      rw [lifted_grid_row, yEmpty]
+      have sums :
+          (∑ W ∈ (groups M).erase ∅, (if A ∈ W then 1 else -1) * y (coverLift k W)) =
+            ∑ W ∈ (groups M).erase ∅, (if A ∈ W then 1 else -1) * x W := by
+        apply sum_congr rfl
+        intro W hW
+        rw [yLift W (mem_erase.mp hW).1]
+      rw [sums]
+      change z + p ≤ _ - oldEmpty at h
+      omega
 
 private theorem floor_gap_lift {k m : ℕ} {M : Finset (Finset (Fin k))}
     (rows : Fin (m+1) → ↥M) (bij : Function.Bijective rows) (r : ℕ)
