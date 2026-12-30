@@ -2,6 +2,8 @@ import D5.S0.Rewriting.TypedSKProofEvidence
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Observe either extraction at a fixed context while changing the goal. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

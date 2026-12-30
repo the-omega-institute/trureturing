@@ -7,9 +7,12 @@
    digest: First-discovery proof records compute annotated SK terms and replay budgets. -/
 
 import Batteries.Tactic.OpenPrivate
-import Mathlib.Data.Nat.Find
 import D5.S0.Rewriting.TypedSKExecutableAcceptance
 import D5.S0.Rewriting.TypedSKProofSearch
+import Init.Data.Option.Lemmas
+
+/-! Replay the first-discovery table into an annotated proof, then run both
+word programs from their original loaders to obtain the replay submission. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -135,7 +138,7 @@ private theorem abstractHead_complete (Γ : List Ty) (a : Ty) (t : Term) :
             obtain ⟨x', ex, ux⟩ := ihx domain hx
             exact ⟨_, by simp [abstractHead, ef, ex],
               .app (.app (.s a domain result) uf) ux⟩
-          · simp [infer, hf, hx, Ne.symm same] at h
+          · simp [infer, hf, hx, same] at h
 
 private abbrev TermTable := List (State × Term)
 
@@ -348,15 +351,26 @@ private theorem next_stops {states : Nat} {p : Program states} {c next : Config}
   | succ fuel =>
     exact ⟨fuel, by simpa [run, step] using done⟩
 
-private theorem next_measure {states : Nat} {p : Program states} {c next : Config}
-    (step : tick p c = .next next) (stops : Stops p c) (nextStops : Stops p next) :
-    Nat.find nextStops < Nat.find stops := by
-  have hit := Nat.find_spec stops
-  cases fuel : Nat.find stops with
-  | zero => simp [fuel, run] at hit
-  | succ fuel =>
-    have hn : (run p fuel next).isSome = true := by simpa [fuel, run, step] using hit
-    exact Nat.lt_succ_of_le (Nat.find_min' nextStops hn)
+private def StoppingConfig {states : Nat} (p : Program states) :=
+  {c : Config // Stops p c}
+
+private def OneTransition {states : Nat} (p : Program states)
+    (next current : StoppingConfig p) : Prop :=
+  tick p current.val = .next next.val
+
+private theorem accessible {states : Nat} {p : Program states} (c : StoppingConfig p) :
+    Acc (OneTransition p) c := by
+  obtain ⟨fuel, stopped⟩ := c.property
+  induction fuel generalizing c with
+  | zero => simp [run] at stopped
+  | succ fuel ih =>
+    apply Acc.intro
+    intro next step
+    have moved : tick p c.val = .next next.val := step
+    exact ih next (by simpa [run, moved] using stopped)
+
+local instance {states : Nat} {p : Program states} :
+    WellFoundedRelation (StoppingConfig p) := ⟨OneTransition p, ⟨accessible⟩⟩
 
 /-- Follow the selected transitions once with the elapsed count in the call.
 The invariant relates each remaining budget to the execution from the root. -/
@@ -379,8 +393,8 @@ private def firstStop {states : Nat} (p : Program states) (root c : Config)
     ⟨(elapsed + 1, .inr (b, tape)), by rw [fromRoot, run, step], early⟩
   | .invalid e =>
     ⟨(elapsed + 1, .inl e), by rw [fromRoot, run, step], early⟩
-termination_by Nat.find stops
-decreasing_by exact next_measure step stops _
+termination_by (⟨c, stops⟩ : StoppingConfig p)
+decreasing_by exact step
 
 private theorem first_outcome {states : Nat} {p : Program states} {c : Config}
     (first : FirstStop p c) {fuel : Nat} {out : MachineResult}
@@ -485,22 +499,23 @@ private theorem buildEvidence_spec (Γ : List Ty) (t : Term) (a : Ty) (typed : H
 
 /-- A successful search returns the annotated term and the original L3 submission. -/
 def extract (Γ : List Ty) (a : Ty) : Option (Term × Evidence) :=
-  match h : extractTerm Γ a with
-  | none => none
-  | some t => (buildEvidence Γ t a (extractTerm_typed Γ a t h)).map fun e => (t, e)
+  (extractTerm Γ a).pbind fun t found =>
+    (buildEvidence Γ t a (extractTerm_typed Γ a t found)).map fun e => (t, e)
 
 theorem extract_valid (Γ : List Ty) (a : Ty) (t : Term) (e : Evidence)
     (h : extract Γ a = some (t, e)) :
     accept Γ t a e = .ok () ∧
       (∀ fuel < e.checkingFuel, readRun checkingTarget fuel (encodeInput Γ t) = .error .fuel) ∧
       (∀ fuel < e.evaluationFuel, readRun normalizingTarget fuel (encodeInput Γ t) = .error .fuel) := by
-  unfold extract at h
   cases extracted : extractTerm Γ a with
-  | none => simp [extracted] at h
+  | none =>
+    rw [extract, Option.pbind_none' extracted] at h
+    cases h
   | some term =>
     obtain ⟨e', obtained, approved, needCheck, needEval⟩ :=
       buildEvidence_spec Γ term a (extractTerm_typed Γ a term extracted)
-    have same : (term, e') = (t, e) := by simpa [extracted, obtained] using h
+    rw [extract, Option.pbind_some' extracted, obtained] at h
+    have same : (term, e') = (t, e) := Option.some.inj h
     cases same
     exact ⟨approved, needCheck, needEval⟩
 
@@ -516,7 +531,7 @@ theorem extract_iff_search (Γ : List Ty) (a : Ty) :
     obtain ⟨t, term⟩ := (extractTerm_iff_search Γ a).mpr yes
     obtain ⟨e, obtained, _, _, _⟩ :=
       buildEvidence_spec Γ t a (extractTerm_typed Γ a t term)
-    exact ⟨(t, e), by simp [extract, term, obtained]⟩
+    exact ⟨(t, e), by rw [extract, Option.pbind_some' term, obtained]; rfl⟩
 
 private def A := atom 0
 private def B := atom 1
@@ -529,7 +544,16 @@ example : (extractTerm [B, A, A] A).map
     (fun t => match t with | .var i => i | _ => 0) = some 1 := by decide
 example : (extractTerm [arr A B, A] B).bind (infer [arr A B, A]) = some B := by decide
 example : (extractTerm [] A).isNone = true := by decide
-example : (extractTerm [] (arr (arr (arr A B) A) A)).isNone = true := by decide
+example : (extractTerm [] (arr (arr (arr A B) A) A)).isNone = true := by
+  let goal := arr (arr (arr A B) A) A
+  have no : TypedSKProofSearch.search [] goal = false := by decide
+  change (extractTerm [] goal).isNone = true
+  cases found : extractTerm [] goal with
+  | none => rfl
+  | some t =>
+    have yes := (extractTerm_iff_search [] goal).mp ⟨t, found⟩
+    rw [no] at yes
+    cases yes
 example : (extractTerm [arr A B, arr B A] A).isNone = true := by decide
 example : (extractTerm [A] (arr A A)).bind (infer [A]) = some (arr A A) := by decide
 
