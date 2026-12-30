@@ -12,13 +12,15 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 observer = import_module("report-deployment")
 
 
 class DeploymentTests(unittest.TestCase):
     def setUp(self):
+        start = self.enterContext(patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected process")))
+        self.addCleanup(start.assert_not_called)
         self.run, self.attempt = 123, 1
         self.row = dict(id=123, run_attempt=1, name=observer.NAME, path=observer.WORKFLOW,
                         head_sha="a" * 40, head_branch="dev", head_repository={"full_name": observer.REPOSITORY},
@@ -307,35 +309,67 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(status["description"], detail[:139] + "…")
         self.assertEqual(status["environment_url"], summary_url)
 
+    def test_active_attempts_retries_the_paginated_read(self):
+        failure = subprocess.CalledProcessError(1, ["gh", "api"], stderr="gh: Server Error (HTTP 502)\n")
+        pages = [{"workflow_runs": [dict(self.row, head_branch="other")]}, {"workflow_runs": [self.row]}]
+        with (patch.object(observer, "api", __name__="api", side_effect=[failure, pages]) as api,
+              patch("report_coordinator._observation", return_value=["transient", 5]) as observe,
+              patch("report_coordinator.time.sleep") as sleep):
+            self.assertEqual(list(observer.active_attempts()), [(self.run, self.attempt)])
+        path = "actions/workflows/report-release-publish.yml/runs?branch=dev&status=in_progress&per_page=100"
+        self.assertEqual(api.call_args_list, [call(path, pages=True)] * 2)
+        observe.assert_called_once_with(["read", str(failure), failure.stderr, 0])
+        sleep.assert_called_once_with(5)
+
     def test_limited_status_write_resamples_the_publisher_after_reset(self):
         attempted = []
+        failure = subprocess.CalledProcessError(
+            1, ["gh", "api"], stderr="gh: API rate limit exceeded for installation. (HTTP 403)\n")
+
         def limited(path, **options):
             if path.endswith("/statuses"):
                 attempted.append(options["body"]["state"])
                 if len(attempted) == 1:
-                    raise subprocess.CalledProcessError(1, ["gh", "api"], stderr=
-                        "gh: API rate limit exceeded for installation. (HTTP 403)")
+                    raise failure
             return self.api(path, **options)
-        with patch.object(observer, "api", side_effect=limited), \
-                patch("report_coordinator.subprocess.check_output", return_value=b'{"remaining":0,"reset":150}'), \
-                patch("report_coordinator.time.time", return_value=100), \
-                patch("report_coordinator.time.sleep", side_effect=lambda _: self.row.update(
-                    status="completed", conclusion="success")) as sleep:
+
+        with (patch.object(observer, "api", side_effect=limited),
+              patch("report_coordinator._observation", side_effect=["quota", [51, 120]]) as observe,
+              patch.object(subprocess, "check_output", return_value=b'{"remaining":0,"reset":150}') as quota,
+              patch("report_coordinator.time.time", return_value=100),
+              patch("report_coordinator.time.sleep", side_effect=lambda _: self.row.update(
+                  status="completed", conclusion="success")) as sleep):
             self.reconcile()
+        self.assertEqual(observe.call_args_list, [
+            call(["reconcile", str(failure), failure.stderr, 0]), call(["quota", 60, 0, 150, 100]),
+        ])
+        quota.assert_called_once_with(["gh", "api", "rate_limit", "--jq", ".resources.core"], timeout=30)
         sleep.assert_called_once_with(51)
         self.assertEqual(attempted, ["in_progress", "success"])
         self.assertEqual([s["state"] for s in self.states[1]], ["success"])
 
     def test_other_write_failures_propagate_without_replaying(self):
-        for message in ("gh: Resource not accessible by integration (HTTP 403)",
-                        "gh: upstream API rate limit exceeded (HTTP 502)"):
-            with self.subTest(message=message), patch("report_coordinator.time.sleep") as sleep:
+        for reply in ("propagate", ["transient", 5]):
+            with self.subTest(reply=reply):
+                failure = subprocess.CalledProcessError(
+                    1, ["gh", "api"], stderr="gh: upstream API rate limit exceeded (HTTP 502)")
+                writes = []
+
                 def reject(path, **options):
                     if path.endswith("/statuses"):
-                        raise subprocess.CalledProcessError(1, ["gh", "api"], stderr=message)
+                        writes.append(path)
+                        self.assertEqual(len(writes), 1)
+                        raise failure
                     return self.api(path, **options)
-                with patch.object(observer, "api", side_effect=reject), self.assertRaises(subprocess.CalledProcessError):
+
+                with (patch.object(observer, "api", side_effect=reject),
+                      patch("report_coordinator._observation", return_value=reply) as observe,
+                      patch("report_coordinator.time.sleep") as sleep,
+                      self.assertRaises(subprocess.CalledProcessError) as raised):
                     self.reconcile()
+                self.assertIs(raised.exception, failure)
+                observe.assert_called_once_with(["reconcile", str(failure), failure.stderr, 0])
+                self.assertEqual(writes, ["deployments/1/statuses"])
                 sleep.assert_not_called()
 
     def test_authorized_manual_and_schedule_track_the_publisher_attempt_sha(self):
