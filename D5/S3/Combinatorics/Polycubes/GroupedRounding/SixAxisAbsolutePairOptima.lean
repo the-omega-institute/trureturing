@@ -687,7 +687,7 @@ theorem root_free_integer_optimum {m : ℕ}
       rw [clip 1,clip 0,max_comm]
       simpa only [Fin.val_zero, Fin.val_one, Nat.cast_zero, Nat.cast_one, add_zero] using hbest
 
-/-- The dimension-independent changes of coordinates and pair minima. -/
+-- The dimension-independent changes of coordinates and pair minima.
 namespace PairTransport
 
 export _root_.D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisAbsolutePairOptima
