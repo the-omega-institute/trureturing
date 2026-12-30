@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.MomentMinors;
 internal sealed class TwoFamilyCoordinateMomentsDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A two-coordinate cubic slice and quadratic cross moments determine an unordered weighted pair of real coordinate families.",
+        "One cubic slice and quadratic cross moments determine the unordered weighted pair when the slice is nonsingular and both source weights are nonzero.",
         H("Recovery of two weighted coordinate families"),
         Blocks(
             Describe.Lean(DescribeId.Create("two-family-coordinate-moments"),
