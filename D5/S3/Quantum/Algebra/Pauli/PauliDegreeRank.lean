@@ -14,20 +14,22 @@ trace condition is required. For every d<=n the bound is attained.
 This proof arose from the Pauli UDP/UDA question (Wishpool): it formalizes only
 the algebraic degree/rank input, not the original universal UDP=>UDA assertion.
 The scalar labels follow that question's I/X/Y/Z convention, with Y[0,1]=-i.
-The actual matrix carrier is reused from the existing Pauli/tensor library.
+The single-qubit matrix carrier is reused from the existing Pauli library;
+tensor entries use the same coordinate product as the stabilizer tensorOp.
 
 proof_shape: rank_lower_bound, exists_sharp_degree_rank: content.
 admission_basis: escape-witness. The first result uses block rank induction;
 the second constructs successive rank-one coordinate projectors. All other
 lemmas are consumed on these live proof paths; they provide no admission witness.
-Direct frozen dependencies: D5/S3/Quantum/Information/StabilizerPairLocalUnitaryInequivalence
-(statement_id sha256:d4c701626cd3df81dc2ba33c00908839119a6c36512183561d9935a54bf7937e), via its tensorOp and the existing Pauli carrier.
+Direct frozen dependencies: D5/S3/Quantum/Information/Pauli/PauliMatrix
+(statement_id sha256:8bb0d13639a22d4574ecd87ee9d6eeb12308012c5227b34ca0341f95f89934ff),
+via its generic Pauli labels and pauliMatrix.
 Provenance: Codex root developed the degree/block/rank and sharpness proofs;
 Codex finch_quality61 ports them to repository-native carriers and validates them.
 No claim of global novelty or of resolving an external open conjecture is made.
 -/
 
-import D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence
+import D5.S3.Quantum.Information.Pauli.PauliMatrix
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Data.Fin.Tuple.Basic
@@ -52,11 +54,11 @@ noncomputable def singlePauli (k : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 /-- The actual tensor product of the existing single-qubit Pauli matrices. -/
 noncomputable def pauliObservable {n : ℕ} (p : PauliLabel n) : RegisterMatrix n :=
-  tensorOp fun i => singlePauli (p i)
+  Matrix.of fun x y => ∏ i, singlePauli (p i) (x i) (y i)
 
 private theorem observable_zero {n : ℕ} : pauliObservable (fun _ : Fin n => 0)=1 := by
   ext x y
-  simp [pauliObservable, tensorOp, singlePauli, pauliMatrix, Matrix.one_apply,
+  simp [pauliObservable, singlePauli, pauliMatrix, Matrix.one_apply,
     Fintype.prod_ite_zero, ← funext_iff]
 
 
@@ -227,7 +229,7 @@ private theorem observable_cons_apply {n : ℕ} (k : Fin 4) (p : PauliLabel n)
     (a b : Fin 2) (i j : QubitIndex n) :
     pauliObservable (Fin.cons k p) (Fin.cons a i) (Fin.cons b j) =
       singlePauli k a b * pauliObservable p i j := by
-  simp [pauliObservable, tensorOp, Fin.prod_univ_succ]
+  simp [pauliObservable, Fin.prod_univ_succ]
 
 private theorem wordSum_entry {n : ℕ} (c : PauliLabel n → ℂ) (i j : QubitIndex n) :
     wordSum c i j = ∑ p, c p * pauliObservable p i j := by

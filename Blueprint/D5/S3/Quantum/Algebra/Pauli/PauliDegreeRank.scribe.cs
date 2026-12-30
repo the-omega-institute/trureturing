@@ -30,7 +30,7 @@ internal sealed class PauliDegreeRankDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Start with identity factors and attach a rank-one coordinate projector (I+Z)/2 on each of d selected qubits. Each attachment raises the degree cutoff by one and preserves rank while doubling the ambient dimension. The resulting nonzero operator has rank exactly 2^(n-d). This is sharpness for the full complex operator class."))),
                 DescribeRole.Theorem),
-            Paragraph(Text("This algebraic result was developed as an input to the Pauli UDP/UDA tomography question. It does not prove the universal implication from pure-state uniqueness among pure states to uniqueness among all states, and it constructs no pure-versus-mixed counterexample. The present module is a formalization contribution; global novelty is not asserted.")))));
+            Paragraph(Text("This algebraic result is an input to the Pauli UDP/UDA tomography question. It does not prove the universal implication from pure-state uniqueness among pure states to uniqueness among all states, and it constructs no pure-versus-mixed counterexample.")))));
     private static Formula V(string s)=>F.Id(s);
     private static Formula Nat()=>new Formula.NamedConstant(FormulaIdentifier.Create("Nat"));
     private static Formula Register()=>Call("RegisterMatrix",V("n"));
