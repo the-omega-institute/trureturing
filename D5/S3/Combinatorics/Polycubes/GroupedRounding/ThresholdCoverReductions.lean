@@ -6,11 +6,12 @@
    utility: none
    digest: Minimal rows and axis relabeling preserve threshold cover representations. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.SmallOddRadiusOnset
-import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddRadiusOneExceptionCutoffLowerBound
+
+/-! Properties shared by the finite-window reductions for odd radii. -/
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.ThresholdCoverReductions
 
-open Finset SmallOddRadiusOnset OddRadiusOneExceptionCutoffLowerBound
+open Finset SmallOddRadiusOnset FiniteOddRadiusOnset
 
 theorem essential_rows_threshold {k : ℕ} (M : Finset (Finset (Fin k)))
     (threshold : NaturalThreshold M) :

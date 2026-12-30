@@ -16,6 +16,7 @@ open Matrix Finset Set
 open scoped Matrix Nat
 
 open OddPeriodVertexBound
+open D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.RationalShift

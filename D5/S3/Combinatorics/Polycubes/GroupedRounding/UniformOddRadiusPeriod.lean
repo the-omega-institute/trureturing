@@ -15,7 +15,8 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
 open Finset
 open scoped Nat BigOperators
 open D5.S3.Combinatorics.Polycubes
-open OddPeriodVertexBound (halfPeriod divisor_lcm_pos dimensionDenominatorBound)
+open D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators (divisor_lcm_pos dimensionDenominatorBound)
+open OddPeriodVertexBound (halfPeriod)
 open OddPeriodScoreWitness (fixed_shift_witness)
 open OddPeriodThresholdWitness (real_threshold_small_parameter)
 open OddPeriodThresholdWitness.SmallIntegerSolutionExact (grid_threshold_small_parameter)
