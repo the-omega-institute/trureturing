@@ -321,7 +321,9 @@ jobs:
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
       - name: Prepare the pinned mathlib dependencies
         if: steps.assignment.outputs.assemble_only != 'true'
+        shell: bash
         env:
+          COMPILER_UNITS: ${{ inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'units' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
@@ -332,6 +334,19 @@ jobs:
           mise -C Meta/publication-dependency-cache exec "http:trureturing-dependency-cache@$dependency_cache_version" -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then lake -d Reg env true; fi
+          # The assigned unit runtime supplies its own Inspector inputs, including on fallback.
+          if [[ "$COMPILER_UNITS" == true ]]; then
+            test "$(git rev-parse HEAD)" = "$COMPILER_SOURCE"
+            profile=Meta/lean-dependencies/mise.toml
+            route=$("$RUNNER_TEMP/compiler-publisher/chrono-ci" source-tool-route "$profile" --controller "$GITHUB_WORKFLOW_SHA")
+            if [[ "$route" == route=pinned ]]; then
+              git show HEAD:Meta/lean-dependencies/mise.toml | cmp - "$profile"
+              MISE_AUTO_INSTALL=1 MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+                exec mise -C Meta/lean-dependencies exec http:trureturing-report-worker -- \
+                /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-report-worker --host-root "$GITHUB_WORKSPACE" prepare-dependencies FULL_BUILD=1
+            fi
+            test "$route" = route=historical
+          fi
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Check out the protected report cache writer
         if: inputs.kind == 'report'

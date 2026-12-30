@@ -160,6 +160,7 @@ jobs:
             Meta/source-tool-route/mise.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
+            Meta/lean-dependencies/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
