@@ -20,8 +20,7 @@ private def zeroReadout : Realization signature :=
 private theorem depends : ObservationalDependence signature actual := by
   intro role
   refine ⟨(),0,1,?_⟩
-  change (3*(0 : ℝ)+1) ≠ 3*(1 : ℝ)+1
-  norm_num
+  norm_num [actual, realize]
 
 private abbrev boundArena : Arena where
   signature := signature
@@ -35,11 +34,6 @@ private abbrev sharpArena : Arena where
     HasDegree 1 B ∧ B ≠ 0 ∧
     (2 : ℝ)^n * ((n : ℝ)+1) * Complex.re (Matrix.trace ((Bᴴ*B)^2)) =
       R.readout () () n * (Complex.re (Matrix.trace (Bᴴ*B)))^2
-
-private theorem trace_square_nonneg {n : ℕ} (B : RegisterMatrix n) :
-    0 ≤ Complex.re (Matrix.trace ((Bᴴ*B)^2)) := by
-  have h := ((Matrix.posSemidef_conjTranspose_mul_self B).pow 2).trace_nonneg
-  exact (Complex.nonneg_iff.mp h).1
 
 private theorem trace_second_pos {n : ℕ} (B : RegisterMatrix n) (hne : B ≠ 0) :
     0 < Complex.re (Matrix.trace (Bᴴ*B)) := by
@@ -81,10 +75,7 @@ private theorem sharp_zero_rejected : ¬ sharpArena.Law zeroReadout := by
   intro h
   obtain ⟨B,hB,hne,heq⟩ := h 0
   have ht := trace_fourth_pos B hne
-  change (2 : ℝ)^0 * ((0 : ℝ)+1) *
-      Complex.re (Matrix.trace ((Bᴴ*B)^2)) =
-      0 * (Complex.re (Matrix.trace (Bᴴ*B)))^2 at heq
-  norm_num at heq
+  norm_num [zeroReadout, realize] at heq
   linarith
 
 def boundFamily : Registration boundArena (type_of% @degree_one_fourth_moment) where
@@ -165,4 +156,5 @@ def sharpAudit : Contract.Registration.{_,_,_,0,0,0,0,0,0,0,0,0}
   familyRecord := none
   options := #[]
 
+end
 end Reg.D5.S3.Quantum.Algebra.Pauli.PauliDegreeOneMoment

@@ -18,7 +18,7 @@ internal sealed class PauliDegreeOneMomentDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Disp(All("n",Nat(),
                     All("B",Register(),Imp(Call("HasDegree",D(1),V("B")),Le(Left(),Right())))))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Expand B=aI+sum_i b_i·σ_i and let A=|a|^2, r_i=sum_k |b_ik|^2, s_i=sum_k b_ik^2, R=sum_i r_i and U=sum_i s_i. The normalized second moment is A+R. The normalized fourth moment equals A^2+4AR+2R^2+2 Re(conj(a)^2 U)+|U|^2-2 sum_i |s_i|^2. Tensor traces eliminate singleton sites, and single-site Pauli multiplication supplies the remaining local terms. The inequalities |U|≤R and |U|^2≤n sum_i |s_i|^2 reduce the estimate for n at least two to a square proportional to (nA-R)^2. The zero-site case is scalar equality. For one site, the difference 2(A+R)^2-T is the squared modulus |a^2-s|^2."))),
+                Blocks(Paragraph(Text("Expand B=aI+sum_i b_i·σ_i and let A=|a|^2, r_i=sum_k |b_ik|^2, s_i=sum_k b_ik^2, R=sum_i r_i and U=sum_i s_i. The normalized second moment is A+R. The normalized fourth moment equals A^2+4AR+2R^2+2 Re(conj(a)^2 U)+|U|^2-2 sum_i |s_i|^2. Tensor traces eliminate singleton sites, and single-site Pauli multiplication supplies the remaining local terms. The inequalities |U|≤R and |U|^2≤n sum_i |s_i|^2 reduce the estimate for n at least two to a square proportional to (nA-R)^2. The zero-site case is scalar equality. For one site, the difference 2(A+R)^2-T(B)/2 is the squared modulus |a^2-s|^2."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("pauli-degree-one-fourth-moment-sharpness"),
                 DeclarationHandle.Create(Prefix+"degree_one_fourth_moment_sharp"),
