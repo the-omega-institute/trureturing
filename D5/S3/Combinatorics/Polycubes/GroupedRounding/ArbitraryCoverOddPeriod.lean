@@ -287,16 +287,17 @@ theorem floor_gap_eventual_odd_period {k m : ℕ}
   obtain ⟨q, qPos, s, u, _, box, rowBound, upper⟩ :=
     row_cone_witness M ⟨(rows 0).val, (rows 0).property⟩
   refine ⟨q, qPos, ScoreGapPeriodicity.eventual_floor_gap_period
-    (fun n => sSup (realScores M (2*n+1) rows))
-    (fun n => (groupedBest M (2*n+1) rows).getD 0) q qPos (2*s) k ?_ ?_ ?_ ?_⟩
+    (fun n => sSup (realScores M (2 * n + 1) rows))
+    (fun n => (groupedBest M (2 * n + 1) rows).getD 0) q qPos (2 * s) k ?_ ?_ ?_ ?_⟩
   · intro n
     obtain ⟨G, hG⟩ := grid_score_exists M rows complete n
-    have feasible := grid_threshold_real M rows (2*n+1) complete G ⟨G, hG, le_rfl⟩
-    have upperR := (real_interval_scores M rows complete (2*n+1)).2
+    have feasible := grid_threshold_real M rows (2 * n + 1) complete G ⟨G, hG, le_rfl⟩
+    have upperR := (real_interval_scores M rows complete (2 * n + 1)).2
     simpa only [hG, Option.getD] using le_csSup upperR feasible
   · intro n
-    simpa only [Int.cast_mul, Int.cast_ofNat, Int.cast_natCast] using
-      real_score_upper M rows complete q qPos s upper n
+    have estimate := real_score_upper M rows complete q qPos s upper n
+    rw [mul_comm (2 : ℝ) n, mul_assoc] at estimate
+    simpa only [Int.cast_mul, Int.cast_ofNat, Int.cast_natCast] using estimate
   · intro n
     simpa only [Int.cast_mul, Int.cast_ofNat] using
       real_score_shift M rows complete n q u s box rowBound

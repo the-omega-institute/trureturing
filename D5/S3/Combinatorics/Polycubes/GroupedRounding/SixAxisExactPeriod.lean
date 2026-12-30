@@ -33,8 +33,9 @@ private theorem six_axis_grouped_eventual_period {m : ℕ}
     have upperR := (ArbitraryCoverOddPeriod.Score.real_interval_scores M rows complete (2 * n + 1)).2
     simpa only [hG, Option.getD] using le_csSup upperR feasible
   · intro n
-    simpa only [Int.cast_mul, Int.cast_ofNat, Nat.cast_ofNat] using
-      ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete 60 positive s upper n
+    have estimate := ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete 60 positive s upper n
+    rw [mul_comm (2 : ℝ) n, mul_assoc] at estimate
+    simpa only [Int.cast_mul, Int.cast_ofNat, Nat.cast_ofNat] using estimate
   · intro n
     simpa only [Int.cast_mul, Int.cast_ofNat] using
       ArbitraryCoverOddPeriod.Score.real_score_shift M rows complete n 60 u s box lower
