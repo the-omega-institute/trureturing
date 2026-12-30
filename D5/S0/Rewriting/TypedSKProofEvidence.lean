@@ -1,5 +1,5 @@
 /- GID: D5/S0/Rewriting/TypedSKProofEvidence
-   generality: G
+   generality: I
    mirror-B: D5/B/S0/Rewriting/TypedSKProofEvidence
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
