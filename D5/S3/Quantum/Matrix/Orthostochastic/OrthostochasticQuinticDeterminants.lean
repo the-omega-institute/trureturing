@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants
+/- GID: D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants
    generality: G
-   mirror-B: D5/B/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants
+   mirror-B: D5/B/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -15,7 +15,7 @@ import Mathlib.Tactic.Linarith
 noncomputable section
 set_option autoImplicit false
 open scoped Matrix
-namespace D5.S3.Quantum.Matrix.OrthostochasticQuinticDeterminants
+namespace D5.S3.Quantum.Matrix.Orthostochastic.OrthostochasticQuinticDeterminants
 
 abbrev R3 := Matrix (Fin 3) (Fin 3) ℝ
 abbrev V3 := Fin 3 → ℝ
@@ -142,4 +142,4 @@ theorem six_quintics_vanishing (R S : R3)
 #print axioms row_quintic_vanishing
 #print axioms six_quintics_vanishing
 
-end D5.S3.Quantum.Matrix.OrthostochasticQuinticDeterminants
+end D5.S3.Quantum.Matrix.Orthostochastic.OrthostochasticQuinticDeterminants

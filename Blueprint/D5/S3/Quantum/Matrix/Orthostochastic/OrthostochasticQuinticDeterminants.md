@@ -6,9 +6,9 @@ OrthostochasticQuinticDeterminants
 
 **Theorem 1.1 (Exact homogeneous determinant formula).**
 
-Lean statement: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.homogeneous_determinant`
+Lean statement: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.homogeneous_determinant`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.homogeneous_determinant` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.homogeneous_determinant` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,9 +18,9 @@ The displayed three-row polynomial is a quintic with no projective-coordinate di
 
 **Theorem 1.2 (Literal cross-product rows give a rank-two cofactor factorization).**
 
-Lean statement: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.crossed_row_factorization`
+Lean statement: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.crossed_row_factorization`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.crossed_row_factorization` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.crossed_row_factorization` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -30,9 +30,9 @@ For two complementary pairs of real three-component rows, the entrywise product 
 
 **Theorem 1.3 (Proper rotation products satisfy each row quintic).**
 
-Lean statement: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.row_quintic_vanishing`
+Lean statement: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.row_quintic_vanishing`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.row_quintic_vanishing` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.row_quintic_vanishing` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -42,9 +42,9 @@ Actual two proper rotation matrices satisfy their cofactor identities through Ma
 
 **Theorem 1.4 (All three row and three column quintics vanish on proper rotation products).**
 
-Lean statement: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.six_quintics_vanishing`
+Lean statement: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.six_quintics_vanishing`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.six_quintics_vanishing` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.six_quintics_vanishing` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -54,7 +54,7 @@ The terminal theorem treats all cyclic rows and transposed rotation products. Th
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.crossed_row_factorization`
-- Truth anchor: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.homogeneous_determinant`
-- Truth anchor: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.row_quintic_vanishing`
-- Truth anchor: `D5/S3/Quantum/Matrix/OrthostochasticQuinticDeterminants.six_quintics_vanishing`
+- Truth anchor: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.crossed_row_factorization`
+- Truth anchor: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.homogeneous_determinant`
+- Truth anchor: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.row_quintic_vanishing`
+- Truth anchor: `D5/S3/Quantum/Matrix/Orthostochastic/OrthostochasticQuinticDeterminants.six_quintics_vanishing`
