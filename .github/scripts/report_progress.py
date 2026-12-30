@@ -36,7 +36,7 @@ from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching,
-    shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
+    validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
@@ -60,13 +60,14 @@ ACTIVE_PROGRESS = ContextVar("report_worker_progress", default=None)
 
 
 def shard_row(mathlib, mathlib_version, targets, name, members, *, kind=None, compiler_key=None):
-    if kind == "report" and (runtime := os.environ.get("TRURETURING_REPORT_ROW")):
-        request = [mathlib, compiler_key, [(n, targets[n]["key"]) for n in members]]
-        row = _archive_checks(runtime)("report-row", request)
-        if not isinstance(row, dict) or row.get("artifact_kind") != "report":
-            raise ValueError("invalid report group or Actions key")
-        return row
-    return legacy_shard_row(mathlib, mathlib_version, targets, name, members, kind=kind, compiler_key=compiler_key)
+    if kind != "report":
+        raise ValueError("expected a report shard")
+    request = [mathlib, compiler_key, [(n, targets[n]["key"]) for n in members]]
+    runtime = os.environ.get("TRURETURING_REPORT_ROW") or _standalone_facts_reader()
+    row = _archive_checks(runtime)("report-row", request)
+    if not isinstance(row, dict) or row.get("artifact_kind") != "report":
+        raise ValueError("invalid report group or Actions key")
+    return row
 
 
 def report_keys(targets):
@@ -91,13 +92,10 @@ def publication_mathlib(root):
 
 def publication_matches(root, source, plan, *, lane=None):
     bounds = None if lane is None else [lane, len(plan["lanes"])]
-    if runtime := os.environ.get("TRURETURING_REPORT_PUBLICATION"):
-        request = [str(root), source, plan.get("mathlib"), plan.get("mathlib_version"), bounds]
-        result = _archive_checks(runtime)("report-publication", request)
-        return isinstance(result, str) and result == source
-    # Historic publishers predate the native checkout and manifest reader.
-    return (checkout(root) == source and publication_mathlib(root) == (plan.get("mathlib"), plan.get("mathlib_version"))
-            and (lane is None or 0 <= lane < len(plan["lanes"])))
+    request = [str(root), source, plan.get("mathlib"), plan.get("mathlib_version"), bounds]
+    runtime = os.environ.get("TRURETURING_REPORT_PUBLICATION") or _standalone_facts_reader()
+    result = _archive_checks(runtime)("report-publication", request)
+    return isinstance(result, str) and result == source
 
 
 def check_inputs(root, source, compiler_plan, *, inventory=None):
@@ -1373,27 +1371,15 @@ class ReportProgress:
 
 
 def check_wave(layout, lanes, canonical):
-    if runtime := os.environ.get("TRURETURING_REPORT_WAVE"):
-        known = [n for group in layout["groups"].values() for n in group["members"]]
-        assignments = [[scope["modules"], scope["owners"]] for scope in lanes]
-        result = _archive_checks(runtime)("report-wave", [canonical, known, assignments])
-        if result == "admit":
-            return
-        if result == "layout":
-            raise ValueError("invalid report wave layout")
-        raise ValueError("invalid or overlapping report wave assignment")
-    # Publishers through .42 do not expose the worker admission command.
-    if not canonical or len(lanes) > 64:
+    known = [n for group in layout["groups"].values() for n in group["members"]]
+    assignments = [[scope["modules"], scope["owners"]] for scope in lanes]
+    runtime = os.environ.get("TRURETURING_REPORT_WAVE") or _standalone_facts_reader()
+    result = _archive_checks(runtime)("report-wave", [canonical, known, assignments])
+    if result == "admit":
+        return
+    if result == "layout":
         raise ValueError("invalid report wave layout")
-    known = {n for group in layout["groups"].values() for n in group["members"]}
-    assigned, owners = set(), set()
-    for scope in lanes:
-        names, packs = scope["modules"], scope["owners"]
-        if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
-                or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
-            raise ValueError("invalid or overlapping report wave assignment")
-        assigned.update(names)
-        owners.update(packs)
+    raise ValueError("invalid or overlapping report wave assignment")
 
 
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):

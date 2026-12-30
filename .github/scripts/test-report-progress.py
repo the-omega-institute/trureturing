@@ -275,25 +275,43 @@ class ProgressTest(unittest.TestCase):
                              mathlib_version=self.mathlib_version, targets=compiler,
                              shards={n: shard_row(self.mathlib, self.mathlib_version, compiler, n, [n],
                                                   kind="compiler") for n in compiler})
-        self.enterContext(patch.object(progress, "checkout", return_value=self.source))
-        self.enterContext(patch.object(progress, "publication_mathlib",
-                                      return_value=(self.mathlib, self.mathlib_version)))
         self.enterContext(patch.object(progress, "checkout_targets", return_value=(self.modules, self.targets)))
         fingerprint = partial(shard_fingerprint, kind="report")
         self.enterContext(patch.object(progress, "report_fingerprint", fingerprint))
         self.enterContext(patch("restore_report_progress.report_fingerprint", fingerprint))
         self.enterContext(patch.object(progress, "publisher"))
         self.enterContext(patch("lean_module_remote.publisher"))
-        runtime = "/publisher/lanes"
+        runtime = "/publisher/facts"
         self.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_LANES=runtime,
-                                     TRURETURING_REPORT_OWNER_LANES=runtime))
-        archive_reader(self, progress, pinned=runtime).side_effect = self.lane_reply
+                                     TRURETURING_REPORT_OWNER_LANES=runtime, TRURETURING_REPORT_WAVE=runtime,
+                                     TRURETURING_REPORT_PUBLICATION=runtime, TRURETURING_REPORT_ROW=runtime))
+        archive_reader(self, progress, pinned=runtime).side_effect = self.publisher_reply
         self.remote = self.make_remote(kind="report")
 
-    def lane_reply(self, operation, request):
+    def publisher_reply(self, operation, request):
+        if operation == "report-row":
+            mathlib, key, pairs = request
+            self.assertEqual(mathlib, self.mathlib)
+            first = "1938c382f3a515b91639dbd23416b53c24e130c37cc2c938dfa0402e1f29a034"
+            second = "8640f9a212135e5a28f20fd2f34a8c7cb6049c385839827bf1c41ac3fca0c689"
+            both = "4fa3d06a58892c5afa378053e0aa783cea333b9012e24e53dd25b1b0534b06a5"
+            asset, members, fingerprint = {
+                "v1.2.3-D5.A.tar.gz": ("v1.2.3-D5.A.tar.gz-report", ["D5.A"], first),
+                "v1.2.3-D5.B.tar.gz": ("v1.2.3-D5.B.tar.gz-report", ["D5.B"], second),
+                "v1.2.3-D5.A.part1.tar.gz": ("v1.2.3-D5.A.part1.tar.gz-report", ["D5.A"], first),
+                "v1.2.3-D5.tar.gz": ("v1.2.3-D5.tar.gz-report", ["D5.A", "D5.B"], both),
+                self.mathlib + "-D5.A.tar.gz": (self.mathlib + "-D5.A.tar.gz-report", ["D5.A"], first),
+                self.mathlib + "-D5.A": (self.mathlib + "-D5.A-report", ["D5.A"], first),
+            }[key]
+            self.assertCountEqual(pairs, [[n, self.targets[n]["key"]] for n in members])
+            return dict(members=members, asset=asset, key=asset, fingerprint=fingerprint, artifact_kind="report")
+        publication = [str(self.root), self.source, self.mathlib, self.mathlib_version]
         weights = {"D5.A": 1, "D5.B": 1}
         a, b = "D5.A-early-1", "D5.B-early-1"
         for command, inputs, reply in (
+            ("report-publication", [*publication, None], self.source),
+            ("report-publication", [*publication, [0, 1]], self.source),
+            ("report-wave", [True, ["D5.A", "D5.B"], [[["D5.A", "D5.B"], []]]], "admit"),
             ("report-owner-lanes", [1, weights], [["D5.A", "D5.B"]]),
             ("report-owner-lanes", [2, weights], [["D5.A"], ["D5.B"]]),
             ("report-owner-lanes", [1, {"combined": 2}], [["combined"]]),
@@ -507,18 +525,20 @@ class ProgressTest(unittest.TestCase):
         batch = dict(parent=parent, layout=layout, lanes=[{}])
         args = (self.root, batch, self.compiler, self.source, parent, 0, self.remote)
         with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
-              patch.object(progress, "_archive_checks") as reader, patch.object(reuse, "check_tag") as remote,
+              patch.object(reuse, "check_tag") as remote,
               patch.object(progress, "checkout", side_effect=AssertionError),
               patch.object(progress, "publication_mathlib", side_effect=AssertionError)):
-            reader.return_value.return_value = None
+            reader = archive_reader(self, progress, pinned="/pinned/reader")
+            reader.return_value = None
             with self.assertRaisesRegex(ValueError, "protected assignment"):
                 reuse.worker_inputs(*args)
-            reader.return_value.assert_called_once_with("report-publication", [
+            reader.assert_called_once_with("report-publication", [
                 str(self.root), self.source, self.mathlib, self.mathlib_version, [0, 1]])
-            reader.return_value.return_value = self.source
+            reader.return_value = self.source
             batch["lanes"] *= 65
             with self.assertRaisesRegex(ValueError, "protected assignment"):
                 reuse.worker_inputs(*args)
+            reader.assert_called_once()
             remote.assert_not_called()
 
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
@@ -785,8 +805,12 @@ class ProgressTest(unittest.TestCase):
 
     def test_prepare_cli_writes_the_report_plan_and_include_matrix(self):
         inputs = {"D5.A": ["D5.A"], "D5.B": ["D5.B", "Reg.Claim"]}
-        reader_commands(self, ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
+        publication = ("report-publication", [str(self.root), self.source, self.mathlib, self.mathlib_version, None],
+                       self.source)
+        reader_commands(self, publication,
+                        ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
                         ("report-ready-wave", [2, 4, inputs, [], [], [], [], {}, [], [], {}], []),
+                        publication,
                         ("report-lanes", [["D5.A", "D5.B"], [["D5.A"], ["D5.B"]]], "admit"))
         compiler_path = self.root / "compiler-plan-v2.json"
         plan_path = self.root / "report-plan.json"
@@ -1779,7 +1803,9 @@ class ProgressTest(unittest.TestCase):
 
     def test_previous_reports_wait_for_a_compiler_unit_or_physical_owner(self):
         inputs = {"D5.A": ["D5.A"], "D5.B": ["D5.B", "Reg.Claim"]}
-        reader_commands(self, ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
+        reader_commands(self, ("report-publication", [str(self.root), self.source, self.mathlib,
+                                                       self.mathlib_version, None], self.source),
+                        ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
                         ("report-ready-wave", [64, 4, inputs, [], [], [], [], {}, [], [], {}], []))
         compiler = self.make_remote(kind="compiler")
         old = dict(self.compiler, kind="report", compiler_version=self.compiler["version"])
@@ -2072,33 +2098,70 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
+    def test_standalone_publisher_uses_controller_facts_for_historical_inputs(self):
+        names = ["D5.B", "D5.A"]
+        layout = {"groups": {"g": {"members": names}}}
+        lanes = [dict(modules=["D5.A"], owners=["g"]), dict(modules=["D5.B"], owners=[])]
+        key = self.mathlib + "-D5"
+        request = [self.mathlib, key, [["D5.B", "2" * 64], ["D5.A", "1" * 64]]]
+        row = dict(members=["D5.A", "D5.B"], artifact_kind="report", key=key + "-report", asset=key + "-report",
+                   fingerprint="4fa3d06a58892c5afa378053e0aa783cea333b9012e24e53dd25b1b0534b06a5")
+        reader_commands(self, ("report-wave", [True, names, [[["D5.A"], ["g"]], [["D5.B"], []]]], "admit"),
+                        ("report-row", request, row), ("report-row", request, None),
+                        ("report-row", request, {"artifact_kind": "compiler"}),
+                        ("report-publication", [str(self.root), self.source, self.mathlib,
+                                                self.mathlib_version, [1, 2]], "f" * 40))
+        with patch.dict(progress.os.environ, TRURETURING_REPORT_ARCHIVE="/source/reader",
+                        TRURETURING_REPORT_WORKER_RUNTIME="/source/worker"):
+            progress.check_wave(layout, lanes, True)
+            args = self.mathlib, self.mathlib_version, self.targets, "D5", names
+            self.assertEqual(progress.shard_row(*args, kind="report", compiler_key=key), row)
+            for reason in ("null", "wrong kind"):
+                with (self.subTest(reason=reason),
+                      self.assertRaisesRegex(ValueError, "invalid report group or Actions key")):
+                    progress.shard_row(*args, kind="report", compiler_key=key)
+            plan = dict(self.compiler, lanes=lanes)
+            self.assertFalse(progress.publication_matches(self.root, self.source, plan, lane=1))
+
+    def test_report_row_uses_its_own_binding_and_propagates_reader_failure(self):
+        with patch.dict(progress.os.environ, TRURETURING_REPORT_ROW="/pinned/row"):
+            reader = archive_reader(self, progress, pinned="/pinned/row")
+            reader.side_effect = BrokenPipeError()
+            args = self.mathlib, self.mathlib_version, self.targets, "D5.A", ["D5.A"]
+            with self.assertRaisesRegex(ValueError, "expected a report shard"):
+                progress.shard_row(*args, kind="compiler")
+            with self.assertRaises(BrokenPipeError):
+                progress.shard_row(*args, kind="report", compiler_key="v1.2.3-D5.A.tar.gz")
+            reader.assert_called_once_with("report-row", [self.mathlib, "v1.2.3-D5.A.tar.gz", [["D5.A", "1" * 64]]])
+
     def test_worker_requires_admission_for_the_entire_wave_before_lane_work(self):
         layout = dict(layout_kind="compiler-owners", groups={"x": dict(members={"A": 1, "B": 2})})
         lanes = [dict(modules=["A"], owners=["x"]), dict(modules=["B"], owners=[])]
         with (patch.dict(progress.os.environ, TRURETURING_REPORT_WAVE="/pinned/reader"),
-              patch.object(progress, "_archive_checks") as reader,
               patch.object(progress, "run_lane", return_value="complete") as run):
+            reader = archive_reader(self, progress, pinned="/pinned/reader")
             for result in ("layout", "conflict", None, True):
-                reader.return_value.return_value = result
-                with self.subTest(result=result), self.assertRaises(ValueError):
+                reader.return_value = result
+                error = "invalid report wave layout" if result == "layout" else "overlapping report wave assignment"
+                with self.subTest(result=result), self.assertRaisesRegex(ValueError, error):
                     progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
             run.assert_not_called()
-            reader.return_value.return_value = "admit"
+            reader.return_value = "admit"
             progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
-            reader.return_value.assert_called_with("report-wave", [True, ["A", "B"], [[["A"], ["x"]], [["B"], []]]])
+            reader.assert_called_with("report-wave", [True, ["A", "B"], [[["A"], ["x"]], [["B"], []]]])
             run.assert_called_once()
 
     def test_publication_reader_checks_compiler_and_final_lane_before_work(self):
         plan = dict(self.compiler, kind="report", version=self.compiler["version"] + "-report", lanes=[[]])
         with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
-              patch.object(progress, "_archive_checks") as reader,
               patch.object(progress, "publish_final_lane", return_value={}) as publish):
-            reader.return_value.side_effect = [self.source, self.source, None, None]
+            reader = archive_reader(self, progress, pinned="/pinned/reader")
+            reader.side_effect = [self.source, self.source, None, None]
             progress.check_inputs(self.root, self.source, self.compiler)
             common = [str(self.root), self.source, self.mathlib, self.mathlib_version]
-            reader.return_value.assert_called_once_with("report-publication", [*common, None])
+            reader.assert_called_once_with("report-publication", [*common, None])
             progress.cache_final_lane(self.root, plan, 0)
-            reader.return_value.assert_called_with("report-publication", [*common, [0, 1]])
+            reader.assert_called_with("report-publication", [*common, [0, 1]])
             with self.assertRaises(ValueError):
                 progress.check_inputs(self.root, self.source, self.compiler)
             with self.assertRaises(ValueError):
@@ -2622,7 +2685,8 @@ class ProgressTest(unittest.TestCase):
 
 
 def reader_commands(test, *exchanges):
-    test.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_READY_WAVE="",
+    test.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_READY_WAVE="", TRURETURING_REPORT_WAVE="",
+                                 TRURETURING_REPORT_PUBLICATION="", TRURETURING_REPORT_ROW="",
                                  TRURETURING_REPORT_OWNER_LANES="", TRURETURING_REPORT_LANES="",
                                  TRURETURING_REPORT_ARCHIVE="", LEAN_REPORT_SHARDS_PER_BATCH="4"))
     pending = iter(exchanges)
