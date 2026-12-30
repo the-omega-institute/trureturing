@@ -54,7 +54,6 @@ REUSE_CHECKPOINT = "local-report-reuse.json"
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
-REPORTS_PER_GROUP = 16
 REPORTS_PER_BUILD = 64
 POLL_SECONDS = 30
 ACTIVE_PROGRESS = ContextVar("report_worker_progress", default=None)
@@ -114,74 +113,6 @@ def check_inputs(root, source, compiler_plan, *, inventory=None):
     if actual != expected:
         raise ValueError("compiler target inputs differ from the report checkout")
     return modules, targets
-
-
-def compiler_prerequisites(plan):
-    """Identify inputs that become available together in the physical checkpoint reader."""
-    dag = plan.get("compiler_dag", {})
-    targets = plan["targets"]
-    masks = {}
-    if dag.get("coherent"):
-        units = dag["units"]
-        # select_receipts requires every member of the unit, including across
-        # physical splits, and a compatible receipt for every predecessor.
-        unit_masks = {}
-        for i, unit in enumerate(TopologicalSorter({k: u["deps"] for k, u in units.items()}).static_order()):
-            mask = 1 << i
-            for dep in units[unit]["deps"]:
-                mask |= unit_masks[dep]
-            unit_masks[unit] = mask
-            masks.update(dict.fromkeys(units[unit]["members"], mask))
-    else:
-        # An unfinished legacy shard can split during publication. Only
-        # inherited members have a common, already available readiness state.
-        warm = {n for row in plan["inherited"].values() for n in row["members"]}
-        masks = {name: 1 << i for i, name in enumerate(sorted(targets.keys() - warm))}
-    graph = {name: row["deps"] for name, row in targets.items()}
-    for name in TopologicalSorter(graph).static_order():
-        mask = masks.get(name, 0)
-        for dep in graph[name]:
-            mask |= masks[dep]
-        masks[name] = mask
-    return masks
-
-
-def make_layout(compiler_plan, targets, workers):
-    if not 1 <= workers <= 256:
-        raise ValueError("worker count must be within the Actions matrix limit")
-    keys = report_keys(targets)
-    masks = compiler_prerequisites(compiler_plan)
-    by_shard = defaultdict(list)
-    owners = {n: s for s, row in compiler_plan["shards"].items() for n in row["members"]}
-    for name in sorted(keys):
-        owner = compiler_plan["targets"][name]["shard"]
-        if owners.get(name) != owner:
-            raise ValueError("compiler shard disagrees with its target: " + name)
-        mask = 0
-        for dependency in targets[name]["report_inputs"]:
-            mask |= masks[dependency]
-        by_shard[owner, mask].append(name)
-
-    groups = {}
-    positions = defaultdict(int)
-    # Allocate short, independent frontiers first. The first member gives a
-    # stable tie-breaker across deserializations of the compiler DAG.
-    for (owner, _), names in sorted(by_shard.items(), key=lambda pair: (pair[0][1].bit_count(), pair[1][0])):
-        for members in batched(names, REPORTS_PER_GROUP):
-            fingerprint = report_fingerprint(compiler_plan["mathlib"], targets, members)
-            positions[owner] += 1
-            name = f"{owner}-early-{positions[owner]}"
-            groups[name] = {"members": {n: keys[n] for n in sorted(members)}, "fingerprint": fingerprint,
-                            "asset": f"early-report-{fingerprint}.tar.gz"}
-
-    lanes = [[] for _ in range(min(len(groups), workers))]
-    loads = [0] * len(lanes)
-    for name, row in groups.items():
-        lane = min(range(len(lanes)), key=loads.__getitem__)
-        lanes[lane].append(name)
-        loads[lane] += len(row["members"])
-    return {"schema": SCHEMA_PROGRESS, "source": compiler_plan["source"], "mathlib": compiler_plan["mathlib"],
-            "compiler_plan_digest": digest(compiler_plan), "groups": groups, "lanes": lanes}
 
 
 def owner_layout(compiler_plan, targets, workers):

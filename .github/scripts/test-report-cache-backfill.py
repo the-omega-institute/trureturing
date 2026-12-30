@@ -844,9 +844,9 @@ class MigrationTests(unittest.TestCase):
         fixture.setUp()
         self.f = fixture
         self.plan = fixture.compiler
-        self.layout = job.progress.make_layout(self.plan, fixture.targets, 1)
         self.plan["compiler_dag"] = {"coherent": True}
-        self.layout.update(compiler_plan_digest=job.progress.digest(self.plan), compiler_parent={"run": 123, "attempt": 2})
+        self.layout = fixture.legacy_snapshot(1)
+        self.layout["compiler_parent"] = {"run": 123, "attempt": 2}
         compiler = job.progress.Remote(fixture.root, deadline=job.progress.time.monotonic() + 60)
         compiler.http.token = "test-token"
         self.enterContext(patch.object(job.progress, "Remote", return_value=compiler))

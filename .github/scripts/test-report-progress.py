@@ -348,6 +348,18 @@ class ProgressTest(unittest.TestCase):
     def prepare(self, workers):
         return progress.prepare(self.root, self.source, self.compiler, workers, self.remote, 123, 2)
 
+    def legacy_snapshot(self, workers):
+        def group(name):
+            fingerprint = shard_fingerprint(self.mathlib, self.targets, [name], kind="report")
+            return dict(members={name: self.targets[name]["key"]}, fingerprint=fingerprint,
+                        asset=f"early-report-{fingerprint}.tar.gz")
+
+        first, second = "D5.A-early-1", "D5.B-early-1"
+        return dict(schema="report-progress-v1", source=self.source, mathlib=self.mathlib,
+                    compiler_plan_digest=progress.digest(self.compiler),
+                    groups={first: group("D5.A"), second: group("D5.B")},
+                    lanes={1: [[first, second]], 2: [[first], [second]]}[workers])
+
     def test_rejected_signature_gets_a_fresh_redirect_and_preserves_the_range(self):
         http = checkpoints.ReportCompilerInputs(self.root).http
         expired = "https://release-assets.githubusercontent.com/expired"
@@ -573,14 +585,13 @@ class ProgressTest(unittest.TestCase):
 
     def test_new_compiler_attempt_with_changed_units_and_seeds_reuses_the_durable_groups(self):
         original = self.prepare(2)
-        # An attempt at the same source can recover all compiler inputs and
-        # have a new physical layout. A new report planner would make one group.
+        # A fresh owner layout would combine both reports in the recovered shard.
         self.compiler["shards"] = {"combined": {"members": list(self.targets)}}
         for row in self.compiler["targets"].values():
             row["shard"] = "combined"
         self.compiler["compiler_dag"] = dict(coherent=True, units={}, seeds={
             "owners": {n: "recovered" for n in self.targets}, "rows": {"recovered": {"asset": "completed.tar.gz"}}})
-        self.assertEqual(len(progress.make_layout(self.compiler, self.targets, 2)["groups"]), 1)
+        self.assertEqual(progress.owner_layout(self.compiler, self.targets, 2)["groups"].keys(), {"combined"})
         resumed = progress.prepare(self.root, self.source, self.compiler, 2, self.remote, 123, 3)
         self.assertEqual(resumed, original)
         self.assertEqual(self.service.uploads, 1)
@@ -589,8 +600,9 @@ class ProgressTest(unittest.TestCase):
             self.prepare(2)
 
     def test_saved_layout_must_cover_all_exact_report_inputs_once(self):
-        layout = progress.make_layout(self.compiler, self.targets, 2)
+        layout = self.legacy_snapshot(2)
         layout["compiler_parent"] = {"run": 123, "attempt": 2}
+        progress.check_layout(layout, self.compiler, self.targets)
         first, second = layout["groups"]
         cases = [
             (dict(lanes=[[first, first]]), "every group exactly once"),
@@ -1073,7 +1085,7 @@ class ProgressTest(unittest.TestCase):
     def test_source_layout_payloads_are_read_once_per_digest_even_after_catalog_expiry(self):
         start = progress.time.monotonic()
         version = self.remote.version(self.source)
-        legacy = progress.make_layout(self.compiler, self.targets, 2)
+        legacy = self.legacy_snapshot(2)
         with patch.object(progress.time, "monotonic", return_value=start):
             self.prepare(2)
         self.remote.save_publication_layout(version, legacy, progress.LAYOUT)
@@ -1712,7 +1724,7 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(row["sha256"], hashlib.sha256(self.service.files[version, row["asset"]]).hexdigest())
 
     def legacy_layout(self, workers):
-        layout = progress.make_layout(self.compiler, self.targets, workers)
+        layout = self.legacy_snapshot(workers)
         layout["compiler_parent"] = {"run": 123, "attempt": 2}
         version = self.remote.version(self.source)
         self.remote.catalog(version, create=True)
@@ -1798,27 +1810,6 @@ class ProgressTest(unittest.TestCase):
         compiler.published.assert_not_called()
         self.assertIn("D5.B-early-1: 2 missing compiler prerequisites including D5.B, Reg.Claim",
                       output.getvalue())
-
-    def test_same_shard_diamond_splits_independent_units_and_registry_dependencies(self):
-        graph = {"Left": [], "AlsoLeft": [], "LeftRegistered": [], "Right": [], "Join": ["Left", "Right"],
-                 "Registry": [], "Indirect": ["Registry"]}
-        targets = {n: dict(key=progress.digest(n), deps=deps, shard="All") for n, deps in graph.items()}
-        reports = {n: dict(row, report_inputs=[n]) for n, row in targets.items()
-                   if n not in ("Registry", "Indirect")}
-        reports["LeftRegistered"]["report_inputs"].append("Indirect")
-        units = {
-            "l": dict(members=["Left", "AlsoLeft", "LeftRegistered"], deps=[]),
-            "r": dict(members=["Right"], deps=[]), "reg": dict(members=["Registry"], deps=[]),
-            "both": dict(members=["Join"], deps=["l", "r"]),
-        }
-        plan = dict(self.compiler, targets=targets, shards={"All": {"members": list(targets)}},
-                    compiler_dag=dict(coherent=True, units=units))
-        layout = progress.make_layout(plan, {**targets, **reports}, 2)
-        groups = [set(row["members"]) for row in layout["groups"].values()]
-        self.assertCountEqual(groups, [{"Left", "AlsoLeft"}, {"Right"}, {"Join"}, {"LeftRegistered"}])
-        lanes = {n: i for i, groups in enumerate(layout["lanes"])
-                 for group in groups for n in layout["groups"][group]["members"]}
-        self.assertNotEqual(lanes["Left"], lanes["Right"])
 
     def test_retry_rechecks_archives_before_skipping_already_uploaded_groups(self):
         layout = self.legacy_layout(2)
