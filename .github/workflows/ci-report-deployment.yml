@@ -38,10 +38,6 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/report-publisher-facts/mise.toml
-            /.github/scripts/report-deployment.py
-            /.github/scripts/report_coordinator.py
-            /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_progress_stats.py
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
@@ -76,12 +72,7 @@ jobs:
         run: |
           runtime=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)
           test -x "$runtime"
-          export TRURETURING_REPORT_SESSION="$runtime"
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            python3 -B .github/scripts/report-deployment.py --active
-          else
-            python3 -B .github/scripts/report-deployment.py --run "$REPORT_RUN" --attempt "$REPORT_ATTEMPT"
-          fi
+          "$runtime" report-deployment
       - name: Save newly observed physical report members
         if: github.event_name == 'schedule' && env.REPORT_OBSERVER_UPDATED == 'true'
         continue-on-error: true

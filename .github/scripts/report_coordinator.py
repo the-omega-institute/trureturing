@@ -126,7 +126,7 @@ def _quota_observation(delay):
     return None
 
 
-def retry_observation(operation, *args, rate_limits_only=False, **options):
+def retry_observation(operation, *args, **options):
     delay = 60
     transient_attempt = 0
     while True:
@@ -134,18 +134,16 @@ def retry_observation(operation, *args, rate_limits_only=False, **options):
             return operation(*args, **options)
         except (RuntimeError, subprocess.CalledProcessError) as error:
             try:
-                mode = "reconcile" if rate_limits_only else "read"
                 stderr = getattr(error, "stderr", "")
-                diagnostic = (stderr or "") if rate_limits_only else str(stderr)
-                match _observation([mode, str(error), diagnostic, transient_attempt]):
+                match _observation(["read", str(error), str(stderr), transient_attempt]):
                     case "quota":
                         if timing := _quota_observation(delay):
                             wait, delay = timing
                             print(f"GitHub rate limit during {operation.__name__}. Resuming in {wait}s.", flush=True)
                             time.sleep(wait)
                             continue
-                    case ["transient", wait] if (not rate_limits_only and transient_attempt < 5
-                                                  and type(wait) is int and wait in (5, 10, 20, 40, 80)):
+                    case ["transient", wait] if (transient_attempt < 5
+                                                 and type(wait) is int and wait in (5, 10, 20, 40, 80)):
                         transient_attempt += 1
                         print(f"GitHub read interrupted during {operation.__name__}. Retrying in {wait}s.", flush=True)
                         time.sleep(wait)
