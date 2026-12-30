@@ -5,33 +5,37 @@
    anchors: []
    utility: none
    digest: Binary minor bounds clear the coordinates and objective of signed score systems. -/
+module
+
+public import Mathlib.Data.Nat.Sqrt
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Data.Real.Basic
 import D5.S3.Arith.AbsoluteValues.Heights.Hadamard
-import Mathlib.Data.Nat.Sqrt
-import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Tactic
 
 /-! Dimension bounds for denominators of signed integer linear systems. -/
 
 namespace D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
 
-open Matrix Finset Set
-open scoped Matrix Nat
+open _root_.Matrix Finset Set
+open scoped _root_.Matrix Nat
 
-def divisorLcm (N : ℕ) : ℕ :=
+@[expose] public def divisorLcm (N : ℕ) : ℕ :=
   (Finset.range N).lcm (fun i => i + 1)
 
-theorem divisor_lcm_pos (N : ℕ) : 0 < divisorLcm N := by
+public theorem divisor_lcm_pos (N : ℕ) : 0 < divisorLcm N := by
   apply Nat.pos_of_ne_zero
   exact Finset.lcm_ne_zero_iff.mpr (by simp)
 
-theorem dvd_divisor_lcm {d N : ℕ} (pos : 0 < d) (le : d ≤ N) :
+public theorem dvd_divisor_lcm {d N : ℕ} (pos : 0 < d) (le : d ≤ N) :
     d ∣ divisorLcm N := by
   have mem : d - 1 ∈ Finset.range N := Finset.mem_range.mpr (by omega)
   have d' : d - 1 + 1 = d := by omega
   obtain ⟨multiple, eq⟩ := Finset.dvd_lcm (f := fun i : ℕ => i + 1) mem
   exact ⟨multiple, by simpa only [divisorLcm, d'] using eq⟩
 
-def binaryMinorBound (d : ℕ) : ℕ :=
+@[expose] public def binaryMinorBound (d : ℕ) : ℕ :=
   Nat.sqrt ((d + 1) ^ (d + 1)) / 2 ^ d
 
 private theorem binary_det_natAbs_le {n : Type*} [Fintype n] [DecidableEq n]
@@ -95,7 +99,7 @@ private theorem binary_det_natAbs_le {n : Type*} [Fintype n] [DecidableEq n]
 
 
 
-def dimensionDenominatorBound (k : ℕ) : ℕ :=
+@[expose] public def dimensionDenominatorBound (k : ℕ) : ℕ :=
   (Finset.range (k + 1)).sup binaryMinorBound
 
 private theorem minor_lcm_clears {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
@@ -155,8 +159,8 @@ private theorem minor_lcm_clears {m n : Type*} [Fintype m] [Fintype n] [Decidabl
   rw [scaled, Int.cast_mul, mul_right_comm, coordinate]
 
 
-theorem signed_score_rows_lcm_clears {ι J : Type*} [Fintype ι] [Fintype J]
-    [DecidableEq J] (A : Matrix ι J ℤ) (ref : ι)
+public theorem signed_score_rows_lcm_clears {ι J : Type*} [Finite ι] [Fintype J]
+    (A : Matrix ι J ℤ) (ref : ι)
     (sign : ∀ i j, A i j = 1 ∨ A i j = -1) (b : ι → ℤ)
     (parity : ∀ i, ∃ c : ℤ, b ref - b i = 2 * c)
     (x : J → ℝ) (objective : ℝ)
@@ -165,6 +169,7 @@ theorem signed_score_rows_lcm_clears {ι J : Type*} [Fintype ι] [Fintype J]
     ∃ z : J → ℤ, (∀ j, (divisorLcm (binaryMinorBound (Fintype.card J)) : ℝ) * x j = z j) ∧
       ∃ t : ℤ, (divisorLcm (binaryMinorBound (Fintype.card J)) : ℝ) * objective = t := by
   classical
+  letI := Fintype.ofFinite ι
   choose c hc using parity
   let B : Matrix ι J ℤ := fun i j => if A i j = A ref j then 0 else 1
   let cst := Int.castRingHom ℝ
