@@ -326,4 +326,46 @@ theorem adaptive_iff_preset_and_unary
   exact ⟨⟨fun h => unary_fix (adapt_unary h), fix_adapt⟩,
     ⟨fun h => adapt_unary (fix_adapt h), unary_fix⟩⟩
 
+
+/-! The silent boundary is intentionally separated from the nonsilent theorem
+above. When every table entry is the blank label, no history distinction is
+present at all, so the zero-query tree is already an exact identification
+experiment. This is a quantitative depth-zero statement, not an assertion
+about the non-silent depth optimum. -/
+theorem silent_adaptive_preset_depth_zero
+    (w : Word) (A : ℕ → Y) (blank : Y)
+    (hblank : ∀ n, A n = blank) :
+    Adaptive w A blank ∧ Preset w A blank ∧
+      ∃ T : AdaptiveTest.Tree Y,
+        AdaptiveTest.Identifies w A blank T ∧
+          ∀ u : Word, (AdaptiveTest.run w A blank T u).length = 0 := by
+  have hnat : ∀ u : Word, desiredNat w A blank u = blank := by
+    intro u
+    unfold desiredNat
+    split
+    · exact hblank _
+    · rfl
+  have htrace : ∀ u v : Word,
+      desiredTraceNat w A blank u = desiredTraceNat w A blank v := by
+    intro u v
+    funext x
+    induction x generalizing u v with
+    | nil => rfl
+    | cons b x ih =>
+        simp only [desiredTraceNat, hnat]
+        congr 1
+        exact ih _ _
+  have hstop : AdaptiveTest.Identifies w A blank AdaptiveTest.Tree.stop := by
+    intro u v _
+    exact funext (fun x => by simp [htrace u v])
+  have hrun : ∀ u : Word,
+      (AdaptiveTest.run w A blank AdaptiveTest.Tree.stop u).length = 0 := by
+    intro u
+    rfl
+  refine ⟨?_, ?_, ⟨AdaptiveTest.Tree.stop, hstop, hrun⟩⟩
+  · exact ⟨AdaptiveTest.Tree.stop, hstop, 0, fun u => by simp [hrun u]⟩
+  · refine ⟨[], ?_⟩
+    intro u v _
+    exact htrace u v
+
 end D5.S0.Automata.ReporterIdentification

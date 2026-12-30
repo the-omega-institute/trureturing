@@ -1,17 +1,17 @@
-# Source 310444e32baa90337cdf8fe900d5c562dd721826
+# Source 1dd1368b5113f7c990177e7be35c3371b225f10b
 [tools."http:trureturing-compiled-judge-runtime"]
-version = "0.1.0-alpha.66.pr.839.from.427"
+version = "0.1.0-alpha.1.pr.1114"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.66.pr.839.from.427/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
-checksum = "sha256:782ac9109fcc25062b0339db366e1959a6bdfe688d1213ef27d85a0e52ab56b9"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-runtime-v0.1.0-alpha.1.pr.1114/lake-linux-aarch64.tar.gz"
+checksum = "sha256:a73e134fdb98cefc1eb186148229b9dac360987c8bbaf3797a8cc1b5e09b9261"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.66.pr.839.from.427/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
-checksum = "sha256:4dde4549a599be68903af1c0218d83f46a470b07a8e5496e78a67768c996e990"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-runtime-v0.1.0-alpha.1.pr.1114/lake-linux-x86_64.tar.gz"
+checksum = "sha256:f2dfd283e42a79032162686ce586df2693b157ebb8610c37729efa3189569c8c"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.66.pr.839.from.427/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
-checksum = "sha256:d64f9c092a6a6ed743ed64a643bba747d6b9a81b65c97b998b3807c0e7906e57"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-runtime-v0.1.0-alpha.1.pr.1114/lake-macos-aarch64.tar.gz"
+checksum = "sha256:59ce5767a7de563a019ca1615bef4755d907d7c1c730b20d40c7ead8d641ee94"
