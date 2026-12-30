@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Polycubes/GroupedRounding/SharpOddPhysicalC
 
 *Commentary.*
 
-Let k be odd and at least seven. For a reachable wall-free rectangle at distance at least k, take a complete listing of an exact cover. One occupied membership pattern must vary. Every other occupied pattern may change at most twice. Compare the floored timing errors at odd radii r and r + 4 whenever both least attainable ticks exist. The least natural cutoff valid for all such comparisons is twice k minus eight. At nine axes it is ten.
+Let k count the bilateral axes and be odd and at least seven. For a reachable wall-free rectangle at distance at least k, take a complete listing of an exact cover. One occupied membership pattern must vary. Every other occupied pattern may change at most twice. Compare the floored timing errors at each odd r at or above the cutoff c and at r + 4, using the least attainable ticks at widths r + 1 and r + 5 whenever both exist. The least natural cutoff valid for all such comparisons is twice k minus eight. At nine axes it is ten.
 
 Reduce to inclusion-minimal rows and group the row pairs by membership in the exceptional pattern. Each of the real bounds and each of the two grid layers uses four affine terms with common slopes determined by ordinary-axis overlaps. At the first possible odd radius, twice k minus seven, a reversal can move an even real bound by at most one unit in the doubled numerator without changing the integer quotient.
 
