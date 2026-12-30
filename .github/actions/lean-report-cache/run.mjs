@@ -587,10 +587,10 @@ async function action() {
   const env = {...process.env, LEAN_REPORT_CACHE_BRIDGE: script};
   const op = env.INPUT_OPERATION;
   const helpers = resolve(dirname(script), '../../scripts');
-  const reportSelection = env['INPUT_REPORT-SELECTION'];
   const isPr = env.GITHUB_EVENT_NAME === 'pull_request';
   delete env.TRURETURING_REPORT_COMPILER;
-  if (op === 'restore' && !isPr) {
+  if (op === 'restore') {
+    if (isPr) throw Error('Pull requests must use restore-pr-reports');
     const targets = env['INPUT_TARGETS-FILE'];
     if (!targets) throw Error('restore requires targets-file');
     const root = resolve(helpers, '../..');
@@ -605,8 +605,8 @@ async function action() {
       '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets],
       {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
   }
-  // Existing restore callers may explicitly supply a PR selection or a target list.
-  if (op === 'restore-pr-reports' || (op === 'restore' && isPr && reportSelection)) {
+  if (op === 'restore-pr-reports') {
+    const reportSelection = env['INPUT_REPORT-SELECTION'];
     if (!isPr || !reportSelection) throw Error('restore-pr-reports requires a PR report-selection');
     const root = resolve(helpers, '../..');
     const runtime = 'trureturing-compiled-judge-runtime';
@@ -622,12 +622,6 @@ async function action() {
     return runWorker('mise', ['-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
       '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-compilers', targets],
       {...env, MISE_ACTIVATE_AGGRESSIVE: '1'});
-  }
-  if (op === 'restore') {
-    if (!env['INPUT_TARGETS-FILE']) throw Error('restore requires targets-file');
-    const args = ['--targets-file', env['INPUT_TARGETS-FILE'],
-      '--actions-only'];
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '0'});
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';

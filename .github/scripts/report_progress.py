@@ -5,7 +5,6 @@ import codecs
 from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
-from functools import cache
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -46,7 +45,8 @@ from report_progress_units import checkout_targets, select_units as compiler_rep
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
-from restore_report_progress import _archive_checks, report_fingerprint, restore_artifacts
+from report_backlog import _archive_checks, _standalone_facts_reader
+from restore_report_progress import report_fingerprint, restore_artifacts
 
 
 LAYOUT = "report-progress-v1.json"
@@ -54,7 +54,6 @@ REUSE_CHECKPOINT = "local-report-reuse.json"
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
-REPORTS_PER_GROUP = 16
 REPORTS_PER_BUILD = 64
 POLL_SECONDS = 30
 ACTIVE_PROGRESS = ContextVar("report_worker_progress", default=None)
@@ -114,74 +113,6 @@ def check_inputs(root, source, compiler_plan, *, inventory=None):
     if actual != expected:
         raise ValueError("compiler target inputs differ from the report checkout")
     return modules, targets
-
-
-def compiler_prerequisites(plan):
-    """Identify inputs that become available together in the physical checkpoint reader."""
-    dag = plan.get("compiler_dag", {})
-    targets = plan["targets"]
-    masks = {}
-    if dag.get("coherent"):
-        units = dag["units"]
-        # select_receipts requires every member of the unit, including across
-        # physical splits, and a compatible receipt for every predecessor.
-        unit_masks = {}
-        for i, unit in enumerate(TopologicalSorter({k: u["deps"] for k, u in units.items()}).static_order()):
-            mask = 1 << i
-            for dep in units[unit]["deps"]:
-                mask |= unit_masks[dep]
-            unit_masks[unit] = mask
-            masks.update(dict.fromkeys(units[unit]["members"], mask))
-    else:
-        # An unfinished legacy shard can split during publication. Only
-        # inherited members have a common, already available readiness state.
-        warm = {n for row in plan["inherited"].values() for n in row["members"]}
-        masks = {name: 1 << i for i, name in enumerate(sorted(targets.keys() - warm))}
-    graph = {name: row["deps"] for name, row in targets.items()}
-    for name in TopologicalSorter(graph).static_order():
-        mask = masks.get(name, 0)
-        for dep in graph[name]:
-            mask |= masks[dep]
-        masks[name] = mask
-    return masks
-
-
-def make_layout(compiler_plan, targets, workers):
-    if not 1 <= workers <= 256:
-        raise ValueError("worker count must be within the Actions matrix limit")
-    keys = report_keys(targets)
-    masks = compiler_prerequisites(compiler_plan)
-    by_shard = defaultdict(list)
-    owners = {n: s for s, row in compiler_plan["shards"].items() for n in row["members"]}
-    for name in sorted(keys):
-        owner = compiler_plan["targets"][name]["shard"]
-        if owners.get(name) != owner:
-            raise ValueError("compiler shard disagrees with its target: " + name)
-        mask = 0
-        for dependency in targets[name]["report_inputs"]:
-            mask |= masks[dependency]
-        by_shard[owner, mask].append(name)
-
-    groups = {}
-    positions = defaultdict(int)
-    # Allocate short, independent frontiers first. The first member gives a
-    # stable tie-breaker across deserializations of the compiler DAG.
-    for (owner, _), names in sorted(by_shard.items(), key=lambda pair: (pair[0][1].bit_count(), pair[1][0])):
-        for members in batched(names, REPORTS_PER_GROUP):
-            fingerprint = report_fingerprint(compiler_plan["mathlib"], targets, members)
-            positions[owner] += 1
-            name = f"{owner}-early-{positions[owner]}"
-            groups[name] = {"members": {n: keys[n] for n in sorted(members)}, "fingerprint": fingerprint,
-                            "asset": f"early-report-{fingerprint}.tar.gz"}
-
-    lanes = [[] for _ in range(min(len(groups), workers))]
-    loads = [0] * len(lanes)
-    for name, row in groups.items():
-        lane = min(range(len(lanes)), key=loads.__getitem__)
-        lanes[lane].append(name)
-        loads[lane] += len(row["members"])
-    return {"schema": SCHEMA_PROGRESS, "source": compiler_plan["source"], "mathlib": compiler_plan["mathlib"],
-            "compiler_plan_digest": digest(compiler_plan), "groups": groups, "lanes": lanes}
 
 
 def owner_layout(compiler_plan, targets, workers):
@@ -368,7 +299,7 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
-        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_wave_reader()
+        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_facts_reader()
         action, entries = _archive_checks(runtime)("report-address-page", [units, since or None, list(map(_address_row, rows))])
         if action == "missing":
             raise KeyError(entries)
@@ -392,19 +323,8 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         page += 1
 
 
-@cache
-def _standalone_wave_reader():
-    # Direct prepare calls use the same protected profile as the coordinator.
-    profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
-    tool = "trureturing-compiled-judge-runtime"
-    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
-               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
-    return subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
-                                    "--", "/usr/bin/which", tool], env=env, text=True).strip()
-
-
 def _wave_decision(operation, request):
-    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_wave_reader()
+    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_facts_reader()
     result = _archive_checks(runtime)(operation, request)
     if not isinstance(result, list):
         raise ValueError("invalid report wave observations")

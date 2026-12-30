@@ -4,10 +4,12 @@ import atexit
 from functools import cache
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 from threading import Lock
 import time
+import tomllib
 
 
 PREFIX = "lean-modules-"
@@ -44,6 +46,26 @@ def first_parents(tip, marker, *, api, deadline):
     if time.monotonic() >= deadline:
         raise TimeoutError("Report history deadline exhausted")
     return history
+
+
+@cache
+def _standalone_facts_reader():
+    # The seed can already have a different build of this executable on PATH.
+    profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
+    tool = "trureturing-compiled-judge-runtime"
+    package = "http:" + tool
+    with (profile / "mise.toml").open("rb") as config:
+        version = tomllib.load(config)["tools"][package]["version"]
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("missing Report publisher facts version")
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
+    runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", package, "--",
+                                       "mise", "-q", "which", tool, "--tool", f"{package}@{version}"],
+                                      env=env, text=True).strip()
+    if not os.path.isabs(runtime):
+        raise ValueError("expected an absolute Report publisher facts path")
+    return runtime
 
 
 @cache

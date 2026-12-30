@@ -44,7 +44,7 @@ pub fn omega_sources() -> [&'static str; 3] {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 15] {
+pub fn report_inventory_sources() -> [&'static str; 16] {
     [
         include_str!("../../.github/actions/lean-report-cache/readers/action.yml"),
         include_str!("../../.github/actions/lean-report-cache/readers/worker-profile.sh"),
@@ -57,6 +57,7 @@ pub fn report_inventory_sources() -> [&'static str; 15] {
         include_str!("../../.github/scripts/report_coordinator.py"),
         include_str!("../../.github/scripts/report_progress.py"),
         include_str!("../../.github/scripts/report_progress_units.py"),
+        include_str!("../../.github/scripts/restore_report_progress.py"),
         include_str!("../../.github/scripts/test-report-backlog.py"),
         include_str!("../../.github/scripts/test-report-cache-backfill.py"),
         include_str!("../../.github/scripts/test-report-coordinator.py"),
