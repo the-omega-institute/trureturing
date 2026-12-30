@@ -115,7 +115,8 @@ private theorem sum_sq_le {n : ℕ} {x : Fin n → ℝ} (s : Finset (Fin n)) {p 
   simpa only [Finset.sum_const, nsmul_eq_mul] using
     (Finset.sum_le_sum hp : ∑ j ∈ s, x j ^ 2 ≤ ∑ _j ∈ s, p)
 
-private theorem anchor_visible {n : ℕ} {t : ℝ} {x : Fin n → ℝ} {i j : Fin n}
+/-- At a positive maximal coordinate, every nonzero partner has a strictly visible label. -/
+theorem anchor_visible {n : ℕ} {t : ℝ} {x : Fin n → ℝ} {i j : Fin n}
     (hn : 2 ≤ n) (ht : 2 * ((n : ℝ) - 1) * t ≤ 1)
     (hx : UnitVector x) (ha : 0 < x i) (hi : ∀ l, x l ^ 2 ≤ x i ^ 2)
     (hj : x j ≠ 0) : 2 * t < (x i + |x j|) ^ 2 := by
@@ -159,9 +160,10 @@ private theorem anchored {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
         (hi ▸ hp.symm) (hi ▸ hm.symm)).symm
   · exact recover_nonzero ha hzero (anchor_visible hn ht hx ha hmx hzero) hp hm
 
-private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
+/-- Under the threshold bound, the axis data identify a common nonzero maximal coordinate in magnitude. -/
+theorem axis_center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
     (ht : 2 * ((n : ℝ) - 1) * t ≤ 1) {x y : Fin n → ℝ}
-    (hx : UnitVector x) (hy : UnitVector y) (h : SameReadout t x y) :
+    (hx : UnitVector x) (hy : UnitVector y) (h : ∀ j, clip t (x j^2) = clip t (y j^2)) :
     ∃ i, 0 < x i^2 ∧ x i^2 = y i^2 ∧
       (∀ j, x j^2 ≤ x i^2) ∧ (∀ j, y j^2 ≤ y i^2) := by
   have hnℝ : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -177,15 +179,15 @@ private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
     have := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n : (0 : ℝ) ≤ n) hle
     linarith
   by_cases hv : t < x i^2
-  · have he := visible hv (h.1 i)
+  · have he := visible hv (h i)
     refine ⟨i, hpos, he, hm, fun j => ?_⟩
     by_contra! hlt
     have h' := clip_strict ((he ▸ hv).trans hlt) hlt
-    rw [← he, ← h.1 j] at h'
+    rw [← he, ← h j] at h'
     exact (not_le_of_gt h') (max_le_max le_rfl (sub_le_sub_right (hm j) _))
   · have hxt : ∀ j, x j^2 ≤ t := fun j => (hm j).trans (not_lt.mp hv)
     have hyt : ∀ j, y j^2 ≤ t := fun j =>
-      clip_eq_zero_iff.mp ((h.1 j).symm.trans (clip_eq_zero_iff.mpr (hxt j)))
+      clip_eq_zero_iff.mp ((h j).symm.trans (clip_eq_zero_iff.mpr (hxt j)))
     have ht₀ : 0 ≤ t := (sq_nonneg _).trans (hxt i)
     have hcap : (n : ℝ) * t ≤ 1 := by
       have := mul_nonneg (show 0 ≤ (n : ℝ) - 2 by linarith) ht₀
@@ -200,6 +202,13 @@ private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
       exact (not_lt_of_ge hcap) (hz ▸ hsum)
     refine ⟨i, hpos, (hall _ hx hxt i).trans (hall _ hy hyt i).symm, hm, fun j => ?_⟩
     rw [hall _ hy hyt j, hall _ hy hyt i]
+
+private theorem center {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
+    (ht : 2 * ((n : ℝ) - 1) * t ≤ 1) {x y : Fin n → ℝ}
+    (hx : UnitVector x) (hy : UnitVector y) (h : SameReadout t x y) :
+    ∃ i, 0 < x i^2 ∧ x i^2 = y i^2 ∧
+      (∀ j, x j^2 ≤ x i^2) ∧ (∀ j, y j^2 ≤ y i^2) :=
+  axis_center hn ht hx hy h.1
 
 private theorem recover_below {n : ℕ} {t : ℝ} (hn : 2 ≤ n)
     (ht : 2 * ((n : ℝ) - 1) * t ≤ 1) : Recovers n t := by
