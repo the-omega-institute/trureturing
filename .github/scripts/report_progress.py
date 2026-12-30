@@ -128,7 +128,7 @@ def owner_layout(compiler_plan, targets, workers):
         raise ValueError("compiler owners omit report targets")
     return dict(schema=SCHEMA_PROGRESS, layout_kind="compiler-owners", source=compiler_plan["source"],
                 mathlib=compiler_plan["mathlib"], mathlib_version=compiler_plan["mathlib_version"],
-                compiler_plan_digest=digest(compiler_plan), groups=groups, lanes=assign_groups(groups, set(), workers))
+                compiler_plan_digest=digest(compiler_plan), groups=groups, lanes=assign_groups(groups, workers))
 
 
 def check_layout(layout, compiler_plan, targets):
@@ -167,11 +167,10 @@ def _lane_name(name):
 
 
 def check_lanes(groups, lanes):
-    # Keep Python's short circuit and unhashable-name errors for malformed historical data.
-    runtime = os.environ.get("TRURETURING_REPORT_LANES")
-    if (runtime and type(groups) is dict and type(lanes) is list
+    if (type(groups) is dict and type(lanes) is list
             and all(_lane_name(name) for name in groups)
             and all(type(lane) is list and all(_lane_name(name) for name in lane) for lane in lanes)):
+        runtime = os.environ.get("TRURETURING_REPORT_LANES") or _standalone_facts_reader()
         result = _archive_checks(runtime)("report-lanes", [list(groups), lanes])
         if result == "admit":
             return
@@ -180,6 +179,7 @@ def check_lanes(groups, lanes):
         if result == "assignment":
             raise ValueError("report lanes must assign every group exactly once")
         raise ValueError("invalid report lane check response")
+    # Preserve the error order for historical layouts outside the reader's string-list protocol.
     if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
             or any(not isinstance(lane, list) or not lane for lane in lanes)):
         raise ValueError("invalid report progress groups or worker lanes")
@@ -188,30 +188,24 @@ def check_lanes(groups, lanes):
         raise ValueError("report lanes must assign every group exactly once")
 
 
-def assign_groups(groups, ready, workers):
-    """Give each lane ready work first, then balance the remaining reports."""
-    runtime = os.environ.get("TRURETURING_REPORT_OWNER_LANES")
-    if (runtime and type(ready) is set and not ready and type(workers) is int and workers > 0
-            and type(groups) is dict and groups and all(_lane_name(name) for name in groups)):
-        weights = {name: len(row["members"]) for name, row in groups.items()}
-        count = min(workers, len(groups))
-        lanes = _archive_checks(runtime)("report-owner-lanes", [count, weights])
-        # Unlike saved layouts, this helper allows >256 lanes and zero weights.
-        if (not isinstance(lanes, list) or len(lanes) != count
-                or any(not isinstance(lane, list) for lane in lanes)
-                or (all(weights.values()) and not all(lanes))):
-            raise ValueError("invalid report owner lane response")
-        assigned = [name for lane in lanes for name in lane]
-        if (len(assigned) != len(groups) or not all(_lane_name(name) for name in assigned)
-                or set(assigned) != groups.keys()):
-            raise ValueError("invalid report owner lane response")
-        return lanes
-    lanes = [[] for _ in range(min(workers, len(groups)))]
-    loads = [0] * len(lanes)
-    for group in sorted(groups, key=lambda g: (g not in ready, -len(groups[g]["members"]), g)):
-        lane = min(range(len(lanes)), key=loads.__getitem__)
-        lanes[lane].append(group)
-        loads[lane] += len(groups[group]["members"])
+def assign_groups(groups, workers):
+    if not groups:
+        return []
+    if workers <= 0 or not all(_lane_name(name) for name in groups):
+        raise ValueError("invalid report owner name or worker count")
+    weights = {name: len(row["members"]) for name, row in groups.items()}
+    count = min(workers, len(groups))
+    runtime = os.environ.get("TRURETURING_REPORT_OWNER_LANES") or _standalone_facts_reader()
+    lanes = _archive_checks(runtime)("report-owner-lanes", [count, weights])
+    # Unlike saved layouts, this helper allows >256 lanes and zero weights.
+    if (not isinstance(lanes, list) or len(lanes) != count
+            or any(not isinstance(lane, list) for lane in lanes)
+            or (all(weights.values()) and not all(lanes))):
+        raise ValueError("invalid report owner lane response")
+    assigned = [name for lane in lanes for name in lane]
+    if (len(assigned) != len(groups) or not all(_lane_name(name) for name in assigned)
+            or set(assigned) != groups.keys()):
+        raise ValueError("invalid report owner lane response")
     return lanes
 
 

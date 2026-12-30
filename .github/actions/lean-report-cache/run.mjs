@@ -520,8 +520,8 @@ function publisherFacts(helpers, env, op) {
   // The preceding publisher can still use the original Python batching policy.
   bind('UNIT_WRITES', ['publish', 'reuse', 'backfill'].includes(op) && commands.has('report-unit-writes'));
   bind('BACKFILL_UNITS', op === 'backfill' && commands.has('report-backfill-units'));
-  bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-lanes'));
-  bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op) && commands.has('report-owner-lanes'));
+  bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op), 'report-lanes');
+  bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op), 'report-owner-lanes');
   bind('PUBLICATION', true, 'report-publication');
   bind('REPAIR', op === 'finalize-lane' && commands.has('report-repair-missing') && commands.has('report-repair-members'));
   bind('FACT_INPUTS', facts, 'report-fact-inputs');

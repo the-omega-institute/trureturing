@@ -40,9 +40,10 @@ class ReportReleaseService(Service):
         return super().api(path, **kwargs)
 
 
-def archive_reader(test, client):
-    test.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_ARCHIVE="", TRURETURING_REPORT_SHARD=""))
-    runtime = "/publisher/reader"
+def archive_reader(test, client, *, pinned=None):
+    if not pinned:
+        test.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_ARCHIVE="", TRURETURING_REPORT_SHARD=""))
+    runtime = pinned or "/publisher/reader"
     profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
     tool = "trureturing-compiled-judge-runtime"
 
@@ -54,11 +55,19 @@ def archive_reader(test, client):
         test.assertTrue(text)
         return runtime + "\n"
 
-    # Give each test its own cached path and reader pipe.
+    # A migration can use separate progress and restore readers in the same test.
+    commands = Mock(PIPE=progress.subprocess.PIPE)
+
+    def isolated(reader):
+        @cache
+        def call(*args):
+            with (patch("report_backlog.subprocess", commands),
+                  patch("report_backlog.atexit", register=test.addCleanup)):
+                return reader.__wrapped__(*args)
+        return call
+
     for reader in (report_backlog._standalone_facts_reader, report_backlog._archive_checks):
-        test.enterContext(patch.object(client, reader.__name__, cache(reader.__wrapped__)))
-    test.enterContext(patch("report_backlog.atexit")).register.side_effect = test.addCleanup
-    commands = test.enterContext(patch("report_backlog.subprocess", PIPE=progress.subprocess.PIPE))
+        test.enterContext(patch.object(client, reader.__name__, isolated(reader)))
     commands.check_output.side_effect = resolve
     child = commands.Popen.return_value
     child.wait.return_value = 0
@@ -66,7 +75,10 @@ def archive_reader(test, client):
     reply = Mock()
 
     def readline():
-        commands.check_output.assert_called_once()
+        if pinned:
+            commands.check_output.assert_not_called()
+        else:
+            commands.check_output.assert_called_once()
         commands.Popen.assert_called_once_with([runtime, "report-archive-checks"], stdin=progress.subprocess.PIPE,
                                                 stdout=progress.subprocess.PIPE, text=True, encoding="utf-8")
         request = child.stdin.getvalue()
@@ -272,7 +284,30 @@ class ProgressTest(unittest.TestCase):
         self.enterContext(patch("restore_report_progress.report_fingerprint", fingerprint))
         self.enterContext(patch.object(progress, "publisher"))
         self.enterContext(patch("lean_module_remote.publisher"))
+        runtime = "/publisher/lanes"
+        self.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_LANES=runtime,
+                                     TRURETURING_REPORT_OWNER_LANES=runtime))
+        archive_reader(self, progress, pinned=runtime).side_effect = self.lane_reply
         self.remote = self.make_remote(kind="report")
+
+    def lane_reply(self, operation, request):
+        weights = {"D5.A": 1, "D5.B": 1}
+        a, b = "D5.A-early-1", "D5.B-early-1"
+        for command, inputs, reply in (
+            ("report-owner-lanes", [1, weights], [["D5.A", "D5.B"]]),
+            ("report-owner-lanes", [2, weights], [["D5.A"], ["D5.B"]]),
+            ("report-owner-lanes", [1, {"combined": 2}], [["combined"]]),
+            ("report-lanes", [list(weights), [["D5.A", "D5.B"]]], "admit"),
+            ("report-lanes", [list(weights), [["D5.A"], ["D5.B"]]], "admit"),
+            ("report-lanes", [[a, b], [[a, b]]], "admit"),
+            ("report-lanes", [[a, b], [[a], [b]]], "admit"),
+            ("report-lanes", [[a, b], [[a, a]]], "assignment"),
+            ("report-lanes", [[a, b], [[a]]], "assignment"),
+            ("report-lanes", [[a], [[a]]], "admit"),
+        ):
+            if (operation, request) == (command, inputs):
+                return reply
+        self.fail((operation, request))
 
     def test_inherited_compiler_receipt_retries_only_the_release_tag_get(self):
         tag = self.compiler["version"]
@@ -647,6 +682,8 @@ class ProgressTest(unittest.TestCase):
         cases = [
             (dict(lanes=[[first, first]]), "every group exactly once"),
             (dict(lanes=[[first]]), "every group exactly once"),
+            (dict(groups={"\ud800": layout["groups"][first]}, lanes=[["\ud800"]]),
+             "invalid report progress group or membership"),
             (dict(groups={first: layout["groups"][first]}, lanes=[[first]]), "omit pinned inputs"),
             (dict(groups={first: layout["groups"][first], second: layout["groups"][first]}), "pinned inputs"),
             (dict(groups={**layout["groups"], first: dict(layout["groups"][first], asset="other")}), "fingerprint"),
@@ -661,12 +698,10 @@ class ProgressTest(unittest.TestCase):
 
     def test_publisher_checks_durable_lanes_separately_from_waves(self):
         groups = {"a": {}, "b": {}}
-        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"),
-              patch.object(progress, "_archive_checks") as reader):
-            check = reader.return_value
+        with patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"):
+            check = archive_reader(self, progress, pinned="/pinned/reader")
             check.return_value = "admit"
             progress.check_lanes(groups, [["b", "a"]])
-            reader.assert_called_once_with("/pinned/reader")
             check.assert_called_once_with("report-lanes", [["a", "b"], [["b", "a"]]])
             for reply, lanes, message in [
                 ("layout", [[]], "invalid report progress groups"),
@@ -678,51 +713,65 @@ class ProgressTest(unittest.TestCase):
                     progress.check_lanes(groups, lanes)
 
     def test_malformed_lane_names_retain_python_failure_order(self):
-        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"),
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES=""),
+              patch.object(progress, "_standalone_facts_reader") as resolve,
               patch.object(progress, "_archive_checks") as reader):
-            with self.assertRaisesRegex(ValueError, "invalid report progress groups"):
-                progress.check_lanes({"a": {}}, [[{}], []])
+            for groups, lanes in [(None, []), ({}, None), ({}, ["a"]), ({"a": {}}, [[{}], []]),
+                                  ({"a": {}}, [[{}]] * 257)]:
+                with self.assertRaisesRegex(ValueError, "invalid report progress groups"):
+                    progress.check_lanes(groups, lanes)
             with self.assertRaisesRegex(ValueError, "every group exactly once"):
                 progress.check_lanes({}, [[{}]])
+            with self.assertRaisesRegex(ValueError, "every group exactly once"):
+                progress.check_lanes({"a": {}}, [[1]])
             with self.assertRaisesRegex(TypeError, "unhashable"):
                 progress.check_lanes({"a": {}}, [[{}]])
             progress.check_lanes({"\ud800": {}}, [["\ud800"]])
+            resolve.assert_not_called()
             reader.assert_not_called()
 
     def test_initial_owner_assignment_uses_the_pinned_publisher(self):
         groups = {"B": {"members": [1, 2]}, "A": {"members": [1]}}
-        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"),
-              patch.object(progress, "_archive_checks") as reader):
-            check = reader.return_value
+        with patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"):
+            check = archive_reader(self, progress, pinned="/pinned/reader")
             check.return_value = [["B"], ["A"]]
-            self.assertEqual(progress.assign_groups(groups, set(), 64), [["B"], ["A"]])
+            self.assertEqual(progress.assign_groups(groups, 64), [["B"], ["A"]])
             check.assert_called_once_with("report-owner-lanes", [2, {"B": 2, "A": 1}])
             for bad in (None, [["A", "B"]], ["A", "B"], [["B"], []], [["A"], ["A"]],
                         [["A"], ["C"]], [["A"], [[]]], [["B", "A"], []]):
                 with self.subTest(response=bad), self.assertRaisesRegex(ValueError, "invalid report owner lane response"):
                     check.return_value = bad
-                    progress.assign_groups(groups, set(), 2)
+                    progress.assign_groups(groups, 2)
 
     def test_owner_assignment_keeps_large_counts_and_zero_weights(self):
         groups = {str(i): {"members": []} for i in range(257)}
         expected = [sorted(groups)] + [[] for _ in range(256)]
-        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"),
-              patch.object(progress, "_archive_checks") as reader):
-            reader.return_value.return_value = expected
-            self.assertEqual(progress.assign_groups(groups, set(), 257), expected)
-            reader.return_value.assert_called_once()
+        reader_commands(self, ("report-owner-lanes", [257, dict.fromkeys(groups, 0)], expected))
+        self.assertEqual(progress.assign_groups(groups, 257), expected)
 
-    def test_owner_assignment_preserves_ready_priority_and_invalid_workers(self):
+    def test_standalone_owner_and_saved_lanes_share_the_profile_reader(self):
         groups = {"B": {"members": [1, 2]}, "A": {"members": [1]}}
-        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"),
+        reader_commands(self, ("report-owner-lanes", [1, {"B": 2, "A": 1}], [["B", "A"]]),
+                        ("report-lanes", [["B", "A"], [["B", "A"]]], "admit"),
+                        ("report-lanes", [[], []], "admit"),
+                        ("report-lanes", [["B", "A"], [["A"]]], "assignment"))
+        lanes = progress.assign_groups(groups, 1)
+        self.assertEqual(lanes, [["B", "A"]])
+        progress.check_lanes(groups, lanes)
+        progress.check_lanes({}, [])
+        with self.assertRaisesRegex(ValueError, "every group exactly once"):
+            progress.check_lanes(groups, [["A"]])
+
+    def test_empty_owners_and_invalid_assignment_inputs_do_not_open_a_reader(self):
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES=""),
+              patch.object(progress, "_standalone_facts_reader") as resolve,
               patch.object(progress, "_archive_checks") as reader):
-            self.assertEqual(progress.assign_groups(groups, {"A"}, 1), [["A", "B"]])
-            with self.assertRaises(TypeError):
-                progress.assign_groups(groups, None, 1)
-            self.assertEqual(progress.assign_groups({}, set(), 0), [])
+            self.assertEqual(progress.assign_groups({}, 0), [])
             with self.assertRaises(ValueError):
-                progress.assign_groups(groups, set(), 0)
-            self.assertEqual(progress.assign_groups({"\ud800": groups["A"]}, set(), 1), [["\ud800"]])
+                progress.assign_groups({"A": {"members": [1]}}, 0)
+            with self.assertRaises(ValueError):
+                progress.assign_groups({"\ud800": {"members": [1]}}, 1)
+            resolve.assert_not_called()
             reader.assert_not_called()
 
     def test_preparation_recovers_interrupted_layout_reservation(self):
@@ -736,7 +785,9 @@ class ProgressTest(unittest.TestCase):
 
     def test_prepare_cli_writes_the_report_plan_and_include_matrix(self):
         inputs = {"D5.A": ["D5.A"], "D5.B": ["D5.B", "Reg.Claim"]}
-        reader_commands(self, ("report-ready-wave", [2, 4, inputs, [], [], [], [], {}, [], [], {}], []))
+        reader_commands(self, ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
+                        ("report-ready-wave", [2, 4, inputs, [], [], [], [], {}, [], [], {}], []),
+                        ("report-lanes", [["D5.A", "D5.B"], [["D5.A"], ["D5.B"]]], "admit"))
         compiler_path = self.root / "compiler-plan-v2.json"
         plan_path = self.root / "report-plan.json"
         output = self.root / "github-output"
@@ -1728,7 +1779,8 @@ class ProgressTest(unittest.TestCase):
 
     def test_previous_reports_wait_for_a_compiler_unit_or_physical_owner(self):
         inputs = {"D5.A": ["D5.A"], "D5.B": ["D5.B", "Reg.Claim"]}
-        reader_commands(self, ("report-ready-wave", [64, 4, inputs, [], [], [], [], {}, [], [], {}], []))
+        reader_commands(self, ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
+                        ("report-ready-wave", [64, 4, inputs, [], [], [], [], {}, [], [], {}], []))
         compiler = self.make_remote(kind="compiler")
         old = dict(self.compiler, kind="report", compiler_version=self.compiler["version"])
         with (patch.object(self.remote, "latest", return_value=old),
@@ -2571,6 +2623,7 @@ class ProgressTest(unittest.TestCase):
 
 def reader_commands(test, *exchanges):
     test.enterContext(patch.dict(progress.os.environ, TRURETURING_REPORT_READY_WAVE="",
+                                 TRURETURING_REPORT_OWNER_LANES="", TRURETURING_REPORT_LANES="",
                                  TRURETURING_REPORT_ARCHIVE="", LEAN_REPORT_SHARDS_PER_BATCH="4"))
     pending = iter(exchanges)
 
