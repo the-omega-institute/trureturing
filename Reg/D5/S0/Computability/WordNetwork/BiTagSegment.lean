@@ -395,39 +395,35 @@ end TerminalComplete
 
 namespace PrefixComplete
 
-private abbrev Parameters := Σ _ : Nat, Config
+private abbrev Parameters := Σ _ : Nat, Σ _ : Config, Config
 
-private abbrev prefixSignature := signature Parameters (fun _ => Config) (fun _ => Prop)
+private abbrev prefixSignature := signature Parameters (fun _ => List Row) (fun _ => Option BiTagSegment.End)
 
 private def actual : Realization prefixSignature :=
-  realize prefixSignature (fun _ p c => Advances program p.1 c p.2) (fun e => nomatch e)
+  realize prefixSignature (fun _ p rows => replay p.2.1 rows) (fun e => nomatch e)
 
 private def wrong : Realization prefixSignature :=
-  realize prefixSignature (fun _ _ _ => True) (fun e => nomatch e)
+  realize prefixSignature (fun _ _ _ => none) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := prefixSignature
-  Law O := ∀ {n : Nat} {c last : Config},
-    O.readout () ⟨n, last⟩ c →
-      ∃ rows, rows.length = n ∧ replay c rows = some (.inl last)
+  Law O := ∀ {n : Nat} {c last : Config}, Advances program n c last →
+    ∃ rows, rows.length = n ∧ O.readout () ⟨n, c, last⟩ rows = some (.inl last)
 
 private theorem rejected : ¬ arena.Law wrong := by
   intro h
-  obtain ⟨rows, size, accepted⟩ := @h 0 first second trivial
-  cases rows with
-  | nil =>
-      have impossible : first = second := by simpa [replay] using accepted
-      exact (by decide : (0 : Word) ≠ 1) (congrArg Config.state impossible)
-  | cons row tail => simp at size
+  obtain ⟨rows, _, impossible⟩ := @h 0 first first (.zero first)
+  cases impossible
 
 private theorem actual_depends : ObservationalDependence prefixSignature actual := by
   intro role
   cases role
-  refine ⟨⟨0, first⟩, first, second, ?_⟩
+  refine ⟨⟨0, first, first⟩, [], [⟨6, 0, 0, 7⟩], ?_⟩
+  change replay first [] ≠ replay first [⟨6, 0, 0, 7⟩]
   intro equal
-  change Advances program 0 first first = Advances program 0 second first at equal
-  have impossible := equal.mp (Advances.zero first)
-  cases impossible
+  have different : (⟨6, 0, 0, 7⟩ : Row) ≠ ⟨0, 0, 0, 7⟩ := by decide +kernel
+  have selected : readRow first = some ⟨0, 0, 0, 7⟩ := by decide +kernel
+  simp [replay, rowTick, selected, different] at equal
 
 def family : Registration arena (type_of% @replay_of_prefix) where
   actual := actual
@@ -449,8 +445,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize prefixSignature (fun _ p c => Advances program p.1 c p.2)
-    (fun e => nomatch e))
+  readout := some (realize prefixSignature (fun _ p rows => replay p.2.1 rows) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -458,12 +453,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.WordNetwork.BiTagSegment
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "domain"]
+      path := #["body", "body", "body", "body", "arg", "body", "arg", "fn", "arg", "fn"]
       stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

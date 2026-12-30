@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/Computability/WordNetwork/BiTagSegment
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/Computability/WordNetwork/BiTagSegment.replay_first_halt; instance=D5/S0/Computability/WordNetwork/BiTagSegment.shortAcceptance
    digest: Rows of the fixed six-state table replay against the complete word tape. -/
 
 module
@@ -234,5 +234,25 @@ example :
   have second : rowTick ⟨0, ⟨[1], []⟩⟩ ⟨0, 0, 0, 7⟩ =
       some (.next ⟨0, ⟨[], [1, 3]⟩⟩) := (rowTick_iff _ _ _).2 ⟨by decide +kernel, rfl⟩
   exact ⟨by simp [replay, first], by simp [replay, second]⟩
+
+
+/-- The two-row certificate starts with a write and move, then halts true
+and retains the complete terminal tape. -/
+def shortAcceptance :
+    { rows : List Row //
+        replay ⟨4, ⟨[], [2]⟩⟩ rows = some (.inr (true, ⟨[], [0, 1]⟩)) ∧
+        run program rows.length ⟨4, ⟨[], [2]⟩⟩ = some (.inr (true, ⟨[], [0, 1]⟩)) ∧
+        run program (rows.length - 1) ⟨4, ⟨[], [2]⟩⟩ = none } := by
+  let shortStart : Config := ⟨4, ⟨[], [2]⟩⟩
+  let shortMiddle : Config := ⟨5, ⟨[], [0, 1]⟩⟩
+  let move : Row := ⟨4, 2, 5, 5⟩
+  let stop : Row := ⟨5, 0, 0, 13⟩
+  have moveOk : rowTick shortStart move = some (.next shortMiddle) :=
+    (rowTick_iff _ _ _).mpr ⟨by decide +kernel, rfl⟩
+  have stopOk : rowTick shortMiddle stop = some (.halt true shortMiddle.tape) :=
+    (rowTick_iff _ _ _).mpr ⟨by decide +kernel, rfl⟩
+  have accepted : replay shortStart [move, stop] = some (.inr (true, ⟨[], [0, 1]⟩)) := by
+    simp [replay, moveOk, stopOk, shortMiddle]
+  exact ⟨[move, stop], accepted, replay_first_halt shortStart [move, stop] _ _ accepted⟩
 
 end D5.S0.Computability.WordNetwork.BiTagSegment
