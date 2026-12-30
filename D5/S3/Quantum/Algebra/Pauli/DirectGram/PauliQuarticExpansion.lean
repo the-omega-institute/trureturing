@@ -580,7 +580,8 @@ theorem normCoefficient_eval (D : Quartic.DirectQuarticRaw)
           (D.normCoefficient p q : ℂ) =
             if p = q then 8 * (if p.val.1 = p.val.2 then (1 : ℂ) else 2) else 0 := by
         by_cases hpq : p = q
-        · by_cases hp : p.val.1 = p.val.2
+        · subst q
+          by_cases hp : p.val.1 = p.val.2
           · norm_num [Quartic.DirectQuarticRaw.normCoefficient,
               Quartic.pairMultiplicity, hpq, hp]
           · norm_num [Quartic.DirectQuarticRaw.normCoefficient,

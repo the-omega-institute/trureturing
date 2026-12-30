@@ -82,8 +82,9 @@ theorem row_decode_of_list_query (D : DirectQuarticRaw) (n : Nat) (p : Pair)
     rw [← Array.getElem?_toList]
     exact h
   obtain ⟨hn,hv⟩ := Array.getElem_of_getElem? hquery
+  have hacv : a.val ≤ c.val := hac
   simp only [DirectQuarticRaw.decodePair, dif_pos hn, hv,
-    dif_pos a.isLt, dif_pos c.isLt, dif_pos hac]
+    dif_pos a.isLt, dif_pos c.isLt, dif_pos hacv]
 
 /-- Normalize one holomorphic query before touching its selected numerator entry. -/
 theorem row_hnum_of_queries (S : CommonGramNumerators) (D : DirectQuarticRaw)
