@@ -166,7 +166,7 @@ private theorem nxt_surj (l : ℕ) : Function.Surjective (@nxt l) := by
     apply Fin.ext
     simp [nxt, show k.val-1+1=k.val by omega,Nat.mod_eq_of_lt k.isLt]
 
-private theorem table_uniform (l : ℕ) (m t : ℤ) :
+theorem table_uniform (l : ℕ) (m t : ℤ) :
     (∀ v : Fin 1 × Local l, marginal first (localTable l m t) v=m) ∧
     (∀ v : Fin 1 × Local l, marginal second (localTable l m t) v=m) := by
   constructor
@@ -175,7 +175,7 @@ private theorem table_uniform (l : ℕ) (m t : ℤ) :
     obtain ⟨k',rfl⟩ := nxt_surj l k
     rw [second_marginal]; simp [localTable]
 
-private theorem local_uniform_repr (l : ℕ) (m : ℤ) (x : LocalCell l→ℤ)
+theorem local_uniform_repr (l : ℕ) (m : ℤ) (x : LocalCell l→ℤ)
     (h : (∀ v : Fin 1 × Local l, marginal first x v=m) ∧
       (∀ v : Fin 1 × Local l, marginal second x v=m)) :
     x=localTable l m (x (0,0,true)) := by
