@@ -43,8 +43,10 @@ theorem pauliSum_adjoint (w : ι → Fin n → Pauli) (c : ι → ℂ) :
 theorem trace_pauliSum_mul (w : ι → Fin n → Pauli) (u v : ι → ℂ) :
     Matrix.trace (pauliSum w u * pauliSum w v) =
       ∑ a, ∑ b, u a * v b * Matrix.trace (wordOp (w a) * wordOp (w b)) := by
-  simp only [pauliSum, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul,
-    Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
+  unfold pauliSum
+  rw [Fintype.sum_mul_sum]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_sum,
+    Matrix.trace_smul, smul_eq_mul]
   apply Finset.sum_congr rfl
   intro a _
   apply Finset.sum_congr rfl
@@ -85,16 +87,24 @@ theorem trace_pauliSum_four (w : ι → Fin n → Pauli)
         (u a * v b * s c * t d) *
           Matrix.trace ((wordOp (w a) * wordOp (w b)) *
             (wordOp (w c) * wordOp (w d))) := by
-  simp only [pauliSum, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul,
-    Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
+  unfold pauliSum
+  rw [Fintype.sum_mul_sum (fun a => u a • wordOp (w a))
+    (fun b => v b • wordOp (w b))]
+  rw [Matrix.sum_mul, Matrix.trace_sum]
   apply Finset.sum_congr rfl
   intro a _
+  rw [Matrix.sum_mul, Matrix.trace_sum]
   apply Finset.sum_congr rfl
   intro b _
+  rw [Fintype.sum_mul_sum (fun c => s c • wordOp (w c))
+    (fun d => t d • wordOp (w d))]
+  rw [Matrix.mul_sum, Matrix.trace_sum]
   apply Finset.sum_congr rfl
   intro c _
+  rw [Matrix.mul_sum, Matrix.trace_sum]
   apply Finset.sum_congr rfl
   intro d _
+  simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
   ring
 
 theorem trace_pauliSum_fourth (w : ι → Fin n → Pauli) (c : ι → ℂ) :
@@ -124,9 +134,10 @@ theorem word_trace_four (a b c d : Fin n → Pauli) :
       productPhase a b * productPhase c d *
         (if productWord a b = productWord c d then (2 : ℂ) ^ n else 0) := by
   classical
+  unfold productPhase productWord
   rw [word_mul a b, word_mul c d, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.trace_smul, Matrix.trace_smul, word_trace_pair]
-  simp only [productPhase, productWord, smul_eq_mul]
+  simp only [smul_eq_mul]
   ring
 
 /-- The finite local tensor trace route used by the exact phase table. -/
@@ -176,7 +187,8 @@ theorem sortPair_eq_iff (a c : ι) (p : SortedPair ι) :
     · by_cases hp : p.val.2 ≤ p.val.1
       · have he : p.val.1 = p.val.2 := le_antisymm p.property hp
         apply Subtype.ext
-        simp [sortPair, hp, he]
+        simp only [sortPair, dif_pos hp]
+        exact Prod.ext he.symm he
       · apply Subtype.ext
         simp [sortPair, hp]
 
@@ -310,6 +322,7 @@ theorem diagonal_pair_eval (u v : ι → R) :
       sum_pairFibers _
     _ = _ := by
       simp only [Fintype.sum_prod_type, pow_two, Finset.sum_mul, Finset.mul_sum]
+      exact Finset.sum_comm
 
 end SortedPairs
 
@@ -416,7 +429,7 @@ def decodeLetter : ℕ → Pauli
   | 2 => .Y
   | _ => .Z
 
-/-- The literal table is tied to the existing actual Pauli multiplication theorem. -/
+/- The literal table is tied to the existing actual Pauli multiplication theorem. -/
 set_option maxHeartbeats 2000000 in
 theorem decodeLetter_trace_four (a b c d : ℕ)
     (ha : a < 4) (hb : b < 4) (hc : c < 4) (hd : d < 4) :
@@ -431,7 +444,9 @@ theorem decodeLetter_trace_four (a b c d : ℕ)
   interval_cases a <;> interval_cases b <;> interval_cases c <;> interval_cases d <;>
     norm_num [decodeLetter, Quartic.letterFour, Quartic.letterProduct, Quartic.letterPhase,
       phaseValue, Quartic.phaseAsGaussian, gaussianComplex, letterProduct, letterPhase,
-      smul_eq_mul]
+      smul_eq_mul] <;>
+    apply Complex.ext <;>
+    norm_num [Complex.mul_re, Complex.mul_im]
 
 def literalWord (D : Quartic.DirectQuarticRaw) (a : Quartic.CoeffIndex) : Fin 4 → Pauli :=
   fun i => decodeLetter (D.word a).letters[i.val]!
@@ -561,9 +576,18 @@ theorem normCoefficient_eval (D : Quartic.DirectQuarticRaw)
     _ = 8 * ∑ p : Quartic.Pair,
         (if p.val.1 = p.val.2 then (1 : ℂ) else 2) *
           pairProduct u p * pairProduct v p := by
-      simp [coefficientEval, Quartic.DirectQuarticRaw.normCoefficient,
-        Quartic.pairMultiplicity, Finset.mul_sum, mul_ite, ite_mul,
-        mul_assoc]
+      have hentry (p q : Quartic.Pair) :
+          (D.normCoefficient p q : ℂ) =
+            if p = q then 8 * (if p.val.1 = p.val.2 then (1 : ℂ) else 2) else 0 := by
+        by_cases hpq : p = q
+        · by_cases hp : p.val.1 = p.val.2
+          · norm_num [Quartic.DirectQuarticRaw.normCoefficient,
+              Quartic.pairMultiplicity, hpq, hp]
+          · norm_num [Quartic.DirectQuarticRaw.normCoefficient,
+              Quartic.pairMultiplicity, hpq, hp]
+        · simp [Quartic.DirectQuarticRaw.normCoefficient, hpq]
+      simp only [coefficientEval, hentry, ite_mul, zero_mul,
+        Fintype.sum_ite_eq, Finset.mul_sum, mul_assoc]
     _ = _ := by rw [hdiag]
 
 theorem gramCoefficient_eq_generic (D : Quartic.DirectQuarticRaw)
@@ -574,8 +598,8 @@ theorem gramCoefficient_eq_generic (D : Quartic.DirectQuarticRaw)
   have h := list_map_flatMap_sum (Quartic.pairPerms p)
     (fun ac => (Quartic.pairPerms q).map fun bd => D.K ac.1 bd.1 bd.2 ac.2)
     (fun x : ℚ => x)
-  simpa only [List.map_id, List.map_map, Function.comp_def, checker_pairPerms_eq,
-    id_eq]
+  simpa only [List.map_id, List.map_id', List.map_map, Function.comp_def,
+    checker_pairPerms_eq, id_eq]
     using congrArg (fun x => D.H p q + x) h
 
 /-- The coefficient lookup becomes the full holomorphic plus mixed quartic form. -/
@@ -634,7 +658,7 @@ theorem literalPauliSum_target_identity (D : Quartic.DirectQuarticRaw)
   have hr := congrArg Complex.re h
   norm_num [Complex.sub_re, Complex.mul_re, Complex.mul_im, Complex.div_re,
     Complex.normSq_apply, pow_two] at hr
-  nlinarith [hr]
+  simpa only [Complex.normSq_apply, pow_two] using hr
 
 /-- Final scalar conversion; the Gram lower bound must come from the checked SOS. -/
 theorem literalPauliSum_quantitative (D : Quartic.DirectQuarticRaw)
