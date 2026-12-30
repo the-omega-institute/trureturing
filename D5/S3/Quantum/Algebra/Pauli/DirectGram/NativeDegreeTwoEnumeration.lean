@@ -88,7 +88,7 @@ theorem checkNativeInjective_sound (D : DirectQuarticRaw)
   intro a b hab
   have hp := allFin_sound 67 _ (allFin_sound 67 _ h a) b
   have hs := rawSameLetters_of_literalLabel_eq D hwords hab
-  have hp_or : decide (a = b) = true ∨ !(rawSameLetters D a b) = true := by
+  have hp_or : decide (a = b) = true ∨ (!(rawSameLetters D a b)) = true := by
     simpa only [Bool.or_eq_true_eq_eq_true_or_eq_true] using hp
   rcases hp_or with heq | hne
   · exact of_decide_eq_true heq
@@ -166,6 +166,7 @@ theorem xor_lt_sixteen (a b : Nat) (ha : a < 16) (hb : b < 16) :
 
 theorem xor_swap_tail (a b c : Nat) :
     Nat.xor (Nat.xor a b) c = Nat.xor (Nat.xor a c) b := by
+  simp only [Nat.xor_eq]
   rw [Nat.xor_assoc, Nat.xor_comm b c, ← Nat.xor_assoc]
 
 /-- The mixed monomial reversal preserves the total XOR support condition. -/
@@ -173,15 +174,17 @@ theorem xor_cross {a b c d : Nat} (h : Nat.xor a b = Nat.xor d c) :
     Nat.xor a c = Nat.xor b d := by
   calc
     Nat.xor a c = Nat.xor (Nat.xor (Nat.xor a b) b) c := by
-      rw [Nat.xor_xor_cancel_right]
+      simp only [Nat.xor_eq, Nat.xor_xor_cancel_right]
     _ = Nat.xor (Nat.xor (Nat.xor d c) b) c := by rw [h]
     _ = Nat.xor (Nat.xor (Nat.xor d c) c) b := xor_swap_tail _ _ _
-    _ = Nat.xor d b := by rw [Nat.xor_xor_cancel_right]
-    _ = Nat.xor b d := Nat.xor_comm _ _
+    _ = Nat.xor d b := by
+      simp only [Nat.xor_eq, Nat.xor_xor_cancel_right]
+    _ = Nat.xor b d := by
+      simpa only [Nat.xor_eq] using Nat.xor_comm d b
 
 theorem orderedXor_comm (D : DirectQuarticRaw) (a b : CoeffIndex) :
     D.orderedXor a b = D.orderedXor b a := by
-  simp only [DirectQuarticRaw.orderedXor, xorCode, Nat.xor_comm]
+  simp only [DirectQuarticRaw.orderedXor, xorCode, Nat.xor_eq, Nat.xor_comm]
 
 theorem xorCode_components {wa wb wc wd : PauliWord}
     (ha : wa.xMask < 16) (hb : wb.xMask < 16)
@@ -227,7 +230,7 @@ theorem xor_packBits (f g : Fin 4 → Nat)
   have hg1 := hg 1
   have hg2 := hg 2
   have hg3 := hg 3
-  unfold packBits
+  dsimp only [packBits]
   generalize hf0eq : f 0 = f0 at *
   generalize hf1eq : f 1 = f1 at *
   generalize hf2eq : f 2 = f2 at *
