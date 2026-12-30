@@ -34,12 +34,12 @@ private theorem ordinary_eq_complement {k : ℕ} (M : Finset (Finset (Fin k))) (
   ext i
   simp [SevenAxisCutoffDetails.SevenRegularPrice.mem_regularAxes, axesAt]
 
-theorem part_sizes {k : ℕ} (M : Finset (Finset (Fin k))) (g : ↥(groups M)) :
+private theorem part_sizes {k : ℕ} (M : Finset (Finset (Fin k))) (g : ↥(groups M)) :
     (SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g).card + (axesAt M g.val).card = k := by
   rw [ordinary_eq_complement, card_compl, Fintype.card_fin, Nat.sub_add_cancel]
   simpa only [Fintype.card_fin] using card_le_univ (axesAt M g.val)
 
-theorem exceptional_positive {k : ℕ} (M : Finset (Finset (Fin k))) (g : ↥(groups M)) :
+private theorem exceptional_positive {k : ℕ} (M : Finset (Finset (Fin k))) (g : ↥(groups M)) :
     0 < (axesAt M g.val).card := by
   obtain ⟨i, hi, hm⟩ := mem_image.mp g.property
   exact card_pos.mpr ⟨i, mem_filter.mpr ⟨hi, hm⟩⟩
@@ -67,7 +67,7 @@ private theorem row_exception_card {k m : ℕ} (M : Finset (Finset (Fin k)))
       · exact fun H => mem_inter.mpr ⟨(membership axis H).mpr h, H⟩
     simp [full]
 
-theorem row_parts {k m : ℕ} (M : Finset (Finset (Fin k)))
+private theorem row_parts {k m : ℕ} (M : Finset (Finset (Fin k)))
     (rows : Fin (m + 1) → ↥M) (g : ↥(groups M)) (i : Fin (m + 1)) :
     (rows i).val.card = ((rows i).val ∩ SevenAxisCutoffDetails.SevenRegularPrice.regularAxes M g).card +
       (if groupMember rows i g then (axesAt M g.val).card else 0) := by
