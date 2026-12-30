@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Bounded real and integer score sequences with a common increment have an eventual periodic floor gap. -/
+   digest: Score increments give eventual floor-gap periods that can be transported to a known onset. -/
 import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 
 /-! Shared stabilization of two scores bounded by the same affine rate. -/
@@ -54,5 +54,26 @@ theorem eventual_floor_gap_period (realScore : ℕ → ℝ) (gridScore : ℕ →
   rw [gap, gap, nextR n ((le_max_left _ _).trans hn), nextG n ((le_max_right _ _).trans hn)]
   congr 1
   ring
+
+/-- An eventual period is valid from any onset of an established positive period. -/
+theorem period_at_fixed_onset {α : Type*} (f : ℕ → α) {p q K : ℕ}
+    (positive : 0 < q) (period : ∀ n ≥ K, f (n + q) = f n)
+    (eventual : ∃ J : ℕ, ∀ n ≥ J, f (n + p) = f n) :
+    ∀ n ≥ K, f (n + p) = f n := by
+  obtain ⟨J, stable⟩ := eventual
+  have advance (n : ℕ) (hn : K ≤ n) (j : ℕ) : f (n + q * j) = f n := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc]
+      exact (period _ (hn.trans (Nat.le_add_right _ _))).trans ih
+  have enough : J ≤ q * J := by
+    simpa using Nat.mul_le_mul_right J (show 1 ≤ q by omega)
+  intro n hn
+  calc
+    f (n + p) = f (n + p + q * J) := (advance _ (by omega) J).symm
+    _ = f (n + q * J + p) := by congr 1; omega
+    _ = f (n + q * J) := stable _ (by omega)
+    _ = f n := advance n hn J
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.ScoreGapPeriodicity
