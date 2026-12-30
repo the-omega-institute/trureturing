@@ -17,7 +17,7 @@ import Mathlib.Tactic.FunProp
 
 namespace D5.S3.Geometry.AngularReadouts.FixedQueryCosineCollision
 
-open ProjectiveCosineGates (gate linearIndependent_gate)
+open ProjectiveCosineGates (gate linearIndependent_gate cosine_smul_right)
 open SignedCosineRigidity (squaredCosine)
 open D5.S3.QuadraticForms.LegendreThreeSquares (rational_ternary_iff)
 open Filter Set
@@ -127,14 +127,7 @@ private theorem gate_formula {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
     (t : ℝ) (k : E) (hk : k ≠ 0) (q : {x : E // x ≠ 0}) :
     gate t (Projectivization.mk ℝ k hk) q = max 0 (squaredCosine (q : E) k - t) := by
   obtain ⟨s, hs⟩ := Projectivization.exists_smul_eq_mk_rep ℝ k hk
-  have e : squaredCosine (q : E) ((s : ℝ) • k) = squaredCosine (q : E) k := by
-    rw [squaredCosine, squaredCosine, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
-      mul_pow, mul_pow, sq_abs]
-    rw [show ‖(q : E)‖ ^ 2 * ((s : ℝ) ^ 2 * ‖k‖ ^ 2) =
-      (s : ℝ) ^ 2 * (‖(q : E)‖ ^ 2 * ‖k‖ ^ 2) by ring]
-    exact mul_div_mul_left _ _ (pow_ne_zero _ s.ne_zero)
-  rw [gate, ← hs]
-  exact congrArg (fun a => max (0 : ℝ) (a - t)) e
+  rw [gate, ← hs, cosine_smul_right _ _ _ s.ne_zero]
 
 
 /-- Nonzero integer vectors in four dimensions, used both as keys and as queries. -/

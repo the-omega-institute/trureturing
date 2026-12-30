@@ -25,7 +25,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 open SignedCosineRigidity (squaredCosine)
 
-private theorem cosine_smul_right (q k : E) (s : ℝ) (hs : s ≠ 0) :
+theorem cosine_smul_right (q k : E) (s : ℝ) (hs : s ≠ 0) :
     squaredCosine q (s • k) = squaredCosine q k := by
   rw [squaredCosine, squaredCosine, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
     mul_pow, mul_pow, sq_abs]
