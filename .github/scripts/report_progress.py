@@ -5,7 +5,6 @@ import codecs
 from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
-from functools import cache
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -37,7 +36,7 @@ from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching,
-    shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
+    validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
@@ -46,7 +45,8 @@ from report_progress_units import checkout_targets, select_units as compiler_rep
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
-from restore_report_progress import _archive_checks, report_fingerprint, restore_artifacts
+from report_backlog import _archive_checks, _standalone_facts_reader
+from restore_report_progress import report_fingerprint, restore_artifacts
 
 
 LAYOUT = "report-progress-v1.json"
@@ -54,20 +54,20 @@ REUSE_CHECKPOINT = "local-report-reuse.json"
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
-REPORTS_PER_GROUP = 16
 REPORTS_PER_BUILD = 64
 POLL_SECONDS = 30
 ACTIVE_PROGRESS = ContextVar("report_worker_progress", default=None)
 
 
 def shard_row(mathlib, mathlib_version, targets, name, members, *, kind=None, compiler_key=None):
-    if kind == "report" and (runtime := os.environ.get("TRURETURING_REPORT_ROW")):
-        request = [mathlib, compiler_key, [(n, targets[n]["key"]) for n in members]]
-        row = _archive_checks(runtime)("report-row", request)
-        if not isinstance(row, dict) or row.get("artifact_kind") != "report":
-            raise ValueError("invalid report group or Actions key")
-        return row
-    return legacy_shard_row(mathlib, mathlib_version, targets, name, members, kind=kind, compiler_key=compiler_key)
+    if kind != "report":
+        raise ValueError("expected a report shard")
+    request = [mathlib, compiler_key, [(n, targets[n]["key"]) for n in members]]
+    runtime = os.environ.get("TRURETURING_REPORT_ROW") or _standalone_facts_reader()
+    row = _archive_checks(runtime)("report-row", request)
+    if not isinstance(row, dict) or row.get("artifact_kind") != "report":
+        raise ValueError("invalid report group or Actions key")
+    return row
 
 
 def report_keys(targets):
@@ -92,13 +92,10 @@ def publication_mathlib(root):
 
 def publication_matches(root, source, plan, *, lane=None):
     bounds = None if lane is None else [lane, len(plan["lanes"])]
-    if runtime := os.environ.get("TRURETURING_REPORT_PUBLICATION"):
-        request = [str(root), source, plan.get("mathlib"), plan.get("mathlib_version"), bounds]
-        result = _archive_checks(runtime)("report-publication", request)
-        return isinstance(result, str) and result == source
-    # Historic publishers predate the native checkout and manifest reader.
-    return (checkout(root) == source and publication_mathlib(root) == (plan.get("mathlib"), plan.get("mathlib_version"))
-            and (lane is None or 0 <= lane < len(plan["lanes"])))
+    request = [str(root), source, plan.get("mathlib"), plan.get("mathlib_version"), bounds]
+    runtime = os.environ.get("TRURETURING_REPORT_PUBLICATION") or _standalone_facts_reader()
+    result = _archive_checks(runtime)("report-publication", request)
+    return isinstance(result, str) and result == source
 
 
 def check_inputs(root, source, compiler_plan, *, inventory=None):
@@ -116,74 +113,6 @@ def check_inputs(root, source, compiler_plan, *, inventory=None):
     return modules, targets
 
 
-def compiler_prerequisites(plan):
-    """Identify inputs that become available together in the physical checkpoint reader."""
-    dag = plan.get("compiler_dag", {})
-    targets = plan["targets"]
-    masks = {}
-    if dag.get("coherent"):
-        units = dag["units"]
-        # select_receipts requires every member of the unit, including across
-        # physical splits, and a compatible receipt for every predecessor.
-        unit_masks = {}
-        for i, unit in enumerate(TopologicalSorter({k: u["deps"] for k, u in units.items()}).static_order()):
-            mask = 1 << i
-            for dep in units[unit]["deps"]:
-                mask |= unit_masks[dep]
-            unit_masks[unit] = mask
-            masks.update(dict.fromkeys(units[unit]["members"], mask))
-    else:
-        # An unfinished legacy shard can split during publication. Only
-        # inherited members have a common, already available readiness state.
-        warm = {n for row in plan["inherited"].values() for n in row["members"]}
-        masks = {name: 1 << i for i, name in enumerate(sorted(targets.keys() - warm))}
-    graph = {name: row["deps"] for name, row in targets.items()}
-    for name in TopologicalSorter(graph).static_order():
-        mask = masks.get(name, 0)
-        for dep in graph[name]:
-            mask |= masks[dep]
-        masks[name] = mask
-    return masks
-
-
-def make_layout(compiler_plan, targets, workers):
-    if not 1 <= workers <= 256:
-        raise ValueError("worker count must be within the Actions matrix limit")
-    keys = report_keys(targets)
-    masks = compiler_prerequisites(compiler_plan)
-    by_shard = defaultdict(list)
-    owners = {n: s for s, row in compiler_plan["shards"].items() for n in row["members"]}
-    for name in sorted(keys):
-        owner = compiler_plan["targets"][name]["shard"]
-        if owners.get(name) != owner:
-            raise ValueError("compiler shard disagrees with its target: " + name)
-        mask = 0
-        for dependency in targets[name]["report_inputs"]:
-            mask |= masks[dependency]
-        by_shard[owner, mask].append(name)
-
-    groups = {}
-    positions = defaultdict(int)
-    # Allocate short, independent frontiers first. The first member gives a
-    # stable tie-breaker across deserializations of the compiler DAG.
-    for (owner, _), names in sorted(by_shard.items(), key=lambda pair: (pair[0][1].bit_count(), pair[1][0])):
-        for members in batched(names, REPORTS_PER_GROUP):
-            fingerprint = report_fingerprint(compiler_plan["mathlib"], targets, members)
-            positions[owner] += 1
-            name = f"{owner}-early-{positions[owner]}"
-            groups[name] = {"members": {n: keys[n] for n in sorted(members)}, "fingerprint": fingerprint,
-                            "asset": f"early-report-{fingerprint}.tar.gz"}
-
-    lanes = [[] for _ in range(min(len(groups), workers))]
-    loads = [0] * len(lanes)
-    for name, row in groups.items():
-        lane = min(range(len(lanes)), key=loads.__getitem__)
-        lanes[lane].append(name)
-        loads[lane] += len(row["members"])
-    return {"schema": SCHEMA_PROGRESS, "source": compiler_plan["source"], "mathlib": compiler_plan["mathlib"],
-            "compiler_plan_digest": digest(compiler_plan), "groups": groups, "lanes": lanes}
-
-
 def owner_layout(compiler_plan, targets, workers):
     keys = report_keys(targets)
     groups = {}
@@ -197,7 +126,7 @@ def owner_layout(compiler_plan, targets, workers):
         raise ValueError("compiler owners omit report targets")
     return dict(schema=SCHEMA_PROGRESS, layout_kind="compiler-owners", source=compiler_plan["source"],
                 mathlib=compiler_plan["mathlib"], mathlib_version=compiler_plan["mathlib_version"],
-                compiler_plan_digest=digest(compiler_plan), groups=groups, lanes=assign_groups(groups, set(), workers))
+                compiler_plan_digest=digest(compiler_plan), groups=groups, lanes=assign_groups(groups, workers))
 
 
 def check_layout(layout, compiler_plan, targets):
@@ -236,11 +165,10 @@ def _lane_name(name):
 
 
 def check_lanes(groups, lanes):
-    # Keep Python's short circuit and unhashable-name errors for malformed historical data.
-    runtime = os.environ.get("TRURETURING_REPORT_LANES")
-    if (runtime and type(groups) is dict and type(lanes) is list
+    if (type(groups) is dict and type(lanes) is list
             and all(_lane_name(name) for name in groups)
             and all(type(lane) is list and all(_lane_name(name) for name in lane) for lane in lanes)):
+        runtime = os.environ.get("TRURETURING_REPORT_LANES") or _standalone_facts_reader()
         result = _archive_checks(runtime)("report-lanes", [list(groups), lanes])
         if result == "admit":
             return
@@ -249,6 +177,7 @@ def check_lanes(groups, lanes):
         if result == "assignment":
             raise ValueError("report lanes must assign every group exactly once")
         raise ValueError("invalid report lane check response")
+    # Preserve the error order for historical layouts outside the reader's string-list protocol.
     if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
             or any(not isinstance(lane, list) or not lane for lane in lanes)):
         raise ValueError("invalid report progress groups or worker lanes")
@@ -257,30 +186,24 @@ def check_lanes(groups, lanes):
         raise ValueError("report lanes must assign every group exactly once")
 
 
-def assign_groups(groups, ready, workers):
-    """Give each lane ready work first, then balance the remaining reports."""
-    runtime = os.environ.get("TRURETURING_REPORT_OWNER_LANES")
-    if (runtime and type(ready) is set and not ready and type(workers) is int and workers > 0
-            and type(groups) is dict and groups and all(_lane_name(name) for name in groups)):
-        weights = {name: len(row["members"]) for name, row in groups.items()}
-        count = min(workers, len(groups))
-        lanes = _archive_checks(runtime)("report-owner-lanes", [count, weights])
-        # Unlike saved layouts, this helper allows >256 lanes and zero weights.
-        if (not isinstance(lanes, list) or len(lanes) != count
-                or any(not isinstance(lane, list) for lane in lanes)
-                or (all(weights.values()) and not all(lanes))):
-            raise ValueError("invalid report owner lane response")
-        assigned = [name for lane in lanes for name in lane]
-        if (len(assigned) != len(groups) or not all(_lane_name(name) for name in assigned)
-                or set(assigned) != groups.keys()):
-            raise ValueError("invalid report owner lane response")
-        return lanes
-    lanes = [[] for _ in range(min(workers, len(groups)))]
-    loads = [0] * len(lanes)
-    for group in sorted(groups, key=lambda g: (g not in ready, -len(groups[g]["members"]), g)):
-        lane = min(range(len(lanes)), key=loads.__getitem__)
-        lanes[lane].append(group)
-        loads[lane] += len(groups[group]["members"])
+def assign_groups(groups, workers):
+    if not groups:
+        return []
+    if workers <= 0 or not all(_lane_name(name) for name in groups):
+        raise ValueError("invalid report owner name or worker count")
+    weights = {name: len(row["members"]) for name, row in groups.items()}
+    count = min(workers, len(groups))
+    runtime = os.environ.get("TRURETURING_REPORT_OWNER_LANES") or _standalone_facts_reader()
+    lanes = _archive_checks(runtime)("report-owner-lanes", [count, weights])
+    # Unlike saved layouts, this helper allows >256 lanes and zero weights.
+    if (not isinstance(lanes, list) or len(lanes) != count
+            or any(not isinstance(lane, list) for lane in lanes)
+            or (all(weights.values()) and not all(lanes))):
+        raise ValueError("invalid report owner lane response")
+    assigned = [name for lane in lanes for name in lane]
+    if (len(assigned) != len(groups) or not all(_lane_name(name) for name in assigned)
+            or set(assigned) != groups.keys()):
+        raise ValueError("invalid report owner lane response")
     return lanes
 
 
@@ -368,7 +291,7 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
-        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_wave_reader()
+        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_facts_reader()
         action, entries = _archive_checks(runtime)("report-address-page", [units, since or None, list(map(_address_row, rows))])
         if action == "missing":
             raise KeyError(entries)
@@ -392,19 +315,8 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         page += 1
 
 
-@cache
-def _standalone_wave_reader():
-    # Direct prepare calls use the same protected profile as the coordinator.
-    profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
-    tool = "trureturing-compiled-judge-runtime"
-    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
-               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
-    return subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
-                                    "--", "/usr/bin/which", tool], env=env, text=True).strip()
-
-
 def _wave_decision(operation, request):
-    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_wave_reader()
+    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_facts_reader()
     result = _archive_checks(runtime)(operation, request)
     if not isinstance(result, list):
         raise ValueError("invalid report wave observations")
@@ -1459,27 +1371,15 @@ class ReportProgress:
 
 
 def check_wave(layout, lanes, canonical):
-    if runtime := os.environ.get("TRURETURING_REPORT_WAVE"):
-        known = [n for group in layout["groups"].values() for n in group["members"]]
-        assignments = [[scope["modules"], scope["owners"]] for scope in lanes]
-        result = _archive_checks(runtime)("report-wave", [canonical, known, assignments])
-        if result == "admit":
-            return
-        if result == "layout":
-            raise ValueError("invalid report wave layout")
-        raise ValueError("invalid or overlapping report wave assignment")
-    # Publishers through .42 do not expose the worker admission command.
-    if not canonical or len(lanes) > 64:
+    known = [n for group in layout["groups"].values() for n in group["members"]]
+    assignments = [[scope["modules"], scope["owners"]] for scope in lanes]
+    runtime = os.environ.get("TRURETURING_REPORT_WAVE") or _standalone_facts_reader()
+    result = _archive_checks(runtime)("report-wave", [canonical, known, assignments])
+    if result == "admit":
+        return
+    if result == "layout":
         raise ValueError("invalid report wave layout")
-    known = {n for group in layout["groups"].values() for n in group["members"]}
-    assigned, owners = set(), set()
-    for scope in lanes:
-        names, packs = scope["modules"], scope["owners"]
-        if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
-                or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
-            raise ValueError("invalid or overlapping report wave assignment")
-        assigned.update(names)
-        owners.update(packs)
+    raise ValueError("invalid or overlapping report wave assignment")
 
 
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):
@@ -1977,21 +1877,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("extract", help="invoke the source-pinned prebuilt report materializer")
-    planning = commands.add_parser("prepare")
-    planning.add_argument("--source", required=True)
-    planning.add_argument("--workers", type=int, required=True)
-    planning.add_argument("--output", type=Path, required=True)
-    planning.add_argument("--exclude-modules", type=Path, help="JSON list of module names currently in flight")
     worker = commands.add_parser("work")
     worker.add_argument("--plan", type=Path, required=True)
     worker.add_argument("--lane", type=int, required=True)
     worker.add_argument("--parent-run", type=int, required=True)
     worker.add_argument("--parent-attempt", type=int, required=True)
+    worker.add_argument("--compiler-plan", type=Path, required=True)
     final = commands.add_parser("cache-final-lane")
     final.add_argument("--plan", type=Path, required=True)
     final.add_argument("--lane", type=int, required=True)
-    for command in (planning, worker):
-        command.add_argument("--compiler-plan", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "cache-final-lane":
         # The pinned lane writer rechecks the complete checkout inside work().
@@ -2009,30 +1903,19 @@ def main():
             raise SystemExit(error.returncode)
         return
     compiler_plan = read(args.compiler_plan)
-    if args.command == "prepare":
-        layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
-                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=ReportCompilerInputs(ROOT),
-                         exclude=read(args.exclude_modules) if args.exclude_modules else ())
-        write(args.output, layout)
-        if output := os.environ.get("GITHUB_OUTPUT"):
-            matrix = {"include": [{"lane": lane} for lane in range(len(layout["lanes"]))]}
-            with open(output, "a", encoding="utf-8") as stream:
-                print("matrix=" + json.dumps(matrix, separators=(",", ":")), file=stream)
-                print("has_work=" + str(bool(matrix["include"])).lower(), file=stream)
-    else:
-        execution = read(args.plan)
-        if args.parent_run < 1 or args.parent_attempt < 1:
-            parser.error("parent run and attempt must be positive")
-        layout = execution.get("layout", execution)
-        lanes = execution["lanes"]
-        compiler_remote = (ReportCompilerInputs(ROOT, execution["unit_inventory"])
-                           if execution.get("unit_inventory") else Remote(ROOT))
-        if "layout" in execution:
-            if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
-                raise ValueError("report worker assignment belongs to another compiler attempt")
-            compiler_remote.assembly_origins.update(execution["compiler_origins"])
-        remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(lanes))
-        work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, compiler_remote, lanes=lanes)
+    execution = read(args.plan)
+    if args.parent_run < 1 or args.parent_attempt < 1:
+        parser.error("parent run and attempt must be positive")
+    layout = execution.get("layout", execution)
+    lanes = execution["lanes"]
+    compiler_remote = (ReportCompilerInputs(ROOT, execution["unit_inventory"])
+                       if execution.get("unit_inventory") else Remote(ROOT))
+    if "layout" in execution:
+        if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
+            raise ValueError("report worker assignment belongs to another compiler attempt")
+        compiler_remote.assembly_origins.update(execution["compiler_origins"])
+    remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(lanes))
+    work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, compiler_remote, lanes=lanes)
 
 
 if __name__ == "__main__":

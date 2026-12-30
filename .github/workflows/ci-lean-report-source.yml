@@ -124,7 +124,6 @@ jobs:
             /Meta/report-publisher-facts/mise.toml
             /Meta/publisher-dispatch/mise.toml
             /Meta/source-tool-route/mise.toml
-            /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_backlog.py

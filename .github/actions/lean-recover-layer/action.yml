@@ -17,9 +17,6 @@ runs:
         STAGE: ${{ inputs.stage }}
       run: |
         directory="$RUNNER_TEMP/lean-compile"
-        read -ra targets <<< "${LEAN_LAYER_TARGETS:-}"
-        args=()
-        if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         profile="$GITHUB_WORKSPACE/Meta/compile-layer-recover"
         tool=http:trureturing-compiled-judge-runtime
         pinned_mise() {
@@ -28,5 +25,5 @@ runs:
         }
         pinned_mise install "$tool"
         runtime="$(pinned_mise which trureturing-compiled-judge-runtime --tool "$tool")"
-        "$runtime" --host-root "$GITHUB_WORKSPACE" recover-compile-layer --stage "$STAGE" --artifacts "$directory" "${args[@]}"
+        "$runtime" --host-root "$GITHUB_WORKSPACE" recover-compile-layer --stage "$STAGE" --artifacts "$directory"
         rm -- "$directory/$STAGE.tar.gz"
