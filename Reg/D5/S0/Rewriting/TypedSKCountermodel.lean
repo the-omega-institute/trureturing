@@ -124,7 +124,11 @@ private def replacement : Realization extractSignature :=
 private abbrev arena : Arena where
   signature := extractSignature
   Law O := ∀ (Γ : List Ty) (a : Ty) (m : Model),
-    O.readout () Γ a = some m → check Γ a m = .ok () ∧ m.size ≤ 2 ^ (formulas Γ a).length
+    O.readout () Γ a = some m →
+      check Γ a m = .ok () ∧
+        -- Use the Nat power instance elaborated in the D5 statement.
+        m.size ≤ @HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@instPowNat Nat instNatPowNat))
+          2 (formulas Γ a).length
 
 private theorem replacement_fails : ¬ arena.Law replacement := by
   intro law

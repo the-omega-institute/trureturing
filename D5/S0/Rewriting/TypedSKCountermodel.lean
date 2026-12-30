@@ -300,12 +300,12 @@ private theorem numberedAtoms_iff (u : List Ty) (table : List Entry) (ws : List 
     | atom k =>
       change (if marked table (ws.get i, atom k) then some (i.val, k) else none) = _ at entry
       by_cases found : marked table (ws.get i, atom k) = true
-      · rw [if_pos found] at entry
+      · rw [ite_eq_left found] at entry
         obtain ⟨iw, kn⟩ := Prod.mk.inj (Option.some.inj entry)
         subst w
         subst n
         exact ⟨i.isLt, mem, marked_iff.mp found⟩
-      · rw [if_neg found] at entry
+      · rw [ite_eq_right found] at entry
         cases entry
   · rintro ⟨hw, mem, found⟩
     exact ⟨⟨w, hw⟩, atom n, mem, by simp [marked_iff.mpr found]⟩
