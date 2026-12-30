@@ -183,7 +183,7 @@ theorem nonprimitive_panel_vertex_envelope {k : ℕ}
   refine ⟨d,hd,hD,?_,q,hq⟩
   intro hk hsmall
   have hf : 0<A.det.natAbs := Int.natAbs_pos.mpr hA
-  have hpB : (∏ i,(c i).natAbs)≤B := 
+  have hpB : (∏ i,(c i).natAbs)≤B :=
     (Nat.le_mul_of_pos_right _ hf).trans hB
   have H := small_panel_lcm_half c hk hc (hpB.trans_lt hsmall)
   rw [heq]
