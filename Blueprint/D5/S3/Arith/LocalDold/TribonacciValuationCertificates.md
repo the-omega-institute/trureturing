@@ -372,3 +372,4 @@ Index residue 605 differs modulo 2621 from 0, minus one, minus four, minus seven
 - Truth anchor: `D5/S3/Arith/LocalDold/TribonacciValuationCertificates.state_eq_protected`
 - Truth anchor: `D5/S3/Arith/LocalDold/TribonacciValuationCertificates.tribonacci163_zero_iff`
 - Truth anchor: `D5/S3/Arith/LocalDold/TribonacciValuationCertificates.tribonacci2621_zero_iff`
+- Dependency: [D5/S0/Tower/Tribonacci/Names](../../../S0/Tower/Tribonacci/Names.md)
