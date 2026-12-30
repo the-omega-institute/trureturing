@@ -127,6 +127,31 @@ private def sub (a b : Scalar) := (repeatStep pred).comp (a.pair b)
 private def add (a b : Scalar) := (repeatStep inc).comp (a.pair b)
 private def below (a b yes no : Scalar) := choose (sub b a) no yes
 
+/-- A zero flag skips the body altogether. A nonzero flag executes it once. -/
+private def guarded (flag body : Scalar) : Scalar where
+  code := .comp (.prec .zero (.comp body.code .left))
+    (.pair Code.id (.comp positive.code flag.code))
+  value n := if flag.value n = 0 then 0 else body.value n
+  correct n := by
+    simp only [comp_eval, pair_eval, Code.eval_id, flag.correct, positive.correct,
+      Part.bind_some, Part.map_some]
+    change Code.eval (.prec _ _) (Nat.pair n (if flag.value n = 0 then 0 else 1)) = _
+    split_ifs
+    · rw [Code.eval_prec_zero, zero_eval]
+    · simp [Code.eval_prec_succ, body.correct, Part.bind_eq_bind]
+
+/-- Only the selected subtree runs. If it gives zero, both slots contain zero. -/
+private def dispatch (test yes no : Scalar) : Scalar :=
+  let a := guarded (choose test (lit 1) (lit 0)) yes
+  let b := guarded test no
+  (choose fst snd fst).comp (a.pair b)
+
+private theorem dispatch_value (test yes no : Scalar) (n : Nat) :
+    (dispatch test yes no).value n = if test.value n = 0 then yes.value n else no.value n := by
+  by_cases h : test.value n = 0
+  · simp [dispatch, guarded, choose, lit, comp, pair, fst, snd, h, eq_comm]
+  · simp [dispatch, guarded, choose, lit, comp, pair, fst, snd, h]
+
 private theorem sub_value (a b : Scalar) (n : Nat) :
     (sub a b).value n = a.value n - b.value n := by
   simp only [sub, comp, repeatStep, pair, Nat.unpair_pair, pred]
@@ -190,8 +215,8 @@ private def select : Nat → List Scalar → Scalar
   | 0, xs => (xs.headD (lit 0)).comp snd
   | d + 1, xs =>
     let pivot := indexLit (d + 1) (2 ^ d)
-    below fst pivot (select d (xs.take (2 ^ d)))
-      ((select d (xs.drop (2 ^ d))).comp ((sub fst pivot).pair snd))
+    dispatch (sub pivot fst) ((select d (xs.drop (2 ^ d))).comp ((sub fst pivot).pair snd))
+      (select d (xs.take (2 ^ d)))
 
 private theorem select_value (d : Nat) (xs : List Scalar) (len : xs.length ≤ 2 ^ d)
     (i : Nat) (h : i < xs.length) (n : Nat) :
@@ -210,12 +235,12 @@ private theorem select_value (d : Nat) (xs : List Scalar) (len : xs.length ≤ 2
       rw [Nat.pow_succ]
       have := pow_pos (by decide : 0 < 2) d
       omega
-    simp only [select, below_value, comp, fst, snd, pair, sub_value, Nat.unpair_pair,
+    simp only [select, dispatch_value, comp, fst, snd, pair, sub_value, Nat.unpair_pair,
       indexLit_value _ _ _ pivot]
     split_ifs with hi
-    · rw [ih _ (by simp) _ (by simp; omega), List.getElem_take]
     · rw [ih _ (by simp; omega) _ (by simp; omega), List.getElem_drop]
-      simp [Nat.add_sub_of_le (Nat.le_of_not_gt hi)]
+      simp [Nat.add_sub_of_le (show 2 ^ d ≤ i by omega)]
+    · rw [ih _ (by simp) _ (by simp; omega), List.getElem_take]
 
 end Scalar
 
@@ -351,17 +376,17 @@ private theorem oneTick_value {states : Nat} (p : Program states) (c : Config) :
   · simp [tick, hstate, tickNum]
 
 private def advanceNumeric {states : Nat} (p : Program states) : Scalar :=
-  choose fst ((oneTick p).comp snd) arg
+  dispatch fst ((oneTick p).comp snd) arg
 
 private theorem advance_running {states : Nat} (p : Program states) (c : Config) :
     (advanceNumeric p).value (running c) = tickNum (tick p c) := by
-  simpa [advanceNumeric, Scalar.choose, Scalar.fst, Scalar.snd, Scalar.comp, running] using
+  simpa [advanceNumeric, dispatch_value, Scalar.fst, Scalar.snd, Scalar.comp, running] using
     oneTick_value p c
 
 private theorem advance_terminal {states : Nat} (p : Program states) (tag payload : Nat)
     (h : tag ≠ 0) :
     (advanceNumeric p).value (Nat.pair tag payload) = Nat.pair tag payload := by
-  simp [advanceNumeric, Scalar.choose, Scalar.fst, Scalar.arg, h]
+  simp [advanceNumeric, dispatch_value, Scalar.fst, Scalar.arg, h]
 
 private def outcomeNum (r : Option (Fault ⊕ (Bool × Tape))) : Nat :=
   match r with
