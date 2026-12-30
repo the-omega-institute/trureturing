@@ -113,36 +113,83 @@ class CoordinatorTests(unittest.TestCase):
             ])
 
     def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
-        reads = []
-        limits = [RuntimeError("gh: API rate limit exceeded for installation. (HTTP 403)"),
-                  subprocess.CalledProcessError(1, ["gh", "api"], stderr="HTTP 429")]
-        def inventory(slots, occupied):
-            reads.append((slots, occupied))
-            if limits:
-                raise limits.pop(0)
-            return ["ready"]
-        with (patch.object(coordinator.subprocess, "check_output", side_effect=[
-                  b'{"remaining":0,"reset":800}', subprocess.TimeoutExpired(QUOTA, 30)]) as quota,
-              patch.object(coordinator.time, "time", return_value=100), patch.object(coordinator.time, "sleep") as sleep):
+        limited = RuntimeError("gh: API rate limit exceeded for installation. (HTTP 403)")
+        download = subprocess.CalledProcessError(1, ["GitHub", "GET"], stderr=b"HTTP 618:")
+        busy = subprocess.CalledProcessError(1, ["gh", "api"], stderr="HTTP 429")
+        inventory = Mock(__name__="inventory", side_effect=[limited, download, busy, ["ready"]])
+        with (patch.object(coordinator, "_observation", side_effect=[
+                  "quota", [701, 120], ["transient", 5], "quota", [120, 240]]) as observe,
+              patch.object(subprocess, "check_output", side_effect=[
+                  b'{"remaining":0.0,"reset":"800"}', subprocess.TimeoutExpired(QUOTA, 30)]) as quota,
+              patch.object(coordinator.time, "time", return_value=100.75),
+              patch.object(coordinator.time, "sleep") as sleep, patch("builtins.print") as log):
             self.assertEqual(coordinator.retry_observation(inventory, 3, {"assigned"}), ["ready"])
+        self.assertEqual(observe.call_args_list, [
+            call(["read", str(limited), "", 0]), call(["quota", 60, 0, 800, 100]),
+            call(["read", str(download), str(download.stderr), 0]),
+            call(["read", str(busy), busy.stderr, 1]), call(["quota", 120, None, None, 100]),
+        ])
         self.assertEqual(quota.call_args_list, [call(QUOTA, timeout=30)] * 2)
-        self.assertEqual(reads, [(3, {"assigned"})] * 3)
-        self.assertEqual([call.args[0] for call in sleep.call_args_list], [701, 120])
-        with patch.object(coordinator.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "permission"):
-            coordinator.retry_observation(Mock(side_effect=RuntimeError("permission denied (HTTP 403)")))
-        sleep.assert_not_called()
+        self.assertEqual(inventory.call_args_list, [call(3, {"assigned"})] * 4)
+        self.assertEqual(sleep.call_args_list, [call(701), call(5), call(120)])
+        self.assertEqual(log.call_args_list, [
+            call("GitHub rate limit during inventory. Resuming in 701s.", flush=True),
+            call("GitHub read interrupted during inventory. Retrying in 5s.", flush=True),
+            call("GitHub rate limit during inventory. Resuming in 120s.", flush=True),
+        ])
 
-    def test_rejected_download_retries_the_same_observation_with_a_bound(self):
-        error = subprocess.CalledProcessError(1, ["GitHub", "GET"], stderr="HTTP 618:")
-        reads = Mock(side_effect=[error, "ready"], __name__="discover")
-        with patch.object(coordinator.time, "sleep") as sleep:
-            self.assertEqual(coordinator.retry_observation(reads, 1, {"busy"}), "ready")
-        self.assertEqual([call.args for call in reads.call_args_list], [(1, {"busy"})] * 2)
-        sleep.assert_called_once_with(5)
-        reads.side_effect = error
-        with patch.object(coordinator.time, "sleep") as sleep, self.assertRaises(subprocess.CalledProcessError):
-            coordinator.retry_observation(reads)
-        self.assertEqual(sleep.call_count, 5)
+    def test_worker_reads_consult_the_session_only_on_failure(self):
+        with patch.dict(os.environ, GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="current"):
+            dispatch = coordinator.Dispatch()
+        session = "/protected/report publisher"
+        listing = RuntimeError("worker list\nHTTP 502")
+        detail = RuntimeError("worker detail HTTP 503")
+        with (patch.dict(os.environ, TRURETURING_REPORT_SESSION=session),
+              patch.object(dispatch, "json", __name__="json", side_effect=[
+                  [], listing, [], detail, {"status": "completed", "conclusion": "success"}]) as read,
+              patch.object(subprocess, "run", return_value=Mock(stdout='["transient",5]')) as run,
+              patch.object(coordinator.time, "sleep") as sleep):
+            self.assertEqual(dispatch.children(status="queued"), [])
+            run.assert_not_called()
+            rows = coordinator.worker_observations(dispatch, {51: (["D5.A"], START)}, {})
+        self.assertEqual(rows, [[51, "", "success"]])
+        path = "actions/workflows/report-release-publish.yml/runs?event=workflow_dispatch&branch=dev&per_page=100"
+        self.assertEqual(read.call_args_list, [call(path + "&status=queued", pages=True)] +
+                         [call(path + "&created=%3E%3D" + START, pages=True)] * 2 + [call("actions/runs/51")] * 2)
+        self.assertEqual(run.call_args_list, [
+            call([session, "report-observation-retry"], input=json.dumps(["read", str(error), "", 0]),
+                 text=True, capture_output=True, check=True) for error in (listing, detail)
+        ])
+        self.assertEqual(sleep.call_args_list, [call(5), call(5)])
+
+    def test_failed_observation_transport_or_invalid_reply_preserves_the_read_error(self):
+        failed = subprocess.CalledProcessError(1, [READER, "report-observation-retry"])
+        limited = Mock(stdout='"quota"')
+        cases = {
+            "missing session": [],
+            "missing tool": [FileNotFoundError()],
+            "failed decision": [failed],
+            "multiple decisions": [Mock(stdout='"quota"\n"quota"')],
+            "invalid wait": [Mock(stdout='["transient",true]')],
+            "failed quota": [limited, failed],
+            "incomplete quota": [limited, Mock(stdout="[1]")],
+        }
+        for case, replies in cases.items():
+            error = RuntimeError("HTTP 429")
+            read = Mock(__name__="read", side_effect=[error, "unexpected replay"])
+            with (self.subTest(case=case), patch.dict(os.environ),
+                  patch.object(subprocess, "run", side_effect=replies) as run,
+                  patch.object(subprocess, "check_output", return_value=b'{"remaining":0,"reset":150}') as quota,
+                  patch.object(coordinator.time, "sleep") as sleep):
+                if not replies:
+                    del os.environ["TRURETURING_REPORT_SESSION"]
+                with self.assertRaises(RuntimeError) as raised:
+                    coordinator.retry_observation(read)
+                self.assertIs(raised.exception, error)
+                read.assert_called_once_with()
+                self.assertEqual(run.call_count, len(replies))
+                self.assertEqual(quota.call_count, int(len(replies) == 2))
+                sleep.assert_not_called()
 
     def test_report_inventory_uses_only_the_coordinator_retry_budget(self):
         dispatch = Mock()
@@ -172,11 +219,17 @@ class CoordinatorTests(unittest.TestCase):
                 page = "report-address-page", [units, None, rows], ["next", []]
                 with (self.exchanges(workers(1, worker_reply(1)), *[page] * 6),
                       patch.object(remote.http.opener, "open", side_effect=open_page) as request,
+                      patch.object(coordinator, "_observation", side_effect=[
+                          ["transient", 5], ["transient", 10], ["transient", 20],
+                          ["transient", 40], ["transient", 80], "propagate"]) as observe,
                       patch.object(coordinator.time, "monotonic", return_value=100),
                       patch.object(coordinator.time, "sleep") as sleep,
                       self.assertRaises(progress.host.GitHubCommandError) as raised):
                     coordinator.supervise(dispatch, "a" * 40, 1, discover, Mock(), lambda: False)
                 self.assertIs(raised.exception.__cause__, failure)
+                self.assertEqual(observe.call_args_list, [
+                    call(["read", str(raised.exception), "GitHub connection interrupted", attempt]) for attempt in range(6)
+                ])
                 self.assertIs(getattr(remote, state), prior_state)
                 self.assertEqual([c.args[0].full_url.rsplit("&page=", 1)[-1] for c in request.call_args_list],
                                  ["1", "2"] * 6)
@@ -340,7 +393,8 @@ class CoordinatorTests(unittest.TestCase):
                     discovery.append((slots, set(occupied)))
                     return execution if len(discovery) == 1 else None
 
-                published = Mock(side_effect=[False, False, True])
+                error = RuntimeError("GitHub connection interrupted")
+                published = Mock(__name__="published", side_effect=[error, False, False, True])
                 pending = {worker: [["D5.A"], START]}
                 active = [[51, pending[worker]]]
                 cooldown = {"D5.B": 5000}
@@ -359,9 +413,11 @@ class CoordinatorTests(unittest.TestCase):
                                      ("report-dispatch", [2, [], [["D5.A"], ["D5.B"]]], "admit"),
                                      workers(2, released, active=[[52, [["D5.B"], START]]], pending=pending,
                                              rows=[[52, "sibling", "success"]]), *drain),
+                      patch.object(coordinator, "_observation", return_value=["transient", 5]) as observe,
                       patch.object(coordinator.time, "sleep")):
                     coordinator.supervise(dispatch, "a"*40, 2, discover, Mock(return_value=25), published)
 
+                observe.assert_called_once_with(["read", str(error), "", 0])
                 self.assertEqual(discovery, [(2, set()), (1, {"D5.A", "D5.B"})])
                 self.assertEqual(dispatch.dispatch.call_count, 2)
                 self.assertEqual(listings, [])
@@ -428,6 +484,7 @@ class CoordinatorTests(unittest.TestCase):
         waiting = subprocess.CompletedProcess([], 0, '{"state":"wait"}', "")
         with (patch.dict(os.environ, TRURETURING_REPORT_COMPILER=command),
               patch.object(subprocess, "run", side_effect=[limited, waiting, ready, denied]) as call,
+              patch.object(coordinator, "_observation", side_effect=["quota", [60, 120], "propagate"]) as observe,
               patch.object(subprocess, "check_output", return_value=b'{"remaining":1}') as quota,
               patch.object(coordinator.time, "sleep") as sleep):
             read = coordinator.compiler_observation
@@ -441,6 +498,11 @@ class CoordinatorTests(unittest.TestCase):
             self.assertEqual(call.call_args.args[0], [command, "compiler-published", source])
             with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
                 coordinator.retry_observation(read, "compiler-published", source)
+            self.assertEqual([c.args[0] for c in observe.call_args_list], [
+                ["read", f"follow-compiler-plan failed at {source} (exit 1): {limited.stderr}", "", 0],
+                ["quota", 60, 1, None, 120],
+                ["read", f"compiler-published failed at {source} (exit 1): {denied.stderr}", "", 0],
+            ])
             self.assertEqual(call.call_count, 4)
             quota.assert_called_once_with(QUOTA, timeout=30)
             for invocation in call.call_args_list[2:]:
