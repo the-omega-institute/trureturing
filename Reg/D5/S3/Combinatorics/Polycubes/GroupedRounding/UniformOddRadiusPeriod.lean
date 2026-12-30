@@ -10,12 +10,9 @@ open Finset LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Combinatorics.Polycubes
 open GroupedRounding.UniformOddRadiusPeriod GroupedRounding.FiniteOddRadiusOnset
+open GroupedRounding.OddPeriodVertexBound (halfPeriod)
 open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.OddRadiusOneExceptionCutoffLowerBound
 open CooperativeFillTime ConvexFillRate
-open private FiniteOddRadiusOnset.physicalGap_eq_floorGap from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.FiniteOddRadiusOnset
-open private MinimalCoverCutoff.constant_row_floorGap from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.MinimalCoverCutoff
 
 set_option autoImplicit false
 
@@ -121,9 +118,9 @@ private theorem physical_rejects_raised : ¬ physicalArena.Law raised := by
     law L R D e cover rows reachable distanceBound exactCover complete _ le_rfl
   change physicalGap D cover rows _ next =
     physicalGap D cover rows _ first + 1 at bad
-  rw [FiniteOddRadiusOnset.physicalGap_eq_floorGap L R D e reachable distanceBound cover
+  rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable distanceBound cover
       rows complete exactCover _ _ nextLeast,
-    FiniteOddRadiusOnset.physicalGap_eq_floorGap L R D e reachable distanceBound cover
+    FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable distanceBound cover
       rows complete exactCover _ _ firstLeast,
     four_axis_floorGap_eq_zero cover _ rows complete,
     four_axis_floorGap_eq_zero cover _ rows complete] at bad
@@ -251,13 +248,13 @@ private theorem six_axis_rejects_raised : ¬ sixAxisArena.Law raised := by
   have nextLeast : IsLeast {t | AttainableBy L R (2 * (K + 360360) + 1 + 1) D t} _ :=
     ⟨next.1, next.2.1⟩
   have zero (r : ℕ) : floorGap M listing r = 0 :=
-    MinimalCoverCutoff.constant_row_floorGap listing full (fun _ => rfl) r
+    MinimalCoverCutoff.Gap.constant_row_floorGap listing full (fun _ => rfl) r
   have bad := law d L R D e M 0 listing reachable enough exactCover full K le_rfl
     _ _ firstLeast nextLeast
   change physicalGap D M listing _ _ = physicalGap D M listing _ _ + 1 at bad
-  rw [FiniteOddRadiusOnset.physicalGap_eq_floorGap L R D e reachable enough M listing
+  rw [FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M listing
       full exactCover _ _ nextLeast,
-    FiniteOddRadiusOnset.physicalGap_eq_floorGap L R D e reachable enough M listing
+    FiniteOddRadiusOnset.Gap.physicalGap_eq_floorGap L R D e reachable enough M listing
       full exactCover _ _ firstLeast, zero, zero] at bad
   exact (by decide : (0 : ℤ) ≠ 1) bad
 

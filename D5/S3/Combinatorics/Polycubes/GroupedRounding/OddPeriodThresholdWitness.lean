@@ -9,12 +9,13 @@ import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness
 
 /-! Bounded witnesses for the grouped grid and real score thresholds. -/
 
-namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodThresholdWitness
 
 open Matrix Finset Set
 open scoped Matrix Nat BigOperators
 
-open private floored_real_threshold_iff_scaled from D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness
+open OddPeriodVertexBound OddPeriodScoreWitness
+
 namespace SmallIntegerSolutionExact
 
 private theorem small_nonnegative_integer_solution {m n : Type*} [Fintype m] [Fintype n]
@@ -314,7 +315,7 @@ private theorem odd_offset_bound {k : ℕ} {M : Finset (Finset (Fin k))} (S : �
   rw [eq]
   exact le_of_eq (by exact_mod_cast sizes)
 
-private theorem grid_threshold_small_parameter {k m : ℕ}
+theorem grid_threshold_small_parameter {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
     (a q : ℕ) (s b : ℤ) (C : ℕ) (hC : 2 ≤ C)
     (hq : k * q ≤ C) (ha : k * a ≤ C) (hs : |2 * s| ≤ (C : ℤ)) (hb : |b| + k ≤ (C : ℤ))
@@ -391,7 +392,7 @@ open D5.S3.Combinatorics.Polycubes
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.RealAxisScores GroupedRounding.FourAxisOddRadiusOnset
 
-private theorem real_threshold_small_parameter {k m : ℕ}
+theorem real_threshold_small_parameter {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
     (a : ℕ) (s b : ℤ) (C : ℕ) (hC : 2 ≤ C)
     (hq : 2 * halfPeriod k * halfPeriod k ≤ C) (ha : 2 * halfPeriod k * a ≤ C)
@@ -472,4 +473,4 @@ private theorem real_threshold_small_parameter {k m : ℕ}
 
 
 
-end D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodThresholdWitness

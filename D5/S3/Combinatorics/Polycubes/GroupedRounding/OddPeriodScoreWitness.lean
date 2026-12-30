@@ -7,27 +7,19 @@
    digest: The grouped real scores have integer witnesses at a common scale. -/
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodVertexBound
 import D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
-import Batteries.Tactic.OpenPrivate
 
 /-! Scaled optima in the unit box and in the grouped parity box. -/
 
-namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness
 
 open Matrix Finset Set
 open scoped Matrix Nat
 
-open private divisorLcm divisor_lcm_pos dimensionDenominatorBound integerBoxScoreRhs
-  interior_score_vertex_lcm_clears from D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodVertexBound
-
-
+open OddPeriodVertexBound
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.RationalShift
 open D5.S3.Combinatorics.Polycubes.GroupedRounding
-open private ArbitraryCoverOddPeriod.unitRhs ArbitraryCoverOddPeriod.unit_constraints from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
-open private ArbitraryCoverOddPeriod.rowCoefficients from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
 
 private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     (A : Finset (I → ℤ)) (inhabited : A.Nonempty)
@@ -42,10 +34,10 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
         z ≤ n * Fintype.card I →
         ((divisorLcm N : ℕ) : ℝ) * z ≤ n * (s : ℝ)) := by
   let B := Fintype.card I + 1
-  let C := halfspaces (scoreMatrix A) (ArbitraryCoverOddPeriod.unitRhs A B)
+  let C := halfspaces (scoreMatrix A) (ArbitraryCoverOddPeriod.Score.unitRhs A B)
   have contained : C ⊆ halfspaces (scoreMatrix A) (scoreRhs A B) := by
     intro x hx
-    obtain ⟨hobj, hbox, rows⟩ := (ArbitraryCoverOddPeriod.unit_constraints A B x).mp hx
+    obtain ⟨hobj, hbox, rows⟩ := (ArbitraryCoverOddPeriod.Score.unit_constraints A B x).mp hx
     apply (score_constraints A B x).mpr
     refine ⟨fun i => ?_, rows⟩
     cases i with
@@ -55,7 +47,7 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     let bounds (j : ScoreConstraint A) :=
       (LinearMap.proj j).comp (((scoreMatrix A).map (Int.castRingHom ℝ)).mulVecLin)
     have eq : C = ⋂ j : ScoreConstraint A,
-        {x | bounds j x ≤ (ArbitraryCoverOddPeriod.unitRhs A B j : ℝ)} := by
+        {x | bounds j x ≤ (ArbitraryCoverOddPeriod.Score.unitRhs A B j : ℝ)} := by
       ext x
       simp [C, halfspaces, bounds]
     rw [eq]
@@ -63,12 +55,12 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
       isClosed_le (LinearMap.continuous_of_finiteDimensional _) continuous_const
   have compact : IsCompact C := (score_polytope A B).1.of_isClosed_subset closed contained
   have nonempty : C.Nonempty := by
-    refine ⟨0, (ArbitraryCoverOddPeriod.unit_constraints A B 0).mpr ?_⟩
+    refine ⟨0, (ArbitraryCoverOddPeriod.Score.unit_constraints A B 0).mpr ?_⟩
     simp
   obtain ⟨x, hx, optimum⟩ :=
     max_coordinate_extremePoint _ _ none compact nonempty
-  have h := (ArbitraryCoverOddPeriod.unit_constraints A B x).mp (extremePoints_subset hx)
-  have s0 : 0 ≤ x none := optimum 0 ((ArbitraryCoverOddPeriod.unit_constraints A B 0).mpr (by simp))
+  have h := (ArbitraryCoverOddPeriod.Score.unit_constraints A B x).mp (extremePoints_subset hx)
+  have s0 : 0 ≤ x none := optimum 0 ((ArbitraryCoverOddPeriod.Score.unit_constraints A B 0).mpr (by simp))
   have upper : x none ≤ (Fintype.card I : ℝ) := by
     obtain ⟨σ, member⟩ := inhabited
     refine (h.2.2 σ member).trans ?_
@@ -85,14 +77,14 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
     rw [abs_of_nonneg s0]
     push_cast [B]
     linarith
-  have rhs_eq : ArbitraryCoverOddPeriod.unitRhs A B =
+  have rhs_eq : ArbitraryCoverOddPeriod.Score.unitRhs A B =
       integerBoxScoreRhs A (fun _ => 0) (fun _ => 1) B := by
     funext row
     rcases row with ⟨b, c⟩ | s
     · cases b <;> cases c <;> rfl
     · rfl
   have hx' := hx
-  change x ∈ (halfspaces (scoreMatrix A) (ArbitraryCoverOddPeriod.unitRhs A B)).extremePoints ℝ at hx'
+  change x ∈ (halfspaces (scoreMatrix A) (ArbitraryCoverOddPeriod.Score.unitRhs A B)).extremePoints ℝ at hx'
   rw [rhs_eq] at hx'
   obtain ⟨v, integer⟩ := interior_score_vertex_lcm_clears A coeff _ _ B x hx' (by exact_mod_cast interior)
   rw [cap] at integer
@@ -124,7 +116,7 @@ private theorem bounded_box_witness {I : Type*} [Fintype I] [DecidableEq I]
         simp_all
       let Y : Option I → ℝ := fun i => i.elim (z / n) (fun a => y a / n)
       have admissible : Y ∈ C := by
-        apply (ArbitraryCoverOddPeriod.unit_constraints A B Y).mpr
+        apply (ArbitraryCoverOddPeriod.Score.unit_constraints A B Y).mpr
         refine ⟨?_, fun i => ?_, fun σ hσ => ?_⟩
         · change |z / (n : ℝ)| ≤ (B : ℝ)
           rw [abs_of_nonneg (div_nonneg (le_of_not_ge hz) hn.le), div_le_iff₀ hn]
@@ -148,14 +140,8 @@ open GroupedFillTick IntervalGroupedScore IntervalRowFiber MembershipParityFill 
 open GroupedRounding.FourAxisOddRadiusOnset GroupedRounding.RealAxisScores
 open GroupedRounding.FiniteOddRadiusOnset GroupedRounding.OddRadiusOneExceptionEventual
 
-open private ArbitraryCoverOddPeriod.real_score_upper ArbitraryCoverOddPeriod.real_score_shift
-  ArbitraryCoverOddPeriod.grid_score_exists ArbitraryCoverOddPeriod.real_interval_scores
-  ArbitraryCoverOddPeriod.grid_score_shift from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
 
-def halfPeriod (k : ℕ) : ℕ := divisorLcm (dimensionDenominatorBound k)
-
-private theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) :
+theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inhabited : M.Nonempty) :
     ∃ s : ℤ, ∃ u : Fin k → ℤ,
       0 ≤ s ∧ (∀ i, 0 ≤ u i ∧ u i ≤ (halfPeriod k : ℤ)) ∧
       (∀ σ ∈ M, s ≤ signedAxisScore σ u) ∧
@@ -163,23 +149,23 @@ private theorem fixed_shift_witness {k : ℕ} (M : Finset (Finset (Fin k))) (inh
         (∀ i, 0 ≤ y i ∧ y i ≤ (n : ℝ)) →
         (∀ σ ∈ M, z ≤ signedAxisScore σ y) →
         (halfPeriod k : ℝ) * z ≤ n * (s : ℝ)) := by
-  let A := M.image ArbitraryCoverOddPeriod.rowCoefficients
+  let A := M.image ArbitraryCoverOddPeriod.Score.rowCoefficients
   have coeff : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1 := by
     intro σ hσ i
     obtain ⟨S, _, rfl⟩ := mem_image.mp hσ
-    by_cases hi : i ∈ S <;> norm_num [ArbitraryCoverOddPeriod.rowCoefficients, hi]
+    by_cases hi : i ∈ S <;> norm_num [ArbitraryCoverOddPeriod.Score.rowCoefficients, hi]
   have cap : dimensionDenominatorBound (Fintype.card (Fin k)) = dimensionDenominatorBound k := by
     rw [Fintype.card_fin]
   obtain ⟨s, sPos, u, box, lower, upper⟩ := bounded_box_witness A (inhabited.image _) coeff _ cap
   refine ⟨s, u, sPos, box, ?_, ?_⟩
   · intro S hS
-    simpa [ArbitraryCoverOddPeriod.rowCoefficients, signedAxisScore] using
+    simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore] using
       lower _ (mem_image_of_mem _ hS)
   · intro n y z allowed bound
     apply upper n y z allowed
     · rintro _ hy
       obtain ⟨S, hS, rfl⟩ := mem_image.mp hy
-      simpa [ArbitraryCoverOddPeriod.rowCoefficients, signedAxisScore, apply_ite] using bound S hS
+      simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore, apply_ite] using bound S hS
     obtain ⟨S, hS⟩ := inhabited
     refine (bound S hS).trans ?_
     unfold signedAxisScore
@@ -288,7 +274,7 @@ private theorem rational_axis_optimum {k m : ℕ}
       IsGreatest (realScores M r rows) z ∧
       (∀ i, (halfPeriod k : ℝ) * x i = v i) := by
   classical
-  let A := M.image ArbitraryCoverOddPeriod.rowCoefficients
+  let A := M.image ArbitraryCoverOddPeriod.Score.rowCoefficients
   let H := k * r
   let B := H + 1
   let space := halfspaces (scoreMatrix A) (axisRhs A B r)
@@ -300,12 +286,12 @@ private theorem rational_axis_optimum {k m : ℕ}
     constructor
     · rintro ⟨hb, hbox, score⟩
       exact ⟨hb, hbox, fun S hS => by
-        simpa [ArbitraryCoverOddPeriod.rowCoefficients, signedAxisScore, apply_ite] using
+        simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore, apply_ite] using
           score _ (mem_image_of_mem _ hS)⟩
     · rintro ⟨hb, hbox, score⟩
       refine ⟨hb, hbox, fun σ hσ => ?_⟩
       obtain ⟨S, hS, rfl⟩ := mem_image.mp hσ
-      simpa [ArbitraryCoverOddPeriod.rowCoefficients, signedAxisScore, apply_ite] using score S hS
+      simpa [ArbitraryCoverOddPeriod.Score.rowCoefficients, signedAxisScore, apply_ite] using score S hS
   have score_bound (x : Fin k → ℝ) (box : ∀ i, 0 ≤ x i ∧ x i ≤ (r : ℝ)) (S : Finset (Fin k)) :
       |signedAxisScore S x| ≤ (H : ℝ) := by
     unfold signedAxisScore
@@ -337,7 +323,7 @@ private theorem rational_axis_optimum {k m : ℕ}
   have signs : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1 := by
     intro σ member i
     obtain ⟨S, _, rfl⟩ := mem_image.mp member
-    by_cases hi : i ∈ S <;> simp [ArbitraryCoverOddPeriod.rowCoefficients, hi]
+    by_cases hi : i ∈ S <;> simp [ArbitraryCoverOddPeriod.Score.rowCoefficients, hi]
   have rhs_eq : axisRhs A B r = integerBoxScoreRhs A (fun _ => (r % 2 : ℕ))
       (fun _ => (r : ℤ)) B := by
     funext row
@@ -364,11 +350,8 @@ private theorem rational_axis_optimum {k m : ℕ}
 
 
 
-open private ArbitraryCoverOddPeriod.signed_add ArbitraryCoverOddPeriod.signed_smul
-  ArbitraryCoverOddPeriod.signed_cast from
-  D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
 
-private theorem floored_real_threshold_iff_scaled {k m : ℕ}
+theorem floored_real_threshold_iff_scaled {k m : ℕ}
     (M : Finset (Finset (Fin k))) (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows)
     (n : ℕ) (t : ℤ) :
     t ≤ ⌊sSup (realScores M (2 * n + 1) rows)⌋ ↔
@@ -407,20 +390,20 @@ private theorem floored_real_threshold_iff_scaled {k m : ℕ}
     · intro S hS
       have th := (Int.le_floor.mp bound).trans (scores S hS)
       have le := mul_le_mul_of_nonneg_left th qpos.le
-      rw [← ArbitraryCoverOddPeriod.signed_smul] at le
+      rw [← ArbitraryCoverOddPeriod.Score.signed_smul] at le
       have scale_eq : (fun i => (q : ℝ) * x i) = (fun _ => (q : ℝ)) + (fun i => (v i : ℝ)) := by
         funext i
         simp only [Pi.add_apply, value]
         ring
-      rw [scale_eq, ArbitraryCoverOddPeriod.signed_add,
+      rw [scale_eq, ArbitraryCoverOddPeriod.Score.signed_add,
         show (fun _ : Fin k => (q : ℝ)) = (fun _ => (q : ℝ) * 1) by simp,
-        ArbitraryCoverOddPeriod.signed_smul] at le
+        ArbitraryCoverOddPeriod.Score.signed_smul] at le
       have h : (q : ℝ) * ((t : ℝ) - signedAxisScore S (fun _ => (1 : ℝ))) ≤
           signedAxisScore S (fun i => (v i : ℝ)) := by
         rw [mul_sub]
         exact sub_le_iff_le_add.mpr (le.trans_eq (add_comm _ _))
-      have signed_one := ArbitraryCoverOddPeriod.signed_cast S (fun _ => (1 : ℤ))
-      have signed_v := ArbitraryCoverOddPeriod.signed_cast S (fun i => (v i : ℤ))
+      have signed_one := ArbitraryCoverOddPeriod.Score.signed_cast S (fun _ => (1 : ℤ))
+      have signed_v := ArbitraryCoverOddPeriod.Score.signed_cast S (fun i => (v i : ℤ))
       simp only [Int.cast_one, Int.cast_natCast] at signed_one signed_v
       rw [← signed_one, ← signed_v] at h
       exact_mod_cast h
@@ -438,7 +421,7 @@ private theorem floored_real_threshold_iff_scaled {k m : ℕ}
     have int := scoreV S hS
     have cast : (q : ℝ) * ((t : ℝ) - ((signedAxisScore S (fun _ => (1 : ℤ)) : ℤ) : ℝ)) ≤
         ((signedAxisScore S (fun i => (v i : ℤ)) : ℤ) : ℝ) := by exact_mod_cast int
-    rw [ArbitraryCoverOddPeriod.signed_cast, ArbitraryCoverOddPeriod.signed_cast] at cast
+    rw [ArbitraryCoverOddPeriod.Score.signed_cast, ArbitraryCoverOddPeriod.Score.signed_cast] at cast
     have compare : (t : ℝ) - signedAxisScore S (fun _ => ((1 : ℤ) : ℝ)) ≤
         signedAxisScore S (fun i => ((v i : ℤ) : ℝ)) / q := by
       rw [le_div_iff₀ qpos, mul_comm]
@@ -446,10 +429,10 @@ private theorem floored_real_threshold_iff_scaled {k m : ℕ}
     have y_eq : y = (fun _ => (1 : ℝ)) + (fun i => (q : ℝ)⁻¹ * (v i : ℝ)) := by
       funext i
       simp only [y, Pi.add_apply, div_eq_mul_inv, mul_comm]
-    rw [y_eq, ArbitraryCoverOddPeriod.signed_add, ArbitraryCoverOddPeriod.signed_smul]
+    rw [y_eq, ArbitraryCoverOddPeriod.Score.signed_add, ArbitraryCoverOddPeriod.Score.signed_smul]
     simpa only [Int.cast_one, Int.cast_natCast, div_eq_mul_inv, mul_comm, add_comm] using
       (sub_le_iff_le_add.mp compare)
 
 
 
-end D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodScoreWitness

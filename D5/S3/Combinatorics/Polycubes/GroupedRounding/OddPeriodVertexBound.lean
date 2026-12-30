@@ -7,20 +7,21 @@
    digest: Signed score vertices admit dimension-only denominators. -/
 import D5.S3.Arith.AbsoluteValues.Heights.Hadamard
 import D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
+import D5.S3.Observer.Separation.FixedSkeletonWeightedInclusion.RowCertificates
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Algebra.GCDMonoid.Finset
 
 /-! Denominator bounds for signed score polytopes. -/
 
-namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodVertexBound
 
 open Matrix Finset Set
 open scoped Matrix Nat
 
-private def divisorLcm (N : ℕ) : ℕ :=
+def divisorLcm (N : ℕ) : ℕ :=
   (Finset.range N).lcm (fun i => i + 1)
 
-private theorem divisor_lcm_pos (N : ℕ) : 0 < divisorLcm N := by
+theorem divisor_lcm_pos (N : ℕ) : 0 < divisorLcm N := by
   apply Nat.pos_of_ne_zero
   exact Finset.lcm_ne_zero_iff.mpr (by simp)
 
@@ -95,8 +96,11 @@ private theorem binary_det_natAbs_le {n : Type*} [Fintype n] [DecidableEq n]
 
 
 
-private def dimensionDenominatorBound (k : ℕ) : ℕ :=
+def dimensionDenominatorBound (k : ℕ) : ℕ :=
   (Finset.range (k + 1)).sup binaryMinorBound
+
+/-- A common scale clearing the bounded vertex denominators in dimension `k`. -/
+def halfPeriod (k : ℕ) : ℕ := divisorLcm (dimensionDenominatorBound k)
 
 namespace SquareMinorDenominatorExact
 
@@ -226,6 +230,8 @@ private theorem signed_score_rows_lcm_clears {ι J : Type*} [Fintype ι] [Fintyp
 end SquareMinorDenominatorExact
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity
+open D5.S3.Observer.Separation.FixedSkeletonWeightedInclusion.RowCertificates
+  (active_constraint_kernel_zero)
 open Matrix Set
 open scoped Matrix
 
@@ -234,55 +240,13 @@ private theorem tight_rows_kernel {m n : Type*} [Fintype m] [Fintype n]
     (hx : x ∈ (halfspaces M b).extremePoints ℝ)
     (kernel : ∀ i, (M.map (Int.castRingHom ℝ) *ᵥ x) i = (b i : ℝ) →
       (M.map (Int.castRingHom ℝ) *ᵥ v) i = 0) : v = 0 := by
-  let R := M.map (Int.castRingHom ℝ)
-  have extreme := mem_extremePoints_iff_left.mp hx
-  have feasible : ∀ i, (R *ᵥ x) i ≤ b i := extreme.1
-  let slack := {i : m // (R *ᵥ x) i < (b i : ℝ)}
-  let interval : Set ℝ :=
-    ⋂ i : slack, {a : ℝ | (R *ᵥ x) i.val + a * (R *ᵥ v) i.val < b i.val}
-  have open_interval : IsOpen interval := by
-    apply isOpen_iInter_of_finite
-    intro i
-    exact isOpen_lt (by fun_prop) continuous_const
-  have origin : (0 : ℝ) ∈ interval := by
-    simpa [interval] using fun i : slack => i.property
-  obtain ⟨ε, positive, inside⟩ := Metric.isOpen_iff.mp open_interval 0 origin
-  have move (a : ℝ) (ha : a ∈ Metric.ball (0 : ℝ) ε) :
-      x + a • v ∈ halfspaces M b := by
-    have within := Set.mem_iInter.mp (inside ha)
-    intro i
-    change (R *ᵥ (x + a • v)) i ≤ b i
-    rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-    change (R *ᵥ x) i + a * (R *ᵥ v) i ≤ b i
-    by_cases tight : (R *ᵥ x) i = (b i : ℝ)
-    · have zero : (R *ᵥ v) i = 0 := kernel i tight
-      simp [tight, zero]
-    · exact (within ⟨i, lt_of_le_of_ne (feasible i) tight⟩).le
-  let a := ε/2
-  have a_positive : 0 < a := half_pos positive
-  have a_small : a < ε := by dsimp [a]; linarith
-  have plus := move a (by
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos a_positive]
-    exact a_small)
-  have minus := move (-a) (by
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_neg, abs_of_pos a_positive]
-    exact a_small)
-  have mid : x ∈ openSegment ℝ (x + a•v) (x + (-a)•v) := by
-    have eq : midpoint ℝ (x + a•v) (x + (-a)•v) = x := by
-      ext j
-      simp [midpoint_eq_smul_add, invOf_eq_inv]
-      ring
-    simpa only [eq] using midpoint_mem_openSegment (𝕜 := ℝ) (x + a•v) (x + (-a)•v)
-  have eq := extreme.2 _ plus _ minus mid
-  ext j
-  have coord := congrFun eq j
-  change x j + a * v j = x j at coord
-  exact (mul_eq_zero.mp (show a * v j = 0 by linarith)).resolve_left a_positive.ne'
+  let normals (i : m) := (LinearMap.proj i).comp (M.map (Int.castRingHom ℝ)).mulVecLin
+  exact active_constraint_kernel_zero normals (fun i => (b i : ℝ)) x hx v kernel
 
 
 open D5.S3.Combinatorics.Polycubes.FillTimePeriodicity.RationalShift
 
-private def integerBoxScoreRhs {I : Type*} (A : Finset (I → ℤ))
+def integerBoxScoreRhs {I : Type*} (A : Finset (I → ℤ))
     (L U : I → ℤ) (B : ℤ) : ScoreConstraint A → ℤ
   | .inl (_, none) => B
   | .inl (true, some j) => U j
@@ -347,7 +311,7 @@ private theorem exists_tight_score_row_at_interior_objective_vertex {I : Type*}
   exact one_ne_zero impossible.2
 
 
-private theorem interior_score_vertex_lcm_clears {I : Type*}
+theorem interior_score_vertex_lcm_clears {I : Type*}
     [Fintype I] [DecidableEq I] (A : Finset (I → ℤ))
     (sign : ∀ σ ∈ A, ∀ i, σ i = 1 ∨ σ i = -1)
     (L U : I → ℤ) (B : ℤ) (x : Option I → ℝ)
@@ -462,4 +426,4 @@ private theorem interior_score_vertex_lcm_clears {I : Type*}
     · rw [dite_eq_right hi, label_eq i hi, Int.cast_mul, Int.cast_natCast]
 
 
-end D5.S3.Combinatorics.Polycubes.GroupedRounding.UniformOddRadiusPeriod
+end D5.S3.Combinatorics.Polycubes.GroupedRounding.OddPeriodVertexBound

@@ -48,9 +48,10 @@ internal sealed class UniformOddRadiusPeriodDocument : IScribeDocumentDefinition
                 H("A finite test for a proposed common period"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("A shift of 2p is an eventual period for every reachable exact-cover instance "
-                        + "in the stated distance range exactly when the comparisons hold on QB ≤ n < QB + Q "
-                        + "for the nonempty minimal natural-threshold covers with decreasing weights. "
+                    Paragraph(Text("A shift of 2p has a single onset valid for every reachable exact-cover "
+                        + "instance in the stated distance range exactly when the comparisons hold on "
+                        + "QB ≤ n < QB + Q for the nonempty minimal natural-threshold covers with "
+                        + "nonincreasing weights. "
                         + "One bijective listing per cover suffices. Deleting redundant rows and renumbering "
                         + "the axes preserve the gap."))),
                 DescribeRole.Theorem),
@@ -60,12 +61,16 @@ internal sealed class UniformOddRadiusPeriodDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("For six bilateral axes the determinant bound gives N = 14 and Q = 360360. "
-                        + "The radius shift is 720720. The least common period and the least onset "
+                        + "The radius shift is 720720. The least positive common period and the least onset "
                         + "remain open."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "ArbitraryCoverOddPeriod")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "FillTimePeriodicity")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Polycubes + "ConvexFillRate")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "FiniteOddRadiusOnset")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "OddRadiusOneExceptionCutoffLowerBound")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "MinimalCoverCutoff")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "SortedCoverCutoff")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Arith/AbsoluteValues/Heights/Hadamard"))
         ]));

@@ -425,4 +425,11 @@ theorem floor_gap_eventual_odd_period {k m : ℕ}
 
 
 
+namespace Score
+
+export ArbitraryCoverOddPeriod (unitRhs unit_constraints rowCoefficients signed_add signed_smul signed_cast
+  real_score_upper real_score_shift grid_score_exists real_interval_scores grid_score_shift)
+
+end Score
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.ArbitraryCoverOddPeriod
