@@ -1877,21 +1877,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("extract", help="invoke the source-pinned prebuilt report materializer")
-    planning = commands.add_parser("prepare")
-    planning.add_argument("--source", required=True)
-    planning.add_argument("--workers", type=int, required=True)
-    planning.add_argument("--output", type=Path, required=True)
-    planning.add_argument("--exclude-modules", type=Path, help="JSON list of module names currently in flight")
     worker = commands.add_parser("work")
     worker.add_argument("--plan", type=Path, required=True)
     worker.add_argument("--lane", type=int, required=True)
     worker.add_argument("--parent-run", type=int, required=True)
     worker.add_argument("--parent-attempt", type=int, required=True)
+    worker.add_argument("--compiler-plan", type=Path, required=True)
     final = commands.add_parser("cache-final-lane")
     final.add_argument("--plan", type=Path, required=True)
     final.add_argument("--lane", type=int, required=True)
-    for command in (planning, worker):
-        command.add_argument("--compiler-plan", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "cache-final-lane":
         # The pinned lane writer rechecks the complete checkout inside work().
@@ -1909,30 +1903,19 @@ def main():
             raise SystemExit(error.returncode)
         return
     compiler_plan = read(args.compiler_plan)
-    if args.command == "prepare":
-        layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
-                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=ReportCompilerInputs(ROOT),
-                         exclude=read(args.exclude_modules) if args.exclude_modules else ())
-        write(args.output, layout)
-        if output := os.environ.get("GITHUB_OUTPUT"):
-            matrix = {"include": [{"lane": lane} for lane in range(len(layout["lanes"]))]}
-            with open(output, "a", encoding="utf-8") as stream:
-                print("matrix=" + json.dumps(matrix, separators=(",", ":")), file=stream)
-                print("has_work=" + str(bool(matrix["include"])).lower(), file=stream)
-    else:
-        execution = read(args.plan)
-        if args.parent_run < 1 or args.parent_attempt < 1:
-            parser.error("parent run and attempt must be positive")
-        layout = execution.get("layout", execution)
-        lanes = execution["lanes"]
-        compiler_remote = (ReportCompilerInputs(ROOT, execution["unit_inventory"])
-                           if execution.get("unit_inventory") else Remote(ROOT))
-        if "layout" in execution:
-            if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
-                raise ValueError("report worker assignment belongs to another compiler attempt")
-            compiler_remote.assembly_origins.update(execution["compiler_origins"])
-        remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(lanes))
-        work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, compiler_remote, lanes=lanes)
+    execution = read(args.plan)
+    if args.parent_run < 1 or args.parent_attempt < 1:
+        parser.error("parent run and attempt must be positive")
+    layout = execution.get("layout", execution)
+    lanes = execution["lanes"]
+    compiler_remote = (ReportCompilerInputs(ROOT, execution["unit_inventory"])
+                       if execution.get("unit_inventory") else Remote(ROOT))
+    if "layout" in execution:
+        if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
+            raise ValueError("report worker assignment belongs to another compiler attempt")
+        compiler_remote.assembly_origins.update(execution["compiler_origins"])
+    remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(lanes))
+    work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, compiler_remote, lanes=lanes)
 
 
 if __name__ == "__main__":

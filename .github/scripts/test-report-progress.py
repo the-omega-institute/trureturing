@@ -803,33 +803,6 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(self.prepare(1)["schema"], "report-progress-v1")
         self.assertEqual([a["state"] for a in self.service.releases[tag]["assets"]], ["uploaded"])
 
-    def test_prepare_cli_writes_the_report_plan_and_include_matrix(self):
-        inputs = {"D5.A": ["D5.A"], "D5.B": ["D5.B", "Reg.Claim"]}
-        publication = ("report-publication", [str(self.root), self.source, self.mathlib, self.mathlib_version, None],
-                       self.source)
-        reader_commands(self, publication,
-                        ("report-owner-lanes", [2, {"D5.A": 1, "D5.B": 1}], [["D5.A"], ["D5.B"]]),
-                        ("report-ready-wave", [2, 4, inputs, [], [], [], [], {}, [], [], {}], []),
-                        publication,
-                        ("report-lanes", [["D5.A", "D5.B"], [["D5.A"], ["D5.B"]]], "admit"))
-        compiler_path = self.root / "compiler-plan-v2.json"
-        plan_path = self.root / "report-plan.json"
-        output = self.root / "github-output"
-        progress.write(compiler_path, self.compiler)
-        args = ["report_progress.py", "prepare", "--source", self.source, "--workers", "2",
-                "--compiler-plan", str(compiler_path), "--output", str(plan_path)]
-        with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
-              patch.object(progress, "Remote", return_value=self.remote),
-              patch.object(progress, "current_compilers", return_value={}),
-              patch.object(progress, "wave_evidence", return_value=({}, set(), set(), set())),
-              patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
-            progress.main()
-        execution = progress.read(plan_path)
-        self.assertEqual(execution["layout"], self.prepare(2))
-        self.assertEqual(execution["parent"], {"run": 123, "attempt": 2})
-        self.assertEqual(execution["lanes"], [])
-        self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[]}', "has_work=false"])
-
     def test_prepare_groups_published_reads_before_binding_the_unit_inventory(self):
         units = {k: {"members": [f"{k}.M{i}" for i in range(32)], "id": k * 64} for k in "abcd"}
         shards = {g: {"members": units[x]["members"] + units[y]["members"]}
@@ -1848,6 +1821,9 @@ class ProgressTest(unittest.TestCase):
               patch.object(progress, "current_compilers", return_value={})):
             execution = progress.prepare(self.root, self.source, self.compiler, 64, self.remote, 123, 2,
                                          compiler_remote=compiler)
+        tag = self.remote.version(self.source)
+        self.assertEqual(execution["layout"], json.loads(self.service.files[tag, progress.OWNER_LAYOUT]))
+        self.assertEqual(execution["parent"], {"run": 123, "attempt": 2})
         self.assertEqual(execution["lanes"], [])
         wrong_parent = dict(self.compiler, source="1" * 40)
         with (patch.object(self.remote, "latest", return_value=old),
