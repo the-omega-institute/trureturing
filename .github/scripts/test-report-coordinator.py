@@ -1,47 +1,116 @@
 """Check report dispatch identities and the number of occupied worker slots."""
 
 import contextlib
+from collections import deque
+from functools import cache
 from http.client import RemoteDisconnected
 import io
 import json
 import unittest
 from pathlib import Path
 import os
+import runpy
 import subprocess
 import sys
+import sysconfig
 import tempfile
-from unittest.mock import ANY, Mock, patch
+from unittest.mock import ANY, Mock, call, patch
 
+import report_backlog
 import report_coordinator as coordinator
+import report_progress as progress
+import restore_report_progress as restore
 
 
-@contextlib.contextmanager
-def dispatch_transport(response):
-    actual = subprocess.run
-    send = Mock(return_value=response)
-    def run(args, **options):
-        return (send if args[0] == "gh" else actual)(args, **options)
-    profile = Path(__file__).resolve().parents[2] / "Meta/publisher-dispatch"
-    with (patch.object(coordinator.Dispatch, "dispatch_profile", profile),
-          patch.object(coordinator.subprocess, "run", side_effect=run)):
-        yield send
+READER = "/protected/report-reader"
+START = "1970-01-01T00:00:00Z"
+QUOTA = ["gh", "api", "rate_limit", "--jq", ".resources.core"]
+
+
+def worker_reply(free, *, active=(), pending=None, occupied=(), confirmed=None, completed=(),
+                 cooldown=None, done=False):
+    return dict(active=active, pending=pending or {}, cooldown=cooldown or {}, occupied=occupied,
+                confirmed=confirmed or {}, completed=completed, free=free, done=done)
+
+
+def workers(limit, reply, *, published=False, active=(), pending=None, cooldown=None, rows=()):
+    return "report-workers", [limit, published, 1000, list(active), pending or {}, cooldown or {}, list(rows)], reply
 
 
 class CoordinatorTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        if "TRURETURING_REPORT_DISPATCH" not in os.environ:
-            profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
-            tool = "trureturing-compiled-judge-runtime"
-            env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
-                       MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
-            reader = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
-                                              "--", "/usr/bin/which", tool], env=env, text=True).strip()
-            cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_DISPATCH=reader))
-        from restore_report_progress import _archive_checks
-        runtime = os.environ["TRURETURING_REPORT_DISPATCH"]
-        cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime))
-        cls.reader = staticmethod(_archive_checks(runtime))
+    def setUp(self):
+        start = self.enterContext(patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected process")))
+        self.addCleanup(start.assert_not_called)
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_DISPATCH=READER,
+                                     TRURETURING_REPORT_SESSION=READER, TRURETURING_REPORT_ARCHIVE=READER))
+        self.enterContext(patch.object(coordinator.time, "time", return_value=120))
+        self.enterContext(patch.object(coordinator.time, "monotonic_ns", return_value=1000))
+
+    def reader(self, operation, request):
+        return restore._archive_checks(READER)(operation, request)
+
+    @contextlib.contextmanager
+    def exchanges(self, *cases):
+        remaining = deque(cases)
+        pipe = io.StringIO()
+        child = Mock(stdin=Mock(wraps=pipe))
+        commands = Mock(PIPE=subprocess.PIPE)
+        commands.Popen.return_value = child
+
+        def readline():
+            child.stdin.flush.assert_called_once_with()
+            self.assertEqual(child.stdin.method_calls[-1], call.flush())
+            child.stdin.reset_mock()
+            line = pipe.getvalue()
+            pipe.seek(0)
+            pipe.truncate()
+            self.assertTrue(remaining, line)
+            operation, request, reply = remaining.popleft()
+            self.assertEqual(line, json.dumps([operation, request], separators=(",", ":")) + "\n")
+            return json.dumps(reply) + "\n"
+
+        child.stdout.readline.side_effect = readline
+        checks = cache(report_backlog._archive_checks.__wrapped__)
+        with (patch.object(report_backlog, "subprocess", commands),
+              patch.object(report_backlog, "atexit", register=self.addCleanup),
+              patch.object(restore, "_archive_checks", checks), patch.object(progress, "_archive_checks", checks)):
+            yield
+            self.assertFalse(remaining)
+            self.assertFalse(child.stdin.method_calls)
+            commands.Popen.assert_called_once_with([READER, "report-archive-checks"], stdin=subprocess.PIPE,
+                                                   stdout=subprocess.PIPE, text=True, encoding="utf-8")
+
+    @contextlib.contextmanager
+    def dispatch_transport(self, phase, response, reply):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        relative = Path("report-workflow/Meta/publisher-dispatch")
+        profile = Path(directory).resolve() / relative
+        profile.mkdir(parents=True)
+        env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml", MISE_CEILING_PATHS=str(profile.parent),
+                   MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+        lookup = ["mise", "-q", "-C", str(profile), "exec", "http:chrono-ci-dispatch",
+                  "--", "/usr/bin/which", "chrono-ci"]
+        send = ["gh", "api", "--allow-escape-sequences", "--include", "--method", "POST", "--input", "-",
+                "repos/the-omega-institute/trureturing/actions/workflows/report-release-publish.yml/dispatches"]
+        inputs = dict(owner_run="700", owner_attempt="1", phase=phase, batch="3", lane="1", artifact="25",
+                      source="a"*40, compiler_run="42", compiler_attempt="1")
+        payload = dict(ref="dev", inputs=inputs, return_run_details=True)
+        observation = dict(success=response.returncode == 0, attempt=1, now=120,
+                           stdout=response.stdout.decode(), stderr=response.stderr.decode())
+        commands = Mock()
+        commands.run.return_value = response
+        commands.check_output.side_effect = ["/protected/chrono-ci\n", reply]
+        classifier = coordinator.common.dispatch_classifier.__wrapped__
+        with (contextlib.chdir(directory), patch.object(coordinator.common, "dispatch_classifier", classifier),
+              patch.object(subprocess, "run", commands.run),
+              patch.object(subprocess, "check_output", commands.check_output)):
+            yield commands.run
+            self.assertEqual(commands.mock_calls, [
+                call.check_output(lookup, text=True, env=env),
+                call.run(send, input=json.dumps(payload).encode(), capture_output=True, timeout=120),
+                call.check_output(["/protected/chrono-ci", "classify-workflow-dispatch"],
+                                  input=json.dumps(observation).encode(), cwd=relative, timeout=30),
+            ])
 
     def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
         reads = []
@@ -52,10 +121,11 @@ class CoordinatorTests(unittest.TestCase):
             if limits:
                 raise limits.pop(0)
             return ["ready"]
-        with (patch.object(coordinator.subprocess, "check_output", side_effect=[b'{"remaining":0,"reset":800}',
-                                                                                subprocess.TimeoutExpired("gh", 30)]),
+        with (patch.object(coordinator.subprocess, "check_output", side_effect=[
+                  b'{"remaining":0,"reset":800}', subprocess.TimeoutExpired(QUOTA, 30)]) as quota,
               patch.object(coordinator.time, "time", return_value=100), patch.object(coordinator.time, "sleep") as sleep):
             self.assertEqual(coordinator.retry_observation(inventory, 3, {"assigned"}), ["ready"])
+        self.assertEqual(quota.call_args_list, [call(QUOTA, timeout=30)] * 2)
         self.assertEqual(reads, [(3, {"assigned"})] * 3)
         self.assertEqual([call.args[0] for call in sleep.call_args_list], [701, 120])
         with patch.object(coordinator.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "permission"):
@@ -75,14 +145,13 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(sleep.call_count, 5)
 
     def test_report_inventory_uses_only_the_coordinator_retry_budget(self):
-        import report_progress as progress
-
         dispatch = Mock()
         dispatch.children.return_value = []
         key = "b" * 64
         targets = {"D5.A": dict(key=key, report_inputs=["D5.A"])}
         failure = RemoteDisconnected("Remote end closed connection without response")
-        first_page = json.dumps({"actions_caches": [{"key": "", "created_at": "now"}] * 100}).encode()
+        rows = [{"key": "", "created_at": "now"}] * 100
+        first_page = json.dumps({"actions_caches": rows}).encode()
         for units in (False, True):
             with self.subTest(units=units):
                 remote = progress.Remote(progress.ROOT, kind="report", deadline=900)
@@ -100,7 +169,9 @@ class CoordinatorTests(unittest.TestCase):
                         raise failure
                     return io.BytesIO(first_page)
 
-                with (patch.object(remote.http.opener, "open", side_effect=open_page) as request,
+                page = "report-address-page", [units, None, rows], ["next", []]
+                with (self.exchanges(workers(1, worker_reply(1)), *[page] * 6),
+                      patch.object(remote.http.opener, "open", side_effect=open_page) as request,
                       patch.object(coordinator.time, "monotonic", return_value=100),
                       patch.object(coordinator.time, "sleep") as sleep,
                       self.assertRaises(progress.host.GitHubCommandError) as raised):
@@ -112,16 +183,39 @@ class CoordinatorTests(unittest.TestCase):
                 self.assertEqual([c.args[0] for c in sleep.call_args_list], [5, 10, 20, 40, 80])
         dispatch.dispatch.assert_not_called()
 
-    def test_protected_entry_loads_the_source_tools_in_a_fresh_interpreter(self):
-        script = Path(coordinator.__file__).resolve()
-        env = dict(os.environ, GITHUB_WORKSPACE=str(script.parents[2]), GITHUB_REPOSITORY="test/local")
-        import lean_module_cache
-        env["PYTHONPATH"] = str(Path(lean_module_cache.__file__).resolve().parent)
-        with tempfile.TemporaryDirectory() as directory:
-            result = subprocess.run([sys.executable, "-B", str(script), "coordinate"], cwd=directory,
-                                    env=env, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("only the protected generation publisher", result.stderr)
+    def test_protected_entry_loads_the_source_tools_with_fresh_imports(self):
+        scripts = Path(__file__).resolve().parent
+        script = scripts / "report_coordinator.py"
+        root = scripts.parents[1]
+        paths = (Path(p).resolve() for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p)
+        host_tools = (root / "tools/scripts/worktree").resolve()
+        readers = next((p for p in paths if p != host_tools and (p / "lean_module_cache.py").is_file()), None)
+        self.assertIsNotNone(readers, "missing pinned readers on PYTHONPATH")
+        if producer := os.environ.get("STRATALINT_LEAN_PRODUCER_DLL"):
+            self.assertEqual(readers, (Path(producer).parent.parent / "tools/scripts/worktree").resolve())
+        env = dict(GITHUB_WORKSPACE=str(root), GITHUB_REPOSITORY="test/local", PYTHONPATH=str(readers))
+        stdlib = [sysconfig.get_path("stdlib"), sysconfig.get_path("platstdlib"),
+                  sysconfig.get_config_var("DESTSHARED")]
+        prefixes = ("lean_", "report_", "restore_report_", "compiler-release-coordinator")
+        with (tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory),
+              patch.dict(os.environ, env, clear=True), patch.dict(sys.modules),
+              patch.object(sys, "path", [str(scripts), str(readers), *stdlib]),
+              patch.object(sys, "argv", [str(script), "coordinate"]), patch.object(sys, "dont_write_bytecode", True)):
+            for name in list(sys.modules):
+                if name.startswith(prefixes):
+                    del sys.modules[name]
+            with self.assertRaisesRegex(ValueError, "only the protected generation publisher"):
+                runpy.run_path(str(script), run_name="__main__")
+            loaded = {name: module for name, module in sys.modules.items() if name.startswith(prefixes)}
+            required = {"report_progress", "restore_report_progress", "report_progress_units", "report_compiler_units",
+                        "lean_module_cache", "lean_module_remote", "lean_generation_checkpoints"}
+            self.assertFalse(required - loaded.keys())
+            for name, module in loaded.items():
+                origin = readers if name.startswith("lean_") else scripts
+                self.assertEqual(Path(module.__file__).resolve(), origin / f"{name}.py")
+            self.assertIs(loaded["restore_report_progress"].transport, loaded["lean_module_cache"])
+            self.assertIs(loaded["report_progress_units"].lean_module_cache, loaded["lean_module_cache"])
+            self.assertIs(loaded["report_progress"].publisher, loaded["lean_generation_checkpoints"].publisher)
 
     def test_uncertain_dispatch_checks_one_assignment_without_reposting(self):
         env = dict(GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="backlog")
@@ -134,9 +228,14 @@ class CoordinatorTests(unittest.TestCase):
                 headers = f"HTTP/2.0 {status}\r\nRetry-After: 12\r\nX-GitHub-Request-Id: A:B\r\n\r\n" if status else ""
                 response = subprocess.CompletedProcess([], returncode, headers.encode() + body, stderr)
                 row = dict(id=91, display_title="Report worker 700/1 backlog/3/1", status="queued")
-                # The real classifier subprocess can sleep while waiting for its child.
+                name = row["display_title"]
+                pending = {name: [["D5.A"], START]}
+                confirmed = worker_reply(0, active=[[91, pending[name]]], confirmed={name: 91}, occupied=["D5.A"])
+                diagnostic = f"HTTP {status}, Retry-After: 12, X-GitHub-Request-Id: A:B" if status else ""
+                reply = json.dumps(dict(action="unconfirmed", diagnostic=diagnostic)).encode()
                 clock = Mock(wraps=coordinator.time, sleep=Mock())
-                with (dispatch_transport(response) as run,
+                with (self.dispatch_transport("backlog", response, reply) as run,
+                      self.exchanges(workers(1, confirmed, pending=pending, rows=[[91, name, None]])),
                       patch.object(coordinator, "time", clock),
                       patch.object(dispatch, "children", return_value=[row]) as observe,
                       contextlib.redirect_stdout(io.StringIO()) as log):
@@ -156,7 +255,10 @@ class CoordinatorTests(unittest.TestCase):
         with patch.dict(os.environ, env):
             dispatch = coordinator.Dispatch()
         clock = Mock(wraps=coordinator.time, sleep=Mock())
-        with (dispatch_transport(response) as run,
+        pending = {"Report worker 700/1 current/3/1": [["D5.A"], START]}
+        waiting = workers(1, worker_reply(0, pending=pending, occupied=["D5.A"]), pending=pending)
+        with (self.dispatch_transport("current", response, b'{"action":"unconfirmed","diagnostic":"HTTP 500"}') as run,
+              self.exchanges(*[waiting] * 5),
               patch.object(coordinator, "time", clock),
               patch.object(dispatch, "children", return_value=[]) as observe):
             self.assertEqual(dispatch.dispatch(3, 1, 25, "a"*40, (42, 1), ["D5.A"], self.reader),
@@ -165,15 +267,46 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(observe.call_count, 5)
         self.assertEqual([c.args[0] for c in clock.sleep.call_args_list], [1, 4, 10, 20, 40])
 
+    def test_dispatch_acceptance_rejection_and_classifier_timeout(self):
+        with patch.dict(os.environ, GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="current"):
+            dispatch = coordinator.Dispatch()
+        args = (3, 1, 25, "a"*40, (42, 1), ["D5.A"])
+        unexpected = Mock(side_effect=AssertionError("unexpected reconciliation"))
+        accepted = subprocess.CompletedProcess([], 0, b'HTTP/2 200\r\n\r\n{"id":91}', b"")
+        denied = subprocess.CompletedProcess([], 1, b"HTTP/2 422\r\n\r\n", b"invalid inputs")
+        with (patch.object(dispatch, "children") as observe, patch.object(coordinator.time, "sleep") as sleep):
+            with self.dispatch_transport("current", accepted, b'{"action":"run","id":91}'):
+                self.assertEqual(dispatch.dispatch(*args, unexpected), 91)
+            with (self.dispatch_transport("current", denied, b'{"action":"reject","diagnostic":"HTTP 422"}'),
+                  self.assertRaisesRegex(coordinator.common.DispatchRejected, "HTTP 422: invalid inputs")):
+                dispatch.dispatch(*args, unexpected)
+            observe.assert_not_called()
+            sleep.assert_not_called()
+            name = "Report worker 700/1 current/3/1"
+            observe.return_value = [dict(id=91, display_title=name, status="queued")]
+            pending = {name: [["D5.A"], START]}
+            confirmed = worker_reply(0, active=[[91, pending[name]]], confirmed={name: 91}, occupied=["D5.A"])
+            with (self.dispatch_transport("current", accepted, subprocess.TimeoutExpired("chrono-ci", 30)),
+                  self.exchanges(workers(1, confirmed, pending=pending, rows=[[91, name, None]]))):
+                self.assertEqual(dispatch.dispatch(*args, self.reader), 91)
+            observe.assert_called_once_with(since=START)
+            sleep.assert_called_once_with(1)
+
     def test_late_report_confirmation_requires_one_run_for_the_reservation(self):
         with patch.dict(os.environ, GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="current"):
             dispatch = coordinator.Dispatch()
         name = "Report worker 700/1 current/3/1"
         row = dict(id=91, display_title=name, status="completed", conclusion="success")
         other = dict(row, id=90, display_title="Report worker 700/1 current/3/0")
-        for matches in ([row], [row, dict(row, id=92)], [row, row], [dict(row, id=0)]):
+        pending = {name: [["D5.A"], START]}
+        waiting = workers(1, worker_reply(0, pending=pending, occupied=["D5.A"]), pending=pending)
+        confirmed = worker_reply(1, confirmed={name: 91}, completed=[[91, "success"]], occupied=["D5.A"])
+        for matches, reply in [([row], confirmed), ([row, dict(row, id=92)], None),
+                               ([row, row], None), ([dict(row, id=0)], None)]:
             reader = Mock(wraps=self.reader)
+            rows = [[r["id"], name, "success"] for r in matches]
             with (self.subTest(matches=matches), patch.object(dispatch, "json", return_value={}) as send,
+                  self.exchanges(waiting, workers(1, reply, pending=pending, rows=rows)),
                   patch.object(dispatch, "children", side_effect=[[other], [other, *matches]]) as observe,
                   patch.object(coordinator.time, "sleep")):
                 args = (3, 1, 25, "a"*40, (42, 1), ["D5.A"], reader)
@@ -208,8 +341,25 @@ class CoordinatorTests(unittest.TestCase):
                     return execution if len(discovery) == 1 else None
 
                 published = Mock(side_effect=[False, False, True])
-
-                with patch.object(coordinator.time, "sleep"):
+                pending = {worker: [["D5.A"], START]}
+                active = [[51, pending[worker]]]
+                cooldown = {"D5.B": 5000}
+                released = worker_reply(1, pending=pending, occupied=["D5.A", "D5.B"], cooldown=cooldown,
+                                        completed=[[52, "success"]])
+                if late:
+                    confirmed = worker_reply(0, active=active, confirmed={worker: 51})
+                    drain = [workers(2, confirmed, published=True, pending=pending, cooldown=cooldown,
+                                     rows=[[51, worker, None]]),
+                             workers(2, worker_reply(0, done=True, completed=[[51, "success"]]), published=True,
+                                     active=active, rows=[[51, worker, "success"]])]
+                else:
+                    drain = [workers(2, worker_reply(0, pending=pending, done=True), published=True,
+                                     pending=pending, cooldown=cooldown)]
+                with (self.exchanges(workers(2, worker_reply(2)),
+                                     ("report-dispatch", [2, [], [["D5.A"], ["D5.B"]]], "admit"),
+                                     workers(2, released, active=[[52, [["D5.B"], START]]], pending=pending,
+                                             rows=[[52, "sibling", "success"]]), *drain),
+                      patch.object(coordinator.time, "sleep")):
                     coordinator.supervise(dispatch, "a"*40, 2, discover, Mock(return_value=25), published)
 
                 self.assertEqual(discovery, [(2, set()), (1, {"D5.A", "D5.B"})])
@@ -218,8 +368,6 @@ class CoordinatorTests(unittest.TestCase):
                 dispatch.json.assert_not_called()
 
     def test_report_plans_follow_the_saved_identity_until_wait_or_replacement(self):
-        import report_progress as progress
-
         source = "a" * 40
         first = dict(run=72, attempt=1, artifact_id=5, digest="sha256:" + "1" * 64)
         next_run = dict(run=73, attempt=2, artifact_id=8, digest="sha256:" + "2" * 64)
@@ -228,13 +376,18 @@ class CoordinatorTests(unittest.TestCase):
                         dict(state="reuse"), dict(state="wait"),
                         dict(state="replace", session=next_run, plan={"next": 2})])
 
-        def observe(command, selected, request=None):
+        def observe(args, *, input, text, capture_output):
+            tool, command, selected = args
+            self.assertEqual(tool, "/protected/compiler")
+            self.assertIs(text, True)
+            self.assertIs(capture_output, True)
             self.assertEqual(selected, source)
             if command == "compiler-published":
-                return "false"
+                self.assertEqual(input, "")
+                return subprocess.CompletedProcess(args, 0, '"false"', "")
             self.assertEqual(command, "follow-compiler-plan")
-            requests.append(request)
-            return next(answers)
+            requests.append(json.loads(input))
+            return subprocess.CompletedProcess(args, 0, json.dumps(next(answers)), "")
 
         def supervise(dispatch, selected, maximum, discover, stage, published):
             with self.assertRaises(ValueError):
@@ -248,9 +401,10 @@ class CoordinatorTests(unittest.TestCase):
         def prepare(root, selected, plan, free, reports, run, attempt, **options):
             inputs.append((plan, run, attempt, options["inventory"]))
 
-        with (patch.dict(os.environ, SOURCE=source, PARENT_RUN="71", LEAN_REPORT_WORKERS="2", RUNNER_TEMP="/private"),
+        with (patch.dict(os.environ, SOURCE=source, PARENT_RUN="71", LEAN_REPORT_WORKERS="2",
+                         RUNNER_TEMP="/private", TRURETURING_REPORT_COMPILER="/protected/compiler"),
               patch.object(coordinator, "Dispatch"), patch.object(coordinator, "supervise", supervise),
-              patch.object(coordinator, "compiler_observation", observe),
+              patch.object(subprocess, "run", side_effect=observe),
               patch.object(coordinator.time, "monotonic", return_value=0) as clock,
               patch.object(progress, "Remote"), patch.object(progress, "ReportCompilerInputs"),
               patch.object(progress, "publisher"), patch.object(progress, "prepare", prepare),
@@ -274,7 +428,7 @@ class CoordinatorTests(unittest.TestCase):
         waiting = subprocess.CompletedProcess([], 0, '{"state":"wait"}', "")
         with (patch.dict(os.environ, TRURETURING_REPORT_COMPILER=command),
               patch.object(subprocess, "run", side_effect=[limited, waiting, ready, denied]) as call,
-              patch.object(subprocess, "check_output", return_value=b'{"remaining":1}'),
+              patch.object(subprocess, "check_output", return_value=b'{"remaining":1}') as quota,
               patch.object(coordinator.time, "sleep") as sleep):
             read = coordinator.compiler_observation
             self.assertEqual(coordinator.retry_observation(read, "follow-compiler-plan", source, request),
@@ -288,10 +442,20 @@ class CoordinatorTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
                 coordinator.retry_observation(read, "compiler-published", source)
             self.assertEqual(call.call_count, 4)
+            quota.assert_called_once_with(QUOTA, timeout=30)
+            for invocation in call.call_args_list[2:]:
+                self.assertEqual(invocation.args, ([command, "compiler-published", source],))
+                self.assertEqual(invocation.kwargs, dict(text=True, capture_output=True, input=""))
             sleep.assert_called_once_with(60)
 
     def test_upload_uses_an_immutable_artifact_and_reads_the_action_output(self):
         def upload(args, *, env, check):
+            self.assertEqual(args, ["node", "/workspace/report-workflow-uploader/dist/upload/index.js"])
+            self.assertIs(check, True)
+            self.assertEqual(env["INPUT_PATH"], "/batch")
+            self.assertEqual(env["INPUT_IF-NO-FILES-FOUND"], "error")
+            self.assertEqual(env["INPUT_RETENTION-DAYS"], "1")
+            self.assertEqual(env["INPUT_COMPRESSION-LEVEL"], "3")
             self.assertEqual(env["INPUT_INCLUDE-HIDDEN-FILES"], "false")
             self.assertEqual(env["INPUT_OVERWRITE"], "false")
             self.assertEqual(env["INPUT_NAME"], "report-work-current-1-1")
@@ -316,7 +480,17 @@ class CoordinatorTests(unittest.TestCase):
                 self.assertIn("B", occupied)
             return dict(parent=dict(run=42, attempt=1), lanes=[dict(modules=m, owners=[]) for m in schedules[stage[0]]])
         stage_artifact = Mock(return_value=25)
-        with patch.object(coordinator.time, "sleep"):
+        a, b, c = [51, [["A"], START]], [52, [["B"], START]], [53, [["C"], START]]
+        refill = worker_reply(1, active=[b], occupied=["A", "B"], completed=[[51, "success"]], cooldown={"A": 5000})
+        drained = worker_reply(2, completed=[[52, "success"], [53, "success"]])
+        with (self.exchanges(workers(2, worker_reply(2)), workers(2, worker_reply(2)),
+                             ("report-dispatch", [2, [], [["A"], ["B"]]], "admit"),
+                             workers(2, refill, active=[a, b], rows=[[51, "", "success"], [52, "", None]]),
+                             ("report-dispatch", [1, ["A", "B"], [["C"]]], "admit"),
+                             workers(2, drained, active=[b, c], cooldown={"A": 5000},
+                                     rows=[[52, "", "success"], [53, "", "success"]]),
+                             workers(2, worker_reply(0, done=True), published=True)),
+              patch.object(coordinator.time, "sleep")):
             coordinator.supervise(host, "a"*40, 2, discover, stage_artifact, lambda: stage[0] >= 4)
         self.assertEqual(host.dispatch.call_count, 3)
         self.assertEqual(stage_artifact.call_count, 2)
@@ -329,7 +503,10 @@ class CoordinatorTests(unittest.TestCase):
         execution = dict(lanes=[dict(modules=["D5.A"])], parent=dict(run=21, attempt=1))
         failure = subprocess.CalledProcessError(1, ["node", "upload"])
         stage = Mock(side_effect=[failure, 123])
-        with patch.object(coordinator.time, "sleep"):
+        start = [workers(1, worker_reply(1)), ("report-dispatch", [1, [], [["D5.A"]]], "admit")]
+        done = workers(1, worker_reply(0, done=True, completed=[[51, "success"]]), published=True,
+                       active=[[51, [["D5.A"], START]]], rows=[[51, "", "success"]])
+        with self.exchanges(*start, done), patch.object(coordinator.time, "sleep"):
             coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage,
                                   lambda: bool(dispatch.dispatch.call_count))
         self.assertEqual([call.args for call in stage.call_args_list],
@@ -337,7 +514,8 @@ class CoordinatorTests(unittest.TestCase):
         dispatch.dispatch.assert_called_once_with(2, 0, 123, "source", (21, 1), ["D5.A"], ANY)
         dispatch.reset_mock()
         stage.side_effect = failure
-        with patch.object(coordinator.time, "sleep"), self.assertRaises(subprocess.CalledProcessError):
+        with (self.exchanges(*start), patch.object(coordinator.time, "sleep"),
+              self.assertRaises(subprocess.CalledProcessError)):
             coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage, lambda: False)
         dispatch.dispatch.assert_not_called()
 
@@ -377,7 +555,8 @@ class CoordinatorTests(unittest.TestCase):
         host.children.return_value = []
         for names in [["A"], []]:
             lanes = [{"modules": ["A"]}, {"modules": names}]
-            with self.assertRaisesRegex(ValueError, "empty or overlapping"):
+            with (self.exchanges(workers(2, worker_reply(2)), ("report-dispatch", [2, [], [["A"], names]], "conflict")),
+                  self.assertRaisesRegex(ValueError, "empty or overlapping")):
                 coordinator.supervise(host, "a"*40, 2, lambda *_: dict(lanes=lanes), Mock(), lambda: False)
         host.dispatch.assert_not_called()
 
@@ -411,25 +590,45 @@ class CoordinatorTests(unittest.TestCase):
               patch.object(coordinator.subprocess, "run", side_effect=replies) as fetch):
             self.assertEqual(coordinator.verify_worker(coordinator.common.GitHubAPI(repo), env), sha)
             self.assertTrue(all("POST" not in call.args[0] for call in fetch.call_args_list))
+            gh = ["gh", "api", "--allow-escape-sequences"]
+            base = "repos/" + repo + "/actions/"
+            commands = [gh + ["--include", base + "runs/700"], gh + ["--include", base + "artifacts/9"],
+                        gh + ["--paginate", "--slurp", base + "runs/700/attempts/2/jobs?per_page=100"]]
+            self.assertEqual(fetch.call_args_list, [
+                call(args, input=None, capture_output=True, timeout=120) for args in commands])
+
+        assignment = ["report-work-backlog-2-3", None, False, 700, sha, "sha256:" + "a"*64, 1795989610000000]
+        running = ["backlog / coordinate", 700, 2, "in_progress", 1795989600000000]
+
+        def owner(reply, batch=None, jobs=None, *, run=None):
+            return "report-worker-owner", [700, 2, "backlog", 3, None, run or parent.copy(), batch, jobs], reply
+
+        first = owner("parent")
+        second = owner("artifact", assignment)
         with patch.dict(env, TRURETURING_REPORT_WORKER_OWNER=os.environ["TRURETURING_REPORT_DISPATCH"]):
             api.json.reset_mock()
-            self.assertEqual(coordinator.verify_worker(api, env), sha)
+            with self.exchanges(first, second, owner(sha, assignment, [running])):
+                self.assertEqual(coordinator.verify_worker(api, env), sha)
             self.assertEqual(api.json.call_count, 3)
             self.assertTrue(api.json.call_args.kwargs["pages"])
-            for target, change, calls in [
-                (parent, dict(run_attempt=3), 1),
-                (parent, dict(status="completed"), 1),
-                (artifact, dict(expired=True), 2),
-                (artifact, dict(name="report-work-current-2-3"), 2),
-                (job, dict(started_at="2026-11-29T22:00:11Z"), 3),
-                (job, dict(status="completed"), 3),
+            for target, change, calls, rejection in [
+                (parent, dict(run_attempt=3), 1, owner(None, run=dict(parent, run_attempt=3))),
+                (parent, dict(status="completed"), 1, owner(None, run=dict(parent, status="completed"))),
+                (artifact, dict(expired=True), 2, owner(None, [*assignment[:2], True, *assignment[3:]])),
+                (artifact, dict(name="report-work-current-2-3"), 2,
+                 owner(None, ["report-work-current-2-3", *assignment[1:]])),
+                (job, dict(started_at="2026-11-29T22:00:11Z"), 3,
+                 owner(None, assignment, [[*running[:4], 1795989611000000]])),
+                (job, dict(status="completed"), 3, owner(None, assignment, [[*running[:3], "completed", running[4]]])),
             ]:
                 api.json.reset_mock()
-                with self.subTest(change=change), patch.dict(target, change), self.assertRaises(ValueError):
+                with (self.subTest(change=change), patch.dict(target, change),
+                      self.exchanges(*(first, second)[:calls - 1], rejection), self.assertRaises(ValueError)):
                     coordinator.verify_worker(api, env)
                 self.assertEqual(api.json.call_count, calls)
-            with patch.object(api, "json", side_effect=[parent, artifact, [dict(jobs=[job]), dict(jobs=[job])]]), \
-                    self.assertRaisesRegex(ValueError, "active phase coordinator"):
+            with (patch.object(api, "json", side_effect=[parent, artifact, [dict(jobs=[job]), dict(jobs=[job])]]),
+                  self.exchanges(first, second, owner(None, assignment, [running, running])),
+                  self.assertRaisesRegex(ValueError, "active phase coordinator")):
                 coordinator.verify_worker(api, env)
         with patch.dict(job, name="writer / backlog / coordinate"):
             self.assertEqual(coordinator.verify_worker(api, env), sha)

@@ -358,7 +358,7 @@ export async function put(rows, receipt, family = unitCache) {
   const failures = {};
   const progress = publisherCacheProgress('upload', () => ({requested: rows.length, saved, existing, unavailable}));
   const confirmed = new Set();
-  if (receipt) await writeFile(receipt, '[]');
+  await writeFile(receipt, '[]');
   for (const row of rows) {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
@@ -378,10 +378,8 @@ export async function put(rows, receipt, family = unitCache) {
       stage = 'lookup';
       const hit = await cacheStep(stage, () => lookup(key, false, version));
       if (hit?.key === key) {
-        if (row.verify_existing) {
-          stage = 'readback';
-          await readback(hit);
-        }
+        stage = 'readback';
+        await readback(hit);
         existing++;
       } else {
         stage = 'reserve';
@@ -424,10 +422,8 @@ export async function put(rows, receipt, family = unitCache) {
       existing++;
     }
     confirmed.add(id);
-    if (receipt) {
-      await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
-      await rename(receipt + '.pending', receipt);
-    }
+    await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
+    await rename(receipt + '.pending', receipt);
     progress();
   }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
@@ -476,11 +472,8 @@ function python(file, args, env) {
 }
 
 function reportWorker(file, args, env) {
-  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
-  if (runtime) {
-    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', file, ...args], env);
-  }
-  return python(file, args, env);
+  return runWorker(env.TRURETURING_REPORT_WORKER_RUNTIME,
+    ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', file, ...args], env);
 }
 
 function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
@@ -502,57 +495,38 @@ function publisherFacts(helpers, env, op) {
   if (worker && !env.OWNER_RUN) throw Error('Report worker requires an owner run');
   // The protected owner supplies the profile, even for historical source checkouts.
   const command = publisherTool(helpers, env, 'report-publisher-facts', 'trureturing-compiled-judge-runtime');
-  const commands = new Set(execFileSync(command, ['--help'], {encoding: 'utf8', env}).split(/\s+/));
-  // An incomplete protected runtime must stop the operation before Python can use its legacy policy.
-  const bind = (key, enabled, ...required) => {
-    const variable = 'TRURETURING_REPORT_' + key;
-    if (!enabled) {
-      delete env[variable];
-      return;
-    }
-    for (const name of required) {
-      if (!commands.has(name)) throw Error(`Report publisher ${op} requires ${name}`);
-    }
-    env[variable] = command;
-  };
-  const facts = op !== 'finalize-lane';
-  bind('UNIT_ROW', true, 'report-unit-row');
-  bind('UNIT_WRITES', worker, 'report-unit-writes');
-  bind('BACKFILL_UNITS', op === 'backfill', 'report-backfill-units');
-  bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op), 'report-lanes');
-  bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op), 'report-owner-lanes');
-  bind('PUBLICATION', true, 'report-publication');
-  bind('REPAIR', op === 'finalize-lane' && commands.has('report-repair-missing') && commands.has('report-repair-members'));
-  bind('FACT_INPUTS', facts, 'report-fact-inputs');
-  bind('ARCHIVE', facts, 'report-archive-checks');
-  bind('SHARD', facts, 'report-shard');
-  bind('CONFLICTS', facts, 'report-conflicts');
-  bind('TRACE', facts, 'report-traces');
-  bind('FINGERPRINT', facts, 'report-fingerprint');
-  bind('SOURCE', facts, 'report-source');
-  bind('INSTALL', facts, 'report-install');
-  bind('ROW', facts, 'report-row');
-  bind('PAIRED_SHARD', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-paired-shard'));
-  bind('HASH_STREAM', facts, 'report-hash-stream');
-  bind('INDEX', facts, 'report-index');
-  bind('OWNERS', facts, 'report-owners');
-  bind('PROJECTIONS', facts, 'report-projections');
-  bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
-  bind('PHASE', op === 'coordinate', 'report-phase');
-  bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
-  bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
-  bind('WORKER_OWNER', worker, 'report-worker-owner');
-  bind('WAVE', op === 'publish', 'report-wave');
-  bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
-  bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
-  bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
+  const helpWords = execFileSync(command, ['--help'], {encoding: 'utf8', env}).match(/\S+/g) ?? [];
+  const output = execFileSync(command, ['report-publisher-bindings'], {
+    encoding: 'utf8', env, input: JSON.stringify([op, helpWords, env.REPORT_PUBLISHED_BACKFILL === 'true']),
+  });
+  let bindings;
+  try {
+    bindings = JSON.parse(output);
+  } catch {
+    throw Error('Invalid Report publisher bindings');
+  }
+  if (typeof bindings?.missing === 'string' && bindings.missing && Object.keys(bindings).length === 1) {
+    throw Error(`Report publisher ${op} requires ${bindings.missing}`);
+  }
+  // The reply must account for each reader exactly once without changing other tool paths.
+  const readers = new Set(['UNIT_ROW', 'UNIT_WRITES', 'BACKFILL_UNITS', 'LANES', 'OWNER_LANES', 'PUBLICATION', 'REPAIR',
+    'FACT_INPUTS', 'ARCHIVE', 'SHARD', 'CONFLICTS', 'TRACE', 'FINGERPRINT', 'SOURCE', 'INSTALL', 'ROW',
+    'PAIRED_SHARD', 'HASH_STREAM', 'INDEX', 'OWNERS', 'PROJECTIONS', 'DISPATCH', 'PHASE', 'PLAN', 'SESSION',
+    'WORKER_OWNER', 'WAVE', 'READY_WAVE', 'ASSIGNED_FACTS', 'COMPOSER']);
+  if (!Array.isArray(bindings?.set) || !bindings.set.length || !Array.isArray(bindings.clear) || !bindings.clear.length ||
+      typeof bindings.compiler !== 'boolean' || typeof bindings.scribe !== 'boolean' || Object.keys(bindings).length !== 4 ||
+      ![...bindings.set, ...bindings.clear].every(key => readers.delete(key)) || readers.size) {
+    throw Error('Invalid Report publisher bindings');
+  }
+  for (const key of bindings.set) env['TRURETURING_REPORT_' + key] = command;
+  for (const key of bindings.clear) delete env['TRURETURING_REPORT_' + key];
   env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
     'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
-  if (op === 'coordinate' || (op === 'backfill' && env.REPORT_PUBLISHED_BACKFILL !== 'true')) {
+  if (bindings.compiler) {
     env.TRURETURING_REPORT_COMPILER = publisherTool(helpers, env, 'compiler-pin', 'trureturing-compiler-publication');
   }
   delete env.TRURETURING_REPORT_SCRIBE;
-  if (op === 'backfill') {
+  if (bindings.scribe) {
     env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
       'trureturing-scribe', 'http:trureturing-scribe-lean-inputs');
   }
@@ -623,6 +597,9 @@ async function action() {
       {...env, MISE_ACTIVATE_AGGRESSIVE: '1'});
   }
   requirePublisher(env);
+  if ((op === 'publish' || op === 'finalize-lane') && !env.TRURETURING_REPORT_WORKER_RUNTIME) {
+    throw Error(`Report ${op} requires TRURETURING_REPORT_WORKER_RUNTIME`);
+  }
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
   if (['coordinate', 'backfill', 'publish', 'reuse', 'finalize-lane'].includes(op)) publisherFacts(helpers, env, op);
   if (op === 'coordinate') {
