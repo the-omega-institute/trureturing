@@ -225,7 +225,7 @@ theorem action_fault_priority (current next opcode : Digits) :
     digit (if validAction next opcode then 1 else 0) from
       actionSignal next.1 next.2 opcode.1 opcode.2]
   by_cases hc : validState current <;> by_cases ha : validAction next opcode <;>
-    simp only [hc, ha, not_true_eq_false, not_false_eq_true, if_true, if_false] <;> rfl
+    simp only [hc, ha, not_true_eq_false, not_false_eq_true, ite_true, ite_false] <;> rfl
 
 private def livePins (current symbol : Affine) : Pins :=
   let words := AxisRecoding.selectWords current symbol
@@ -247,6 +247,9 @@ private def referencePins : Instruction 6 → Pins
   | .move w .right next => ⟨register next, w, 0, 1, 0, bDigit (decide (w = 1)), 0⟩
 
 private def row (q : Fin 6) (s : Fin 4) : Instruction 6 := (reference.rom.get q).get s
+
+private theorem readRom_nat (q : Fin 6) (s : Fin 4) :
+    reference.rom[q.val][s.val] = row q s := rfl
 
 private def codedRowPins (q : Fin 6) (s : Fin 4) : Option Pins :=
   (AxisRecoding.recodeWords (AxisRecoding.referenceWords q s)).map fun p =>
@@ -286,6 +289,14 @@ private def sourceOutcome (t : Tape) : Instruction 6 → Outcome
   | .halt b => .halt b t
   | .move w dir next => .next ⟨Fin.castLE referenceFits next, t.update w dir⟩
 
+private theorem sourceOutcome_eq (c : Config) (hstate : c.state.val < 6)
+    (hsym : c.tape.scan.val < 4) :
+    tick reference c =
+      sourceOutcome c.tape (row ⟨c.state.val, hstate⟩ ⟨c.tape.scan.val, hsym⟩) := by
+  rw [← readRom_nat ⟨c.state.val, hstate⟩ ⟨c.tape.scan.val, hsym⟩]
+  simp only [tick, dite_eq_left hstate, dite_eq_left hsym]
+  cases reference.rom[c.state.val][c.tape.scan.val] <;> rfl
+
 private theorem commit_matches (q : Fin 6) (t : Tape) (i : Instruction 6) :
     Matches (initialLane q t) (sourceOutcome t i)
       (commit (initialLane q t) (referencePins i)) := by
@@ -307,14 +318,8 @@ theorem step_matches_tick (q : Fin 6) (t : Tape) (scanValid : t.scan.val < 4) :
     change commit (initialLane q t)
       (livePins (axisWord (register q)) (axisWord (0, ⟨t.scan.val % 4, _⟩))) = _
     rw [projected, register_wire, symbol_wire, livePins_eq]
-  have original : tick reference ⟨Fin.castLE referenceFits q, t⟩ = sourceOutcome t (row q s) := by
-    have stateValid : (Fin.castLE referenceFits q).val < 6 := q.isLt
-    simp only [tick, dite_eq_left stateValid, dite_eq_left scanValid]
-    change (match row q s with
-      | .halt b => Outcome.halt b t
-      | .move w dir next => Outcome.next ⟨Fin.castLE referenceFits next, t.update w dir⟩) =
-      sourceOutcome t (row q s)
-    cases row q s <;> rfl
+  have original : tick reference ⟨Fin.castLE referenceFits q, t⟩ = sourceOutcome t (row q s) :=
+    sourceOutcome_eq ⟨Fin.castLE referenceFits q, t⟩ q.isLt scanValid
   rw [driven, original]
   exact commit_matches q t (row q s)
 
@@ -335,7 +340,9 @@ theorem bare_scan_no_fault_readout :
   obtain ⟨observe, actual⟩ := h
   let good : Tape := ⟨[], [0]⟩
   let bad : Tape := ⟨[], [4]⟩
-  have same : bareInputs good = bareInputs bad := rfl
+  have same : bareInputs good = bareInputs bad := by
+    funext wire
+    cases wire <;> decide +kernel
   have goodValue : observe (bareInputs good) = false := actual good
   have badValue : observe (bareInputs bad) = true := actual bad
   exact Bool.noConfusion (goodValue.symm.trans ((congrArg observe same).trans badValue))

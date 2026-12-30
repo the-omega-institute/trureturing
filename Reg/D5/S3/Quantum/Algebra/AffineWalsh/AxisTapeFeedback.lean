@@ -2,6 +2,8 @@ import D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeFeedback
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Source-bound registrations for the two-stream private tape controller. -/
+
 namespace Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeFeedback
 
 open _root_.D5.S0.Computability.WordNetwork
@@ -22,16 +24,16 @@ namespace Tick
 private abbrev reading : Signature := signature (Fin 6) (fun _ => Tape) (fun _ => Lane)
 
 private def actual : Realization reading :=
-  realize reading (fun q _ t => step (initialLane q t)) (fun e => nomatch e)
+  realize reading (fun _ q t => step (initialLane q t)) (fun e => nomatch e)
 
 private def idle : Realization reading :=
-  realize reading (fun q _ t => initialLane q t) (fun e => nomatch e)
+  realize reading (fun _ q t => initialLane q t) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := reading
   Law O := ∀ (q : Fin 6) (t : Tape), t.scan.val < 4 →
     Matches (initialLane q t) (tick reference ⟨Fin.castLE (by decide) q, t⟩)
-      (O.readout q () t)
+      (O.readout () q t)
 
 private def empty : Tape := ⟨[], []⟩
 
@@ -43,6 +45,7 @@ private theorem idle_fails : ¬ arena.Law idle := by
   change initialLane 5 empty =
     { initialLane 5 empty with terminal := some (.inr true) } at h
   have bad := congrArg Lane.terminal h
+  change (none : Option (Fault ⊕ Bool)) = some (.inr true) at bad
   cases bad
 
 private theorem actual_depends : ObservationalDependence reading actual := by
@@ -55,16 +58,20 @@ private theorem actual_depends : ObservationalDependence reading actual := by
     { initialLane 5 empty with terminal := some (.inr true) } at a
   change step (initialLane 5 explicitBlank) =
     { initialLane 5 explicitBlank with terminal := some (.inr true) } at b
-  change step (initialLane 5 empty) ≠ step (initialLane 5 explicitBlank)
+  simp only [actual, realize]
   rw [a, b]
   intro eq
   have diff := congrArg (fun lane : Lane => lane.tape.right) eq
+  change ([] : List Word) = [0] at diff
   cases diff
+
+private theorem lawBridge : (type_of% @step_matches_tick) ↔ arena.Law actual := by
+  simp only [actual, realize, Fin.castLE]
 
 def family : Registration arena (type_of% @step_matches_tick) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@step_matches_tick, idle, idle_fails⟩
+  bridge := lawBridge
+  variation := ⟨lawBridge.mp @step_matches_tick, idle, idle_fails⟩
   sensitivity := sensitivity arena.Law actual idle idle_fails
   dependence := actual_depends
 
@@ -81,7 +88,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize reading (fun q _ t => step (initialLane q t)) (fun e => nomatch e))
+  readout := some (realize reading (fun _ q t => step (initialLane q t)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -109,7 +116,7 @@ private abbrev Parameters := Σ _ : Digits, Digits
 private abbrev reading : Signature := signature Parameters (fun _ => Digits) (fun _ => Fin 4)
 
 private def actual : Realization reading :=
-  realize reading (fun p _ op => faultDigit p.1 p.2 op) (fun e => nomatch e)
+  realize reading (fun _ p op => faultDigit p.1 p.2 op) (fun e => nomatch e)
 
 private def cleared : Realization reading :=
   realize reading (fun _ _ _ => 0) (fun e => nomatch e)
@@ -130,7 +137,7 @@ private theorem actual_depends : ObservationalDependence reading actual := by
   refine ⟨⟨(0, 0), (0, 0)⟩, (0, 0), (3, 2), ?_⟩
   have ok : faultDigit (0, 0) (0, 0) (0, 0) = 0 := action_fault_priority _ _ _
   have bad : faultDigit (0, 0) (0, 0) (3, 2) = 2 := action_fault_priority _ _ _
-  change faultDigit (0, 0) (0, 0) (0, 0) ≠ faultDigit (0, 0) (0, 0) (3, 2)
+  simp only [actual, realize]
   rw [ok, bad]
   decide
 
@@ -154,7 +161,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize reading (fun p _ op => faultDigit p.1 p.2 op) (fun e => nomatch e))
+  readout := some (realize reading (fun _ p op => faultDigit p.1 p.2 op) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -250,5 +257,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end BareInput
+
+end
 
 end Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeFeedback
