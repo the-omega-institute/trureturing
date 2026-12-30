@@ -464,6 +464,11 @@ private theorem root_free_integer_optimum {k m : ℕ} (dimension : k % 2 = 0)
       simpa only [Fin.val_zero, Fin.val_one, Nat.cast_zero, Nat.cast_one, add_zero] using hbest
 
 
+namespace AbsoluteOptima
+export D5.S3.Combinatorics.Polycubes.GroupedRounding.PhysicalCutoffByAxisParity.EvenAxisAbsolutePrice
+  (root_free_real_optimum gridPrice root_free_integer_optimum)
+end AbsoluteOptima
+
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.PhysicalCutoffByAxisParity.EvenAxisAbsolutePrice
 
 namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.PhysicalCutoffByAxisParity
