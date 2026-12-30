@@ -14,6 +14,7 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisExactPeriod
 open Finset CooperativeFillTime ConvexFillRate
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber
 open FiniteOddRadiusOnset UniformOddRadiusPeriod OddPeriodVertexBound
+open OddRadiusOneExceptionEventual (grid_threshold_real)
 
 private theorem six_axis_grouped_eventual_period {m : ℕ}
     (M : Finset (Finset (Fin 6))) (rows : Fin (m + 1) → ↥M)
@@ -97,7 +98,8 @@ theorem six_axis_period_at_explicit_onset {d m : ℕ} (L R : Fin d → ℕ) (D :
 theorem physicalCommonPeriod_six_iff_dvd (p : ℕ) : PhysicalCommonPeriod 6 p ↔ 60 ∣ p := by
   constructor
   · intro common
-    have divides := SixAxisPeriodWitnesses.ThreeWitnesses.every_common_period_multiple_of_120 p common
+    have divides :=
+      SixAxisPeriodWitnesses.ThreeWitnesses.every_common_period_multiple_of_120 p common
     omega
   · rintro ⟨a, rfl⟩
     refine ⟨halfPeriod 6 * smallBound 6, ?_⟩
