@@ -220,7 +220,8 @@ private theorem positivePart_differentiable (f : ℝ → ℝ) (hf : Differentiab
 
 private noncomputable def excess (t : ℝ) (k q : E) : ℝ := ⟪k,q⟫ ^ 2 - t * ‖q‖ ^ 2
 
-private theorem gate_excess (t : ℝ) (k : ℙ ℝ E) (q : {x : E // x ≠ 0}) :
+/-- Multiply the gate by query norm squared to obtain the clipped quadratic. -/
+theorem gate_excess (t : ℝ) (k : ℙ ℝ E) (q : {x : E // x ≠ 0}) :
     ‖(q : E)‖ ^ 2 * gate t k q = max 0 (excess t (unit k.rep) q) := by
   rw [gate_unit, squaredCosine, unit_norm k.rep_nonzero, one_pow, mul_one, real_inner_comm]
   have hn : 0 < ‖(q : E)‖ ^ 2 := pow_pos (norm_pos_iff.mpr q.2) _
