@@ -1,19 +1,19 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalTernaryBridgeCactus
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalTernaryBridgeCactus
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalTernaryBridgeCactus
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalTernaryBridgeCactus
    mirror-E: none(waiver:actual-bridge-cactus-reduction)
    anchors: []
    utility: none
    digest: Literal ternary star-tree bridge cactus and exact categorical box reduction. -/
-import D5.S3.Combinatorics.Probability.CategoricalTernaryBoundaryCycles
+import D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalTernaryBoundaryCycles
 
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalTernaryBridgeCactus
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalTernaryBridgeCactus
 open scoped BigOperators
 open Matrix
 open D5.S3.Combinatorics.Probability.FixedAlphabetMarkov
-open D5.S3.Combinatorics.Probability.CategoricalTernaryBoundaryCycles
+open D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalTernaryBoundaryCycles
 open D5.S3.Combinatorics.Probability.CategoricalCycleConductor (LocalCell localTable)
 open D5.S3.Combinatorics.Probability.CategoricalBoundarySharpConductor
 
@@ -395,4 +395,4 @@ theorem bridge_boundary_owner_positive (Δ t : ℕ)
 #print axioms bridge_target_iff
 #print axioms bridge_actual_box_iff
 #print axioms bridge_zero_fibre
-end D5.S3.Combinatorics.Probability.CategoricalTernaryBridgeCactus
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalTernaryBridgeCactus
