@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Probability/CategoricalClosedPeriodTransport
+/- GID: D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalClosedPeriodTransport
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalClosedPeriodTransport
+   mirror-B: D5/B/S3/Combinatorics/Probability/CategoricalScale/CategoricalClosedPeriodTransport
    mirror-E: none(waiver:actual-closed-period-transport)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 import D5.S3.Combinatorics.Probability.CategoricalBoundaryComplement
 set_option autoImplicit false
 noncomputable section
-namespace D5.S3.Combinatorics.Probability.CategoricalClosedPeriodTransport
+namespace D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalClosedPeriodTransport
 open Matrix
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryPeriodConductor
 open D5.S3.Combinatorics.Probability.CategoricalBoundaryMinimalFace
@@ -80,4 +80,4 @@ theorem actual_closed_period_transport {I J : Type*} [Fintype I] [Fintype J]
 
 #print axioms eventual_period_unique
 #print axioms actual_closed_period_transport
-end D5.S3.Combinatorics.Probability.CategoricalClosedPeriodTransport
+end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalClosedPeriodTransport

@@ -8,9 +8,9 @@ The actual exact-cap rank-two quotient has both the stated integral primitive ke
 
 **Theorem 1.1 (Exact real kernel line).**
 
-Lean statement: `D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness.fareyWitness_real_kernel`
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness.fareyWitness_real_kernel`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness.fareyWitness_real_kernel` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness.fareyWitness_real_kernel` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ The literal Bezout readout works over the reals as well: every real vector annih
 
 **Theorem 1.2 (Actual strictly positive integral scale).**
 
-Lean statement: `D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness.fareyWitness_strict_integer_scale`
+Lean statement: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness.fareyWitness_strict_integer_scale`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness.fareyWitness_strict_integer_scale` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness.fareyWitness_strict_integer_scale` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,6 +32,6 @@ An integral preimage is available by surjectivity. Translate along its real kern
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness.fareyWitness_real_kernel`
-- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalFareyStrictScaleWitness.fareyWitness_strict_integer_scale`
-- Dependency: [D5/S3/Combinatorics/Probability/CategoricalFareyExactCapWitness](CategoricalFareyExactCapWitness.md)
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness.fareyWitness_real_kernel`
+- Truth anchor: `D5/S3/Combinatorics/Probability/CategoricalScale/CategoricalFareyStrictScaleWitness.fareyWitness_strict_integer_scale`
+- Dependency: [D5/S3/Combinatorics/Probability/CategoricalFareyExactCapWitness](../CategoricalFareyExactCapWitness.md)
