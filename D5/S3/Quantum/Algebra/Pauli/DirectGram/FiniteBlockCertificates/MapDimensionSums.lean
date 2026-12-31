@@ -45,7 +45,7 @@ def holoDimensionTable : Array (Array Nat) := #[
 ]
 
 def holoDimension (k : Fin 256) : Nat :=
-  holoDimensionTable[k.val / 16]![k.val % 16]!
+  (holoDimensionTable[k.val / 16]!)[k.val % 16]!
 
 theorem holo_dimension_matches (k : Fin 256) :
     ((holoCoordinates directData).gram k.val).dimension = holoDimension k := by
@@ -429,7 +429,7 @@ def mixedDimensionTable : Array (Array Nat) := #[
 ]
 
 def mixedDimension (k : Fin 256) : Nat :=
-  mixedDimensionTable[k.val / 16]![k.val % 16]!
+  (mixedDimensionTable[k.val / 16]!)[k.val % 16]!
 
 theorem mixed_dimension_matches (k : Fin 256) :
     ((mixedCoordinates directData).gram k.val).dimension = mixedDimension k := by

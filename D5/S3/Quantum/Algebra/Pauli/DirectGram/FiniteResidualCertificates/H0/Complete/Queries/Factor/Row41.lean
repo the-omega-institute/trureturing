@@ -1,0 +1,43 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.Correspondence.FactorAll
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.PilotEntryQueries
+
+/- Complete actual H0 certificate source; new obligations remain PENDING_KERNEL. -/
+
+open scoped BigOperators
+
+namespace PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
+
+local instance : NeZero IntegerResidualGenerated.H0.dimension := ⟨by decide⟩
+
+def fullFactorRow41 : Index → Int :=
+  ![2872310, (-3918744), (-3733585),
+    (-3565138), (-1842689), (-2164057),
+    (-956639), (-624558), 3819483,
+    3171347, 639042, 378940,
+    3539326, 1998035, 380422,
+    224946, (-3896540), (-3289076),
+    (-1374414), (-886190), (-7867511),
+    4202660, 2712031, (-2717498),
+    (-839155), (-174883), (-103893),
+    (-2294695), 957067, 571373,
+    (-2800307), (-378751), (-73492),
+    (-43496), (-1324005), 589204,
+    350714, (-4754575), (-7265440),
+    (-1646773), (-983337), 14737242,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0]
+
+theorem full_factor_row41_query (j : Index) :
+    IntegerResidualGenerated.H0.cnum 41 j = fullFactorRow41 j := by
+  unfold IntegerResidualBlock.cnum
+  rw [← Array.getElem!_toList, complete_factor_actual_toList]
+  fin_cases j <;> decide +kernel
+
+end PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
