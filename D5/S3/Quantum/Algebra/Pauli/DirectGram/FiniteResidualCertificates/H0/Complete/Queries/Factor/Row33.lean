@@ -1,3 +1,4 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.RowSliceSupport
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.Correspondence.FactorAll
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.PilotEntryQueries
 
@@ -34,10 +35,42 @@ def fullFactorRow33 : Index → Int :=
     0, 0, 0,
     0]
 
+def fullFactorRow33List : List Int :=
+  [2872310, 2692752, 2565520,
+    (-2762073), (-4106252), (-506713),
+    (-223997), (-5089133), (-3741779),
+    (-549241), (-110675), (-946338),
+    (-3635006), (-225305), (-42898),
+    (-544819), 3007275, 6465481,
+    2701745, 10474429, 2125928,
+    891868, 575534, 1284760,
+    4261642, 888140, 2303317,
+    541713, 122394, 73070,
+    (-4530019), 13644757, 2647613,
+    4823538, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0]
+
+theorem full_factor_row33_slice :
+    (completeFactorFlat.drop 2211).take 67 = fullFactorRow33List := by
+  rw [List.take_eq_takeTR]
+  decide +kernel
+
 theorem full_factor_row33_query (j : Index) :
     IntegerResidualGenerated.H0.cnum 33 j = fullFactorRow33 j := by
-  unfold IntegerResidualBlock.cnum
-  rw [← Array.getElem!_toList, complete_factor_actual_toList]
+  change IntegerResidualGenerated.H0.factorNumerators[2211 + j.val]! = fullFactorRow33 j
+  refine array_entry_of_cached_list_row
+    IntegerResidualGenerated.H0.factorNumerators completeFactorFlat fullFactorRow33List
+    2211 67 j (fullFactorRow33 j) complete_factor_actual_toList full_factor_row33_slice ?_
   fin_cases j <;> decide +kernel
 
 end PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
