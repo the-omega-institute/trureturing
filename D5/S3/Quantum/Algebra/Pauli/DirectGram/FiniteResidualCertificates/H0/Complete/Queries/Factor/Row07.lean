@@ -1,0 +1,75 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.RowSliceSupport
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.Correspondence.FactorAll
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.PilotEntryQueries
+
+/- Complete actual H0 certificate source; new obligations remain PENDING_KERNEL. -/
+
+open scoped BigOperators
+
+namespace PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
+
+local instance : NeZero IntegerResidualGenerated.H0.dimension := ⟨by decide⟩
+
+def fullFactorRow07 : Index → Int :=
+  ![2872310, 2692752, 2565520,
+    (-2762073), (-2687248), 15069931,
+    6661783, 15160457, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0]
+
+def fullFactorRow07List : List Int :=
+  [2872310, 2692752, 2565520,
+    (-2762073), (-2687248), 15069931,
+    6661783, 15160457, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0]
+
+theorem full_factor_row07_slice :
+    (completeFactorFlat.drop 469).take 67 = fullFactorRow07List := by
+  rw [List.take_eq_takeTR]
+  decide +kernel
+
+theorem full_factor_row07_query (j : Index) :
+    IntegerResidualGenerated.H0.cnum 7 j = fullFactorRow07 j := by
+  change IntegerResidualGenerated.H0.factorNumerators[469 + j.val]! = fullFactorRow07 j
+  refine array_entry_of_cached_list_row
+    IntegerResidualGenerated.H0.factorNumerators completeFactorFlat fullFactorRow07List
+    469 67 j (fullFactorRow07 j) complete_factor_actual_toList full_factor_row07_slice ?_
+  fin_cases j <;> decide +kernel
+end PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
