@@ -22,10 +22,11 @@ internal sealed class TypedSKRunCodeDocument : IScribeDocumentDefinition
                 H("The numerical program returns the full bounded result"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For every raw bitstring and natural fuel, the same program "
-                    + "returns the encoding of the target's readout. The state is checked before "
-                    + "the scanned symbol. Iteration executes at most the supplied number of source "
-                    + "ticks and retains the first terminal result. At a halt both represented tape "
-                    + "sides are validated before the full bit prefix to the right is read."))),
+                    + "returns the encoding of the target's readout. A state fault has priority "
+                    + "over a symbol fault. The result uses at most the supplied number of source "
+                    + "ticks and retains the first terminal outcome. On a halt with two valid tape "
+                    + "sides, it returns the decision and full right-hand bit prefix. An invalid "
+                    + "tape returns the unreadable-tape error."))),
                 DescribeRole.Theorem),
             Paragraph(Text("Instantiating the target with the 4008-state checker yields one fixed "
                 + "program for all its inputs. The six-state interpreter's translation takes this "
