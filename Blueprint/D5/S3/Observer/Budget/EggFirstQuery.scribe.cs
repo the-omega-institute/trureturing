@@ -14,7 +14,7 @@ internal sealed class EggFirstQueryDocument : IScribeDocumentDefinition
         H("How large can the intact child be?"),
         Blocks(
             Paragraph(Text(
-                "In the Cao, Chen and Miller model of PR #8533, side i has N(i) possible "
+                "In the Cao, Chen and Miller model, side i has N(i) possible "
                 + "values numbered from zero. A query q ranges from zero to N(i) on each "
                 + "axis. The egg stays intact exactly when x(i) ≥ q(i) for all i. "
                 + "A break uses one egg and reveals no coordinate. A strategy may stop early.")),
@@ -42,8 +42,7 @@ internal sealed class EggFirstQueryDocument : IScribeDocumentDefinition
                 "Let G be the side-length function on Fin 5 with G(i) = 6 for every i. The grid has 7776 points. Although "
                 + "C(9,13) = 7814, the separate child capacities 3797 and 4017 force "
                 + "3979 ≤ V(q) ≤ 4017. Only 3996 is divisible by 36 in that interval, "
-                + "and 3996 = 37 × 108. This gives the first-query obstruction of "
-                + "Research #361 used in the optimality argument of Research #525."))));
+                + "and 3996 = 37 × 108. No positive side length at most six is divisible by 37."))));
 
     private static DocumentBlock Node(string id, string name, string title, Formula formula,
         string explanation) => Describe.Lean(

@@ -4,7 +4,7 @@
 
 A total leaf count can conceal an impossible first query. Nine eggs on the five-dimensional grid of side six require at least fourteen drops.
 
-In the Cao, Chen and Miller model of PR #8533, side i has N(i) possible values numbered from zero. A query q ranges from zero to N(i) on each axis. The egg stays intact exactly when x(i) ≥ q(i) for all i. A break uses one egg and reveals no coordinate. A strategy may stop early.
+In the Cao, Chen and Miller model, side i has N(i) possible values numbered from zero. A query q ranges from zero to N(i) on each axis. The egg stays intact exactly when x(i) ≥ q(i) for all i. A break uses one egg and reveals no coordinate. A strategy may stop early.
 
 Write C(e,h) for the binary leaf capacity with e eggs and h drops. It is one if either argument vanishes. Otherwise add the capacities C(e−1,h−1) and C(e,h−1). Write U(q) for the box of intact points, M for the product of side lengths and V(q) for the product of the remaining lengths N(i)−q(i). All differences below are natural subtraction.
 
@@ -66,7 +66,7 @@ $$\forall t \in \mathbb{N},\; \forall s \in \operatorname{EggStrategy}\left(G, 9
 
 *Commentary.*
 
-Let G be the side-length function on Fin 5 with G(i) = 6 for every i. The grid has 7776 points. Although C(9,13) = 7814, the separate child capacities 3797 and 4017 force 3979 ≤ V(q) ≤ 4017. Only 3996 is divisible by 36 in that interval, and 3996 = 37 × 108. This gives the first-query obstruction of Research #361 used in the optimality argument of Research #525.
+Let G be the side-length function on Fin 5 with G(i) = 6 for every i. The grid has 7776 points. Although C(9,13) = 7814, the separate child capacities 3797 and 4017 force 3979 ≤ V(q) ≤ 4017. Only 3996 is divisible by 36 in that interval, and 3996 = 37 × 108. No positive side length at most six is divisible by 37.
 
 ## References
 
