@@ -1,0 +1,56 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Glampe;
+internal sealed class GlampeIrreducibleRecognitionDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S1/Recurrence/Glampe/GlampeIrreducibleRecognition.";
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Actual irreducible nonunit gibonacci multiplier obstruction.",
+        H("Glampe equation (10): irreducible nontorsion recognition"),
+        Blocks(
+            Paragraph(Text("An actual quadratic extension is supplied by Mathlib QuadraticAlgebra from nonsquare rational discriminant. Trace recurrence inequalities and algebraic integrality recognize all possible finite-order root ratios, and conjugation forces exponential monomial independence in the remaining nonunit branch. The exact rational descent transfers the obstruction to arbitrary coefficient fields. All endpoints direct Lean4.35 standard axioms only.")),
+            Describe.Lean(DescribeId.Create("paired-monomials-independent"),
+                DeclarationHandle.Create(Prefix + "paired_monomials_independent"),
+                H("paired_monomials_independent"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Conjugation and a nonunit rational product force equal total degrees; a nontorsion root ratio then forces equal individual exponents."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("tracerec"),
+                DeclarationHandle.Create(Prefix + "TraceRec"),
+                H("TraceRec"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact recurrence for traces of two reciprocal powers."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("tracerec-pair"),
+                DeclarationHandle.Create(Prefix + "traceRec_pair"),
+                H("traceRec_pair"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Trace recurrence equals the two reciprocal powers."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("tracerec-rat-cast"),
+                DeclarationHandle.Create(Prefix + "traceRec_rat_cast"),
+                H("traceRec_rat_cast"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact rational base change of the trace recurrence."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("tracerec-pos-strict"),
+                DeclarationHandle.Create(Prefix + "traceRec_pos_strict"),
+                H("traceRec_pos_strict"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Reciprocal trace recurrence is strictly increasing beyond two for a positive trace greater than two."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("tracerec-pos-gt-two"),
+                DeclarationHandle.Create(Prefix + "traceRec_pos_gt_two"),
+                H("traceRec_pos_gt_two"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every positive-index trace exceeds two when the initial trace exceeds two."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("tracerec-neg"),
+                DeclarationHandle.Create(Prefix + "traceRec_neg"),
+                H("traceRec_neg"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Sign reversal has the exact parity effect on traces."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("torsion-trace-bound"),
+                DeclarationHandle.Create(Prefix + "torsion_trace_bound"),
+                H("torsion_trace_bound"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Any root of unity with rational trace has trace between minus two and two; no complex embedding needed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("torsion-trace-integer"),
+                DeclarationHandle.Create(Prefix + "torsion_trace_integer"),
+                H("torsion_trace_integer"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A rational torsion trace is an integer by the algebraic integer closure theorem."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("ratio-torsion-recognition"),
+                DeclarationHandle.Create(Prefix + "ratio_torsion_recognition"),
+                H("ratio_torsion_recognition"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For nonzero integer recurrence parameters and nonzero discriminant, any finite-order root ratio forces one of the three exact torsion equations."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("irreducible-nonunit-nontorsion-no-multiplier"),
+                DeclarationHandle.Create(Prefix + "irreducible_nonunit_nontorsion_no_multiplier"),
+                H("irreducible_nonunit_nontorsion_no_multiplier"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Actual Eq10 impossible for all k at least two over every characteristic-zero field in the nonsquare discriminant nonunit nontorsion branch, with no assumption of roots or independence."))), DescribeRole.Theorem)
+        )));
+}
