@@ -73,7 +73,7 @@ internal sealed class GoldenCorrectedProductDocument : IScribeDocumentDefinition
         Formula m = FormulaDsl.Id("M"), p = FormulaDsl.Id("p"), e = FormulaDsl.Id("e"), s = FormulaDsl.Id("s");
         Formula r = Call("R", m, p, s), d = Par(D(1), Minus, Call("q", e));
         return Disp(new Formula.Aligned([
-            Seq(All(m, Num("N")), All(p, FormulaDsl.Id("Primes"))),
+            Seq(All(m, Num("N")), All(p, Seq(Operatorname, Grp(FormulaDsl.Id("Primes"))))),
             Seq(Open, All(s, Num("C")), D(0), Lt, Call("Re", s), Sp, Implies, Sp,
                 Call("L", p, s), Eq, D(1), Plus, Call("S", m, p, s), Plus, r, Close, Sp, Land),
             Seq(Call("Analytic", Call("R", m, p), Call("H", D(0))), Sp, Land),
@@ -94,11 +94,11 @@ internal sealed class GoldenCorrectedProductDocument : IScribeDocumentDefinition
         Formula k = Call("K", m, n, c), g = Call("P", m, n, c);
         return Disp(new Formula.Aligned([
             Seq(All(m, Num("N")), All(n, Num("N")), Exists, Sp, c, Colon,
-                Call("E", m, n), Rightarrow, Sp, Num("Z"), Comma, Sp, All(e, Num("R"))),
+                Call("E", m, n), To, Sp, Num("Z"), Comma, Sp, All(e, Num("R"))),
             Seq(D(2), Leq, Sp, e, Call("B", m), Sp, Implies, Sp,
                 D(2), Leq, Sp, Par(n, Plus, D(1)), e, new Formula.Power(Varphi, D(2)), Sp, Implies),
             Seq(Exists, Sp, cap, InMacro, Sp, Num("R"), Comma, Sp, D(0), Leq, Sp, cap, Sp, Land),
-            Seq(Open, All(p, FormulaDsl.Id("Primes")), Call("Analytic", Call("K", m, n, c, p), h), Sp, Land),
+            Seq(Open, All(p, Seq(Operatorname, Grp(FormulaDsl.Id("Primes")))), Call("Analytic", Call("K", m, n, c, p), h), Sp, Land),
             Seq(Open, All(s, h), Call("norm", Seq(Call("K", m, n, c, p, s), Minus, D(1))),
                 Leq, Sp, new Formula.Fraction(cap, new Formula.Power(p, D(2))), Close, Close, Sp, Land),
             Seq(Call("LocalProduct", k, g, h), Sp, Land, Sp, Call("Analytic", g, h))
