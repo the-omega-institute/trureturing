@@ -294,17 +294,9 @@ private theorem clog_split {x : ℕ} (hx : 1 < x) :
     ∃ c, 0 < c ∧ c < x ∧
       Nat.clog 2 c + 1 ≤ Nat.clog 2 x ∧ Nat.clog 2 (x-c) + 1 ≤ Nat.clog 2 x := by
   let u := Nat.clog 2 x
-  have hpos : 0 < u := by
-    by_contra! h
-    have hu : u = 0 := by omega
-    have he := clog_bound.mp (show Nat.clog 2 x ≤ 0 from hu.le)
-    simp at he
-    omega
+  have hpos : 0 < u := Nat.clog_pos (by decide) hx
   let c : ℕ := 2^(u-1)
-  have hc : c < x := by
-    by_contra! h
-    have he := clog_bound.mpr (show x ≤ 2^(u-1) from h)
-    omega
+  have hc : c < x := Nat.pow_pred_clog_lt_self (by decide) hx
   have hle : x ≤ c*2 := by
     unfold c
     have hp : 2^(u-1)*2 = 2^u := by
@@ -312,7 +304,7 @@ private theorem clog_split {x : ℕ} (hx : 1 < x) :
       congr 1
       omega
     rw [hp]
-    exact clog_bound.mp (Nat.le_refl _)
+    exact Nat.le_pow_clog (by decide) x
   refine ⟨c, Nat.two_pow_pos _, hc, ?_, ?_⟩
   · have e : Nat.clog 2 c ≤ u-1 := clog_bound.mpr (Nat.le_refl _)
     omega
@@ -578,10 +570,8 @@ private theorem triangle_upper {n : ℕ} (d l r : ℕ) (hlr : l < r) (hrn : r �
       have hL : c-l ≤ a := by dsimp [c]; omega
       have hR : r-c ≤ b := by dsimp [c] at *; omega
       have hM : Nat.clog 2 (c-l)+Nat.clog 2 (r-c) ≤ d := by
-        have e := clog_bound.mp (Nat.le_refl (Nat.clog 2 a))
-        have e' := clog_bound.mp (Nat.le_refl (Nat.clog 2 b))
-        have hh := clog_bound.mpr (hL.trans e)
-        have hh' := clog_bound.mpr (hR.trans e')
+        have hh := Nat.clog_mono_right 2 hL
+        have hh' := Nat.clog_mono_right 2 hR
         omega
       obtain ⟨PL,hPL⟩ := ih l c hcl (by omega) (hL.trans ha')
       obtain ⟨PR,hPR⟩ := ih c r hcr hrn (hR.trans hb')
