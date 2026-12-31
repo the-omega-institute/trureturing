@@ -23,14 +23,15 @@ internal sealed class GoldenCorrectedProductDocument : IScribeDocumentDefinition
                         + "Write S(M,p,s) for the finite sum of z(j) = exp(-beta(j+1)s log p) "
                         + "over 0 <= j < M. The initial term of L is one because beta(0) = 0.")),
                     Paragraph(Text(
-                        "Put B(M) = sqrt(5)(M+1) + 1/phi - 1 and q(e) = 2^(-e sqrt(5)). "
+                        "Put q(e) = 2^(-e phi). The first omitted exponent is beta(M+1). "
                         + "H(e) is the open half-plane Re(s) > e. Analytic means complex analytic "
                         + "at every point of the indicated set. The estimate includes Re(s) = e.")),
                     Paragraph(Text(
-                        "The floor bound gives beta(k+M+1) >= B(M) + k sqrt(5). "
+                        "Each consecutive difference of beta is either phi or phi squared. "
+                        + "Summing k such gaps gives beta(k+M+1) >= beta(M+1) + k phi. "
                         + "For Re(s) >= e > 0 the kth tail term therefore has modulus at most "
-                        + "p^(-e B(M)) q(e)^k. Summation gives the first inequality. "
-                        + "When e B(M) >= 2 the leading power is at most 1/p^2. "
+                        + "p^(-e beta(M+1)) q(e)^k. Summation gives the first inequality. "
+                        + "When e beta(M+1) >= 2 the leading power is at most 1/p^2. "
                         + "Absolute convergence justifies the split, so the tail on H(0) equals "
                         + "the analytic local factor minus an entire finite sum and the constant one. "
                         + "At s = 0 every summand is one and the series diverges."))),
@@ -55,10 +56,20 @@ internal sealed class GoldenCorrectedProductDocument : IScribeDocumentDefinition
                         + "Both cutoffs allow equality, and either index set may be empty.")),
                     Paragraph(Text(
                         "Apply finite integer Euler cancellation to one plus the sum of the M "
-                        + "coordinates with all linear coefficients one. Each weight beta(j+1) "
-                        + "is at least phi squared. The tail estimate supplies the analytic "
-                        + "perturbation with constant 1/(1-q(e)). The corrected deviation is thus "
-                        + "bounded by C/p^2 uniformly in p and s. Summability of the inverse prime "
+                        + "coordinates with all linear coefficients one. After clearing denominators, "
+                        + "the polynomial error has total degree at least N+1 in each of its terms. "
+                        + "Each coordinate has weight at least phi squared. Thus the least possible "
+                        + "weight allowed by degree alone is (N+1) phi squared when M > 0, attained "
+                        + "by z(0)^(N+1) since beta(1) = phi squared. The condition (N+1)e phi^2 >= 2 "
+                        + "is exactly what forces inverse-square decay from this information alone. "
+                        + "For an empty set of coordinates or a polynomial in which the lightest "
+                        + "terms cancel, a weaker condition may suffice. Exploiting such cancellations "
+                        + "requires tracking the weights of the surviving terms.")),
+                    Paragraph(Text(
+                        "The tail estimate supplies an analytic perturbation with constant "
+                        + "1/(1-q(e)). The corrected deviation is bounded by C/p^2 uniformly in "
+                        + "p and s. At p = 2 and s = e+1 this bound already implies C >= 0. "
+                        + "Summability of the inverse prime "
                         + "squares gives local uniform convergence, and the holomorphic finite "
                         + "products have a holomorphic limit.")),
                     Paragraph(Text(
@@ -80,8 +91,8 @@ internal sealed class GoldenCorrectedProductDocument : IScribeDocumentDefinition
             Seq(All(e, Num("R")), D(0), Lt, e, Sp, Implies, Sp,
                 All(s, Num("C")), e, Leq, Sp, Call("Re", s), Sp, Implies),
             Seq(Call("norm", r), Leq, Sp, new Formula.Fraction(
-                new Formula.Power(p, Seq(Minus, e, Call("B", m))), d), Sp, Land),
-            Seq(Open, D(2), Leq, Sp, e, Call("B", m), Sp, Implies, Sp,
+                new Formula.Power(p, Seq(Minus, e, Call("beta", Seq(m, Plus, D(1))))), d), Sp, Land),
+            Seq(Open, D(2), Leq, Sp, e, Call("beta", Seq(m, Plus, D(1))), Sp, Implies, Sp,
                 Call("norm", r), Leq, Sp, new Formula.Fraction(D(1),
                     Seq(d, new Formula.Power(p, D(2)))), Close)
         ]));
@@ -95,9 +106,9 @@ internal sealed class GoldenCorrectedProductDocument : IScribeDocumentDefinition
         return Disp(new Formula.Aligned([
             Seq(All(m, Num("N")), All(n, Num("N")), Exists, Sp, c, Colon,
                 Call("E", m, n), To, Sp, Num("Z"), Comma, Sp, All(e, Num("R"))),
-            Seq(D(2), Leq, Sp, e, Call("B", m), Sp, Implies, Sp,
+            Seq(D(2), Leq, Sp, e, Call("beta", Seq(m, Plus, D(1))), Sp, Implies, Sp,
                 D(2), Leq, Sp, Par(n, Plus, D(1)), e, new Formula.Power(Varphi, D(2)), Sp, Implies),
-            Seq(Exists, Sp, cap, InMacro, Sp, Num("R"), Comma, Sp, D(0), Leq, Sp, cap, Sp, Land),
+            Seq(Exists, Sp, cap, InMacro, Sp, Num("R"), Comma),
             Seq(Open, All(p, Seq(Operatorname, Grp(FormulaDsl.Id("Primes")))), Call("Analytic", Call("K", m, n, c, p), h), Sp, Land),
             Seq(Open, All(s, h), Call("norm", Seq(Call("K", m, n, c, p, s), Minus, D(1))),
                 Leq, Sp, new Formula.Fraction(cap, new Formula.Power(p, D(2))), Close, Close, Sp, Land),

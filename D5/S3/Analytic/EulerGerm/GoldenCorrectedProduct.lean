@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.EulerGerm.FiniteIntegerEulerCancellation
 import D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
+import D5.S3.Analytic.EulerGerm.GoldenGermNextExponentPattern
 import D5.S3.Analytic.EulerGerm.LocalFactorZeroDivisor
 
 /-! Geometric bounds for the actual golden series and its finite Euler corrections. -/
@@ -18,7 +19,7 @@ namespace D5.S3.Analytic.EulerGerm.GoldenCorrectedProduct
 
 open D5.S3.Analytic.GoldenEulerBeta GoldenLocalFactor LocalFactorZeroDivisor
 open EvaluatedEulerCertificate FiniteIntegerEulerCancellation
-open GermProductNonvanishingAboveTwoThirds
+open GermProductNonvanishingAboveTwoThirds GoldenGermNextExponentPattern
 
 /-- Actual modes beyond the first M positive indices. -/
 def goldenTail (M : ℕ) (p : Nat.Primes) (s : ℂ) : ℂ :=
@@ -31,30 +32,33 @@ def goldenCorrected (M N : ℕ) (c : FunctionMode (Fin M) N → ℤ)
     (point (fun j : Fin M => o5Beta (j.val + 1)) p s)) ^ c i
 
 private theorem ratio_lt {ε : ℝ} (he : 0 < ε) :
-    (2 : ℝ) ^ (-ε * Real.sqrt 5) < 1 :=
+    (2 : ℝ) ^ (-ε * Real.goldenRatio) < 1 :=
   Real.rpow_lt_one_of_one_lt_of_neg (by norm_num)
     (mul_neg_of_neg_of_pos (neg_neg_of_pos he) (by positivity))
 
 private theorem geometric_tail (M : ℕ) (p : Nat.Primes) (ε : ℝ) (he : 0 < ε)
     (s : ℂ) (hs : ε ≤ s.re) :
     Summable (fun k : ℕ => (p : ℂ) ^ (-s * (o5Beta (k + (M + 1)) : ℂ))) ∧
-    ‖goldenTail M p s‖ ≤ (p : ℝ) ^ (-ε *
-      (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1)) /
-      (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5)) := by
-  let B := Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1
+    ‖goldenTail M p s‖ ≤ (p : ℝ) ^ (-ε * o5Beta (M + 1)) /
+      (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio)) := by
+  let B := o5Beta (M + 1)
   let A := (p : ℝ) ^ (-ε * B)
-  let q := (2 : ℝ) ^ (-ε * Real.sqrt 5)
+  let q := (2 : ℝ) ^ (-ε * Real.goldenRatio)
   have hp : (2 : ℝ) ≤ p := by exact_mod_cast p.prop.two_le
   have hp0 : (0 : ℝ) < p := by linarith
   have hq : 0 ≤ q := Real.rpow_nonneg (by norm_num) _
   have hsum := (summable_geometric_of_lt_one hq (ratio_lt he)).mul_left A
   have hmaj (k : ℕ) :
       ‖(p : ℂ) ^ (-s * (o5Beta (k + (M + 1)) : ℂ))‖ ≤ A * q ^ k := by
-    have hb : B + Real.sqrt 5 * k ≤ o5Beta (k + (M + 1)) := by
-      have h := o5_beta_growth (k + (M + 1))
-      push_cast at h
-      dsimp [B]
-      linarith
+    have hb : B + Real.goldenRatio * k ≤ o5Beta (k + (M + 1)) := by
+      induction k with
+      | zero => simp [B]
+      | succ k ih =>
+        rw [Nat.succ_add, Nat.cast_succ]
+        have hgap := golden_germ_next_exponent_pattern.1 (k + (M + 1))
+        rcases hgap with h | h
+        · linarith only [ih, h]
+        · linarith only [ih, h, Real.goldenRatio_sq]
     have hn : 0 ≤ o5Beta (k + (M + 1)) := by
       rw [← Nat.add_assoc]
       exact le_trans (by positivity) (o5_beta_succ_ge_golden_sq_add (k + M))
@@ -62,11 +66,11 @@ private theorem geometric_tail (M : ℕ) (p : Nat.Primes) (ε : ℝ) (he : 0 < �
     simp only [Complex.mul_re, Complex.neg_re, Complex.ofReal_re, Complex.ofReal_im,
       mul_zero, sub_zero]
     calc
-      _ ≤ (p : ℝ) ^ (-ε * B + -ε * Real.sqrt 5 * k) := by
+      _ ≤ (p : ℝ) ^ (-ε * B + -ε * Real.goldenRatio * k) := by
         apply Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ p)
         nlinarith [mul_le_mul hb hs (by positivity : (0 : ℝ) ≤ ε) hn]
-      _ = A * ((p : ℝ) ^ (-ε * Real.sqrt 5)) ^ k := by
-        rw [Real.rpow_add hp0, ← Real.rpow_natCast ((p : ℝ) ^ (-ε * Real.sqrt 5)) k,
+      _ = A * ((p : ℝ) ^ (-ε * Real.goldenRatio)) ^ k := by
+        rw [Real.rpow_add hp0, ← Real.rpow_natCast ((p : ℝ) ^ (-ε * Real.goldenRatio)) k,
           ← Real.rpow_mul hp0.le]
       _ ≤ A * q ^ k := by
         apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hp0.le _)
@@ -82,11 +86,10 @@ theorem golden_tail_uniform (M : ℕ) (p : Nat.Primes) :
       1 + ∑ j : Fin M, point (fun i : Fin M => o5Beta (i.val + 1)) p s j + goldenTail M p s) ∧
     AnalyticOnNhd ℂ (goldenTail M p) {s : ℂ | 0 < s.re} ∧
     ∀ ε : ℝ, 0 < ε → ∀ s : ℂ, ε ≤ s.re →
-      ‖goldenTail M p s‖ ≤ (p : ℝ) ^ (-ε *
-        (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1)) /
-        (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5)) ∧
-      (2 ≤ ε * (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1) →
-        ‖goldenTail M p s‖ ≤ (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5))⁻¹ / (p : ℝ) ^ 2) := by
+      ‖goldenTail M p s‖ ≤ (p : ℝ) ^ (-ε * o5Beta (M + 1)) /
+        (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio)) ∧
+      (2 ≤ ε * o5Beta (M + 1) →
+        ‖goldenTail M p s‖ ≤ (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio))⁻¹ / (p : ℝ) ^ 2) := by
   let b : Fin M → ℝ := fun j => o5Beta (j.val + 1)
   have split (s : ℂ) (hs : 0 < s.re) :
       germLocalFactor s p = 1 + ∑ j, point b p s j + goldenTail M p s := by
@@ -120,16 +123,16 @@ theorem golden_tail_uniform (M : ℕ) (p : Nat.Primes) :
     refine ⟨hbound, fun hcut => hbound.trans ?_⟩
     have hp : (1 : ℝ) ≤ p := by exact_mod_cast p.prop.one_lt.le
     calc
-      _ ≤ (p : ℝ) ^ (-(2 : ℝ)) / (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5)) := by
+      _ ≤ (p : ℝ) ^ (-(2 : ℝ)) / (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio)) := by
         apply div_le_div_of_nonneg_right _ (sub_nonneg.mpr (ratio_lt he).le)
         exact Real.rpow_le_rpow_of_exponent_le hp (by linarith)
       _ = _ := by rw [Real.rpow_neg (by linarith : (0 : ℝ) ≤ p), Real.rpow_ofNat]; ring
 
 theorem golden_corrected_product (M N : ℕ) :
     ∃ c : FunctionMode (Fin M) N → ℤ, ∀ ε : ℝ,
-      2 ≤ ε * (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1) →
+      2 ≤ ε * o5Beta (M + 1) →
       2 ≤ (N + 1 : ℝ) * ε * Real.goldenRatio ^ 2 →
-      ∃ C : ℝ, 0 ≤ C ∧
+      ∃ C : ℝ,
         (∀ p, AnalyticOnNhd ℂ (goldenCorrected M N c p) {s : ℂ | ε < s.re} ∧
           ∀ s : ℂ, ε < s.re → ‖goldenCorrected M N c p s - 1‖ ≤ C / (p : ℝ) ^ 2) ∧
         HasProdLocallyUniformlyOn (goldenCorrected M N c)
@@ -151,8 +154,8 @@ theorem golden_corrected_product (M N : ℕ) :
   have hb (j : Fin M) : Real.goldenRatio ^ 2 ≤ b j :=
     le_trans (le_add_of_nonneg_right (Nat.cast_nonneg j.val))
       (o5_beta_succ_ge_golden_sq_add _)
-  obtain ⟨C, hc, hR⟩ := hcert b (Real.goldenRatio ^ 2) ε
-    (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5))⁻¹ (sq_pos_of_pos Real.goldenRatio_pos) hb he
+  obtain ⟨C, _, hR⟩ := hcert b (Real.goldenRatio ^ 2) ε
+    (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio))⁻¹ (sq_pos_of_pos Real.goldenRatio_pos) hb he
     (inv_nonneg.mpr (sub_nonneg.mpr (ratio_lt he).le)) hN
   have h := hR (goldenTail M)
     (fun p s hs => (golden_tail_uniform M p).2.1 s (he.trans hs))
@@ -169,7 +172,7 @@ theorem golden_corrected_product (M N : ℕ) :
     refine ⟨(h p).1.congr hu eq, fun s hs => ?_⟩
     rw [← eq hs]
     exact (h p).2 s hs
-  refine ⟨C, hc, hk, ?_⟩
+  refine ⟨C, hk, ?_⟩
   have hsum : Summable (fun p : Nat.Primes => C / (p : ℝ) ^ 2) := by
     refine ((Nat.Primes.summable_rpow.mpr (by norm_num : -(2 : ℝ) < -1)).mul_left C).congr ?_
     intro p
@@ -187,22 +190,28 @@ theorem golden_corrected_product (M N : ℕ) :
 #print axioms golden_corrected_product
 
 example : ∃ c : FunctionMode (Fin 0) 0 → ℤ, ∃ C : ℝ, 0 ≤ C ∧
-    ∀ p : Nat.Primes, ∀ s : ℂ, 2 < s.re → ‖goldenCorrected 0 0 c p s - 1‖ ≤ C / (p : ℝ) ^ 2 := by
+    ∀ p : Nat.Primes, ∀ s : ℂ, 4 / 5 < s.re →
+      ‖goldenCorrected 0 0 c p s - 1‖ ≤ C / (p : ℝ) ^ 2 := by
+  have hcut : 2 ≤ (4 / 5 : ℝ) * Real.goldenRatio ^ 2 := by
+    rw [Real.goldenRatio_sq, Real.goldenRatio]
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
   obtain ⟨c, hc⟩ := golden_corrected_product 0 0
-  have hi := one_div_pos.mpr Real.goldenRatio_pos
-  have hφ := Real.one_lt_goldenRatio
-  obtain ⟨C, hC, h, _⟩ := hc 2 (by
-    norm_num
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5])
-    (by norm_num; nlinarith)
-  exact ⟨c, C, hC, fun p => (h p).2⟩
+  obtain ⟨C, h, _⟩ := hc (4 / 5)
+    (by simpa only [Nat.zero_add, o5_beta_power_law.1] using hcut)
+    (by simpa only [Nat.cast_zero, zero_add, one_mul] using hcut)
+  refine ⟨c, C, ?_, fun p => (h p).2⟩
+  have hn := le_trans (norm_nonneg _) ((h ⟨2, Nat.prime_two⟩).2 1 (by norm_num))
+  change 0 ≤ C / ((2 : ℕ) : ℝ) ^ 2 at hn
+  norm_num at hn
+  linarith
 
 example : ‖goldenTail 3 ⟨2, Nat.prime_two⟩ 1‖ ≤
-    (1 - (2 : ℝ) ^ (-(1 : ℝ) * Real.sqrt 5))⁻¹ / (2 : ℝ) ^ 2 := by
-  have hi := one_div_pos.mpr Real.goldenRatio_pos
+    (1 - (2 : ℝ) ^ (-(1 : ℝ) * Real.goldenRatio))⁻¹ / (2 : ℝ) ^ 2 := by
   apply ((golden_tail_uniform 3 ⟨2, Nat.prime_two⟩).2.2 1 one_pos 1 (by simp)).2
-  norm_num
-  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
+  rw [one_mul]
+  refine le_trans ?_ (o5_beta_succ_ge_golden_sq_add 3)
+  exact le_trans (by norm_num : (2 : ℝ) ≤ ((3 : ℕ) : ℝ))
+    (le_add_of_nonneg_left (sq_nonneg _))
 
 example (p : Nat.Primes) : ¬ Summable (fun k : ℕ =>
     (p : ℂ) ^ (-(0 : ℂ) * (o5Beta k : ℂ))) := by

@@ -35,11 +35,10 @@ def arena : Arena where
       1 + ∑ j : Fin M, point (fun i : Fin M => o5Beta (i.val + 1)) p s j + goldenTail M p s) ∧
     AnalyticOnNhd ℂ (goldenTail M p) {s : ℂ | 0 < s.re} ∧
     ∀ ε : ℝ, 0 < ε → ∀ s : ℂ, ε ≤ s.re →
-      ‖goldenTail M p s‖ ≤ (p : ℝ) ^ (-ε *
-        (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1)) /
-        (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5)) ∧
-      (2 ≤ ε * (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1) →
-        ‖goldenTail M p s‖ ≤ (1 - (2 : ℝ) ^ (-ε * Real.sqrt 5))⁻¹ / (p : ℝ) ^ 2)
+      ‖goldenTail M p s‖ ≤ (p : ℝ) ^ (-ε * o5Beta (M + 1)) /
+        (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio)) ∧
+      (2 ≤ ε * o5Beta (M + 1) →
+        ‖goldenTail M p s‖ ≤ (1 - (2 : ℝ) ^ (-ε * Real.goldenRatio))⁻¹ / (p : ℝ) ^ 2)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -112,11 +111,11 @@ def arena : Arena where
   signature := signature
   Law Q := ∀ M N : ℕ,
     ∃ c : FunctionMode (Fin M) N → ℤ, ∀ ε : ℝ,
-      2 ≤ ε * (Real.sqrt 5 * (M + 1 : ℝ) + 1 / Real.goldenRatio - 1) →
+      2 ≤ ε * o5Beta (M + 1) →
       2 ≤ (N + 1 : ℝ) * ε * Real.goldenRatio ^ 2 →
-      ∃ C : ℝ, 0 ≤ Q.readout () () C ∧
+      ∃ C : ℝ,
         (∀ p, AnalyticOnNhd ℂ (goldenCorrected M N c p) {s : ℂ | ε < s.re} ∧
-          ∀ s : ℂ, ε < s.re → ‖goldenCorrected M N c p s - 1‖ ≤ C / (p : ℝ) ^ 2) ∧
+          ∀ s : ℂ, ε < s.re → ‖goldenCorrected M N c p s - 1‖ ≤ Q.readout () () C / (p : ℝ) ^ 2) ∧
         HasProdLocallyUniformlyOn (goldenCorrected M N c)
           (fun s => ∏' p, goldenCorrected M N c p s) {s : ℂ | ε < s.re} ∧
         AnalyticOnNhd ℂ (fun s => ∏' p, goldenCorrected M N c p s) {s : ℂ | ε < s.re}
@@ -124,15 +123,18 @@ def arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨c, hc⟩ := h 0 0
-  have hφ := Real.one_lt_goldenRatio
-  have hcut : 2 ≤ (2 : ℝ) *
-      (Real.sqrt 5 * ((0 : ℕ) + 1 : ℝ) + 1 / Real.goldenRatio - 1) := by
-    have hi := one_div_pos.mpr Real.goldenRatio_pos
-    norm_num
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
-  obtain ⟨C, hC, _⟩ := hc 2 hcut (by norm_num; nlinarith)
-  change (0 : ℝ) ≤ -1 at hC
-  exact (by norm_num : ¬ (0 : ℝ) ≤ -1) hC
+  have hcut : 2 ≤ (1 : ℝ) * Real.goldenRatio ^ 2 := by
+    rw [one_mul, Real.goldenRatio_sq]
+    linarith [Real.one_lt_goldenRatio]
+  obtain ⟨C, hk, _⟩ := hc 1
+    (by simpa only [Nat.zero_add, o5_beta_power_law.1] using hcut)
+    (by simpa only [Nat.cast_zero, zero_add, one_mul] using hcut)
+  let p : Nat.Primes := ⟨2, Nat.prime_two⟩
+  have hbound := (hk p).2 2 (by norm_num)
+  change ‖goldenCorrected 0 0 c p 2 - 1‖ ≤ (-1 : ℝ) / (p : ℝ) ^ 2 at hbound
+  have hp : (0 : ℝ) < p := by exact_mod_cast p.prop.pos
+  exact (not_lt_of_ge ((norm_nonneg _).trans hbound))
+    (div_neg_of_neg_of_pos (by norm_num) (sq_pos_of_pos hp))
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
@@ -170,7 +172,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "arg", "body", "body", "body", "body", "arg", "body",
-        "fn", "arg", "arg"]
+        "fn", "arg", "body", "arg", "body", "body", "arg", "fn", "arg"]
       stateBinder := 6
       functionOperand := false
       stateOperand := none
