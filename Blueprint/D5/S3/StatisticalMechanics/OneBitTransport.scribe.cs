@@ -70,7 +70,7 @@ internal sealed class OneBitTransportDocument : IScribeDocumentDefinition
                 + "V(b,v) = −p(v) and apply these updates from the last stage to the first. "
                 + "Write F(b,v) for the resulting value.")),
             Paragraph(Text(
-                "For any real memory weights a, write N(a) for their sum and Φ(a) for "
+                "For any real memory weights a, write N(a) for their sum and Q(a) for "
                 + "the sum of a(v)p(v) over v in R. Fix initial weights u and arbitrary real "
                 + "block functions L and g, representing a baseline and an additional gain. "
                 + "Write C(b,v) = L(b) − p(v) + g(b).")),
@@ -92,8 +92,8 @@ internal sealed class OneBitTransportDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Suppose a block b changes the memory distribution from a to a′ "
                         + "and adds expected work w. Exchanging finite sums shows that the "
-                        + "average of F(b,v) under a equals w − Φ(a′). Averaging the assumed "
-                        + "row inequality therefore gives w ≥ L(b) + g(b) + Φ(a′) − Φ(a).")),
+                        + "average of F(b,v) under a equals w − Q(a′). Averaging the assumed "
+                        + "row inequality therefore gives w ≥ L(b) + g(b) + Q(a′) − Q(a).")),
                     Paragraph(Text(
                         "Across consecutive blocks, each intermediate expected penalty "
                         + "cancels. The initial penalty has expectation zero and the final "
@@ -160,7 +160,7 @@ internal sealed class OneBitTransportDocument : IScribeDocumentDefinition
         var initialMass = Eq(App("N", u), D(1));
         var penaltyNonnegative = All("v", memory,
             Le(D(0), App("p", v)));
-        var initialPenalty = Eq(App("Φ", u), D(0));
+        var initialPenalty = Eq(App("Q", u), D(0));
         var rows = All("b", blocks, All("v", memory,
             Le(App("C", b, v), App("F", b, v))));
 
