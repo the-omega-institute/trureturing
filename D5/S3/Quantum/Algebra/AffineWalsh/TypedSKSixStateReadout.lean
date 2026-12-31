@@ -17,8 +17,8 @@ namespace D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
 
 open D5.S0.Computability.WordNetwork
 open D5.S0.Rewriting
-open D5.S3.Quantum.Algebra.AffineWalsh
-open BiTagSixStateUniversal (initialConfig readValue word_halt_value)
+open _root_.D5.S3.Quantum.Algebra.AffineWalsh.BiTagSixStateUniversal
+  (initialConfig readValue word_halt_value)
 open TypedSKCodec (Bits checkInput encodeResult)
 open TypedSKValueCodec (RunResult packInput packRun unpackRun)
 open TypedSKProofAcceptance (readRun)
