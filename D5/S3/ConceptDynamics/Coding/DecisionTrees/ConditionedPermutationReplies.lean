@@ -59,13 +59,7 @@ private theorem normalize (p q : Equiv.Perm I) (hq : Fiber R p q) :
   have htb : R.t ≠ R.b := fun e => he (by simpa [e] using hb)
   let s := Equiv.swap (q R.t) (p R.t)
   let q' := q.trans s
-  have keepsColor (x : I) : R.G (s x) = R.G x := by
-    simp [s, Equiv.swap_apply_def]
-    split <;> rename_i h
-    · exact (congrArg R.G h).symm ▸ ht.symm
-    · split <;> rename_i h'
-      · exact (congrArg R.G h').symm ▸ ht
-      · rfl
+  have keepsColor (x : I) : R.G (s x) = R.G x := Equiv.apply_swap_eq_self ht x
   have qa : q' R.a = p R.a := by
     change s (q R.a) = p R.a
     rw [ha]
