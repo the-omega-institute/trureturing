@@ -67,12 +67,12 @@ theorem pair_card : Fintype.card Pair = 2278 := by
   calc
     Fintype.card Pair = Fintype.card (Σ c : Fin 67, Fin (c.val + 1)) :=
       Fintype.card_congr pairEquivLowerTriangle
-    _ = ∑ c : Fin 67, c.val + 1 := by
+    _ = (∑ c : Fin 67, (c.val + 1)) := by
       simp only [Fintype.card_sigma,Fintype.card_fin]
     _ = 2278 := by decide +kernel
 
 theorem ordered_pair_card : Fintype.card (CoeffIndex × CoeffIndex) = 4489 := by
-  simpa only [Fintype.card_prod,Fintype.card_fin] using (show 67 * 67 = 4489 by decide)
+  simp only [Fintype.card_prod,Fintype.card_fin]
 
 /-- Sixteen-code subtotals keep the concrete dimension calculation small. -/
 theorem sum_fin256_blocks16 (f : Fin 256 → Nat) :
