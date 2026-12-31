@@ -4,9 +4,7 @@
    mirror-E: none(waiver:algebraically-proved)
    anchors: []
    utility: none
-   digest: Unconditional kernel refutation of Adelberg–Lengyel 2025 central
-   Stirling conjecture 2 by thirty-three independently evaluated signed
-   inclusion-exclusion blocks and exact factorial-unit cancellation. -/
+   digest: Unconditional kernel refutation of Adelberg–Lengyel 2025 central Stirling conjecture 2 by thirty-three independently evaluated signed inclusion-exclusion blocks and exact factorial-unit cancellation. -/
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
