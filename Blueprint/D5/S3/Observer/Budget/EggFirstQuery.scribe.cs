@@ -39,7 +39,7 @@ internal sealed class EggFirstQueryDocument : IScribeDocumentDefinition
                 + "the product is at most n times (n−1) to the power d−1. Two full sides "
                 + "supply the square divisor. Every prime divisor divides some positive factor."),
             Node("cube-six-depth", "cube_six_depth", "Thirteen drops cannot suffice", Depth(),
-                "On the side-six cube G with five axes there are 7776 points. Although "
+                "Let G be the side-length function on Fin 5 with G(i) = 6 for every i. The grid has 7776 points. Although "
                 + "C(9,13) = 7814, the separate child capacities 3797 and 4017 force "
                 + "3979 ≤ V(q) ≤ 4017. Only 3996 is divisible by 36 in that interval, "
                 + "and 3996 = 37 × 108. This gives the first-query obstruction of "
@@ -125,6 +125,6 @@ internal sealed class EggFirstQueryDocument : IScribeDocumentDefinition
     {
         Formula g = F.Id("G"), t = F.Id("t"), s = F.Id("s");
         return All("t", Nats(), All("s", Call("EggStrategy", g, D(9), t),
-            Imp(Recover(s, Call("Point", g)), Le(D(14), t))));
+            Imp(Recover(s, Call("Point", g)), Le(D(1, 4), t))));
     }
 }
