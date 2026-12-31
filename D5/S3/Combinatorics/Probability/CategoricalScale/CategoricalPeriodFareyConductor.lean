@@ -192,4 +192,3 @@ theorem original_closed_box_period_farey
 #print axioms boundary_relative_face_period_farey
 #print axioms original_closed_box_period_farey
 end D5.S3.Combinatorics.Probability.CategoricalScale.CategoricalPeriodFareyConductor
-
