@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery
+/- GID: D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/WeightedHyperplaneRecovery
+   mirror-B: D5/B/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ import Mathlib.Tactic.FieldSimp
 noncomputable section
 open scoped BigOperators
 set_option autoImplicit false
-namespace D5.S3.Quantum.Recovery.WeightedHyperplaneRecovery
+namespace D5.S3.Quantum.Recovery.ExactResource.WeightedHyperplaneRecovery
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {F : Type*} [Field F]
 
@@ -153,4 +153,4 @@ theorem decoder_on_encoder (w : ι → F) (hw : (∑ j,w j) ≠ 0)
     change a+h.val i-h.val i+h.val j = a+h.val j
     ring
 
-end D5.S3.Quantum.Recovery.WeightedHyperplaneRecovery
+end D5.S3.Quantum.Recovery.ExactResource.WeightedHyperplaneRecovery

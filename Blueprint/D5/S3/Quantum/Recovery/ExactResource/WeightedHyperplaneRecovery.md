@@ -8,9 +8,9 @@ The all-output arbitrary-unitary resource construction answering Roy and Gupta, 
 
 **Definition 1.1 (Exact weighted-hyperplane encoder equivalence).**
 
-Lean statement: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.encoder`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.encoder`
 
-*Formalization.* `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.encoder` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.encoder` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ If the sum of weights is nonzero, adding the input scalar to every hyperplane co
 
 **Definition 1.2 (Every nonzero-weight deletion is a bijection).**
 
-Lean statement: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.deleteCoordinate`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.deleteCoordinate`
 
-*Formalization.* `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.deleteCoordinate` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.deleteCoordinate` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ The deleted coordinate is uniquely restored from the other coordinates by the de
 
 **Definition 1.3 (Exact authorized decoder equivalence).**
 
-Lean statement: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.authorizedDecoder`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.authorizedDecoder`
 
-*Formalization.* `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.authorizedDecoder` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.authorizedDecoder` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ A selected encoded output symbol and the common hyperplane label determine the i
 
 **Theorem 1.4 (The authorized decoder recovers the original encoded input).**
 
-Lean statement: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.decoder_on_encoder`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.decoder_on_encoder`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.decoder_on_encoder` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.decoder_on_encoder` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,7 +56,7 @@ Applying an authorized decoder to the actual selected symbol of the actual encod
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.authorizedDecoder`
-- Truth anchor: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.decoder_on_encoder`
-- Truth anchor: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.deleteCoordinate`
-- Truth anchor: `D5/S3/Quantum/Recovery/WeightedHyperplaneRecovery.encoder`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.authorizedDecoder`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.decoder_on_encoder`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.deleteCoordinate`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/WeightedHyperplaneRecovery.encoder`
