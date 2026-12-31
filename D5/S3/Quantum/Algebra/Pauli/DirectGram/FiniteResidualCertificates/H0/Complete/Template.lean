@@ -6,8 +6,8 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteResidualCertificates/H0/Complete/Template.H0_complete_template_dominates31
    digest: Exact H0_complete_template_dominates31 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
 
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.Queries.Residual.Row31
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.Upper.Rows24.Row31Part00
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.Paired.Complete.Queries.Residual.Row31
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.Paired.Complete.Upper.Rows24.Row31Part00
 
 /- Complete actual H0 certificate source; new obligations remain PENDING_KERNEL. -/
 

@@ -1,0 +1,156 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteResidualCertificates/Paired/Complete/Queries/Residual/Row43
+   generality: I
+   mirror-B: none(waiver:Unchanged exact prerequisites consumed by Consumer.degree_two_quantitative; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; no empirical evidence is asserted.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteResidualCertificates/Paired/Complete/Queries/Residual/Row43.PauliDirectGramDraft.FiniteResidualCertificates.H0Queries.full_residual_row43_slice
+   digest: Unchanged exact prerequisite statements and proofs grouped within their existing domain. -/
+
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.Complete.RowSliceSupport
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.Paired.Complete.Correspondence.ResidualAll
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.H0.PilotEntryQueries
+
+/- Complete actual H0 certificate source; new obligations remain PENDING_KERNEL. -/
+
+open scoped BigOperators
+
+namespace PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
+
+local instance : NeZero IntegerResidualGenerated.H0.dimension := ⟨by decide⟩
+
+def fullResidualRow43 : Index → Int :=
+  ![(-12811129236750), (-5052680175686), 3791858840770,
+    8893722421870, 23391278771835, 6658945601022,
+    2675743879809, (-980657510547), (-5987642861226),
+    19712013055020, 12382862301381, 9131872234485,
+    (-1196073127095), 7490908313538, (-2896722520185),
+    (-3374084479974), (-6146220950870), 4479316478637,
+    14246957101377, 2071745310063, (-20321850912792),
+    4852896246198, 3074566790802, 11732809522720,
+    (-13414135180875), 481714660713, (-9650395458132),
+    (-29098168248864), (-8898649710522), (-652786374162),
+    3417141905320, 4382394299283, 11880854990433,
+    2379703389492, (-18076118349432), (-525063450912),
+    15838297938684, 6242954333055, 4207354587657,
+    (-1210728291981), 5177755459812, (-7574534096173),
+    (-21815949832006), 1917203222239182306, (-23479119518634),
+    (-15173269887555), (-34577144259294), 13892677048224,
+    2820899001921, (-10372289004363), (-3828669182052),
+    3126663416448, (-22694437384476), 5598107266994,
+    (-21787198312308), (-13481348681229), (-32885223052968),
+    13892677048224, 2820899001921, (-10372289004363),
+    (-3828669182052), 3126663416448, (-22694437384476),
+    5598107266994, (-21787198312308), (-13481348681229),
+    (-32885223052968)]
+
+def fullResidualRow43List : List Int :=
+  [(-12811129236750), (-5052680175686), 3791858840770,
+    8893722421870, 23391278771835, 6658945601022,
+    2675743879809, (-980657510547), (-5987642861226),
+    19712013055020, 12382862301381, 9131872234485,
+    (-1196073127095), 7490908313538, (-2896722520185),
+    (-3374084479974), (-6146220950870), 4479316478637,
+    14246957101377, 2071745310063, (-20321850912792),
+    4852896246198, 3074566790802, 11732809522720,
+    (-13414135180875), 481714660713, (-9650395458132),
+    (-29098168248864), (-8898649710522), (-652786374162),
+    3417141905320, 4382394299283, 11880854990433,
+    2379703389492, (-18076118349432), (-525063450912),
+    15838297938684, 6242954333055, 4207354587657,
+    (-1210728291981), 5177755459812, (-7574534096173),
+    (-21815949832006), 1917203222239182306, (-23479119518634),
+    (-15173269887555), (-34577144259294), 13892677048224,
+    2820899001921, (-10372289004363), (-3828669182052),
+    3126663416448, (-22694437384476), 5598107266994,
+    (-21787198312308), (-13481348681229), (-32885223052968),
+    13892677048224, 2820899001921, (-10372289004363),
+    (-3828669182052), 3126663416448, (-22694437384476),
+    5598107266994, (-21787198312308), (-13481348681229),
+    (-32885223052968)]
+
+theorem full_residual_row43_slice :
+    (completeResidualFlat.drop 2881).take 67 = fullResidualRow43List := by
+  rw [List.take_eq_takeTR]
+  decide +kernel
+
+theorem full_residual_row43_query (j : Index) :
+    IntegerResidualGenerated.H0.rnum 43 j = fullResidualRow43 j := by
+  change IntegerResidualGenerated.H0.residualNumerators[2881 + j.val]! = fullResidualRow43 j
+  refine array_entry_of_cached_list_row
+    IntegerResidualGenerated.H0.residualNumerators completeResidualFlat fullResidualRow43List
+    2881 67 j (fullResidualRow43 j) complete_residual_actual_toList full_residual_row43_slice ?_
+  fin_cases j <;> decide +kernel
+end PauliDirectGramDraft.FiniteResidualCertificates.H0Queries
+
+/-! Complete K0 source; new obligations remain PENDING_KERNEL. -/
+
+open scoped BigOperators
+
+namespace PauliDirectGramDraft.FiniteResidualCertificates.K0Queries
+
+local instance : NeZero IntegerResidualGenerated.K0.dimension := ⟨by decide⟩
+
+def fullResidualRow43 : Index → Int :=
+  ![(-5611028577264), (-22615558659144), (-42170082796908),
+    (-5260870475388), 8204004456516, (-29133571075191),
+    15516270329868, (-795536083584), (-69473923118226),
+    (-18232753492503), 2126082236553, (-17634653057637),
+    (-25703850036458), (-12088755324657), 21294543676626,
+    13273845158871, (-2115496950435), (-22610965374027),
+    (-16565221320876), (-35560220270913), (-4283126848737),
+    59540041899459, 29627490156858, (-2812464956763),
+    (-19260434779506), (-26198578874322), (-26674917837543),
+    (-43446503916090), 36690832111329, (-2659204743228),
+    (-43001266383306), (-19288714630347), (-12337733779137),
+    (-9159943473414), (-10160895663270), 54441676459368,
+    19780615036710, (-8979989518577), 1362750300747,
+    14661781540164, (-2498203805328), (-77864953833381),
+    (-48029162493378), 7219688409998930745, 7726958540928,
+    (-6571282061916), 26542611109872, (-19749693139209),
+    (-11126691917253), (-13916137853079), (-27582532802055),
+    (-51146149506606), (-6274798246134), (-44404461019182),
+    (-709223697369), (-15007464300213), 18106428871575,
+    (-19749693139209), (-11126691917253), (-13916137853079),
+    (-27582532802055), (-51146149506606), (-6274798246134),
+    (-44404461019182), (-709223697369), (-15007464300213),
+    18106428871575]
+
+def fullResidualRow43List : List Int :=
+  [(-5611028577264), (-22615558659144), (-42170082796908),
+    (-5260870475388), 8204004456516, (-29133571075191),
+    15516270329868, (-795536083584), (-69473923118226),
+    (-18232753492503), 2126082236553, (-17634653057637),
+    (-25703850036458), (-12088755324657), 21294543676626,
+    13273845158871, (-2115496950435), (-22610965374027),
+    (-16565221320876), (-35560220270913), (-4283126848737),
+    59540041899459, 29627490156858, (-2812464956763),
+    (-19260434779506), (-26198578874322), (-26674917837543),
+    (-43446503916090), 36690832111329, (-2659204743228),
+    (-43001266383306), (-19288714630347), (-12337733779137),
+    (-9159943473414), (-10160895663270), 54441676459368,
+    19780615036710, (-8979989518577), 1362750300747,
+    14661781540164, (-2498203805328), (-77864953833381),
+    (-48029162493378), 7219688409998930745, 7726958540928,
+    (-6571282061916), 26542611109872, (-19749693139209),
+    (-11126691917253), (-13916137853079), (-27582532802055),
+    (-51146149506606), (-6274798246134), (-44404461019182),
+    (-709223697369), (-15007464300213), 18106428871575,
+    (-19749693139209), (-11126691917253), (-13916137853079),
+    (-27582532802055), (-51146149506606), (-6274798246134),
+    (-44404461019182), (-709223697369), (-15007464300213),
+    18106428871575]
+
+theorem full_residual_row43_slice :
+    (completeResidualFlat.drop 2881).take 67 = fullResidualRow43List := by
+  rw [List.take_eq_takeTR]
+  decide +kernel
+
+theorem full_residual_row43_query (j : Index) :
+    IntegerResidualGenerated.K0.rnum 43 j = fullResidualRow43 j := by
+  change IntegerResidualGenerated.K0.residualNumerators[2881 + j.val]! = fullResidualRow43 j
+  refine H0Queries.array_entry_of_cached_list_row
+    IntegerResidualGenerated.K0.residualNumerators completeResidualFlat fullResidualRow43List
+    2881 67 j (fullResidualRow43 j) complete_residual_actual_toList full_residual_row43_slice ?_
+  fin_cases j <;> decide +kernel
+
+end PauliDirectGramDraft.FiniteResidualCertificates.K0Queries

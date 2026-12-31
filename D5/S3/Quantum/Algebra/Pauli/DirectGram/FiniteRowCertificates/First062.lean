@@ -12,8 +12,8 @@ import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First062.Col
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First062.ColumnBatches.Batch003
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First062.ColumnBatches.Batch004
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First062.ColumnBatches.Batch005
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First062.MapsAndSupport062
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.MapsAndSupport065
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First062.CachedPart01
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart09
 
 /-! Actual-query branch overlay. Generated source has not been kernel checked. -/
 
