@@ -4,13 +4,15 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Complete exact ternary valuation of weighted Franel polynomials, resolving Alekseyev et al. Conjecture 2. -/
+   digest: Exact ternary valuation of weighted Franel polynomials extending Iverson's theorem on Alekseyev et al. Conjecture 2. -/
 
 import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+
+/- Iverson, arXiv:2603.11069v1 (10 March 2026), Theorem 1 previously proved the z=2 case of Alekseyev et al. arXiv:2505.08935v1 Conjecture 2 using MacMahon's identity and the same valuation dominance. This module independently formalizes that result and its broader integral-weight extension. No global first-solve claim. -/
 
 open Finset
 namespace D5.S1.Recurrence.Periodic.Franel.WeightedFranelValuation

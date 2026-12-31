@@ -7,7 +7,7 @@ internal sealed class WeightedFranelValuationDocument : IScribeDocumentDefinitio
         "Exact ternary valuation of the literal weighted Franel polynomial.",
         H("Alekseyev et al. Conjecture 2 and generalized weighted Franel valuations"),
         Blocks(
-            Paragraph(Text("We resolve arXiv 2505.08935v1 Conjecture 2 for the exact weighted cubed-binomial sum. Triple Vandermonde establishes the complete gamma expansion, Legendre factorial arithmetic controls ternary valuations, and a unique leading summand prevents cancellation. The signed integer extension includes every weight congruent to minus one modulo three other than minus one itself; the exceptional weight has the separate Dixon identities. The actual full native module passed pinned Lean 4.35 with standard axioms only.")),
+            Paragraph(Text("We formalize the z=2 theorem previously proved by Valentio Iverson, arXiv 2603.11069v1 (10 March 2026), Theorem 1, answering Alekseyev et al. arXiv 2505.08935v1 Conjecture 2. Iverson uses MacMahon's identity and unique valuation dominance. Our broader integral-weight extension and native formalization are the contribution; no global first-solve claim is made. Triple Vandermonde establishes the complete gamma expansion, Legendre factorial arithmetic controls ternary valuations, and a unique leading summand prevents cancellation. The signed integer extension includes every weight congruent to minus one modulo three other than minus one itself; the exceptional weight has the separate Dixon identities. The actual full native module passed pinned Lean 4.35 with standard axioms only.")),
             Describe.Lean(DescribeId.Create("vand-shifted"),
                 DeclarationHandle.Create(Prefix + "vand_shifted"),
                 H("vand_shifted"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
@@ -155,7 +155,7 @@ internal sealed class WeightedFranelValuationDocument : IScribeDocumentDefinitio
             Describe.Lean(DescribeId.Create("alekseyev-conjecture-two"),
                 DeclarationHandle.Create(Prefix + "alekseyev_conjecture_two"),
                 H("alekseyev_conjecture_two"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Complete literal Conjecture 2 of Alekseyev, Amdeberhan, Shallit and Vukusic, arXiv 2505.08935v1, including the specified residue-class branch and n equal to zero."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Formalized recovery of the literal Conjecture 2 of Alekseyev, Amdeberhan, Shallit and Vukusic, arXiv 2505.08935v1, previously proved by Valentio Iverson, arXiv 2603.11069v1, Theorem 1, including the specified residue-class branch and n equal to zero."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("gamma-factorial-identity"),
                 DeclarationHandle.Create(Prefix + "gamma_factorial_identity"),
                 H("gamma_factorial_identity"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

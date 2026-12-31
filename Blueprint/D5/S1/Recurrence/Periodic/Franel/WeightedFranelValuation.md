@@ -4,7 +4,7 @@
 
 Exact ternary valuation of the literal weighted Franel polynomial.
 
-We resolve arXiv 2505.08935v1 Conjecture 2 for the exact weighted cubed-binomial sum. Triple Vandermonde establishes the complete gamma expansion, Legendre factorial arithmetic controls ternary valuations, and a unique leading summand prevents cancellation. The signed integer extension includes every weight congruent to minus one modulo three other than minus one itself; the exceptional weight has the separate Dixon identities. The actual full native module passed pinned Lean 4.35 with standard axioms only.
+We formalize the z=2 theorem previously proved by Valentio Iverson, arXiv 2603.11069v1 (10 March 2026), Theorem 1, answering Alekseyev et al. arXiv 2505.08935v1 Conjecture 2. Iverson uses MacMahon's identity and unique valuation dominance. Our broader integral-weight extension and native formalization are the contribution; no global first-solve claim is made. Triple Vandermonde establishes the complete gamma expansion, Legendre factorial arithmetic controls ternary valuations, and a unique leading summand prevents cancellation. The signed integer extension includes every weight congruent to minus one modulo three other than minus one itself; the exceptional weight has the separate Dixon identities. The actual full native module passed pinned Lean 4.35 with standard axioms only.
 
 **Theorem 1.1 (vand_shifted).**
 
@@ -448,7 +448,7 @@ Lean statement: `D5/S1/Recurrence/Periodic/Franel/WeightedFranelValuation.alekse
 
 *Commentary.*
 
-Complete literal Conjecture 2 of Alekseyev, Amdeberhan, Shallit and Vukusic, arXiv 2505.08935v1, including the specified residue-class branch and n equal to zero.
+Formalized recovery of the literal Conjecture 2 of Alekseyev, Amdeberhan, Shallit and Vukusic, arXiv 2505.08935v1, previously proved by Valentio Iverson, arXiv 2603.11069v1, Theorem 1, including the specified residue-class branch and n equal to zero.
 
 **Theorem 1.38 (gamma_factorial_identity).**
 
