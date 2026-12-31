@@ -1,0 +1,361 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes064Data.Code074Facts
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.WordMaskFacts
+
+/-! Source-only cached query composition; kernel acceptance is pending. -/
+
+namespace PauliDirectGramDraft.FiniteBlockCertificates.Codes064Data
+
+open Quartic Quartic.Generated DirectBlockAssembly CodeQueries
+open Quartic.Generated.FiniteRowCertificates
+open CachedCodeQueries WordMaskFacts
+
+theorem mixed_row_code074_index000 :
+    MixedNaturalRow directData (74 : Fin 256) 0 := by
+  apply mixed_natural_row_of_queries directData 74 0 89 (1,22) 1
+  · change directData.mixedMaps[74]!.pairNumbers[0]! = 89
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (1,22) 8 0 2 4 74
+      masks001 masks022 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[0]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index001 :
+    MixedNaturalRow directData (74 : Fin 256) 1 := by
+  apply mixed_natural_row_of_queries directData 74 1 821 (12,17) 1
+  · change directData.mixedMaps[74]!.pairNumbers[1]! = 821
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (12,17) 0 4 10 0 74
+      masks012 masks017 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[1]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index002 :
+    MixedNaturalRow directData (74 : Fin 256) 2 := by
+  apply mixed_natural_row_of_queries directData 74 2 887 (13,16) 1
+  · change directData.mixedMaps[74]!.pairNumbers[2]! = 887
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (13,16) 8 4 2 0 74
+      masks013 masks016 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[2]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index003 :
+    MixedNaturalRow directData (74 : Fin 256) 3 := by
+  apply mixed_natural_row_of_queries directData 74 3 957 (14,19) 1
+  · change directData.mixedMaps[74]!.pairNumbers[3]! = 957
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (14,19) 8 12 2 8 74
+      masks014 masks019 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[3]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index004 :
+    MixedNaturalRow directData (74 : Fin 256) 4 := by
+  apply mixed_natural_row_of_queries directData 74 4 1023 (15,18) 1
+  · change directData.mixedMaps[74]!.pairNumbers[4]! = 1023
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (15,18) 0 12 10 8 74
+      masks015 masks018 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[4]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index005 :
+    MixedNaturalRow directData (74 : Fin 256) 5 := by
+  apply mixed_natural_row_of_queries directData 74 5 623 (9,20) (-1)
+  · change directData.mixedMaps[74]!.pairNumbers[5]! = 623
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (9,20) 12 4 6 0 74
+      masks009 masks020 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[5]! = (-1)
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inr rfl
+
+theorem mixed_row_code074_index006 :
+    MixedNaturalRow directData (74 : Fin 256) 6 := by
+  apply mixed_natural_row_of_queries directData 74 6 356 (5,21) (-1)
+  · change directData.mixedMaps[74]!.pairNumbers[6]! = 356
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (5,21) 12 0 6 4 74
+      masks005 masks021 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[6]! = (-1)
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inr rfl
+
+theorem mixed_row_code074_index007 :
+    MixedNaturalRow directData (74 : Fin 256) 7 := by
+  apply mixed_natural_row_of_queries directData 74 7 1085 (16,13) 1
+  · change directData.mixedMaps[74]!.pairNumbers[7]! = 1085
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (16,13) 2 0 8 4 74
+      masks016 masks013 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[7]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index008 :
+    MixedNaturalRow directData (74 : Fin 256) 8 := by
+  apply mixed_natural_row_of_queries directData 74 8 1151 (17,12) 1
+  · change directData.mixedMaps[74]!.pairNumbers[8]! = 1151
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (17,12) 10 0 0 4 74
+      masks017 masks012 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[8]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index009 :
+    MixedNaturalRow directData (74 : Fin 256) 9 := by
+  apply mixed_natural_row_of_queries directData 74 9 1221 (18,15) 1
+  · change directData.mixedMaps[74]!.pairNumbers[9]! = 1221
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (18,15) 10 8 0 12 74
+      masks018 masks015 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[9]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index010 :
+    MixedNaturalRow directData (74 : Fin 256) 10 := by
+  apply mixed_natural_row_of_queries directData 74 10 1287 (19,14) 1
+  · change directData.mixedMaps[74]!.pairNumbers[10]! = 1287
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (19,14) 2 8 8 12 74
+      masks019 masks014 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[10]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index011 :
+    MixedNaturalRow directData (74 : Fin 256) 11 := by
+  apply mixed_natural_row_of_queries directData 74 11 1475 (22,1) 1
+  · change directData.mixedMaps[74]!.pairNumbers[11]! = 1475
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (22,1) 2 4 8 0 74
+      masks022 masks001 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[11]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index012 :
+    MixedNaturalRow directData (74 : Fin 256) 12 := by
+  apply mixed_natural_row_of_queries directData 74 12 1412 (21,5) (-1)
+  · change directData.mixedMaps[74]!.pairNumbers[12]! = 1412
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (21,5) 6 4 12 0 74
+      masks021 masks005 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[12]! = (-1)
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inr rfl
+
+theorem mixed_row_code074_index013 :
+    MixedNaturalRow directData (74 : Fin 256) 13 := by
+  apply mixed_natural_row_of_queries directData 74 13 1349 (20,9) (-1)
+  · change directData.mixedMaps[74]!.pairNumbers[13]! = 1349
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (20,9) 6 0 12 4 74
+      masks020 masks009 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[13]! = (-1)
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inr rfl
+
+theorem mixed_row_code074_index014 :
+    MixedNaturalRow directData (74 : Fin 256) 14 := by
+  apply mixed_natural_row_of_queries directData 74 14 1644 (24,36) 1
+  · change directData.mixedMaps[74]!.pairNumbers[14]! = 1644
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (24,36) 10 2 0 6 74
+      masks024 masks036 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[14]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index015 :
+    MixedNaturalRow directData (74 : Fin 256) 15 := by
+  apply mixed_natural_row_of_queries directData 74 15 1974 (29,31) 1
+  · change directData.mixedMaps[74]!.pairNumbers[15]! = 1974
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (29,31) 2 6 8 2 74
+      masks029 masks031 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[15]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index016 :
+    MixedNaturalRow directData (74 : Fin 256) 16 := by
+  apply mixed_natural_row_of_queries directData 74 16 2106 (31,29) 1
+  · change directData.mixedMaps[74]!.pairNumbers[16]! = 2106
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (31,29) 8 2 2 6 74
+      masks031 masks029 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[16]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_row_code074_index017 :
+    MixedNaturalRow directData (74 : Fin 256) 17 := by
+  apply mixed_natural_row_of_queries directData 74 17 2436 (36,24) 1
+  · change directData.mixedMaps[74]!.pairNumbers[17]! = 2436
+    rw [mixed_numbers_code074]
+    decide
+  · decide
+  · decide
+  · decide
+  · exact mixed_xor_of_masks directData (36,24) 0 6 10 2 74
+      masks036 masks024 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.mixedMaps[74]!.signs[17]! = 1
+    rw [mixed_signs_code074]
+    decide
+  · exact Or.inl rfl
+
+theorem mixed_rows_code074 :
+    ∀ i : Fin ((mixedCoordinates directData).gram 74).dimension,
+      MixedRowSound directData (74 : Fin 256) i := by
+  apply mixed_rows_of_natural directData 74 18 mixed_dimension_code074
+  intro j
+  fin_cases j
+  · exact mixed_row_code074_index000
+  · exact mixed_row_code074_index001
+  · exact mixed_row_code074_index002
+  · exact mixed_row_code074_index003
+  · exact mixed_row_code074_index004
+  · exact mixed_row_code074_index005
+  · exact mixed_row_code074_index006
+  · exact mixed_row_code074_index007
+  · exact mixed_row_code074_index008
+  · exact mixed_row_code074_index009
+  · exact mixed_row_code074_index010
+  · exact mixed_row_code074_index011
+  · exact mixed_row_code074_index012
+  · exact mixed_row_code074_index013
+  · exact mixed_row_code074_index014
+  · exact mixed_row_code074_index015
+  · exact mixed_row_code074_index016
+  · exact mixed_row_code074_index017
+
+end PauliDirectGramDraft.FiniteBlockCertificates.Codes064Data

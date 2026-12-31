@@ -27,6 +27,7 @@ theorem full_dot_of_row_queries {n : Nat} (b : IntegerResidualBlock)
     (∑ k, b.cnum i k * b.cnum j k) =
       (List.ofFn (fun k => u k * v k)).sum := by
   subst n
+  simp only [Fin.cast_refl, id_eq] at hu hv
   rw [Fin.sum_ofFn]
   exact Finset.sum_congr rfl (fun k _ => by rw [hu k, hv k])
 
@@ -37,6 +38,7 @@ theorem full_row_dominates_of_query {n : Nat} (b : IntegerResidualBlock)
       200 * (List.ofFn (fun j => if Fin.cast hn i = j then 0 else |r j|)).sum ≤
         200 * r (Fin.cast hn i)) : b.RowDominates i := by
   subst n
+  simp only [Fin.cast_refl, id_eq] at hr h
   apply CachedQueries.row_of_queries (b := b) b.rnum (fun _ _ => rfl) i
   simpa only [hr] using h
 
