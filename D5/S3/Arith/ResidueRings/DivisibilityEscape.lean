@@ -190,6 +190,7 @@ abbrev mixed (p q : ℕ) [NeZero p] [NeZero q] :
         (∀ x : ZMod (p * q), (x.val : ZMod p) = 0 ↔ p ∣ x.val)
         (fun _ => ZMod.natCast_eq_zero_iff _ _)⟩
 
+omit [NeZero p] [NeZero q] in
 private theorem arithmetic (a b c u v : ℕ)
     (ha : a + p * q = q * p ^ 2)
     (hb : b + p * q = q * ((p - 1) ^ 2 + 1))
@@ -197,8 +198,12 @@ private theorem arithmetic (a b c u v : ℕ)
     (hu : a = b + u) (hv : c = b + v) :
     a = q * p * (p - 1) ∧ b = q * (p - 1) * (p - 2) ∧
     u = 2 * q * (p - 1) ∧ v = q * (q - 1) * ((p - 1) ^ 2 + 1) := by
-  have hp := NeZero.pos p
-  have hq := NeZero.pos q
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · simp at ha hb hc ⊢
+    omega
+  rcases Nat.eq_zero_or_pos p with rfl | hp
+  · simp at ha hb
+    omega
   have va : q * p * (p - 1) + p * q = q * p ^ 2 := by
     rw [Nat.mul_sub, mul_one, mul_comm p q, Nat.sub_add_cancel (by
       exact Nat.le_mul_of_pos_right _ hp)]
