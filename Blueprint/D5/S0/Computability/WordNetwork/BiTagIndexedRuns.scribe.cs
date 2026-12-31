@@ -13,7 +13,7 @@ internal sealed class BiTagIndexedRunsDocument : IScribeDocumentDefinition
             Paragraph(Text("The cursor pairs explicit runs with an index into a finite block sequence. "
                 + "When the explicit prefix is empty, it opens only the current block. "
                 + "The index records the remaining sequence without allocating its blocks.")),
-            Theorem("Cursor.expand_pop", "Consuming an indexed cell",
+            Theorem("expand_pop", "Consuming an indexed cell",
                 "Reading and consuming the first cell returns the head and tail of the complete "
                 + "expanded list. A represented blank is a cell and advances the cursor. "
                 + "An exhausted cursor has no first cell."),
@@ -34,7 +34,7 @@ internal sealed class BiTagIndexedRunsDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Theorem(string name, string title, string prose) =>
         Describe.Lean(
-            DescribeId.Create(name.Replace('.', '-').Replace('_', '-').ToLowerInvariant()),
+            DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
 }
