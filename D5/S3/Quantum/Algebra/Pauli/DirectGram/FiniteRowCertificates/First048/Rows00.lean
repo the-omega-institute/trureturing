@@ -7,6 +7,20 @@
    digest: Exact row_a048_c048 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
 
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch000
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch001
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch002
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch003
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch004
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch005
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch006
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch007
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch008
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch009
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch010
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch011
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch012
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch013
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First048.ColumnBatches.Batch014
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First050.MapsAndSupport050
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First051.MapsAndSupport051
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First052.MapsAndSupport052

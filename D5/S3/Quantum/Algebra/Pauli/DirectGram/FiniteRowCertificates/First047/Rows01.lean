@@ -8,6 +8,23 @@
 
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch000
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch001
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch002
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch003
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch004
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch005
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch006
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch007
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch008
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch009
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch010
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch011
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch012
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch013
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch014
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch015
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch016
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch017
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.ColumnBatches.Batch018
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First050.MapsAndSupport050
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First053.MapsAndSupport053
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First056.MapsAndSupport056

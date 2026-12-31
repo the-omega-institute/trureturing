@@ -7,6 +7,8 @@
    digest: Exact rowsFirst065 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
 
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.ColumnBatches.Batch000
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.ColumnBatches.Batch001
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.ColumnBatches.Batch002
 
 /-! Bounded source-only cache/application proposal; no kernel acceptance is claimed. -/
 
