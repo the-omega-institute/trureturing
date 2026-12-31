@@ -6,14 +6,7 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/First065.rowsFirst065
    digest: Exact rowsFirst065 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
 
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns00
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns01
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns02
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns03
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns04
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns05
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns06
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.Columns07
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First065.ColumnBatches.Batch000
 
 /-! Bounded source-only cache/application proposal; no kernel acceptance is claimed. -/
 

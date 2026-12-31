@@ -6,33 +6,7 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/First045/Rows00.row_a045_c045
    digest: Exact row_a045_c045 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
 
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns00
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns01
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns02
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns03
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns04
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns05
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns06
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns07
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns08
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns09
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns10
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns11
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns12
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns13
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns14
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns15
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns16
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns17
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns18
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns19
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns20
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns21
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns22
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns23
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns24
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns25
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.Columns26
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First045.ColumnBatches.Batch000
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First045.MapsAndSupport045
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First046.MapsAndSupport046
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.MapsAndSupport065

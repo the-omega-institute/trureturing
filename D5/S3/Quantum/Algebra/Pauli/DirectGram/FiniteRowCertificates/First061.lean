@@ -6,19 +6,7 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/First061.rowsFirst061
    digest: Exact rowsFirst061 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
 
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns00
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns01
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns02
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns03
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns04
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns05
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns06
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns07
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns08
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns09
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns10
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns11
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.Columns12
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First061.ColumnBatches.Batch000
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First061.MapsAndSupport061
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.MapsAndSupport065
 
