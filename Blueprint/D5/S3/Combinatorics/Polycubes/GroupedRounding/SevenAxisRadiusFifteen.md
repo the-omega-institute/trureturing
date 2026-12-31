@@ -23,6 +23,5 @@ The threshold cover is realized by a reachable wall-free rectangle with seven in
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/GroupedRounding/SevenAxisRadiusFifteen.refutes_radius_fifteen`
-- Dependency: [D5/S3/Combinatorics/Polycubes/GroupedRounding/AxisScoreBounds](AxisScoreBounds.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedRounding/RealAxisScores](RealAxisScores.md)
 - Dependency: [D5/S3/Combinatorics/Polycubes/GroupedRounding/UniformOddRadiusPeriod](UniformOddRadiusPeriod.md)

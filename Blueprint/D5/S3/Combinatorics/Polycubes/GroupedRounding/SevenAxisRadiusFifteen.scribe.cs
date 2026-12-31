@@ -32,7 +32,6 @@ internal sealed class SevenAxisRadiusFifteenDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "UniformOddRadiusPeriod")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "AxisScoreBounds")),
             DocumentEdge.Dependency.Create(GidRef.Create(Grouped + "RealAxisScores"))
         ]));
 }
