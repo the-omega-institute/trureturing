@@ -23,17 +23,18 @@ open D5.S3.Arith.Robin.OriginalEndpointFirstLayerBand (theta_sub_eq_prime_band_s
 noncomputable def radius (t : ℝ) : ℝ :=
   √t * (7 / 4 * log t ^ 2 + 2 * log t)
 
-private lemma radius_strict {a b : ℝ} (ha : 1 < a) (hab : a < b) :
+private lemma radius_strict {a b : ℝ} (ha : 1 ≤ a) (hab : a < b) :
     radius a < radius b := by
   have ha₀ : 0 < a := by linarith
-  have hl := log_pos ha
+  have hl := log_nonneg ha
   have hl' := log_lt_log ha₀ hab
+  have hb := log_pos (ha.trans_lt hab)
   unfold radius
-  apply lt_of_lt_of_le (mul_lt_mul_of_pos_right (Real.sqrt_lt_sqrt ha₀.le hab)
-    (show 0 < 7 / 4 * log a ^ 2 + 2 * log a by positivity))
+  apply lt_of_le_of_lt _ (mul_lt_mul_of_pos_right (Real.sqrt_lt_sqrt ha₀.le hab)
+    (show 0 < 7 / 4 * log b ^ 2 + 2 * log b by positivity))
   gcongr
 
-private lemma radius_small {t : ℝ} (ht : 3 ≤ t) (ht' : t ≤ 5000) : t < radius t := by
+private lemma radius_small {t : ℝ} (ht : 2 ≤ t) (ht' : t ≤ 5041) : t < radius t := by
   have hblock (k : ℕ) (u : ℝ) (hl : (2 : ℝ) ^ k ≤ t) (hu : t ≤ u ^ 2)
       (hu₀ : 0 ≤ u) (hc : u < 7 / 4 * (k * (0.69 : ℝ)) ^ 2 + 2 * (k * (0.69 : ℝ))) :
       t < radius t := by
@@ -56,7 +57,7 @@ private lemma radius_small {t : ℝ} (ht : 3 ≤ t) (ht' : t ≤ 5000) : t < rad
   · apply hblock 5 25 <;> norm_num <;> linarith
   apply hblock 9 71 <;> norm_num <;> linarith
 
-private lemma theta_window {a b : ℝ} (ha : 2 ≤ a) (hb : 3 ≤ b) (hab : a ≤ b) :
+private lemma theta_window {a b : ℝ} (ha : 0 ≤ a) (hb : 2 ≤ b) (hab : a ≤ b) :
     b - a < radius b + (Chebyshev.theta b - Chebyshev.theta a) := by
   rcases lt_or_eq_of_le hab with hab | rfl
   swap
@@ -64,7 +65,7 @@ private lemma theta_window {a b : ℝ} (ha : 2 ≤ a) (hb : 3 ≤ b) (hab : a �
     rw [sub_self, sub_self, add_zero]
     unfold radius
     positivity
-  by_cases hb' : b ≤ 5000
+  by_cases hb' : b ≤ 5041
   · linarith [radius_small hb hb', Chebyshev.theta_mono hab.le]
   have hlarge : 5000 ≤ b := by linarith
   have hu : Chebyshev.theta a - a < 7 / 8 * √b * log b ^ 2 := by
@@ -82,11 +83,11 @@ private lemma theta_window {a b : ℝ} (ha : 2 ≤ a) (hb : 3 ≤ b) (hab : a �
         rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]
         norm_num
         linarith [log_two_lt_d9]
-      have hθ := Chebyshev.theta_le_log4_mul_x (show 0 ≤ a by linarith)
+      have hθ := Chebyshev.theta_le_log4_mul_x ha
       have hs := ExplicitLarge.sqrt_ge_seventy hlarge
       have hl := ExplicitLarge.log_ge_851_div_100 hlarge
       calc
-        _ < 2000 := by linarith only [ha', hθ, mul_lt_mul_of_pos_right h4 (show 0 < a by linarith)]
+        _ < 2000 := by linarith only [ha', hθ, mul_le_mul_of_nonneg_right h4.le ha]
         _ < 7 / 8 * (70 : ℝ) * (851 / 100) ^ 2 := by norm_num
         _ ≤ _ := by gcongr
   have hv := abs_psi_sub_self_le_seven_eighths_of_five_thousand_le riemannHypothesis hlarge
@@ -109,7 +110,7 @@ private lemma odd_prime_window {b : ℝ} (hb : 3 ≤ b) (h : ℝ) :
   have ha : 2 ≤ a := le_max_left _ _
   have hab : a ≤ b := max_le (by linarith) (by linarith)
   let Q := Nat.primesLE ⌊b⌋₊ \ Nat.primesLE ⌊a⌋₊
-  have hm := theta_window ha hb hab
+  have hm := theta_window (by linarith : 0 ≤ a) (by linarith : 2 ≤ b) hab
   rw [theta_sub_eq_prime_band_sum hab] at hm
   refine ⟨Q, ?_, ?_, ?_⟩
   · intro q hq

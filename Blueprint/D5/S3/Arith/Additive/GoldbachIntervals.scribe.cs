@@ -9,7 +9,8 @@ internal sealed class GoldbachIntervalsDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Arith/Additive/GoldbachIntervals.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two successive prime windows give even sums of odd primes near any real target at least six.",
+        "Two successive prime windows give even sums of odd primes "
+        + "near any real target at least six.",
         H("Goldbach intervals with a common summand"),
         Blocks(
             Describe.Lean(DescribeId.Create("goldbach-radius"),
@@ -35,16 +36,19 @@ internal sealed class GoldbachIntervalsDocument : IScribeDocumentDefinition
                         + "by the endpoint times log 4 suffices. Between 3 and 5000 the radius "
                         + "exceeds the endpoint itself.")),
                     Paragraph(Text(
-                        "Choose an odd prime in the window ending at x minus y. The remainder r equals x minus p. "
-                        + "Count the primes above the larger of 2 and r minus h, up to and including r. "
+                        "Choose an odd prime in the window ending at x minus y. "
+                        + "The remainder r equals x minus p. Count the primes above "
+                        + "the larger of 2 and r minus h, up to and including r. "
                         + "Their logarithmic mass exceeds the truncated width minus E(r). "
-                        + "When h reaches E(r), this gives a prime unless the truncation intervenes, "
-                        + "in which case 3 is available. Distinct second primes give distinct even sums.")),
+                        + "When h reaches E(r), this gives a prime unless the truncation "
+                        + "intervenes, in which case 3 is available. "
+                        + "Distinct second primes give distinct even sums.")),
                     Paragraph(Text(
                         "For y equal to 3 this places an even sum in the interval ending at x "
                         + "of length E(3 + E(x − 3)), open on the left. As x grows, this length "
                         + "has order x to the one-quarter power times the cube of log x. "
-                        + "The result allows equal primes and does not require the sum to equal x."))),
+                        + "The result allows equal primes and does not require "
+                        + "the sum to equal x."))),
                 DescribeRole.Theorem))));
 
     private static readonly Formula R = Seq(Mathbb, Grp(F.Id("R")));
@@ -100,6 +104,7 @@ internal sealed class GoldbachIntervalsDocument : IScribeDocumentDefinition
             Imp(AtMost(E(r), h), Fn("Nonempty", set)))));
         var conclusion = Some("p", N, And(Fn("Prime", p), Fn("Odd", p),
             Below(Sub(a, E(a)), p), AtMost(p, a), Below(E(r), E(Add(y, E(a)))), supply));
-        return Disp(All("x", R, All("y", R, Imp(And(AtMost(D(3), y), AtMost(D(3), a)), conclusion))));
+        return Disp(All("x", R, All("y", R,
+            Imp(And(AtMost(D(3), y), AtMost(D(3), a)), conclusion))));
     }
 }
