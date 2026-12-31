@@ -109,40 +109,69 @@ theorem bounded_readout (w : Bits) (b : Nat) :
         subst decision
         exact ⟨tape, read, rfl, (CircuitTick.circuitRun_eq_run _ _).trans ran⟩
 
+/-- Test the source threshold by consuming one unit from budget and time together. -/
+private def ready : Nat → Nat → Bool
+  | 0, _ => true
+  | _ + 1, 0 => false
+  | time + 1, fuel + 1 => ready time fuel
+
+private theorem ready_eq_decide (time fuel : Nat) :
+    ready time fuel = decide (time ≤ fuel) := by
+  induction time generalizing fuel with
+  | zero => simp [ready]
+  | succ time ih =>
+    cases fuel with
+    | zero => simp [ready]
+    | succ fuel => simpa only [ready, Nat.succ_le_succ_iff] using ih fuel
+
+private def SourceNormal (Γ : List Ty) (t : Term) (a : Ty) (u : Term) (time : Nat) : Prop :=
+  ∃ (steps stackTime : Nat) (sourceTape : Complexity.Tape),
+    advance steps t = some u ∧ step? u = none ∧ HasType Γ u a ∧
+    (∀ m v, advance m t = some v → step? v = none → v = u) ∧
+    0 < stackTime ∧ 0 < time ∧ time ≤ budget (encodeInput Γ t) stackTime ∧
+    sourceTape.output = encodeInput Γ u ∧ decodeInput sourceTape.output = some (Γ, u) ∧
+    ∀ b, run normalizingTarget.program b (normalizingTarget.initial (encodeInput Γ t)) =
+      cond (ready time b) (some (.inr (true, encodeTape sourceTape))) none
+
+private def normalValue (Γ : List Ty) (u : Term) (time b : Nat) : Option RunResult :=
+  some (cond (ready time b) (.ok (true, encodeInput Γ u)) (.error .fuel))
+
+private def commonHalt (Γ : List Ty) (t : Term) (b : Nat) (tape : Tape) : Prop :=
+  let word := encodeInput Γ t
+  run table (firstBudget word b) (initial word b) = some (.inr (true, tape)) ∧
+  CircuitTick.circuitRun (firstBudget word b) (initial word b) = some (.inr (true, tape))
+
 /-- A typed term has a fixed normal form and a positive source threshold.
 At any supplied source budget the first common outer halt distinguishes
 exhaustion from the complete normalized input, preserving its context. -/
 theorem terminal_readout (Γ : List Ty) (t : Term) (a : Ty) (typed : HasType Γ t a) :
-    ∃ (steps : Nat) (u : Term) (stackTime time : Nat) (sourceTape : Complexity.Tape),
-      advance steps t = some u ∧ step? u = none ∧ HasType Γ u a ∧
-      (∀ m v, advance m t = some v → step? v = none → v = u) ∧
-      0 < stackTime ∧ 0 < time ∧ time ≤ budget (encodeInput Γ t) stackTime ∧
-      sourceTape.output = encodeInput Γ u ∧ decodeInput sourceTape.output = some (Γ, u) ∧
-      ∀ b, (run normalizingTarget.program b (normalizingTarget.initial (encodeInput Γ t)) =
-        if time ≤ b then some (.inr (true, encodeTape sourceTape)) else none) ∧
-        ∃ tape, result tape = some (if time ≤ b then .ok (true, encodeInput Γ u) else .error .fuel) ∧
-          run table (firstBudget (encodeInput Γ t) b) (initial (encodeInput Γ t) b) =
-            some (.inr (true, tape)) ∧
-          CircuitTick.circuitRun (firstBudget (encodeInput Γ t) b) (initial (encodeInput Γ t) b) =
-            some (.inr (true, tape)) := by
+    ∃ (u : Term) (time : Nat), SourceNormal Γ t a u time ∧
+      ∀ b,
+        ∃ tape, result tape = normalValue Γ u time b ∧
+          commonHalt Γ t b tape := by
   have terminal := D5.S0.Rewriting.TypedSKTerminal.terminal_run Γ t
   have home : normalizingTarget.initial (encodeInput Γ t) = load (encodeInput Γ t) :=
     terminal.1.symm
   obtain ⟨steps,u,stackTime,time,sourceTape,path,normal,keeps,unique,pos,hit,bound,output,
     parsed,source⟩ := terminal.2 a typed
-  refine ⟨steps,u,stackTime,time,sourceTape,path,normal,keeps,unique,pos,hit,bound,output,parsed,?_⟩
-  intro b
-  have runAt : run normalizingTarget.program b (normalizingTarget.initial (encodeInput Γ t)) =
+  have runAt (b : Nat) : run normalizingTarget.program b (normalizingTarget.initial (encodeInput Γ t)) =
       if time ≤ b then some (.inr (true, encodeTape sourceTape)) else none := by
     rw [home]
     exact source b
+  refine ⟨u,time,⟨steps,stackTime,sourceTape,path,normal,keeps,unique,pos,hit,bound,
+      output,parsed,?_⟩,?_⟩
+  · intro b
+    rw [ready_eq_decide, Bool.cond_decide]
+    exact runAt b
+  intro b
   obtain ⟨tape,observed,stopped,circuit⟩ := (bounded_readout (encodeInput Γ t) b).2.2.2
-  refine ⟨runAt,tape,observed.trans ?_,stopped,circuit⟩
+  refine ⟨tape,observed.trans ?_,stopped,circuit⟩
+  rw [normalValue, ready_eq_decide, Bool.cond_decide]
   split_ifs with enough
   · rw [read_halt normalizingTarget (encodeInput Γ t) b true sourceTape
-      (runAt.trans (ite_eq_left enough)), output]
+      ((runAt b).trans (ite_eq_left enough)), output]
   · unfold readRun
-    rw [runAt, ite_eq_right enough]
+    rw [runAt b, ite_eq_right enough]
     rfl
 
 end D5.S3.Quantum.Algebra.AffineWalsh.TypedSKNormalizerReadout

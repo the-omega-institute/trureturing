@@ -1,6 +1,7 @@
 import D5.S3.Quantum.Algebra.AffineWalsh.TypedSKNormalizerReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 
@@ -16,6 +17,7 @@ open _root_.D5.S0.Rewriting.TypedSK.Normalization (advance step?)
 open _root_.D5.S0.Rewriting.TypedSKSharedLoop (budget)
 open _root_.D5.S3.Quantum.Algebra.AffineWalsh
 open _root_.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKNormalizerReadout
+open private ready ready_eq_decide SourceNormal normalValue commonHalt from D5.S3.Quantum.Algebra.AffineWalsh.TypedSKNormalizerReadout
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
@@ -36,10 +38,10 @@ private theorem depends : ObservationalDependence Decoder actual := by
   cases role
   obtain ⟨early, earlyRead, _, _⟩ := (bounded_readout [] 0).2.2.2
   have exhausted : readRun normalizingTarget 0 [] = .error .fuel := rfl
-  obtain ⟨_, _, _, time, _, _, _, _, _, _, _, _, _, _, during⟩ :=
+  obtain ⟨_, time, _, during⟩ :=
     terminal_readout [.atom 0] (.var 0) (.atom 0) (.var rfl)
-  obtain ⟨late, lateRead, _, _⟩ := (during time).2
-  rw [ite_eq_left le_rfl] at lateRead
+  obtain ⟨late, lateRead, _⟩ := during time
+  rw [normalValue, ready_eq_decide, Bool.cond_decide, ite_eq_left le_rfl] at lateRead
   refine ⟨(), early, late, ?_⟩
   intro same
   change result early = result late at same
@@ -111,26 +113,17 @@ namespace Typed
 private abbrev arena : Arena where
   signature := Decoder
   Law R := ∀ (Γ : List Ty) (t : Term) (a : Ty), HasType Γ t a →
-    ∃ (steps : Nat) (u : Term) (stackTime time : Nat) (sourceTape : Complexity.Tape),
-      advance steps t = some u ∧ step? u = none ∧ HasType Γ u a ∧
-      (∀ m v, advance m t = some v → step? v = none → v = u) ∧
-      0 < stackTime ∧ 0 < time ∧ time ≤ budget (encodeInput Γ t) stackTime ∧
-      sourceTape.output = encodeInput Γ u ∧ decodeInput sourceTape.output = some (Γ, u) ∧
-      ∀ b, (run normalizingTarget.program b (normalizingTarget.initial (encodeInput Γ t)) =
-        if time ≤ b then some (.inr (true, encodeTape sourceTape)) else none) ∧
-        ∃ tape, R.readout () () tape =
-          some (if time ≤ b then .ok (true, encodeInput Γ u) else .error .fuel) ∧
-          run table (firstBudget (encodeInput Γ t) b) (initial (encodeInput Γ t) b) =
-            some (.inr (true, tape)) ∧
-          CircuitTick.circuitRun (firstBudget (encodeInput Γ t) b) (initial (encodeInput Γ t) b) =
-            some (.inr (true, tape))
+    ∃ (u : Term) (time : Nat), SourceNormal Γ t a u time ∧
+      ∀ b,
+        ∃ tape, R.readout () () tape = normalValue Γ u time b ∧
+          commonHalt Γ t b tape
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, during⟩ :=
+  obtain ⟨_, _, _, during⟩ :=
     law [.atom 0] (.var 0) (.atom 0) (.var rfl)
-  obtain ⟨_, impossible, _, _⟩ := (during 0).2
-  simp [erased, realize] at impossible
+  obtain ⟨_, impossible, _⟩ := during 0
+  simp [erased, realize, normalValue] at impossible
 
 def family : Registration arena (type_of% @terminal_readout) where
   actual := actual
@@ -162,10 +155,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body",
-        "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "body", "arg",
-        "arg", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 10
+      path := #["body", "body", "body", "body", "arg", "body", "arg", "body",
+        "arg", "body", "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
