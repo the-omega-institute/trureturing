@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Codes208Data/MixedCode218/Rows000To005
+   generality: I
+   mirror-B: none(waiver:Internal exact prerequisite mixed_rows_code218 consumed by Consumer.degree_two_quantitative through the recorded source proof path; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Codes208Data/MixedCode218/Rows000To005.mixed_rows_code218
+   digest: Exact mixed_rows_code218 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
+
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes208Data.Code218Facts
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.WordMaskFacts
 

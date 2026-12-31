@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/QueryCache/First028/Ordered028_00
+   generality: I
+   mirror-B: none(waiver:Internal exact prerequisite ordered_query0028 consumed by Consumer.degree_two_quantitative through the recorded source proof path; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/QueryCache/First028/Ordered028_00.ordered_query0028
+   digest: Exact ordered_query0028 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
+
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.CachedQueries
 
 /-! Actual-query branch overlay. Generated source has not been kernel checked. -/

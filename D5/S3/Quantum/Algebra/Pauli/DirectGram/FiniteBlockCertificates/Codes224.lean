@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Codes224
+   generality: I
+   mirror-B: none(waiver:Internal exact prerequisite holo_rows_code224 consumed by Consumer.degree_two_quantitative through the recorded source proof path; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Codes224.holo_rows_code224
+   digest: Exact holo_rows_code224 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
+
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes224Data.HoloCode224.Rows000To008
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes224Data.MixedCode224.Rows000To017
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes224Data.HoloCode225.Rows000To002

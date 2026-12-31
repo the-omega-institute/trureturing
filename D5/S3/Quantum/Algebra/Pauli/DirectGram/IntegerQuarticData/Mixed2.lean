@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/IntegerQuarticData/Mixed2
+   generality: I
+   mirror-B: none(waiver:Internal IntegerQuarticData/Mixed2 definitions or conditional support imported on the Consumer proof path; no independent exposition claim.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: none
+   digest: Uncertified literal input or its data assembly only; this module supplies no proof of a finite certificate by itself. -/
+
 /- Exact literal array from DirectQuarticIntLiterals.lean mixedNumerators[2]; unchanged order. -/
 
 namespace PauliDirectGramDraft.Quartic.IntegerQuarticData

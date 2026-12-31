@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/DirectGramSemantic
+   generality: G
+   mirror-B: none(waiver:Internal DirectGramSemantic definitions or conditional support imported on the Consumer proof path; no independent exposition claim.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: none
+   digest: Parameterized definitions and conditional proof composition; no fixed numerical certificate is asserted by this source role. -/
+
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.Order.Star.Real

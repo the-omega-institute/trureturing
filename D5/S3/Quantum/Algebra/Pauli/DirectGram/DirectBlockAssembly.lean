@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/DirectBlockAssembly
+   generality: I
+   mirror-B: none(waiver:Parameterized checking and soundness consumed on the actual input by Consumer.degree_two_quantitative; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; instance=D5/S3/Quantum/Algebra/Pauli/DirectGram/DirectQuarticLiterals.directData
+   digest: Checking and soundness on the named actual input for the same complex four-qubit moment theorem. -/
+
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectResidualInt
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.PauliQuarticExpansion
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticLiterals

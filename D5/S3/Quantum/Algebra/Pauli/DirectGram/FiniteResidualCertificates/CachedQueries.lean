@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteResidualCertificates/CachedQueries
+   generality: I
+   mirror-B: none(waiver:Internal FiniteResidualCertificates/CachedQueries definitions or conditional support imported on the Consumer proof path; no independent exposition claim.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: none
+   digest: Parameterized definitions and conditional proof composition; no fixed numerical certificate is asserted by this source role. -/
+
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectResidualInt
 import Mathlib.Algebra.BigOperators.Fin
 

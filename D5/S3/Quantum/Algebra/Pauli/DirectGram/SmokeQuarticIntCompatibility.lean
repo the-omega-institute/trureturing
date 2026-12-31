@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/SmokeQuarticIntCompatibility
+   generality: I
+   mirror-B: none(waiver:Internal exact prerequisite common_integer_Grams_compatible consumed by Consumer.degree_two_quantitative through the recorded source proof path; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/SmokeQuarticIntCompatibility.common_integer_Grams_compatible
+   digest: Exact common_integer_Grams_compatible prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
+
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticIntLiterals
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticLiterals
 

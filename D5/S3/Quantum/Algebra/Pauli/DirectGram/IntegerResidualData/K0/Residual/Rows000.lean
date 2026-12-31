@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/IntegerResidualData/K0/Residual/Rows000
+   generality: I
+   mirror-B: none(waiver:Internal IntegerResidualData/K0/Residual/Rows000 definitions or conditional support imported on the Consumer proof path; no independent exposition claim.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: none
+   digest: Uncertified literal input or its data assembly only; this module supplies no proof of a finite certificate by itself. -/
+
 /- IntegerResidualGenerated/K0.lean residualNumerators, consecutive matrix rows 0 through 31. -/
 
 namespace PauliDirectGramDraft.IntegerResidualData
