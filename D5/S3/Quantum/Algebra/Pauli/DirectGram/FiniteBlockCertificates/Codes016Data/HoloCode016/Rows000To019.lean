@@ -12,7 +12,8 @@ open CachedCodeQueries WordMaskFacts
 theorem holo_row_code016_index000 :
     HoloNaturalRow directData (16 : Fin 256) 0 := by
   apply holo_natural_row_of_queries directData 16 0 57 (sortPair 0 57) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[0]! = 57
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 57 (sortPair 0 57) (by decide +kernel)
   · decide
@@ -21,14 +22,16 @@ theorem holo_row_code016_index000 :
       masks000 masks057 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[0]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index001 :
     HoloNaturalRow directData (16 : Fin 256) 1 := by
   apply holo_natural_row_of_queries directData 16 1 124 (sortPair 1 58) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[1]! = 124
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 124 (sortPair 1 58) (by decide +kernel)
   · decide
@@ -37,14 +40,16 @@ theorem holo_row_code016_index001 :
       masks001 masks058 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[1]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index002 :
     HoloNaturalRow directData (16 : Fin 256) 2 := by
   apply holo_natural_row_of_queries directData 16 2 190 (sortPair 2 59) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[2]! = 190
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 190 (sortPair 2 59) (by decide +kernel)
   · decide
@@ -53,14 +58,16 @@ theorem holo_row_code016_index002 :
       masks002 masks059 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[2]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index003 :
     HoloNaturalRow directData (16 : Fin 256) 3 := by
   apply holo_natural_row_of_queries directData 16 3 255 (sortPair 3 60) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[3]! = 255
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 255 (sortPair 3 60) (by decide +kernel)
   · decide
@@ -69,14 +76,16 @@ theorem holo_row_code016_index003 :
       masks003 masks060 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[3]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index004 :
     HoloNaturalRow directData (16 : Fin 256) 4 := by
   apply holo_natural_row_of_queries directData 16 4 319 (sortPair 4 61) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[4]! = 319
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 319 (sortPair 4 61) (by decide +kernel)
   · decide
@@ -85,14 +94,16 @@ theorem holo_row_code016_index004 :
       masks004 masks061 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[4]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index005 :
     HoloNaturalRow directData (16 : Fin 256) 5 := by
   apply holo_natural_row_of_queries directData 16 5 562 (sortPair 8 62) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[5]! = 562
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 562 (sortPair 8 62) (by decide +kernel)
   · decide
@@ -101,14 +112,16 @@ theorem holo_row_code016_index005 :
       masks008 masks062 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[5]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index006 :
     HoloNaturalRow directData (16 : Fin 256) 6 := by
   apply holo_natural_row_of_queries directData 16 6 789 (sortPair 12 63) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[6]! = 789
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 789 (sortPair 12 63) (by decide +kernel)
   · decide
@@ -117,14 +130,16 @@ theorem holo_row_code016_index006 :
       masks012 masks063 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[6]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index007 :
     HoloNaturalRow directData (16 : Fin 256) 7 := by
   apply holo_natural_row_of_queries directData 16 7 1000 (sortPair 16 64) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[7]! = 1000
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1000 (sortPair 16 64) (by decide +kernel)
   · decide
@@ -133,14 +148,16 @@ theorem holo_row_code016_index007 :
       masks016 masks064 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[7]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index008 :
     HoloNaturalRow directData (16 : Fin 256) 8 := by
   apply holo_natural_row_of_queries directData 16 8 1330 (sortPair 23 65) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[8]! = 1330
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1330 (sortPair 23 65) (by decide +kernel)
   · decide
@@ -149,14 +166,16 @@ theorem holo_row_code016_index008 :
       masks023 masks065 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[8]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index009 :
     HoloNaturalRow directData (16 : Fin 256) 9 := by
   apply holo_natural_row_of_queries directData 16 9 1611 (sortPair 30 66) 1
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[9]! = 1611
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1611 (sortPair 30 66) (by decide +kernel)
   · decide
@@ -165,14 +184,16 @@ theorem holo_row_code016_index009 :
       masks030 masks066 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[9]! = 1
+    rw [holo_signs_code016]
     decide
   · exact Or.inl rfl
 
 theorem holo_row_code016_index010 :
     HoloNaturalRow directData (16 : Fin 256) 10 := by
   apply holo_natural_row_of_queries directData 16 10 1823 (sortPair 37 47) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[10]! = 1823
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1823 (sortPair 37 47) (by decide +kernel)
   · decide
@@ -181,14 +202,16 @@ theorem holo_row_code016_index010 :
       masks037 masks047 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[10]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index011 :
     HoloNaturalRow directData (16 : Fin 256) 11 := by
   apply holo_natural_row_of_queries directData 16 11 1853 (sortPair 38 48) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[11]! = 1853
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1853 (sortPair 38 48) (by decide +kernel)
   · decide
@@ -197,14 +220,16 @@ theorem holo_row_code016_index011 :
       masks038 masks048 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[11]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index012 :
     HoloNaturalRow directData (16 : Fin 256) 12 := by
   apply holo_natural_row_of_queries directData 16 12 1882 (sortPair 39 49) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[12]! = 1882
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1882 (sortPair 39 49) (by decide +kernel)
   · decide
@@ -213,14 +238,16 @@ theorem holo_row_code016_index012 :
       masks039 masks049 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[12]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index013 :
     HoloNaturalRow directData (16 : Fin 256) 13 := by
   apply holo_natural_row_of_queries directData 16 13 1910 (sortPair 40 50) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[13]! = 1910
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1910 (sortPair 40 50) (by decide +kernel)
   · decide
@@ -229,14 +256,16 @@ theorem holo_row_code016_index013 :
       masks040 masks050 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[13]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index014 :
     HoloNaturalRow directData (16 : Fin 256) 14 := by
   apply holo_natural_row_of_queries directData 16 14 1937 (sortPair 41 51) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[14]! = 1937
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1937 (sortPair 41 51) (by decide +kernel)
   · decide
@@ -245,14 +274,16 @@ theorem holo_row_code016_index014 :
       masks041 masks051 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[14]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index015 :
     HoloNaturalRow directData (16 : Fin 256) 15 := by
   apply holo_natural_row_of_queries directData 16 15 1963 (sortPair 42 52) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[15]! = 1963
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1963 (sortPair 42 52) (by decide +kernel)
   · decide
@@ -261,14 +292,16 @@ theorem holo_row_code016_index015 :
       masks042 masks052 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[15]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index016 :
     HoloNaturalRow directData (16 : Fin 256) 16 := by
   apply holo_natural_row_of_queries directData 16 16 1988 (sortPair 43 53) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[16]! = 1988
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 1988 (sortPair 43 53) (by decide +kernel)
   · decide
@@ -277,14 +310,16 @@ theorem holo_row_code016_index016 :
       masks043 masks053 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[16]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index017 :
     HoloNaturalRow directData (16 : Fin 256) 17 := by
   apply holo_natural_row_of_queries directData 16 17 2012 (sortPair 44 54) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[17]! = 2012
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 2012 (sortPair 44 54) (by decide +kernel)
   · decide
@@ -293,14 +328,16 @@ theorem holo_row_code016_index017 :
       masks044 masks054 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[17]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index018 :
     HoloNaturalRow directData (16 : Fin 256) 18 := by
   apply holo_natural_row_of_queries directData 16 18 2035 (sortPair 45 55) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[18]! = 2035
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 2035 (sortPair 45 55) (by decide +kernel)
   · decide
@@ -309,14 +346,16 @@ theorem holo_row_code016_index018 :
       masks045 masks055 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[18]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
 theorem holo_row_code016_index019 :
     HoloNaturalRow directData (16 : Fin 256) 19 := by
   apply holo_natural_row_of_queries directData 16 19 2057 (sortPair 46 56) (-1)
-  · rw [holo_numbers_code016]
+  · change directData.holoMaps[16]!.pairNumbers[19]! = 2057
+    rw [holo_numbers_code016]
     decide
   · exact row_decode_of_list_query directData 2057 (sortPair 46 56) (by decide +kernel)
   · decide
@@ -325,7 +364,8 @@ theorem holo_row_code016_index019 :
       masks046 masks056 (by decide)
   · apply location_of_tuple_query
     decide +kernel
-  · rw [holo_signs_code016]
+  · change directData.holoMaps[16]!.signs[19]! = (-1)
+    rw [holo_signs_code016]
     decide
   · exact Or.inr rfl
 
