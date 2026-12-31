@@ -1,0 +1,67 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.CachedQueries
+
+/-! Actual-query branch overlay. Generated source has not been kernel checked. -/
+
+namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
+
+theorem entry_mixed0_0094 :
+    IntegerQuarticData.mixed0[94]! = (-21068275731179249514391009560) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows000
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_0095 :
+    IntegerQuarticData.mixed0[95]! = (-21068275731179249514391009560) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows000
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_0096 :
+    IntegerQuarticData.mixed0[96]! = (-21068275731179249514391009560) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows000
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_0097 :
+    IntegerQuarticData.mixed0[97]! = 47205546730511225992418442960 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows000
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_0098 :
+    IntegerQuarticData.mixed0[98]! = (-26945314509659105560141661520) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows000
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_0099 :
+    IntegerQuarticData.mixed0[99]! = (-15543278036608574194811848980) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows000
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
