@@ -15,7 +15,6 @@ namespace D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisExactPeriod
 open Finset CooperativeFillTime ConvexFillRate
 open GroupedFillTick IntervalGroupedScore IntervalRowFiber
 open FiniteOddRadiusOnset UniformOddRadiusPeriod OddPeriodVertexBound
-open OddRadiusOneExceptionEventual (grid_threshold_real)
 
 private theorem six_axis_grouped_eventual_period {m : ℕ}
     (M : Finset (Finset (Fin 6))) (rows : Fin (m + 1) → ↥M)
@@ -26,42 +25,14 @@ private theorem six_axis_grouped_eventual_period {m : ℕ}
   have scale : halfPeriod (6 - 1) = 60 := by decide +kernel
   rw [scale] at box upper
   have positive : 0 < (60 : ℕ) := by decide
-  refine ScoreGapPeriodicity.eventual_floor_gap_period
-    (fun n => sSup (realScores M (2 * n + 1) rows))
-    (fun n => (groupedBest M (2 * n + 1) rows).getD 0) 60 positive (2 * s) 6 ?_ ?_ ?_ ?_
-  · intro n
-    obtain ⟨G, hG⟩ := ArbitraryCoverOddPeriod.Score.grid_score_exists M rows complete n
-    have feasible := grid_threshold_real M rows (2 * n + 1) complete G ⟨G, hG, le_rfl⟩
-    have upperR := (ArbitraryCoverOddPeriod.Score.real_interval_scores M rows complete (2 * n + 1)).2
-    simpa only [hG, Option.getD] using le_csSup upperR feasible
-  · intro n
-    have estimate := ArbitraryCoverOddPeriod.Score.real_score_upper M rows complete 60 positive s upper n
-    rw [mul_comm (2 : ℝ) n, mul_assoc] at estimate
-    simpa only [Int.cast_mul, Int.cast_ofNat, Nat.cast_ofNat] using estimate
-  · intro n
-    simpa only [Int.cast_mul, Int.cast_ofNat] using
-      ArbitraryCoverOddPeriod.Score.real_score_shift M rows complete n 60 u s box lower
-  · exact fun n => ArbitraryCoverOddPeriod.Score.grid_score_shift M rows complete n 60 u s box lower
+  exact OddPeriodScoreWitness.floor_gap_eventual_period_of_shift M rows complete
+    60 positive s u box lower upper
 
 private theorem period_at_fixed_onset {α : Type*} (f : ℕ → α) {p q K : ℕ}
     (positive : 0 < q) (period : ∀ n ≥ K, f (n + q) = f n)
     (eventual : ∃ J : ℕ, ∀ n ≥ J, f (n + p) = f n) :
     ∀ n ≥ K, f (n + p) = f n := by
-  obtain ⟨J, stable⟩ := eventual
-  have advance (n : ℕ) (hn : K ≤ n) (j : ℕ) : f (n + q * j) = f n := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [Nat.mul_succ, ← Nat.add_assoc]
-      exact (period _ (hn.trans (Nat.le_add_right _ _))).trans ih
-  have enough : J ≤ q * J := by
-    simpa using Nat.mul_le_mul_right J (show 1 ≤ q by omega)
-  intro n hn
-  calc
-    f (n + p) = f (n + p + q * J) := (advance _ (by omega) J).symm
-    _ = f (n + q * J + p) := by congr 1; omega
-    _ = f (n + q * J) := stable _ (by omega)
-    _ = f n := advance n hn J
+  exact ScoreGapPeriodicity.period_at_fixed_onset f positive period eventual
 
 private theorem six_axis_grouped_period_at_explicit_onset {m : ℕ} (M : Finset (Finset (Fin 6)))
     (rows : Fin (m + 1) → ↥M) (complete : Function.Surjective rows) :
@@ -114,6 +85,5 @@ theorem physicalCommonPeriod_six_iff_dvd (p : ℕ) : PhysicalCommonPeriod 6 p �
       rw [Nat.mul_succ, ← Nat.add_assoc]
       exact (six_axis_grouped_period_at_explicit_onset M rows complete _
         (large.trans (Nat.le_add_right _ _))).trans ih
-
 
 end D5.S3.Combinatorics.Polycubes.GroupedRounding.SixAxisExactPeriod

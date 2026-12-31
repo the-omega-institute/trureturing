@@ -38,7 +38,7 @@ public theorem dvd_divisor_lcm {d N : ℕ} (pos : 0 < d) (le : d ≤ N) :
 @[expose] public def binaryMinorBound (d : ℕ) : ℕ :=
   Nat.sqrt ((d + 1) ^ (d + 1)) / 2 ^ d
 
-private theorem binary_det_natAbs_le {n : Type*} [Fintype n] [DecidableEq n]
+public theorem binary_det_natAbs_le {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (binary : ∀ i j, A i j = 0 ∨ A i j = 1) :
     A.det.natAbs ≤ binaryMinorBound (Fintype.card n) := by
   classical
@@ -107,7 +107,8 @@ private theorem minor_lcm_clears {m n : Type*} [Fintype m] [Fintype n] [Decidabl
     (binary : ∀ i j, A i j = 0 ∨ A i j = 1)
     (hAx : A.map (Int.castRingHom ℝ) *ᵥ x = fun i => (b i : ℝ))
     (hinj : Function.Injective (A.map (Int.castRingHom ℝ)).mulVec)
-    {N : ℕ} (cap : binaryMinorBound (Fintype.card n) ≤ N) :
+    {N : ℕ} (cap : ∀ B : Matrix (Fin (Fintype.card n)) (Fin (Fintype.card n)) ℤ,
+      (∀ i j, B i j = 0 ∨ B i j = 1) → B.det.natAbs ≤ N) :
     ∃ z : n → ℤ, ∀ i, ((divisorLcm N : ℕ) : ℝ) * x i = z i := by
   classical
   let cst := Int.castRingHom ℝ
@@ -137,11 +138,13 @@ private theorem minor_lcm_clears {m n : Type*} [Fintype m] [Fintype n] [Decidabl
     apply detR
     change (cst.mapMatrix B).det = 0
     rw [← cst.map_det, hz, map_zero]
-  have detCap : B.det.natAbs ≤ binaryMinorBound (Fintype.card n) :=
-    binary_det_natAbs_le B (fun i j => binary (pick i) j)
+  let reindex := (Fintype.equivFin n).symm
+  have detCap : B.det.natAbs ≤ N := by
+    simpa only [Matrix.det_submatrix_equiv_self] using
+      cap (B.submatrix reindex reindex) (fun i j => binary (pick (reindex i)) (reindex j))
   have divides : B.det ∣ ((divisorLcm N : ℕ) : ℤ) := by
     apply Int.natAbs_dvd_natAbs.mp
-    simpa only [Int.natAbs_natCast] using dvd_divisor_lcm (Int.natAbs_pos.mpr detZ) (detCap.trans cap)
+    simpa only [Int.natAbs_natCast] using dvd_divisor_lcm (Int.natAbs_pos.mpr detZ) detCap
   obtain ⟨scale, scale_eq⟩ := divides
   have scaled : ((divisorLcm N : ℕ) : ℝ) = (B.det : ℝ) * (scale : ℝ) := by
     exact_mod_cast scale_eq
@@ -159,15 +162,17 @@ private theorem minor_lcm_clears {m n : Type*} [Fintype m] [Fintype n] [Decidabl
   rw [scaled, Int.cast_mul, mul_right_comm, coordinate]
 
 
-public theorem signed_score_rows_lcm_clears {ι J : Type*} [Finite ι] [Fintype J]
+public theorem signed_score_rows_lcm_clears_of_bound {ι J : Type*} [Finite ι] [Fintype J]
     (A : Matrix ι J ℤ) (ref : ι)
     (sign : ∀ i j, A i j = 1 ∨ A i j = -1) (b : ι → ℤ)
     (parity : ∀ i, ∃ c : ℤ, b ref - b i = 2 * c)
     (x : J → ℝ) (objective : ℝ)
     (system : ∀ i, (∑ j, (A i j : ℝ) * x j) - objective = (b i : ℝ))
-    (kernel : ∀ (v : J → ℝ) (s : ℝ), (∀ i, (∑ j, (A i j : ℝ) * v j) - s = 0) → v = 0) :
-    ∃ z : J → ℤ, (∀ j, (divisorLcm (binaryMinorBound (Fintype.card J)) : ℝ) * x j = z j) ∧
-      ∃ t : ℤ, (divisorLcm (binaryMinorBound (Fintype.card J)) : ℝ) * objective = t := by
+    (kernel : ∀ (v : J → ℝ) (s : ℝ), (∀ i, (∑ j, (A i j : ℝ) * v j) - s = 0) → v = 0)
+    {N : ℕ} (cap : ∀ B : Matrix (Fin (Fintype.card J)) (Fin (Fintype.card J)) ℤ,
+      (∀ i j, B i j = 0 ∨ B i j = 1) → B.det.natAbs ≤ N) :
+    ∃ z : J → ℤ, (∀ j, (divisorLcm N : ℝ) * x j = z j) ∧
+      ∃ t : ℤ, (divisorLcm N : ℝ) * objective = t := by
   classical
   letI := Fintype.ofFinite ι
   choose c hc using parity
@@ -211,8 +216,8 @@ public theorem signed_score_rows_lcm_clears {ι J : Type*} [Finite ι] [Fintype 
     linarith only [h, system ref, system i, rhs]
   obtain ⟨w, units⟩ := minor_lcm_clears B c (flip x)
     (fun i j => by by_cases same : A i j = A ref j <;> simp [B, same])
-    represented faithful (N := binaryMinorBound (Fintype.card J)) le_rfl
-  let Q := divisorLcm (binaryMinorBound (Fintype.card J))
+    represented faithful cap
+  let Q := divisorLcm N
   let z (j : J) := A ref j * w j
   have zx (j : J) : (Q : ℝ) * x j = z j := by
     change (Q : ℝ) * x j = ((A ref j * w j : ℤ) : ℝ)
@@ -225,5 +230,16 @@ public theorem signed_score_rows_lcm_clears {ι J : Type*} [Finite ι] [Fintype 
   rw [← mul_sum, ← mul_sub, ← system ref]
   ring
 
+public theorem signed_score_rows_lcm_clears {ι J : Type*} [Finite ι] [Fintype J]
+    (A : Matrix ι J ℤ) (ref : ι)
+    (sign : ∀ i j, A i j = 1 ∨ A i j = -1) (b : ι → ℤ)
+    (parity : ∀ i, ∃ c : ℤ, b ref - b i = 2 * c)
+    (x : J → ℝ) (objective : ℝ)
+    (system : ∀ i, (∑ j, (A i j : ℝ) * x j) - objective = (b i : ℝ))
+    (kernel : ∀ (v : J → ℝ) (s : ℝ), (∀ i, (∑ j, (A i j : ℝ) * v j) - s = 0) → v = 0) :
+    ∃ z : J → ℤ, (∀ j, (divisorLcm (binaryMinorBound (Fintype.card J)) : ℝ) * x j = z j) ∧
+      ∃ t : ℤ, (divisorLcm (binaryMinorBound (Fintype.card J)) : ℝ) * objective = t :=
+  signed_score_rows_lcm_clears_of_bound A ref sign b parity x objective system kernel
+    (fun B binary => by simpa only [Fintype.card_fin] using binary_det_natAbs_le B binary)
 
 end D5.S3.LinearAlgebra.Matrix.BinaryMinorDenominators
