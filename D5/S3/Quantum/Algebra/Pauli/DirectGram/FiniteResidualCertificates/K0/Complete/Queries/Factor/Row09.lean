@@ -1,0 +1,74 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteResidualCertificates.K0.Complete.Correspondence.FactorAll
+
+/-! Complete K0 source; new obligations remain PENDING_KERNEL. -/
+
+open scoped BigOperators
+
+namespace PauliDirectGramDraft.FiniteResidualCertificates.K0Queries
+
+local instance : NeZero IntegerResidualGenerated.K0.dimension := ⟨by decide⟩
+
+def fullFactorRow09 : Index → Int :=
+  ![5868668, (-2853536), 757222,
+    1141718, 1517134, 4861319,
+    (-2200522), (-1562370), (-2760851),
+    8628122, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0]
+
+def fullFactorRow09List : List Int :=
+  [5868668, (-2853536), 757222,
+    1141718, 1517134, 4861319,
+    (-2200522), (-1562370), (-2760851),
+    8628122, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0]
+
+theorem full_factor_row09_slice :
+    (completeFactorFlat.drop 603).take 67 = fullFactorRow09List := by
+  rw [List.take_eq_takeTR]
+  decide +kernel
+
+theorem full_factor_row09_query (j : Index) :
+    IntegerResidualGenerated.K0.cnum 9 j = fullFactorRow09 j := by
+  change IntegerResidualGenerated.K0.factorNumerators[603 + j.val]! = fullFactorRow09 j
+  refine H0Queries.array_entry_of_cached_list_row
+    IntegerResidualGenerated.K0.factorNumerators completeFactorFlat fullFactorRow09List
+    603 67 j (fullFactorRow09 j) complete_factor_actual_toList full_factor_row09_slice ?_
+  fin_cases j <;> decide +kernel
+
+end PauliDirectGramDraft.FiniteResidualCertificates.K0Queries
