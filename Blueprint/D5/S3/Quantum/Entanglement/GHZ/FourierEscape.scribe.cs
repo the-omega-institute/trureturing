@@ -35,7 +35,8 @@ internal sealed class FourierEscapeDocument : IScribeDocumentDefinition
     private static Formula Word => new Formula.TypeArrow(Site, Z);
     private static Formula Lab => Call("Label", M, Q);
     private static Formula Dimensions(Formula f) => All("m", Nat, All("d", Nat, f));
-    private static Formula Positive(Formula f) => Dimensions(If(Call("NeZero", Q), f));
+    private static Formula Positive(Formula f) =>
+        Dimensions(Seq(Forall, Sp, OpenBracket, Call("NeZero", Q), CloseBracket, Comma, Sp, f));
     private static Formula Range(Formula f) => Positive(If(Le(D(2), M), If(Le(D(2), Q), f)));
     private static Formula X => V("x");
     private static Formula Y => V("y");
@@ -78,8 +79,8 @@ internal sealed class FourierEscapeDocument : IScribeDocumentDefinition
             Eqn(Count(C, Call("insert", I, S)), D(0)), separates)));
         var result = Both(Le(Pairs, Count(C, S)), Both(Seq(D(0), Lt, Rate),
             Both(Le(Rate, Call("escapeRate", C, S)), Both(exact, closure))));
-        return Range(All("C", Call("Catalog", Call("arena", M, Q)),
-            All("S", Call("Finset", Call("Index", C)), If(local, result))));
+        return Positive(If(Le(D(2), Q), All("C", Call("Catalog", Call("arena", M, Q)),
+            All("S", Call("Finset", Call("Index", C)), If(local, result)))));
     }
     private static Formula Design => Call("experiment", M, Q);
     private static Formula Experiment()
@@ -110,7 +111,7 @@ internal sealed class FourierEscapeDocument : IScribeDocumentDefinition
             Blocks(Paragraph(Text(prose))), role);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Proper marginals determine the cyclic sector of a GHZ vector. A simultaneous shift recovers the missing frequency.",
+        "Deleting any site erases the Fourier frequency. With at least three sites, proper marginals determine the cyclic sector and a simultaneous shift recovers the frequency.",
         H("What survives deletion of a site?"), Blocks(
             Paragraph(Text("Take m plus one sites of local dimension d. A sector consists of the strings obtained by adding one common residue to every entry of a string starting at zero. The Fourier vectors on each sector have disjoint support from those on other sectors. Within a sector the d frequencies give orthogonal unit vectors by character orthogonality.")),
             Item("Label", "Sector and frequency",
@@ -124,10 +125,10 @@ internal sealed class FourierEscapeDocument : IScribeDocumentDefinition
             Item("shift", "Joint cyclic correlation", Shift(),
                 "The permutation translates every site of the input string by one. On a sector it advances the Fourier argument by the frequency. The expectation is therefore the standard additive character of that frequency. This is a complex unitary correlation. Its value distinguishes all frequencies even in composite dimension."),
             Item("marginal_boundary", "Sharp bound and exact separation criterion", Boundary(),
-                "The locality hypothesis permits any processing of the full list of partial traces. Each label has d minus one other frequencies in the same sector. All these ordered pairs escape. Equality excludes exactly the collisions between different sectors. Once equality holds, a further entry removes every remaining pair precisely when its primitives separate each pair of frequencies within each fixed sector. Rates are rational and count ordered distinct pairs.",
+                "The bound holds for every number of sites, including one or two, in local dimension at least two. The locality hypothesis permits any processing of the full list of partial traces. Each label has d minus one other frequencies in the same sector. All these ordered pairs escape. Equality excludes exactly the collisions between different sectors. Once equality holds, a further entry removes every remaining pair precisely when its primitives separate each pair of frequencies within each fixed sector. Rates are rational and count ordered distinct pairs.",
                 DescribeRole.Theorem),
             Item("experiment", "Two complementary entries", Experiment(),
-                "Each entry has a single cut given by equality of the displayed readout. The first law identifies equal marginals with equal offsets. To recover one offset, delete a site different from both the initial site and the desired site. The surviving diagonal support fixes their difference. This uses three sites. The second law evaluates the shift as a character."),
+                "Each entry has a single cut given by equality of the displayed readout. The first law identifies equal marginals with equal offsets. To recover one offset, delete a site different from both the initial site and the desired site. The surviving diagonal support fixes their difference. This requires at least three sites. With two sites each single-site marginal is the identity divided by d, independent of both offsets and frequency. The second law evaluates the shift as a character."),
             Item("shift_completion", "The cost of removing either entry", Completion(),
                 "The marginal entry attains the lower bound. Adding the shift leaves no pair. Keeping only the shift fixes the frequency and permits every other sector, giving the second unique count. Both counts are positive, so each removal strictly increases the escape rate.",
                 DescribeRole.Theorem))));

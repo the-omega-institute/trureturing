@@ -32,7 +32,7 @@ private theorem dependence : ObservationalDependence signature actual := by
 namespace Boundary
 abbrev lawArena : DependentFamily.Arena where
   signature := signature
-  Law R := ∀ {m d : ℕ} [NeZero d] (_ : 2 ≤ m) (_ : 2 ≤ d)
+  Law R := ∀ {m d : ℕ} [NeZero d] (_ : 2 ≤ d)
     (C : Catalog.{0, v, w} (_root_.D5.S3.Quantum.Entanglement.GHZ.FourierEscape.arena m d))
     (S : Finset C.Index)
     (_ : ∀ x y : Label m d, deletions x = deletions y → C.indistinguishable S x y),
@@ -50,7 +50,7 @@ private theorem rejected_law : ¬ lawArena.{v, w}.Law rejected := by
   intro h
   let C : Catalog.{0, v, w} (_root_.D5.S3.Quantum.Entanglement.GHZ.FourierEscape.arena 2 2) :=
     ⟨ULift.{w} Empty, inferInstance, inferInstance, fun i => nomatch i.down⟩
-  have hf := (h (m := 2) (d := 2) le_rfl le_rfl C ∅ (by
+  have hf := (h (m := 2) (d := 2) le_rfl C ∅ (by
     intro x y _
     apply (C.indistinguishable_iff_forall ∅ x y).mpr
     simp)).2.1
@@ -89,7 +89,7 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body",
         "arg", "fn", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 1
       functionOperand := false

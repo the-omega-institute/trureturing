@@ -184,7 +184,7 @@ private theorem escaped {C : Catalog.{0, v, w} (arena m d)} {S : Finset C.Index}
 
 /-- Every selected kernel coarser than the marginal data obeys a sharp count.
 At equality a further readout succeeds precisely by separating each phase fiber. -/
-theorem marginal_boundary (hm : 2 ≤ m) (hd : 2 ≤ d)
+theorem marginal_boundary (hd : 2 ≤ d)
     (C : Catalog.{0, v, w} (arena m d)) (S : Finset C.Index)
     (h : ∀ x y : Label m d, deletions x = deletions y → C.indistinguishable S x y) :
     d ^ (m + 1) * (d - 1) ≤ C.escapeNumerator S ∧
@@ -205,7 +205,12 @@ theorem marginal_boundary (hm : 2 ≤ m) (hd : 2 ≤ d)
   have sub : P ⊆ C.escapePairs S := by
     rintro ⟨x, y⟩ hxy
     obtain ⟨hne, he⟩ := (hp x y).mp hxy
-    exact escaped.mpr ⟨hne, h x y ((marginal_kernel hm x y).mpr he)⟩
+    refine escaped.mpr ⟨hne, h x y ?_⟩
+    rcases x with ⟨r, a⟩
+    rcases y with ⟨s, b⟩
+    change r = s at he
+    subst s
+    exact blind r a b
   have le : d ^ (m + 1) * (d - 1) ≤ C.escapeNumerator S := hc.ge.trans (card_le_card sub)
   have iffP : C.escapeNumerator S = d ^ (m + 1) * (d - 1) ↔
       ∀ x y : Label m d, C.indistinguishable S x y → x.1 = y.1 := by
@@ -293,7 +298,7 @@ theorem shift_completion (hm : 2 ≤ m) (hd : 2 ≤ d) :
   have L (x y : Label m d) :
       C.indistinguishable (C.without true) x y ↔ deletions x = deletions y :=
     (leave true x y).trans (localK x y)
-  obtain ⟨_, _, _, eq, close⟩ := marginal_boundary hm hd C (C.without true)
+  obtain ⟨_, _, _, eq, close⟩ := marginal_boundary hd C (C.without true)
     (fun x y => (L x y).mpr)
   have left := eq.mpr fun x y h => (marginal_kernel hm x y).mp ((L x y).mp h)
   have right : C.escapeNumerator (C.without false) = d ^ (m + 1) * (d ^ m - 1) := by
