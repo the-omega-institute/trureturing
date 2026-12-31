@@ -1,0 +1,53 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.ExactResource;
+internal sealed class QutritProtectedKrausDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "QutritProtectedKraus", H("Sharp qutrit IO and SIO optima in protected MatrixMap"), Blocks(
+            Paragraph(Text("This adapter connects the actual qutrit Kraus support, transfer, universal upper and explicit sharp witnesses to the protected finite MatrixMap interface. The protected unnormalized output-first Choi convention agrees entry by entry with the native witness Choi definition. Hence the universal exact compression conclusions are equality of the actual protected linear channel maps. The named lower witnesses have identity marginal and positive semidefinite Choi matrices.")),
+            Describe.Lean(DescribeId.Create("protected-choi-eq"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.protected_choi_eq"),
+                H("Exact equality with protected unnormalized Choi"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The protected finite Kraus Choi theorem identifies the literal output-first vectorized Kraus sum with the actual Choi matrix of the protected linear map."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("protected-eq-iff-choi"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.protected_eq_iff_choi"),
+                H("Choi equality is precisely protected channel equality"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The actual protected Choi injectivity theorem makes the finite Gram matrix equality equivalent to equality of the actual protected linear maps."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("protected-tp-of-output-trace"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.protected_tp_of_outputTrace"),
+                H("Actual partial-trace condition implies protected trace preservation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The output partial trace identity gives the transposed Kraus completeness identity; the actual protected trace-preserving theorem applies."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("protected-io-upper"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.protected_io_upper"),
+                H("Every protected qutrit IO map has at most twenty-seven IO factors"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The universal native Choi compression transfers to equality of the protected linear map for each arbitrary finite incoherent factor family."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("protected-sio-upper"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.protected_sio_upper"),
+                H("Every protected qutrit SIO map has at most twelve SIO factors"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The universal native strictly incoherent compression preserves the actual protected map."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("io-channel-tp"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.ioChannel_tp"),
+                H("The named sharp IO channel is protected trace preserving"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The literal trace-normalized IO witness gives an actual protected trace-preserving channel."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("sio-channel-tp"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.sioChannel_tp"),
+                H("The named sharp SIO channel is protected trace preserving"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact twelve-factor strict witness gives an actual protected trace-preserving channel."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("io-channel-lower"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.ioChannel_lower"),
+                H("The named protected IO map requires twenty-seven IO factors"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every finite actual incoherent representation of the same protected map has at least twenty-seven factors."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("sio-channel-lower"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.sioChannel_lower"),
+                H("The named protected SIO map requires twelve SIO factors"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every finite actual strictly incoherent representation of the same protected map has at least twelve factors."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("io-channel-choi-psd"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.ioChannel_choi_psd"),
+                H("Actual protected IO Choi is PSD"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The protected Choi of the exact-rank IO channel is its literal positive-semidefinite Choi witness."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("sio-channel-choi-psd"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ExactResource/QutritProtectedKraus.sioChannel_choi_psd"),
+                H("Actual protected SIO Choi is PSD"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The protected Choi of the exact-rank SIO channel is its literal positive-semidefinite Choi witness."))), DescribeRole.Theorem)
+        )));
+}
