@@ -39,7 +39,7 @@ private theorem distinct : Function.Injective (mask cover) := by decide +kernel
 private def score {A : Type*} [Ring A] (x : Fin 7 → A) (j : Fin 15) : A :=
   signedAxisScore (row j) x
 
-private theorem grid_labels {m : ℕ} (rows : Fin (m+1) → ↥cover)
+private theorem grid_labels {m : ℕ} (rows : Fin (m + 1) → ↥cover)
     (complete : Function.Surjective rows) (r : ℕ) (odd : r % 2 = 1) (z : ℤ) :
     achieves (groupedBest cover r rows) z ↔
     ∃ x : Fin 7 → ℤ, (∀ i, 1 ≤ x i ∧ x i ≤ (r : ℤ) ∧ x i % 2 = 1) ∧
@@ -107,8 +107,8 @@ private theorem no_grid_seven_at_fifteen : ¬ achieves (groupedBest cover 15 ord
   have s14 := lower 14
   have balance := dual x
   have heavy : x 0 = 15 := by omega
-  norm_num [score, row, signedAxisScore, Fin.sum_univ_succ] at
-    s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14
+  norm_num [score, row, signedAxisScore, Fin.sum_univ_succ] at s0 s1 s2 s3 s4 s5 s6 s7
+  norm_num [score, row, signedAxisScore, Fin.sum_univ_succ] at s8 s9 s10 s11 s12 s13 s14
   have low : 1 ≤ x 1 := b1.1
   have high : x 1 ≤ 15 := b1.2.1
   interval_cases h : x 1 <;> omega
@@ -188,7 +188,8 @@ private theorem quota_eighteen_failure_at_fifteen :
       physicalGap D cover order 15 first = 1 ∧
       physicalGap D cover order 5055 next = 0 := by
   obtain ⟨d, L, R, D, e, reach, enough, exact⟩ :=
-    (natural_threshold_iff_reachable_cover cover ⟨_, (order 0).property⟩).mp ⟨weight, 18, represented⟩
+    (natural_threshold_iff_reachable_cover cover ⟨_, (order 0).property⟩).mp
+      ⟨weight, 18, represented⟩
   have axes : (bilateralAxes L R).card = 7 := by
     simpa [Axis] using (Fintype.card_congr e).symm
   obtain ⟨_, _, _, _, _, least, _⟩ := optimal_fill_rate L R D (axes ▸ enough) reach
