@@ -7,6 +7,8 @@
    digest: Exact centered-outcome tensor independence and local-functional universal-parent dual identity. -/
 
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
