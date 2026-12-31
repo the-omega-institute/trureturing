@@ -1,12 +1,12 @@
-import D5.S3.Coding.DecisionTrees.OrderedPairCuts
+import D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
 /-! Exact-source registration for the ordered two-position searches. -/
 
-namespace Reg.D5.S3.Coding.DecisionTrees.OrderedPairCuts
+namespace Reg.D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
 
-open _root_.D5.S3.Coding.DecisionTrees.OrderedPairCuts
+open _root_.D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.UniverseSingleReadout (signature sensitivity)
 open _root_.D5.S3.ConceptDynamics.Experiment.PassiveAdaptiveTranscriptUpperBound (PassiveProtocol)
@@ -68,7 +68,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Coding.DecisionTrees.OrderedPairCuts
+    owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -128,7 +128,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Coding.DecisionTrees.OrderedPairCuts
+    owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -145,4 +145,4 @@ end Adaptive
 
 end
 
-end Reg.D5.S3.Coding.DecisionTrees.OrderedPairCuts
+end Reg.D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts

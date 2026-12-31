@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Coding.DecisionTrees;
+namespace StrataLint.Scribe.Blueprint.D5.S3.ConceptDynamics.Coding.DecisionTrees;
 
 internal sealed class OrderedPairCutsDocument : IScribeDocumentDefinition
 {
@@ -9,7 +9,7 @@ internal sealed class OrderedPairCutsDocument : IScribeDocumentDefinition
         H("Finding two positions by prefix counts"),
         Blocks(
             Describe.Lean(DescribeId.Create("ordered-pair-cuts-fixed"),
-                DeclarationHandle.Create("D5/S3/Coding/DecisionTrees/OrderedPairCuts.fixed_iff"),
+                DeclarationHandle.Create("D5/S3/ConceptDynamics/Coding/DecisionTrees/OrderedPairCuts.fixed_iff"),
                 H("Fixed cuts"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
@@ -17,7 +17,7 @@ internal sealed class OrderedPairCutsDocument : IScribeDocumentDefinition
                     Paragraph(Text("If one internal cut is omitted, the repeated pair immediately to its left and the repeated pair immediately to its right agree on all the retained cuts. The internal counts, together with the known zero and full counts at the endpoints, locate the smaller position at the first increase and the larger position where the count reaches two."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("ordered-pair-cuts-adaptive"),
-                DeclarationHandle.Create("D5/S3/Coding/DecisionTrees/OrderedPairCuts.adaptive_iff"),
+                DeclarationHandle.Create("D5/S3/ConceptDynamics/Coding/DecisionTrees/OrderedPairCuts.adaptive_iff"),
                 H("Exact adaptive capacity"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(

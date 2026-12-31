@@ -1,6 +1,6 @@
-/- GID: D5/S3/Coding/DecisionTrees/OrderedPairCuts
+/- GID: D5/S3/ConceptDynamics/Coding/DecisionTrees/OrderedPairCuts
    generality: G
-   mirror-B: D5/B/S3/Coding/DecisionTrees/OrderedPairCuts
+   mirror-B: D5/B/S3/ConceptDynamics/Coding/DecisionTrees/OrderedPairCuts
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 The fixed and adaptive prefix-query budgets for an unordered pair
 of ordered positions, with repetitions allowed. -/
 
-namespace D5.S3.Coding.DecisionTrees.OrderedPairCuts
+namespace D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
 
 open D5.S3.ConceptDynamics.Experiment.PassiveAdaptiveTranscriptUpperBound
   (PassiveProtocol runPassiveProtocol)
@@ -620,4 +620,4 @@ theorem adaptive_iff (n d : ℕ) (hn : 0 < n) :
     obtain ⟨P,hP⟩ := triangle_upper d 0 n hn (Nat.le_refl _) (by simpa using h)
     exact ⟨P,solves_mono hP (fun p _ => hs p)⟩
 
-end D5.S3.Coding.DecisionTrees.OrderedPairCuts
+end D5.S3.ConceptDynamics.Coding.DecisionTrees.OrderedPairCuts
