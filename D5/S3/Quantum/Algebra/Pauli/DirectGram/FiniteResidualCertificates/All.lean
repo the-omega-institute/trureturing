@@ -21,20 +21,35 @@ theorem all_representatives_checked :
   apply Quartic.allFin_complete
   intro r
   fin_cases r
-  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
-      Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · change (DirectBlockAssembly.checkRepresentative
+        Quartic.Generated.directData.holoGrams[0]! IntegerResidualGenerated.H0 &&
+        DirectBlockAssembly.checkRepresentative
+          Quartic.Generated.directData.mixedGrams[0]! IntegerResidualGenerated.K0) = true
+    simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H0_representative_checked K0_representative_checked
-  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
-      Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · change (DirectBlockAssembly.checkRepresentative
+        Quartic.Generated.directData.holoGrams[1]! IntegerResidualGenerated.H1 &&
+        DirectBlockAssembly.checkRepresentative
+          Quartic.Generated.directData.mixedGrams[1]! IntegerResidualGenerated.K1) = true
+    simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H1_representative_checked K1_representative_checked
-  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
-      Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · change (DirectBlockAssembly.checkRepresentative
+        Quartic.Generated.directData.holoGrams[2]! IntegerResidualGenerated.H2 &&
+        DirectBlockAssembly.checkRepresentative
+          Quartic.Generated.directData.mixedGrams[2]! IntegerResidualGenerated.K2) = true
+    simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H2_representative_checked K2_representative_checked
-  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
-      Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · change (DirectBlockAssembly.checkRepresentative
+        Quartic.Generated.directData.holoGrams[3]! IntegerResidualGenerated.H3 &&
+        DirectBlockAssembly.checkRepresentative
+          Quartic.Generated.directData.mixedGrams[3]! IntegerResidualGenerated.K3) = true
+    simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H3_representative_checked K3_representative_checked
-  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
-      Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · change (DirectBlockAssembly.checkRepresentative
+        Quartic.Generated.directData.holoGrams[4]! IntegerResidualGenerated.H4 &&
+        DirectBlockAssembly.checkRepresentative
+          Quartic.Generated.directData.mixedGrams[4]! IntegerResidualGenerated.K4) = true
+    simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H4_representative_checked K4_representative_checked
 
 theorem all_representatives_sound :
