@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/Periodic/Franel/WeightedFranelValuation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [arxiv:2505.08935,oeis:A206178]
+   anchors: []
    utility: none
    digest: Complete exact ternary valuation of weighted Franel polynomials, resolving Alekseyev et al. Conjecture 2. -/
 
