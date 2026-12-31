@@ -149,3 +149,11 @@ It assumes an initial memory law fixed before the tape length and all inputs.
   apparatus, work reservoir or the cost of restoring the initial law.
   Physical implementation of the entire cascade by a single autonomous
   generator remains outside this result.
+
+## ASSUMED-UNVERIFIED
+
+The literature search does not establish historical priority. The Lean
+statement concerns the ordered cascade and work convention above. Whether a
+single autonomous device can implement that cascade with the same net gain
+after accounting for control and memory preparation remains unverified.
+The Lean proof alone does not establish external Lean4Human acceptance.
