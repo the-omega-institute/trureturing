@@ -37,16 +37,7 @@ private def bitsMask [Fintype I] (b : I → Bool) : Finset I :=
 private theorem bitsMask_eq_empty [Fintype I] (b : I → Bool) :
     bitsMask b = ∅ ↔ ∀ i, b i = false := by
   classical
-  constructor
-  · intro h i
-    cases e : b i with
-    | false => rfl
-    | true =>
-      have hm : i ∈ bitsMask b := by simp [bitsMask, e]
-      rw [h] at hm
-      exact (Finset.notMem_empty i hm).elim
-  · intro h
-    simp [bitsMask, h]
+  simp [bitsMask, Finset.filter_eq_empty_iff]
 
 private noncomputable def bits (A : ∀ i, Finset (X i)) (i : I) (x : X i) : Bool := by
   classical exact decide (x ∉ A i)
