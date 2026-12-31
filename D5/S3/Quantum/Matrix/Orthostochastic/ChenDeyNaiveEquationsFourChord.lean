@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Matrix/Orthostochastic/ChenDeyNaiveEquationsFourChord
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Matrix/Orthostochastic/ChenDeyNaiveEquationsFourChord
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
