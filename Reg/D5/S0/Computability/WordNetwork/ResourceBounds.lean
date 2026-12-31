@@ -18,8 +18,63 @@ private def halter : Program 1 :=
   ⟨by decide, 0, Vector.replicate 1 (Vector.replicate 4 (.halt true))⟩
 
 namespace Trace
+set_option bootstrap.genMatcherCode false in
+private def leBits : Nat → Nat → Bool
+  | 0, _ => true
+  | _ + 1, 0 => false
+  | n + 1, m + 1 => leBits n m
 
-private abbrev Params := Σ states : Nat, Program states × Config
+private theorem leBits_iff (n m : Nat) : leBits n m = true ↔ n ≤ m := by
+  induction n generalizing m with
+  | zero => simp [leBits]
+  | succ n ih =>
+    cases m with
+    | zero => simp [leBits]
+    | succ m => simpa only [leBits, Nat.succ_le_succ_iff] using ih m
+
+private def ltDecision (n m : Nat) : Decidable (n < m) where
+  decide := leBits (n + 1) m
+  reflects_decide :=
+    match h : leBits (n + 1) m with
+    | true => (leBits_iff _ _).mp h
+    | false => fun yes => Bool.noConfusion (((leBits_iff _ _).mpr yes).symm.trans h)
+
+set_option bootstrap.genMatcherCode false in
+private def eqBits : Nat → Nat → Bool
+  | 0, 0 => true
+  | 0, _ + 1 => false
+  | _ + 1, 0 => false
+  | n + 1, m + 1 => eqBits n m
+
+private theorem eqBits_iff (n m : Nat) : eqBits n m = true ↔ n = m := by
+  induction n generalizing m <;> cases m <;> simp_all [eqBits]
+
+private def eqDecision (n m : Nat) : Decidable (n = m) where
+  decide := eqBits n m
+  reflects_decide :=
+    match h : eqBits n m with
+    | true => (eqBits_iff _ _).mp h
+    | false => fun yes => Bool.noConfusion (((eqBits_iff _ _).mpr yes).symm.trans h)
+
+private theorem eq_decision_same (n m : Nat) :
+    eqDecision n m = (inferInstance : Decidable (n = m)) := Subsingleton.elim _ _
+
+private theorem lt_decision_same (n m : Nat) :
+    ltDecision n m = (inferInstance : Decidable (n < m)) := Subsingleton.elim _ _
+
+
+private theorem profile_ite {α : Type} (writes budget : Nat) (yes no : α) :
+    @ite α (writes < budget) (ltDecision writes budget) yes no =
+      (if writes < budget then yes else no) := by
+  rw [lt_decision_same]
+
+private theorem growth_ite (size writes : Nat) :
+    @ite Nat (size = 0 ∧ writes ≠ 0)
+      (@instDecidableAnd _ _ (eqDecision size 0) (@instDecidableNot _ (eqDecision writes 0))) 1 0 =
+      (if size = 0 ∧ writes ≠ 0 then 1 else 0) := by
+  rw [eq_decision_same, eq_decision_same]
+
+private abbrev Params := Σ states : Nat, Σ _ : Program states, Config
 
 private abbrev port : Signature :=
   signature Params (fun _ => Nat) (fun _ => Option (Fault ⊕ (Bool × Tape)))
@@ -37,9 +92,10 @@ private abbrev arena : Arena where
     run p fuel start = some (.inr (answer, out)) →
     ∃ writes last, Advances p writes start last ∧ tick p last = .halt answer out ∧
       (∀ budget, O.readout () ⟨states, p, start⟩ budget =
-        if writes < budget then some (.inr (answer, out)) else none) ∧
+        @ite _ (writes < budget) (ltDecision writes budget) (some (.inr (answer, out))) none) ∧
       out.size ≤ start.tape.size + writes +
-        (if start.tape.size = 0 ∧ writes ≠ 0 then 1 else 0) ∧
+        (@ite Nat (start.tape.size = 0 ∧ writes ≠ 0)
+          (@instDecidableAnd _ _ (eqDecision start.tape.size 0) (@instDecidableNot _ (eqDecision writes 0))) 1 0) ∧
       ∀ k mid, Advances p k start mid → k ≤ writes ∧ mid.tape.size ≤ out.size
 
 private theorem exhausted_fails : ¬ arena.Law exhausted := by
@@ -48,7 +104,7 @@ private theorem exhausted_fails : ¬ arena.Law exhausted := by
   obtain ⟨writes, _, _, _, profile, _, _⟩ :=
     law halter 1 start (initial_valid halter []).1 true start.tape rfl
   have h := profile (writes + 1)
-  rw [ite_eq_left (Nat.lt_succ_self writes)] at h
+  rw [lt_decision_same, ite_eq_left (Nat.lt_succ_self writes)] at h
   cases h
 
 private theorem depends : ObservationalDependence port actual := by
@@ -59,10 +115,14 @@ private theorem depends : ObservationalDependence port actual := by
   change none = some (Sum.inr (α := Fault) (true, (⟨[], []⟩ : Tape))) at h
   cases h
 
+private theorem source_law : (type_of% @halt_cost) ↔ arena.Law actual := by
+  unfold arena
+  simp only [actual, realize, profile_ite, growth_ite]
+
 def family : Registration arena (type_of% @halt_cost) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@halt_cost, exhausted, exhausted_fails⟩
+  bridge := source_law
+  variation := ⟨source_law.mp @halt_cost, exhausted, exhausted_fails⟩
   sensitivity := sensitivity arena.Law actual exhausted exhausted_fails
   dependence := depends
 
@@ -103,7 +163,7 @@ end Trace
 
 namespace Loaded
 
-private abbrev Params := Nat × Nat
+private abbrev Params := Σ _ : Nat, Nat
 
 private abbrev port : Signature := signature Params (fun param => BiTagInput.Input param.1 param.2)
   (fun _ => Nat)
@@ -118,7 +178,7 @@ private def noLoad : Realization port :=
 private abbrev arena : Arena where
   signature := port
   Law O := ∀ {q h : Nat} (p : BiTagInput.Input q h),
-    (12 * q) * q * (h - 1) ≤ O.readout () (q, h) p
+    (12 * q) * q * (h - 1) ≤ O.readout () ⟨q, h⟩ p
 
 private def oneRule : BiTagInput.Input 1 2 :=
   ⟨fun _ _ => .one 0 1, [], 0, [0], Or.inr (by decide), 0⟩
@@ -132,7 +192,7 @@ private theorem noLoad_fails : ¬ arena.Law noLoad := by
 private theorem depends : ObservationalDependence port actual := by
   intro role
   cases role
-  refine ⟨(1, 2), oneRule, { oneRule with spacerBlocks := 1 }, ?_⟩
+  refine ⟨⟨1, 2⟩, oneRule, { oneRule with spacerBlocks := 1 }, ?_⟩
   intro h
   simp only [actual, realize, encodeConfig, encodeTape, BiTagInput.load,
     List.length_map, List.length_reverse, List.length_append, List.length_replicate] at h
@@ -185,7 +245,7 @@ end Loaded
 
 namespace LengthBatch
 
-private abbrev Params := Σ states : Nat, Program states × (List Bool → Config) × Nat
+private abbrev Params := Σ states : Nat, Σ _ : Program states, Σ _ : (List Bool → Config), Nat
 
 private abbrev port : Signature := signature Params (fun _ => List Bool) (fun _ => Bool)
 
