@@ -2,7 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Gauge.FaddeevSkyrmeHopfSpectralGap
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound four-slot registrations for the Bogoliubov block spectrum and quartic certificate. -/
+/-! Source-bound four-slot registrations for the Bogoliubov block spectrum
+and critical quartic certificate. -/
 
 set_option autoImplicit false
 
@@ -99,7 +100,7 @@ end DetFactorization
 namespace MatrixTraceDet
 
 private def observedLaw (R : Realization scalarSignature) : Prop :=
-  ∀ {n ℓ : ℕ}, 3 ≤ n → ℓ + 2 ≤ n → ∀ (κ : ℝ),
+  ∀ {n ℓ : ℕ}, ℓ ≠ n + 1 → ∀ (κ : ℝ),
     (bogoliubovMatrix n ℓ κ).IsSymm ∧
     (bogoliubovMatrix n ℓ κ).trace = 2 * bogoliubovHalfTrace n ℓ κ ∧
     (bogoliubovMatrix n ℓ κ).det = bogoliubovDet n ℓ κ ∧
@@ -113,7 +114,7 @@ private abbrev arena : Arena := ⟨scalarSignature, observedLaw⟩
 private def statement : Prop := type_of% @bogoliubovMatrix_trace_det
 
 private theorem rejectedLaw : ¬ arena.Law rejectedFalse :=
-  fun h => (h (n := 3) (ℓ := 1) le_rfl le_rfl 1).2.2.2.2
+  fun h => (h (n := 1) (ℓ := 1) (by omega) 1).2.2.2.2
 
 def family : Registration arena statement where
   actual := actualEq
@@ -146,7 +147,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "arg", "arg", "arg", "fn", "fn"]
+      path := #["body", "body", "body", "body", "arg", "arg", "arg", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -160,7 +161,7 @@ end MatrixTraceDet
 namespace LowerPos
 
 private def observedLaw (R : Realization scalarSignature) : Prop :=
-  ∀ {n ℓ : ℕ}, 3 ≤ n → 1 ≤ ℓ → ℓ + 2 ≤ n → ∀ {κ : ℝ}, 0 ≤ κ →
+  ∀ {n ℓ : ℕ}, 3 ≤ n → ℓ + 2 ≤ n → ∀ {κ : ℝ}, 0 ≤ κ →
     R.readout () () 0 (bogoliubovLower n ℓ κ) ∧
     ∀ v : Fin 2 → ℝ, v ≠ 0 →
       0 < dotProduct v (((8 : ℝ) • bogoliubovMatrix n ℓ κ) *ᵥ v)
@@ -170,7 +171,7 @@ private abbrev arena : Arena := ⟨scalarSignature, observedLaw⟩
 private def statement : Prop := type_of% @bogoliubovLower_pos
 
 private theorem rejectedLaw : ¬ arena.Law rejectedFalse :=
-  fun h => (h (n := 3) (ℓ := 1) le_rfl le_rfl le_rfl (κ := 1) zero_le_one).1
+  fun h => (h (n := 3) (ℓ := 1) le_rfl le_rfl (κ := 1) zero_le_one).1
 
 def family : Registration arena statement where
   actual := actualLt
@@ -203,7 +204,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "fn"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -218,11 +219,11 @@ namespace PairedSpectralGap
 
 private abbrev arena : Arena where
   signature := scalarSignature
-  Law R := ∀ {n ℓ : ℕ}, 3 ≤ n → 1 ≤ ℓ → ℓ + 2 ≤ n → ∀ {κ : ℝ}, 0 ≤ κ →
+  Law R := ∀ {n ℓ : ℕ}, 1 ≤ ℓ → ℓ + 2 ≤ n → ∀ {κ : ℝ}, 0 ≤ κ →
     R.readout () () (conformalDilationEig κ) (bogoliubovLower n ℓ κ)
 
 private theorem rejectedLaw : ¬ arena.Law rejectedFalse :=
-  fun h => h (n := 3) (ℓ := 1) le_rfl le_rfl le_rfl (κ := 0) le_rfl
+  fun h => h (n := 3) (ℓ := 1) le_rfl le_rfl (κ := 0) le_rfl
 
 def family : Registration arena (type_of% @paired_mode_gt_spectral_gap) where
   actual := actualLt
@@ -255,7 +256,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -326,8 +327,8 @@ private abbrev arena : Arena where
   Law R :=
     R.readout () () (bogoliubovLower 3 1 (1 / 2)) (30 - 2 * Real.sqrt 57) ∧
     0 < 30 - 2 * Real.sqrt 57 ∧
-    ∀ {n ℓ : ℕ}, 4 ≤ n → 1 ≤ ℓ → ℓ + 2 ≤ n →
-      30 - 2 * Real.sqrt 57 < bogoliubovLower n ℓ (1 / 2)
+    bogoliubovLower 4 0 (1 / 2) = 32 ∧
+    ∀ {n ℓ : ℕ}, 4 ≤ n → 32 ≤ bogoliubovLower n ℓ (1 / 2)
 
 private theorem rejectedLaw : ¬ arena.Law rejectedFalse := fun h => h.1
 

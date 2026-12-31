@@ -76,7 +76,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.bogoliubovLowe
 
 *Commentary.*
 
-The algebraic branch 8 (T - sqrt(R)), which equals the lower eigenvalue of 8 bogoliubovMatrix n l kappa on the admissible domain n >= 3, l + 2 <= n.
+The algebraic branch 8 (T - sqrt(R)), which equals the lower eigenvalue of 8 bogoliubovMatrix n l kappa on the exact reality domain l != n + 1.
 
 **Definition 1.7 (Upper spectral branch of the scaled 8 M_tilde block).**
 
@@ -88,7 +88,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.bogoliubovUppe
 
 *Commentary.*
 
-The algebraic branch 8 (T + sqrt(R)), which equals the upper eigenvalue of 8 bogoliubovMatrix n l kappa on the admissible domain n >= 3, l + 2 <= n.
+The algebraic branch 8 (T + sqrt(R)), which equals the upper eigenvalue of 8 bogoliubovMatrix n l kappa on the exact reality domain l != n + 1.
 
 **Definition 1.8 (Self-paired scalar model branch).**
 
@@ -148,9 +148,9 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.bogoliubovMatr
 
 *Commentary.*
 
-For every n >= 3 with l + 2 <= n and every real kappa, bogoliubovMatrix n l kappa is symmetric with trace 2 bogoliubovHalfTrace n l kappa, determinant bogoliubovDet n l kappa, eigenvalue sum 8 trace, and eigenvalue product 64 det.
+For every l != n + 1 and every real kappa, bogoliubovMatrix n l kappa is symmetric with trace 2 bogoliubovHalfTrace n l kappa, determinant bogoliubovDet n l kappa, eigenvalue sum 8 trace, and eigenvalue product 64 det.
 
-**Theorem 1.13 (Strict positivity and positive definiteness of every paired block).**
+**Theorem 1.13 (Strict positivity and positive definiteness of every block with n >= 3 and l + 2 <= n).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.bogoliubovLower_pos`
 
@@ -160,7 +160,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.bogoliubovLowe
 
 *Commentary.*
 
-For every n >= 3, l >= 1, l + 2 <= n and kappa >= 0, bogoliubovLower n l kappa > 0 and the quadratic form of 8 bogoliubovMatrix n l kappa is strictly positive on every nonzero vector in R^2.
+For every n >= 3, l + 2 <= n and kappa >= 0, bogoliubovLower n l kappa > 0 and the quadratic form of 8 bogoliubovMatrix n l kappa is strictly positive on every nonzero vector in R^2.
 
 **Theorem 1.14 (All paired lower branches exceed the conformal branch 4 kappa - 2).**
 
@@ -172,7 +172,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.paired_mode_gt
 
 *Commentary.*
 
-For every n >= 3, l >= 1, l + 2 <= n and kappa >= 0, bogoliubovLower n l kappa strictly exceeds conformalDilationEig kappa = 4 kappa - 2 (and hence also min(selfPairedSdiffEig 2, conformalDilationEig kappa)).
+For every l >= 1, l + 2 <= n and kappa >= 0, bogoliubovLower n l kappa strictly exceeds conformalDilationEig kappa = 4 kappa - 2 (and hence also min(selfPairedSdiffEig 2, conformalDilationEig kappa)).
 
 **Theorem 1.15 (Exact scalar level crossing at kappa = 17/2).**
 
@@ -186,7 +186,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.nine_fold_leve
 
 The scalar value selfPairedSdiffEig 2 equals 32, every j >= 2 satisfies selfPairedSdiffEig j >= 32, and conformalDilationEig kappa equals selfPairedSdiffEig 2 if and only if kappa = 17/2.
 
-**Theorem 1.16 (Exact first paired lower-branch eigenvalue at kappa = 1/2).**
+**Theorem 1.16 (Exact first paired lower-branch eigenvalue at kappa = 1/2 and sharp n >= 4 lower bound).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.threshold_first_positive_eigenvalue`
 
@@ -196,7 +196,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FaddeevSkyrmeHopfSpectralGap.threshold_firs
 
 *Commentary.*
 
-At kappa = 1/2, bogoliubovLower 3 1 (1/2) = 30 - 2 sqrt(57) > 0, and every paired lower branch with n >= 4, l >= 1, l + 2 <= n strictly exceeds 30 - 2 sqrt(57).
+At kappa = 1/2, bogoliubovLower 3 1 (1/2) = 30 - 2 sqrt(57) > 0, bogoliubovLower 4 0 (1/2) = 32, and bogoliubovLower n l (1/2) >= 32 for every n >= 4 and every natural l.
 
 **Theorem 1.17 (Exact quartic completing-square certificate and benchmark ratios).**
 

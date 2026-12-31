@@ -32,15 +32,16 @@ Peter-Weyl decomposition, or mode multiplicities).
 
 Specifically, we prove:
 1. Exact quadratic determinant factorization, matrix symmetry/trace/determinant
-   and Vieta eigenvalue identities for `bogoliubovLower` and `bogoliubovUpper`,
-   and strict positivity / positive definiteness of every paired block
-   (`n ≥ 3`, `1 ≤ ℓ`, `ℓ + 2 ≤ n`) for all `κ ≥ 0`.
-2. Every paired lower branch strictly exceeds `conformalDilationEig κ = 4 κ - 2`
-   (and hence also `min(32, 4 κ - 2)`) for every `κ ≥ 0`, while
-   `selfPairedSdiffEig j ≥ 32` for all `j ≥ 2` and the two scalar branches
-   cross uniquely at `κ = 17 / 2`.
-3. At `κ = 1/2`, `bogoliubovLower 3 1 (1/2) = 30 - 2 √57 > 0` strictly bounds
-   every higher paired lower branch (`n ≥ 4`, `1 ≤ ℓ`, `ℓ + 2 ≤ n`).
+   and Vieta eigenvalue identities for `bogoliubovLower` and `bogoliubovUpper`
+   on the exact reality domain `ℓ ≠ n + 1`, and strict positivity / positive
+   definiteness of every block with `n ≥ 3`, `ℓ + 2 ≤ n` for all `κ ≥ 0`.
+2. Every paired lower branch (`1 ≤ ℓ`, `ℓ + 2 ≤ n`) strictly exceeds
+   `conformalDilationEig κ = 4 κ - 2` (and hence also `min(32, 4 κ - 2)`) for
+   every `κ ≥ 0`, while `selfPairedSdiffEig j ≥ 32` for all `j ≥ 2` and the two
+   scalar branches cross uniquely at `κ = 17 / 2`.
+3. At `κ = 1/2`, `bogoliubovLower 3 1 (1/2) = 30 - 2 √57 > 0`, while
+   `bogoliubovLower n ℓ (1/2) ≥ 32` for every `n ≥ 4` and every `ℓ : ℕ`, with
+   sharp equality attained at `(4, 0)`.
 4. Exact completing-square identity `C_4(α, β, q_⊥) ≥ 13 / 288` for `q_⊥ ≥ 0`
    with unique minimizer `(8/3, 3/2, 0)` and exact benchmark-to-minimum ratios
    `18/13` at `(3, 1, 0)` and `15/13` at `(3, 3/2, 0)`.
@@ -85,12 +86,12 @@ def bogoliubovDet (n ℓ : ℕ) (κ : ℝ) : ℝ :=
   bogoliubovHalfTrace n ℓ κ ^ 2 - bogoliubovRadicand n ℓ κ
 
 /-- Lower paired spectral branch `λ_-(j, m; κ) = 8 (T - √R)` at `n = 2 j`, `ℓ = 2 (m - 1)`
-(matching the lower eigenvalue of `8 bogoliubovMatrix n ℓ κ` for `n ≥ 3, ℓ + 2 ≤ n`). -/
+(matching the lower eigenvalue of `8 bogoliubovMatrix n ℓ κ` for `ℓ ≠ n + 1`). -/
 def bogoliubovLower (n ℓ : ℕ) (κ : ℝ) : ℝ :=
   8 * (bogoliubovHalfTrace n ℓ κ - Real.sqrt (bogoliubovRadicand n ℓ κ))
 
 /-- Upper paired spectral branch `λ_+(j, m; κ) = 8 (T + √R)`
-(matching the upper eigenvalue of `8 bogoliubovMatrix n ℓ κ` for `n ≥ 3, ℓ + 2 ≤ n`). -/
+(matching the upper eigenvalue of `8 bogoliubovMatrix n ℓ κ` for `ℓ ≠ n + 1`). -/
 def bogoliubovUpper (n ℓ : ℕ) (κ : ℝ) : ℝ :=
   8 * (bogoliubovHalfTrace n ℓ κ + Real.sqrt (bogoliubovRadicand n ℓ κ))
 
@@ -118,35 +119,49 @@ theorem bogoliubovDet_eq_quadratic (n ℓ : ℕ) (κ : ℝ) :
   unfold bogoliubovDet bogoliubovHalfTrace bogoliubovRadicand
   ring
 
-private lemma casimir_sub_sq_pos {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ + 2 ≤ n) :
+private lemma offDiag_radicand_nonneg {n ℓ : ℕ} (hℓ : ℓ ≠ n + 1) :
     let J := spinCasimir n
     let k := (ℓ : ℝ) / 2
-    3 ≤ J - k ^ 2 - k ∧ 0 < J - k ^ 2 := by
-  have hn' : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hℓ' : (ℓ : ℝ) + 2 ≤ (n : ℝ) := by exact_mod_cast hℓ_le
-  have hℓ0 : (0 : ℝ) ≤ (ℓ : ℝ) := Nat.cast_nonneg ℓ
-  dsimp only [spinCasimir]
-  constructor <;> nlinarith
+    0 ≤ (J - k ^ 2) ^ 2 - k ^ 2 := by
+  have hid : (spinCasimir n - ((ℓ : ℝ) / 2) ^ 2) ^ 2 - ((ℓ : ℝ) / 2) ^ 2 =
+      ((n : ℝ) - (ℓ : ℝ)) * ((n : ℝ) + 2 - (ℓ : ℝ)) *
+        ((n : ℝ) + (ℓ : ℝ)) * ((n : ℝ) + (ℓ : ℝ) + 2) / 16 := by
+    unfold spinCasimir; ring
+  dsimp only
+  rw [hid]
+  have h01 : 0 ≤ ((n : ℝ) - (ℓ : ℝ)) * ((n : ℝ) + 2 - (ℓ : ℝ)) := by
+    rcases lt_or_gt_of_ne hℓ with hlt | hgt
+    · have hle : (ℓ : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.le_of_lt_succ hlt
+      exact mul_nonneg (by linarith) (by linarith)
+    · have hge : (n : ℝ) + 2 ≤ (ℓ : ℝ) := by exact_mod_cast hgt
+      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
+  have h2 : 0 ≤ (n : ℝ) + (ℓ : ℝ) := by positivity
+  have h3 : 0 ≤ (n : ℝ) + (ℓ : ℝ) + 2 := by positivity
+  positivity
 
-private lemma bogoliubovRadicand_nonneg {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ + 2 ≤ n) (κ : ℝ) :
+private lemma bogoliubovRadicand_nonneg {n ℓ : ℕ} (hℓ : ℓ ≠ n + 1) (κ : ℝ) :
     0 ≤ bogoliubovRadicand n ℓ κ := by
   set J := spinCasimir n
   set k := (ℓ : ℝ) / 2
-  have h1 : 3 ≤ J - k ^ 2 - k := (casimir_sub_sq_pos hn hℓ_le).1
-  have hJpos : 0 < J - k ^ 2 := (casimir_sub_sq_pos hn hℓ_le).2
-  have hk0 : 0 ≤ k := by positivity
-  have hgap : 0 ≤ (J - k ^ 2) ^ 2 - k ^ 2 := by nlinarith
-  have hmul : (J - k ^ 2) ^ 2 * bogoliubovRadicand n ℓ κ =
-      (κ * (J - k ^ 2) ^ 2 - 2 * k ^ 2) ^ 2 + 4 * k ^ 2 * ((J - k ^ 2) ^ 2 - k ^ 2) := by
-    unfold bogoliubovRadicand; ring
-  have hprod_nn : 0 ≤ (J - k ^ 2) ^ 2 * bogoliubovRadicand n ℓ κ := by
-    rw [hmul]; positivity
-  have hsq_pos : 0 < (J - k ^ 2) ^ 2 := sq_pos_of_pos hJpos
-  nlinarith
+  have hgap : 0 ≤ (J - k ^ 2) ^ 2 - k ^ 2 := offDiag_radicand_nonneg hℓ
+  by_cases hJ0 : J - k ^ 2 = 0
+  · have hk2_le : k ^ 2 ≤ 0 := by rw [hJ0] at hgap; linarith
+    have hk2_eq : k ^ 2 = 0 := le_antisymm hk2_le (sq_nonneg k)
+    unfold bogoliubovRadicand
+    dsimp only [J, k] at hJ0 hk2_eq ⊢
+    rw [hJ0, hk2_eq]
+    norm_num
+  · have hmul : (J - k ^ 2) ^ 2 * bogoliubovRadicand n ℓ κ =
+        (κ * (J - k ^ 2) ^ 2 - 2 * k ^ 2) ^ 2 + 4 * k ^ 2 * ((J - k ^ 2) ^ 2 - k ^ 2) := by
+      unfold bogoliubovRadicand; ring
+    have hprod_nn : 0 ≤ (J - k ^ 2) ^ 2 * bogoliubovRadicand n ℓ κ := by
+      rw [hmul]; positivity
+    exact nonneg_of_mul_nonneg_right hprod_nn (sq_pos_of_ne_zero hJ0)
 
 /-- Exact trace, determinant, and scaled Vieta eigenvalue identities for the `2 × 2` real
-symmetric matrix `bogoliubovMatrix n ℓ κ` and its scaled eigenvalues `8 (T ∓ √R)`. -/
-theorem bogoliubovMatrix_trace_det {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ + 2 ≤ n) (κ : ℝ) :
+symmetric matrix `bogoliubovMatrix n ℓ κ` and its scaled eigenvalues `8 (T ∓ √R)` on the
+exact reality domain `ℓ ≠ n + 1`. -/
+theorem bogoliubovMatrix_trace_det {n ℓ : ℕ} (hℓ : ℓ ≠ n + 1) (κ : ℝ) :
     (bogoliubovMatrix n ℓ κ).IsSymm ∧
     (bogoliubovMatrix n ℓ κ).trace = 2 * bogoliubovHalfTrace n ℓ κ ∧
     (bogoliubovMatrix n ℓ κ).det = bogoliubovDet n ℓ κ ∧
@@ -154,10 +169,7 @@ theorem bogoliubovMatrix_trace_det {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ +
     bogoliubovLower n ℓ κ * bogoliubovUpper n ℓ κ = 64 * (bogoliubovMatrix n ℓ κ).det := by
   set J := spinCasimir n
   set k := (ℓ : ℝ) / 2
-  have h1 : 3 ≤ J - k ^ 2 - k := (casimir_sub_sq_pos hn hℓ_le).1
-  have hJpos : 0 < J - k ^ 2 := (casimir_sub_sq_pos hn hℓ_le).2
-  have hk0 : 0 ≤ k := by positivity
-  have hgap : 0 ≤ (J - k ^ 2) ^ 2 - k ^ 2 := by nlinarith
+  have hgap : 0 ≤ (J - k ^ 2) ^ 2 - k ^ 2 := offDiag_radicand_nonneg hℓ
   have hsym : (bogoliubovMatrix n ℓ κ).IsSymm := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [bogoliubovMatrix]
@@ -171,7 +183,7 @@ theorem bogoliubovMatrix_trace_det {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ +
     unfold bogoliubovDet bogoliubovHalfTrace bogoliubovRadicand
     dsimp only [J, k] at hsq ⊢
     linear_combination -(κ ^ 2) * hsq
-  have hrad_nn : 0 ≤ bogoliubovRadicand n ℓ κ := bogoliubovRadicand_nonneg hn hℓ_le κ
+  have hrad_nn : 0 ≤ bogoliubovRadicand n ℓ κ := bogoliubovRadicand_nonneg hℓ κ
   have hsum :
       bogoliubovLower n ℓ κ + bogoliubovUpper n ℓ κ = 8 * (bogoliubovMatrix n ℓ κ).trace := by
     rw [htr]; unfold bogoliubovLower bogoliubovUpper; ring
@@ -183,34 +195,45 @@ theorem bogoliubovMatrix_trace_det {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ +
     linear_combination -64 * hsqR
   exact ⟨hsym, htr, hdet, hsum, hprod⟩
 
-/-- Strict positivity of every paired Bogoliubov eigenvalue (`j ≥ 3/2`, `1/2 ≤ k ≤ j - 1`)
+/-- Strict positivity of every Bogoliubov eigenvalue with `n ≥ 3` and `ℓ + 2 ≤ n`
 for all nonnegative couplings `κ ≥ 0`, together with strict positive definiteness of the
 quadratic form `v ↦ vᵀ (8 M̃_ρ) v` on `ℝ^2`. -/
-theorem bogoliubovLower_pos {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_pos : 1 ≤ ℓ) (hℓ_le : ℓ + 2 ≤ n)
+theorem bogoliubovLower_pos {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_le : ℓ + 2 ≤ n)
     {κ : ℝ} (hκ : 0 ≤ κ) :
     0 < bogoliubovLower n ℓ κ ∧
     ∀ v : Fin 2 → ℝ, v ≠ 0 →
       0 < dotProduct v (((8 : ℝ) • bogoliubovMatrix n ℓ κ) *ᵥ v) := by
   have hn' : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hℓ1 : (1 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ_pos
+  have hℓ0 : (0 : ℝ) ≤ (ℓ : ℝ) := Nat.cast_nonneg ℓ
   have hℓ' : (ℓ : ℝ) + 2 ≤ (n : ℝ) := by exact_mod_cast hℓ_le
   set J := spinCasimir n
   set k := (ℓ : ℝ) / 2
-  have hJ_ge : 15 / 4 ≤ J := by dsimp [J, spinCasimir]; nlinarith
-  have hlin_ge : 3 / 4 ≤ J - 2 - 2 * k := by dsimp [J, k, spinCasimir]; nlinarith
+  have hJ_ge : 15 / 4 ≤ J := by
+    have hid : J - 15 / 4 = ((n : ℝ) - 3) * ((n : ℝ) + 5) / 4 := by dsimp [J, spinCasimir]; ring
+    have hnn : 0 ≤ ((n : ℝ) - 3) * ((n : ℝ) + 5) / 4 :=
+      div_nonneg (mul_nonneg (by linarith) (by linarith)) (by norm_num)
+    linarith
+  have hlin_ge : 3 / 4 ≤ J - 2 - 2 * k := by
+    have hid : J - 2 - 2 * k - 3 / 4 =
+        ((n : ℝ) - 3) * ((n : ℝ) + 1) / 4 + ((n : ℝ) - (ℓ : ℝ) - 2) := by
+      dsimp [J, k, spinCasimir]; ring
+    have hnn : 0 ≤ ((n : ℝ) - 3) * ((n : ℝ) + 1) / 4 :=
+      div_nonneg (mul_nonneg (by linarith) (by linarith)) (by norm_num)
+    linarith
   have hT_pos : 0 < bogoliubovHalfTrace n ℓ κ := by
     unfold bogoliubovHalfTrace
-    have : 0 ≤ κ * (J + k ^ 2) := by positivity
-    dsimp only [J, k] at hJ_ge this ⊢
-    nlinarith
+    have h1 : 0 ≤ κ * (J + k ^ 2) := by positivity
+    dsimp only [J, k] at hJ_ge h1 ⊢
+    linarith
   have hdet_pos : 0 < bogoliubovDet n ℓ κ := by
     rw [bogoliubovDet_eq_quadratic]
     have hk0 : 0 ≤ k := by positivity
     have hterm1 : 0 ≤ 4 * J * k ^ 2 * κ ^ 2 := by positivity
     have hterm2 : 0 ≤ 2 * J * (J - 2 + k ^ 2) * κ := by
-      have : 0 ≤ J - 2 + k ^ 2 := by nlinarith
+      have : 0 ≤ J - 2 + k ^ 2 := by linarith [sq_nonneg k]
       positivity
-    have hterm3 : 0 < (J - 2 - 2 * k) * (J - 2 + 2 * k) := by nlinarith
+    have hterm3 : 0 < (J - 2 - 2 * k) * (J - 2 + 2 * k) :=
+      mul_pos (by linarith) (by linarith)
     dsimp only [J, k] at hterm1 hterm2 hterm3
     linarith
   have hrad_lt : bogoliubovRadicand n ℓ κ < bogoliubovHalfTrace n ℓ κ ^ 2 := by
@@ -227,9 +250,9 @@ theorem bogoliubovLower_pos {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_pos : 1 ≤ ℓ) 
     simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero]
     have h1 : 0 ≤ κ * (J + k ^ 2 + k) := by positivity
     dsimp only [J, k] at hlin_ge h1 ⊢
-    nlinarith
+    linarith
   have hMdet : (bogoliubovMatrix n ℓ κ).det = bogoliubovDet n ℓ κ :=
-    (bogoliubovMatrix_trace_det hn hℓ_le κ).2.2.1
+    (bogoliubovMatrix_trace_det (by omega) κ).2.2.1
   have hquad :
       dotProduct v (((8 : ℝ) • bogoliubovMatrix n ℓ κ) *ᵥ v) =
         8 * (bogoliubovMatrix n ℓ κ 0 0 * v 0 ^ 2 +
@@ -275,12 +298,13 @@ theorem bogoliubovLower_pos {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_pos : 1 ≤ ℓ) 
       nlinarith [sq_nonneg (bogoliubovMatrix n ℓ κ 0 0 * v 0 + bogoliubovMatrix n ℓ κ 0 1 * v 1)]
   nlinarith
 
-/-- Lower bound on all paired Bogoliubov lower branches for all `κ ≥ 0`:
+/-- Lower bound on all paired Bogoliubov lower branches (`1 ≤ ℓ`, `ℓ + 2 ≤ n`) for all `κ ≥ 0`:
 every paired lower branch strictly exceeds `conformalDilationEig κ = 4 κ - 2`
 (and hence also `min(selfPairedSdiffEig 2, conformalDilationEig κ)`). -/
-theorem paired_mode_gt_spectral_gap {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_pos : 1 ≤ ℓ) (hℓ_le : ℓ + 2 ≤ n)
+theorem paired_mode_gt_spectral_gap {n ℓ : ℕ} (hℓ_pos : 1 ≤ ℓ) (hℓ_le : ℓ + 2 ≤ n)
     {κ : ℝ} (hκ : 0 ≤ κ) :
     conformalDilationEig κ < bogoliubovLower n ℓ κ := by
+  have hn : 3 ≤ n := by omega
   have hn' : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hℓ1 : (1 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ_pos
   have hℓ' : (ℓ : ℝ) + 2 ≤ (n : ℝ) := by exact_mod_cast hℓ_le
@@ -288,7 +312,13 @@ theorem paired_mode_gt_spectral_gap {n ℓ : ℕ} (hn : 3 ≤ n) (hℓ_pos : 1 �
   set k := (ℓ : ℝ) / 2
   have hJ_ge : 15 / 4 ≤ J := by dsimp [J, spinCasimir]; nlinarith
   have hk_ge : 1 / 2 ≤ k := by dsimp [k]; linarith
-  have hJmk_pos : 0 < J - k ^ 2 := (casimir_sub_sq_pos hn hℓ_le).2
+  have hJmk_pos : 0 < J - k ^ 2 := by
+    have hid : J - k ^ 2 =
+        ((n : ℝ) - (ℓ : ℝ)) * ((n : ℝ) + (ℓ : ℝ)) / 4 + (n : ℝ) / 2 := by
+      dsimp [J, k, spinCasimir]; ring
+    have hnn : 0 ≤ ((n : ℝ) - (ℓ : ℝ)) * ((n : ℝ) + (ℓ : ℝ)) / 4 :=
+      div_nonneg (mul_nonneg (by linarith) (by linarith)) (by norm_num)
+    linarith
   have hlin_ge : 3 / 4 ≤ J - 2 - 2 * k := by dsimp [J, k, spinCasimir]; nlinarith
   unfold conformalDilationEig bogoliubovLower bogoliubovHalfTrace
   rcases le_total 1 κ with hκ1 | hκ1
@@ -335,14 +365,15 @@ theorem nine_fold_level_crossing (κ : ℝ) :
     norm_num
     constructor <;> intro h <;> linarith
 
-/-- Exact first paired lower-branch eigenvalue at `κ = 1/2`:
-`bogoliubovLower 3 1 (1/2) = 30 - 2 √57`, strictly positive and strictly below every
-paired lower branch with `n ≥ 4`, `1 ≤ ℓ`, `ℓ + 2 ≤ n`. -/
+/-- Exact first paired lower-branch eigenvalue at `κ = 1/2` and sharp uniform bound for `n ≥ 4`:
+`bogoliubovLower 3 1 (1/2) = 30 - 2 √57 > 0`, while `bogoliubovLower 4 0 (1/2) = 32` is the
+exact minimum of `bogoliubovLower n ℓ (1/2)` over all `n ≥ 4` and all `ℓ : ℕ`
+(in particular `30 - 2 √57 < 32 ≤ bogoliubovLower n ℓ (1/2)`). -/
 theorem threshold_first_positive_eigenvalue :
     bogoliubovLower 3 1 (1 / 2) = 30 - 2 * Real.sqrt 57 ∧
     0 < 30 - 2 * Real.sqrt 57 ∧
-    ∀ {n ℓ : ℕ}, 4 ≤ n → 1 ≤ ℓ → ℓ + 2 ≤ n →
-      30 - 2 * Real.sqrt 57 < bogoliubovLower n ℓ (1 / 2) := by
+    bogoliubovLower 4 0 (1 / 2) = 32 ∧
+    ∀ {n ℓ : ℕ}, 4 ≤ n → 32 ≤ bogoliubovLower n ℓ (1 / 2) := by
   have hval : bogoliubovLower 3 1 (1 / 2) = 30 - 2 * Real.sqrt 57 := by
     unfold bogoliubovLower bogoliubovHalfTrace bogoliubovRadicand spinCasimir
     have hrad : (1 / 2 : ℝ) ^ 2 * (((3 : ℝ) / 2 * ((3 : ℝ) / 2 + 1) - ((1 : ℝ) / 2) ^ 2) ^ 2) +
@@ -361,33 +392,45 @@ theorem threshold_first_positive_eigenvalue :
     have hlt : Real.sqrt 57 < 15 := by
       rw [Real.sqrt_lt' (by norm_num)]; norm_num
     linarith
-  have hlt16 : 30 - 2 * Real.sqrt 57 < 16 := by
-    have hgt : 7 < Real.sqrt 57 := by
-      rw [Real.lt_sqrt (by norm_num)]; norm_num
-    linarith
-  refine ⟨hval, hpos, ?_⟩
-  intro n ℓ hn hℓ1 hℓ_le
+  have h40 : bogoliubovLower 4 0 (1 / 2) = 32 := by
+    unfold bogoliubovLower bogoliubovHalfTrace bogoliubovRadicand spinCasimir
+    have hrad : (1 / 2 : ℝ) ^ 2 * (((4 : ℝ) / 2 * ((4 : ℝ) / 2 + 1) - ((0 : ℝ) / 2) ^ 2) ^ 2) +
+        4 * (1 - 1 / 2) * ((0 : ℝ) / 2) ^ 2 = 9 := by norm_num
+    have h9 : Real.sqrt 9 = 3 := by
+      rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    have hT : (1 + (1 / 2 : ℝ)) * (((4 : ℝ) / 2) * ((4 : ℝ) / 2 + 1)) - 2 +
+        (1 / 2 : ℝ) * ((0 : ℝ) / 2) ^ 2 = 7 := by norm_num
+    simp only [Nat.cast_ofNat, Nat.cast_zero]
+    rw [hT, hrad, h9]
+    norm_num
+  refine ⟨hval, hpos, h40, ?_⟩
+  intro n ℓ hn
   have hn' : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hℓ' : (ℓ : ℝ) + 2 ≤ (n : ℝ) := by exact_mod_cast hℓ_le
-  have hℓpos : (1 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ1
   set J := spinCasimir n
   set k := (ℓ : ℝ) / 2
-  have hJmk_pos : 0 < J - k ^ 2 := (casimir_sub_sq_pos (by omega) hℓ_le).2
-  have hlin_ge : 2 ≤ J - 2 - 2 * k := by dsimp [J, k, spinCasimir]; nlinarith
-  have hrad_le : bogoliubovRadicand n ℓ (1 / 2) ≤ ((1 / 2) * (J - k ^ 2) + 2 * k) ^ 2 := by
-    unfold bogoliubovRadicand
-    dsimp only [J, k] at hJmk_pos ⊢
-    nlinarith
-  have hsqrt_le : Real.sqrt (bogoliubovRadicand n ℓ (1 / 2)) ≤ (1 / 2) * (J - k ^ 2) + 2 * k := by
-    have hk0 : 0 ≤ k := by dsimp only [k]; linarith
-    calc
-      Real.sqrt (bogoliubovRadicand n ℓ (1 / 2))
-        ≤ Real.sqrt (((1 / 2) * (J - k ^ 2) + 2 * k) ^ 2) := Real.sqrt_le_sqrt hrad_le
-      _ = (1 / 2) * (J - k ^ 2) + 2 * k := Real.sqrt_sq (by nlinarith)
-  have hlb : 16 ≤ bogoliubovLower n ℓ (1 / 2) := by
-    unfold bogoliubovLower bogoliubovHalfTrace
-    dsimp only [J, k] at hlin_ge hsqrt_le ⊢
-    nlinarith
+  have hJ_ge : 6 ≤ J := by
+    have hid : J - 6 = ((n : ℝ) - 4) * ((n : ℝ) + 6) / 4 := by dsimp [J, spinCasimir]; ring
+    have hnn : 0 ≤ ((n : ℝ) - 4) * ((n : ℝ) + 6) / 4 :=
+      div_nonneg (mul_nonneg (by linarith) (by linarith)) (by norm_num)
+    linarith
+  have hT4_nn : 0 ≤ bogoliubovHalfTrace n ℓ (1 / 2) - 4 := by
+    unfold bogoliubovHalfTrace
+    have hk2 : 0 ≤ k ^ 2 := sq_nonneg k
+    dsimp only [J, k] at hJ_ge hk2 ⊢
+    linarith
+  have hdiff : bogoliubovRadicand n ℓ (1 / 2) ≤ (bogoliubovHalfTrace n ℓ (1 / 2) - 4) ^ 2 := by
+    have hid : (bogoliubovHalfTrace n ℓ (1 / 2) - 4) ^ 2 - bogoliubovRadicand n ℓ (1 / 2) =
+        2 * (J - 6) * (J - 3) + 2 * (J - 4) * k ^ 2 := by
+      unfold bogoliubovHalfTrace bogoliubovRadicand; ring
+    have hp1 : 0 ≤ 2 * (J - 6) * (J - 3) :=
+      mul_nonneg (mul_nonneg (by norm_num) (by linarith)) (by linarith)
+    have hp2 : 0 ≤ 2 * (J - 4) * k ^ 2 :=
+      mul_nonneg (mul_nonneg (by norm_num) (by linarith)) (sq_nonneg k)
+    linarith
+  have hsqrt_le : Real.sqrt (bogoliubovRadicand n ℓ (1 / 2)) ≤
+      bogoliubovHalfTrace n ℓ (1 / 2) - 4 :=
+    Real.sqrt_le_iff.mpr ⟨hT4_nn, hdiff⟩
+  unfold bogoliubovLower
   linarith
 
 /-- Exact quartic completing-square Lyapunov-Schmidt certificate at the critical threshold `ρ = √2`:
@@ -425,9 +468,9 @@ theorem hopf_quartic_completing_square_certificate (α β qPerp : ℝ) :
   · unfold criticalQuarticEnergy; norm_num
 
 example : 0 < bogoliubovLower 3 1 1 :=
-  (bogoliubovLower_pos (n := 3) (ℓ := 1) le_rfl le_rfl le_rfl (κ := 1) zero_le_one).1
+  (bogoliubovLower_pos (n := 3) (ℓ := 1) le_rfl le_rfl (κ := 1) zero_le_one).1
 
 example : conformalDilationEig 0 < bogoliubovLower 3 1 0 :=
-  paired_mode_gt_spectral_gap (n := 3) (ℓ := 1) le_rfl le_rfl le_rfl (κ := 0) le_rfl
+  paired_mode_gt_spectral_gap (n := 3) (ℓ := 1) le_rfl le_rfl (κ := 0) le_rfl
 
 end D5.S3.Quantum.Gauge.FaddeevSkyrmeHopfSpectralGap
