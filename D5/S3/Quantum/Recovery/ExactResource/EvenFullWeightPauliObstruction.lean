@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction
+/- GID: D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/EvenFullWeightPauliObstruction
+   mirror-B: D5/B/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 noncomputable section
 open scoped Matrix BigOperators
 set_option autoImplicit false
-namespace D5.S3.Quantum.Recovery.EvenFullWeightPauliObstruction
+namespace D5.S3.Quantum.Recovery.ExactResource.EvenFullWeightPauliObstruction
 
 abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
 abbrev BitStrings (m : ℕ) := Fin m → Fin 2
@@ -327,4 +327,4 @@ theorem no_even_zero_partial_trace_logical_pauli {m : ℕ} (hm : Even m) (A B C 
   simp at hentry
 
 
-end D5.S3.Quantum.Recovery.EvenFullWeightPauliObstruction
+end D5.S3.Quantum.Recovery.ExactResource.EvenFullWeightPauliObstruction

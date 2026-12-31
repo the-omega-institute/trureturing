@@ -8,9 +8,9 @@ The actual complex matrices of tensor Pauli strings on arbitrarily many qubits h
 
 **Theorem 1.1 (Actual tensor matrix multiplication).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.tensor_mul`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.tensor_mul`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.tensor_mul` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.tensor_mul` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Represent tensor factors as matrix entries indexed by functions from the site se
 
 **Theorem 1.2 (Spin-flip reverses multiplication).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.spinFlip_mul`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.spinFlip_mul`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.spinFlip_mul` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.spinFlip_mul` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ The actual tensor Y matrix squares to the identity and ordinary transpose is com
 
 **Theorem 1.3 (Every even full-weight tensor Pauli is fixed).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fullPauli_fixed_even`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fullPauli_fixed_even`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fullPauli_fixed_even` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fullPauli_fixed_even` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ Each single-qubit X, Y, or Z contributes one minus sign under transpose spin-fli
 
 **Theorem 1.4 (The entire complex full-weight span is fixed).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fixed_of_fullPauliSpan`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fixed_of_fullPauliSpan`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fixed_of_fullPauliSpan` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fixed_of_fullPauliSpan` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,9 +56,9 @@ Linearity over complex scalars, including the imaginary unit, extends the fixedn
 
 **Theorem 1.5 (No nonzero logical Pauli triple in the even full-weight span).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.no_even_fullweight_logical_pauli`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.no_even_fullweight_logical_pauli`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.no_even_fullweight_logical_pauli` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.no_even_fullweight_logical_pauli` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -68,9 +68,9 @@ Applying complex-linear spin-flip to the ordered logical Pauli product reverses 
 
 **Theorem 1.6 (Actual single-site zero partial traces force even spin parity).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fixed_of_zero_partial_traces`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fixed_of_zero_partial_traces`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fixed_of_zero_partial_traces` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fixed_of_zero_partial_traces` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -80,9 +80,9 @@ Taking a physical single-site partial trace means summing the two entries obtain
 
 **Theorem 1.7 (No logical Pauli triple with actual zero single-site traces).**
 
-Lean statement: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.no_even_zero_partial_trace_logical_pauli`
+Lean statement: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.no_even_zero_partial_trace_logical_pauli`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.no_even_zero_partial_trace_logical_pauli` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.no_even_zero_partial_trace_logical_pauli` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -92,10 +92,10 @@ For an even number of qubits, three actual arbitrary complex matrices with zero 
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fixed_of_fullPauliSpan`
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fixed_of_zero_partial_traces`
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.fullPauli_fixed_even`
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.no_even_fullweight_logical_pauli`
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.no_even_zero_partial_trace_logical_pauli`
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.spinFlip_mul`
-- Truth anchor: `D5/S3/Quantum/Recovery/EvenFullWeightPauliObstruction.tensor_mul`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fixed_of_fullPauliSpan`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fixed_of_zero_partial_traces`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.fullPauli_fixed_even`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.no_even_fullweight_logical_pauli`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.no_even_zero_partial_trace_logical_pauli`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.spinFlip_mul`
+- Truth anchor: `D5/S3/Quantum/Recovery/ExactResource/EvenFullWeightPauliObstruction.tensor_mul`
