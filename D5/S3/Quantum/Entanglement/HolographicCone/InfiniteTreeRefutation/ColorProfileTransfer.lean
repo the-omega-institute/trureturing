@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Entanglement/HolographicCone/InfiniteTreeRefutation/ColorProfileTransfer
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Entanglement/HolographicCone/InfiniteTreeRefutation/ColorProfileTransfer
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
