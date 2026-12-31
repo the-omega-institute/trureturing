@@ -4,7 +4,7 @@
 
 Candidate signatures for ray 207
 
-A signature encodes membership in the canonical cut sides as bits indexed by coalition masks. The lookup table supplies the candidate values referenced by leaves of the branching certificate.
+A signature specifies membership in the canonical cut side for each coalition. The leaves of the case split correspond to excluded cases or candidate signatures.
 
 ## References
 

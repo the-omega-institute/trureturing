@@ -8,7 +8,7 @@ N counts physical parties. The purifier supplies one additional color. Vertices 
 
 **Definition 1.1 (Forest realizability of ray 207 or a surviving tree conjecture).**
 
-$$claim \Leftrightarrow (\operatorname{HasFiniteForestRealization}\left(6, primitive\right) \lor (\exists N: \mathbb{N}, 6 \le N \land (\operatorname{TreeTopologyConjecture}\left(N\right) \lor \operatorname{TreeMinCutSubspaceConjecture}\left(N\right))))$$
+$$claim \Leftrightarrow (\operatorname{HasFiniteForestRealization}\left(6, Ray207.primitive\right) \lor (\exists N: \mathbb{N}, 6 \le N \land (\operatorname{TreeTopologyConjecture}\left(N\right) \lor \operatorname{TreeMinCutSubspaceConjecture}\left(N\right))))$$
 
 *Formalization.* `D5/S3/Quantum/Entanglement/HolographicCone/InfiniteTreeTopologyRefutation.claim` (`✓ std3`).
 
@@ -36,7 +36,7 @@ $$\neg claim$$
 
 *Commentary.*
 
-The published graph has twice the primitive coordinates of ray 207. Tight cut identities constrain canonical cut signatures. The checked coverage bounds would extend a simple path indefinitely in a finite forest. Doubling capacities transfers this contradiction to the primitive vector. For the family, start with ray 111 or its split E graph. Replacing a unique boundary vertex by a bulk vertex with three new leaves adds two parties. Coarsening recovers the old vector and tight subadditivity preserves extremality. Subtracting a small multiple of a weighting in the same cell shows that its span is a line. A tree with that span would yield a positive multiple of the forbidden vector.
+The published graph has twice the primitive coordinates of ray 207. Tight cut identities constrain canonical cut signatures. The coverage bounds would extend a simple path indefinitely in a finite forest. Doubling capacities transfers this contradiction to the primitive vector. For the family, start with ray 111 or its split E graph. Replacing a unique boundary vertex by a bulk vertex with three new leaves adds two parties. Coarsening recovers the old vector and tight subadditivity preserves extremality. Subtracting a small multiple of a weighting in the same cell shows that its span is a line. A tree with that span would yield a positive multiple of the forbidden vector.
 
 ## References
 

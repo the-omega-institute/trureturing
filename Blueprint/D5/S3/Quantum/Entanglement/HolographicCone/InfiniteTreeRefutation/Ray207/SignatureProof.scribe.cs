@@ -7,5 +7,5 @@ internal sealed class SignatureProofDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Assembly of the signature certificate",
         H("Assembly of the signature certificate"),
-        Blocks(Paragraph(Text("Join the ten subtrees by branching on cut membership bits. The resulting decision tree is the input to the soundness argument for the candidate list.")))));
+        Blocks(Paragraph(Text("Splitting on cut membership joins the ten subtrees into a single exhaustive case analysis of the candidate signatures.")))));
 }

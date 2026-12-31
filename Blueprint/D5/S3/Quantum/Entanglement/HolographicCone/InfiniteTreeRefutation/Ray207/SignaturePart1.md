@@ -4,7 +4,7 @@
 
 Signature certificate branch 1
 
-Branch 1 supplies a subtree of the exhaustive Boolean split for canonical cut membership. The assembled certificate checks its leaves against forced bits, incompatible choices and the candidate signature table.
+Branch 1 supplies a subtree of the exhaustive Boolean split for canonical cut membership. At each leaf, forced memberships and incompatible choices either rule out the case or determine a candidate signature.
 
 ## References
 

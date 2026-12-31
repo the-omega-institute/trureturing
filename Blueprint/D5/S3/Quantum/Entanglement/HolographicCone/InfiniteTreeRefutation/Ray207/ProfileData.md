@@ -1,10 +1,10 @@
-# Coverage data for ray 207
+# Coverage bounds for ray 207
 
 ## Abstract
 
-Coverage data for ray 207
+Coverage bounds for ray 207
 
-Group coalition masks and store rows of coverage bounds indexed by signature. The checker validates the rows against possible terminal contacts and compatible adjacent bulk signatures.
+For each signature, the coverage bounds account for all possible terminal contacts and all compatible signatures of adjacent bulk vertices.
 
 ## References
 

@@ -4,7 +4,7 @@
 
 Assembly of the signature certificate
 
-Join the ten subtrees by branching on cut membership bits. The resulting decision tree is the input to the soundness argument for the candidate list.
+Splitting on cut membership joins the ten subtrees into a single exhaustive case analysis of the candidate signatures.
 
 ## References
 

@@ -7,5 +7,5 @@ internal sealed class SignaturePart7Document : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Signature certificate branch 7",
         H("Signature certificate branch 7"),
-        Blocks(Paragraph(Text("Branch 7 supplies a subtree of the exhaustive Boolean split for canonical cut membership. The assembled certificate checks its leaves against forced bits, incompatible choices and the candidate signature table.")))));
+        Blocks(Paragraph(Text("Branch 7 supplies a subtree of the exhaustive Boolean split for canonical cut membership. At each leaf, forced memberships and incompatible choices either rule out the case or determine a candidate signature.")))));
 }

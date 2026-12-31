@@ -39,7 +39,7 @@ internal sealed class InfiniteTreeTopologyRefutationDocument : IScribeDocumentDe
                 AssessedProvenance.FromRepo(RayData),
                 Blocks(Paragraph(Text(
                     "The published graph has twice the primitive coordinates of ray 207. "
-                    + "Tight cut identities constrain canonical cut signatures. The checked coverage bounds "
+                    + "Tight cut identities constrain canonical cut signatures. The coverage bounds "
                     + "would extend a simple path indefinitely in a finite forest. Doubling capacities "
                     + "transfers this contradiction to the primitive vector. "
                     + "For the family, start with ray 111 or its split E graph. Replacing a unique boundary "
@@ -56,7 +56,7 @@ internal sealed class InfiniteTreeTopologyRefutationDocument : IScribeDocumentDe
     private static Formula ClaimFormula()
     {
         Formula n = F.Id("N");
-        Formula forest = Call("HasFiniteForestRealization", D(6), F.Id("primitive"));
+        Formula forest = Call("HasFiniteForestRealization", D(6), Seq(F.Id("Ray"), D(2, 0, 7), Dot, F.Id("primitive")));
         Formula conjectures = new Formula.Logic(Call("TreeTopologyConjecture", n),
             FormulaLogicOperator.Or, Call("TreeMinCutSubspaceConjecture", n));
         Formula bounds = new Formula.Relation(D(6), FormulaRelationOperator.LessThanOrEqual, n);

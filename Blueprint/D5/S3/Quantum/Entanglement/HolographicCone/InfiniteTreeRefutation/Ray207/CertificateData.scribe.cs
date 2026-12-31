@@ -7,5 +7,5 @@ internal sealed class CertificateDataDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Candidate signatures for ray 207",
         H("Candidate signatures for ray 207"),
-        Blocks(Paragraph(Text("A signature encodes membership in the canonical cut sides as bits indexed by coalition masks. The lookup table supplies the candidate values referenced by leaves of the branching certificate.")))));
+        Blocks(Paragraph(Text("A signature specifies membership in the canonical cut side for each coalition. The leaves of the case split correspond to excluded cases or candidate signatures.")))));
 }

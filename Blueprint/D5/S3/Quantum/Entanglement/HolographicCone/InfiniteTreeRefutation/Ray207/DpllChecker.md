@@ -4,7 +4,7 @@
 
 Eliminating candidate forest roots
 
-Check the branching certificate and the coverage bounds for all 413 candidate bulk signatures. Terminal and child compatibility propagate the bounds along paths, and the root test prevents termination in a finite forest.
+The coverage bounds hold for all 413 candidate bulk signatures. Terminal and child compatibility propagate the bounds along paths, and the bounds at the root preclude termination in a finite forest.
 
 ## References
 

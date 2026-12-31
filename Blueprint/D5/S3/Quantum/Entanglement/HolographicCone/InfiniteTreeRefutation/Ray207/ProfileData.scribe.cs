@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement.HolographicCone
 internal sealed class ProfileDataDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Coverage data for ray 207",
-        H("Coverage data for ray 207"),
-        Blocks(Paragraph(Text("Group coalition masks and store rows of coverage bounds indexed by signature. The checker validates the rows against possible terminal contacts and compatible adjacent bulk signatures.")))));
+        "Coverage bounds for ray 207",
+        H("Coverage bounds for ray 207"),
+        Blocks(Paragraph(Text("For each signature, the coverage bounds account for all possible terminal contacts and all compatible signatures of adjacent bulk vertices.")))));
 }
