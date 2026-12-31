@@ -1,0 +1,122 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.CachedQueries
+
+/-! Actual-query branch overlay. Generated source has not been kernel checked. -/
+
+namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
+
+theorem entry_mixed2_0405 :
+    IntegerQuarticData.mixed2[405]! = 3909036296537834856024804030 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0433 :
+    IntegerQuarticData.mixed2[433]! = 3909036296537834856024804030 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0461 :
+    IntegerQuarticData.mixed2[461]! = 3909036296537834856024804030 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0489 :
+    IntegerQuarticData.mixed2[489]! = (-3077298693035345688689974194) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0517 :
+    IntegerQuarticData.mixed2[517]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0545 :
+    IntegerQuarticData.mixed2[545]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0573 :
+    IntegerQuarticData.mixed2[573]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0601 :
+    IntegerQuarticData.mixed2[601]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0629 :
+    IntegerQuarticData.mixed2[629]! = (-2556943669287072203584182165) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0657 :
+    IntegerQuarticData.mixed2[657]! = 2556943669287072203584182165 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0685 :
+    IntegerQuarticData.mixed2[685]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0713 :
+    IntegerQuarticData.mixed2[713]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0741 :
+    IntegerQuarticData.mixed2[741]! = 2556943669287072203584182165 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed2_0769 :
+    IntegerQuarticData.mixed2[769]! = (-2556943669287072203584182165) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0010 :
+    IntegerQuarticData.mixed4[10]! = (-5077633900284820847521228680) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0016 :
+    IntegerQuarticData.mixed4[16]! = (-2028164915325061554390167280) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0022 :
+    IntegerQuarticData.mixed4[22]! = (-2028164915325061554390167280) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0028 :
+    IntegerQuarticData.mixed4[28]! = 15576839471164381290485760792 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0034 :
+    IntegerQuarticData.mixed4[34]! = (-2028164915325061554390167280) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0006 :
+    IntegerQuarticData.mixed4[6]! = (-2028164915325061554390167280) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0007 :
+    IntegerQuarticData.mixed4[7]! = 15576839471164381290485760792 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0008 :
+    IntegerQuarticData.mixed4[8]! = (-2028164915325061554390167280) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed4_0009 :
+    IntegerQuarticData.mixed4[9]! = (-2028164915325061554390167280) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache

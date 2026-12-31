@@ -1,0 +1,156 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.Rows00
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First047.Rows01
+
+/-! Actual-query branch overlay. Generated source has not been kernel checked. -/
+
+namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates
+
+open QueryCache
+
+theorem rowsAt047 (c : CoeffIndex) : integerRowAt 47 c = true := by
+  fin_cases c
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · exact row_a047_c047
+  · exact row_a047_c048
+  · exact row_a047_c049
+  · exact row_a047_c050
+  · exact row_a047_c051
+  · exact row_a047_c052
+  · exact row_a047_c053
+  · exact row_a047_c054
+  · exact row_a047_c055
+  · exact row_a047_c056
+  · exact row_a047_c057
+  · exact row_a047_c058
+  · exact row_a047_c059
+  · exact row_a047_c060
+  · exact row_a047_c061
+  · exact row_a047_c062
+  · exact row_a047_c063
+  · exact row_a047_c064
+  · exact row_a047_c065
+  · exact row_a047_c066
+
+theorem rowsFirst047 : allFin 67 (integerRowAt 47) = true :=
+  allFin_complete 67 _ rowsAt047
+
+theorem coverageAt047 (c : CoeffIndex) : pairCoverageAt 47 c = true := by
+  fin_cases c
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · exact coverage_a047_c047
+  · exact coverage_a047_c048
+  · exact coverage_a047_c049
+  · exact coverage_a047_c050
+  · exact coverage_a047_c051
+  · exact coverage_a047_c052
+  · exact coverage_a047_c053
+  · exact coverage_a047_c054
+  · exact coverage_a047_c055
+  · exact coverage_a047_c056
+  · exact coverage_a047_c057
+  · exact coverage_a047_c058
+  · exact coverage_a047_c059
+  · exact coverage_a047_c060
+  · exact coverage_a047_c061
+  · exact coverage_a047_c062
+  · exact coverage_a047_c063
+  · exact coverage_a047_c064
+  · exact coverage_a047_c065
+  · exact coverage_a047_c066
+
+theorem coverageFirst047 : allFin 67 (pairCoverageAt 47) = true :=
+  allFin_complete 67 _ coverageAt047
+
+end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates
