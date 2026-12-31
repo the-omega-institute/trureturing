@@ -226,4 +226,3 @@ theorem admits_unit_periodic_symbolic {K : Type*} [Field K] [CharZero K] (a b r 
     · exact unit_periodic_suff a b r k hr (by omega) h
 
 end D5.S1.Recurrence.Glampe.GlampePeriodicUnitMultipliers
-
