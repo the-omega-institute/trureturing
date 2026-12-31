@@ -531,5 +531,239 @@ theorem sharp_fiber (m : ℕ) (hm : 2 ≤ m) (he : Even m) :
     change words m m (residue m (fun _ => maximizingLabel m)) = bound m
     rw [maximizing_residue m hm he, words_center m hp he]
 
+/-- The maximum across a fiber of the difference in a specified coordinate. -/
+def coordinateBound (m : ℕ) : ℤ := (2*(m : ℤ)-1)^2 / ((m : ℤ)+1)
+
+private theorem accum_diff_bound {m : ℕ} (hm : 0 < m) {x x' : Fin m → ℤ}
+    (h : rounded m x = rounded m x') (i : Fin m) :
+    |accumulated x i - accumulated x' i| ≤ 2*(m : ℤ)-1 := by
+  have el := interval_short m hm (accumulated x i) (rounded m x i) rfl
+  have er := interval_short m hm (accumulated x' i) (rounded m x i) (congrFun h i).symm
+  push_cast at el er
+  exact abs_le.mpr ⟨by omega, by omega⟩
+
+private theorem sum_difference {m : ℕ} (x x' : Fin m → ℤ) (i : Fin m) :
+    ((m : ℤ)+1)*(x i-x' i) =
+      (m : ℤ)*(accumulated x i-accumulated x' i) -
+        ∑ j ∈ Finset.univ.erase i, (accumulated x j-accumulated x' j) := by
+  have h := Finset.sum_erase_add (Finset.univ : Finset (Fin m))
+    (fun j => accumulated x j-accumulated x' j) (Finset.mem_univ i)
+  have hs : (∑ j, (accumulated x j-accumulated x' j)) =
+      ((m : ℤ)+1)*(∑ j, x j) - ((m : ℤ)+1)*(∑ j, x' j) := by
+    rw [Finset.sum_sub_distrib, accum_sum, accum_sum]
+  rw [hs] at h
+  unfold accumulated at h ⊢
+  linear_combination h
+
+private theorem coord_upper (m : ℕ) (hm : 2 ≤ m) {x x' : Fin m → ℤ}
+    (h : rounded m x = rounded m x') (i : Fin m) :
+    |x i-x' i| ≤ coordinateBound m := by
+  let p : ℤ := 2*(m : ℤ)-1
+  have he (x x' : Fin m → ℤ) (h : rounded m x = rounded m x') :
+      x i-x' i ≤ coordinateBound m := by
+    have hb := accum_diff_bound (by omega : 0 < m) h i
+    have hbi : accumulated x i-accumulated x' i ≤ p := (abs_le.mp hb).2
+    have hs : ∑ j ∈ Finset.univ.erase i, -p ≤
+        ∑ j ∈ Finset.univ.erase i, (accumulated x j-accumulated x' j) :=
+      Finset.sum_le_sum (fun j _ => (abs_le.mp (accum_diff_bound (by omega : 0 < m) h j)).1)
+    simp only [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul] at hs
+    rw [Nat.cast_sub (by omega : 1 ≤ m)] at hs
+    push_cast at hs
+    have hh := mul_le_mul_of_nonneg_left hbi (by positivity : 0 ≤ (m : ℤ))
+    unfold coordinateBound
+    apply (Int.le_ediv_iff_mul_le (by positivity : 0 < (m : ℤ)+1)).mpr
+    rw [mul_comm, sum_difference]
+    dsimp [p] at hs hh
+    linarith
+  have h₁ := he x x' h
+  have h₂ := he x' x h.symm
+  exact abs_le.mpr ⟨by linarith, h₁⟩
+
+private theorem single_upper (m : ℕ) (hm : 0 < m) {x x' : Fin m → ℤ}
+    (h : rounded m x = rounded m x') (i : Fin m)
+    (hoff : ∀ j, j ≠ i → x j = x' j) :
+    |x i-x' i| ≤ (m : ℤ)-1 := by
+  have hs : (∑ j, x j) - (∑ j, x' j) = x i-x' i := by
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
+    have he : (∑ j ∈ Finset.univ.erase i, (x j-x' j)) = 0 :=
+      Finset.sum_eq_zero (fun j hj => sub_eq_zero.mpr (hoff j (Finset.mem_erase.mp hj).1))
+    rw [he, zero_add]
+  have hacc : accumulated x i-accumulated x' i = 2*(x i-x' i) := by
+    unfold accumulated
+    linarith
+  have hb := accum_diff_bound (by omega : 0 < m) h i
+  rw [hacc, abs_mul, abs_of_nonneg (by decide : (0 : ℤ) ≤ 2)] at hb
+  omega
+
+private theorem realize_change (m : ℕ) (hm : 2 ≤ m) (he : Even m) (i : Fin m)
+    (δ : Fin m → ℤ) (hδ : ∀ j, |δ j| ≤ 2*(m : ℤ)-1)
+    (hdiv : ((m+1 : ℕ) : ℤ) ∣ ∑ j, δ j) :
+    ∃ x x' : Fin m → ℤ, rounded m x = rounded m x' ∧
+      (∀ j, 0 < rounded m x j) ∧ ∀ j, accumulated x j - accumulated x' j = δ j := by
+  let w (j : Fin m) := max 0 (-δ j)
+  let A : ℤ := (m : ℤ)^2 + ∑ j, w j
+  let k : ℤ := ((m / 2 : ℕ) + 1 : ℤ) * A
+  have ha : 0 ≤ A := add_nonneg (sq_nonneg _) (sum_nonneg fun _ _ => le_max_left _ _)
+  have hk : 0 ≤ k := mul_nonneg (by positivity) ha
+  let y (j : Fin m) : ℤ := 1 + if j = i then k else 0
+  have hy (j : Fin m) : 0 < y j := by unfold y; split <;> omega
+  let z (j : Fin m) := lower m (y j) + w j
+  have hz : ((m+1 : ℕ) : ℤ) ∣ ∑ j, z j := by
+    have h2 : 2 * ((m / 2 : ℕ) : ℤ) = m := by
+      have h := Nat.even_iff.mp he
+      omega
+    have hsum : (∑ j, z j) = A + 2*(m : ℤ)*k := by
+      have hpoint (j : Fin m) : z j =
+          (m : ℤ) + (if j = i then 2*(m : ℤ)*k else 0) + w j := by
+        unfold z lower y
+        rw [ite_eq_left (hy j)]
+        split <;> ring
+      simp only [hpoint, sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
+        sum_ite_eq', mem_univ, ite_true]
+      unfold A
+      ring
+    rw [hsum]
+    refine ⟨((m : ℤ)+1)*A, ?_⟩
+    push_cast
+    unfold k
+    linear_combination (m : ℤ)*A*h2
+  have hz' : ((m+1 : ℕ) : ℤ) ∣ ∑ j, (z j + δ j) := by
+    rw [sum_add_distrib]
+    exact dvd_add hz hdiv
+  let x := recover (fun j => z j + δ j)
+  let x' := recover z
+  have hx : accumulated x = fun j => z j + δ j := accum_recover _ hz'
+  have hx' : accumulated x' = z := accum_recover _ hz
+  have hround (a : Fin m → ℤ) (h : ∀ j, lower m (y j) ≤ accumulated a j ∧
+      accumulated a j < lower m (y j) + (2*m : ℕ)) : rounded m a = y :=
+    funext fun j => (positive_interval m (by omega) _ _ (hy j)).mpr (h j)
+  have h₁ : rounded m x = y := by
+    apply hround
+    intro j
+    rw [hx]
+    have h := abs_le.mp (hδ j)
+    unfold z w
+    push_cast
+    omega
+  have h₂ : rounded m x' = y := by
+    apply hround
+    intro j
+    rw [hx']
+    have h := abs_le.mp (hδ j)
+    unfold z w
+    push_cast
+    omega
+  refine ⟨x,x',h₁.trans h₂.symm,h₁.symm ▸ hy,fun j => ?_⟩
+  rw [hx,hx']
+  exact add_sub_cancel_left _ _
+
+
+private theorem coord_attains (m : ℕ) (hm : 2 ≤ m) (he : Even m) (i : Fin m) :
+    ∃ x x' : Fin m → ℤ, rounded m x = rounded m x' ∧
+      (∀ j, 0 < rounded m x j) ∧ x i-x' i = coordinateBound m := by
+  classical
+  let _ : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
+  obtain ⟨j,hji⟩ := exists_ne i
+  let p : ℤ := 2*(m : ℤ)-1
+  let q : ℤ := (m : ℤ)+1
+  let s : ℤ := (2-(m : ℤ))*p
+  let r : ℤ := -s % q
+  let δ (k : Fin m) : ℤ := -p + (if k = i then 2*p else 0) + (if k = j then r else 0)
+  have hq : 0 < q := by positivity
+  have hr : 0 ≤ r := Int.emod_nonneg _ hq.ne'
+  have hrlt : r < q := Int.emod_lt_of_pos _ hq
+  have hrp : r ≤ p := by dsimp [p,q] at *; omega
+  have hp : 0 ≤ p := by dsimp [p]; omega
+  have hdi : δ i = p := by simp [δ, Ne.symm hji]; ring
+  have hd (k : Fin m) : |δ k| ≤ 2*(m : ℤ)-1 := by
+    change |δ k| ≤ p
+    apply abs_le.mpr
+    unfold δ
+    split <;> split <;> simp_all <;> omega
+  have hsum : (∑ k, δ k) = s + r := by
+    simp only [δ, sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
+      sum_ite_eq', mem_univ, ite_true]
+    unfold s
+    ring
+  have hmod : r + q*((-s)/q) = -s := Int.emod_add_mul_ediv _ _
+  have hdiv : ((m+1 : ℕ) : ℤ) ∣ ∑ k, δ k := by
+    rw [hsum]
+    change q ∣ s+r
+    exact ⟨-((-s)/q), by linear_combination hmod⟩
+  obtain ⟨x,x',hround,hpos,hchange⟩ := realize_change m hm he i δ hd hdiv
+  refine ⟨x,x',hround,hpos,?_⟩
+  have hcalc : q*(x i-x' i) = p^2-r := by
+    have heq := sum_difference x x' i
+    simp only [hchange] at heq
+    have hsum' := sum_erase_add univ δ (mem_univ i)
+    rw [hsum,hdi] at hsum'
+    rw [hdi] at heq
+    simp only [q] at *
+    dsimp [p,s] at heq hsum' ⊢
+    have hcomb : ((m : ℤ)+1)*(x i-x' i) = (2*(m : ℤ)-1)^2-r := by
+      linear_combination heq - hsum'
+    exact hcomb
+  unfold coordinateBound
+  change x i - x' i = p^2/q
+  apply le_antisymm
+  · apply (Int.le_ediv_iff_mul_le hq).mpr
+    rw [mul_comm,hcalc]
+    omega
+  · have hlt : p^2/q < (x i-x' i)+1 := by
+      apply (Int.ediv_lt_iff_lt_mul hq).mpr
+      rw [add_mul,mul_comm (x i-x' i),hcalc,one_mul]
+      omega
+    omega
+
+private theorem single_attains (m : ℕ) (hm : 0 < m) (i : Fin m) :
+    ∃ x x' : Fin m → ℤ, rounded m x = rounded m x' ∧
+      (∀ j, rounded m x j = 1) ∧
+      (∀ j, j ≠ i → x j = x' j) ∧ x i-x' i = (m : ℤ)-1 := by
+  classical
+  let x (j : Fin m) : ℤ := 1 + if j = i then (m : ℤ)-1 else 0
+  let x' : Fin m → ℤ := fun _ => 1
+  have hx' : ∀ j, rounded m x' j = 1 := by
+    intro j
+    have ha : accumulated x' j = (m : ℤ)+1 := by
+      simp [accumulated, x', add_comm]
+    change awayRound ((accumulated x' j : ℚ)/(2*(m : ℚ))) = 1
+    rw [ha, positive_interval m hm _ _ (by decide)]
+    simp [lower]
+    omega
+  have hx : ∀ j, rounded m x j = 1 := by
+    intro j
+    have hsum : ∑ j, x j = 2*(m : ℤ)-1 := by
+      simp [x, sum_add_distrib, sum_ite_eq']
+      ring
+    change awayRound ((accumulated x j : ℚ)/(2*(m : ℚ))) = 1
+    rw [positive_interval m hm _ _ (by decide)]
+    simp only [accumulated, hsum, x, lower, Int.zero_lt_one, ite_true, mul_one, add_zero,
+      Nat.cast_mul, Nat.cast_ofNat]
+    split <;> omega
+  refine ⟨x,x',funext fun j => (hx j).trans (hx' j).symm,hx,?_,?_⟩
+  · intro j hj
+    simp [x,x',hj]
+  · simp [x,x']
+
+/-- Sharp variation at any prescribed coordinate over all equal rounded outputs.
+Positive labels suffice for attainment. -/
+theorem sharp_coordinate (m : ℕ) (hm : 2 ≤ m) (he : Even m) (i : Fin m) :
+    (∀ x x' : Fin m → ℤ, rounded m x = rounded m x' →
+      |x i-x' i| ≤ coordinateBound m) ∧
+    ∃ x x' : Fin m → ℤ, rounded m x = rounded m x' ∧
+      (∀ j, 0 < rounded m x j) ∧ x i-x' i = coordinateBound m :=
+  ⟨fun _ _ h => coord_upper m hm h i, coord_attains m hm he i⟩
+
+/-- Sharp variation if the inputs differ only at the prescribed coordinate.
+The constant output one suffices, even when the dimension is odd. -/
+theorem sharp_single_coordinate (m : ℕ) (hm : 0 < m) (i : Fin m) :
+    (∀ x x' : Fin m → ℤ, rounded m x = rounded m x' →
+      (∀ j, j ≠ i → x j = x' j) → |x i-x' i| ≤ (m : ℤ)-1) ∧
+    ∃ x x' : Fin m → ℤ, rounded m x = rounded m x' ∧
+      (∀ j, rounded m x j = 1) ∧
+      (∀ j, j ≠ i → x j = x' j) ∧ x i-x' i = (m : ℤ)-1 :=
+  ⟨fun _ _ h hoff => single_upper m hm h i hoff, single_attains m hm i⟩
+
 end
 end D5.S3.ArithSums.RoundedSumFiber
