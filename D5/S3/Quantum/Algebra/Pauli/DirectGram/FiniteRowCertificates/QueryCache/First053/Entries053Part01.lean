@@ -1,0 +1,440 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/QueryCache/First053/Entries053Part01
+   generality: I
+   mirror-B: none(waiver:Internal exact prerequisite entry_holo0_3615 consumed by Consumer.degree_two_quantitative through the recorded source proof path; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/QueryCache/First053/Entries053Part01.entry_holo0_3615
+   digest: Exact entry_holo0_3615 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
+
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.CachedQueries
+
+/-! Actual-query branch overlay. Generated source has not been kernel checked. -/
+
+namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
+
+theorem entry_holo0_3615 :
+    IntegerQuarticData.holo0[3615]! = 234991000459037721666828060 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.holo0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_holo0_rows000_size,
+    First066Data.first066_holo0_rows032_size]
+  unfold IntegerQuarticData.holo0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_holo0_3616 :
+    IntegerQuarticData.holo0[3616]! = 234991000459037721666828060 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.holo0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_holo0_rows000_size,
+    First066Data.first066_holo0_rows032_size]
+  unfold IntegerQuarticData.holo0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_holo0_3617 :
+    IntegerQuarticData.holo0[3617]! = 234991000459037721666828060 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.holo0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_holo0_rows000_size,
+    First066Data.first066_holo0_rows032_size]
+  unfold IntegerQuarticData.holo0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_holo1_0320 :
+    IntegerQuarticData.holo1[320]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0321 :
+    IntegerQuarticData.holo1[321]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0322 :
+    IntegerQuarticData.holo1[322]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0323 :
+    IntegerQuarticData.holo1[323]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0324 :
+    IntegerQuarticData.holo1[324]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0325 :
+    IntegerQuarticData.holo1[325]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0326 :
+    IntegerQuarticData.holo1[326]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0327 :
+    IntegerQuarticData.holo1[327]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0328 :
+    IntegerQuarticData.holo1[328]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0329 :
+    IntegerQuarticData.holo1[329]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0330 :
+    IntegerQuarticData.holo1[330]! = (-9684843301992766831156323090) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0331 :
+    IntegerQuarticData.holo1[331]! = (-33059566747044684903782451726) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0332 :
+    IntegerQuarticData.holo1[332]! = (-33059566747044684903782451726) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0333 :
+    IntegerQuarticData.holo1[333]! = (-33059566747044684903782451726) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0334 :
+    IntegerQuarticData.holo1[334]! = 75804034982608113227010054090 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0335 :
+    IntegerQuarticData.holo1[335]! = 75804034982608113227010054090 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0336 :
+    IntegerQuarticData.holo1[336]! = 81352034486840457608465657460 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0337 :
+    IntegerQuarticData.holo1[337]! = (-33059566747044684903782451726) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0338 :
+    IntegerQuarticData.holo1[338]! = (-33059566747044684903782451726) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo1_0339 :
+    IntegerQuarticData.holo1[339]! = (-33059566747044684903782451726) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0084 :
+    IntegerQuarticData.holo2[84]! = (-83152614785133090318484517154) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0085 :
+    IntegerQuarticData.holo2[85]! = (-63257466758606961863604726690) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0086 :
+    IntegerQuarticData.holo2[86]! = (-85120743424197757464970329240) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0087 :
+    IntegerQuarticData.holo2[87]! = (-85120743424197757464970329240) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0088 :
+    IntegerQuarticData.holo2[88]! = (-85120743424197757464970329240) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0089 :
+    IntegerQuarticData.holo2[89]! = 237938596275763475867470140900 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0090 :
+    IntegerQuarticData.holo2[90]! = 243486655917582350599125459660 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0091 :
+    IntegerQuarticData.holo2[91]! = 237938596275763475867470140900 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0092 :
+    IntegerQuarticData.holo2[92]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0093 :
+    IntegerQuarticData.holo2[93]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0094 :
+    IntegerQuarticData.holo2[94]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0095 :
+    IntegerQuarticData.holo2[95]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0096 :
+    IntegerQuarticData.holo2[96]! = (-48051782847867806071640896320) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo2_0097 :
+    IntegerQuarticData.holo2[97]! = 48051782847867806071640896320 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0063 :
+    IntegerQuarticData.holo3[63]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0064 :
+    IntegerQuarticData.holo3[64]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0065 :
+    IntegerQuarticData.holo3[65]! = 0 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0066 :
+    IntegerQuarticData.holo3[66]! = 147157591617111481757282916270 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0067 :
+    IntegerQuarticData.holo3[67]! = (-147157591617111481757282916270) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0068 :
+    IntegerQuarticData.holo3[68]! = (-147157591617111481757282916270) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0069 :
+    IntegerQuarticData.holo3[69]! = 147157591617111481757282916270 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0070 :
+    IntegerQuarticData.holo3[70]! = 152726873094396578922040766670 := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_holo3_0071 :
+    IntegerQuarticData.holo3[71]! = (-147178812726996483213160830450) := by
+  apply row_array_entry_of_list_query
+  decide +kernel
+
+theorem entry_mixed0_3604 :
+    IntegerQuarticData.mixed0[3604]! = 38362529847845864109895476030 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3605 :
+    IntegerQuarticData.mixed0[3605]! = 4188847519137673949287250520 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3606 :
+    IntegerQuarticData.mixed0[3606]! = 4188847519137673949287250520 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3607 :
+    IntegerQuarticData.mixed0[3607]! = 4188847519137673949287250520 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3608 :
+    IntegerQuarticData.mixed0[3608]! = (-15543278036608574194811848980) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3609 :
+    IntegerQuarticData.mixed0[3609]! = 5690296604711284224740761680 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3610 :
+    IntegerQuarticData.mixed0[3610]! = 5690296604711284224740761680 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3611 :
+    IntegerQuarticData.mixed0[3611]! = 5690296604711284224740761680 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3612 :
+    IntegerQuarticData.mixed0[3612]! = 7166327799605917331454024960 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3613 :
+    IntegerQuarticData.mixed0[3613]! = 7166327799605917331454024960 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3614 :
+    IntegerQuarticData.mixed0[3614]! = 21570821950889853441101492190 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3615 :
+    IntegerQuarticData.mixed0[3615]! = 5690296604711284224740761680 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3616 :
+    IntegerQuarticData.mixed0[3616]! = 5690296604711284224740761680 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3617 :
+    IntegerQuarticData.mixed0[3617]! = 5690296604711284224740761680 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3671 :
+    IntegerQuarticData.mixed0[3671]! = 4188847519137673949287250520 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3738 :
+    IntegerQuarticData.mixed0[3738]! = 4188847519137673949287250520 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3805 :
+    IntegerQuarticData.mixed0[3805]! = 4188847519137673949287250520 := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+theorem entry_mixed0_3872 :
+    IntegerQuarticData.mixed0[3872]! = (-15543278036608574194811848980) := by
+  apply row_array_entry_of_query
+  simp only [IntegerQuarticData.mixed0, Array.getElem?_append,
+    Array.size_append, First066Data.first066_mixed0_rows000_size,
+    First066Data.first066_mixed0_rows032_size]
+  unfold IntegerQuarticData.mixed0Rows032
+  simp only [Array.getElem?_append, Array.size_append]
+  decide +kernel
+
+end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
