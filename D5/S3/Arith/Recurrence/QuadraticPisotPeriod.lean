@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/Recurrence/QuadraticPisotPeriod
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Arith/Recurrence/PlasticPisotPeriod]
+   anchors: []
    utility: none
    digest: Concrete degree-two Pisot nonunit counterexample to the uniform eventual digit period bound. -/
 
