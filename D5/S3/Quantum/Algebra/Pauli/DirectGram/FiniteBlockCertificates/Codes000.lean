@@ -1,4 +1,5 @@
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Code000All
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes000Data.HoloCode000.Rows040To066
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes000Data.MixedCode000.Rows040To066
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes000Data.HoloCode001.Rows000To019
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes000Data.MixedCode001.Rows000To039
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes000Data.HoloCode002.Rows000To019
