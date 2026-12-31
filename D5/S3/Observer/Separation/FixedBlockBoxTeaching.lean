@@ -78,7 +78,7 @@ private theorem outside_single [Fintype I] {A : ∀ i, Finset (X i)} {x : Word X
     rw [mem_outside, Finset.mem_singleton]
     exact ⟨fun hn => by_contra fun hj => hn (h j hj), fun e => e.symm ▸ hi⟩
 
-/-- The inside label is returned exactly on the box. -/
+/-- Assign the hit label on the box and the off label elsewhere. -/
 noncomputable def box (A : ∀ i, Finset (X i)) (hit off : Y) : Realized X Y := by
   classical
   refine ⟨fun x => if ∀ i, x i ∈ A i then hit else off, bits A,
