@@ -72,7 +72,7 @@ def family : Registration arena (type_of% @advance_lane_aligned) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@advance_lane_aligned) (Realization reading) Unit Unit where
-  unitName := ``advance_lane_aligned ++ `audit
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeUniversal.advance_lane_aligned.audit
   realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeUniversal.Prefix.family
   realizationSource := none
   generated := false
@@ -153,7 +153,7 @@ def family : Registration arena (type_of% @run_lane_eq_run) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@run_lane_eq_run) (Realization reading) Unit Unit where
-  unitName := ``run_lane_eq_run ++ `audit
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeUniversal.run_lane_eq_run.audit
   realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeUniversal.Run.family
   realizationSource := none
   generated := false
@@ -238,7 +238,8 @@ def family : Registration arena (type_of% @loaded_values_and_divergence) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@loaded_values_and_divergence) (Realization reading) Unit Unit where
-  unitName := ``loaded_values_and_divergence ++ `audit
+  unitName :=
+    `D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeUniversal.loaded_values_and_divergence.audit
   realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.AxisTapeUniversal.Loaded.family
   realizationSource := none
   generated := false
