@@ -448,11 +448,8 @@ private theorem box_upper [Fintype I] [Nonempty I] [∀ i, Fintype (X i)]
     refine ⟨p t, inS (.inl t), phin t, ?_⟩
     exact congrArg Subtype.val (Function.leftInverse_invFun (e i).injective ⟨v, hv⟩)
   · intro i v hv x hi hother
-    have h : x = Function.update base i v := by
-      funext j
-      rcases eq_or_ne j i with rfl | hj
-      · simpa using hi
-      · simpa only [Function.update_of_ne hj] using hother j hj
+    have h : x = Function.update base i v :=
+      Function.eq_update_iff.mpr ⟨hi, hother⟩
     rw [h]
     exact inS (.inr (.inl ⟨i, ⟨v, hv⟩⟩))
   · intro d
