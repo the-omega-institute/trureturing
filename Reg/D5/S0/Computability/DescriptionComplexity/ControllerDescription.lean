@@ -52,7 +52,9 @@ def family : Registration arena (type_of% @prefix_description_capacity) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@prefix_description_capacity) (Realization reading) Unit Unit where
-  unitName := ``prefix_description_capacity ++ `audit
+  unitName :=
+    (Lean.Name.str `D5.S0.Computability.DescriptionComplexity.ControllerDescription
+      "prefix_description_capacity").str "audit"
   realizationName := `Reg.D5.S0.Computability.DescriptionComplexity.ControllerDescription.family
   realizationSource := none
   generated := false
