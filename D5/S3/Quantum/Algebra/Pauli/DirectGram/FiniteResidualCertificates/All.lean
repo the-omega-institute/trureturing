@@ -21,15 +21,20 @@ theorem all_representatives_checked :
   apply Quartic.allFin_complete
   intro r
   fin_cases r
-  · simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
+      Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H0_representative_checked K0_representative_checked
-  · simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
+      Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H1_representative_checked K1_representative_checked
-  · simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
+      Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H2_representative_checked K2_representative_checked
-  · simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
+      Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H3_representative_checked K3_representative_checked
-  · simpa only [Bool.and_eq_true_eq_eq_true_and_eq_true] using
+  · simpa only [DirectBlockAssembly.literalH, DirectBlockAssembly.literalK,
+      Bool.and_eq_true_eq_eq_true_and_eq_true] using
       And.intro H4_representative_checked K4_representative_checked
 
 theorem all_representatives_sound :
