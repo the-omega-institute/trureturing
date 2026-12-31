@@ -6,11 +6,11 @@ namespace PauliDirectGramDraft.FiniteResidualCertificates.K2Queries
 
 local instance : NeZero IntegerResidualGenerated.K2.dimension := ⟨by decide⟩
 
-/- Mirror the actual producer's 13 balanced chunks. The complete correspondence
-   below is proved in Lean; generated values are not trusted as facts. -/
+/- Each literal leaf has at most 64 cells. The complete actual-list bridge
+   preserves the producer's balanced tree and uses existing append theorems. -/
 
-private def factorLiteralChunk000 : Array Int :=
-  #[16977729, 0, 0, 0,
+private def factorLiteralList000 : List Int :=
+  [16977729, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
@@ -27,8 +27,8 @@ private def factorLiteralChunk000 : Array Int :=
     (-759487), 57494, 8410960, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk001 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList001 : List Int :=
+  [0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
@@ -45,8 +45,8 @@ private def factorLiteralChunk001 : Array Int :=
     0, 0, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk002 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList002 : List Int :=
+  [0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
     (-759487), 57494, 1878424, 1017242,
@@ -63,8 +63,8 @@ private def factorLiteralChunk002 : Array Int :=
     0, 0, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk003 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList003 : List Int :=
+  [0, 0, 0, 0,
     (-759487), 57494, 1878424, 1017242,
     703146, 4145993, 2356817, 6553070,
     0, 0, 0, 0,
@@ -81,8 +81,8 @@ private def factorLiteralChunk003 : Array Int :=
     0, 0, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk004 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList004 : List Int :=
+  [0, 0, 0, 0,
     (-10987069), 12056645, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
@@ -99,8 +99,8 @@ private def factorLiteralChunk004 : Array Int :=
     (-186200), (-133163), (-75697), (-53219),
     0, 0, 2242883, 4706875]
 
-private def factorLiteralChunk005 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList005 : List Int :=
+  [0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
@@ -117,8 +117,8 @@ private def factorLiteralChunk005 : Array Int :=
     1039597, 4365801, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk006 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList006 : List Int :=
+  [0, 0, 0, 0,
     0, 0, 0, 0,
     (-759487), 734194, (-1639058), (-887615),
     (-613544), (-6251964), (-239145), (-168133),
@@ -135,8 +135,8 @@ private def factorLiteralChunk006 : Array Int :=
     0, 0, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk007 : Array Int :=
-  #[(-759487), 734194, (-1639058), (-887615),
+private def factorLiteralList007 : List Int :=
+  [(-759487), 734194, (-1639058), (-887615),
     (-613544), (-3403694), (-1934852), (-4883003),
     0, 0, 2242883, (-364163),
     (-266787), (-210719), 1374032, 1015399,
@@ -153,8 +153,8 @@ private def factorLiteralChunk007 : Array Int :=
     0, 0, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk008 : Array Int :=
-  #[(-9798177), (-2130325), 0, 0,
+private def factorLiteralList008 : List Int :=
+  [(-9798177), (-2130325), 0, 0,
     0, 0, 0, 0,
     0, 0, 12866429, 0,
     0, 0, 0, 0,
@@ -171,8 +171,8 @@ private def factorLiteralChunk008 : Array Int :=
     8796381, (-3884938), 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk009 : Array Int :=
-  #[0, 0, (-5686319), 1325669,
+private def factorLiteralList009 : List Int :=
+  [0, 0, (-5686319), 1325669,
     11811761, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
@@ -189,8 +189,8 @@ private def factorLiteralChunk009 : Array Int :=
     (-300638), 1531903, 0, 0,
     0, 0, 18264317, 0]
 
-private def factorLiteralChunk010 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList010 : List Int :=
+  [0, 0, 0, 0,
     (-3177764), 1761734, 974828, 527908,
     364905, 687809, 390990, 274888,
     0, 0, 5190554, 445181,
@@ -207,8 +207,8 @@ private def factorLiteralChunk010 : Array Int :=
     9750908, 0, 0, 0,
     0, 0, 0, 0]
 
-private def factorLiteralChunk011 : Array Int :=
-  #[0, 0, 0, 0,
+private def factorLiteralList011 : List Int :=
+  [0, 0, 0, 0,
     9261634, (-4090418), 0, 0,
     0, 0, 0, 0,
     0, 0, (-4775772), 1113390,
@@ -225,218 +225,27 @@ private def factorLiteralChunk011 : Array Int :=
     (-364905), (-687809), (-390990), (-274888),
     0, 0, (-5190554), (-445181)]
 
-private def factorLiteralChunk012 : Array Int :=
-  #[(-326141), (-257598), (-512520), (-378749),
+private def factorLiteralList012 : List Int :=
+  [(-326141), (-257598), (-512520), (-378749),
     (-300638), 1531903, 0, 0,
     0, 0, (-16954567), (-787884),
     0, 0, (-4114398), 5345924]
 
 private def factorFlat : List Int :=
-  #[16977729, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-2420763), 16454365, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 57494, 8410960, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 57494, 4596361, 7043984,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 57494, 4596361, 2489113,
-    6589539, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 57494, 1878424, 1017242,
-    703146, 8104725, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 57494, 1878424, 1017242,
-    703146, 4145993, 6964001, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 57494, 1878424, 1017242,
-    703146, 4145993, 2356817, 6553070,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    16311909, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-10987069), 12056645, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-2420763), (-13269521), 1527009, 826936,
-    571601, 1077412, 612462, 430596,
-    0, 0, 9465848, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 734194, (-6549030), (-269376),
-    (-186200), (-133163), (-75697), (-53219),
-    0, 0, 2242883, 4706875,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 734194, (-3804463), (-5337454),
-    (-186200), (-133163), (-75697), (-53219),
-    0, 0, 2242883, 1419044,
-    4487871, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 734194, (-3804463), (-2060269),
-    (-4927310), (-133163), (-75697), (-53219),
-    0, 0, 2242883, 1419044,
-    1039597, 4365801, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 734194, (-1639058), (-887615),
-    (-613544), (-6251964), (-239145), (-168133),
-    0, 0, 2242883, (-364163),
-    (-266787), (-210719), 4680436, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 734194, (-1639058), (-887615),
-    (-613544), (-3403694), (-5249677), (-168133),
-    0, 0, 2242883, (-364163),
-    (-266787), (-210719), 1374032, 4474205,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-759487), 734194, (-1639058), (-887615),
-    (-613544), (-3403694), (-1934852), (-4883003),
-    0, 0, 2242883, (-364163),
-    (-266787), (-210719), 1374032, 1015399,
-    4357462, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-9131903), (-3841244), (-2331372), (-1262531),
-    (-872696), (-1644947), (-935081), (-657415),
-    0, 0, (-11245240), (-1674909),
-    (-1227044), (-969166), (-1928262), (-1424971),
-    (-1131094), 6289627, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-9798177), (-2130325), 0, 0,
-    0, 0, 0, 0,
-    0, 0, 12866429, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    5025082, (-8677046), 0, 0,
-    0, 0, 0, 0,
-    0, 0, (-11539919), 5689926,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    8796381, (-3884938), 0, 0,
-    0, 0, 0, 0,
-    0, 0, (-5686319), 1325669,
-    11811761, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-9261634), 4090418, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 4775772, (-1113390),
-    (-2864480), 11459725, 0, 0,
-    0, 0, 0, 0,
-    3177764, (-1761734), (-974828), (-527908),
-    (-364905), (-687809), (-390990), (-274888),
-    0, 0, (-5190554), (-445181),
-    (-326141), (-257598), (-512520), (-378749),
-    (-300638), 1531903, 0, 0,
-    0, 0, 18264317, 0,
-    0, 0, 0, 0,
-    (-3177764), 1761734, 974828, 527908,
-    364905, 687809, 390990, 274888,
-    0, 0, 5190554, 445181,
-    326141, 257598, 512520, 378749,
-    300638, (-1531903), 0, 0,
-    0, 0, (-408490), 18259748,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    (-8796381), 3884938, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 5686319, (-1325669),
-    (-4458217), (-4955985), 0, 0,
-    9750908, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    9261634, (-4090418), 0, 0,
-    0, 0, 0, 0,
-    0, 0, (-4775772), 1113390,
-    (-3727112), (-5527922), 0, 0,
-    (-7983577), 5598549, 0, 0,
-    (-3177764), 1761734, 974828, 527908,
-    364905, 687809, 390990, 274888,
-    0, 0, 5190554, 445181,
-    326141, 257598, 512520, 378749,
-    300638, (-1531903), 0, 0,
-    0, 0, (-408490), (-16967947),
-    0, 0, 6745901, 0,
-    3177764, (-1761734), (-974828), (-527908),
-    (-364905), (-687809), (-390990), (-274888),
-    0, 0, (-5190554), (-445181),
-    (-326141), (-257598), (-512520), (-378749),
-    (-300638), 1531903, 0, 0,
-    0, 0, (-16954567), (-787884),
-    0, 0, (-4114398), 5345924].toList
+  (((factorLiteralList000 ++ (factorLiteralList001 ++ factorLiteralList002)) ++
+  (factorLiteralList003 ++ (factorLiteralList004 ++ factorLiteralList005))) ++
+  ((factorLiteralList006 ++ (factorLiteralList007 ++ factorLiteralList008)) ++
+  ((factorLiteralList009 ++ factorLiteralList010) ++ (factorLiteralList011 ++
+  factorLiteralList012))))
 
 private theorem factor_actual_toList :
     IntegerResidualGenerated.K2.factorNumerators.toList = factorFlat := by
-  change ((((factorLiteralChunk000 ++ (factorLiteralChunk001 ++ factorLiteralChunk002)) ++
-  (factorLiteralChunk003 ++ (factorLiteralChunk004 ++ factorLiteralChunk005))) ++
-  ((factorLiteralChunk006 ++ (factorLiteralChunk007 ++ factorLiteralChunk008)) ++
-  ((factorLiteralChunk009 ++ factorLiteralChunk010) ++ (factorLiteralChunk011 ++
-  factorLiteralChunk012))))).toList = factorFlat
-  simp only [Array.toList_append] <;> rfl
+  change ((((factorLiteralList000.toArray ++ (factorLiteralList001.toArray ++ factorLiteralList002.toArray)) ++
+  (factorLiteralList003.toArray ++ (factorLiteralList004.toArray ++ factorLiteralList005.toArray))) ++
+  ((factorLiteralList006.toArray ++ (factorLiteralList007.toArray ++ factorLiteralList008.toArray)) ++
+  ((factorLiteralList009.toArray ++ factorLiteralList010.toArray) ++ (factorLiteralList011.toArray ++
+  factorLiteralList012.toArray))))).toList = factorFlat
+  simp only [factorFlat, Array.toList_append, List.toList_toArray]
 
 private def factorRow00 : Index → Int :=
   ![16977729, 0, 0,
