@@ -41,8 +41,8 @@ private theorem row_of_queries {b : IntegerResidualBlock}
   exact h
 
 theorem entry (i j : Index) : IntegerResidualGenerated.H2.EntryIdentity i j := by
-  apply entry_of_queries gramValues factorValues residualValues
-    gram_query factor_query residual_query i j
+  apply entry_of_queries (b := IntegerResidualGenerated.H2)
+    gramValues factorValues residualValues gram_query factor_query residual_query i j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
 theorem symmetric (i j : Index) :
@@ -51,7 +51,7 @@ theorem symmetric (i j : Index) :
   fin_cases i <;> fin_cases j <;> decide +kernel
 
 theorem dominates (i : Index) : IntegerResidualGenerated.H2.RowDominates i := by
-  apply row_of_queries residualValues residual_query i
+  apply row_of_queries (b := IntegerResidualGenerated.H2) residualValues residual_query i
   fin_cases i <;> decide +kernel
 
 end PauliDirectGramDraft.FiniteResidualCertificates.H2Queries
