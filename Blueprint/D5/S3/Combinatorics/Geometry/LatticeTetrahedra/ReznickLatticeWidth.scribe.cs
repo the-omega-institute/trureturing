@@ -1,9 +1,9 @@
 using static StrataLint.Scribe.DefinitionDsl;
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Geometry;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Geometry.LatticeTetrahedra;
 
 internal sealed class ReznickLatticeWidthDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Geometry/ReznickLatticeWidth.";
+    private const string Prefix = "D5/S3/Combinatorics/Geometry/LatticeTetrahedra/ReznickLatticeWidth.";
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "ReznickLatticeWidth", H("Clean lattice tetrahedron counterexamples to minimum-width layer occupancy"), Blocks(
             Paragraph(Text("Reznick, Clean Lattice Tetrahedra, arXiv:math/0606227, Conjecture 17, asserts a width bound and occupancy of every intermediate layer in minimizing directions. We verify the actual exact barycentric and width arithmetic for two clean tetrahedra, including the stronger example that every minimizing direction has an empty layer. The general width bound, Minkowski and Pikhurko arguments, and exhaustive small-k replay remain in the written proof, not claimed native here.")),

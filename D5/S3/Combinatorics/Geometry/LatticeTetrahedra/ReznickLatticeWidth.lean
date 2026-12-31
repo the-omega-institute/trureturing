@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Geometry/ReznickLatticeWidth
+/- GID: D5/S3/Combinatorics/Geometry/LatticeTetrahedra/ReznickLatticeWidth
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Geometry/ReznickLatticeWidth
+   mirror-B: D5/B/S3/Combinatorics/Geometry/LatticeTetrahedra/ReznickLatticeWidth
    mirror-E: none(waiver:literal-clean-tetrahedral-lattice-witnesses)
    anchors: [mathlib/module/Mathlib.Data.Int.Basic]
    utility: none
@@ -11,7 +11,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
-namespace D5.S3.Combinatorics.Geometry.ReznickLatticeWidth
+namespace D5.S3.Combinatorics.Geometry.LatticeTetrahedra.ReznickLatticeWidth
 
 /-- Integer inequalities obtained from the literal barycentric coordinates of
     the tetrahedron (0,e1,e2,(a,b,n)). -/
@@ -213,4 +213,4 @@ theorem every_minimizer_gap43 (u v w : ℤ) (hnz : NonzeroDir u v w)
 #print axioms missing_plane17
 #print axioms missing_plane43
 #print axioms every_minimizer_gap43
-end D5.S3.Combinatorics.Geometry.ReznickLatticeWidth
+end D5.S3.Combinatorics.Geometry.LatticeTetrahedra.ReznickLatticeWidth
