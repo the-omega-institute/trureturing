@@ -20,7 +20,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Observer.Budget.EqualityQueryTargetBudget
 
-open D5.S3.Observer.Budget.EqualityQueryScheduleNormalForm (equalityReadout)
+open D5.S3.Observer.Budget.EqualityQueryScheduleNormalForm (equalityReadout scan scan_identifies_with_exact_depth)
 open D5.S3.ConceptDynamics.Experiment.PassiveAdaptiveTranscriptUpperBound
   (PassiveProtocol runPassiveProtocol)
 
@@ -89,26 +89,19 @@ private theorem fiber_size_bound {S R : Finset α} {f : α → β}
       Finset.card_le_card (fun x hx => mem_fiber.mpr ⟨hR hx, same x hx r hr⟩)
     _ ≤ largestFiber S f := Finset.le_sup (f := fun x => (fiber S f (f x)).card) (hR hr)
 
-private def fixed (qs : List α) : Protocol α :=
-  qs.foldr (fun q P => .query q (fun _ => P)) .stop
-
-private theorem fixed_readout (qs : List α) (x : α) :
-    observe (fixed qs) x = qs.map (fun q => (⟨q, equalityReadout q x⟩ : Σ _ : α, Bool)) := by
+/-- A scan ignores the last entry, so two states outside its queried prefix
+have the same transcript even if only one appears in the order. -/
+private theorem scan_miss (qs : List α) (r x : α) (hx : x ∉ qs) (hr : r ∉ qs) :
+    observe (scan (qs ++ [r])) x = observe (scan (qs ++ [r])) r := by
   induction qs with
   | nil => rfl
-  | cons q rest ih =>
-    simpa only [fixed, List.foldr_cons, observe, runPassiveProtocol, List.map_cons,
-      List.cons.injEq, true_and] using ih
-
-private theorem fixed_same (qs : List α) (x y : α) :
-    observe (fixed qs) x = observe (fixed qs) y ↔
-      ∀ q ∈ qs, equalityReadout q x = equalityReadout q y := by
-  rw [fixed_readout, fixed_readout, List.map_inj_left]
-  constructor
-  · intro h q hq
-    exact congrArg (fun a : Σ _ : α, Bool => a.2) (h q hq)
-  · intro h q hq
-    rw [h q hq]
+  | cons q qs ih =>
+    have hxq : x ≠ q := fun h => hx (List.mem_cons.mpr (Or.inl h))
+    have hrq : r ≠ q := fun h => hr (List.mem_cons.mpr (Or.inl h))
+    have tail := ih (fun h => hx (List.mem_cons_of_mem _ h))
+      (fun h => hr (List.mem_cons_of_mem _ h))
+    cases qs <;> simp [observe, scan, runPassiveProtocol, equalityReadout, hxq, hrq] at tail ⊢
+    exact tail
 
 /-- An adaptive equality-query budget suffices exactly when a fixed subset of
 centers of that budget suffices, and both are characterized by leaving a largest
@@ -137,18 +130,17 @@ theorem budget_iff (S : Finset α) (f : α → β) (k : ℕ) :
     have n := count x hx
     have d := hb x (sub hx)
     omega
-  have upper (hk : S.card - largestFiber S f ≤ k) :
-      ∃ Q ⊆ S, Q.card ≤ k ∧
-        ∀ x ∈ S, ∀ y ∈ S, (∀ q ∈ Q, equalityReadout q x = equalityReadout q y) →
-          f x = f y := by
-    obtain ⟨r, hr, hmax⟩ := Finset.exists_mem_eq_sup S hS (fun x => (fiber S f (f x)).card)
-    let R := fiber S f (f r)
-    let Q := S \ R
-    have subR : R ⊆ S := fun x hx => (mem_fiber.mp hx).1
-    have cardQ : Q.card = S.card - largestFiber S f := by
-      rw [Finset.card_sdiff_of_subset subR]
-      exact congrArg (fun n => S.card - n) hmax.symm
-    refine ⟨Q, Finset.sdiff_subset, cardQ ▸ hk, ?_⟩
+  obtain ⟨r, hr, hmax⟩ := Finset.exists_mem_eq_sup S hS (fun x => (fiber S f (f x)).card)
+  let R := fiber S f (f r)
+  let Q := S \ R
+  have subR : R ⊆ S := fun x hx => (mem_fiber.mp hx).1
+  have cardQ : Q.card = S.card - largestFiber S f := by
+    rw [Finset.card_sdiff_of_subset subR]
+    exact congrArg (fun n => S.card - n) hmax.symm
+  have hrR : r ∈ R := mem_fiber.mpr ⟨hr, rfl⟩
+  have upperFixed :
+      ∀ x ∈ S, ∀ y ∈ S, (∀ q ∈ Q, equalityReadout q x = equalityReadout q y) →
+        f x = f y := by
     intro x hx y hy agree
     by_cases he : x = y
     · exact congrArg f he
@@ -160,19 +152,55 @@ theorem budget_iff (S : Finset α) (f : α → β) (k : ℕ) :
       have hxR := hR x y hx (Ne.symm he) agree
       have hyR := hR y x hy he (fun q hq => (agree q hq).symm)
       exact (mem_fiber.mp hxR).2.trans (mem_fiber.mp hyR).2.symm
-  have toAdaptive (Q : Finset α) (hQ : Q.card ≤ k)
-      (h : ∀ x ∈ S, ∀ y ∈ S, (∀ q ∈ Q, equalityReadout q x = equalityReadout q y) →
-        f x = f y) :
+  have upperAdaptive (hk : S.card - largestFiber S f ≤ k) :
       ∃ P : Protocol α, (∀ x ∈ S, (observe P x).length ≤ k) ∧
         (∀ x ∈ S, ∀ y ∈ S, observe P x = observe P y → f x = f y) := by
-    refine ⟨fixed Q.toList, ?_, ?_⟩
-    · intro x _
-      rwa [fixed_readout, List.length_map, Finset.length_toList]
-    · intro x hx y hy he
-      exact h x hx y hy (fun q hq =>
-        (fixed_same Q.toList x y).mp he q (Finset.mem_toList.mpr hq))
-  exact ⟨⟨fun ⟨P,hb,hf⟩ => lower P hb hf,
-      fun hk => let ⟨Q,_,hQ,h⟩ := upper hk; toAdaptive Q hQ h⟩,
-    ⟨fun ⟨Q,_,hQ,h⟩ => let ⟨P,hb,hf⟩ := toAdaptive Q hQ h; lower P hb hf, upper⟩⟩
+    let order := Q.toList ++ [r]
+    have outside : r ∉ Q.toList := by simp [Q, hrR]
+    have distinct : order.Nodup := by
+      simpa [order, List.nodup_append] using
+        And.intro (Finset.nodup_toList Q) (show r ∉ Q by simpa using outside)
+    obtain ⟨ident, depth⟩ := scan_identifies_with_exact_depth order distinct
+    have represent (x : α) (hx : x ∈ S) :
+        ∃ z ∈ order, f x = f z ∧ observe (scan order) x = observe (scan order) z := by
+      by_cases hq : x ∈ Q
+      · exact ⟨x, List.mem_append_left _ (Finset.mem_toList.mpr hq), rfl, rfl⟩
+      · have hxR : x ∈ R := by
+          by_contra hn
+          exact hq (Finset.mem_sdiff.mpr ⟨hx, hn⟩)
+        exact ⟨r, by simp [order], (mem_fiber.mp hxR).2,
+          scan_miss Q.toList r x (by simpa using hq) outside⟩
+    refine ⟨scan order, ?_, ?_⟩
+    · intro x hx
+      obtain ⟨z, hz, _, he⟩ := represent x hx
+      rw [he, show observe (scan order) z = runPassiveProtocol equalityReadout (scan order) z
+        from rfl, depth z hz]
+      exact (min_le_right _ _).trans (by simpa [order, cardQ] using hk)
+    · intro x hx y hy same
+      obtain ⟨z, hz, fx, tx⟩ := represent x hx
+      obtain ⟨w, hw, fy, ty⟩ := represent y hy
+      have eq := ident z hz w hw (tx.symm.trans (same.trans ty))
+      exact fx.trans ((congrArg f eq).trans fy.symm)
+  have lowerFixed (T : Finset α) (sub : T ⊆ S) (cardT : T.card ≤ k)
+      (same : ∀ x ∈ S, ∀ y ∈ S, (∀ q ∈ T, equalityReadout q x = equalityReadout q y) →
+        f x = f y) : S.card - largestFiber S f ≤ k := by
+    let U := S \ T
+    have cardU : U.card = S.card - T.card := Finset.card_sdiff_of_subset sub
+    have cap : U.card ≤ largestFiber S f := by
+      by_cases ne : U.Nonempty
+      · refine fiber_size_bound Finset.sdiff_subset ne ?_
+        intro x hx y hy
+        obtain ⟨hxS, hxT⟩ := Finset.mem_sdiff.mp hx
+        obtain ⟨hyS, hyT⟩ := Finset.mem_sdiff.mp hy
+        apply same x hxS y hyS
+        intro q hq
+        have hxq : x ≠ q := fun e => hxT (e.symm ▸ hq)
+        have hyq : y ≠ q := fun e => hyT (e.symm ▸ hq)
+        simp [equalityReadout, hxq, hyq]
+      · simp [Finset.not_nonempty_iff_eq_empty.mp ne]
+    omega
+  exact ⟨⟨fun ⟨P, hb, hf⟩ => lower P hb hf, upperAdaptive⟩,
+    ⟨fun ⟨T, sub, cardT, same⟩ => lowerFixed T sub cardT same,
+      fun hk => ⟨Q, Finset.sdiff_subset, cardQ ▸ hk, upperFixed⟩⟩⟩
 
 end D5.S3.Observer.Budget.EqualityQueryTargetBudget
