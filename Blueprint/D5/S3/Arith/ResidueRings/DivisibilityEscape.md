@@ -64,7 +64,7 @@ $$\forall (p: \mathbb{N}), \forall (q: \mathbb{N}), \forall [NeZero\left(p\right
 
 *Commentary.*
 
-For coprime moduli, CRTinv takes a residue modulo p and a residue modulo q to the unique joint class. For each fixed second coordinate the cut splits p choices into one zero and p minus one nonzero choices. The two orders of a cross pair explain the factor of two. Omitting the residue allows different second coordinates within either part. The rate uses rational division, with zero at the one-state boundary. Subtractions of natural numbers stop at zero. For prime p the cut closes the window exactly at two. In the remaining fibers a further bundle must separate precisely the distinct nonzero choices, which for prime p are the units.
+For coprime moduli, CRTinv takes a residue modulo p and a residue modulo q to the unique joint class. For each fixed second coordinate the cut splits p choices into one zero and p minus one nonzero choices. The two orders of a cross pair explain the factor of two. Omitting the residue allows different second coordinates within either part. The rate uses rational division, with zero at the one-state boundary. Subtractions of natural numbers stop at zero. For prime p the cut closes the window exactly at two. The additional bundle may have a finite index type in any universe. In the remaining fibers it must separate precisely the distinct nonzero choices, which for prime p are the units.
 
 ## References
 

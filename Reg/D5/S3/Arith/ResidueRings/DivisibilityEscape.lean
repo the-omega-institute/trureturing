@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Arith.ResidueRings.DivisibilityEscape
 import Reg.Support.SingleDependentReadout
 
-/-! Variation of the support collision count and the residue-only multiplicity. -/
+/-! Variation of the support collision count and the residue-only collision count. -/
 
 namespace Reg.D5.S3.Arith.ResidueRings.DivisibilityEscape
 open _root_.D5.S3.Arith.ResidueRings.DivisibilityEscape
@@ -97,26 +97,28 @@ end Window
 
 namespace Refinement
 
+universe v
+
 abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ)
+  Reg.Support.SingleDependentReadout.signature ℕ (fun _ => ℕ) (fun _ => ℕ)
 
 def actual : Realization signature :=
-  realize signature (fun _ _ p => p - 1) (fun e => nomatch e)
+  realize signature (fun _ p q => q * p * (p - 1)) (fun e => nomatch e)
 
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(), 2, 3, ?_⟩
-  change (1 : ℕ) ≠ 2
+  refine ⟨2, 1, 3, ?_⟩
+  change (2 : ℕ) ≠ 6
   decide
 
 abbrev lawArena : DependentFamily.Arena where
   signature := signature
   Law R := ∀ {p q : ℕ} [NeZero p] [NeZero q] (h : p.Coprime q),
     let C := mixed p q
-    C.escapeNumerator (C.without true) = q * p * R.readout () () p ∧
+    C.escapeNumerator (C.without true) = R.readout () p q ∧
     C.escapeNumerator C.fullIndexSet = q * (p - 1) * (p - 2) ∧
     C.escapeRate C.fullIndexSet =
       ((q * (p - 1) * (p - 2) : ℕ) : ℚ) / ((p * q * (p * q - 1) : ℕ) : ℚ) ∧
@@ -124,43 +126,44 @@ abbrev lawArena : DependentFamily.Arena where
     C.uniqueCaptureCount true = 2 * q * (p - 1) ∧
     C.uniqueCaptureCount false = q * (q - 1) * ((p - 1) ^ 2 + 1) ∧
     (CatalogIrredundant C ↔ 1 < p ∧ 1 < q) ∧
-    ∀ B : PrimitiveBundle.{0, 0} (ZMod (p * q)),
+    ∀ B : PrimitiveBundle.{0, v} (ZMod (p * q)),
       ((C.escapePairs C.fullIndexSet).filter (fun z => B.agrees z.1 z.2)).card = 0 ↔
         ∀ (r : ZMod q) (a b : ZMod p), a ≠ 0 → b ≠ 0 →
           B.agrees ((ZMod.chineseRemainder h).symm (a, r))
             ((ZMod.chineseRemainder h).symm (b, r)) → a = b
 
-private theorem rejected_law : ¬ lawArena.Law rejected := by
+private theorem rejected_law : ¬ lawArena.{v}.Law rejected := by
   intro h
   have hf := (h (p := 2) (q := 1) (by decide)).1
-  have ht := (residue_refinement (p := 2) (q := 1) (by decide)).1
+  have ht := (residue_refinement.{v} (p := 2) (q := 1) (by decide)).1
   have contra := ht.symm.trans hf
-  change 1 * 2 * (2 - 1) = 1 * 2 * (0 : ℕ) at contra
+  change 1 * 2 * (2 - 1) = (0 : ℕ) at contra
   exact absurd contra (by decide)
 
-def source_registration : Registration lawArena (type_of% @residue_refinement) where
+def source_registration : Registration lawArena.{v} (type_of% @residue_refinement.{v}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@residue_refinement, rejected, rejected_law⟩
+  variation := ⟨@residue_refinement.{v}, rejected, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
-    lawArena.Law actual rejected rejected_law
+    lawArena.{v}.Law actual rejected rejected_law
   dependence := dependence
 
 def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@residue_refinement) (Realization signature) Unit Unit where
+    (@residue_refinement.{v}) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.Arith.ResidueRings.DivisibilityEscape.Refinement.unit
   realizationName :=
     `Reg.D5.S3.Arith.ResidueRings.DivisibilityEscape.Refinement.source_registration
   realizationSource := none
   generated := false
-  arena := .source ⟨lawArena⟩
-  objectArena := .source ⟨lawArena⟩
+  arena := .source ⟨lawArena.{v}⟩
+  objectArena := .source ⟨lawArena.{v}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source lawArena ⟨source_registration⟩
+  realization := .source lawArena.{v} ⟨source_registration.{v}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ p => p - 1) (fun e => nomatch e))
+  readout := some (realize signature (fun _ p q => q * p * (p - 1))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -168,10 +171,10 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   sourceSelection := some {
     owner := `D5.S3.Arith.ResidueRings.DivisibilityEscape
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

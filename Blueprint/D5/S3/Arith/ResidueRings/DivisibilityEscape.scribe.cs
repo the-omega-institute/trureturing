@@ -86,12 +86,14 @@ internal sealed class DivisibilityEscapeDocument : IScribeDocumentDefinition
         var before = Eqn(Call("escapeNumerator", C, Call("without", C, V("true"))),
             Mul(Mul(Q, A), Pred(A)));
         var after = Mul(Mul(Q, Pred(A)), P(Seq(A, Minus, D(2))));
-        var rate = Eqn(Call("escapeRate", C, Full(C)), new Formula.Fraction(after, Mul(M, Pred(M))));
+        var rate = Eqn(Call("escapeRate", C, Full(C)),
+            new Formula.Fraction(after, Mul(M, Pred(M))));
         var closed = Equiv(Eqn(Escape(C), D(0)), AtMostTwo);
         Formula Gain(string b) => Call("uniqueCaptureCount", C, V(b));
         var cut = Eqn(Gain("true"), Mul(Mul(D(2), Q), Pred(A)));
         var residue = Eqn(Gain("false"), Mul(Mul(Q, Pred(Q)), Factor));
-        var essential = Equiv(Call("CatalogIrredundant", C), Both(Seq(D(1), Lt, A), Seq(D(1), Lt, Q)));
+        var essential = Equiv(Call("CatalogIrredundant", C),
+            Both(Seq(D(1), Lt, A), Seq(D(1), Lt, Q)));
         return Moduli(If(Call("Coprime", A, Q), Both(before, Both(Eqn(Escape(C), after),
             Both(rate, Both(closed, Both(cut, Both(residue, Both(essential, Completion())))))))));
     }
@@ -103,20 +105,43 @@ internal sealed class DivisibilityEscapeDocument : IScribeDocumentDefinition
             Blocks(Paragraph(Text(prose))), role);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Divisibility detects the zero coordinate in each Chinese remainder factor. Counting the other choices gives exact ordered collision counts.",
+        "Divisibility detects the zero coordinate in each Chinese remainder factor. "
+        + "Counting the other choices gives exact ordered collision counts.",
         H("How much of a residue does divisibility reveal?"), Blocks(
-            Paragraph(Text("Two distinct residues escape together if every selected observation agrees on them. Counting both orders lets us square each fiber size and then remove one diagonal pair per residue.")),
+            Paragraph(Text("Two distinct residues escape together if every selected observation "
+                + "agrees on them. Counting both orders lets us square each fiber size and then "
+                + "remove one diagonal pair per residue.")),
             Item("arena", "One period",
-                All("n", Nat, Positive(V("n"), Eqn(Call("arena", V("n")), Call("ofFintype", Z(V("n")))))),
-                "The arena contains every residue class once. Its canonical representative lies between zero and the modulus minus one."),
+                All("n", Nat, Positive(V("n"),
+                    Eqn(Call("arena", V("n")), Call("ofFintype", Z(V("n")))))),
+                "The arena contains every residue class once. Its canonical representative "
+                + "lies between zero and the modulus minus one."),
             Item("window", "One cut per factor", Window(),
-                "The indices are exactly the members of S. Each observation tests divisibility of the representative by its index. This is equivalent to vanishing of its image modulo that factor."),
+                "The indices are exactly the members of S. Each observation tests divisibility "
+                + "of the representative by its index. This is equivalent to vanishing of its "
+                + "image modulo that factor."),
             Item("window_escape", "The nonzero support and its fibers", SupportLaw(),
-                "The factors in S are pairwise coprime. By the Chinese remainder theorem a support D fixes zero outside D and permits all nonzero residues inside D. Summing the squared sizes over all subsets expands the product. Each factor contributes at least its own size, with strict increase exactly above two. Thus a squarefree prime window closes precisely when every prime is two. The empty product gives one state and no escaping pair.",
+                "The factors in S are pairwise coprime. By the Chinese remainder theorem "
+                + "a support D fixes zero outside D and permits all nonzero residues inside D. "
+                + "Summing the squared sizes over all subsets expands the product. Each factor "
+                + "contributes at least its own size, with strict increase exactly above two. "
+                + "Thus a squarefree prime window closes precisely when every prime is two. "
+                + "The empty product gives one state and no escaping pair.",
                 DescribeRole.Theorem),
             Item("mixed", "A residue and a divisibility test", Mixed(),
-                "The two indices are false and true. The first gives the full residue modulo q and the second tests divisibility by p. Their kernels make sense even before assuming coprimality."),
+                "The two indices are false and true. The first gives the full residue modulo q "
+                + "and the second tests divisibility by p. Their kernels make sense even "
+                + "before assuming coprimality."),
             Item("residue_refinement", "Exact gains and the last unresolved pairs", Refinement(),
-                "For coprime moduli, CRTinv takes a residue modulo p and a residue modulo q to the unique joint class. For each fixed second coordinate the cut splits p choices into one zero and p minus one nonzero choices. The two orders of a cross pair explain the factor of two. Omitting the residue allows different second coordinates within either part. The rate uses rational division, with zero at the one-state boundary. Subtractions of natural numbers stop at zero. For prime p the cut closes the window exactly at two. In the remaining fibers a further bundle must separate precisely the distinct nonzero choices, which for prime p are the units.",
+                "For coprime moduli, CRTinv takes a residue modulo p and a residue modulo q "
+                + "to the unique joint class. For each fixed second coordinate the cut splits "
+                + "p choices into one zero and p minus one nonzero choices. The two orders of "
+                + "a cross pair explain the factor of two. Omitting the residue allows "
+                + "different second coordinates within either part. The rate uses rational "
+                + "division, with zero at the one-state boundary. Subtractions of natural "
+                + "numbers stop at zero. For prime p the cut closes the window exactly at two. "
+                + "The additional bundle may have a finite index type in any universe. "
+                + "In the remaining fibers it must separate precisely the distinct nonzero "
+                + "choices, which for prime p are the units.",
                 DescribeRole.Theorem))));
 }

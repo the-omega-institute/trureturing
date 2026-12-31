@@ -220,6 +220,8 @@ private theorem arithmetic (a b c u v : ℕ)
     ring
   omega
 
+universe v
+
 /-- Exact counts for both deletions and a criterion for a further bundle
 to separate all the pairs surviving the two observations. -/
 theorem residue_refinement (h : p.Coprime q) :
@@ -232,7 +234,7 @@ theorem residue_refinement (h : p.Coprime q) :
     C.uniqueCaptureCount true = 2 * q * (p - 1) ∧
     C.uniqueCaptureCount false = q * (q - 1) * ((p - 1) ^ 2 + 1) ∧
     (CatalogIrredundant C ↔ 1 < p ∧ 1 < q) ∧
-    ∀ B : PrimitiveBundle.{0, 0} (ZMod (p * q)),
+    ∀ B : PrimitiveBundle.{0, v} (ZMod (p * q)),
       ((C.escapePairs C.fullIndexSet).filter (fun z => B.agrees z.1 z.2)).card = 0 ↔
         ∀ (r : ZMod q) (a b : ZMod p), a ≠ 0 → b ≠ 0 →
           B.agrees ((ZMod.chineseRemainder h).symm (a, r))
@@ -370,7 +372,7 @@ example (S : Finset ℕ) (hp : ∀ p ∈ S, Nat.Prime p) :
 
 example (hp : Nat.Prime p) (h : p.Coprime q) :
     (mixed p q).escapeNumerator (mixed p q).fullIndexSet = 0 ↔ p = 2 :=
-  (residue_refinement h).2.2.2.1.trans
+  (residue_refinement.{0} h).2.2.2.1.trans
     ⟨fun le => le.antisymm hp.two_le, fun eq => eq.le⟩
 
 example :
@@ -382,12 +384,12 @@ example :
 
 example : (mixed 2 1).escapeNumerator (mixed 2 1).fullIndexSet = 0 ∧
     ¬ CatalogIrredundant (mixed 2 1) := by
-  obtain ⟨_, _, _, h, _, _, k, _⟩ := residue_refinement (p := 2) (q := 1) (by decide)
+  obtain ⟨_, _, _, h, _, _, k, _⟩ := residue_refinement.{0} (p := 2) (q := 1) (by decide)
   exact ⟨h.mpr le_rfl, fun h' => (lt_irrefl 1) (k.mp h').2⟩
 
 example : (mixed 3 2).escapeNumerator (mixed 3 2).fullIndexSet = 4 ∧
     CatalogIrredundant (mixed 3 2) := by
-  obtain ⟨_, h, _, _, _, _, k, _⟩ := residue_refinement (p := 3) (q := 2) (by decide)
+  obtain ⟨_, h, _, _, _, _, k, _⟩ := residue_refinement.{1} (p := 3) (q := 2) (by decide)
   exact ⟨h, k.mpr (by decide)⟩
 
 #print axioms window_escape
