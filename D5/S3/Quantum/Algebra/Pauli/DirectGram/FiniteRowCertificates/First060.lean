@@ -8,11 +8,6 @@
 
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch000
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch001
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch002
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch003
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch004
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch005
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First060.ColumnBatches.Batch006
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First060.CachedPart02
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart09
 

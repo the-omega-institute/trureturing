@@ -3,945 +3,167 @@
    mirror-B: none(waiver:Internal exact coefficient proofs consumed by Consumer.degree_two_quantitative; exposition is in Consumer.)
    mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/First064/ColumnBatches/Batch001.coefficient_2272_1717
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/First064/ColumnBatches/Batch001.coefficient_2274_1067
    digest: Exact coefficient proofs for the unchanged complex four-qubit degree-two moment bound, grouped to reuse compiler inputs. -/
 
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.CachedQueries
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.First066.Shared
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart01
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart07
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart04
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart06
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.MapsAndSupport064
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart09
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart05
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart08
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart03
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart04
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart05
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart06
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart07
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart08
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart09
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.MapsAndSupport064
 
 namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
 
-theorem coefficient_2272_1717 :
-    rowColumnCheck integerGrams directData pair2272 1717 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1717
-    1717 pair_query1717.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1717
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1717
-      64 64 34 34 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1717.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1717
-        2272 1717 0 0 64 34 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1717
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4322 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 34 34 64
-        54 3 12 6 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4322 ordered_query2342
-        First066Data.first066_mixed_map054 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0222 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_1067 :
+    rowColumnCheck integerGrams directData pair2274 1067 = true :=
+  row_decoded_column integerGrams directData pair2274 pair1067 1067 pair_query1067.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair1067 23865452385123749400000000000 0 4 ((-33059566747044684903782451726) +
+    ((-7489015030229652671218965498) + ((-23712106366495503676889808639) + ((-23712106366495503676889808639) + (-7489015030229652671218965498))))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair1067 64 66 18 32 (-33059566747044684903782451726) (-7489015030229652671218965498) (-23712106366495503676889808639) (-23712106366495503676889808639) (-7489015030229652671218965498) pair_query2274.permutations
+    pair_query1067.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair1067 2274 1067 34 1 19 12 20 (-1) (-1) (-33059566747044684903782451726) (-33059566747044684903782451726) _ _ IntegerQuarticData.holo1
+    pair_query2274 pair_query1067 holo_map034 holo_dim1 holo_nums1 entry_holo1_0392 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 18 32 66 152 2 14 7 28 1 1 (-7489015030229652671218965498)
+    (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4306 ordered_query2210 First066Data.first066_mixed_map152 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0399 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 32 18 66 186 3 12 5 18 (-1) (-1) (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4320 ordered_query1272
+    First066Data.first066_mixed_map186 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3 entry_mixed3_0221 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 18 32 64 186 3 13 6 18 (-1) (-1)
+    (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4440 ordered_query2208 First066Data.first066_mixed_map186 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
+    entry_mixed3_0240 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 32 18 64 152 2 16 5 28 1 1 (-7489015030229652671218965498) (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4454
+    ordered_query1270 First066Data.first066_mixed_map152 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0453 (by decide +kernel) )) scalar065_12)
 
-theorem coefficient_2272_1750 :
-    rowColumnCheck integerGrams directData pair2272 1750 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1750
-    1750 pair_query1750.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1750
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1750
-      64 64 35 35 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1750.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1750
-        2272 1750 0 0 64 35 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1750
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4323 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 35 35 64
-        118 3 12 6 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4323 ordered_query2409
-        First066Data.first066_mixed_map118 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0222 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_1116 :
+    rowColumnCheck integerGrams directData pair2274 1116 = true :=
+  row_decoded_column integerGrams directData pair2274 pair1116 1116 pair_query1116.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair1116 23865452385123749400000000000 0 4 ((-33059566747044684903782451726) +
+    ((-7489015030229652671218965498) + ((-23712106366495503676889808639) + ((-23712106366495503676889808639) + (-7489015030229652671218965498))))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair1116 64 66 19 33 (-33059566747044684903782451726) (-7489015030229652671218965498) (-23712106366495503676889808639) (-23712106366495503676889808639) (-7489015030229652671218965498) pair_query2274.permutations
+    pair_query1116.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair1116 2274 1116 34 1 19 13 20 (-1) (-1) (-33059566747044684903782451726) (-33059566747044684903782451726) _ _ IntegerQuarticData.holo1
+    pair_query2274 pair_query1116 holo_map034 holo_dim1 holo_nums1 entry_holo1_0393 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 19 33 66 144 2 14 7 28 1 1 (-7489015030229652671218965498)
+    (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4307 ordered_query2277 First066Data.first066_mixed_map144 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0399 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 33 19 66 178 3 12 5 18 (-1) (-1) (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4321 ordered_query1339
+    First066Data.first066_mixed_map178 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3 entry_mixed3_0221 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 19 33 64 178 3 13 6 18 (-1) (-1)
+    (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4441 ordered_query2275 First066Data.first066_mixed_map178 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
+    entry_mixed3_0240 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 33 19 64 144 2 16 5 28 1 1 (-7489015030229652671218965498) (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4455
+    ordered_query1337 First066Data.first066_mixed_map144 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0453 (by decide +kernel) )) scalar065_12)
 
-theorem coefficient_2272_1782 :
-    rowColumnCheck integerGrams directData pair2272 1782 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1782
-    1782 pair_query1782.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1782
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1782
-      64 64 36 36 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1782.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1782
-        2272 1782 0 0 64 36 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1782
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4324 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 36 36 64
-        114 3 12 6 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4324 ordered_query2476
-        First066Data.first066_mixed_map114 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0222 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_1164 :
+    rowColumnCheck integerGrams directData pair2274 1164 = true :=
+  row_decoded_column integerGrams directData pair2274 pair1164 1164 pair_query1164.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair1164 23865452385123749400000000000 0 4 ((-33059566747044684903782451726) +
+    ((-7489015030229652671218965498) + ((-23712106366495503676889808639) + ((-23712106366495503676889808639) + (-7489015030229652671218965498))))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair1164 64 66 20 34 (-33059566747044684903782451726) (-7489015030229652671218965498) (-23712106366495503676889808639) (-23712106366495503676889808639) (-7489015030229652671218965498) pair_query2274.permutations
+    pair_query1164.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair1164 2274 1164 34 1 19 14 20 (-1) (-1) (-33059566747044684903782451726) (-33059566747044684903782451726) _ _ IntegerQuarticData.holo1
+    pair_query2274 pair_query1164 holo_map034 holo_dim1 holo_nums1 entry_holo1_0394 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 20 34 66 20 2 14 7 28 1 1 (-7489015030229652671218965498)
+    (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4308 ordered_query2344 First066Data.first066_mixed_map020 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0399 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 34 20 66 54 3 12 5 18 (-1) (-1) (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4322 ordered_query1406
+    First066Data.first066_mixed_map054 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3 entry_mixed3_0221 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 20 34 64 54 3 13 6 18 (-1) (-1)
+    (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4442 ordered_query2342 First066Data.first066_mixed_map054 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
+    entry_mixed3_0240 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 34 20 64 20 2 16 5 28 1 1 (-7489015030229652671218965498) (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4456
+    ordered_query1404 First066Data.first066_mixed_map020 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0453 (by decide +kernel) )) scalar065_12)
 
-theorem coefficient_2272_1813 :
-    rowColumnCheck integerGrams directData pair2272 1813 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1813
-    1813 pair_query1813.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1813
-    23865452385123749400000000000 0 (-1)
-    (4303256926187669454648550998 + 19562195458936079945351449002)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1813
-      64 64 37 37 4303256926187669454648550998
-      19562195458936079945351449002
-      pair_query2272.permutations pair_query1813.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1813
-        2272 1813 0 0 64 37 67
-        1 1 4303256926187669454648550998 4303256926187669454648550998
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1813
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4325 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 37 37 64
-        19 2 25 20 28
-        (-1) (-1) 19562195458936079945351449002 19562195458936079945351449002 IntegerQuarticData.mixed2
-        ordered_query4325 ordered_query2543
-        First066Data.first066_mixed_map019 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0720 (by decide +kernel))
-  · exact scalar065_03
+theorem coefficient_2274_1211 :
+    rowColumnCheck integerGrams directData pair2274 1211 = true :=
+  row_decoded_column integerGrams directData pair2274 pair1211 1211 pair_query1211.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair1211 23865452385123749400000000000 0 4 ((-33059566747044684903782451726) +
+    ((-7489015030229652671218965498) + ((-23712106366495503676889808639) + ((-23712106366495503676889808639) + (-7489015030229652671218965498))))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair1211 64 66 21 35 (-33059566747044684903782451726) (-7489015030229652671218965498) (-23712106366495503676889808639) (-23712106366495503676889808639) (-7489015030229652671218965498) pair_query2274.permutations
+    pair_query1211.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair1211 2274 1211 34 1 19 15 20 (-1) (-1) (-33059566747044684903782451726) (-33059566747044684903782451726) _ _ IntegerQuarticData.holo1
+    pair_query2274 pair_query1211 holo_map034 holo_dim1 holo_nums1 entry_holo1_0395 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 21 35 66 84 2 14 7 28 1 1 (-7489015030229652671218965498)
+    (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4309 ordered_query2411 First066Data.first066_mixed_map084 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0399 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 35 21 66 118 3 12 5 18 (-1) (-1) (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4323 ordered_query1473
+    First066Data.first066_mixed_map118 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3 entry_mixed3_0221 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 21 35 64 118 3 13 6 18 (-1) (-1)
+    (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4443 ordered_query2409 First066Data.first066_mixed_map118 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
+    entry_mixed3_0240 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 35 21 64 84 2 16 5 28 1 1 (-7489015030229652671218965498) (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4457
+    ordered_query1471 First066Data.first066_mixed_map084 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0453 (by decide +kernel) )) scalar065_12)
 
-theorem coefficient_2272_1843 :
-    rowColumnCheck integerGrams directData pair2272 1843 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1843
-    1843 pair_query1843.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1843
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1843
-      64 64 38 38 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1843.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1843
-        2272 1843 0 0 64 38 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1843
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4326 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 38 38 64
-        27 3 17 14 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4326 ordered_query2610
-        mixed_map027 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_1257 :
+    rowColumnCheck integerGrams directData pair2274 1257 = true :=
+  row_decoded_column integerGrams directData pair2274 pair1257 1257 pair_query1257.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair1257 23865452385123749400000000000 0 4 ((-33059566747044684903782451726) +
+    ((-7489015030229652671218965498) + ((-23712106366495503676889808639) + ((-23712106366495503676889808639) + (-7489015030229652671218965498))))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair1257 64 66 22 36 (-33059566747044684903782451726) (-7489015030229652671218965498) (-23712106366495503676889808639) (-23712106366495503676889808639) (-7489015030229652671218965498) pair_query2274.permutations
+    pair_query1257.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair1257 2274 1257 34 1 19 16 20 (-1) (-1) (-33059566747044684903782451726) (-33059566747044684903782451726) _ _ IntegerQuarticData.holo1
+    pair_query2274 pair_query1257 holo_map034 holo_dim1 holo_nums1 entry_holo1_0396 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 22 36 66 80 2 14 7 28 1 1 (-7489015030229652671218965498)
+    (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4310 ordered_query2478 First066Data.first066_mixed_map080 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0399 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 36 22 66 114 3 12 5 18 (-1) (-1) (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4324 ordered_query1540
+    First066Data.first066_mixed_map114 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3 entry_mixed3_0221 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 22 36 64 114 3 13 6 18 (-1) (-1)
+    (-23712106366495503676889808639) (-23712106366495503676889808639) IntegerQuarticData.mixed3 ordered_query4444 ordered_query2476 First066Data.first066_mixed_map114 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
+    entry_mixed3_0240 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 36 22 64 80 2 16 5 28 1 1 (-7489015030229652671218965498) (-7489015030229652671218965498) IntegerQuarticData.mixed2 ordered_query4458
+    ordered_query1538 First066Data.first066_mixed_map080 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0453 (by decide +kernel) )) scalar065_12)
 
-theorem coefficient_2272_1872 :
-    rowColumnCheck integerGrams directData pair2272 1872 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1872
-    1872 pair_query1872.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1872
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1872
-      64 64 39 39 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1872.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1872
-        2272 1872 0 0 64 39 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1872
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4327 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 39 39 64
-        155 3 17 14 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4327 ordered_query2677
-        mixed_map155 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_1821 :
+    rowColumnCheck integerGrams directData pair2274 1821 = true :=
+  row_decoded_column integerGrams directData pair2274 pair1821 1821 pair_query1821.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair1821 23865452385123749400000000000 0 0 (0 + (0 + (0 + (0 + 0)))) rfl
+    (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData pair2274 pair1821 64 66 37 45 0 0 0 0 0 pair_query2274.permutations pair_query1821.permutations (row_hnum_of_cached_queries integerGrams directData
+    pair2274 pair1821 2274 1821 34 1 19 7 20 (-1) 1 0 0 _ _ IntegerQuarticData.holo1 pair_query2274 pair_query1821 holo_map034 holo_dim1 holo_nums1 entry_holo1_0387 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData
+    64 37 45 66 19 2 25 22 28 (-1) (-1) 0 0 IntegerQuarticData.mixed2 ordered_query4325 ordered_query3081 First066Data.first066_mixed_map019 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0722
+    (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 45 37 66 49 2 27 20 28 1 (-1) 0 0 IntegerQuarticData.mixed2 ordered_query4333 ordered_query2545 First066Data.first066_mixed_map049
+    First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0776 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 37 45 64 49 2 25 22 28 (-1) 1 0 0 IntegerQuarticData.mixed2
+    ordered_query4459 ordered_query3079 First066Data.first066_mixed_map049 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0722 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 45
+    37 64 19 2 27 20 28 (-1) (-1) 0 0 IntegerQuarticData.mixed2 ordered_query4467 ordered_query2543 First066Data.first066_mixed_map019 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0776 (by decide +kernel)
+    )) scalar065_10)
 
-theorem coefficient_2272_1900 :
-    rowColumnCheck integerGrams directData pair2272 1900 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1900
-    1900 pair_query1900.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1900
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1900
-      64 64 40 40 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1900.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1900
-        2272 1900 0 0 64 40 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1900
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4328 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 40 40 64
-        147 3 17 14 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4328 ordered_query2744
-        mixed_map147 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_2004 :
+    rowColumnCheck integerGrams directData pair2274 2004 = true :=
+  row_decoded_column integerGrams directData pair2274 pair2004 2004 pair_query2004.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair2004 23865452385123749400000000000 0 (-4) (75804034982608113227010054090 +
+    (22449492619752578117457614895 + ((-12620605340809135930962641940) + ((-12620605340809135930962641940) + 22449492619752578117457614895)))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair2004 64 66 44 46 75804034982608113227010054090 22449492619752578117457614895 (-12620605340809135930962641940) (-12620605340809135930962641940) 22449492619752578117457614895 pair_query2274.permutations
+    pair_query2004.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair2004 2274 2004 34 1 19 17 20 (-1) (-1) 75804034982608113227010054090 75804034982608113227010054090 _ _ IntegerQuarticData.holo1 pair_query2274
+    pair_query2004 holo_map034 holo_dim1 holo_nums1 entry_holo1_0397 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 44 46 66 17 1 37 29 40 (-1) (-1) 22449492619752578117457614895 22449492619752578117457614895
+    IntegerQuarticData.mixed1 ordered_query4332 ordered_query3148 First066Data.first066_mixed_map017 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_1509 (by decide +kernel) ) (row_knum_of_cached_queries
+    integerGrams directData 64 46 44 66 51 2 26 22 28 1 1 (-12620605340809135930962641940) (-12620605340809135930962641940) IntegerQuarticData.mixed2 ordered_query4334 ordered_query3014 First066Data.first066_mixed_map051
+    First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0750 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 44 46 64 51 2 27 23 28 1 1 (-12620605340809135930962641940)
+    (-12620605340809135930962641940) IntegerQuarticData.mixed2 ordered_query4466 ordered_query3146 First066Data.first066_mixed_map051 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0779 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 66 46 44 64 17 1 39 27 40 (-1) (-1) 22449492619752578117457614895 22449492619752578117457614895 IntegerQuarticData.mixed1 ordered_query4468 ordered_query3012
+    First066Data.first066_mixed_map017 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_1587 (by decide +kernel) )) scalar065_13)
 
-theorem coefficient_2272_1927 :
-    rowColumnCheck integerGrams directData pair2272 1927 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1927
-    1927 pair_query1927.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1927
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1927
-      64 64 41 41 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1927.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1927
-        2272 1927 0 0 64 41 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1927
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4329 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 41 41 64
-        23 3 17 14 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4329 ordered_query2811
-        mixed_map023 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_2076 :
+    rowColumnCheck integerGrams directData pair2274 2076 = true :=
+  row_decoded_column integerGrams directData pair2274 pair2076 2076 pair_query2076.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair2076 23865452385123749400000000000 0 0 (0 + (0 + (0 + (0 + 0)))) rfl
+    (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData pair2274 pair2076 64 66 47 55 0 0 0 0 0 pair_query2274.permutations pair_query2076.permutations (row_hnum_of_cached_queries integerGrams directData
+    pair2274 pair2076 2274 2076 34 1 19 8 20 (-1) 1 0 0 _ _ IntegerQuarticData.holo1 pair_query2274 pair_query2076 holo_map034 holo_dim1 holo_nums1 entry_holo1_0388 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData
+    64 47 55 66 3 2 25 22 28 1 1 0 0 IntegerQuarticData.mixed2 ordered_query4335 ordered_query3751 First066Data.first066_mixed_map003 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0722 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 55 47 66 33 2 27 20 28 (-1) 1 0 0 IntegerQuarticData.mixed2 ordered_query4343 ordered_query3215 First066Data.first066_mixed_map033 First066Data.first066_mixed_dim2
+    First066Data.first066_mixed_nums2 entry_mixed2_0776 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 47 55 64 33 2 25 22 28 1 (-1) 0 0 IntegerQuarticData.mixed2 ordered_query4469 ordered_query3749
+    First066Data.first066_mixed_map033 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0722 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 55 47 64 3 2 27 20 28 1 1 0 0
+    IntegerQuarticData.mixed2 ordered_query4477 ordered_query3213 First066Data.first066_mixed_map003 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0776 (by decide +kernel) )) scalar065_10)
 
-theorem coefficient_2272_1953 :
-    rowColumnCheck integerGrams directData pair2272 1953 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1953
-    1953 pair_query1953.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1953
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1953
-      64 64 42 42 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1953.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1953
-        2272 1953 0 0 64 42 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1953
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4330 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 42 42 64
-        87 3 17 14 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4330 ordered_query2878
-        mixed_map087 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_2189 :
+    rowColumnCheck integerGrams directData pair2274 2189 = true :=
+  row_decoded_column integerGrams directData pair2274 pair2189 2189 pair_query2189.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair2189 23865452385123749400000000000 0 (-4) (75804034982608113227010054090 +
+    (22449492619752578117457614895 + ((-12620605340809135930962641940) + ((-12620605340809135930962641940) + 22449492619752578117457614895)))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData
+    pair2274 pair2189 64 66 54 56 75804034982608113227010054090 22449492619752578117457614895 (-12620605340809135930962641940) (-12620605340809135930962641940) 22449492619752578117457614895 pair_query2274.permutations
+    pair_query2189.permutations (row_hnum_of_cached_queries integerGrams directData pair2274 pair2189 2274 2189 34 1 19 18 20 (-1) (-1) 75804034982608113227010054090 75804034982608113227010054090 _ _ IntegerQuarticData.holo1 pair_query2274
+    pair_query2189 holo_map034 holo_dim1 holo_nums1 entry_holo1_0398 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 54 56 66 1 1 37 29 40 1 1 22449492619752578117457614895 22449492619752578117457614895
+    IntegerQuarticData.mixed1 ordered_query4342 ordered_query3818 First066Data.first066_mixed_map001 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_1509 (by decide +kernel) ) (row_knum_of_cached_queries
+    integerGrams directData 64 56 54 66 35 2 26 22 28 (-1) (-1) (-12620605340809135930962641940) (-12620605340809135930962641940) IntegerQuarticData.mixed2 ordered_query4344 ordered_query3684 First066Data.first066_mixed_map035
+    First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0750 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 54 56 64 35 2 27 23 28 (-1) (-1) (-12620605340809135930962641940)
+    (-12620605340809135930962641940) IntegerQuarticData.mixed2 ordered_query4476 ordered_query3816 First066Data.first066_mixed_map035 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2 entry_mixed2_0779 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 66 56 54 64 1 1 39 27 40 1 1 22449492619752578117457614895 22449492619752578117457614895 IntegerQuarticData.mixed1 ordered_query4478 ordered_query3682
+    First066Data.first066_mixed_map001 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_1587 (by decide +kernel) )) scalar065_13)
 
-theorem coefficient_2272_1978 :
-    rowColumnCheck integerGrams directData pair2272 1978 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair1978
-    1978 pair_query1978.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair1978
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair1978
-      64 64 43 43 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query1978.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair1978
-        2272 1978 0 0 64 43 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query1978
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4331 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 43 43 64
-        83 3 17 14 18
-        (-1) (-1) 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4331 ordered_query2945
-        mixed_map083 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
+theorem coefficient_2274_2231 :
+    rowColumnCheck integerGrams directData pair2274 2231 = true :=
+  row_decoded_column integerGrams directData pair2274 pair2231 2231 pair_query2231.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair2231 23865452385123749400000000000 0 0 (0 + (0 + (0 + (0 + 0)))) rfl
+    (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData pair2274 pair2231 64 66 57 65 0 0 0 0 0 pair_query2274.permutations pair_query2231.permutations (row_hnum_of_cached_queries integerGrams directData
+    pair2274 pair2231 2274 2231 34 1 19 9 20 (-1) 1 0 0 _ _ IntegerQuarticData.holo1 pair_query2274 pair_query2231 holo_map034 holo_dim1 holo_nums1 entry_holo1_0389 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData
+    64 57 65 66 2 1 19 29 40 1 1 0 0 IntegerQuarticData.mixed1 ordered_query4345 ordered_query4421 First066Data.first066_mixed_map002 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_0789 (by decide +kernel) )
+    (row_knum_of_cached_queries integerGrams directData 64 65 57 66 32 1 39 9 40 (-1) 1 0 0 IntegerQuarticData.mixed1 ordered_query4353 ordered_query3885 First066Data.first066_mixed_map032 First066Data.first066_mixed_dim1
+    First066Data.first066_mixed_nums1 entry_mixed1_1569 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 57 65 64 32 1 19 29 40 1 (-1) 0 0 IntegerQuarticData.mixed1 ordered_query4479 ordered_query4419
+    First066Data.first066_mixed_map032 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_0789 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 65 57 64 2 1 39 9 40 1 1 0 0
+    IntegerQuarticData.mixed1 ordered_query4487 ordered_query3883 First066Data.first066_mixed_map002 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_1569 (by decide +kernel) )) scalar065_10)
 
-theorem coefficient_2272_2002 :
-    rowColumnCheck integerGrams directData pair2272 2002 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2002
-    2002 pair_query2002.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2002
-    23865452385123749400000000000 0 (-1)
-    (82559150183102409725700246840 + (-58693697797978660325700246840))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2002
-      64 64 44 44 82559150183102409725700246840
-      (-58693697797978660325700246840)
-      pair_query2272.permutations pair_query2002.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2002
-        2272 2002 0 0 64 44 67
-        1 1 82559150183102409725700246840 82559150183102409725700246840
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2002
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4332 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 44 44 64
-        17 1 37 27 40
-        (-1) (-1) (-58693697797978660325700246840) (-58693697797978660325700246840) IntegerQuarticData.mixed1
-        ordered_query4332 ordered_query3012
-        First066Data.first066_mixed_map017 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1
-        entry_mixed1_1507 (by decide +kernel))
-  · exact scalar065_08
-
-theorem coefficient_2272_2025 :
-    rowColumnCheck integerGrams directData pair2272 2025 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2025
-    2025 pair_query2025.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2025
-    23865452385123749400000000000 0 1
-    (39197107181384291342738126592 + (-63062559566508040742738126592))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2025
-      64 64 45 45 39197107181384291342738126592
-      (-63062559566508040742738126592)
-      pair_query2272.permutations pair_query2025.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2025
-        2272 2025 0 0 64 45 67
-        1 1 39197107181384291342738126592 39197107181384291342738126592
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2025
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4333 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 45 45 64
-        49 2 27 22 28
-        1 1 (-63062559566508040742738126592) (-63062559566508040742738126592) IntegerQuarticData.mixed2
-        ordered_query4333 ordered_query3079
-        First066Data.first066_mixed_map049 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0778 (by decide +kernel))
-  · exact scalar065_07
-
-theorem coefficient_2272_2047 :
-    rowColumnCheck integerGrams directData pair2272 2047 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2047
-    2047 pair_query2047.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2047
-    23865452385123749400000000000 0 1
-    (39197107181384291342738126592 + (-63062559566508040742738126592))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2047
-      64 64 46 46 39197107181384291342738126592
-      (-63062559566508040742738126592)
-      pair_query2272.permutations pair_query2047.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2047
-        2272 2047 0 0 64 46 67
-        1 1 39197107181384291342738126592 39197107181384291342738126592
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2047
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4334 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 46 46 64
-        51 2 26 23 28
-        1 1 (-63062559566508040742738126592) (-63062559566508040742738126592) IntegerQuarticData.mixed2
-        ordered_query4334 ordered_query3146
-        First066Data.first066_mixed_map051 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0751 (by decide +kernel))
-  · exact scalar065_07
-
-theorem coefficient_2272_2068 :
-    rowColumnCheck integerGrams directData pair2272 2068 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2068
-    2068 pair_query2068.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2068
-    23865452385123749400000000000 0 (-1)
-    (4303256926187669454648550998 + 19562195458936079945351449002)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2068
-      64 64 47 47 4303256926187669454648550998
-      19562195458936079945351449002
-      pair_query2272.permutations pair_query2068.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2068
-        2272 2068 0 0 64 47 67
-        1 1 4303256926187669454648550998 4303256926187669454648550998
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2068
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4335 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 47 47 64
-        3 2 25 20 28
-        1 1 19562195458936079945351449002 19562195458936079945351449002 IntegerQuarticData.mixed2
-        ordered_query4335 ordered_query3213
-        First066Data.first066_mixed_map003 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0720 (by decide +kernel))
-  · exact scalar065_03
-
-theorem coefficient_2272_2088 :
-    rowColumnCheck integerGrams directData pair2272 2088 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2088
-    2088 pair_query2088.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2088
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2088
-      64 64 48 48 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query2088.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2088
-        2272 2088 0 0 64 48 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2088
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4336 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 48 48 64
-        11 3 17 14 18
-        1 1 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4336 ordered_query3280
-        mixed_map011 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
-
-theorem coefficient_2272_2107 :
-    rowColumnCheck integerGrams directData pair2272 2107 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2107
-    2107 pair_query2107.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2107
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2107
-      64 64 49 49 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query2107.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2107
-        2272 2107 0 0 64 49 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2107
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4337 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 49 49 64
-        139 3 17 14 18
-        1 1 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4337 ordered_query3347
-        mixed_map139 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
-
-theorem coefficient_2272_2125 :
-    rowColumnCheck integerGrams directData pair2272 2125 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2125
-    2125 pair_query2125.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2125
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2125
-      64 64 50 50 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query2125.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2125
-        2272 2125 0 0 64 50 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2125
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4338 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 50 50 64
-        131 3 17 14 18
-        1 1 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4338 ordered_query3414
-        mixed_map131 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
-
-theorem coefficient_2272_2142 :
-    rowColumnCheck integerGrams directData pair2272 2142 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2142
-    2142 pair_query2142.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2142
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2142
-      64 64 51 51 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query2142.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2142
-        2272 2142 0 0 64 51 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2142
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4339 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 51 51 64
-        7 3 17 14 18
-        1 1 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4339 ordered_query3481
-        mixed_map007 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
-
-theorem coefficient_2272_2158 :
-    rowColumnCheck integerGrams directData pair2272 2158 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2158
-    2158 pair_query2158.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2158
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2158
-      64 64 52 52 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query2158.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2158
-        2272 2158 0 0 64 52 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2158
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4340 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 52 52 64
-        71 3 17 14 18
-        1 1 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4340 ordered_query3548
-        mixed_map071 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
-
-theorem coefficient_2272_2173 :
-    rowColumnCheck integerGrams directData pair2272 2173 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2173
-    2173 pair_query2173.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2173
-    23865452385123749400000000000 0 (-1)
-    (234991000459037721666828060 + 23630461384664711678333171940)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2173
-      64 64 53 53 234991000459037721666828060
-      23630461384664711678333171940
-      pair_query2272.permutations pair_query2173.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2173
-        2272 2173 0 0 64 53 67
-        1 1 234991000459037721666828060 234991000459037721666828060
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2173
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4341 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 53 53 64
-        67 3 17 14 18
-        1 1 23630461384664711678333171940 23630461384664711678333171940 IntegerQuarticData.mixed3
-        ordered_query4341 ordered_query3615
-        mixed_map067 First066Data.first066_mixed_dim3 First066Data.first066_mixed_nums3
-        entry_mixed3_0320 (by decide +kernel))
-  · exact scalar065_04
-
-theorem coefficient_2272_2187 :
-    rowColumnCheck integerGrams directData pair2272 2187 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2187
-    2187 pair_query2187.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2187
-    23865452385123749400000000000 0 (-1)
-    (82559150183102409725700246840 + (-58693697797978660325700246840))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2187
-      64 64 54 54 82559150183102409725700246840
-      (-58693697797978660325700246840)
-      pair_query2272.permutations pair_query2187.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2187
-        2272 2187 0 0 64 54 67
-        1 1 82559150183102409725700246840 82559150183102409725700246840
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2187
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4342 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 54 54 64
-        1 1 37 27 40
-        1 1 (-58693697797978660325700246840) (-58693697797978660325700246840) IntegerQuarticData.mixed1
-        ordered_query4342 ordered_query3682
-        First066Data.first066_mixed_map001 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1
-        entry_mixed1_1507 (by decide +kernel))
-  · exact scalar065_08
-
-theorem coefficient_2272_2200 :
-    rowColumnCheck integerGrams directData pair2272 2200 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2200
-    2200 pair_query2200.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2200
-    23865452385123749400000000000 0 1
-    (39197107181384291342738126592 + (-63062559566508040742738126592))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2200
-      64 64 55 55 39197107181384291342738126592
-      (-63062559566508040742738126592)
-      pair_query2272.permutations pair_query2200.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2200
-        2272 2200 0 0 64 55 67
-        1 1 39197107181384291342738126592 39197107181384291342738126592
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2200
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4343 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 55 55 64
-        33 2 27 22 28
-        (-1) (-1) (-63062559566508040742738126592) (-63062559566508040742738126592) IntegerQuarticData.mixed2
-        ordered_query4343 ordered_query3749
-        First066Data.first066_mixed_map033 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0778 (by decide +kernel))
-  · exact scalar065_07
-
-theorem coefficient_2272_2212 :
-    rowColumnCheck integerGrams directData pair2272 2212 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2212
-    2212 pair_query2212.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2212
-    23865452385123749400000000000 0 1
-    (39197107181384291342738126592 + (-63062559566508040742738126592))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2212
-      64 64 56 56 39197107181384291342738126592
-      (-63062559566508040742738126592)
-      pair_query2272.permutations pair_query2212.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2212
-        2272 2212 0 0 64 56 67
-        1 1 39197107181384291342738126592 39197107181384291342738126592
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2212
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4344 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 56 56 64
-        35 2 26 23 28
-        (-1) (-1) (-63062559566508040742738126592) (-63062559566508040742738126592) IntegerQuarticData.mixed2
-        ordered_query4344 ordered_query3816
-        First066Data.first066_mixed_map035 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0751 (by decide +kernel))
-  · exact scalar065_07
-
-theorem coefficient_2272_2223 :
-    rowColumnCheck integerGrams directData pair2272 2223 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2223
-    2223 pair_query2223.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2223
-    23865452385123749400000000000 0 1
-    ((-16854584232044305223091208440) + (-7010868153079444176908791560))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2223
-      64 64 57 57 (-16854584232044305223091208440)
-      (-7010868153079444176908791560)
-      pair_query2272.permutations pair_query2223.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2223
-        2272 2223 0 0 64 57 67
-        1 1 (-16854584232044305223091208440) (-16854584232044305223091208440)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2223
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4345 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 57 57 64
-        2 1 19 9 40
-        1 1 (-7010868153079444176908791560) (-7010868153079444176908791560) IntegerQuarticData.mixed1
-        ordered_query4345 ordered_query3883
-        First066Data.first066_mixed_map002 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1
-        entry_mixed1_0769 (by decide +kernel))
-  · exact scalar065_05
-
-theorem coefficient_2272_2233 :
-    rowColumnCheck integerGrams directData pair2272 2233 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2233
-    2233 pair_query2233.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2233
-    23865452385123749400000000000 0 1
-    ((-10867230747734739837421549860) + (-12998221637389009562578450140))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2233
-      64 64 58 58 (-10867230747734739837421549860)
-      (-12998221637389009562578450140)
-      pair_query2272.permutations pair_query2233.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2233
-        2272 2233 0 0 64 58 67
-        1 1 (-10867230747734739837421549860) (-10867230747734739837421549860)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2233
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4346 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 58 58 64
-        10 2 16 7 28
-        1 1 (-12998221637389009562578450140) (-12998221637389009562578450140) IntegerQuarticData.mixed2
-        ordered_query4346 ordered_query3950
-        mixed_map010 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0455 (by decide +kernel))
-  · exact scalar065_06
-
-theorem coefficient_2272_2242 :
-    rowColumnCheck integerGrams directData pair2272 2242 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2242
-    2242 pair_query2242.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2242
-    23865452385123749400000000000 0 1
-    ((-10867230747734739837421549860) + (-12998221637389009562578450140))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2242
-      64 64 59 59 (-10867230747734739837421549860)
-      (-12998221637389009562578450140)
-      pair_query2272.permutations pair_query2242.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2242
-        2272 2242 0 0 64 59 67
-        1 1 (-10867230747734739837421549860) (-10867230747734739837421549860)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2242
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4347 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 59 59 64
-        138 2 16 7 28
-        1 1 (-12998221637389009562578450140) (-12998221637389009562578450140) IntegerQuarticData.mixed2
-        ordered_query4347 ordered_query4017
-        mixed_map138 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0455 (by decide +kernel))
-  · exact scalar065_06
-
-theorem coefficient_2272_2250 :
-    rowColumnCheck integerGrams directData pair2272 2250 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2250
-    2250 pair_query2250.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2250
-    23865452385123749400000000000 0 1
-    ((-10867230747734739837421549860) + (-12998221637389009562578450140))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2250
-      64 64 60 60 (-10867230747734739837421549860)
-      (-12998221637389009562578450140)
-      pair_query2272.permutations pair_query2250.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2250
-        2272 2250 0 0 64 60 67
-        1 1 (-10867230747734739837421549860) (-10867230747734739837421549860)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2250
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4348 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 60 60 64
-        130 2 16 7 28
-        1 1 (-12998221637389009562578450140) (-12998221637389009562578450140) IntegerQuarticData.mixed2
-        ordered_query4348 ordered_query4084
-        mixed_map130 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0455 (by decide +kernel))
-  · exact scalar065_06
-
-theorem coefficient_2272_2257 :
-    rowColumnCheck integerGrams directData pair2272 2257 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2257
-    2257 pair_query2257.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2257
-    23865452385123749400000000000 0 1
-    ((-10867230747734739837421549860) + (-12998221637389009562578450140))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2257
-      64 64 61 61 (-10867230747734739837421549860)
-      (-12998221637389009562578450140)
-      pair_query2272.permutations pair_query2257.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2257
-        2272 2257 0 0 64 61 67
-        1 1 (-10867230747734739837421549860) (-10867230747734739837421549860)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2257
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4349 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 61 61 64
-        6 2 16 7 28
-        1 1 (-12998221637389009562578450140) (-12998221637389009562578450140) IntegerQuarticData.mixed2
-        ordered_query4349 ordered_query4151
-        mixed_map006 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0455 (by decide +kernel))
-  · exact scalar065_06
-
-theorem coefficient_2272_2263 :
-    rowColumnCheck integerGrams directData pair2272 2263 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2263
-    2263 pair_query2263.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2263
-    23865452385123749400000000000 0 1
-    ((-10867230747734739837421549860) + (-12998221637389009562578450140))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2263
-      64 64 62 62 (-10867230747734739837421549860)
-      (-12998221637389009562578450140)
-      pair_query2272.permutations pair_query2263.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2263
-        2272 2263 0 0 64 62 67
-        1 1 (-10867230747734739837421549860) (-10867230747734739837421549860)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2263
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4350 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 62 62 64
-        70 2 16 7 28
-        1 1 (-12998221637389009562578450140) (-12998221637389009562578450140) IntegerQuarticData.mixed2
-        ordered_query4350 ordered_query4218
-        mixed_map070 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0455 (by decide +kernel))
-  · exact scalar065_06
-
-theorem coefficient_2272_2268 :
-    rowColumnCheck integerGrams directData pair2272 2268 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2268
-    2268 pair_query2268.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2268
-    23865452385123749400000000000 0 1
-    ((-10867230747734739837421549860) + (-12998221637389009562578450140))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2268
-      64 64 63 63 (-10867230747734739837421549860)
-      (-12998221637389009562578450140)
-      pair_query2272.permutations pair_query2268.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2268
-        2272 2268 0 0 64 63 67
-        1 1 (-10867230747734739837421549860) (-10867230747734739837421549860)
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2268
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4351 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 63 63 64
-        66 2 16 7 28
-        1 1 (-12998221637389009562578450140) (-12998221637389009562578450140) IntegerQuarticData.mixed2
-        ordered_query4351 ordered_query4285
-        mixed_map066 First066Data.first066_mixed_dim2 First066Data.first066_mixed_nums2
-        entry_mixed2_0455 (by decide +kernel))
-  · exact scalar065_06
-
-theorem coefficient_2272_2272 :
-    rowColumnCheck integerGrams directData pair2272 2272 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2272
-    2272 pair_query2272.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2272
-    23865452385123749400000000000 8 1
-    (128695636848020381690104523970 + 38362529847845864109895476030)
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2272
-      64 64 64 64 128695636848020381690104523970
-      38362529847845864109895476030
-      pair_query2272.permutations pair_query2272.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2272
-        2272 2272 0 0 64 64 67
-        1 1 128695636848020381690104523970 128695636848020381690104523970
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2272
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4352 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 64 64 64
-        0 0 64 64 67
-        1 1 38362529847845864109895476030 38362529847845864109895476030 IntegerQuarticData.mixed0
-        ordered_query4352 ordered_query4352
-        First066Data.first066_mixed_map000 First066Data.first066_mixed_dim0 First066Data.first066_mixed_nums0
-        entry_mixed0_4352 (by decide +kernel))
-  · exact scalar065_09
-
-theorem coefficient_2272_2275 :
-    rowColumnCheck integerGrams directData pair2272 2275 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2275
-    2275 pair_query2275.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2275
-    23865452385123749400000000000 0 (-1)
-    (82559150183102409725700246840 + (-58693697797978660325700246840))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2275
-      64 64 65 65 82559150183102409725700246840
-      (-58693697797978660325700246840)
-      pair_query2272.permutations pair_query2275.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2275
-        2272 2275 0 0 64 65 67
-        1 1 82559150183102409725700246840 82559150183102409725700246840
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2275
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4353 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 65 65 64
-        32 1 39 29 40
-        (-1) (-1) (-58693697797978660325700246840) (-58693697797978660325700246840) IntegerQuarticData.mixed1
-        ordered_query4353 ordered_query4419
-        First066Data.first066_mixed_map032 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1
-        entry_mixed1_1589 (by decide +kernel))
-  · exact scalar065_08
-
-theorem coefficient_2272_2277 :
-    rowColumnCheck integerGrams directData pair2272 2277 = true := by
-  apply row_decoded_column integerGrams directData pair2272 pair2277
-    2277 pair_query2277.decode
-  apply row_coefficient_of_phase_gram_values integerGrams directData pair2272 pair2277
-    23865452385123749400000000000 0 (-1)
-    (82559150183102409725700246840 + (-58693697797978660325700246840))
-  · rfl
-  · decide +kernel
-  · decide +kernel
-  · exact row_gram_singleton_values integerGrams directData pair2272 pair2277
-      64 64 66 66 82559150183102409725700246840
-      (-58693697797978660325700246840)
-      pair_query2272.permutations pair_query2277.permutations
-      (row_hnum_of_cached_queries integerGrams directData pair2272 pair2277
-        2272 2277 0 0 64 66 67
-        1 1 82559150183102409725700246840 82559150183102409725700246840
-        _ _ IntegerQuarticData.holo0 pair_query2272 pair_query2277
-        holo_map000 First066Data.first066_holo_dim First066Data.first066_holo_nums
-        entry_holo0_4354 (by decide +kernel))
-      (row_knum_of_cached_queries integerGrams directData 64 66 66 64
-        34 1 29 39 40
-        (-1) (-1) (-58693697797978660325700246840) (-58693697797978660325700246840) IntegerQuarticData.mixed1
-        ordered_query4354 ordered_query4486
-        First066Data.first066_mixed_map034 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1
-        entry_mixed1_1199 (by decide +kernel))
-  · exact scalar065_08
+theorem coefficient_2274_2274 :
+    rowColumnCheck integerGrams directData pair2274 2274 = true :=
+  row_decoded_column integerGrams directData pair2274 pair2274 2274 pair_query2274.decode (row_coefficient_of_phase_gram_values integerGrams directData pair2274 pair2274 23865452385123749400000000000 16 4 (81352034486840457608465657460 +
+    (21570821950889853441101492190 + (80945875116432414154665679080 + (80945875116432414154665679080 + 21570821950889853441101492190)))) rfl (by decide +kernel) (by decide +kernel) (row_gram_two_two_values integerGrams directData pair2274
+    pair2274 64 66 64 66 81352034486840457608465657460 21570821950889853441101492190 80945875116432414154665679080 80945875116432414154665679080 21570821950889853441101492190 pair_query2274.permutations pair_query2274.permutations
+    (row_hnum_of_cached_queries integerGrams directData pair2274 pair2274 2274 2274 34 1 19 19 20 (-1) (-1) 81352034486840457608465657460 81352034486840457608465657460 _ _ IntegerQuarticData.holo1 pair_query2274 pair_query2274 holo_map034
+    holo_dim1 holo_nums1 entry_holo1_0399 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 64 66 66 0 0 64 66 67 1 1 21570821950889853441101492190 21570821950889853441101492190 IntegerQuarticData.mixed0
+    ordered_query4352 ordered_query4488 First066Data.first066_mixed_map000 First066Data.first066_mixed_dim0 First066Data.first066_mixed_nums0 entry_mixed0_4354 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 64 66
+    64 66 34 1 29 29 40 (-1) (-1) 80945875116432414154665679080 80945875116432414154665679080 IntegerQuarticData.mixed1 ordered_query4354 ordered_query4354 First066Data.first066_mixed_map034 First066Data.first066_mixed_dim1
+    First066Data.first066_mixed_nums1 entry_mixed1_1189 (by decide +kernel) ) (row_knum_of_cached_queries integerGrams directData 66 64 66 64 34 1 39 39 40 (-1) (-1) 80945875116432414154665679080 80945875116432414154665679080
+    IntegerQuarticData.mixed1 ordered_query4486 ordered_query4486 First066Data.first066_mixed_map034 First066Data.first066_mixed_dim1 First066Data.first066_mixed_nums1 entry_mixed1_1599 (by decide +kernel) ) (row_knum_of_cached_queries
+    integerGrams directData 66 66 64 64 0 0 66 64 67 1 1 21570821950889853441101492190 21570821950889853441101492190 IntegerQuarticData.mixed0 ordered_query4488 ordered_query4352 First066Data.first066_mixed_map000
+    First066Data.first066_mixed_dim0 First066Data.first066_mixed_nums0 entry_mixed0_4486 (by decide +kernel) )) scalar065_14)
 
 end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates.QueryCache
