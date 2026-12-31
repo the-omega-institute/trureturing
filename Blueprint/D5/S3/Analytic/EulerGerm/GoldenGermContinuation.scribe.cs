@@ -6,12 +6,14 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.EulerGerm;
 internal sealed class GoldenGermContinuationDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The golden Euler germ has a unique meromorphic representative in normal form on the open right half-plane.",
+        "The golden Euler germ has a unique meromorphic representative in normal form "
+        + "on the open right half-plane.",
         H("Meromorphic continuation of the golden Euler germ"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("mode-weight"),
-                DeclarationHandle.Create("D5/S3/Analytic/EulerGerm/GoldenGermContinuation.modeWeight"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/EulerGerm/GoldenGermContinuation.modeWeight"),
                 H("Weight of a correction mode"),
                 StatementSource.FromAuthor(Weight()),
                 AssessedProvenance.FromRepo(),
@@ -23,7 +25,8 @@ internal sealed class GoldenGermContinuationDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("golden-germ-factorization"),
-                DeclarationHandle.Create("D5/S3/Analytic/EulerGerm/GoldenGermContinuation.golden_germ_factorization"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/EulerGerm/GoldenGermContinuation.golden_germ_factorization"),
                 H("Restoration by a finite product of signed zeta powers"),
                 StatementSource.FromAuthor(Factorization()),
                 AssessedProvenance.FromRepo(),
@@ -45,7 +48,8 @@ internal sealed class GoldenGermContinuationDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("golden-germ-continuation"),
-                DeclarationHandle.Create("D5/S3/Analytic/EulerGerm/GoldenGermContinuation.golden_germ_continuation"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/EulerGerm/GoldenGermContinuation.golden_germ_continuation"),
                 H("Existence and uniqueness on the right half-plane"),
                 StatementSource.FromAuthor(Continuation()),
                 AssessedProvenance.FromRepo(),
@@ -73,7 +77,8 @@ internal sealed class GoldenGermContinuationDocument : IScribeDocumentDefinition
 
     private static Formula Weight()
     {
-        Formula m = FormulaDsl.Id("M"), n = FormulaDsl.Id("N"), u = FormulaDsl.Id("u"), j = FormulaDsl.Id("j");
+        Formula m = FormulaDsl.Id("M"), n = FormulaDsl.Id("N");
+        Formula u = FormulaDsl.Id("u"), j = FormulaDsl.Id("j");
         return Disp(Seq(All(m, Num("N")), All(n, Num("N")), All(u, Call("E", m, n)),
             Call("weight", u), Eq, Sum, Underscore, Grp(D(0), Leq, Sp, j, Lt, m),
             Call("u", j), Call("beta", Seq(j, Plus, D(1)))));
@@ -84,22 +89,26 @@ internal sealed class GoldenGermContinuationDocument : IScribeDocumentDefinition
 
     private static Formula Factorization()
     {
-        Formula m = FormulaDsl.Id("M"), n = FormulaDsl.Id("N"), c = FormulaDsl.Id("c"), s = FormulaDsl.Id("s");
+        Formula m = FormulaDsl.Id("M"), n = FormulaDsl.Id("N");
+        Formula c = FormulaDsl.Id("c"), s = FormulaDsl.Id("s");
         Formula u = FormulaDsl.Id("u"), p = FormulaDsl.Id("p"), modes = Call("E", m, n);
+        Formula primes = Grp(p, InMacro, Sp, Operatorname, Grp(FormulaDsl.Id("Primes")));
         return Disp(new Formula.Aligned([
             Seq(All(m, Num("N")), All(n, Num("N")), Forall, Sp, c, Colon, modes, To, Sp, Num("Z"),
                 Comma, Sp, All(s, Original())),
             Seq(Call("G", s), Eq, Open, Prod, Underscore, Grp(u, InMacro, Sp, modes),
                 new Formula.Power(Call("zeta", Seq(Call("weight", u), s)), Call("c", u)), Close,
-                Sp, Times, Sp, Prod, Underscore, Grp(p, InMacro, Sp, Operatorname, Grp(FormulaDsl.Id("Primes"))),
+                Sp, Times, Sp, Prod, Underscore, primes,
                 Call("K", m, n, c, p, s))
         ]));
     }
 
     private static Formula Continuation()
     {
-        Formula z = FormulaDsl.Id("Z"), w = FormulaDsl.Id("W"), s = FormulaDsl.Id("s"), h = Call("H", D(0));
-        Formula agree(string name) => Seq(Open, All(s, Original()), Call(name, s), Eq, Call("G", s), Close);
+        Formula z = FormulaDsl.Id("Z"), w = FormulaDsl.Id("W");
+        Formula s = FormulaDsl.Id("s"), h = Call("H", D(0));
+        Formula agree(string name) =>
+            Seq(Open, All(s, Original()), Call(name, s), Eq, Call("G", s), Close);
         return Disp(new Formula.Aligned([
             Seq(Exists, Sp, z, Colon, Num("C"), To, Sp, Num("C"), Comma, Sp,
                 Call("Meromorphic", z, h), Sp, Land, Sp, Call("Normal", z, h), Sp, Land),
