@@ -15,6 +15,32 @@ open LeanInformationAudit
 
 noncomputable section
 
+set_option bootstrap.genMatcherCode false in
+private def leBits : Nat → Nat → Bool
+  | 0, _ => true
+  | _ + 1, 0 => false
+  | n + 1, m + 1 => leBits n m
+
+private theorem leBits_iff (n m : Nat) : leBits n m = true ↔ n ≤ m := by
+  induction n generalizing m with
+  | zero => simp [leBits]
+  | succ n ih =>
+    cases m with
+    | zero => simp [leBits]
+    | succ m => simpa only [leBits, Nat.succ_le_succ_iff] using ih m
+
+private def ltDecision (n m : Nat) : Decidable (n < m) where
+  decide := leBits (Nat.succ n) m
+  reflects_decide :=
+    match h : leBits (Nat.succ n) m with
+    | true => (leBits_iff _ _).mp h
+    | false => fun yes => Bool.noConfusion (((leBits_iff _ _).mpr yes).symm.trans h)
+
+
+private theorem lt_guard {α : Type} (n m : Nat) (yes no : α) :
+    @ite α (n < m) (ltDecision n m) yes no = (if n < m then yes else no) := by
+  rw [show ltDecision n m = (inferInstance : Decidable (n < m)) from Subsingleton.elim _ _]
+
 private abbrev Parameters := Σ _ : Nat, Σ _ : Word, Σ _ : Word, Word
 
 private abbrev sig : Signature :=
@@ -32,10 +58,11 @@ private abbrev arena : Arena where
   signature := sig
   Law O := ∀ (states : Nat) (state scanned next tag : Word),
     O.readout () ⟨states, state, scanned, next⟩ tag =
-      Part.some (if state.val < states then
-        if scanned.val < 4 then actionWords (Instruction.ofWords (states := states) (next, tag))
-        else [2]
-      else [1])
+      Part.some
+        (@ite _ (state.val < states) (ltDecision state.val states)
+          (@ite _ (scanned.val < 4) (ltDecision scanned.val 4)
+            (actionWords (Instruction.ofWords (states := states) (next, tag))) [2])
+          [1])
 
 private theorem absent_fails : ¬ arena.Law absent := by
   intro law
@@ -53,10 +80,14 @@ private theorem actual_depends : ObservationalDependence sig actual := by
   have h' : [4] = [5] := Part.some_inj.mp h
   cases h'
 
+private theorem source_law : (type_of% @dispatch_eval) ↔ arena.Law actual := by
+  unfold arena
+  simp only [actual, realize, lt_guard]
+
 def family : Registration arena (type_of% @dispatch_eval) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@dispatch_eval, absent, absent_fails⟩
+  bridge := source_law
+  variation := ⟨source_law.mp @dispatch_eval, absent, absent_fails⟩
   sensitivity := sensitivity arena.Law actual absent absent_fails
   dependence := actual_depends
 
@@ -73,7 +104,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize sig (fun _ p tag =>
+    dispatch.eval [p.1, p.2.1.val, p.2.2.1.val, p.2.2.2.val, tag.val])
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
