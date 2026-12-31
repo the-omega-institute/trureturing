@@ -152,7 +152,7 @@ def rejected : Realization sig.{u,t,a} :=
 abbrev lawArena : DependentFamily.Arena where
   signature := sig.{u,t,a}
   Law R := ∀ {G : Type u} [Group G] {I : Type w} [fg : Fintype G] [Fintype I]
-    {J : Type t} {A : Type a} [Group A] [fj : Fintype J]
+    {J : Type t} {A : Type a} [MulOneClass A] [fj : Fintype J]
     (K : I → Subgroup G) (f : J → G →* A)
     (_ : Function.Bijective (fun x : jointSubgroup K univ => fun j => f j x))
     (T : Finset J),

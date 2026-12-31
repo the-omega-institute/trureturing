@@ -51,7 +51,7 @@ internal sealed class GroupKernelEscapeDocument : IScribeDocumentDefinition
     {
         b = All("f", new Formula.TypeArrow(J, Call("MonoidHom", G, A)), b);
         if (finite) b = Instance("Fintype", J, b);
-        return Groups(All("J", Ty, All("A", Ty, Instance("Group", A, b))), finite);
+        return Groups(All("J", Ty, All("A", Ty, Instance("MulOneClass", A, b))), finite);
     }
     private static Formula Intersection()
     {
@@ -61,8 +61,8 @@ internal sealed class GroupKernelEscapeDocument : IScribeDocumentDefinition
     }
     private static Formula Read()
     {
-        var atom = Call("primitives", Call("theoremAt", C, V("i")));
-        var test = Equiv(Call("agrees", atom, V("x"), V("y")),
+        var bundle = Call("primitives", Call("theoremAt", C, V("i")));
+        var test = Equiv(Call("agrees", bundle, V("x"), V("y")),
             Mem(Mul(Call("inv", V("x")), V("y")), Call("K", V("i"))));
         return Groups(All("i", I, All("x", G, All("y", G, test))));
     }

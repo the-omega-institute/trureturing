@@ -175,7 +175,7 @@ theorem group_hom_kernel_escape (K : I → Subgroup G) (S : Finset I) :
     · rintro rfl
       rfl
 
-variable {J : Type t} {A : Type a} [Group A]
+variable {J : Type t} {A : Type a} [MulOneClass A]
 
 /-- Combine the local cosets with one homomorphism kernel per logical coordinate. -/
 def combined (K : I → Subgroup G) (f : J → G →* A) : I ⊕ J → Subgroup G :=
@@ -235,13 +235,13 @@ private theorem missed (K : I → Subgroup G) (i : I) (g : G) :
   exact forall_congr' fun j => imp_congr_left ((cosetCatalog K).mem_without_iff i j)
 
 private theorem localTest (K : I → Subgroup G) (f : J → G →* A)
-    (surj : Function.Surjective (fun x : jointSubgroup K univ => fun j => f j x))
-    (i : I) :
+    (i : I) (matchWord : ∀ g ∈ jointSubgroup K ((cosetCatalog K).without i),
+      ∃ l : jointSubgroup K univ, ∀ j, f j l = f j g) :
     jointSubgroup (combined K f) ((cosetCatalog (combined K f)).without (.inl i)) ≤
       combined K f (.inl i) ↔ jointSubgroup K ((cosetCatalog K).without i) ≤ K i := by
   constructor
   · intro h g hg
-    obtain ⟨l, hl⟩ := surj (fun j => f j g)
+    obtain ⟨l, hl⟩ := matchWord g hg
     have all : ∀ i, l.val ∈ K i := by
       simpa only [jointSubgroup, Subgroup.mem_iInf, mem_univ, forall_true_left] using l.property
     have hc : g * l.val⁻¹ ∈ K i := by
@@ -250,8 +250,9 @@ private theorem localTest (K : I → Subgroup G) (f : J → G →* A)
       rintro (k | j) ne
       · exact (K k).mul_mem ((missed K i g).mp hg k (fun e => ne (congrArg Sum.inl e)))
           ((K k).inv_mem (all k))
-      · change f j (g * l.val⁻¹) = 1
-        rw [map_mul, map_inv, show f j l.val = f j g from congrFun hl j, mul_inv_cancel]
+      · change g * l.val⁻¹ ∈ (f j).ker
+        rw [← div_eq_mul_inv, MonoidHom.div_mem_ker_iff]
+        exact (hl j).symm
     simpa using (K i).mul_mem hc (all i)
   · intro h g hg
     apply h
@@ -350,12 +351,15 @@ theorem logical_subspace_completion (K : I → Subgroup G) (f : J → G →* A)
         · exact absurd e (Fintype.card_pos_iff.mpr ⟨j⟩).ne'
         · exact h
     have each := essential (combined K f)
+    have preserve (i : I) := localTest K f i fun g _ => by
+      obtain ⟨l, hl⟩ := hf.2 (fun j => f j g)
+      exact ⟨l, congrFun hl⟩
     rw [all, ← logical, loc]
     constructor
-    · exact fun h => ⟨fun i => (each (.inl i)).mp (h _) ∘ (localTest K f hf.2 i).mpr,
+    · exact fun h => ⟨fun i => (each (.inl i)).mp (h _) ∘ (preserve i).mpr,
         fun j => h _⟩
     · rintro ⟨h, g⟩ (i | j)
-      · exact (each _).mpr (h i ∘ (localTest K f hf.2 i).mp)
+      · exact (each _).mpr (h i ∘ (preserve i).mp)
       · exact g j
 
 open DihedralGroup in
