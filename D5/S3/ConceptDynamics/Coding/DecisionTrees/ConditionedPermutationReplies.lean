@@ -123,26 +123,21 @@ private theorem patch (p : Equiv.Perm I) (hp : Legal R p)
 
 variable [DecidableEq Y]
 
-private theorem seen_iff_available (p : Equiv.Perm I) {d : Y} {j : I}
-    (hp : Legal R p) (ja : j ≠ R.a) (jb : j ≠ R.b) (jc : j ≠ R.c) (jt : j ≠ R.t) :
+private theorem seen_iff_available (p : Equiv.Perm I) {d : Y}
+    (hp : Legal R p) :
     (∃ q, Fiber R p q ∧ R.G (q R.c) = d) ↔ d ∈ colors R p := by
   constructor
   · rintro ⟨q, hq, hd⟩
     obtain ⟨q', hq', qt, hc⟩ := normalize R p q hq
     have hA := on_available R (p := q') R.ac.symm R.bc.symm R.tc.symm
     rw [mem_available, hq'.2.1.1, hq'.2.2, qt] at hA
-    exact mem_image.mpr ⟨q' R.c, mem_filter.mpr ⟨(mem_available R).mpr hA, by simpa [hq'.2.2] using hq'.1.2⟩, (hc R.c).trans hd⟩
+    exact mem_image.mpr ⟨q' R.c, mem_filter.mpr ⟨(mem_available R).mpr hA,
+      by simpa [hq'.2.2] using hq'.1.2⟩, (hc R.c).trans hd⟩
   · intro hd
     obtain ⟨x, hx, he⟩ := mem_image.mp hd
     obtain ⟨hx, hg⟩ := mem_filter.mp hx
-    by_cases hxj : x = p j
-    · obtain ⟨q, hq, _, hc⟩ := patch R p hp ja jb jc jt hx
-        (on_available R R.ac.symm R.bc.symm R.tc.symm)
-        (fun h => jc (p.injective (hxj.symm.trans h))) hg
-      exact ⟨q, hq, (congrArg R.G hc).trans he⟩
-    · obtain ⟨q, hq, _, hc⟩ := patch R p hp ja jb jc jt hx
-        (on_available R ja jb jt) hxj hg
-      exact ⟨q, hq, (congrArg R.G hc).trans he⟩
+    obtain ⟨q, hL, hcond, hb, hc⟩ := replace_answer R p ((mem_available R).mp hx) hg hp
+    exact ⟨q, ⟨hL, hcond, hb⟩, (congrArg R.G hc).trans he⟩
 
 private theorem removable (p : Equiv.Perm I)
     (h : (colors R p).card < (available R p).card) :
@@ -182,7 +177,7 @@ theorem full_reply_iff (p : Equiv.Perm I) (hp : Legal R p)
         obtain ⟨q', hq', ht, hc⟩ := normalize R p q hq
         exact ⟨q', hq', ht, hc R.c⟩⟩)
   simp only [ja, jt, false_or]
-  have seen (d : Y) := seen_iff_available R p (d := d) hp ja jb jc jt
+  have seen (d : Y) := seen_iff_available R p (d := d) hp
   constructor
   · rintro ⟨r, hr⟩
     by_contra! h

@@ -267,6 +267,100 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end DeterminateAnswer
 
+namespace ReplaceAnswer
+
+private abbrev sig := signature (Type u) id id
+
+private def actual : Realization sig.{u} :=
+  realize sig (fun _ _ j => j) (fun e => nomatch e)
+
+private def erased : Realization sig.{u} :=
+  realize sig (fun _ _ j => Classical.choice ⟨j⟩) (fun e => nomatch e)
+
+set_option linter.checkUnivs false in
+private abbrev arena : Arena where
+  signature := sig.{u}
+  Law read := ∀ {I : Type u} {Y : Type v} (R : Problem I Y)
+    [DecidableEq I] (p : Equiv.Perm I) {x : I}
+    (_ : x ≠ p R.a ∧ x ≠ p R.b ∧ x ≠ p R.t)
+    (_ : R.F (p R.b) ≠ R.G x) (_ : Legal R p),
+    ∃ q, Legal R q ∧ Conditioned R p q ∧ q R.b = p R.b ∧
+      q R.c = read.readout () I x
+
+private abbrev Points := ULift.{u} (Fin 3)
+private abbrev Labels := ULift.{v} Bool
+private def model : Problem Points.{u} Labels.{v} where
+  F _ := ⟨false⟩
+  G _ := ⟨true⟩
+  a := ⟨0⟩
+  b := ⟨1⟩
+  c := ⟨2⟩
+  t := ⟨0⟩
+  ab := by decide
+  ac := by decide
+  bc := by decide
+  tc := by decide
+
+private theorem bad : ¬ arena.{u, v}.Law erased.{u} := by
+  intro law
+  let R := model.{u,v}
+  let p := Equiv.swap R.a (erased.{u}.readout () Points.{u} R.c)
+  have hx : p R.c ≠ p R.a ∧ p R.c ≠ p R.b ∧ p R.c ≠ p R.t :=
+    ⟨fun e => R.ac (p.injective e.symm), fun e => R.bc (p.injective e.symm),
+      fun e => R.tc (p.injective e.symm)⟩
+  have hp : Legal R p :=
+    ⟨by change (⟨false⟩ : Labels.{v}) ≠ ⟨true⟩; decide,
+      by change (⟨false⟩ : Labels.{v}) ≠ ⟨true⟩; decide⟩
+  obtain ⟨q, _, hq, _, hc⟩ := law R p hx hp.2 hp
+  have he : erased.{u}.readout () Points.{u} (p R.c) = p R.a := by
+    unfold p
+    rw [Equiv.swap_apply_left]
+    rfl
+  exact R.ac (q.injective (hq.1.trans (hc.trans he).symm))
+
+def source : Registration arena.{u, v} (type_of% @replace_answer.{u, v}) where
+  actual := actual.{u}
+  bridge := Iff.rfl
+  variation := ⟨@replace_answer.{u, v}, erased.{u}, bad⟩
+  sensitivity := sensitivity arena.Law actual.{u} erased.{u} bad
+  dependence := fun _ => ⟨Points.{u}, ⟨0⟩, ⟨1⟩, by
+    change (⟨0⟩ : Points.{u}) ≠ ⟨1⟩
+    decide⟩
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@replace_answer.{u, v}) (Realization sig.{u}) Unit Unit where
+  unitName := .str ``replace_answer "audit"
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u, v}⟩
+  objectArena := .source ⟨arena.{u, v}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u, v} ⟨source.{u, v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig (fun _ _ j => j) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.ConceptDynamics.Coding.DecisionTrees.ConditionedPermutationRecovery
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ReplaceAnswer
+
 end
 
 end Reg.D5.S3.ConceptDynamics.Coding.DecisionTrees.ConditionedPermutationRecovery
