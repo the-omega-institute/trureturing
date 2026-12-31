@@ -1,5 +1,5 @@
 /- GID: D5/S3/Geometry/Hyperideal/ProjectiveVolume/HoroballPacking
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/Hyperideal/ProjectiveVolume/HoroballPacking
    mirror-E: none(waiver:unbounded-exact-lorentz-proof)
    anchors: []

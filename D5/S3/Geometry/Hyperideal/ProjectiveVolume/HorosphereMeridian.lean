@@ -1,5 +1,5 @@
 /- GID: D5/S3/Geometry/Hyperideal/ProjectiveVolume/HorosphereMeridian
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/Hyperideal/ProjectiveVolume/HorosphereMeridian
    mirror-E: none(waiver:unbounded-symbolic-meridian-proof)
    anchors: []
