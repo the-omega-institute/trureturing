@@ -47,7 +47,7 @@ private theorem completeRows_orthogonal (y z : V3)
       calc
         _ = dot (crossRow y z) (crossRow y z) := by simp [dot,crossRow]; ring
         _ = 1 := hcross
-    simp [U, completeRows] 
+    simp [U, completeRows]
     linarith only [h]
   have hAdj : Uᵀ = U.adjugate := by
     have ha : U.adjugate * U = 1 := by rw [Matrix.adjugate_mul,hdet,one_smul]
