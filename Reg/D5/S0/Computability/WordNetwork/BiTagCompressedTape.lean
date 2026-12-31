@@ -83,7 +83,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "body", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
-      stateOperand := some #["arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -93,7 +93,7 @@ end Tick
 
 namespace Run
 
-private abbrev Parameters := Σ n : Nat, Program n × Nat
+private abbrev Parameters := Σ n : Nat, Σ _ : Program n, Nat
 private abbrev Result := Option (Fault ⊕ (Bool × Tape))
 private abbrev readoutSignature := signature Parameters (fun _ => RunConfig) (fun _ => Result)
 
@@ -159,7 +159,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "body", "body", "fn", "arg"]
       stateBinder := 3
       functionOperand := false
-      stateOperand := some #["arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -169,7 +169,7 @@ end Run
 
 namespace Loader
 
-private abbrev Parameters := Nat × Nat
+private abbrev Parameters := Σ _ : Nat, Nat
 private abbrev readoutSignature := signature Parameters (fun p => BiTagInput.Input p.1 p.2)
   (fun _ => Config)
 
@@ -182,7 +182,7 @@ private def erased : Realization readoutSignature :=
 private abbrev arena : Arena where
   signature := readoutSignature
   Law r := ∀ {q h : Nat} (p : BiTagInput.Input q h),
-    r.readout () (q, h) p = encodeConfig biTagReference (by decide) (BiTagInput.load p)
+    r.readout () ⟨q, h⟩ p = encodeConfig biTagReference (by decide) (BiTagInput.load p)
 
 private def sample (spacer : Nat) : BiTagInput.Input 1 1 where
   productions := fun tag _ => Fin.elim0 tag
@@ -201,7 +201,7 @@ private theorem erased_fails : ¬ arena.Law erased := by
 private theorem observes : ObservationalDependence readoutSignature actual := by
   intro role
   cases role
-  refine ⟨(1, 1), sample 0, sample 1, ?_⟩
+  refine ⟨⟨1, 1⟩, sample 0, sample 1, ?_⟩
   intro same
   have lengths := congrArg (fun c : Config => c.tape.left.length) same
   change ((load (sample 0)).expand.tape.left.length) =
@@ -242,7 +242,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "body", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
-      stateOperand := some #["arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
