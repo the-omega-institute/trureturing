@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S0.Rewriting;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Algebra.AffineWalsh;
 
 internal sealed class TypedSKSixStateReadoutDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S0/Rewriting/TypedSKSixStateReadout.";
+    private const string Prefix = "D5/S3/Quantum/Algebra/AffineWalsh/TypedSKSixStateReadout.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The fixed six-state table and its circuit return the bounded checker's complete result.",

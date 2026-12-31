@@ -1,13 +1,13 @@
-import D5.S0.Rewriting.TypedSKSixStateReadout
+import D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
 set_option autoImplicit false
 
-namespace Reg.D5.S0.Rewriting.TypedSKSixStateReadout
+namespace Reg.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
 
 open _root_.D5.S0.Computability.WordNetwork
-open _root_.D5.S0.Rewriting.TypedSKSixStateReadout
+open _root_.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
 open _root_.D5.S0.Rewriting.TypedSKCodec (Bits checkInput encodeResult Result)
 open _root_.D5.S0.Rewriting.TypedSKProofAcceptance (ReadError readRun)
 open _root_.D5.S0.Rewriting.TypedSKExecutableAcceptance (checkingTarget)
@@ -77,8 +77,8 @@ def family : Registration arena (type_of% @circuit_eq_table) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@circuit_eq_table) (Realization RunSignature) Unit Unit where
-  unitName := `D5.S0.Rewriting.TypedSKSixStateReadout.circuit_eq_table.audit
-  realizationName := `Reg.D5.S0.Rewriting.TypedSKSixStateReadout.Agreement.family
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.circuit_eq_table.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.Agreement.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -95,7 +95,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S0.Rewriting.TypedSKSixStateReadout
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -138,8 +138,8 @@ def family : Registration arena (type_of% @halt_reads) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@halt_reads) (Realization RunSignature) Unit Unit where
-  unitName := `D5.S0.Rewriting.TypedSKSixStateReadout.halt_reads.audit
-  realizationName := `Reg.D5.S0.Rewriting.TypedSKSixStateReadout.Readout.family
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.halt_reads.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.Readout.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -156,7 +156,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S0.Rewriting.TypedSKSixStateReadout
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -203,8 +203,8 @@ def family : Registration arena (type_of% @first_budget_spec) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@first_budget_spec) (Realization RunSignature) Unit Unit where
-  unitName := `D5.S0.Rewriting.TypedSKSixStateReadout.first_budget_spec.audit
-  realizationName := `Reg.D5.S0.Rewriting.TypedSKSixStateReadout.FirstBudget.family
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.first_budget_spec.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.FirstBudget.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -221,7 +221,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S0.Rewriting.TypedSKSixStateReadout
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -287,8 +287,8 @@ def family : Registration arena (type_of% @checker_total_readout) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@checker_total_readout) (Realization DecodeSignature) Unit Unit where
-  unitName := `D5.S0.Rewriting.TypedSKSixStateReadout.checker_total_readout.audit
-  realizationName := `Reg.D5.S0.Rewriting.TypedSKSixStateReadout.Total.family
+  unitName := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.checker_total_readout.audit
+  realizationName := `Reg.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout.Total.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -305,7 +305,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S0.Rewriting.TypedSKSixStateReadout
+    owner := `D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -321,4 +321,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 end Total
 
 end
-end Reg.D5.S0.Rewriting.TypedSKSixStateReadout
+end Reg.D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout

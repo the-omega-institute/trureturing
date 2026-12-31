@@ -1,6 +1,6 @@
-/- GID: D5/S0/Rewriting/TypedSKSixStateReadout
+/- GID: D5/S3/Quantum/Algebra/AffineWalsh/TypedSKSixStateReadout
    generality: I
-   mirror-B: D5/B/S0/Rewriting/TypedSKSixStateReadout
+   mirror-B: D5/B/S3/Quantum/Algebra/AffineWalsh/TypedSKSixStateReadout
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Nat.Find]
    utility: none
@@ -13,9 +13,10 @@ import Mathlib.Data.Nat.Find
 
 set_option autoImplicit false
 
-namespace D5.S0.Rewriting.TypedSKSixStateReadout
+namespace D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
 
 open D5.S0.Computability.WordNetwork
+open D5.S0.Rewriting
 open D5.S3.Quantum.Algebra.AffineWalsh
 open BiTagSixStateUniversal (initialConfig readValue word_halt_value)
 open TypedSKCodec (Bits checkInput encodeResult)
@@ -159,4 +160,4 @@ theorem checker_total_readout (input : Bits) :
   rw [decoded, read, output]
   rfl
 
-end D5.S0.Rewriting.TypedSKSixStateReadout
+end D5.S3.Quantum.Algebra.AffineWalsh.TypedSKSixStateReadout
