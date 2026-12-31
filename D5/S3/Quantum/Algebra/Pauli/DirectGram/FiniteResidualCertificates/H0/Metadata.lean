@@ -23,17 +23,20 @@ theorem H0_gram_extent :
   change IntegerResidualData.h0Gram.size = 67 ^ 2
   simp only [IntegerResidualData.h0Gram, Array.size_append, H0Queries.h0Gram_rows000_size,
     H0Queries.h0Gram_rows032_size, H0Queries.h0Gram_rows064_size]
+  decide +kernel
 
 theorem H0_factor_extent :
     IntegerResidualGenerated.H0.factorNumerators.size = IntegerResidualGenerated.H0.dimension ^ 2 := by
   change IntegerResidualData.h0Factor.size = 67 ^ 2
   simp only [IntegerResidualData.h0Factor, Array.size_append, H0Queries.h0Factor_rows000_size,
     H0Queries.h0Factor_rows032_size, H0Queries.h0Factor_rows064_size]
+  decide +kernel
 
 theorem H0_residual_extent :
     IntegerResidualGenerated.H0.residualNumerators.size = IntegerResidualGenerated.H0.dimension ^ 2 := by
   change IntegerResidualData.h0Residual.size = 67 ^ 2
   simp only [IntegerResidualData.h0Residual, Array.size_append, H0Queries.h0Residual_rows000_size,
     H0Queries.h0Residual_rows032_size, H0Queries.h0Residual_rows064_size]
+  decide +kernel
 
 end PauliDirectGramDraft.FiniteResidualCertificates

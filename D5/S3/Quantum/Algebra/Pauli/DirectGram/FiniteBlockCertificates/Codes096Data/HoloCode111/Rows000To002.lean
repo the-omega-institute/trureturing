@@ -1,0 +1,76 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes096Data.Code111Facts
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.WordMaskFacts
+
+/-! Source-only cached query composition; kernel acceptance is pending. -/
+
+namespace PauliDirectGramDraft.FiniteBlockCertificates.Codes096Data
+
+open Quartic Quartic.Generated DirectBlockAssembly CodeQueries
+open Quartic.Generated.FiniteRowCertificates
+open CachedCodeQueries WordMaskFacts
+
+theorem holo_row_code111_index000 :
+    HoloNaturalRow directData (111 : Fin 256) 0 := by
+  apply holo_natural_row_of_queries directData 111 0 603 (sortPair 9 45) 1
+  · change directData.holoMaps[111]!.pairNumbers[0]! = 603
+    rw [holo_numbers_code111]
+    decide
+  · exact row_decode_of_list_query directData 603 (sortPair 9 45) (by decide +kernel)
+  · decide
+  · decide
+  · exact holo_xor_of_masks directData (sortPair 9 45) 12 4 3 2 111
+      masks009 masks045 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.holoMaps[111]!.signs[0]! = 1
+    rw [holo_signs_code111]
+    decide
+  · exact Or.inl rfl
+
+theorem holo_row_code111_index001 :
+    HoloNaturalRow directData (111 : Fin 256) 1 := by
+  apply holo_natural_row_of_queries directData 111 1 1350 (sortPair 24 42) 1
+  · change directData.holoMaps[111]!.pairNumbers[1]! = 1350
+    rw [holo_numbers_code111]
+    decide
+  · exact row_decode_of_list_query directData 1350 (sortPair 24 42) (by decide +kernel)
+  · decide
+  · decide
+  · exact holo_xor_of_masks directData (sortPair 24 42) 10 2 5 4 111
+      masks024 masks042 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.holoMaps[111]!.signs[1]! = 1
+    rw [holo_signs_code111]
+    decide
+  · exact Or.inl rfl
+
+theorem holo_row_code111_index002 :
+    HoloNaturalRow directData (111 : Fin 256) 2 := by
+  apply holo_natural_row_of_queries directData 111 2 1508 (sortPair 28 38) 1
+  · change directData.holoMaps[111]!.pairNumbers[2]! = 1508
+    rw [holo_numbers_code111]
+    decide
+  · exact row_decode_of_list_query directData 1508 (sortPair 28 38) (by decide +kernel)
+  · decide
+  · decide
+  · exact holo_xor_of_masks directData (sortPair 28 38) 6 6 9 0 111
+      masks028 masks038 (by decide)
+  · apply location_of_tuple_query
+    decide +kernel
+  · change directData.holoMaps[111]!.signs[2]! = 1
+    rw [holo_signs_code111]
+    decide
+  · exact Or.inl rfl
+
+theorem holo_rows_code111 :
+    ∀ i : Fin ((holoCoordinates directData).gram 111).dimension,
+      HoloRowSound directData (111 : Fin 256) i := by
+  apply holo_rows_of_natural directData 111 3 holo_dimension_code111
+  intro j
+  fin_cases j
+  · exact holo_row_code111_index000
+  · exact holo_row_code111_index001
+  · exact holo_row_code111_index002
+
+end PauliDirectGramDraft.FiniteBlockCertificates.Codes096Data

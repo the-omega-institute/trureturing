@@ -1,0 +1,90 @@
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.Codes000Data.GramDimensions
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteBlockCertificates.CachedCodeQueries
+
+/-! Source-only cached query composition; kernel acceptance is pending. -/
+
+namespace PauliDirectGramDraft.FiniteBlockCertificates.Codes224Data
+
+open Quartic Quartic.Generated DirectBlockAssembly CodeQueries
+open Quartic.Generated.FiniteRowCertificates
+open Codes000Data CachedCodeQueries
+
+def holoNumbers239 : Array Nat := #[660, 1392, 1509]
+def holoSigns239 : Array Int := #[1, 1, 1]
+
+theorem holo_map_data_code239 :
+    (directData.holoMaps[239]!.representative,
+      directData.holoMaps[239]!.pairNumbers,
+      directData.holoMaps[239]!.signs) =
+        (4,holoNumbers239,holoSigns239) := by
+  exact projection_of_list_query directData.holoMaps 239
+    (fun m : BlockMap => (m.representative,m.pairNumbers,m.signs))
+    (4,holoNumbers239,holoSigns239) (by decide +kernel)
+
+theorem holo_representative_code239 : directData.holoMaps[239]!.representative = 4 :=
+  map_representative_of_tuple _ 4 holoNumbers239 holoSigns239 holo_map_data_code239
+
+theorem holo_numbers_code239 : directData.holoMaps[239]!.pairNumbers = holoNumbers239 :=
+  map_numbers_of_tuple _ 4 holoNumbers239 holoSigns239 holo_map_data_code239
+
+theorem holo_signs_code239 : directData.holoMaps[239]!.signs = holoSigns239 :=
+  map_signs_of_tuple _ 4 holoNumbers239 holoSigns239 holo_map_data_code239
+
+theorem holo_dimension_code239 :
+    ((holoCoordinates directData).gram 239).dimension = 3 :=
+  holo_dimension_of_queries directData 239 4 3
+    holo_representative_code239 holo_gram_dimension004
+
+theorem holo_shape_code239 :
+    directData.holoMaps[239]!.representative < 5 ∧
+      directData.holoMaps[239]!.signs.size = directData.holoMaps[239]!.pairNumbers.size ∧
+      directData.holoMaps[239]!.pairNumbers.size =
+        ((holoCoordinates directData).gram 239).dimension := by
+  apply holo_shape_of_queries directData 239 4 3
+    holo_representative_code239 (by decide)
+  · rw [holo_signs_code239]
+    decide
+  · rw [holo_numbers_code239]
+    decide
+  · exact holo_gram_dimension004
+
+def mixedNumbers239 : Array Nat := #[715, 1717, 1915, 2641, 2839, 3025]
+def mixedSigns239 : Array Int := #[1, 1, 1, 1, 1, 1]
+
+theorem mixed_map_data_code239 :
+    (directData.mixedMaps[239]!.representative,
+      directData.mixedMaps[239]!.pairNumbers,
+      directData.mixedMaps[239]!.signs) =
+        (4,mixedNumbers239,mixedSigns239) := by
+  exact projection_of_list_query directData.mixedMaps 239
+    (fun m : BlockMap => (m.representative,m.pairNumbers,m.signs))
+    (4,mixedNumbers239,mixedSigns239) (by decide +kernel)
+
+theorem mixed_representative_code239 : directData.mixedMaps[239]!.representative = 4 :=
+  map_representative_of_tuple _ 4 mixedNumbers239 mixedSigns239 mixed_map_data_code239
+
+theorem mixed_numbers_code239 : directData.mixedMaps[239]!.pairNumbers = mixedNumbers239 :=
+  map_numbers_of_tuple _ 4 mixedNumbers239 mixedSigns239 mixed_map_data_code239
+
+theorem mixed_signs_code239 : directData.mixedMaps[239]!.signs = mixedSigns239 :=
+  map_signs_of_tuple _ 4 mixedNumbers239 mixedSigns239 mixed_map_data_code239
+
+theorem mixed_dimension_code239 :
+    ((mixedCoordinates directData).gram 239).dimension = 6 :=
+  mixed_dimension_of_queries directData 239 4 6
+    mixed_representative_code239 mixed_gram_dimension004
+
+theorem mixed_shape_code239 :
+    directData.mixedMaps[239]!.representative < 5 ∧
+      directData.mixedMaps[239]!.signs.size = directData.mixedMaps[239]!.pairNumbers.size ∧
+      directData.mixedMaps[239]!.pairNumbers.size =
+        ((mixedCoordinates directData).gram 239).dimension := by
+  apply mixed_shape_of_queries directData 239 4 6
+    mixed_representative_code239 (by decide)
+  · rw [mixed_signs_code239]
+    decide
+  · rw [mixed_numbers_code239]
+    decide
+  · exact mixed_gram_dimension004
+
+end PauliDirectGramDraft.FiniteBlockCertificates.Codes224Data
