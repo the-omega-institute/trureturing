@@ -44,8 +44,8 @@ internal sealed class GoldenGermCriticalStripZerosDocument : IScribeDocumentDefi
                 StatementSource.FromAuthor(Boundary()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For fixed M and N the frozen uniform product chooses its coefficients "
-                    + "before the cutoff. Set the cutoff equal to Re(s). It is positive by "
+                    "For fixed M and N one choice of coefficients works uniformly "
+                    + "for all admissible cutoffs. Take Re(s) as the cutoff. It is positive by "
                     + "the second inequality. For each p, continuity extends the same bound "
                     + "C/p^2 on |K-1| to the boundary. The majorant sums over all primes."))),
                 DescribeRole.Theorem),
@@ -81,14 +81,15 @@ internal sealed class GoldenGermCriticalStripZerosDocument : IScribeDocumentDefi
                     Paragraph(Text(
                         "Write R for the polynomial (1 + sum Xj) times the product of "
                         + "(1-X^u)^max(c(u),0), minus the product with c replaced by -c. "
-                        + "Pure(M,N,c) requires the coefficient of Xj^k in R to vanish for "
-                        + "each j and each k from one through min(N,2). Write e(j) for the "
-                        + "unit vector and A(j) for a at zero and b elsewhere.")),
+                        + "Low(M,N,c) requires zero coefficients in R for each Xj when "
+                        + "N is at least one and for X0^2 when M is positive and N is at "
+                        + "least two. Write e(j) for the unit vector and A(j) for a at "
+                        + "zero and b elsewhere.")),
                     Paragraph(Text(
                         "For a polynomial with constant one record its pure linear and "
                         + "quadratic coefficients as -x and x(x-1)/2 - y. Multiplication "
                         + "adds the pairs (x,y). The linear polynomial contributes (-1,1), "
-                        + "forcing c(e(j)) = 1 and c(2e(j)) = -1 when these modes occur. "
+                        + "forcing c(e(j)) = 1 and c(2e(0)) = -1 when these modes occur. "
                         + "The weight is at least a times the degree plus the sum of j u(j). "
                         + "At degree two equality with D forces support at zero. At degree "
                         + "one use beta(1) = a, beta(2) = b and beta(3) = phi^4 > D, "
@@ -109,10 +110,10 @@ internal sealed class GoldenGermCriticalStripZerosDocument : IScribeDocumentDefi
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For M = N = 2 retain just the three low modes of the cancellation "
-                        + "certificate. With t = p^(-as), their common factor (1-t)/(1-t^2) "
-                        + "equals 1/(1+t). The result is exactly the frozen second-order "
-                        + "remainder, whose local deviations are absolutely summable on H(h).")),
+                        "On H(h) the second-order remainder has local factors "
+                        + "(1-p^(-bs)) L(p,s)/(1+p^(-as)). Its zero criterion identifies "
+                        + "a zero of the remainder with a zero of some L(p,s). For Re(s) "
+                        + "at least 1/D only the primes two and three can contribute.")),
                     Paragraph(Text(
                         "Away from the real axis none of the three arguments is one. "
                         + "Re(Ds) is at least one, so the denominator is nonzero by the "
@@ -188,7 +189,7 @@ internal sealed class GoldenGermCriticalStripZerosDocument : IScribeDocumentDefi
     {
         Formula u = F.Id("u"), j = F.Id("j"), w = Call("w", u), c = Call("c", u);
         return Disp(new Formula.Aligned([
-            Seq(Size(), Powers(Forall), Call("Pure", M, N, C), Sp, Implies, Sp,
+            Seq(Size(), Powers(Forall), Call("Low", M, N, C), Sp, Implies, Sp,
                 All(u, Call("E", M, N))),
             Seq(Open, Call("deg", u), Eq, D(1), Sp, Implies, Sp, c, Eq, D(1), Close, Sp, Land),
             Seq(Open, c, Lt, D(0), Sp, Implies, Sp, D(2), Leq, Sp, Call("deg", u), Sp,

@@ -30,7 +30,7 @@ $$\begin{aligned}\forall M\in \mathbb{N}, \forall N\in \mathbb{N}, \exists c:\op
 
 *Commentary.*
 
-For fixed M and N the frozen uniform product chooses its coefficients before the cutoff. Set the cutoff equal to Re(s). It is positive by the second inequality. For each p, continuity extends the same bound C/p^2 on |K-1| to the boundary. The majorant sums over all primes.
+For fixed M and N one choice of coefficients works uniformly for all admissible cutoffs. Take Re(s) as the cutoff. It is positive by the second inequality. For each p, continuity extends the same bound C/p^2 on |K-1| to the boundary. The majorant sums over all primes.
 
 **Theorem 1.3 (Strict real lower bound).**
 
@@ -58,7 +58,7 @@ For p at least five the critical-line estimate bounds the norm sum of the excite
 
 **Theorem 1.5 (Signs and exact low weights).**
 
-$$\begin{aligned}\forall M\in \mathbb{N}, \forall N\in \mathbb{N}, \forall c:\operatorname{E}(M,N)\to \mathbb{Z}, \operatorname{Pure}(M,N,c) \implies \forall u\in \operatorname{E}(M,N), \\(\operatorname{deg}(u)=1 \implies \operatorname{c}(u)=1) \land\\(\operatorname{c}(u)<0 \implies 2\leq \operatorname{deg}(u) \land D\leq \operatorname{w}(u)) \land\\(\operatorname{w}(u)\leq D \iff \exists j\in \operatorname{Fin}(M),\\(u=\operatorname{e}(j) \land j\leq 1 \land \operatorname{c}(u)=1 \land \operatorname{w}(u)=\operatorname{A}(j)) \lor\\(u=2\operatorname{e}(j) \land j=0 \land \operatorname{c}(u)=-1 \land \operatorname{w}(u)=D))\end{aligned}$$
+$$\begin{aligned}\forall M\in \mathbb{N}, \forall N\in \mathbb{N}, \forall c:\operatorname{E}(M,N)\to \mathbb{Z}, \operatorname{Low}(M,N,c) \implies \forall u\in \operatorname{E}(M,N), \\(\operatorname{deg}(u)=1 \implies \operatorname{c}(u)=1) \land\\(\operatorname{c}(u)<0 \implies 2\leq \operatorname{deg}(u) \land D\leq \operatorname{w}(u)) \land\\(\operatorname{w}(u)\leq D \iff \exists j\in \operatorname{Fin}(M),\\(u=\operatorname{e}(j) \land j\leq 1 \land \operatorname{c}(u)=1 \land \operatorname{w}(u)=\operatorname{A}(j)) \lor\\(u=2\operatorname{e}(j) \land j=0 \land \operatorname{c}(u)=-1 \land \operatorname{w}(u)=D))\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/EulerGerm/GoldenGermCriticalStripZeros.golden_cancellation_modes` (`✓ std3`). ∎
 
@@ -66,9 +66,9 @@ $$\begin{aligned}\forall M\in \mathbb{N}, \forall N\in \mathbb{N}, \forall c:\op
 
 *Commentary.*
 
-Write R for the polynomial (1 + sum Xj) times the product of (1-X^u)^max(c(u),0), minus the product with c replaced by -c. Pure(M,N,c) requires the coefficient of Xj^k in R to vanish for each j and each k from one through min(N,2). Write e(j) for the unit vector and A(j) for a at zero and b elsewhere.
+Write R for the polynomial (1 + sum Xj) times the product of (1-X^u)^max(c(u),0), minus the product with c replaced by -c. Low(M,N,c) requires zero coefficients in R for each Xj when N is at least one and for X0^2 when M is positive and N is at least two. Write e(j) for the unit vector and A(j) for a at zero and b elsewhere.
 
-For a polynomial with constant one record its pure linear and quadratic coefficients as -x and x(x-1)/2 - y. Multiplication adds the pairs (x,y). The linear polynomial contributes (-1,1), forcing c(e(j)) = 1 and c(2e(j)) = -1 when these modes occur. The weight is at least a times the degree plus the sum of j u(j). At degree two equality with D forces support at zero. At degree one use beta(1) = a, beta(2) = b and beta(3) = phi^4 > D, followed by strictly positive gaps.
+For a polynomial with constant one record its pure linear and quadratic coefficients as -x and x(x-1)/2 - y. Multiplication adds the pairs (x,y). The linear polynomial contributes (-1,1), forcing c(e(j)) = 1 and c(2e(0)) = -1 when these modes occur. The weight is at least a times the degree plus the sum of j u(j). At degree two equality with D forces support at zero. At degree one use beta(1) = a, beta(2) = b and beta(3) = phi^4 > D, followed by strictly positive gaps.
 
 Agreement means Z equals G throughout H(1/a). Normal and Meromorphic refer to H(h), with Normal requiring meromorphic normal form. The unique normal continuation on H(0) satisfies both by restriction. The second-order factorization on H(1/a) compares Z to zeta(as) zeta(bs) times the inverse of zeta(Ds) times the analytic remainder. The identity theorem for normal representatives gives equality on punctured neighborhoods throughout H(h).
 
@@ -82,7 +82,7 @@ $$\begin{aligned}\forall Z:\mathbb{C}\to \mathbb{C}, \operatorname{Normal}(Z) \l
 
 *Commentary.*
 
-For M = N = 2 retain just the three low modes of the cancellation certificate. With t = p^(-as), their common factor (1-t)/(1-t^2) equals 1/(1+t). The result is exactly the frozen second-order remainder, whose local deviations are absolutely summable on H(h).
+On H(h) the second-order remainder has local factors (1-p^(-bs)) L(p,s)/(1+p^(-as)). Its zero criterion identifies a zero of the remainder with a zero of some L(p,s). For Re(s) at least 1/D only the primes two and three can contribute.
 
 Away from the real axis none of the three arguments is one. Re(Ds) is at least one, so the denominator is nonzero by the unconditional zeta theorem including the boundary. Normal form restores the analytic value. A zeta zero of real part at least one half is nonreal by positive-real nonvanishing, and division by a realizes it. Analytic(Z,s) denotes complex analyticity at s. The alternatives may overlap.
 

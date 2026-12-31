@@ -337,7 +337,7 @@ open IntEq
 def arena : Arena where
   signature := signature
   Law Q := ∀ (M N : ℕ) (c : FunctionMode (Fin M) N → ℤ),
-    (∀ j : Fin M, ∀ k : ℕ, 1 ≤ k → k ≤ N → k ≤ 2 →
+    (∀ j : Fin M, ∀ k : ℕ, k ≤ N → (k = 1 ∨ k = 2 ∧ j.val = 0) →
       (residual (fun _ => 1) (polynomialMode N) c).coeff (Finsupp.single j k) = 0) →
     ∀ u : FunctionMode (Fin M) N,
     ((∑ j, u.val j) = 1 → Q.readout () () (c u) 1) ∧
@@ -357,8 +357,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     simpa using hc (Finsupp.single j k) (by rw [Finsupp.univ_sum_single_apply]; exact hk)
   let u : FunctionMode (Fin 1) 1 := ⟨fun _ => 1, by simp⟩
   have hu : ∑ j, u.val j = 1 := by simp [u]
-  exact (h 1 1 c (fun j k _ hk _ => hr j k hk) u).1 hu
-    ((golden_cancellation_modes 1 1 c (fun j k _ hk _ => hr j k hk) u).1 hu)
+  exact (h 1 1 c (fun j k hk _ => hr j k hk) u).1 hu
+    ((golden_cancellation_modes 1 1 c (fun j k hk _ => hr j k hk) u).1 hu)
 
 def family : Registration arena (type_of% @golden_cancellation_modes) where
   actual := actual

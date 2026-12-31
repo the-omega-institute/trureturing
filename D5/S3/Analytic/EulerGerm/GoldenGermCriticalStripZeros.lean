@@ -331,24 +331,24 @@ private theorem count_eq (c : FunctionMode (Fin M) N → ℤ)
   simp [count, he]
 
 private theorem forced (c : FunctionMode (Fin M) N → ℤ) (j : Fin M)
-    (hc : ∀ k : ℕ, 1 ≤ k → k ≤ N → k ≤ 2 →
-      (residual (fun _ => 1) (polynomialMode N) c).coeff (Finsupp.single j k) = 0)
     (u : FunctionMode (Fin M) N) (k : ℕ) (hk : k ≤ 2)
-    (hu : polynomialMode N u = Finsupp.single j k) :
+    (hu : polynomialMode N u = Finsupp.single j k)
+    (hc : ∀ i : ℕ, 1 ≤ i → i ≤ k →
+      (residual (fun _ => 1) (polynomialMode N) c).coeff (Finsupp.single j i) = 0) :
     c u = if k = 1 then 1 else -1 := by
-  have hd : 1 ≤ k ∧ k ≤ N := by
+  have hd : 1 ≤ k := by
     have hs : ∑ i, u.val i = k := by
       simpa [polynomialMode, Finsupp.univ_sum_single_apply] using
         congrArg (fun f : Fin M →₀ ℕ => ∑ i, f i) hu
     rw [← hs]
-    exact u.prop
+    exact u.prop.1
   have hl : jet j (linearPolynomial (fun _ => 1)) (-1) 1 := by
     simp [jet, linearPolynomial, coeff_one, coeff_single_X,
       eq_comm (a := (0 : Fin M →₀ ℕ))]
   obtain ⟨_, hp, hq⟩ := jet_mul hl (jet_correction c j)
   obtain ⟨_, hm, hn⟩ := jet_correction (-c) j
   simp only [FiniteIntegerEulerCancellation.residual, coeff_sub, sub_eq_zero] at hc
-  have h₁ := hc 1 le_rfl (hd.1.trans hd.2) (by decide)
+  have h₁ := hc 1 le_rfl hd
   rw [hp, hm] at h₁
   rw [← count_eq c u j k hu]
   by_cases he : k = 1
@@ -358,7 +358,7 @@ private theorem forced (c : FunctionMode (Fin M) N → ℤ) (j : Fin M)
   have hk' : k = 2 := by omega
   subst k
   rw [ite_eq_right he]
-  rw [hc 2 (by decide) hd.2 le_rfl, hn, show -1 + count c j 1 = count (-c) j 1 by omega] at hq
+  rw [hc 2 (by decide) le_rfl, hn, show -1 + count c j 1 = count (-c) j 1 by omega] at hq
   linarith
 
 end Coefficients
@@ -416,9 +416,9 @@ private theorem multi_bound (u : FunctionMode (Fin M) N) (h : 2 ≤ ∑ j, u.val
   · simp [polynomialMode, hi, hj]
   · simp [polynomialMode, hi, hzero i hi]
 
-/-- Only vanishing of the pure coefficients through order two is needed. -/
+/-- Only linear residuals and the square at coordinate zero enter the low weights. -/
 theorem golden_cancellation_modes (M N : ℕ) (c : FunctionMode (Fin M) N → ℤ)
-    (hc : ∀ j : Fin M, ∀ k : ℕ, 1 ≤ k → k ≤ N → k ≤ 2 →
+    (hc : ∀ j : Fin M, ∀ k : ℕ, k ≤ N → (k = 1 ∨ k = 2 ∧ j.val = 0) →
       (residual (fun _ => 1) (polynomialMode N) c).coeff (Finsupp.single j k) = 0)
     (u : FunctionMode (Fin M) N) :
     ((∑ j, u.val j) = 1 → c u = 1) ∧
@@ -431,7 +431,9 @@ theorem golden_cancellation_modes (M N : ℕ) (c : FunctionMode (Fin M) N → �
           c u = -1 ∧ modeWeight u = d)) := by
   have h₁ (h : ∑ j, u.val j = 1) : c u = 1 := by
     obtain ⟨j, hj⟩ := unit_mode u h
-    exact forced c j (hc j) u 1 (by decide) hj
+    apply forced c j u 1 (by decide) hj
+    intro i hi hi'
+    exact hc j i (hi'.trans (h ▸ u.prop.2 : 1 ≤ N)) (.inl (le_antisymm hi' hi))
   have hpos := u.prop.1
   refine ⟨h₁, fun hn => ?_, ?_, ?_⟩
   · have h : 2 ≤ ∑ j, u.val j := by
@@ -459,84 +461,17 @@ theorem golden_cancellation_modes (M N : ℕ) (c : FunctionMode (Fin M) N → �
       · simpa [e, o5_beta_power_law.1] using hw
       · simpa [show j.val = 1 by omega, o5_beta_power_law.2.1] using hw
     · obtain ⟨j, hj, hu⟩ := (multi_bound u (by omega)).2 h
-      exact ⟨j, .inr ⟨hu, hj, forced c j (hc j) u 2 le_rfl hu,
-        le_antisymm h (multi_bound u (by omega)).1⟩⟩
+      have hd : 2 ≤ ∑ i, u.val i := by omega
+      refine ⟨j, .inr ⟨hu, hj, forced c j u 2 le_rfl hu ?_,
+        le_antisymm h (multi_bound u hd).1⟩⟩
+      intro i hi hi'
+      exact hc j i (hi'.trans (hd.trans u.prop.2)) (by omega)
   · rintro ⟨j, (⟨_, _, _, h⟩ | ⟨_, _, _, h⟩)⟩
     · rw [h]
       split
       · exact (levels.2.1.trans levels.2.2.1).le
       · exact levels.2.2.1.le
     · exact h.le
-
-/-- Retain exactly the three low modes of the quadratic cancellation certificate. -/
-private theorem rem_zero {s : ℂ} (hs : b₄ < s.re) :
-    remainder s = 0 ↔ ∃ p : Nat.Primes, germLocalFactor s p = 0 := by
-  classical
-  let I := FunctionMode (Fin 2) 2
-  let x : FunctionMode (Fin 2) 2 := ⟨![1, 0], by simp [Fin.sum_univ_two]⟩
-  let y : FunctionMode (Fin 2) 2 := ⟨![0, 1], by simp [Fin.sum_univ_two]⟩
-  let z : FunctionMode (Fin 2) 2 := ⟨![2, 0], by simp [Fin.sum_univ_two]⟩
-  obtain ⟨c, hc, _⟩ := finite_integer_euler_cancellation (fun _ : Fin 2 => 1) 2
-  have h (j : Fin 2) (k : ℕ) (hk : k ≤ 2) :
-      (residual (fun _ => 1) (polynomialMode 2) c).coeff (Finsupp.single j k) = 0 := by
-    simpa using hc (Finsupp.single j k)
-      (by rw [Finsupp.univ_sum_single_apply]; exact hk)
-  have H := golden_cancellation_modes 2 2 c (fun j k _ hk _ => h j k hk)
-  have hx : c x = 1 := (H x).1 (by simp [x, Fin.sum_univ_two])
-  have hy : c y = 1 := (H y).1 (by simp [y, Fin.sum_univ_two])
-  have hz : c z = -1 := by
-    refine forced c 0 (fun k _ hk _ => h 0 k hk) z 2 le_rfl ?_
-    ext j
-    fin_cases j <;> simp [polynomialMode, z]
-  let S : Finset I := {x, y, z}
-  let k : I → ℤ := fun u => if u ∈ S then c u else 0
-  have hxy : x ≠ y := by
-    intro e
-    have he := congrArg (fun u : I => u.val 0) e
-    norm_num [x, y] at he
-  have hxz : x ≠ z := by
-    intro e
-    have he := congrArg (fun u : I => u.val 0) e
-    norm_num [x, z] at he
-  have hyz : y ≠ z := by
-    intro e
-    have he := congrArg (fun u : I => u.val 0) e
-    norm_num [y, z] at he
-  have hpos : 0 < s.re := lt_trans (by positivity) hs
-  have eq (p : Nat.Primes) : goldenCorrected 2 2 k p s =
-      (1 - (p : ℂ) ^ (-s * (a₃ : ℂ))) * (1 + (p : ℂ) ^ (-s * (a₂ : ℂ)))⁻¹ *
-        germLocalFactor s p := by
-    let f (u : I) := 1 - (p : ℂ) ^ (-s * (modeWeight u : ℂ))
-    have he : (∏ u, f u ^ k u) = f x * (f y * (f z)⁻¹) := by
-      rw [← Finset.prod_subset (Finset.subset_univ S)
-        (f := fun u => f u ^ k u) (by intro u _ hu; simp [k, hu])]
-      simp [S, k, hx, hy, hz, hxy, hxz, hyz]
-    have ex : modeWeight x = a₂ := by simp [modeWeight, x, Fin.sum_univ_two, o5_beta_power_law.1]
-    have ey : modeWeight y = a₃ := by
-      simp [modeWeight, y, Fin.sum_univ_two, o5_beta_power_law.2.1]
-    have ez : modeWeight z = d := by simp [modeWeight, z, Fin.sum_univ_two, o5_beta_power_law.1]
-    let t := (p : ℂ) ^ (-s * (a₂ : ℂ))
-    have hz' : (p : ℂ) ^ (-s * (d : ℂ)) = t ^ 2 := by
-      rw [show -s * (d : ℂ) = ((2 : ℕ) : ℂ) * (-s * (a₂ : ℂ)) by push_cast; ring,
-        Complex.cpow_nat_mul]
-    have ht : 1 - t ≠ 0 := by
-      intro e
-      have hh : ‖t‖ < 1 := normalized_mode_norm_lt_one s hpos a₂ levels.1 p
-      rw [← sub_eq_zero.mp e, norm_one] at hh
-      exact lt_irrefl _ hh
-    have hcancel : (1 - t) * (1 - t ^ 2)⁻¹ = (1 + t)⁻¹ := by
-      rw [show 1 - t ^ 2 = (1 + t) * (1 - t) by ring, mul_inv_rev, ← mul_assoc,
-        mul_inv_cancel₀ ht, one_mul]
-    unfold goldenCorrected
-    simp_rw [mode_value]
-    change germLocalFactor s p * (∏ u, f u ^ k u) = _
-    rw [he]
-    simp only [f, ex, ey, ez, hz']
-    rw [mul_left_comm (1 - t), hcancel, mul_comm (germLocalFactor s p)]
-  have ht : Summable (fun p => ‖goldenCorrected 2 2 k p s - 1‖) := by
-    simp_rw [eq]
-    exact golden_germ_second_order_factorization.2 s hs
-  simpa only [eq, remainder] using golden_corrected_product_zero_iff 2 2 k s ht
 
 private theorem off_real (Zqc : ℂ → ℂ)
     (hz : MeromorphicNFOn Zqc {s : ℂ | b₄ < s.re})
@@ -556,7 +491,7 @@ private theorem off_real (Zqc : ℂ → ℂ)
     (comparison hz.meromorphicOn he ht)
   refine ⟨ha.congr eq.symm, ?_⟩
   have hr : remainder s = 0 ↔ germLocalFactor s 2 = 0 ∨ germLocalFactor s 3 = 0 :=
-    (rem_zero ht).trans (golden_local_zeros s hs)
+    (G3_eq_zero_iff_exists_local_factor_zero s ht).trans (golden_local_zeros s hs)
   rw [eq.eq_of_nhds]
   simp only [model, Pi.mul_apply, Pi.inv_apply, mul_eq_zero, inv_eq_zero, hn, or_false, hr,
     or_assoc]
