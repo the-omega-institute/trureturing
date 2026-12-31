@@ -1,4 +1,4 @@
-import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectGramResidualData
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectGramSemantic
 import D5.S3.Quantum.Algebra.Pauli.DirectGram.DirectQuarticCheck
 import Mathlib.Tactic
 
