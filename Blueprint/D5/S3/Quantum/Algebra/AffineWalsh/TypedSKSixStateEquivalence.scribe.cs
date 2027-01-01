@@ -39,15 +39,15 @@ internal sealed class TypedSKSixStateEquivalenceDocument : IScribeDocumentDefini
                 + "declaring A instead gives type-result mismatch (6). Submitting variable 0 as the "
                 + "normal form gives normal-form mismatch (12). Using checking budget 222528 gives "
                 + "checking exhaustion (1). Using normalization budget 155970 gives normalization "
-                + "exhaustion (7). The original A → A request supplies the derivability witness in "
-                + "each comparison.")),
+                + "exhaustion (7). The accepted request witnesses derivability of A → A. "
+                + "Each rejection concerns its modified submission.")),
             Paragraph(Text(
                 "For each of the five requests, take its own least six-state halting budget. At that "
                 + "budget and every larger one, the original table and circuit halt with a true "
                 + "machine bit and the same complete tape. The output on that tape gives the verdict "
                 + "above. Every smaller outer budget is exhausted. The inner checking and normalization "
                 + "budgets measure their own machines. The full outer trajectories are given by "
-                + "symbolic proofs. The production receiver has checked finite prefixes of them.")))));
+                + "symbolic proofs. The Q6 window audit independently checked finite prefixes of all five runs.")))));
 
     private static DocumentBlock Theorem(string name, string title, string content) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-')),
