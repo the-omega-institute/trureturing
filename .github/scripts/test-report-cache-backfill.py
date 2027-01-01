@@ -141,20 +141,32 @@ class BackfillTests(unittest.TestCase):
             origin, data = blob[identity]
             (directory / (identity + ".tar.gz")).write_bytes(data)
             return {identity: dict(source=origin, sha256=hashlib.sha256(data).hexdigest())}
-        def publish(source, name, state):
-            key = job.progress.digest(name)
+
+        def fixture(source, name):
+            key = targets[name]["key"]
             row = dict(id=key, members=[name], compiler_receipt=[key, key, 3], fingerprint="e" * 64)
-            return units.publish_catalog(self.root, "bridge", source, mathlib, {key: row}, targets,
-                                         present={row["id"]}, fact_keys={}, planned={key: {"members": [name]}}, state=state)
+            return dict(schema=units.CATALOG_SCHEMA, source=source, mathlib=mathlib, units={key: row}, keys={name: key})
+
+        current, old = fixture(newer, "D5.New"), fixture(older, "D5.Old")
+        command = ["/protected/publisher", "report-merge-catalog"]
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_UNIT_ROW=command[0]))
+        self.enterContext(patch.object(restore, "_standalone_facts_reader", side_effect=AssertionError))
+        merge = self.enterContext(patch.object(subprocess, "check_output", side_effect=[
+            json.dumps(catalog).encode() for catalog in (current, old, old)]))
+
+        def publish(catalog, state):
+            (name, key), = catalog["keys"].items()
+            return units.publish_catalog(self.root, "bridge", catalog["source"], mathlib, catalog["units"], targets,
+                                         present={key}, fact_keys={}, planned={key: {"members": [name]}}, state=state)
         self.enterContext(patch.object(units, "read_entries", side_effect=get))
         writes = self.enterContext(patch.object(units, "write_entry", side_effect=put))
-        self.assertTrue(publish(newer, "D5.New", {}))
+        self.assertTrue(publish(current, {}))
         # A new publisher already has a catalog while the previous source is still the Release marker.
         self.remote.marker_source.return_value = older
         self.remote.api.return_value = {"merge_base_commit": {"sha": older}}
         state = job.recovery_catalog(self.root, "bridge", older, self.remote, mathlib)
         self.assertTrue(state["source_only"])
-        self.assertTrue(publish(older, "D5.Old", state))
+        self.assertTrue(publish(old, state))
         requests.clear()
         shared = units.read_catalog(self.root, "bridge", mathlib)
         self.assertEqual(len(requests), 1)
@@ -162,8 +174,19 @@ class BackfillTests(unittest.TestCase):
         historical = units.read_catalog(self.root, "bridge", mathlib, source=older)
         self.assertEqual((historical["source"], set(historical["keys"])), (older, {"D5.Old"}))
         retry = job.recovery_catalog(self.root, "bridge", older, self.remote, mathlib)
-        self.assertTrue(publish(older, "D5.Old", retry))
+        self.assertTrue(publish(old, retry))
         self.assertEqual(writes.call_count, 2)
+        self.assertEqual([c.args[3] for c in writes.call_args_list],
+                         [units.digest([units.CATALOG_SCHEMA, mathlib]), units.digest([units.CATALOG_SCHEMA, mathlib, older])])
+        (old_name, old_key), = old["keys"].items()
+        baseline = [old["keys"], [[older, [[old_key, old["units"][old_key]]]]]]
+        expected = [(current, None, {}), (old, None, {}), (old, baseline, {old_key: [old_name]})]
+        for invocation, (reply, prior, plans) in zip(merge.call_args_list, expected, strict=True):
+            self.assertEqual(invocation.args, (command,))
+            (name, key), = reply["keys"].items()
+            self.assertEqual(json.loads(invocation.kwargs["input"]), [
+                reply["source"], mathlib, [[key, reply["units"][key]]], {name: [key, True]}, prior, [key], {}, plans, [],
+            ])
         self.remote.marker_source.return_value = newer
         self.assertEqual(job.recovery_catalog(self.root, "bridge", newer, self.remote, mathlib), {"catalog": shared})
 
@@ -673,13 +696,35 @@ class InheritedUnitTests(unittest.TestCase):
         present = {rows[self.key]["id"], self.old[self.other]["id"]}
         previous = dict(self.catalog, source=self.origin)
         units = job.progress.report_units
-        catalog = units.merge_catalog(self.source, self.mathlib, {}, self.modules, previous, present,
-                                      self.facts, {}, upgrades=groups)
-        self.assertEqual(catalog["units"], {})
-        inherited = {key: row for _, batch in catalog["inherited"] for key, row in batch.items()}
-        self.assertEqual(inherited, {self.key: rows[self.key], self.other: self.old[self.other]})
-        self.assertEqual(units.merge_catalog(self.source, self.mathlib, {}, self.modules, catalog, present,
-                                            self.facts, {}, upgrades=groups), catalog)
+        keys = {n: self.modules[n]["key"] for n in ("D.A", "D.B")}
+        reply = dict(schema=units.CATALOG_SCHEMA, source=self.source, mathlib=self.mathlib, units={}, keys=keys,
+                     inherited=[[self.origin, {self.key: self.upgraded[self.key]}],
+                                [self.origin, {self.other: self.old[self.other]}]])
+        # An unconfirmed upgrade still supplies its full compiler plan to the publisher.
+        extra, pending = "0" * 40, "8" * 64
+        candidate = dict(self.old[self.key], members=["D.C"], id="9" * 64, facts={"D.C": "f" * 64})
+        groups[extra] = {pending: candidate}
+        targets = {**self.modules, "D.C": {"key": "e" * 64, "report_inputs": []}}
+        facts = {**self.facts, "D.C": "f" * 64}
+        plans = {pending: {"members": ["Internal", "D.C"]}}
+        command = ["/publisher/reader", "report-merge-catalog"]
+        with patch.object(subprocess, "check_output", return_value=json.dumps(reply).encode()) as merge:
+            for baseline in (previous, reply):
+                self.assertEqual(units.merge_catalog(self.source, self.mathlib, {}, targets, baseline, present,
+                                                     facts, plans, upgrades=groups), reply)
+        old = [[self.key, self.old[self.key]], [self.other, self.old[self.other]]]
+        upgraded = [[self.key, self.upgraded[self.key]], [self.other, self.upgraded[self.other]]]
+        first = [previous["keys"], [[self.origin, old]]]
+        retry = [keys, [[self.source, []], [self.origin, [upgraded[0]]], [self.origin, [old[1]]]]]
+        inputs = {**{n: [k, True] for n, k in keys.items()}, "Internal": ["5" * 64, False], "D.C": ["e" * 64, True]}
+        for invocation, prior in zip(merge.call_args_list, (first, retry), strict=True):
+            self.assertEqual(invocation.args, (command,))
+            request = json.loads(invocation.kwargs["input"])
+            self.assertCountEqual(request[5], present)
+            self.assertEqual(request, [
+                self.source, self.mathlib, [], inputs, prior, request[5], facts, {pending: ["Internal", "D.C"]},
+                [[self.origin, upgraded], [extra, [[pending, candidate]]]],
+            ])
 
     def test_different_compiler_output_in_one_split_and_changed_report_key(self):
         self.origins.side_effect = lambda _, owner, seed: ({self.key: ["8" * 64, "9" * 64, 130]}
@@ -763,7 +808,6 @@ class InheritedUnitTests(unittest.TestCase):
         facts = {n: job.progress.digest(["fact", n]) for n in names}
         units = {n: dict(id=facts[n], members=[n], compiler_receipt=self.receipt, fingerprint="f" * 64,
                          facts={n: facts[n]}) for n in names}
-        self.upgraded.update({keys[n]: units[n] for n in names})
         inherited = {self.origin: {keys[n]: units[n] for n in names[:-1]}}
         live = {}
         catalogs = []
@@ -784,8 +828,31 @@ class InheritedUnitTests(unittest.TestCase):
             live.update({i: i for i in ids})
             return ids
         def catalog(_, bridge, operation, identity, source, path, *args):
+            self.assertEqual(operation, "put-catalog")
             catalogs.append(json.loads(path.read_bytes()))
             return True
+
+        # Fixed publisher replies before and after eviction of the first bulk unit.
+        def checkpoint(*groups):
+            return dict(schema=job.progress.report_units.CATALOG_SCHEMA, source=self.source, mathlib=self.mathlib,
+                        units={}, keys={n: targets[n]["key"] for group in groups for n in group},
+                        inherited=[[self.origin, {keys[n]: units[n] for n in group}] for group in groups])
+
+        direct, found = ["D.Direct"], ["D.Discovered"]
+        replies = [checkpoint(direct), checkpoint(found, direct), checkpoint(names[:16] + direct, found),
+                   checkpoint(names[1:16] + direct, found), checkpoint(names[:31] + direct, found),
+                   checkpoint(names[:35] + direct, found)]
+        bulk = [[keys[n], units[n]] for n in names[:-1]]
+        discovery_row = [[keys["D.Discovered"], units["D.Discovered"]]]
+
+        def merge(command, *, input):
+            self.assertEqual(command, ["/publisher/reader", "report-merge-catalog"])
+            request = json.loads(input)
+            self.assertCountEqual(request[5], live)
+            self.assertEqual(request[4][0] if request[4] else None, catalogs[-1]["keys"] if catalogs else None)
+            self.assertEqual(request[8], [[self.origin, discovery_row if len(catalogs) == 1 else bulk]])
+            return json.dumps(replies[len(catalogs)]).encode()
+
         def discover(reader, roots, *args):
             self.assertEqual(roots, {"D.Discovered"})
             return {self.origin: {keys["D.Discovered"]: units["D.Discovered"]}}
@@ -793,7 +860,8 @@ class InheritedUnitTests(unittest.TestCase):
         reports = MagicMock()
         reports.published.return_value = {"source": self.source}
         self.read.side_effect = lambda *args, **kwargs: catalogs[-1] if catalogs else None
-        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="false"),
+              patch.object(subprocess, "check_output", side_effect=merge) as publisher,
               patch.object(job.progress, "check_inputs"), patch.object(job.progress, "validate_report_pair"),
               patch.object(job, "inherited_unit_upgrades", return_value=(inherited, {})),
               patch.object(job.history, "content_roots", return_value={"D.Direct", "D.Discovered"}),
@@ -812,7 +880,8 @@ class InheritedUnitTests(unittest.TestCase):
                 run()
             self.assertEqual(writes[:2], [{"D.Direct"}, {"D.Discovered"}])
             self.assertEqual([len(c["keys"]) for c in catalogs], [1, 2, 18])
-            first = next(iter(writes[2]))
+            first = names[0]
+            self.assertEqual(writes[2], set(names[:16]))
             del live[units[first]["id"]]
             writes.clear()
             fail_after = None
@@ -820,6 +889,8 @@ class InheritedUnitTests(unittest.TestCase):
             self.assertEqual(run(), 20)
             self.assertEqual({n for batch in writes for n in batch}, (set(names[:-2]) - set(catalogs[2]["keys"])) | {first})
             self.assertEqual(set(catalogs[-1]["keys"]), set(names))
+            self.assertEqual(catalogs, replies)
+            self.assertEqual(publisher.call_count, len(replies))
             self.assertEqual(len(live), 37)
             discovery.assert_called_once()
 

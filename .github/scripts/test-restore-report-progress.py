@@ -687,6 +687,21 @@ class ReportProgressTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid compiler receipt"):
                 units.validate_unit(key, dict(enriched, id=row["id"]), self.mathlib, self.targets)
 
+    def expect_discovery(self, *exchanges, runtime="facts"):
+        pending = list(exchanges)
+
+        def discover(command, *, input):
+            self.assertEqual(command, [runtime, "report-discover-units"])
+            self.assertTrue(pending, command)
+            request, reply = pending.pop(0)
+            data = json.loads(input)
+            self.assertEqual(data, request)
+            self.assertEqual(input, json.dumps(data, separators=(",", ":")).encode())
+            return json.dumps(reply).encode()
+
+        self.enterContext(patch.object(subprocess, "check_output", side_effect=discover))
+        self.addCleanup(self.assertFalse, pending)
+
     def test_unit_write_catalog_and_standard_consumer_read_back(self):
         import report_progress_units as units
         names = {"Demo.Unrelated", "Demo.Local"}
@@ -702,6 +717,16 @@ class ReportProgressTests(unittest.TestCase):
         tag, asset = self.stage_group("singleton", [fallback])
         facet_key = self.targets[fallback]["key"]
         cache, operations = {facet_key: self.payloads[tag, asset]}, []
+        keys = {n: self.targets[n]["key"] for n in names}
+        catalog = dict(schema=units.CATALOG_SCHEMA, source=self.source, mathlib=self.mathlib, units=plan, keys=keys)
+
+        def merge(command, *, input):
+            self.assertEqual(command, ["facts", "report-merge-catalog"])
+            operations.append(command[1])
+            self.assertEqual(json.loads(input), [self.source, self.mathlib, [[key, row]],
+                                                {n: [k, False] for n, k in keys.items()}, None, [row["id"]], {}, {}, []])
+            return json.dumps(catalog).encode()
+
         def bridge(command, **options):
             self.assertEqual(command[0], "node")
             self.assertIn(command[1], ("bridge", "bridge.mjs"))
@@ -737,14 +762,23 @@ class ReportProgressTests(unittest.TestCase):
                 self.assertEqual(rows, [[sorted(names), []]])
                 self.assertCountEqual(present, available)
                 self.assertEqual(prepared, [])
-            self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
-                                                  present={row["id"]}, fact_keys={}, planned=plan))
-            self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
+            with patch.object(subprocess, "check_output", side_effect=merge):
+                self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
+                                                      present={row["id"]}, fact_keys={}, planned=plan))
+            self.assertEqual(operations, ["put-unit", "get-catalog-base", "report-merge-catalog", "put-catalog"])
+            groups = [[[key, row["id"], sorted(names)]]]
+            self.expect_discovery(
+                ([False, sorted(names | {fallback}), keys, keys, groups, None],
+                 dict(matches=sorted(names), rows=[[0, 0, key]])),
+                ([False, ["Demo.Unrelated"], keys, {**keys, "Demo.Local": digest(b"changed")}, groups, None],
+                 dict(matches=["Demo.Unrelated"], rows=[[0, 0, None]])),
+            )
             with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
                 result = reader.restore(self.root, sorted(names | {fallback}), actions_only=True)
             self.assertEqual(set(result["actions_cache_module_names"]), names | {fallback})
-            self.assertEqual(operations[3:], ["get-catalog", "get-unit", "get"])
+            self.assertEqual(operations[4:], ["get-catalog", "get-unit", "get"])
             catalog_key = units.digest([units.CATALOG_SCHEMA, self.mathlib])
+            self.assertEqual(json.loads(cache[catalog_key]), catalog)
             byte_prefix = "Report cache verified bytes "
             catalog_prefix = "Report selected protected catalog "
             logs = out.getvalue().splitlines()
@@ -758,12 +792,42 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(self.requests, [])
             self.assert_present(names | {fallback})
             changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
-            selected, _ = units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed)
-            self.assertEqual(selected, {})
+            self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed),
+                             ({}, {"Demo.Unrelated"}))
             del cache[row["id"]]
             self.assertEqual(units.restore_units(self.root, "bridge", plan, self.modules, names), set())
 
-    def test_sparse_succeeding_catalog_preserves_only_compatible_live_units_for_prs(self):
+    def test_discovery_validates_a_stale_unit_after_sibling_checkout(self):
+        import report_progress_units as units
+        name, sibling = "Demo.Root", "Demo.Local"
+        key = digest(b"compiler")
+        row = dict(id=digest(b"unit"), members=[sibling, name], fingerprint=digest(b"reports"),
+                   compiler_receipt=[key, digest(b"archive"), 42])
+        self.unit_rows = {key: row}
+        keys = {n: self.targets[n]["key"] for n in row["members"]}
+        catalog = dict(source=self.source, keys=keys, units={key: dict(row, fingerprint=digest(b"bad"))})
+        request = [False, [name], keys, {name: keys[name]}, [[[key, row["id"], [sibling, name]]]]]
+        changed = digest(b"changed")
+        runtime = "/protected/publisher"
+        self.expect_discovery(
+            ([*request, None], dict(missing=[sibling])),
+            ([*request, {sibling: changed}], dict(matches=[name], rows=[[0, 0, None]])),
+            runtime=runtime,
+        )
+        more = {sibling: {"key": changed}, "Demo.Utility": self.targets["Demo.Utility"]}
+        check = Mock(wraps=self.check_archive)
+        with (patch.dict(os.environ, TRURETURING_REPORT_UNIT_ROW=runtime),
+              patch.object(reader, "_standalone_facts_reader", side_effect=AssertionError),
+              patch.object(reader, "_archive_checks", {runtime: check}.__getitem__),
+              patch.object(units, "read_catalog", return_value=catalog),
+              patch.object(units, "checkout_targets", return_value=({}, more)) as checkout,
+              self.assertRaisesRegex(ValueError, "invalid compiler receipt")):
+            units.discover_units(self.root, "bridge", self.mathlib, {name}, {name: self.targets[name]})
+        checkout.assert_called_once_with(self.root, kind="report", requested=[sibling], restore_only=True,
+                                         scope_roots={sibling})
+        check.assert_called_once()
+
+    def test_sparse_catalog_projects_whole_plans_and_keeps_source_pinned_reads_native(self):
         import report_progress_units as units
         names = ["Demo.Root", "Demo.Local", "Demo.Utility", "Demo.Unrelated", "Demo.Dependency"]
         root, local, utility, unrelated, dependency = names
@@ -779,53 +843,107 @@ class ReportProgressTests(unittest.TestCase):
             self.unit_rows[key] = row
             return key, row
         fact = digest(b"facts")
-        older = dict([unit("overlap", [root, local], {root: fact}), unit("absent", [utility]),
-                      unit("changed sibling", [dependency, unrelated])])
-        fresh = dict([unit("new root", [root])])
-        present = {row["id"] for row in [*older.values(), *fresh.values()]}
-        original = units.merge_catalog(self.base, self.mathlib, older, self.targets, None, present, {}, older)
-        changed = {**self.targets, unrelated: {"key": digest(b"new input")}}
-        present.remove(older[digest(b"absent")]["id"])
-        def publish(current, previous, facts):
-            return units.merge_catalog(self.source, self.mathlib, current, changed, previous, present, facts, fresh)
-        carried = publish(fresh, original, {root: fact})
-        overlap = {digest(b"overlap"): older[digest(b"overlap")]}
-        self.assertEqual(carried["units"], fresh)
-        self.assertEqual(carried["inherited"], [[self.base, overlap]])
-        self.assertEqual(set(carried["keys"]), {root, local})
-        self.assertEqual(publish(fresh, carried, {root: fact}), carried)
-        with patch.object(units, "read_catalog", return_value=carried) as read:
+        overlap_key, overlap_row = unit("overlap", [root, local], {root: fact})
+        absent_key, absent_row = unit("absent", [utility])
+        old_key, old_row = unit("changed sibling", [dependency, unrelated], {"Demo.Extra": fact})
+        fresh_key, fresh_row = unit("new root", [root])
+        extra_key, extra_row = unit("native only", ["Demo.New"])
+        fresh = dict(sorted([(fresh_key, fresh_row), (extra_key, extra_row)], reverse=True))
+        native_pairs = [[key, row] for key, row in fresh.items()]
+        older = {overlap_key: overlap_row, absent_key: absent_row}
+        keys = {n: self.targets[n]["key"] for n in names}
+        previous = dict(source=self.base, units=older, keys={**keys, "Retired": digest(b"old")},
+                        inherited=[[self.dev, {old_key: old_row}]])
+        changed = {**self.targets, root: dict(self.targets[root], report_inputs=[]),
+                   "Demo.New": {"key": digest(b"native"), "report_inputs": ["Demo.New"]},
+                   unrelated: {"key": digest(b"new input")}, "Internal": {}}
+        present = dict.fromkeys([overlap_row["id"], old_row["id"], fresh_row["id"]], "protected address")
+        plans = {overlap_key: {"members": [root, "Internal", local]}, **fresh,
+                 digest(b"unused"): {"members": ["Demo.Changed"]}}
+        overlap = {overlap_key: overlap_row}
+        reply = dict(schema=units.CATALOG_SCHEMA, source=self.source, mathlib=self.mathlib, units=fresh,
+                     keys={root: keys[root], local: keys[local], "Demo.New": digest(b"native")},
+                     inherited=[[self.base, overlap]])
+        with (patch.dict(os.environ, TRURETURING_REPORT_UNIT_ROW="/protected/publisher"),
+              patch.object(reader, "_standalone_facts_reader", side_effect=AssertionError),
+              patch.object(subprocess, "check_output", return_value=json.dumps(reply).encode()) as merge):
+            carried = units.merge_catalog(self.source, self.mathlib, fresh, changed, previous, present,
+                                          {root: fact, "Demo.Extra": fact, "Demo.Changed": digest(b"unused")}, plans)
+        self.assertEqual(carried, reply)
+        self.assertEqual(list(carried["units"]), list(fresh))
+        data = merge.call_args.kwargs["input"]
+        request = json.loads(data)
+        merge.assert_called_once_with(["/protected/publisher", "report-merge-catalog"],
+                                      input=json.dumps(request, separators=(",", ":")).encode())
+        self.assertIsInstance(request[5], list)
+        self.assertCountEqual(request[5], present)
+        self.assertEqual(request, [
+            self.source, self.mathlib, native_pairs,
+            {**{n: [keys[n], True] for n in (root, local, utility, dependency)},
+             "Demo.New": [digest(b"native"), True], unrelated: [digest(b"new input"), False], "Internal": [None, False]},
+            [previous["keys"], [[self.base, [[overlap_key, overlap_row], [absent_key, absent_row]]],
+                                [self.dev, [[old_key, old_row]]]]],
+            request[5], {root: fact, "Demo.Extra": fact}, {overlap_key: [root, "Internal", local]}, [],
+        ])
+        recorded = reply["keys"]
+        native = [[extra_key, extra_row["id"], ["Demo.New"]], [fresh_key, fresh_row["id"], [root]]]
+        inherited = [[overlap_key, overlap_row["id"], [local, root]]]
+        pinned_reply = dict(matches=[root], rows=[[0, 1, fresh_key]])
+        self.expect_discovery(
+            ([False, sorted(names), recorded, recorded, [native, inherited], None],
+             dict(matches=[local, root], rows=[[0, 1, fresh_key], [1, 0, overlap_key]])),
+            ([True, sorted(names), recorded, recorded, [native], None], pinned_reply),
+            ([True, [local, root], recorded, recorded, [native], None], pinned_reply),
+        )
+        general = units.digest([units.CATALOG_SCHEMA, self.mathlib])
+        fixed = units.digest([units.CATALOG_SCHEMA, self.mathlib, self.source])
+        reads = [(general, None, carried)]
+
+        def bridge(command, *, cwd, timeout, check):
+            self.assertTrue(reads, command)
+            identity, source, catalog = reads.pop(0)
+            directory = Path(command[4])
+            request = directory / "requested.json"
+            expected = ["node", "bridge", "get-catalog", str(request), str(directory)]
+            self.assertEqual(command, expected if source is None else [*expected, source])
+            self.assertEqual((cwd, timeout, check), (self.root, 120, True))
+            self.assertEqual(json.loads(request.read_bytes()), [identity])
+            hits = {}
+            if catalog is not None:
+                data = json.dumps(catalog).encode()
+                (directory / (identity + ".tar.gz")).write_bytes(data)
+                hits[identity] = dict(source=catalog["source"], bytes=len(data), sha256=digest(data))
+            (directory / "hits.json").write_text(json.dumps(hits))
+
+        with patch.object(subprocess, "run", side_effect=bridge), redirect_stdout(io.StringIO()):
             all_rows, matched = units.discover_units(self.root, "bridge", self.mathlib, set(names), changed)
-            self.assertEqual(all_rows, fresh | overlap)
+            self.assertEqual(all_rows, {fresh_key: fresh_row, **overlap})
             self.assertEqual(matched, {root, local})
+            self.assertFalse(reads)
+            miss = (fixed, self.source, None)
+            for rejected in ([(fixed, self.source, dict(carried, mathlib=self.base))],
+                             [miss, (general, self.source, dict(carried, source=self.dev))]):
+                reads.extend(rejected)
+                with (patch.object(subprocess, "check_output", side_effect=AssertionError),
+                      self.assertRaisesRegex(ValueError, "differs from its protected source")):
+                    units.discover_units(self.root, "bridge", self.mathlib, set(names), changed, source=self.source)
+                self.assertFalse(reads)
+            reads.extend([miss, (general, self.source, carried)])
             self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, set(names), changed,
-                                                  source=self.source), (fresh, {root}))
-            self.assertEqual(read.call_count, 2)
+                                                  source=self.source), ({fresh_key: fresh_row}, {root}))
+            self.assertFalse(reads)
             # A pinned plan can still restore its exact native unit from older protected bytes.
+            reads.append((fixed, self.source, carried))
             pinned, matched = units.discover_units(self.root, "bridge", self.mathlib, {root, local}, changed,
                                                    source=self.source)
-            latest = fresh[digest(b"new root")]["id"]
+            self.assertFalse(reads)
+            latest = fresh_row["id"]
             old_blob = dict(source=self.base, sha256=digest(b"archive"), bytes=42)
             with (patch.object(units, "read_entries", return_value={latest: old_blob}) as blobs,
                   patch.object(reader, "install_report_archive", side_effect=lambda *args, **kw: args[3])):
                 self.assertEqual(units.restore_units(self.root, "bridge", pinned, self.modules, matched), {root})
                 self.assertEqual(blobs.call_args.args[3], [latest])
                 self.assertNotIn(local, matched)
-        fresh.update([unit("new local", [local])])
-        pending = publish(fresh, carried, {})
-        self.assertEqual(pending["inherited"], [[self.base, overlap]])
-        present.update(row["id"] for row in fresh.values())
-        self.assertIn("inherited", publish(fresh, pending, {root: fact}))
-        superseded = publish(fresh, pending, {root: digest(b"changed tools pin")})
-        self.assertNotIn("inherited", superseded)
-        # A retry with only one same-source compiler receipt keeps its other confirmed unit.
-        retry = publish({digest(b"new local"): fresh[digest(b"new local")]}, superseded, {})
-        self.assertEqual(retry, superseded)
-        # A previously native unit that leaves the same-source formal plan stays PR-only.
-        narrower = {digest(b"new local"): fresh[digest(b"new local")]}
-        replanned = units.merge_catalog(self.source, self.mathlib, narrower, changed, superseded, present, {}, narrower)
-        self.assertEqual(replanned["units"], narrower)
-        self.assertEqual(replanned["inherited"], [[self.source, {digest(b"new root"): fresh[digest(b"new root")]}]])
 
     def test_overlapping_unit_reads_use_primary_then_only_missing_and_match_current_facts(self):
         import report_progress_units as units
@@ -857,17 +975,32 @@ class ReportProgressTests(unittest.TestCase):
         row = dict(id=digest(b"unit"), members=["Demo.Root"], compiler_receipt=[key, key, 1], fingerprint=key)
         options = dict(present={row["id"]}, fact_keys={}, planned={key: row}, state={})
         args = self.root, "bridge", self.source, self.mathlib, {key: row}, self.targets
+        keys = {"Demo.Root": self.targets["Demo.Root"]["key"]}
+        catalog = dict(schema=units.CATALOG_SCHEMA, source=self.source, mathlib=self.mathlib, units={key: row}, keys=keys)
+        command = ["facts", "report-merge-catalog"]
+        reply = json.dumps(catalog).encode()
         with (patch.object(units, "read_catalog", side_effect=[OSError("unreadable"), None]) as read,
+              patch.object(subprocess, "check_output", side_effect=[
+                  subprocess.CalledProcessError(1, command), reply, reply, reply]) as merge,
               patch.object(units, "write_entry", side_effect=[False, True]) as put):
             with self.assertRaises(OSError):
                 units.publish_catalog(*args, **options)
+            merge.assert_not_called()
+            with self.assertRaises(subprocess.CalledProcessError):
+                units.publish_catalog(*args, **options)
             put.assert_not_called()
+            self.assertEqual(options["state"], {"catalog": None})
             self.assertFalse(units.publish_catalog(*args, **options))
+            self.assertEqual(options["state"], {"catalog": None})
             self.assertTrue(units.publish_catalog(*args, **options))
-            self.assertEqual(read.call_count, 2)
-            self.assertEqual(options["state"]["catalog"]["units"], {key: row})
+            self.assertEqual(options["state"], {"catalog": catalog})
             self.assertTrue(units.publish_catalog(*args, **options))
             self.assertEqual(put.call_count, 2)
+            self.assertEqual(read.call_count, 2)
+            prior = [keys, [[self.source, [[key, row]]]]]
+            for call, baseline in zip(merge.call_args_list, (None, None, None, prior), strict=True):
+                self.assertEqual(call.args, (command,))
+                self.assertEqual(json.loads(call.kwargs["input"])[4], baseline)
 
     def test_direct_module_hit_uses_no_release_or_history_lookups(self):
         name = "Demo.Unrelated"
