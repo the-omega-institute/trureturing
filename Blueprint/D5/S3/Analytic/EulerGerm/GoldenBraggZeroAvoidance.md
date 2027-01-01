@@ -64,7 +64,7 @@ $$\forall p\in P, \forall x\in \mathbb{R}, \forall m\in \mathbb{Z}, \forall k\in
 
 *Commentary.*
 
-For positive x the error is at most one exactly when the distance to the center is at most R. Negative R gives an empty interval.
+For positive x the bound B is at most one exactly when the distance to the center is at most R. A negative R gives an empty interval.
 
 **Theorem 1.6 (Constructive interference).**
 

@@ -76,8 +76,8 @@ internal sealed class GoldenBraggZeroAvoidanceDocument : IScribeDocumentDefiniti
                         Minus, Defect), Slope)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For positive x the error is at most one exactly when the distance to "
-                    + "the center is at most R. Negative R gives an empty interval."))),
+                    "For positive x the bound B is at most one exactly when the distance to "
+                    + "the center is at most R. A negative R gives an empty interval."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("deviation"),
