@@ -1,4 +1,4 @@
-import TypedSKProofWireBounds
+import D5.S0.Computability.WordNetwork.TypedSKProofWireBounds
 import Batteries.Tactic.OpenPrivate
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
