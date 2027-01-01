@@ -1,0 +1,53 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.QuadraticForms;
+internal sealed class NineCpsdComplexBridgeDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "NineCpsdComplexBridge", H("Complex and real order-nine CPSD equality"), Blocks(
+            Paragraph(Text("Using the protected OmegaMath.ComplexRealification block matrix map, this module proves that positive Hermitian factors realify to real PSD factors, and scaling by one over sqrt(2) preserves the entire literal trace Gram. Conversely the entrywise real-to-complex inclusion preserves positivity and the trace Gram. Hermitian trace products are exactly real. Thus the actual complex and real order-nine CPSD cones are the same sets; the native real nonclosedness theorem transfers to the complex convention. This is a companion layer of the same public order-nine problem, not a new problem count.")),
+            Describe.Lean(DescribeId.Create("realificationpsd"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.realificationPsd"),
+                H("Realification psd"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The protected complex realification map sends every complex Hermitian PSD matrix to an actual real symmetric PSD matrix."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("realificationtrace"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.realificationTrace"),
+                H("Realification trace"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The trace of the realification is twice the real part of the complex trace."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("realgramfactorpsd"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.realGramFactorPsd"),
+                H("Real gram factor psd"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Scaling the realified matrix by the reciprocal of sqrt(2) preserves PSD."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("realgramfactor-trace"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.realGramFactor_trace"),
+                H("Real gram factor trace"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The scaled realification preserves every literal trace Gram contact exactly."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("complexgramrealization"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.complexGramRealization"),
+                H("Complex gram realization"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every complex Hermitian PSD nine-factor Gram has a real PSD realization on the direct sum of two copies of its ambient space."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("complexgramforcesrational"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.complexGramForcesRational"),
+                H("Complex gram forces rational"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every actual finite complex PSD Gram with the nine-outcome conditions has a rational parameter."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("complexificationpsd"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.complexificationPsd"),
+                H("Complexification psd"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Entrywise real-to-complex inclusion preserves PSD using the actual Gram-square representation."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("complexificationtracegram"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.complexificationTraceGram"),
+                H("Complexification trace gram"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Entrywise complexification of nine real matrices preserves every trace Gram entry."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("hermitiantracereal"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.hermitianTraceReal"),
+                H("Hermitian trace real"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The trace of the product of any two complex Hermitian matrices is exactly real, so the complex trace Gram uses the ordinary trace."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("realcomplexcpsd9eq"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.realComplexCpsd9Eq"),
+                H("Real complex cpsd9eq"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The actual real and complex order-nine CPSD sets coincide, by both explicit transports and finite coordinate reindexing."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("complexcpsd9notclosed"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdComplexBridge.complexCpsd9NotClosed"),
+                H("Complex cpsd9not closed"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The actual complex order-nine CPSD cone is not closed by equality with the independently formalized real cone."))), DescribeRole.Theorem)
+        )));
+}
