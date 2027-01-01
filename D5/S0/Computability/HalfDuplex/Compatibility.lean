@@ -265,12 +265,19 @@ theorem correctAt_iff_sound_actual
         halfDuplexRound (P.aliceAct [] x) (P.bobAct [] y) q =
           (e.1, e.2)
       exact ⟨adv 0, rfl⟩
-    have hedge :=
-      h (x, e.1) (y, e.2) hfirst
-        (adv 1).1 (adv 1).2 (adv 2).1 (adv 2).2
-    change
-      A.answer i (wire (B.last j) (adv 2).1) = f x y ∧
-        B.answer j (wire (A.last i) (adv 2).2) = f x y at hedge
+    -- Decode one player's own history. Swapping the graph then gives Bob's
+    -- history using precisely the same argument, with the two noises exchanged.
+    have decode {U V : Type} {R : U → V → Prop} {g : U → V → Z}
+        {L : U → Plan Z} {M : V → Plan Z} (hs : Sound R g L M)
+        (a : U) (b : V) (hab : R a b) (ev : HalfDuplexEvent)
+        (act : List HalfDuplexEvent → HalfDuplexAction)
+        (out : List HalfDuplexEvent → Z)
+        (hp : L a = actualLocalPlan act out ev) (r s t : Bool) :
+        out (history (L a) ev (wire (M b).action r)
+          (wire ((M b).last (wire (L a).action s)) t)) = g a b := by
+      have ha := (hs a b hab r s t false).1
+      rw [hp] at ha ⊢
+      exact ha
     have hr₁ :
         halfDuplexRun P x y adv 1 = ([e.1], [e.2]) := by
       rfl
@@ -287,6 +294,12 @@ theorem correctAt_iff_sound_actual
               localEvent (B.last j) (wire (A.last i) (adv 2).2)]) := by
       exact run_next_views P x y adv 2 hr₂
     rw [hr₃]
-    exact hedge
+    constructor
+    · exact decode h (x, e.1) (y, e.2) hfirst e.1
+        (fun events => P.aliceAct events x) P.aliceOut rfl
+        (adv 1).1 (adv 1).2 (adv 2).1
+    · exact decode (sound_flip h) (y, e.2) (x, e.1) hfirst e.2
+        (fun events => P.bobAct events y) P.bobOut rfl
+        (adv 1).2 (adv 1).1 (adv 2).2
 
 end D5.S0.Computability.HalfDuplex.Three
