@@ -119,7 +119,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S0.Computability.HalfDuplex.Compatibility
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       -- Z, a, e; then Iff's left operand and Valid's plan argument.
       path := #["body", "body", "body", "fn", "arg", "arg"]
@@ -250,7 +250,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S0.Computability.HalfDuplex.Compatibility
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1, 2, 3]
     readouts := #[{
       -- X, Y, Z, P, f: descend five bodies to the h binder.
       -- Its domain is CorrectAt P f 3; fn / arg selects only f.
@@ -361,7 +361,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S0.Computability.HalfDuplex.Compatibility
     definition := none
-    coordinates := #[]
+    coordinates := #[1, 2]
     readouts := #[{
       -- Observe B only in the conclusion, where it now occupies the first plan slot.
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
@@ -503,7 +503,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S0.Computability.HalfDuplex.Compatibility
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       -- Binders: X, Y, Z, P, f; P has index 3.
       -- Iff's left operand: fn / arg.
