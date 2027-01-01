@@ -1,5 +1,5 @@
 /- GID: D5/S3/Geometry/Hyperideal/CuspPacking/HoffmanPurcellPackingCertificate
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/Hyperideal/CuspPacking/HoffmanPurcellPackingCertificate
    mirror-E: none(waiver:literal-492-cusp-exact-certificate)
    anchors: []
