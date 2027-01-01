@@ -115,4 +115,95 @@ def attachmentRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   familyRecord := none
   options := #[]
 
+
+namespace FixedRows
+
+private abbrev RowParams := Σ _ : ℕ, ℕ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature RowParams
+    (fun p => Positions p.1 p.2 → ℤ) (fun p => Positions p.1 p.2 → ℤ)
+private def actual : Realization signature :=
+  realize signature (fun _ _ o => o) (fun e => nomatch e)
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law Q := ∀ {V : Type} [Fintype V] {p L : ℕ} [NeZero L] {s : ℕ}
+    {G : Digraph V} {g : V → ℤ}, 3 ≤ L → Std.Asymm G.Adj → IsDDMLabeling G g →
+    ∀ (o : Positions p L → ℤ),
+      CycleLabelAt s (Fintype.card V) (Q.readout () ⟨p,L⟩ o) ↔
+        UnshiftedAttachment s G g (cycles p L) (shiftedLabels (Fintype.card V) o)
+
+private def square : Fin 1 × Fin 4 ≃ Fin (1 * 4) :=
+  finProdFinEquiv.trans (Equiv.swap 1 2)
+
+private theorem square_at : CycleLabelAt 1 1 (oneBased square) := by
+  apply (cycleLabelAt_iff (s := 1) (by decide : 3 ≤ 4) 1 square).mpr
+  refine ⟨by decide, ?_, by decide⟩
+  unfold Balanced
+  decide
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
+  have hG : Std.Asymm (⊥ : Digraph (Fin 1)).Adj := asymm_def.mpr (by simp)
+  have hg := edgeless_ddm 1
+  have h := (cycleLabelAt_iff_attachment (by decide : 3 ≤ 4) hG hg (oneBased square)).mp
+    (by simpa using square_at)
+  have bad := (law (by decide : 3 ≤ 4) hG hg (oneBased square)).mpr h
+  have hb := bad.1.mapsTo (Set.mem_univ (0,0))
+  change (0 : ℤ) ∈ Set.Icc 1 4 at hb
+  exact (by decide : ¬ ((0 : ℤ) ∈ Set.Icc 1 4)) hb
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨1,4⟩, (fun _ => 0), (fun _ => 1), ?_⟩
+  intro h
+  exact (by decide : (0 : ℤ) ≠ 1) (congrFun h (0,0))
+
+def family : Registration arena (type_of% @cycleLabelAt_iff_attachment) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@cycleLabelAt_iff_attachment, erased, erased_fails⟩
+  sensitivity :=
+    _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@cycleLabelAt_iff_attachment) (Realization signature) Unit Unit where
+  unitName := .str ``cycleLabelAt_iff_attachment "__information_unit"
+  realizationName := ``family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ o => o) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.WeightedSum
+    definition := none
+    coordinates := #[2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 11
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end FixedRows
+
 end Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.WeightedSum
