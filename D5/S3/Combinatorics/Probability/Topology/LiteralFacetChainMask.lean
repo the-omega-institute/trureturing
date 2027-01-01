@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Probability/Topology/LiteralFacetChainMask
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Probability/Topology/LiteralFacetChainMask
    mirror-E: none(waiver:algebraically-proved)
    anchors: []
