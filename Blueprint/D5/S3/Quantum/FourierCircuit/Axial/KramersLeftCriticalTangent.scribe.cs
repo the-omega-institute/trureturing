@@ -1,0 +1,51 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.FourierCircuit.Axial;
+internal sealed class KramersLeftCriticalTangentDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Quantum/FourierCircuit/Axial/KramersLeftCriticalTangent.";
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "KramersLeftCriticalTangent", H("KramersLeftCriticalTangent"), Blocks(
+            Paragraph(Text("Literal common-left imaginary quaternion tangent for complex spinor components; exact relative cancellation, gauge shift and slice, phase and mass readout, and transverse norm reconstruction under the critical affine phase hypotheses. The continuous physical tangent and phase-response derivation remain written-level.")),
+            Describe.Lean(DescribeId.Create("left-first"), DeclarationHandle.Create(Prefix + "leftFirst"),
+                H("left first"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left first."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("left-second"), DeclarationHandle.Create(Prefix + "leftSecond"),
+                H("left second"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left second."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("left-zeta"), DeclarationHandle.Create(Prefix + "leftZeta"),
+                H("left zeta"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left zeta."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("relative-first-common-left-linear-zero"), DeclarationHandle.Create(Prefix + "relative_first_common_left_linear_zero"),
+                H("relative first common left linear zero"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("relative first common left linear zero."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("relative-second-common-left-linear-zero"), DeclarationHandle.Create(Prefix + "relative_second_common_left_linear_zero"),
+                H("relative second common left linear zero"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("relative second common left linear zero."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("common-left-linear"), DeclarationHandle.Create(Prefix + "commonLeftLinear"),
+                H("common left linear"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("common left linear."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("common-left-linear-gauge-shift"), DeclarationHandle.Create(Prefix + "commonLeftLinear_gauge_shift"),
+                H("common left linear gauge shift"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("common left linear gauge shift."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("common-left-linear-nongauge-slice"), DeclarationHandle.Create(Prefix + "commonLeftLinear_nongauge_slice"),
+                H("common left linear nongauge slice"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("common left linear nongauge slice."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("left-first-generator"), DeclarationHandle.Create(Prefix + "left_first_generator"),
+                H("left first generator"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left first generator."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("left-second-generator"), DeclarationHandle.Create(Prefix + "left_second_generator"),
+                H("left second generator"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left second generator."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("left-zeta-mass"), DeclarationHandle.Create(Prefix + "left_zeta_mass"),
+                H("left zeta mass"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left zeta mass."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("left-zeta-axial-phase"), DeclarationHandle.Create(Prefix + "left_zeta_axial_phase"),
+                H("left zeta axial phase"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left zeta axial phase."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("left-zeta-norm"), DeclarationHandle.Create(Prefix + "left_zeta_norm"),
+                H("left zeta norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("left zeta norm."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-left-tangent-norm-polynomial"), DeclarationHandle.Create(Prefix + "actual_left_tangent_norm_polynomial"),
+                H("actual left tangent norm polynomial"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("actual left tangent norm polynomial."))), DescribeRole.Theorem))));
+}
