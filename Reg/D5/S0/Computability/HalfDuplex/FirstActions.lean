@@ -309,7 +309,9 @@ def registration :
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature
+    (fun (_ : Unit) (_ : Unit) (rounds : Nat) => rounds)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -445,7 +447,9 @@ def registration :
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature
+    (fun (_ : Unit) (_ : Unit) (rounds : Nat) => rounds)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
