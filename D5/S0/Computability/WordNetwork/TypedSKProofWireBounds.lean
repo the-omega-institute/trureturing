@@ -39,7 +39,7 @@ private def resultSize (result : Option (Fault ⊕ (Bool × Tape))) : Nat :=
 def measures (r : Request) : Nat × Nat :=
   (firstBudget r, resultSize (run table (firstBudget r) (start r)))
 
-theorem measured_from_run (r : Request) (out : Tape)
+private theorem measured_from_run (r : Request) (out : Tape)
     (returned : run table (firstBudget r) (start r) = some (.inr (true,out))) :
     (measures r).2 = out.size := congrArg resultSize returned
 def rows (Γ : List Ty) (a : Ty) (width : Nat) : List (Nat × Nat) :=
@@ -136,7 +136,7 @@ private theorem n3_valid (r : Request) : (start r).Valid 6 := by
 
 attribute [local irreducible] firstBudget run
 
-theorem complete_at (r : Request) (fuel cells : Nat)
+private theorem complete_at (r : Request) (fuel cells : Nat)
     (budget : (measures r).1 ≤ fuel) (room : (measures r).2 ≤ cells) :
     ∃ out, Nonempty (MachinePeak table (start r) (firstBudget r) fuel cells out) ∧
       circuitRun fuel (start r) = some (.inr (true,out)) ∧
