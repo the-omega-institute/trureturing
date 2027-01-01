@@ -1,0 +1,53 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.QuadraticForms;
+internal sealed class NineCpsdNonclosureDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "NineCpsdNonclosure", H("Nonclosedness of the real order-nine CPSD cone"), Blocks(
+            Paragraph(Text("This is the complete real order-nine CPSD nonclosedness theorem. The cone is defined as the set of nine-by-nine trace Grams of nine real positive semidefinite matrices of any finite size. The actual alternating assembly supplies normalized Grams for every rational parameter p/q strictly between zero and one. The 81-entry box is compact, the six literal Gram conditions define a closed joint locus and every finite realization forces a rational parameter even with singular common support. Hypothetical closedness therefore produces a compact parameter image containing sqrt(2)/2, contradiction. This proves the public order-nine question of Abbasi, Klingler and Netzer (LAA 677, 2023, arXiv:2012.06471v3 section 2). It does not claim orders five through eight, rational approximant entries, or the exact rank lower bound in this module.")),
+            Describe.Lean(DescribeId.Create("grammembershiprational"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.gramMembershipRational"),
+                H("Gram membership rational"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Membership in the literal order-nine real CPSD set and the six Gram conditions force the parameter to be rational."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("tracepsdproductnonneg"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.tracePsdProductNonneg"),
+                H("Trace psd product nonneg"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The trace of the actual product of two real PSD matrices is nonnegative."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("projectionproductbound"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.projectionProductBound"),
+                H("Projection product bound"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The trace product of two arbitrary symmetric idempotents lies between zero and the ambient finite dimension."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("normalizedprojectiongram"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.normalizedProjectionGram"),
+                H("Normalized projection gram"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For every positive reduced p/q below one, the actual nine finite projection outcomes yield a genuine real CPSD matrix with all six Gram conditions and every entry in [0,1]."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("gramquadcontinuous"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.gramQuadContinuous"),
+                H("Gram quad continuous"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("All finite Gram quadratic forms with continuous coefficient vectors are continuous in both the parameter and matrix entries."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("weightedcontinuous"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.weightedContinuous"),
+                H("Weighted continuous"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The literal weighted recovery coefficient vector depends continuously on the parameter."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("closedgramconditions"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.closedGramConditions"),
+                H("Closed gram conditions"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The joint parameter and Gram locus of all six literal Gram conditions is closed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("gramboxcompact"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.gramBoxCompact"),
+                H("Gram box compact"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The box of matrices whose 81 real entries lie in [0,1] is compact in its actual matrix topology."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("witnessslicecompact"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.witnessSliceCompact"),
+                H("Witness slice compact"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If the real CPSD cone were closed, the bounded physical parameter-and-matrix witness slice would be compact."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rationalslicewitness"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.rationalSliceWitness"),
+                H("Rational slice witness"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every rational number strictly between zero and one lies in the parameter projection of the actual bounded witness slice, using its reduced numerator and denominator."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("realcpsd9notclosed"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdNonclosure.realCpsd9NotClosed"),
+                H("Real cpsd9not closed"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The real order-nine CPSD cone is not closed: its hypothetical compact parameter image contains every interior rational parameter and therefore sqrt(2)/2, but no finite PSD Gram with an irrational parameter can exist."))), DescribeRole.Theorem)
+        )));
+}
