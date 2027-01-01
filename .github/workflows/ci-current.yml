@@ -45,7 +45,7 @@ jobs:
             /Meta/ci-units.json
             /Meta/ci-unit-definition/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/required-job-checkout
@@ -71,7 +71,7 @@ jobs:
           "$RUNNER_TEMP/test-paths" "$RUNNER_TEMP/candidate-paths"
           "$RUNNER_TEMP/candidate-paths" "$RUNNER_TEMP/changed-paths"
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -110,7 +110,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -119,7 +119,7 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/detected-job-checkout
@@ -203,7 +203,7 @@ jobs:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -234,7 +234,7 @@ jobs:
       - id: omega_header_key_tool
         name: Install the cache key reader for the Lean header parser
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -339,7 +339,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -348,7 +348,7 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/detected-job-checkout
@@ -379,7 +379,7 @@ jobs:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -494,7 +494,7 @@ jobs:
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current check-delta
       - name: Install the pinned Lean Inspector, scoped target selector and emission verifier
         if: steps.lean_plan.outputs.needs_lean == 'true'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
@@ -579,7 +579,7 @@ jobs:
         id: product_tools
         if: ${{ !cancelled() && steps.omega_product_plan.outcome == 'success' }}
         continue-on-error: true
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/omega-product-pack
@@ -621,7 +621,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/selected-job-checkout
@@ -666,7 +666,7 @@ jobs:
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check unit filemap --prepare
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -775,7 +775,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -793,7 +793,7 @@ jobs:
           mkdir -p tools/scripts
           ln -s "$package/tools/scripts/worktree" tools/scripts/worktree
           ln -s "$package/tools/scripts/maintenance_log.py" tools/scripts/maintenance_log.py
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/detected-job-checkout
@@ -846,7 +846,7 @@ jobs:
           mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           lake -d Reg env true
       - name: Install mise for the release check selected by the plan
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -874,7 +874,7 @@ jobs:
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "$remaining"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Install the Lean first-wave product selector
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/omega-current-products
@@ -992,7 +992,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -1014,21 +1014,21 @@ jobs:
           merge-multiple: true
       - name: Install the Omega balance reader and weighted allocator
         if: needs.omega-plan.outputs.has-workers == 'true'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
           working_directory: Meta/omega-final-balance
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega result verifier
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
           working_directory: Meta/omega-result-collection
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega official report collector
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -1047,7 +1047,7 @@ jobs:
             echo "report=$report" >> "$GITHUB_OUTPUT"
           fi
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -1071,7 +1071,7 @@ jobs:
       - name: Install the pinned Omega audit collection tools
         if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
         continue-on-error: true
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -1130,7 +1130,7 @@ jobs:
             /Meta/ci-units.json
           persist-credentials: false
       - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false

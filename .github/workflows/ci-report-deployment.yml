@@ -39,7 +39,7 @@ jobs:
           sparse-checkout: |
             /Meta/report-publisher-facts/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta

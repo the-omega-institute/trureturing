@@ -101,7 +101,7 @@ jobs:
           persist-credentials: false
       - name: Install the pinned compiler publisher verifier
         if: inputs.kind != 'report'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-publisher-workflow
           MISE_DATA_DIR: ${{ runner.temp }}/compiler-publisher-mise
@@ -219,7 +219,7 @@ jobs:
             /Meta/compiler-producer/mise.toml
             /Meta/compiler-worker-selection/mise.toml
             /Meta/analysis-managed-lean-selector/mise.toml
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -277,7 +277,7 @@ jobs:
           printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$producer" >> "$GITHUB_ENV"
       - name: Install dependency cache tools from the selected Lean source
         if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/publication-dependency-cache
@@ -298,7 +298,7 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: reg-interface-workflow/Meta/analysis-toolchain
@@ -360,7 +360,7 @@ jobs:
         uses: ./report-workflow/.github/actions/lean-report-cache/readers
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.kind == 'report' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -436,7 +436,7 @@ jobs:
           persist-credentials: false
       - name: Install the compiler shard publisher
         if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
