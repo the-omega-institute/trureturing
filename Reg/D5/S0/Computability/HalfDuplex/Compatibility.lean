@@ -274,21 +274,24 @@ open _root_.D5.S0.Computability.HalfDuplex.Three
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.LeanInformationAudit
 
+private abbrev Parameters : Type 1 :=
+  Σ _ : Type, Type
+
 private abbrev signature : Signature.{1, 0, 0, 0, 0} :=
   _root_.Reg.Support.UniverseSingleReadout.signature
-    (Type × Type)
-    (fun (p : Type × Type) => p.1 → Plan p.2)
-    (fun (p : Type × Type) => p.1 → Plan p.2)
+    Parameters
+    (fun (p : Parameters) => p.1 → Plan p.2)
+    (fun (p : Parameters) => p.1 → Plan p.2)
 
 private def actual : Realization signature :=
   realize signature
-    (fun (_ : Unit) (p : Type × Type) (B : p.1 → Plan p.2) => B)
+    (fun (_ : Unit) (p : Parameters) (B : p.1 → Plan p.2) => B)
     (fun e => nomatch e)
 
 -- On transposition, lose the first received bit by always reading the true branch.
 private def erased : Realization signature :=
   realize signature
-    (fun (_ : Unit) (p : Type × Type) (B : p.1 → Plan p.2) (y : p.1) =>
+    (fun (_ : Unit) (p : Parameters) (B : p.1 → Plan p.2) (y : p.1) =>
       { B y with answer := fun _ j => (B y).answer true j })
     (fun e => nomatch e)
 
@@ -297,7 +300,7 @@ private abbrev arena : Arena where
   Law ρ :=
     ∀ {X Y Z : Type} {R : X → Y → Prop} {f : X → Y → Z}
       {A : X → Plan Z} {B : Y → Plan Z} (_h : Sound R f A B),
-      Sound (fun y x => R x y) (fun y x => f x y) (ρ.readout () (Y, Z) B) A
+      Sound (fun y x => R x y) (fun y x => f x y) (ρ.readout () ⟨Y, Z⟩ B) A
 
 private def sender (_ : Unit) : Plan Bool where
   action := .send false
@@ -311,7 +314,7 @@ private def listener (_ : Unit) : Plan Bool where
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(Unit, Bool), sender, listener, ?_⟩
+  refine ⟨⟨Unit, Bool⟩, sender, listener, ?_⟩
   change sender ≠ listener
   intro he
   have h : false = true :=
@@ -352,7 +355,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun (_ : Unit) (p : Type × Type) (B : p.1 → Plan p.2) => B)
+    (fun (_ : Unit) (p : Parameters) (B : p.1 → Plan p.2) => B)
     (fun (e : Empty) => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -396,23 +399,26 @@ private def constantFirst {X Y Z : Type}
   aliceOut := P.aliceOut
   bobOut := P.bobOut
 
+private abbrev Parameters : Type 1 :=
+  Σ _ : Type, Σ _ : Type, Type
+
 private abbrev signature : Signature.{1, 0, 0, 0, 0} :=
   _root_.Reg.Support.UniverseSingleReadout.signature
-    (Type × Type × Type)
-    (fun (T : Type × Type × Type) =>
+    Parameters
+    (fun (T : Parameters) =>
       HalfDuplexProtocol T.1 T.2.1 T.2.2)
-    (fun (T : Type × Type × Type) =>
+    (fun (T : Parameters) =>
       HalfDuplexProtocol T.1 T.2.1 T.2.2)
 
 private def actual : Realization signature :=
   realize signature
-    (fun (_ : Unit) (T : Type × Type × Type)
+    (fun (_ : Unit) (T : Parameters)
       (P : HalfDuplexProtocol T.1 T.2.1 T.2.2) => P)
     (fun e => nomatch e)
 
 private def erased : Realization signature :=
   realize signature
-    (fun (_ : Unit) (T : Type × Type × Type)
+    (fun (_ : Unit) (T : Parameters)
       (P : HalfDuplexProtocol T.1 T.2.1 T.2.2) => constantFirst P)
     (fun e => nomatch e)
 
@@ -444,7 +450,7 @@ private theorem witness_incorrect :
 private theorem dependence :
     ObservationalDependence signature actual := by
   intro _
-  refine ⟨(Bool, Unit, Bool), witness, constantFirst witness, ?_⟩
+  refine ⟨⟨Bool, Unit, Bool⟩, witness, constantFirst witness, ?_⟩
   change witness ≠ constantFirst witness
   intro h
   exact witness_incorrect (h ▸ witness_correct)
@@ -454,7 +460,7 @@ private abbrev arena : Arena where
   Law (R : Realization signature) :=
     ∀ {X Y Z : Type} {P : HalfDuplexProtocol X Y Z}
       {f : X → Y → Z},
-      CorrectAt (R.readout () (X, Y, Z) P) f 3 ↔
+      CorrectAt (R.readout () ⟨X, Y, Z⟩ P) f 3 ↔
         Sound (FirstViewGraph.ReachableEdge P)
           (FirstViewGraph.label f) (planA P) (planB P)
 
@@ -493,7 +499,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun (_ : Unit) (T : Type × Type × Type)
+    (fun (_ : Unit) (T : Parameters)
       (P : HalfDuplexProtocol T.1 T.2.1 T.2.2) => P)
     (fun e => nomatch e))
   variation := .absent
