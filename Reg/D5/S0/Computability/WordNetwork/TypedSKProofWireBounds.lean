@@ -134,10 +134,17 @@ private theorem reversed_fails : ¬ arena.Law reversed := by
   change 1 ≤ 0 ∧ 0 ≤ 0 at wrong
   exact Nat.not_succ_le_zero _ wrong.1
 
-def family : Registration arena (type_of% @wire_bounds_iff) where
+private abbrev sourceScope : Prop := type_of% @wire_bounds_iff
+
+private theorem source_law : sourceScope ↔ arena.Law actual := Iff.rfl
+
+private theorem varies : Variation arena actual :=
+  ⟨source_law.mp @wire_bounds_iff, reversed, reversed_fails⟩
+
+def family : Registration arena sourceScope where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@wire_bounds_iff, reversed, reversed_fails⟩
+  bridge := source_law
+  variation := varies
   sensitivity := sensitivity arena.Law actual reversed reversed_fails
   dependence := depends
 
@@ -155,7 +162,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize port (fun _ param width => wireBounds param.1 param.2 width) (fun a => nomatch a))
+  readout := some actual
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -188,10 +195,17 @@ private theorem reversed_fails : ¬ arena.Law reversed := by
   change 1 ≤ 0 ∧ 0 ≤ 0 at wrong
   exact Nat.not_succ_le_zero _ wrong.1
 
-def family : Registration arena (type_of% @wire_width_mono) where
+private abbrev sourceScope : Prop := type_of% @wire_width_mono
+
+private theorem source_law : sourceScope ↔ arena.Law actual := Iff.rfl
+
+private theorem varies : Variation arena actual :=
+  ⟨source_law.mp @wire_width_mono, reversed, reversed_fails⟩
+
+def family : Registration arena sourceScope where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@wire_width_mono, reversed, reversed_fails⟩
+  bridge := source_law
+  variation := varies
   sensitivity := sensitivity arena.Law actual reversed reversed_fails
   dependence := depends
 
@@ -209,7 +223,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize port (fun _ param width => wireBounds param.1 param.2 width) (fun a => nomatch a))
+  readout := some actual
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
