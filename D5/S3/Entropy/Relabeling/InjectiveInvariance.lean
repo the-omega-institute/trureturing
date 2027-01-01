@@ -6,7 +6,6 @@
    digest: Discrete Shannon entropy is invariant under injective relabeling of the support: for an injective f : ι → κ and arbitrary real weights p : ι → ℝ, the pushforward extend f p 0 (p on the image of f, 0 off it) has the same shannonEntropy as p. This is the discrete-entropy-column identity H(f(X)) = H(X) for injective f. Proof: rewrite the ι-sum through extend on the image via injectivity (sum_image), then extend to the full index type since off-image terms are negMulLog 0 = 0 (sum_subset). Holds for arbitrary weights, not only probability distributions. The strict-decrease remark for non-injective merging of positive-mass atoms is not covered. -/
 
 import D5.S3.Entropy.MaxEntropy
-import Mathlib
 
 open Real BigOperators
 
