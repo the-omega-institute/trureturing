@@ -24,7 +24,7 @@ internal sealed class UnitValueDocument : IScribeDocumentDefinition
                     FormulaIdentifier.Create("l"),
                     new Formula.FunctionCall(FormulaIdentifier.Create("List"),
                         [Seq(Mathbb, Sp, Grp(F.Id("N")))]),
-                    Seq(F.Id("M"), Open, F.Id("l"), Close, Eq, D(1), Iff,
+                    Seq(F.Id("M"), Open, F.Id("l"), Close, Eq, D(1), Iff, Sp,
                         F.Id("c"), Open, F.Id("l"), Close, Leq, D(1))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
