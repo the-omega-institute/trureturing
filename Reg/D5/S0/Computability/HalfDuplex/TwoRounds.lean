@@ -16,7 +16,7 @@ open _root_.LeanInformationAudit
 
 /- The state is the observed function at a fixed triple of types. -/
 private abbrev Parameters : Type 1 :=
-  Type × Type × Type
+  Σ _ : Type, Σ _ : Type, Type
 
 /-- The observed state is the source function with its dependent type. -/
 private abbrev FunctionState (p : Parameters) : Type :=
@@ -53,7 +53,7 @@ private theorem constant_silent {X Y Z : Type}
     fun (_x : X) (_y : Y) => Or.inl rfl⟩
 
 private theorem erased_xor_silent :
-    SilentRuns (erased.readout () (Bool, Bool, Bool) xorFunction) := by
+    SilentRuns (erased.readout () ⟨Bool, Bool, Bool⟩ xorFunction) := by
   classical
   have hz : Nonempty Bool := ⟨false⟩
   change SilentRuns
@@ -67,7 +67,7 @@ private theorem erased_xor_silent :
 /-- Both states use the same fixed parameter triple. -/
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
-  refine ⟨(Bool, Bool, Bool), xorFunction,
+  refine ⟨⟨Bool, Bool, Bool⟩, xorFunction,
     (fun (_x _y : Bool) => false), ?_⟩
   change xorFunction ≠ (fun (_x _y : Bool) => false)
   intro heq
@@ -80,7 +80,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R :=
     ∀ {X Y Z : Type} {f : X → Y → Z},
-      SilentRuns (R.readout () (X, Y, Z) f) ↔
+      SilentRuns (R.readout () ⟨X, Y, Z⟩ f) ↔
         (Rows f ∨ Rows (fun (y : Y) (x : X) => f x y)) ∧
           SmallRange f
 
@@ -126,7 +126,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S0.Computability.HalfDuplex.TwoRounds
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 3
