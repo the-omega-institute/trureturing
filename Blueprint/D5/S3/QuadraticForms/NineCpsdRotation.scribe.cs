@@ -1,0 +1,48 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.QuadraticForms;
+internal sealed class NineCpsdRotationDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "NineCpsdRotation", H("Exact weighted-tetris modular rotation and terminal equality"), Blocks(
+            Paragraph(Text("The actual recurrence for special row budgets in the order-nine CPSD example is an exact coprime modular rotation. Low and high weighted pairs advance by twice the rational drift, with subtraction of one quarter on a strict wrap. The unique equality occurs precisely at the last special pair. The global assembly and Gram theorem are in the written proof and replay.")),
+            Describe.Lean(DescribeId.Create("nextresidue"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.nextResidue"),
+                H("nextResidue"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strictresidue"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.strictResidue"),
+                H("strictResidue"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wrapequality"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.wrapEquality"),
+                H("wrapEquality"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("nextresiduelow"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.nextResidueLow"),
+                H("nextResidueLow"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("nextresiduehigh"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.nextResidueHigh"),
+                H("nextResidueHigh"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("specialbudgetbounds"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.specialBudgetBounds"),
+                H("specialBudgetBounds"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("driftbounds"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.driftBounds"),
+                H("driftBounds"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("lowbudgetupdate"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.lowBudgetUpdate"),
+                H("lowBudgetUpdate"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("highbudgetupdate"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.highBudgetUpdate"),
+                H("highBudgetUpdate"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("terminalbudget"),
+                DeclarationHandle.Create("D5/S3/QuadraticForms/NineCpsdRotation.terminalBudget"),
+                H("terminalBudget"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact natural-modulus or real-budget identity, with explicit coprimality and bounds."))), DescribeRole.Theorem))));
+}
