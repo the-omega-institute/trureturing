@@ -34,7 +34,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -63,14 +63,14 @@ jobs:
           path: ${{ runner.temp }}/omega-usage
           merge-multiple: true
       - name: Install the pinned worker allowance reader and weighted allocator
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
           working_directory: Meta/omega-prepare-allowance
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Install the pinned Omega worker environment reader
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -144,7 +144,7 @@ jobs:
         id: current_product_tools
         if: steps.current_products.outcome == 'success'
         continue-on-error: true
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/omega-product-restore
@@ -186,7 +186,7 @@ jobs:
             echo "OMEGA_AUDIT_CACHE=$CACHE_DIRECTORY" >> "$GITHUB_ENV"
           fi
       - name: Install the pinned Chrono CI worker budget command
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/omega-audit-profile
@@ -202,7 +202,7 @@ jobs:
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.assignment.outputs.install-release == 'true'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -212,7 +212,7 @@ jobs:
         if: steps.assignment.outputs.install-release == 'true'
         run: trureturing-omega-release --install-only
       - name: Install the shared compute allowance runner
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -231,7 +231,7 @@ jobs:
         with:
           operation: omega-unit-worker
       - name: Install the pinned Omega result writer
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -240,7 +240,7 @@ jobs:
       - name: Bind the result to the current run and assignment
         run: python3 -B .github/scripts/omega-ci-workers.py seal "$OMEGA_UNIT_PLAN" "$BATCH" "$OMEGA_UNIT_RESULT"
       - name: Install the pinned Omega usage receipt writer and charge reader
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false
@@ -277,7 +277,7 @@ jobs:
       - name: Install the pinned Omega audit upload tools
         if: github.event_name == 'push' && github.ref_protected && env.OMEGA_OVERLAY_CACHE != ''
         continue-on-error: true
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false

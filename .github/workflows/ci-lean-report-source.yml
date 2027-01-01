@@ -37,7 +37,7 @@ jobs:
             /Meta/compiler-pin/mise.toml
             /Meta/report-publisher-facts/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -133,7 +133,7 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('report-workflow/.config/mise/conf.d/reg-interface.toml', 'report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -145,7 +145,7 @@ jobs:
       - id: report_readers
         uses: ./report-workflow/.github/actions/lean-report-cache/readers
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/report-workflow
         with:
@@ -208,7 +208,7 @@ jobs:
           sparse-checkout: /Meta/compiler-pin/mise.toml
           persist-credentials: false
       - name: Install the release reader
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -261,7 +261,7 @@ jobs:
           sparse-checkout: /Meta/compiler-pin/mise.toml
           persist-credentials: false
       - name: Install the release reader
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta

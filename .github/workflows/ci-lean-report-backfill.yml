@@ -46,7 +46,7 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('build/report-workflow/.config/mise/conf.d/reg-interface.toml', 'build/report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -66,7 +66,7 @@ jobs:
           global-json-file: global.json
           cache: false
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: build/report-workflow/Meta/analysis-toolchain

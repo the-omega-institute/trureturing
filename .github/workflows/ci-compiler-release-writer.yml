@@ -51,7 +51,7 @@ jobs:
             /Meta/release-deployment/mise.toml
           persist-credentials: false
       - name: Install the compiler source selector
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -86,7 +86,7 @@ jobs:
       - name: Install the release deployment tool
         id: deployment_tool
         if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -189,7 +189,7 @@ jobs:
             /.github/scripts/compiler-release-coordinator.py
             /Meta/module-plan/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
@@ -263,7 +263,7 @@ jobs:
             /Meta/publisher-dispatch/mise.toml
             /Meta/staged-compiler-check/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise

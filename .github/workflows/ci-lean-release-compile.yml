@@ -71,7 +71,7 @@ jobs:
             /Meta/source-tool-route/mise.toml
             /Meta/compiler-supervisor/mise.toml
             /Meta/analysis-toolchain/mise.toml
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('build/reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'build/reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -81,7 +81,7 @@ jobs:
           working_directory: build/reg-interface-workflow/.config/mise/conf.d
           cache: false
       - name: Install the source tool selector
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow/Meta
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
@@ -110,7 +110,7 @@ jobs:
         run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh support "$SPARSE_CONSUMER"
       - name: Install the pinned Lean toolchain installer and Elan for Reg seed selection
         if: steps.support.outputs.supported == 'true' && inputs.strategy != 'parallel' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow
         with:
@@ -221,7 +221,7 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/source-tool-route/mise.toml
             /Meta/compiler-supervisor/mise.toml
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -231,7 +231,7 @@ jobs:
           working_directory: reg-interface-workflow/.config/mise/conf.d
           cache: false
       - name: Install the source tool selector
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml

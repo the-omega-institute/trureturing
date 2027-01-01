@@ -59,7 +59,7 @@ jobs:
             /Meta/source-tool-route/mise.toml
             /Meta/analysis-toolchain/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: hashFiles('release-workflow/.config/mise/conf.d/reg-interface.toml', 'release-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -76,7 +76,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: /Meta/publication-job-checkout/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: recovery-runtime/Meta/publication-job-checkout
@@ -90,7 +90,7 @@ jobs:
         run: |
           mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
             trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery prepare release-workflow "$EXACT"
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         if: ${{ !inputs.exact }}
         with:
           version: 2026.11.12
@@ -133,7 +133,7 @@ jobs:
         run: node --test .github/actions/lean-cache-shards/test-generation.mjs
       - name: Install the publication tool selector
         if: inputs.exact || steps.entry.outputs.hit == 'true'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: ${{ inputs.exact && 'release-workflow/Meta/source-tool-route' || 'Meta/source-tool-route' }}
@@ -153,7 +153,7 @@ jobs:
             Meta/publication-dependency-cache/mise.toml --exact "$EXACT" >> "$GITHUB_OUTPUT"
       - name: Install the source-pinned dependency cache tools for exact recovery
         if: inputs.exact && steps.source_tool.outputs.route == 'pinned'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           working_directory: Meta/publication-dependency-cache
@@ -207,7 +207,7 @@ jobs:
         run: lake -d Reg env true
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           cache: false

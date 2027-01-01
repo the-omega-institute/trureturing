@@ -86,7 +86,7 @@ jobs:
       - name: Install the release deployment tool
         id: deployment_tool
         if: steps.pin.outputs.source != '' && (steps.save.outcome == 'success' || steps.pin.outputs.upload == 'false')
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -163,7 +163,7 @@ jobs:
           "$RUNNER_TEMP/truth-target/release/truth-history" select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Set up mise for the source workspace pins
         if: steps.reports.outputs.existing == ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           install: false
@@ -376,7 +376,7 @@ jobs:
           "$RUNNER_TEMP/truth-target/release/truth-history" select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Set up mise for the source workspace pins
         if: steps.reports.outputs.existing == ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         with:
           version: 2026.11.12
           install: false

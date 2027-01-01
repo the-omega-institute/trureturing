@@ -110,7 +110,7 @@ jobs:
             /Meta/module-stage/mise.toml
             /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
@@ -179,7 +179,7 @@ jobs:
             /Meta/module-promotion/mise.toml
             /.github/actions/lean-cache-shards/
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
