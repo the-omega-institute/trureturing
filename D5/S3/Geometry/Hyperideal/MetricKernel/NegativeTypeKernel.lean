@@ -1,6 +1,6 @@
-/- GID: D5/S3/Geometry/Hyperideal/NegativeTypeKernel
+/- GID: D5/S3/Geometry/Hyperideal/MetricKernel/NegativeTypeKernel
    generality: I
-   mirror-B: D5/B/S3/Geometry/Hyperideal/NegativeTypeKernel
+   mirror-B: D5/B/S3/Geometry/Hyperideal/MetricKernel/NegativeTypeKernel
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.PosDef]
    utility: none
@@ -13,7 +13,7 @@ noncomputable section
 open scoped BigOperators Matrix
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-namespace D5.S3.Geometry.Hyperideal.NegativeTypeKernel
+namespace D5.S3.Geometry.Hyperideal.MetricKernel.NegativeTypeKernel
 
 def kernelQuad {ι : Type*} [Fintype ι] (K : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i, ∑ j, x i * K i j * x j
@@ -332,4 +332,4 @@ theorem nearest_max_kernel_opposite {κ : Type*} [Fintype κ] [DecidableEq κ]
   simp
   linarith [hr j]
 
-end D5.S3.Geometry.Hyperideal.NegativeTypeKernel
+end D5.S3.Geometry.Hyperideal.MetricKernel.NegativeTypeKernel

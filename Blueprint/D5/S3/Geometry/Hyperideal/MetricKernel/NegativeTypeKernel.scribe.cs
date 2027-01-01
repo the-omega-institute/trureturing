@@ -1,8 +1,8 @@
 using static StrataLint.Scribe.DefinitionDsl;
-namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Hyperideal;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Hyperideal.MetricKernel;
 internal sealed class NegativeTypeKernelDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Geometry/Hyperideal/NegativeTypeKernel.";
+    private const string Prefix = "D5/S3/Geometry/Hyperideal/MetricKernel/NegativeTypeKernel.";
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "NegativeTypeKernel", H("NegativeTypeKernel"), Blocks(
             Paragraph(Text("Conditional negative type provides strict mean-zero positivity of the lifted Gram, including repeated boundary types. The finite minimum kernel is positive semidefinite. The exact Schur completion exposes any transverse test vector on the mean-zero hyperplane; genuine face signs follow under the stated true metric projection and lower-distance hypotheses. Topological lifting and geometric gluing remain written-level.")),
