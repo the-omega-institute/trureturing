@@ -27,7 +27,7 @@ private def exhausted : Realization port :=
 
 private abbrev arena : Arena where
   signature := port
-  Law O := ∀ {states : Nat} (p : Program states) (n : Nat) (start last : Config),
+  Law O := ∀ {states : Nat} (p : Program states) (start : Config) (n : Nat) (last : Config),
     Advances p n start last ↔
       ∃ e, O.readout () ⟨states,p,start⟩ n = some (last,e) ∧
         last.tape.size = start.tape.size + e.leftEdges + e.implicitWrites ∧
@@ -41,7 +41,7 @@ private def halter : Program 1 :=
 private theorem exhausted_fails : ¬ arena.Law exhausted := by
   intro law
   let start := initial halter []
-  obtain ⟨e, h, _⟩ := (law halter 0 start start).mp (.zero _)
+  obtain ⟨e, h, _⟩ := (law halter start 0 start).mp (.zero _)
   change none = some (start,e) at h
   cases h
 
@@ -85,10 +85,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S0.Computability.WordNetwork.TapeBoundaryAccounting
     definition := none
-    coordinates := #[0,1,3]
+    coordinates := #[0,1,2]
     readouts := #[{
       path := #["body","body","body","body","body","arg","arg","body","fn","arg","fn","arg"]
-      stateBinder := 2
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

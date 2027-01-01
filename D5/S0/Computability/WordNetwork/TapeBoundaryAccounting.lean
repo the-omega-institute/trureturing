@@ -153,7 +153,7 @@ private theorem path_account {states : Nat} {p : Program states} {n : Nat} {star
 /-- An original continuing path has exactly this tally. Storage grows only
 by exposing a new cell on a left move or writing an implicit cell under the
 head. The left split also records the balance between moves and new cells. -/
-theorem tally_account {states : Nat} (p : Program states) (n : Nat) (start last : Config) :
+theorem tally_account {states : Nat} (p : Program states) (start : Config) (n : Nat) (last : Config) :
     Advances p n start last ↔
       ∃ e, tally p n start = some (last,e) ∧
         last.tape.size = start.tape.size + e.leftEdges + e.implicitWrites ∧
