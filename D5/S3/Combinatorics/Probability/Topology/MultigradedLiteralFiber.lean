@@ -416,4 +416,3 @@ theorem all_supported_integer_moves (w : Cell X → ℝ) (hi : Integral w)
     exact ((move_kernel_iff C) v).2 hk
 
 end
-

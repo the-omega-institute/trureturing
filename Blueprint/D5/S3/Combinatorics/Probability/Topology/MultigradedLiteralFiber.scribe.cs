@@ -89,4 +89,3 @@ internal sealed class MultigradedLiteralFiberDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("all supported integer moves."))), DescribeRole.Theorem)
         )));
 }
-
