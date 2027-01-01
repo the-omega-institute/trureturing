@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/Primes/WSS/ComplementaryIntervals
    mirror-E: none(waiver:algebraically-proved)
-   anchors: [D5/S3/Arith/Primes/WSS/ComplementaryFieldRank]
+   anchors: []
    utility: none
    digest: Exact shifted interval telescoping and affine boundary transport for the split and inert complementary harmonic determinant. -/
 import D5.S3.Arith.Primes.WSS.ComplementaryFieldRank

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/Primes/WSS/ComplementaryFieldRank
    mirror-E: none(waiver:algebraically-proved)
-   anchors: [D5/S3/Arith/Primes/WSS/ComplementaryDeterminant]
+   anchors: []
    utility: none
    digest: Exact finite field reduction of the complementary rational harmonic matrix and rectangular factorization under literal interval identities. -/
 import D5.S3.Arith.Primes.WSS.ComplementaryDeterminant
