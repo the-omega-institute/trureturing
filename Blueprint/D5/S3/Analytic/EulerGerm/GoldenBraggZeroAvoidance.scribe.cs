@@ -110,7 +110,7 @@ internal sealed class GoldenBraggZeroAvoidanceDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("overlap"),
                 DeclarationHandle.Create(Path + "golden_bragg_critical_zeros"),
-                H("Two zeta tests in overlapping intervals"),
+                H("Two zeta tests under strict local bounds"),
                 StatementSource.FromAuthor(Overlap()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
@@ -118,7 +118,10 @@ internal sealed class GoldenBraggZeroAvoidanceDocument : IScribeDocumentDefiniti
                     + "normal form and An for complex analyticity at a point. G is the "
                     + "product of L over all primes. Away from the real axis, only two "
                     + "local factors can add zeros to the two scaled zeta tests here. "
-                    + "Each prime may use its own harmonic and index to exclude its factor."))),
+                    + "For each of 2 and 3, choose a harmonic and index that make B smaller "
+                    + "than the real part of L at the corresponding real argument. This "
+                    + "leaves the local factor with positive real part. The closed windows "
+                    + "qualify because there B is at most one and the real value exceeds one."))),
                 DescribeRole.Theorem))));
 
     private static Formula P => F.Id("p");
@@ -184,7 +187,7 @@ internal sealed class GoldenBraggZeroAvoidanceDocument : IScribeDocumentDefiniti
             Seq(All(S, Num("C")), critical, Leq, Sp, U, Both, V, Neq, Sp, D(0), Both),
             Seq(Open, Prime, P, Leq, Sp, D(3), Then, Exists, Sp, M, InMacro, Sp, Num("Z"),
                 Comma, Sp, Exists, Sp, K, InMacro, Sp, Num("N"), Comma, Sp,
-                Dist(V), Leq, Sp, Radius(U), Close, Then),
+                Bound(U, V), Lt, Part(U), Close, Then),
             Seq(Call("An", z, S), Both, Open, Call("Z", S), Eq, D(0), Sp, Iff, Sp,
                 Call("zeta", Seq(PhiPower(2), S)), Eq, D(0), Sp, Lor, Sp,
                 Call("zeta", Seq(PhiPower(3), S)), Eq, D(0), Close)

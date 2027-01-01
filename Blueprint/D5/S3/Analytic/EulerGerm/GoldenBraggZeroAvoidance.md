@@ -90,9 +90,9 @@ $$\begin{aligned}\forall p\in P, \forall x\in \mathbb{R}, 0<x \implies \forall m
 
 The defect tends to zero geometrically. The limiting real value exceeds one, so even the endpoints at error one have positive real part. As the real part increases, r decreases and (1-r)^2/r increases. A zero must therefore stay strictly outside the closed interval computed at the left edge of the half-plane.
 
-**Theorem 1.8 (Two zeta tests in overlapping intervals).**
+**Theorem 1.8 (Two zeta tests under strict local bounds).**
 
-$$\begin{aligned}\forall Z:\mathbb{C}\to \mathbb{C}, \operatorname{NF}(Z,\operatorname{H}(\frac{1}{\varphi^{4}})) \land \\(\forall s\in \operatorname{H}(\frac{1}{\varphi^{2}}), \operatorname{Z}(s)=\operatorname{G}(s)) \implies \\\forall s\in \mathbb{C}, \frac{1}{2\varphi^{2}}\leq \operatorname{Re}(s) \land \operatorname{Im}(s)\neq 0 \land \\(\forall p\in P, p\leq 3 \implies \exists m\in \mathbb{Z}, \exists k\in \mathbb{N}, \lvert \operatorname{Im}(s)-\operatorname{c}(p,m,k) \rvert\leq \operatorname{R}(p,\operatorname{Re}(s),m,k)) \implies \\\operatorname{An}(Z,s) \land (\operatorname{Z}(s)=0 \iff \operatorname{zeta}(\varphi^{2}s)=0 \lor \operatorname{zeta}(\varphi^{3}s)=0)\end{aligned}$$
+$$\begin{aligned}\forall Z:\mathbb{C}\to \mathbb{C}, \operatorname{NF}(Z,\operatorname{H}(\frac{1}{\varphi^{4}})) \land \\(\forall s\in \operatorname{H}(\frac{1}{\varphi^{2}}), \operatorname{Z}(s)=\operatorname{G}(s)) \implies \\\forall s\in \mathbb{C}, \frac{1}{2\varphi^{2}}\leq \operatorname{Re}(s) \land \operatorname{Im}(s)\neq 0 \land \\(\forall p\in P, p\leq 3 \implies \exists m\in \mathbb{Z}, \exists k\in \mathbb{N}, \operatorname{B}(p,\operatorname{Re}(s),m,k,\operatorname{Im}(s))<\operatorname{Re}(\operatorname{L}(p,\operatorname{Re}(s)))) \implies \\\operatorname{An}(Z,s) \land (\operatorname{Z}(s)=0 \iff \operatorname{zeta}(\varphi^{2}s)=0 \lor \operatorname{zeta}(\varphi^{3}s)=0)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/EulerGerm/GoldenBraggZeroAvoidance.golden_bragg_critical_zeros` (`✓ std3`). ∎
 
@@ -100,7 +100,7 @@ $$\begin{aligned}\forall Z:\mathbb{C}\to \mathbb{C}, \operatorname{NF}(Z,\operat
 
 *Commentary.*
 
-Write H(a) for the open half-plane Re(s) > a, NF for meromorphy in normal form and An for complex analyticity at a point. G is the product of L over all primes. Away from the real axis, only two local factors can add zeros to the two scaled zeta tests here. Each prime may use its own harmonic and index to exclude its factor.
+Write H(a) for the open half-plane Re(s) > a, NF for meromorphy in normal form and An for complex analyticity at a point. G is the product of L over all primes. Away from the real axis, only two local factors can add zeros to the two scaled zeta tests here. For each of 2 and 3, choose a harmonic and index that make B smaller than the real part of L at the corresponding real argument. This leaves the local factor with positive real part. The closed windows qualify because there B is at most one and the real value exceeds one.
 
 ## References
 

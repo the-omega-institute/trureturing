@@ -247,20 +247,20 @@ theorem golden_bragg_zero_avoidance (p : Nat.Primes) (σ : ℝ) (hσ : 0 < σ) (
       exact sub_nonpos.mp h
     · exact lt_of_not_ge fun he => (hw s hs he).2 hz
 
-/-- In overlapping windows only the two scaled zeta tests remain off the real axis. -/
+/-- Where both errors are bounded strictly below the real-axis values, only zeta tests remain. -/
 theorem golden_bragg_critical_zeros (Zqc : ℂ → ℂ)
     (hz : MeromorphicNFOn Zqc {s : ℂ | 1 / φ ^ 4 < s.re})
     (he : ∀ s : ℂ, 1 / φ ^ 2 < s.re → Zqc s = ∏' p : Nat.Primes, L s p)
     (s : ℂ) (hs : 1 / (2 * φ ^ 2) ≤ s.re) (hi : s.im ≠ 0)
     (hw : ∀ p : Nat.Primes, p.val ≤ 3 → ∃ (m : ℤ) (k : ℕ),
-      |s.im - braggFreq p m k| ≤ braggRadius p s.re m k) :
+      braggBound p s.re m k s.im < (L (s.re : ℂ) p).re) :
     AnalyticAt ℂ Zqc s ∧ (Zqc s = 0 ↔
       riemannZeta (((φ ^ 2 : ℝ) : ℂ) * s) = 0 ∨
       riemannZeta (((φ ^ 3 : ℝ) : ℂ) * s) = 0) := by
   have hn (p : Nat.Primes) (hp : p.val ≤ 3) : L s p ≠ 0 := by
     obtain ⟨m, k, hk⟩ := hw p hp
-    have hpos : 0 < s.re := lt_of_lt_of_le (by positivity) hs
-    exact (((golden_bragg_zero_avoidance p s.re hpos m).2.2.2 k).2.1 s le_rfl hk).2
+    have hv := ((vertical p s.re m k s.im).2 hk).2
+    rwa [Complex.re_add_im] at hv
   have h₂ : L s 2 ≠ 0 := hn ⟨2, Nat.prime_two⟩ (by decide)
   have h₃ : L s 3 ≠ 0 := hn ⟨3, Nat.prime_three⟩ (by decide)
   simpa only [h₂, h₃, or_false] using

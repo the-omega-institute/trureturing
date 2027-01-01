@@ -194,7 +194,7 @@ def arena : Arena where
     (∀ s : ℂ, 1 / φ ^ 2 < s.re → Zqc s = ∏' p : Nat.Primes, L s p) →
     ∀ s : ℂ, 1 / (2 * φ ^ 2) ≤ s.re → s.im ≠ 0 →
     (∀ p : Nat.Primes, p.val ≤ 3 → ∃ (m : ℤ) (k : ℕ),
-      |s.im - braggFreq p m k| ≤ braggRadius p s.re m k) →
+      braggBound p s.re m k s.im < (L (s.re : ℂ) p).re) →
     AnalyticAt ℂ Zqc s ∧ (Q.readout () () (Zqc s) 0 ↔
       riemannZeta (((φ ^ 2 : ℝ) : ℂ) * s) = 0 ∨
       riemannZeta (((φ ^ 3 : ℝ) : ℂ) * s) = 0)
@@ -206,27 +206,32 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     fun _ hs => hn (lt_trans (by positivity : 0 < 1 / φ ^ 4) hs)
   let p₂ : Nat.Primes := ⟨2, Nat.prime_two⟩
   let p₃ : Nat.Primes := ⟨3, Nat.prime_three⟩
-  obtain ⟨k, h₂, h₃⟩ := (((golden_bragg_zero_avoidance p₂ 1 one_pos 0).2.2.1).and
-    (golden_bragg_zero_avoidance p₃ 1 one_pos 0).2.2.1).exists
-  let t := min (braggRadius p₂ 1 0 k) (braggRadius p₃ 1 0 k)
-  have ht : 0 < t := lt_min h₂ h₃
+  have near (p : Nat.Primes) : ∀ᶠ t : ℝ in 𝓝[>] 0,
+      braggBound p 1 0 0 t < (L (1 : ℂ) p).re := by
+    have hc : Continuous (braggBound p 1 0 0) := by
+      unfold braggBound
+      fun_prop
+    have hb : braggBound p 1 0 0 0 < (L (1 : ℂ) p).re := by
+      have hp := zero_lt_one.trans ((golden_real_factors 1 one_pos).1 p)
+      simpa [braggBound, braggDefect, braggFreq] using hp
+    exact (hc.continuousAt.eventually (gt_mem_nhds hb)).filter_mono nhdsWithin_le_nhds
+  obtain ⟨t, ht, h₂, h₃⟩ := ((show ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t from
+    self_mem_nhdsWithin).and ((near p₂).and (near p₃))).exists
   let s : ℂ := ⟨1, t⟩
   have hs : 1 / (2 * φ ^ 2) ≤ s.re := by
     change 1 / (2 * φ ^ 2) ≤ 1
     rw [div_le_iff₀ (by positivity), Real.goldenRatio_sq]
     linarith [Real.goldenRatio_pos]
   have hi : s.im ≠ 0 := ht.ne'
-  have hw : ∀ p : Nat.Primes, p.val ≤ 3 → ∃ (m : ℤ) (j : ℕ),
-      |s.im - braggFreq p m j| ≤ braggRadius p s.re m j := by
+  have hw : ∀ p : Nat.Primes, p.val ≤ 3 → ∃ (m : ℤ) (k : ℕ),
+      braggBound p s.re m k s.im < (L (s.re : ℂ) p).re := by
     rintro ⟨p, hp⟩ hp'
-    refine ⟨0, k, ?_⟩
-    simp only [s, braggFreq, Int.cast_zero, mul_zero, zero_mul, zero_div, sub_zero,
-      abs_of_pos ht]
+    refine ⟨0, 0, ?_⟩
     change p ≤ 3 at hp'
     have := hp.two_le
     interval_cases p
-    · exact min_le_left _ _
-    · exact min_le_right _ _
+    · exact h₂
+    · exact h₃
   have ha := (golden_bragg_critical_zeros Z hz he s hs hi hw).2
   have hb := (h Z hz he s hs hi hw).2
   by_cases hzero : Z s = 0
