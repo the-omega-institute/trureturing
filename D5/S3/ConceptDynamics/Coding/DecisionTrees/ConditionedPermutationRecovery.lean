@@ -83,7 +83,7 @@ private theorem setValue_keep (p : Equiv.Perm I) {i j x : I}
   simp [Equiv.setValue, Equiv.swap_apply_of_ne_of_ne hji h]
 
 omit [Fintype I] [DecidableEq Y] in
-private theorem replace_answer (p : Equiv.Perm I) {x : I}
+theorem replace_answer (p : Equiv.Perm I) {x : I}
     (hx : x ≠ p R.a ∧ x ≠ p R.b ∧ x ≠ p R.t) (hd : R.F (p R.b) ≠ R.G x)
     (hp : Legal R p) :
     ∃ q, Legal R q ∧ Conditioned R p q ∧ q R.b = p R.b ∧ q R.c = x := by
