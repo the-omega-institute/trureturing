@@ -30,7 +30,24 @@ internal sealed class TypedSKSixStateEquivalenceDocument : IScribeDocumentDefini
             Theorem("derives_iff_six_state", "Quantify the submitted term",
                 "Hilbert derivability is equivalent to the existence of an annotated term, proof "
                 + "evidence, outer budget and actual successfully observed halt. These quantifiers "
-                + "are over the original request and the full terminal tape."))));
+                + "are over the original request and the full terminal tape."),
+            Paragraph(Text(
+                "For a concrete request let A be atom 0. Use the empty context and submit the annotated "
+                + "identity on A with declared type A → A. Submit that same term as its normal form, "
+                + "with checking budget 222529 and normalization budget 155971. The original acceptance "
+                + "implementation returns acceptance, encoded by 0. Keeping all other fields fixed, "
+                + "declaring A instead gives type-result mismatch (6). Submitting variable 0 as the "
+                + "normal form gives normal-form mismatch (12). Using checking budget 222528 gives "
+                + "checking exhaustion (1). Using normalization budget 155970 gives normalization "
+                + "exhaustion (7). The original A → A request supplies the derivability witness in "
+                + "each comparison.")),
+            Paragraph(Text(
+                "For each of the five requests, take its own least six-state halting budget. At that "
+                + "budget and every larger one, the original table and circuit halt with a true "
+                + "machine bit and the same complete tape. The output on that tape gives the verdict "
+                + "above. Every smaller outer budget is exhausted. The inner checking and normalization "
+                + "budgets measure their own machines. The full outer trajectories are given by "
+                + "symbolic proofs. The production receiver has checked finite prefixes of them.")))));
 
     private static DocumentBlock Theorem(string name, string title, string content) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-')),
