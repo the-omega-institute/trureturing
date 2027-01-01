@@ -423,7 +423,7 @@ private theorem admissible_iff {g : V → ℤ} (hg : IsConsecutiveLabeling g)
 
 /-- At shift zero, the ordered-offset predicate is equivalent to the
 graph condition on every base DDM labeling. -/
-private theorem cycleLabelAt_iff_attachment {s : ℕ} {G : Digraph V} {g : V → ℤ}
+theorem cycleLabelAt_iff_attachment {s : ℕ} {G : Digraph V} {g : V → ℤ}
     (hL : 3 ≤ L) (hG : Std.Asymm G.Adj)
     (hg : IsDDMLabeling G g) (o : Positions p L → ℤ) :
     CycleLabelAt s (Fintype.card V) o ↔
