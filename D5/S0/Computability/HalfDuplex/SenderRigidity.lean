@@ -1,3 +1,11 @@
+/- GID: D5/S0/Computability/HalfDuplex/SenderRigidity
+   generality: I
+   mirror-B: D5/B/S0/Computability/HalfDuplex/SenderRigidity
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Determine the two attained values and the unique replies forced by a varying sender. -/
+
 import D5.S0.Computability.HalfDuplex.Compatibility
 
 set_option autoImplicit false
