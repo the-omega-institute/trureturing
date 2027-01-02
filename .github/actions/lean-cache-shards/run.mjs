@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { copyFile, lstat, mkdir, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -468,32 +468,22 @@ async function matrixAssignment(env, planPath, receiptPath) {
 async function runCompilerDispatch() {
   const assigned = operation === 'compiler-assigned';
   requirePublisher('compiler', assigned);
-  const temp = process.env.RUNNER_TEMP;
-  const plan = join(temp, 'module-plan.json');
-  const resume = join(temp, 'compiler-resume');
   const env = { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' };
-  const run = (script, ...args) => execFileSync('python3', ['-B', script, ...args], { env, stdio: 'inherit' });
   if (!assigned) {
-    const controller = '.github/scripts/compiler-release-coordinator.py';
-    if (operation === 'compiler-coordinate-prepare') {
-      run(controller, '--prepare-only', '--plan', plan, '--directory', resume);
-      const producer = join(temp, 'compiler-producer');
-      if ((await readdir(temp)).includes('compiler-producer')) {
-        const destination = join(resume, 'compiler-producer');
-        await rename(producer, destination);
-        await writeFile(join(destination, 'parent-attempt'), env.GITHUB_RUN_ATTEMPT + '\n');
-      }
-    } else {
-      const args = ['--plan', join(resume, 'module-plan.json'), '--pending', join(resume, 'pending.json')];
-      if (env.COMPILER_DISPATCH_MATRICES === 'true') args.push('--matrix');
-      for (const [name, flag] of [['COMPILER_MAX_ACTIVE', '--max-active'],
-        ['COMPILER_UNITS_PER_BATCH', '--units-per-batch'], ['COMPILER_SHARDS_PER_BATCH', '--shards-per-batch']]) {
-        if (env[name]) args.push(flag, env[name]);
-      }
-      run(controller, ...args);
-    }
+    const profile = join(workspace, 'release-workflow/Meta/compiler-pin');
+    const command = operation === 'compiler-coordinate-prepare' ? 'prepare-compiler-resume' : 'coordinate-compiler';
+    execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-publication',
+      '--', '/usr/bin/env', '-C', workspace,
+      '-u', 'MISE_OVERRIDE_CONFIG_FILENAMES', '-u', 'MISE_TRUSTED_CONFIG_PATHS', '-u', 'MISE_CEILING_PATHS',
+      'trureturing-compiler-publication', command], {
+      env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+        MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+      stdio: 'inherit',
+    });
     return;
   }
+  const temp = process.env.RUNNER_TEMP;
+  const plan = join(temp, 'module-plan.json');
   if (env.GITHUB_EVENT_NAME !== 'workflow_dispatch' ||
       env.GITHUB_WORKFLOW_REF !== env.GITHUB_REPOSITORY + '/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev') {
     throw new Error('compiler assignment requires the protected child workflow');

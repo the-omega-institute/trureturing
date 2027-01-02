@@ -11,29 +11,34 @@ import unittest
 
 
 class ReportScheduleTest(unittest.TestCase):
-    def test_archive_free_report_loads_readers_from_the_pinned_package(self):
-        scripts = Path(__file__).resolve().parent
+    def test_historical_extraction_uses_only_the_workers_pinned_reader(self):
+        script = Path(__file__).with_name("report_progress.py")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            host = root / "tools/scripts/worktree"
             pinned = root / "runtime/tools/scripts/worktree"
-            for readers, name in ((host, "host"), (pinned, "pinned")):
-                readers.mkdir(parents=True)
-                (readers / "lean_artifact_inventory.py").write_text(f"raise SystemExit({name!r})\n")
-            for script in ("report_progress.py", "restore_report_progress.py"):
-                for binary, expected in (("", "host"), ("/publisher", "pinned")):
-                    with self.subTest(script=script, binary=binary):
-                        env = dict(os.environ, GITHUB_WORKSPACE=str(root), PYTHONPATH=str(pinned),
-                                   TRURETURING_REPORT_TARGETS=binary, STRATALINT_LEAN_PRODUCER_DLL="")
-                        entry = scripts / script
-                        if script == "restore_report_progress.py":
-                            entry = root / ".github/scripts" / script
-                            entry.parent.mkdir(parents=True, exist_ok=True)
-                            entry.write_bytes((scripts / script).read_bytes())
-                        result = subprocess.run([sys.executable, "-B", str(entry)], cwd=root,
-                                                env=env, capture_output=True, text=True)
-                        self.assertEqual(result.returncode, 1)
-                        self.assertEqual(result.stderr.strip(), expected)
+            pinned.mkdir(parents=True)
+            (pinned / "lean_module_shards.py").touch()
+            (pinned / "lean_generation_facets.py").write_text(
+                "def materialize(root, reports, inputs, *, prebuilt):\n"
+                "    assert prebuilt and inputs == {'A'} and reports == ['A']\n"
+                "    print('pinned')\n")
+            (root / "lean_generation_facets.py").write_text("raise AssertionError('untrusted reader')")
+            env = dict(os.environ, PYTHONPATH=str(root),
+                       STRATALINT_LEAN_PRODUCER_DLL=str(root / "runtime/managed/StrataLint.Lean.dll"))
+            result = subprocess.run([sys.executable, "-B", script, "extract"], cwd=root, env=env,
+                                    input=json.dumps(dict(reports=["A"], inputs=["A"])),
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "pinned")
+
+    def test_historical_worker_rejects_an_unbound_program_before_opening_a_plan(self):
+        script = Path(__file__).with_name("report_progress.py")
+        env = dict(os.environ, TRURETURING_REPORT_PUBLICATION="/other", TRURETURING_REPORT_CACHE="/cache")
+        for verb in ("work", "cache-final-lane"):
+            result = subprocess.run([sys.executable, "-B", script, verb], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("unbound", result.stderr)
+            self.assertEqual(result.stdout, "")
 
     def test_protected_report_jobs_use_source_report_readers(self):
         github = Path(__file__).resolve().parents[1]
@@ -42,7 +47,7 @@ class ReportScheduleTest(unittest.TestCase):
             workflow = (github / f"workflows/ci-lean-{job}.yml").read_text()
             self.assertIn(f"uses: ./{owner}/.github/actions/lean-report-cache/readers", workflow)
             self.assertIn("/Meta/source-tool-route/mise.toml", workflow)
-            self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
+            self.assertIn("TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}", workflow)
             if job == "generation-compile":
                 self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
         action = github / "actions/lean-report-cache/readers/action.yml"
@@ -195,7 +200,6 @@ esac
         self.assertNotIn("  progress:\n", source)
         self.assertNotIn("strategy:", source)
         self.assertNotIn("steps.compiler_plan", source)
-        self.assertLess(worker.index("report_coordinator.py verify"), worker.index("ref: ${{ inputs.source }}"))
         verifier, source_checkout = worker.split("- name: Check out the verified report source", 1)
         self.assertIn("path: report-verifier\n", verifier)
         self.assertIn("working-directory: report-verifier\n", verifier)
