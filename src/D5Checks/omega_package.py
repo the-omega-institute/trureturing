@@ -27,6 +27,8 @@ BUILD = ".lake/build/omega-strict"
 SRC = ROOT / "src"
 GENERATOR = SRC / "OmegaChecks/InitPort/Hosted.lean"
 FOUNDATIONS = ("OmegaInit", "OmegaMathlib", "OmegaMath")
+# Syntax modules that the projector copies beside the foundations. Hosted OmegaInit modules import them.
+HOSTED_SYNTAX = "OmegaChecks/InitCompiler"
 PARTS = (".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig", ".ilean")
 BASIS = {"OmegaInit", "OmegaMathlib"}
 FOUNDATION_SOURCES = ("src/OmegaInit.lean", "src/OmegaInit/*.lean",
@@ -151,14 +153,36 @@ def foundation_files(source, module=None):
     return sorted(path for path in paths if path.is_file() and path.name.endswith(PARTS))
 
 
+def syntax_files(view):
+    return sorted(path for path in (view / HOSTED_SYNTAX).rglob("*") if path.is_file() and path.name.endswith(PARTS))
+
+
+def syntax_members(foundation):
+    """Archive members that the projector adds to a closure with OmegaInit.Tactics."""
+    if "OmegaInit/Tactics.olean" not in foundation:
+        return set()
+    source = (SRC / HOSTED_SYNTAX / "AutoParam.lean").read_text()
+    names = re.search(r"\bhostedModules := #\[([^\]]*)\]", source)[1].split(",")
+    return {name.strip().lstrip("`").replace(".", "/") + part for name in names for part in PARTS if part != ".ilean"}
+
+
 def link_other_roots(source, target):
     if source.is_dir():
         for path in source.iterdir():
             if path.name.split(".")[0] not in FOUNDATIONS:
-                try:
-                    (target / path.name).symlink_to(os.path.relpath(path, target))
-                except FileExistsError:
-                    pass
+                link_missing(path, target / path.name)
+
+
+def link_missing(source, target):
+    # The projector may already have written part of this root, so merge below a real directory.
+    if source.is_dir() and target.is_dir() and not target.is_symlink():
+        for path in source.iterdir():
+            link_missing(path, target / path.name)
+        return
+    try:
+        target.symlink_to(os.path.relpath(source, target.parent))
+    except FileExistsError:
+        pass
 
 
 def make_view(source, target, files, *, snapshot=False):
@@ -183,9 +207,11 @@ def make_view(source, target, files, *, snapshot=False):
 def fingerprint(source, files):
     digest = hashlib.sha256(GENERATOR.read_bytes())
     digest.update((ROOT / "lean-toolchain").read_bytes())
-    for tool in ("InitPort/HostedProjection.lean", "InitPort/HostedBitwise.lean",
-                 "InitCompiler/CompilerMarkers.lean", "Interface.lean", "Interface/Equations.lean"):
-        digest.update((GENERATOR.parents[1] / tool).read_bytes())
+    checks = GENERATOR.parents[1]
+    for tool in (checks / "InitPort/HostedProjection.lean", checks / "InitPort/HostedBitwise.lean",
+                 *sorted((checks / "InitCompiler").glob("*.lean")), checks / "Interface.lean",
+                 checks / "Interface/Equations.lean"):
+        digest.update(tool.read_bytes())
     for path in files:
         digest.update(os.fsencode(path.relative_to(source)) + b"\0")
         with path.open("rb") as stream:
@@ -339,10 +365,10 @@ def alias_sections(exports):
 
 def official_basis_source(module, deps, exports, seals):
     upstream = official_module(module)
-    imports = set(deps)
+    imports = {(name, meta) for name, meta in deps}
     if upstream:
-        imports.add(upstream)
-    lines = ["module", *("public import " + n for n in sorted(imports)), "",
+        imports.add((upstream, False))
+    lines = ["module", *(f"public {'meta ' if meta else ''}import {n}" for n, meta in sorted(imports)), "",
              "/-! Namespace aliases to the pinned public interface. -/", "public section",
              *alias_sections(exports)]
     if seals:
