@@ -127,16 +127,33 @@ jobs:
           path: report-verifier
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_coordinator.py
-            /.github/scripts/report_progress_stats.py
+            /Meta/report-publisher-facts/mise.toml
           persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/report-verifier/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/report-verifier/Meta/report-publisher-facts/mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: report-verifier/Meta/report-publisher-facts
+          install_args: http:trureturing-compiled-judge-runtime
+          env: false
+          cache: false
+          github_token: ''
+          github_job_token: ''
       - name: Verify the dispatching report publisher and assignment artifact
         id: owner
         working-directory: report-verifier
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/report_coordinator.py verify
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/report-verifier/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/report-verifier/Meta/report-publisher-facts/mise.toml
+        run: |
+          runtime=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)
+          test -x "$runtime"
+          "$runtime" report-verify-worker
       - name: Check out the verified report source
         uses: actions/checkout@v7
         with:
@@ -169,6 +186,7 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/compiler-pin/mise.toml
             /Meta/report-worker-managed-lean/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
@@ -313,7 +331,10 @@ jobs:
           printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
       - name: Restore exact reports from Actions Cache and Releases
         id: reuse
-        if: hashFiles('report-workflow/.github/scripts/report_progress_reuse.py') != ''
+        if: >-
+          hashFiles('report-workflow/.github/actions/lean-report-cache/bootstrap.mjs',
+                    'report-workflow/.github/actions/lean-report-cache/reuse.mjs',
+                    'report-workflow/.github/scripts/report_progress_reuse.py') != ''
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:
           GH_TOKEN: ${{ github.token }}
@@ -321,6 +342,7 @@ jobs:
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
           PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_runtime.outputs.runtime }}
         with:
           operation: reuse
       - uses: actions/setup-dotnet@v6

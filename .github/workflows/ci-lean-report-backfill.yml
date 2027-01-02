@@ -39,12 +39,6 @@ jobs:
             /Meta/report-publisher-facts/mise.toml
             /Meta/source-tool-route/mise.toml
             /.github/actions/lean-report-cache/
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_cache_backfill.py
-            /.github/scripts/report_progress*.py
-            /.github/scripts/report_compiler_units.py
-            /.github/scripts/report_cache_facts.py
-            /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('build/report-workflow/.config/mise/conf.d/reg-interface.toml', 'build/report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
@@ -82,12 +76,12 @@ jobs:
       - name: Materialize the source-pinned Reg interface
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         run: lake -d Reg env true
-      - name: Cache verified reports and migrate complete physical report groups
+      - name: Recover verified Report units and confirm their catalog
         uses: ./build/report-workflow/.github/actions/lean-report-cache
         with:
           operation: backfill
         env:
-          PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           SOURCE: ${{ inputs.source }}

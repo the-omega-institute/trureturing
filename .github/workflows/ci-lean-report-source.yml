@@ -125,13 +125,6 @@ jobs:
             /Meta/publisher-dispatch/mise.toml
             /Meta/source-tool-route/mise.toml
             /.github/actions/lean-report-cache/
-            /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_coordinator.py
-            /.github/scripts/report_progress*.py
-            /.github/scripts/report_compiler_units.py
-            /.github/scripts/report_cache_facts.py
-            /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('report-workflow/.config/mise/conf.d/reg-interface.toml', 'report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
@@ -177,7 +170,6 @@ jobs:
         with:
           operation: coordinate
         env:
-          PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
           TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
