@@ -592,7 +592,7 @@ theorem fourPhase_zpow_div_six (k:ℤ) (h:fourPhase^k=1) : (6:ℤ) ∣ k := by
     intro h0
     have h' := fourPhase_cube
     rw [h0] at h'
-    norm_num at h' 
+    norm_num at h'
   let z : ℂˣ := Units.mk0 fourPhase h0
   have hz : z^k=1 := by
     apply Units.ext
