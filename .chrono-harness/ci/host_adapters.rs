@@ -44,30 +44,21 @@ pub fn omega_sources() -> [&'static str; 3] {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 16] {
+pub fn report_inventory_sources() -> [&'static str; 7] {
     [
         include_str!("../../.github/actions/lean-report-cache/readers/action.yml"),
         include_str!("../../.github/actions/lean-report-cache/readers/worker-profile.sh"),
         include_str!("../../.github/scripts/test-report-scheduling.py"),
         include_str!("../../.github/workflows/report-release-publish.yml"),
-        include_str!("../../.github/actions/lean-report-cache/run.mjs"),
+        include_str!("../../.github/actions/lean-report-cache/bootstrap.mjs"),
         include_str!("../../.github/actions/lean-report-cache/test.mjs"),
-        include_str!("../../.github/scripts/report_backlog.py"),
-        include_str!("../../.github/scripts/report_cache_backfill.py"),
-        include_str!("../../.github/scripts/report_coordinator.py"),
         include_str!("../../.github/scripts/report_progress.py"),
-        include_str!("../../.github/scripts/report_progress_units.py"),
-        include_str!("../../.github/scripts/restore_report_progress.py"),
-        include_str!("../../.github/scripts/test-report-backlog.py"),
-        include_str!("../../.github/scripts/test-report-cache-backfill.py"),
-        include_str!("../../.github/scripts/test-report-coordinator.py"),
-        include_str!("../../.github/scripts/test-report-progress.py"),
     ]
 }
 
 // Include the component-only paths and their regression tests in the host
 // adapter dependency inventory. Their command behavior is tested by CI.
-pub fn component_sources() -> [&'static str; 22] {
+pub fn component_sources() -> [&'static str; 19] {
     [
         include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
         include_str!("../../.github/actions/lean-cache-shards/action.yml"),
@@ -82,11 +73,8 @@ pub fn component_sources() -> [&'static str; 22] {
         include_str!("../../.github/actions/lean-release-base/action.yml"),
         include_str!("../../.github/scripts/bind-compiler-checkpoints.sh"),
         include_str!("../../.github/scripts/compiler-release-coordinator.py"),
-        include_str!("../../.github/scripts/report_progress_origins.py"),
-        include_str!("../../.github/scripts/test-compiler-release-coordinator.py"),
         include_str!("../../.github/scripts/test-final-report-seed-entry.py"),
         include_str!("../../.github/scripts/test-omega-ci-workers.py"),
-        include_str!("../../.github/scripts/test-restore-report-progress.py"),
         include_str!("../../.github/scripts/test-scoped-report-entry.sh"),
         include_str!("../../src/D5Checks/host_lake.py"),
         include_str!("../../src/D5Checks/test_unit_worker.py"),

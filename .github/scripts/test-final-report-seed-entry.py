@@ -1,4 +1,4 @@
-"""Exercise the real compiler report seed step with the installed independent release."""
+"""Exercise the real compiler report seed step with the installed publisher and pinned inventory."""
 import json
 import os
 from pathlib import Path
@@ -14,10 +14,8 @@ WORKFLOW = ROOT / ".github/workflows/ci-lean-generation-compile.yml"
 PROFILE = "Meta/final-report-seed/mise.toml"
 HELPERS = (
     "Meta/compiler-pin/mise.toml",
+    "Meta/report-publisher-facts/mise.toml",
     "Meta/module-report-plan/mise.toml",
-    ".github/scripts/report_progress_units.py",
-    ".github/scripts/restore_report_progress.py",
-    ".github/scripts/report_backlog.py",
 )
 
 

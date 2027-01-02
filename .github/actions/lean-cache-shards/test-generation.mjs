@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -186,7 +186,10 @@ exports.saveCache = async function(paths, key) {
     spawnSync(process.execPath, [action, operation, sha, file], {
       encoding: 'utf8', cwd: root, env: { ...env, GITHUB_EVENT_NAME: event },
     });
-  return { root, requests, run, env };
+  const runAction = (event, operation) => spawnSync(process.execPath, [action], {
+    encoding: 'utf8', cwd: root, env: { ...env, GITHUB_EVENT_NAME: event, INPUT_OPERATION: operation },
+  });
+  return { root, requests, run, runAction, env };
 }
 
 async function compilerUnitFixture(t) {
@@ -1062,29 +1065,116 @@ if (process.argv.at(-1) === 'register-workspace') {
   assert.notEqual(run('push', 'restore-published').status, 0);
 });
 
-test('the compiler preparation binds its reader and negotiates dispatch with the protected parent', async t => {
-  const { root, env, run } = await fixture(t);
-  const scripts = join(root, '.github/scripts');
-  const resume = join(root, 'compiler-resume');
-  await mkdir(scripts, { recursive: true });
-  await mkdir(resume);
-  await mkdir(join(root, 'compiler-producer'));
-  await writeFile(join(scripts, 'compiler-release-coordinator.py'), `
-from pathlib import Path
-import json, sys
-Path("compiler-arguments.json").write_text(json.dumps(sys.argv[1:]))
-`);
-  env.INPUT_KIND = 'compiler';
-  env.GITHUB_RUN_ATTEMPT = '2';
-  const prepare = run('workflow_dispatch', 'compiler-coordinate-prepare');
-  assert.equal(prepare.status, 0, prepare.stderr);
-  assert.equal(await readFile(join(resume, 'compiler-producer/parent-attempt'), 'utf8'), '2\n');
-  for (const supported of [false, true]) {
-    if (supported) env.COMPILER_DISPATCH_MATRICES = 'true';
-    const coordinate = run('workflow_dispatch', 'compiler-coordinate');
-    assert.equal(coordinate.status, 0, coordinate.stderr);
-    const args = JSON.parse(await readFile(join(root, 'compiler-arguments.json')));
-    assert.equal(args.includes('--matrix'), supported);
+test('the protected compiler controller runs both pinned commands in the source workspace', async t => {
+  const { root, env, runAction } = await fixture(t);
+  const temp = join(root, 'runner temp');
+  const profile = join(root, 'release-workflow/Meta/compiler-pin');
+  const invocation = join(temp, 'compiler-invocation.json');
+  const cacheEnv = {
+    ACTIONS_CACHE_URL: 'https://cache.example.test/',
+    ACTIONS_RESULTS_URL: 'https://results.example.test/',
+    ACTIONS_RUNTIME_TOKEN: 'test-cache-token',
+    ACTIONS_CACHE_SERVICE_V2: 'true',
+  };
+  const compilerEnv = {
+    COMPILER_MAX_ACTIVE: '2',
+    COMPILER_UNITS_PER_BATCH: '3',
+    COMPILER_SHARDS_PER_BATCH: '4',
+    GITHUB_RUN_ID: '700',
+    GITHUB_STEP_SUMMARY: join(temp, 'summary'),
+    TRURETURING_REG_CONFIG_DIR: join(root, 'release-workflow/.config/mise/conf.d'),
+  };
+  Object.assign(env, cacheEnv, compilerEnv, {
+    RUNNER_TEMP: temp,
+    GITHUB_WORKFLOW_SHA: 'a'.repeat(40),
+    INPUT_KIND: 'compiler',
+    LEAN_MODULE_ACTIONS_CACHE: '0',
+    MISE_OVERRIDE_CONFIG_FILENAMES: 'source.toml',
+    MISE_TRUSTED_CONFIG_PATHS: join(root, 'source.toml'),
+    MISE_CEILING_PATHS: root,
+  });
+  const childEnv = {
+    ...cacheEnv,
+    ...compilerEnv,
+    GH_TOKEN: env.GH_TOKEN,
+    GITHUB_WORKSPACE: root,
+    RUNNER_TEMP: temp,
+    GITHUB_SHA: env.GITHUB_SHA,
+    GITHUB_WORKFLOW_SHA: env.GITHUB_WORKFLOW_SHA,
+    GITHUB_REPOSITORY: env.GITHUB_REPOSITORY,
+    GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF,
+    GITHUB_REF: env.GITHUB_REF,
+    GITHUB_REF_PROTECTED: 'true',
+    STRATALINT_CACHE_WRITES: 'true',
+    LEAN_MODULE_ACTIONS_CACHE: '1',
+    MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
+    MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml'),
+    MISE_CEILING_PATHS: join(root, 'release-workflow/Meta'),
+  };
+  await mkdir(temp);
+  await writeFile(join(root, 'bin', 'python3'), `#!/usr/bin/env node
+console.error('unexpected source coordinator');
+process.exit(17);
+`, { mode: 0o755 });
+  await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
+const { appendFileSync } = require('node:fs');
+const { join } = require('node:path');
+const keys = ${JSON.stringify([...Object.keys(childEnv), 'GITHUB_EVENT_NAME', 'GITHUB_RUN_ATTEMPT', 'COMPILER_DISPATCH_MATRICES'])};
+const args = process.argv.slice(2);
+appendFileSync(join(process.env.RUNNER_TEMP, 'compiler-invocation.json'), JSON.stringify({
+  args,
+  cwd: process.cwd(),
+  env: Object.fromEntries(keys.map(key => [key, process.env[key]])),
+}) + '\\n');
+if (process.env.FAIL_COMPILER_CONTROLLER) {
+  console.error('compiler publisher failed');
+  process.exit(9);
+}
+console.log(args.at(-1));
+`, { mode: 0o755 });
+
+  const cwd = await realpath(root);
+  for (const [operation, command] of [
+    ['compiler-coordinate-prepare', 'prepare-compiler-resume'],
+    ['compiler-coordinate', 'coordinate-compiler'],
+  ]) {
+    for (const [event, workflow] of [
+      ['pull_request', childEnv.GITHUB_WORKFLOW_REF],
+      ['workflow_dispatch', env.GITHUB_REPOSITORY + '/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev'],
+    ]) {
+      env.GITHUB_WORKFLOW_REF = workflow;
+      const denied = runAction(event, operation);
+      assert.equal(denied.status, 1, denied.stderr);
+      assert.match(denied.stderr, /shared cache writes require the protected dev Release publisher/);
+      await assert.rejects(readFile(invocation), { code: 'ENOENT' });
+    }
+    env.GITHUB_WORKFLOW_REF = childEnv.GITHUB_WORKFLOW_REF;
+    const args = ['-C', profile, 'exec', 'http:trureturing-compiler-publication', '--', '/usr/bin/env', '-C', root,
+      '-u', 'MISE_OVERRIDE_CONFIG_FILENAMES', '-u', 'MISE_TRUSTED_CONFIG_PATHS', '-u', 'MISE_CEILING_PATHS',
+      'trureturing-compiler-publication', command];
+    for (const [event, attempt, matrices] of [
+      ['push', '1', 'false'],
+      ['schedule', '1', 'true'],
+      ['workflow_dispatch', '2', 'true'],
+    ]) {
+      env.GITHUB_RUN_ATTEMPT = attempt;
+      env.COMPILER_DISPATCH_MATRICES = matrices;
+      for (const failure of ['1', '']) {
+        env.FAIL_COMPILER_CONTROLLER = failure;
+        const result = runAction(event, operation);
+        assert.equal(result.status, failure ? 1 : 0, result.stderr);
+        assert.doesNotMatch(result.stderr, /unexpected source coordinator/);
+        if (failure) assert.match(result.stderr, /compiler publisher failed/);
+        else assert.equal(result.stdout.trim(), command);
+        assert.deepEqual(JSON.parse(await readFile(invocation, 'utf8')), {
+          args,
+          cwd,
+          env: { ...childEnv, GITHUB_EVENT_NAME: event, GITHUB_RUN_ATTEMPT: attempt,
+            COMPILER_DISPATCH_MATRICES: matrices },
+        });
+        await rm(invocation);
+      }
+    }
   }
 });
 
