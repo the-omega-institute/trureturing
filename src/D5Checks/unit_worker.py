@@ -322,7 +322,7 @@ def projection_files(tree):
 
 def pack_projection(view, archive):
     with tarfile.open(archive, "w") as bundle:
-        for path in projection_files(view):
+        for path in [*projection_files(view), *upstream_portable().syntax_files(view)]:
             part = tarfile.TarInfo(path.relative_to(view).as_posix())
             part.size = path.stat().st_size
             with path.open("rb") as stream:
@@ -331,8 +331,10 @@ def pack_projection(view, archive):
 
 def install_projection(tree, view, archive):
     import tarfile
+    package = upstream_portable()
     files = projection_files(tree)
     expected = {path.relative_to(tree).as_posix() for path in files}
+    expected |= package.syntax_members(expected)
     with tarfile.open(archive, "r|") as bundle:
         for part in bundle:
             if part.name not in expected or not part.isfile():
@@ -344,7 +346,7 @@ def install_projection(tree, view, archive):
                 shutil.copyfileobj(source, output)
     if expected:
         raise ValueError("incomplete hosted foundation projection")
-    return upstream_portable().fingerprint(tree, files)
+    return package.fingerprint(tree, files)
 
 
 def reuse_local_audit_records(cache_directory):

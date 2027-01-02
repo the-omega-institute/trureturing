@@ -38,13 +38,13 @@ def UnaryAgreementBoundsError : Prop :=
     (∀ state action, Omega.Or (Omega.Eq (cost state action) Int.one)
       (Omega.Eq (cost state action) Int.two)) →
     (∀ action state, archiveEnds step cost
-      (List.cons ⟨action, Bool.false⟩ (List.cons ⟨action, Bool.false⟩ List.nil))
+      (.cons ⟨action, Bool.false⟩ (.cons ⟨action, Bool.false⟩ .nil))
       state state (Int.two.add Int.one)) →
     archiveWeightedWalk step cost
-      (List.cons ⟨Bool.false, Bool.false⟩ (List.cons ⟨Bool.true, Bool.false⟩ List.nil))
+      (.cons ⟨Bool.false, Bool.false⟩ (.cons ⟨Bool.true, Bool.false⟩ .nil))
       ⟨Bool.false, Bool.true⟩ ⟨Bool.false, Bool.true⟩ Int.two →
     Omega.Exists (fun radius : Nat => HasUniformArchiveDecoder step cost sameReading
-      (List.cons Bool.false (List.cons Bool.true List.nil)) radius)
+      (.cons Bool.false (.cons Bool.true .nil)) radius)
 
 /-- The claim is false. In the witness both actions exchange the two states and return the same
 reading, and a step costs `2` when the action equals the state and `1` otherwise. Each round of the

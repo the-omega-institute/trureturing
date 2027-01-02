@@ -1,9 +1,11 @@
 """Exercise the single-module Omega compiler and audit receipt contract."""
 from pathlib import Path
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+import omega_package
 import unit_worker as worker
 
 
@@ -379,9 +381,15 @@ class WorkerTests(unittest.TestCase):
         view = self.directory / "view"; view.mkdir()
         (raw / "OmegaInit.olean").write_bytes(b"strict")
         (view / "OmegaInit.olean").write_bytes(b"projected")
+        # Hosted OmegaInit modules import the syntax modules that the projector copies beside them.
+        syntax = Path(omega_package.HOSTED_SYNTAX) / "BinderSyntax.olean"
+        (view / syntax).parent.mkdir(parents=True)
+        (view / syntax).write_bytes(b"syntax")
         bundle = self.directory / "projection.tar"
         with patch.object(worker, "upstream_portable") as package:
             upstream = package.return_value
+            upstream.syntax_members.return_value = {syntax.as_posix()}
+            upstream.syntax_files.side_effect = omega_package.syntax_files
             upstream.foundation_files.side_effect = lambda tree: sorted(tree.glob("*.olean"))
             upstream.fingerprint.return_value = "selected-basis"
             worker.produce("projection", self.directory, {"source": str(raw)}, {})
@@ -389,9 +397,50 @@ class WorkerTests(unittest.TestCase):
             target = self.directory / "target"
             self.assertEqual(worker.install_projection(raw, target, bundle), "selected-basis")
             self.assertEqual((target / "OmegaInit.olean").read_bytes(), b"projected")
+            self.assertEqual((target / syntax).read_bytes(), b"syntax")
             (raw / "OmegaMath.olean").write_bytes(b"missing")
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 worker.install_projection(raw, self.directory / "incomplete", bundle)
+            (raw / "OmegaMath.olean").unlink()
+            upstream.syntax_members.return_value = {syntax.as_posix(), syntax.as_posix() + ".private"}
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                worker.install_projection(raw, self.directory / "syntax", bundle)
+            for name in ("OmegaChecks/Audit.olean", "OmegaChecks/InitCompiler/Proofs.olean"):
+                with self.subTest(name=name):
+                    with tarfile.open(bundle, "w") as archive:
+                        archive.addfile(tarfile.TarInfo(name))
+                    with self.assertRaisesRegex(ValueError, "unexpected hosted projection member"):
+                        worker.install_projection(raw, self.directory / "unexpected", bundle)
+
+    def test_syntax_members_are_the_modules_that_the_projector_copies(self):
+        listed = self.directory / omega_package.HOSTED_SYNTAX / "AutoParam.lean"
+        listed.parent.mkdir(parents=True)
+        listed.write_text("public def hostedModules := #[`OmegaChecks.InitCompiler.BinderSyntax,\n"
+                          "  `OmegaChecks.InitCompiler.HostedBitVec]\n")
+        with patch.object(omega_package, "SRC", self.directory):
+            members = omega_package.syntax_members({"OmegaInit/Tactics.olean"})
+            self.assertEqual(omega_package.syntax_members({"OmegaInit/Prelude.olean"}), set())
+        self.assertEqual(members, {f"OmegaChecks/InitCompiler/{name}{part}"
+                                   for name in ("BinderSyntax", "HostedBitVec")
+                                   for part in (".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig")})
+
+    def test_hosted_view_keeps_projected_syntax_modules_beside_the_other_checks(self):
+        source, view = self.directory / "strict", self.directory / "view"
+        for tree, files in ((source, ("OmegaInit.olean", "OmegaChecks/InitCompiler/BinderSyntax.olean",
+                                      "OmegaChecks/InitCompiler/Proofs.olean", "OmegaChecks/Audit.olean")),
+                            (view, ("OmegaChecks/InitCompiler/BinderSyntax.olean",))):
+            for name in files:
+                (tree / name).parent.mkdir(parents=True, exist_ok=True)
+                (tree / name).write_text(f"{tree.name} {name}")
+        omega_package.link_other_roots(source, view)
+        omega_package.link_other_roots(source, view)
+        checks = view / "OmegaChecks"
+        self.assertEqual((checks / "InitCompiler/BinderSyntax.olean").read_text(),
+                         "view OmegaChecks/InitCompiler/BinderSyntax.olean")
+        self.assertEqual((checks / "InitCompiler/Proofs.olean").read_text(),
+                         "strict OmegaChecks/InitCompiler/Proofs.olean")
+        self.assertEqual((checks / "Audit.olean").read_text(), "strict OmegaChecks/Audit.olean")
+        self.assertFalse((view / "OmegaInit.olean").exists())
 
     def test_native_facet_uses_package_library_and_binds_linked_object_to_its_trace(self):
         native = self.directory / "lib/libomegamath_OmegaChecks_InitCompiler.so"
