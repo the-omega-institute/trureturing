@@ -6,7 +6,7 @@
    utility: none
    digest: Exact checkerboard surface incidence coloring, valence balance and simultaneous actual vertex cliques. -/
 import D5.S3.Combinatorics.Probability.Topology.CheckerboardTriangleFlagCarrier
-import D5.S3.Combinatorics.Graph.FiniteBipartiteIncidenceColoring
+import D5.S3.Combinatorics.Graph.ModularEdgeColoring.FiniteBipartiteIncidenceColoring
 import Mathlib.Tactic.FinCases
 
 open scoped BigOperators
@@ -14,7 +14,7 @@ open Finset Equiv
 namespace D5.S3.Combinatorics.Probability.Topology.CheckerboardTriangleFlagColoring
 open D5.S3.Combinatorics.Probability.Topology.CheckerboardTriangleFlagCarrier
 open D5.S3.Combinatorics.Probability.Topology.LiteralFlagQuantumMarginal
-open D5.S3.Combinatorics.Graph.FiniteBipartiteIncidenceColoring
+open D5.S3.Combinatorics.Graph.ModularEdgeColoring.FiniteBipartiteIncidenceColoring
 noncomputable section
 set_option autoImplicit false
 variable {V F:Type*} [Fintype V] [Fintype F] [DecidableEq V] [DecidableEq F]

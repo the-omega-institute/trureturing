@@ -320,5 +320,5 @@ Exact clique shared for the literal checkerboard surface flag coloring.
 - Truth anchor: `D5/S3/Combinatorics/Probability/Topology/CheckerboardTriangleFlagColoring.same_sign_shared_checker`
 - Truth anchor: `D5/S3/Combinatorics/Probability/Topology/CheckerboardTriangleFlagColoring.vertexDegree`
 - Truth anchor: `D5/S3/Combinatorics/Probability/Topology/CheckerboardTriangleFlagColoring.wordIncidence`
-- Dependency: [D5/S3/Combinatorics/Graph/FiniteBipartiteIncidenceColoring](../../Graph/FiniteBipartiteIncidenceColoring.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ModularEdgeColoring/FiniteBipartiteIncidenceColoring](../../Graph/ModularEdgeColoring/FiniteBipartiteIncidenceColoring.md)
 - Dependency: [D5/S3/Combinatorics/Probability/Topology/CheckerboardTriangleFlagCarrier](CheckerboardTriangleFlagCarrier.md)

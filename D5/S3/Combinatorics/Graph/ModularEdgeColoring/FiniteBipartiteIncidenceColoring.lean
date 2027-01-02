@@ -10,7 +10,7 @@ import Mathlib.Tactic.Linarith
 
 open scoped BigOperators
 open Finset Matrix
-namespace D5.S3.Combinatorics.Graph.FiniteBipartiteIncidenceColoring
+namespace D5.S3.Combinatorics.Graph.ModularEdgeColoring.FiniteBipartiteIncidenceColoring
 noncomputable section
 set_option autoImplicit false
 variable {R C:Type*} [Fintype R] [Fintype C] [DecidableEq R] [DecidableEq C]
@@ -124,4 +124,4 @@ theorem finite_bipartite_incidence_coloring (I:Finset (R×C)) (d:ℕ) (hd:0<d)
   exact hne (Subtype.ext (Prod.ext (Option.some.inj (congrArg Prod.fst hpair)) (Option.some.inj (congrArg Prod.snd hpair))))
 
 end
-end D5.S3.Combinatorics.Graph.FiniteBipartiteIncidenceColoring
+end D5.S3.Combinatorics.Graph.ModularEdgeColoring.FiniteBipartiteIncidenceColoring

@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
 
 internal sealed class FiniteBipartiteIncidenceColoringDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/FiniteBipartiteIncidenceColoring.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/ModularEdgeColoring/FiniteBipartiteIncidenceColoring.";
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "FiniteBipartiteIncidenceColoring", H("Finite bipartite incidence edge coloring via exact matching decomposition"), Blocks(
             Paragraph(Text("A finite bipartite incidence graph with degree at most d admits an exact proper edge coloring by d colors. The proof pads its integral incidence matrix by a single disconnected dummy row and column, choosing one nonnegative dummy multiplicity to make the total divisible by d. Existing projected matching decomposition gives actual finite matching classes with exact original multiplicities; selecting a class for each true original cell gives the proper edge coloring.")),
