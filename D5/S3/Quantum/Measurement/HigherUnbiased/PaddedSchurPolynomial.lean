@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Measurement.HigherUnbiased.StructuralCore
 import D5.S3.Quantum.Measurement.HigherUnbiased.SchurScalarRecursion
+import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Tactic
 
 set_option autoImplicit false

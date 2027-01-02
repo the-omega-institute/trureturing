@@ -6,6 +6,8 @@
    utility: none
    digest: All-length scalar comparison recurrence, contradiction at final formal zero, backward equality and exact scalar path telescoping. -/
 
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic
 
 set_option autoImplicit false
