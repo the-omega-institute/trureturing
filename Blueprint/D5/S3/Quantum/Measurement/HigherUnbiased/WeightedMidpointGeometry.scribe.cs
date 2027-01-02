@@ -1,0 +1,66 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.HigherUnbiased;
+
+internal sealed class WeightedMidpointGeometryDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Quantum/Measurement/HigherUnbiased/WeightedMidpointGeometry.";
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "WeightedMidpointGeometry", H("Weighted Midpoint Geometry"), Blocks(
+            Paragraph(Text("Literal midpoint sums and differences isolate weighted trace diagonal and off-diagonal coefficients; the quaternion trace inequality is applied at this concrete matrix interface.")),
+            Describe.Lean(DescribeId.Create("mid-symm"), DeclarationHandle.Create(Prefix + "midSymm"),
+                H("midSymm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Real midpoint symmetric factor."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mid-cross"), DeclarationHandle.Create(Prefix + "midCross"),
+                H("midCross"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Cross product by the unit midpoint axis."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("right-weighted"), DeclarationHandle.Create(Prefix + "rightWeighted"),
+                H("rightWeighted"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Column scaling by pair weights; this is rotation times D L."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mid-e"), DeclarationHandle.Create(Prefix + "midE"),
+                H("midE"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Midpoint symmetric coefficient E_i for a literal real matrix M."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mid-f"), DeclarationHandle.Create(Prefix + "midF"),
+                H("midF"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Midpoint antisymmetric coefficient F_i."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mid-erhs"), DeclarationHandle.Create(Prefix + "midErhs"),
+                H("midErhs"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Weight-indexed actual midpoint projected right sides."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mid-frhs"), DeclarationHandle.Create(Prefix + "midFrhs"),
+                H("midFrhs"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("midFrhs."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("mid-iso-diag0"), DeclarationHandle.Create(Prefix + "mid_iso_diag0"),
+                H("mid iso diag0"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact linear isolation of first weighted diagonal trace contribution."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mid-iso-diag1"), DeclarationHandle.Create(Prefix + "mid_iso_diag1"),
+                H("mid iso diag1"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("mid iso diag1."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mid-iso-diag2"), DeclarationHandle.Create(Prefix + "mid_iso_diag2"),
+                H("mid iso diag2"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("mid iso diag2."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mid-iso-off01"), DeclarationHandle.Create(Prefix + "mid_iso_off01"),
+                H("mid iso off01"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("mid iso off01."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mid-iso-off12"), DeclarationHandle.Create(Prefix + "mid_iso_off12"),
+                H("mid iso off12"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("mid iso off12."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mid-iso-off20"), DeclarationHandle.Create(Prefix + "mid_iso_off20"),
+                H("mid iso off20"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("mid iso off20."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("right-weighted-diag-commute"), DeclarationHandle.Create(Prefix + "rightWeighted_diag_commute"),
+                H("rightWeighted diag commute"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("rightWeighted diag commute."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("midpoint-trace-diagonal"), DeclarationHandle.Create(Prefix + "midpoint_trace_diagonal"),
+                H("midpoint trace diagonal"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The actual weighted midpoint equations determine all diagonal contributions."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("midpoint-trace-value"), DeclarationHandle.Create(Prefix + "midpoint_trace_value"),
+                H("midpoint trace value"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("midpoint trace value."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("midpoint-weighted-inequality"), DeclarationHandle.Create(Prefix + "midpoint_weighted_inequality"),
+                H("midpoint weighted inequality"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Actual midpoint chart implies weighted inequality, without separate trace hypotheses."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("midpoint-weighted-equality-rigid"), DeclarationHandle.Create(Prefix + "midpoint_weighted_equality_rigid"),
+                H("midpoint weighted equality rigid"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("midpoint weighted equality rigid."))), DescribeRole.Theorem)
+        )));
+}
