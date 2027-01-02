@@ -1,0 +1,58 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Probability.Topology;
+internal sealed class PairedGateLiteralSingletonDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Combinatorics/Probability/Topology/PairedGateLiteralSingleton.";
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "PairedGateLiteralSingleton", H("Paired-gate singleton literal fibre"), Blocks(
+            Paragraph(Text("Actual signed chart paired degree columns with a unit gate produce one complete nonnegative integral table while retaining strictly positive real top support. General presentation realization and holonomy undecidability remain written and exactly replayed.")),
+            Describe.Lean(DescribeId.Create("paired-gate"), DeclarationHandle.Create(Prefix + "PairedGate"),
+                H("Paired gate chart"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Paired gate chart."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("marker-grade"), DeclarationHandle.Create(Prefix + "markerGrade"),
+                H("markerGrade"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("markerGrade."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("integer-coordinates"), DeclarationHandle.Create(Prefix + "integerCoordinates"),
+                H("integerCoordinates"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("integerCoordinates."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("strict-coordinates"), DeclarationHandle.Create(Prefix + "strictCoordinates"),
+                H("strictCoordinates"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("strictCoordinates."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("integer-table"), DeclarationHandle.Create(Prefix + "integerTable"),
+                H("integerTable"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("integerTable."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("strict-table"), DeclarationHandle.Create(Prefix + "strictTable"),
+                H("strictTable"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("strictTable."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("gate-row-int"), DeclarationHandle.Create(Prefix + "gate_row_int"),
+                H("gate row int"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("gate row int."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("singleton-coordinates"), DeclarationHandle.Create(Prefix + "singleton_coordinates"),
+                H("singleton coordinates"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("singleton coordinates."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("integer-coordinates-nonneg"), DeclarationHandle.Create(Prefix + "integer_coordinates_nonneg"),
+                H("integer coordinates nonneg"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("integer coordinates nonneg."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("integer-coordinates-grade"), DeclarationHandle.Create(Prefix + "integer_coordinates_grade"),
+                H("integer coordinates grade"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("integer coordinates grade."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strict-coordinates-bounds"), DeclarationHandle.Create(Prefix + "strict_coordinates_bounds"),
+                H("strict coordinates bounds"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("strict coordinates bounds."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strict-coordinates-grade"), DeclarationHandle.Create(Prefix + "strict_coordinates_grade"),
+                H("strict coordinates grade"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("strict coordinates grade."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("integer-table-valid"), DeclarationHandle.Create(Prefix + "integer_table_valid"),
+                H("integer table valid"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("integer table valid."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("unique-integer-table"), DeclarationHandle.Create(Prefix + "unique_integer_table"),
+                H("unique integer table"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("unique integer table."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strict-table-positive"), DeclarationHandle.Create(Prefix + "strict_table_positive"),
+                H("strict table positive"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("strict table positive."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strict-table-valid"), DeclarationHandle.Create(Prefix + "strict_table_valid"),
+                H("strict table valid"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("strict table valid."))), DescribeRole.Theorem)
+        )));
+}
