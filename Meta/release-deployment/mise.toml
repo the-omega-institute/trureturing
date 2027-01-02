@@ -1,12 +1,12 @@
-# Source 592bc1e1bbfc70e0fe1f2bd1fbeb8133d1a22d93
+# Source ad58e3b4fdf72b7aafe9fa574519794f7989f935
 [tools."http:trureturing-release-deployment"]
-version = "0.1.0-alpha.1.pr.1145"
+version = "0.1.0-alpha.3.pr.1151"
 bin = "trureturing-release-deployment"
 
 [tools."http:trureturing-release-deployment".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/release-deployment-v0.1.0-alpha.1.pr.1145/trureturing-release-deployment-linux-aarch64.tar.gz"
-checksum = "sha256:a0e13dfd007913922a8a1df803983ce403628e01254bb91491d87323c7d1afd3"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/release-deployment-v0.1.0-alpha.3.pr.1151/trureturing-release-deployment-linux-aarch64.tar.gz"
+checksum = "sha256:78eb2e73e42ba6805ff65b5788c64daa5893c3f539bdc92ebe98a60d96d7d23a"
 
 [tools."http:trureturing-release-deployment".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/release-deployment-v0.1.0-alpha.1.pr.1145/trureturing-release-deployment-linux-x86_64.tar.gz"
-checksum = "sha256:5c76d75eda3fedab8a511b11b1d2555e015da1af46b6fb49a6db3436da9ed181"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/release-deployment-v0.1.0-alpha.3.pr.1151/trureturing-release-deployment-linux-x86_64.tar.gz"
+checksum = "sha256:89b44ff49dadb156ea6f27e986d22f6837bad00495a94f63db207dc27b6d2ea1"

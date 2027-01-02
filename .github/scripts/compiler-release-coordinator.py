@@ -12,13 +12,6 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def positive(value):
-    number = int(value)
-    if number < 1:
-        raise ValueError("expected a positive integer")
-    return number
-
-
 def valid_ids(values, valid):
     return isinstance(values, list) and all(valid(v) for v in values) and len(values) == len(set(values))
 
@@ -79,9 +72,7 @@ class ReadyUnits:
             path.write_text(json.dumps(request, separators=(",", ":")))
             return json.loads(subprocess.check_output([ready_publisher(profile), command, str(path)]))
 
-    def receipt_groups(self, profile, groups, plan):
-        if not groups:
-            return []
+    def receipt_groups(self, profile, groups):
         units = {k: {"deps": u["deps"], "members": u.get("members")} for k, u in self.units.items()}
         request = dict(units=units, received=sorted(self.receipts))
         scopes = self.query(profile, "compiler-receipt-scopes", dict(request, groups=groups))
