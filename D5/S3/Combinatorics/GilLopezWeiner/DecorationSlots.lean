@@ -40,6 +40,7 @@ def slotEquiv (marked : α → Bool) (k j : Nat) :
       ⟨xs.val.filter (!marked ·),
         by have hl := partition_length marked xs.val
            rw [xs.property.1, xs.property.2] at hl
+           change k = j + _ at hl
            omega,
         fun x hx => by simpa using (List.mem_filter.mp hx).2⟩)
   invFun data := by
