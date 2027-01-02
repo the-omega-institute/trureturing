@@ -1,0 +1,298 @@
+/- GID: D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/QueryCache/First011/Proofs/Rows03
+   generality: I
+   mirror-B: none(waiver:Internal exact prerequisite row_a011_c059 consumed by Consumer.degree_two_quantitative through the recorded source proof path; exposition is in Consumer.)
+   mirror-E: none(waiver:Exact algebraic input and Lean proof only; this source asserts no empirical evidence.)
+   anchors: []
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteBlockCertificates/Consumer.degree_two_quantitative; premises=D5/S3/Quantum/Algebra/Pauli/DirectGram/FiniteRowCertificates/QueryCache/First011/Proofs/Rows03.row_a011_c059
+   digest: Exact row_a011_c059 prerequisite for the unchanged complex four-qubit degree-two moment bound. -/
+
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch000
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch001
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch002
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch003
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch004
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch005
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch006
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch007
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch008
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch009
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch010
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch011
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch012
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch013
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch014
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch015
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch016
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch017
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch018
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch019
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch020
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch021
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch022
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch023
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch024
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch025
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch026
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch027
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch028
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First011.Proofs.ColumnBatches.Batch029
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First020.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First021.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First022.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First027.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First028.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First029.CachedPart03
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First035.CachedPart01
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First040.CachedPart01
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First041.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First042.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First043.CachedPart04
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First050.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First051.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First052.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First053.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First058.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First059.CachedPart03
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First060.CachedPart02
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.First062.CachedPart01
+import D5.S3.Quantum.Algebra.Pauli.DirectGram.FiniteRowCertificates.QueryCache.CachedPart09
+
+/-! Actual-query branch overlay. Generated source has not been kernel checked. -/
+
+namespace PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates
+
+open QueryCache
+
+theorem checked_row0730 :
+    checkIntSupportedRow integerGrams directData pair0730 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0730.xor, columns_query092, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0730_0128
+  · exact coefficient_0730_0383
+  · exact coefficient_0730_0558
+  · exact coefficient_0730_0615
+  · exact coefficient_0730_0675
+  · exact coefficient_0730_0730
+  · exact coefficient_0730_0841
+  · exact coefficient_0730_1857
+  · exact coefficient_0730_1959
+
+theorem coverage_row0730 :
+    checkPairCoverage directData pair0730 = true := by
+  apply row_coverage_of_columns directData pair0730 columns092
+    (by rw [pair_query0730.xor, columns_query092])
+    ⟨5, by decide⟩
+  exact pair_query0730.decode
+
+theorem row_a011_c059 : integerRowAt 11 59 = true := by
+  exact integerRowAt_of_checked 11 59 (by decide) checked_row0730
+
+theorem coverage_a011_c059 : pairCoverageAt 11 59 = true := by
+  exact pairCoverageAt_of_checked 11 59 (by decide) coverage_row0730
+
+theorem checked_row0731 :
+    checkIntSupportedRow integerGrams directData pair0731 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0731.xor, columns_query084, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0731_0062
+  · exact coefficient_0731_0321
+  · exact coefficient_0731_0557
+  · exact coefficient_0731_0616
+  · exact coefficient_0731_0674
+  · exact coefficient_0731_0731
+  · exact coefficient_0731_0787
+  · exact coefficient_0731_1240
+  · exact coefficient_0731_1535
+  · exact coefficient_0731_1781
+  · exact coefficient_0731_1828
+  · exact coefficient_0731_1939
+  · exact coefficient_0731_1958
+  · exact coefficient_0731_1986
+
+theorem coverage_row0731 :
+    checkPairCoverage directData pair0731 = true := by
+  apply row_coverage_of_columns directData pair0731 columns084
+    (by rw [pair_query0731.xor, columns_query084])
+    ⟨5, by decide⟩
+  exact pair_query0731.decode
+
+theorem row_a011_c060 : integerRowAt 11 60 = true := by
+  exact integerRowAt_of_checked 11 60 (by decide) checked_row0731
+
+theorem coverage_a011_c060 : pairCoverageAt 11 60 = true := by
+  exact pairCoverageAt_of_checked 11 60 (by decide) coverage_row0731
+
+theorem checked_row0732 :
+    checkIntSupportedRow integerGrams directData pair0732 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0732.xor, columns_query208, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0732_0258
+  · exact coefficient_0732_0503
+  · exact coefficient_0732_0732
+  · exact coefficient_0732_0786
+  · exact coefficient_0732_0839
+  · exact coefficient_0732_0891
+  · exact coefficient_0732_0942
+  · exact coefficient_0732_1913
+  · exact coefficient_0732_1985
+
+theorem coverage_row0732 :
+    checkPairCoverage directData pair0732 = true := by
+  apply row_coverage_of_columns directData pair0732 columns208
+    (by rw [pair_query0732.xor, columns_query208])
+    ⟨2, by decide⟩
+  exact pair_query0732.decode
+
+theorem row_a011_c061 : integerRowAt 11 61 = true := by
+  exact integerRowAt_of_checked 11 61 (by decide) checked_row0732
+
+theorem coverage_a011_c061 : pairCoverageAt 11 61 = true := by
+  exact pairCoverageAt_of_checked 11 61 (by decide) coverage_row0732
+
+theorem checked_row0733 :
+    checkIntSupportedRow integerGrams directData pair0733 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0733.xor, columns_query144, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0733_0060
+  · exact coefficient_0733_0125
+  · exact coefficient_0733_0189
+  · exact coefficient_0733_0252
+  · exact coefficient_0733_0502
+  · exact coefficient_0733_0733
+  · exact coefficient_0733_0948
+  · exact coefficient_0733_1147
+  · exact coefficient_0733_1456
+  · exact coefficient_0733_1716
+  · exact coefficient_0733_1826
+  · exact coefficient_0733_1854
+  · exact coefficient_0733_1881
+  · exact coefficient_0733_1907
+
+theorem coverage_row0733 :
+    checkPairCoverage directData pair0733 = true := by
+  apply row_coverage_of_columns directData pair0733 columns144
+    (by rw [pair_query0733.xor, columns_query144])
+    ⟨5, by decide⟩
+  exact pair_query0733.decode
+
+theorem row_a011_c062 : integerRowAt 11 62 = true := by
+  exact integerRowAt_of_checked 11 62 (by decide) checked_row0733
+
+theorem coverage_a011_c062 : pairCoverageAt 11 62 = true := by
+  exact pairCoverageAt_of_checked 11 62 (by decide) coverage_row0733
+
+theorem checked_row0734 :
+    checkIntSupportedRow integerGrams directData pair0734 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0734.xor, columns_query148, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0734_0256
+  · exact coefficient_0734_0318
+  · exact coefficient_0734_0379
+  · exact coefficient_0734_0439
+  · exact coefficient_0734_0498
+  · exact coefficient_0734_0734
+  · exact coefficient_0734_0947
+  · exact coefficient_0734_1911
+  · exact coefficient_0734_1936
+
+theorem coverage_row0734 :
+    checkPairCoverage directData pair0734 = true := by
+  apply row_coverage_of_columns directData pair0734 columns148
+    (by rw [pair_query0734.xor, columns_query148])
+    ⟨5, by decide⟩
+  exact pair_query0734.decode
+
+theorem row_a011_c063 : integerRowAt 11 63 = true := by
+  exact integerRowAt_of_checked 11 63 (by decide) checked_row0734
+
+theorem coverage_a011_c063 : pairCoverageAt 11 63 = true := by
+  exact pairCoverageAt_of_checked 11 63 (by decide) coverage_row0734
+
+theorem checked_row0735 :
+    checkIntSupportedRow integerGrams directData pair0735 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0735.xor, columns_query214, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0735_0735
+  · exact coefficient_0735_1145
+  · exact coefficient_0735_1236
+
+theorem coverage_row0735 :
+    checkPairCoverage directData pair0735 = true := by
+  apply row_coverage_of_columns directData pair0735 columns214
+    (by rw [pair_query0735.xor, columns_query214])
+    ⟨0, by decide⟩
+  exact pair_query0735.decode
+
+theorem row_a011_c064 : integerRowAt 11 64 = true := by
+  exact integerRowAt_of_checked 11 64 (by decide) checked_row0735
+
+theorem coverage_a011_c064 : pairCoverageAt 11 64 = true := by
+  exact pairCoverageAt_of_checked 11 64 (by decide) coverage_row0735
+
+theorem checked_row0736 :
+    checkIntSupportedRow integerGrams directData pair0736 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0736.xor, columns_query246, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0736_0736
+  · exact coefficient_0736_1453
+  · exact coefficient_0736_1530
+
+theorem coverage_row0736 :
+    checkPairCoverage directData pair0736 = true := by
+  apply row_coverage_of_columns directData pair0736 columns246
+    (by rw [pair_query0736.xor, columns_query246])
+    ⟨0, by decide⟩
+  exact pair_query0736.decode
+
+theorem row_a011_c065 : integerRowAt 11 65 = true := by
+  exact integerRowAt_of_checked 11 65 (by decide) checked_row0736
+
+theorem coverage_a011_c065 : pairCoverageAt 11 65 = true := by
+  exact pairCoverageAt_of_checked 11 65 (by decide) coverage_row0736
+
+theorem checked_row0737 :
+    checkIntSupportedRow integerGrams directData pair0737 = true := by
+  unfold checkIntSupportedRow
+  rw [pair_query0737.xor, columns_query244, row_columns_fold]
+  apply allFin_complete
+  intro k
+  fin_cases k
+  · exact coefficient_0737_0737
+  · exact coefficient_0737_1712
+  · exact coefficient_0737_1775
+
+theorem coverage_row0737 :
+    checkPairCoverage directData pair0737 = true := by
+  apply row_coverage_of_columns directData pair0737 columns244
+    (by rw [pair_query0737.xor, columns_query244])
+    ⟨0, by decide⟩
+  exact pair_query0737.decode
+
+theorem row_a011_c066 : integerRowAt 11 66 = true := by
+  exact integerRowAt_of_checked 11 66 (by decide) checked_row0737
+
+theorem coverage_a011_c066 : pairCoverageAt 11 66 = true := by
+  exact pairCoverageAt_of_checked 11 66 (by decide) coverage_row0737
+
+end PauliDirectGramDraft.Quartic.Generated.FiniteRowCertificates
