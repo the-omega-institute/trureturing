@@ -14,10 +14,12 @@ candidate may change its implementation, but not the kernel that judges it. -/
 structure Contract (X Y Prog : Type*) (d : Nat) [Fintype X] where
   spec : X → Y
   protectedInputs : Finset X
+  benchmarkInputs : Finset X
   budget : X → Nat
   run : Prog → X → Option Y
   cost : Prog → Fin d → Nat
   kernelHash : Prog → Nat
+  kernelId : Nat
 
 namespace Contract
 
@@ -31,15 +33,17 @@ def Valid (C : Contract X Y Prog d) (p : Prog) : Prop :=
       ∀ i, C.cost p i ≤ C.budget x
 
 /-- Semantic identity is identity on the protected contract, not byte identity
-of the implementation. -/
+of the implementation. `kernelId` is supplied by the frozen contract rather
+than chosen by a candidate. -/
 def Preserve (C : Contract X Y Prog d) (p q : Prog) : Prop :=
   ∀ x ∈ C.protectedInputs, C.run p x = C.run q x
 
-/-- Inputs solved exactly by a candidate. The finite benchmark is deliberate:
-this fragment does not claim that global program equivalence is decidable. -/
+/-- Inputs solved exactly by a candidate on the declared finite benchmark. The
+finite benchmark is deliberate: this fragment does not claim that global
+program equivalence is decidable. -/
 noncomputable def covered [DecidableEq X] (C : Contract X Y Prog d) (p : Prog) : Finset X := by
   classical
-  exact Finset.univ.filter fun x => C.run p x = some (C.spec x)
+  exact C.benchmarkInputs.filter fun x => C.run p x = some (C.spec x)
 
 /-- Pareto improvement: coverage does not shrink, no cost coordinate grows,
 and at least one declared coordinate or the coverage set strictly improves. -/
@@ -50,7 +54,9 @@ def Gain [DecidableEq X] (C : Contract X Y Prog d) (p q : Prog) : Prop :=
 
 /-- A candidate is an admissible refinement under the frozen contract. -/
 def Better [DecidableEq X] (C : Contract X Y Prog d) (p q : Prog) : Prop :=
-  C.kernelHash p = C.kernelHash q ∧ Preserve C p q ∧ Gain C p q
+  C.kernelHash p = C.kernelId ∧
+    C.kernelHash q = C.kernelId ∧
+    Preserve C p q ∧ Gain C p q
 
 /-- Admission requires the predecessor to be valid and the candidate to be a
 strict refinement. -/
@@ -70,7 +76,7 @@ inductive Step (C : Contract X Y Prog d) : Prog → Prog → Prop
 /-- An accepted candidate remains valid on every protected input. -/
 theorem accept_preserves_valid (C : Contract X Y Prog d) {p q : Prog}
     (h : Accept C p q) : Valid C q := by
-  rcases h with ⟨hp, ⟨_, hpres, hgain⟩⟩
+  rcases h with ⟨hp, ⟨_, _, hpres, hgain⟩⟩
   intro x hx
   constructor
   · rw [← hpres x hx]
@@ -102,7 +108,7 @@ improvement. -/
 theorem not_better_self (C : Contract X Y Prog d) (p : Prog) :
     ¬ Better C p p := by
   intro h
-  rcases h.2.2 with ⟨_, _, hstrict⟩
+  rcases h.2.2.2 with ⟨_, _, hstrict⟩
   rcases hstrict with hcov | hcost
   · exact hcov rfl
   · rcases hcost with ⟨i, hi⟩
