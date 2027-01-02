@@ -2,12 +2,9 @@
    generality: G
    mirror-B: none(waiver:algebraically-proved)
    mirror-E: none(waiver:exact-finite-matrix)
-   anchors: [mathlib/module/Mathlib.Data.Matrix.Basic,
-             mathlib/module/Mathlib.LinearAlgebra.Dimension.Constructions]
+   anchors: [mathlib/module/Mathlib.Data.Matrix.Basic, mathlib/module/Mathlib.LinearAlgebra.Dimension.Constructions]
    utility: none
-   digest: Actual monomial projective regular matrices reconstruct coefficients
-   from one column; their common centralizer inside the coefficient image is
-   precisely the radical-supported coefficient space. -/
+   digest: Actual monomial projective regular matrices reconstruct coefficients from one column; their common centralizer inside the coefficient image is precisely the radical-supported coefficient space. -/
 
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
