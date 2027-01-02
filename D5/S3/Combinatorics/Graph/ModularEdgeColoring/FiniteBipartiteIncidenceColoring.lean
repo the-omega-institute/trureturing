@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/FiniteBipartiteIncidenceColoring
+/- GID: D5/S3/Combinatorics/Graph/ModularEdgeColoring/FiniteBipartiteIncidenceColoring
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/FiniteBipartiteIncidenceColoring
+   mirror-B: D5/B/S3/Combinatorics/Graph/ModularEdgeColoring/FiniteBipartiteIncidenceColoring
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
