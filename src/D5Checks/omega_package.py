@@ -365,10 +365,10 @@ def alias_sections(exports):
 
 def official_basis_source(module, deps, exports, seals):
     upstream = official_module(module)
-    imports = set(deps)
+    imports = {(name, meta) for name, meta in deps}
     if upstream:
-        imports.add(upstream)
-    lines = ["module", *("public import " + n for n in sorted(imports)), "",
+        imports.add((upstream, False))
+    lines = ["module", *(f"public {'meta ' if meta else ''}import {n}" for n, meta in sorted(imports)), "",
              "/-! Namespace aliases to the pinned public interface. -/", "public section",
              *alias_sections(exports)]
     if seals:
